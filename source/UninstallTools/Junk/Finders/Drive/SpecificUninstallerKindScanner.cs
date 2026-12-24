@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
@@ -40,6 +41,9 @@ namespace UninstallTools.Junk.Finders.Drive
                     
                 case UninstallerType.InnoSetup:
                 case UninstallerType.Nsis:
+                    if (IsSharedUninstaller(target))
+                        yield break;
+
                     result = new FileSystemJunk(new FileInfo(target.UninstallerFullFilename), target, this);
                     break;
 
@@ -49,6 +53,9 @@ namespace UninstallTools.Junk.Finders.Drive
 
                     var path = new FileInfo(target.UninstallerFullFilename);
                     if ((path.Attributes & FileAttributes.System) == FileAttributes.System)
+                        yield break;
+
+                    if (IsSharedUninstaller(target))
                         yield break;
 
                     result = new FileSystemJunk(path, target, this);
@@ -61,6 +68,20 @@ namespace UninstallTools.Junk.Finders.Drive
             result.Confidence.Add(ConfidenceRecords.ExplicitConnection);
 
             yield return result;
+        }
+
+        /// <summary>
+        /// True if the uninstaller file is a system file or is the uninstaller of another application as well.
+        /// Such a file must stay when one of its applications is removed.
+        /// </summary>
+        private bool IsSharedUninstaller(ApplicationUninstallerEntry target)
+        {
+            var file = target.UninstallerFullFilename;
+            if (InstallLocationTrustEnvironment.Current.ForbiddenTrees.Any(x => PathTools.IsPathAtOrInside(x, file)))
+                return true;
+
+            return AllUninstallers != null
+                   && GetOtherUninstallers(target).Any(x => PathTools.PathsEqual(x.UninstallerFullFilename, file));
         }
 
         internal static bool FolderBelongsToApplication(InstallLocationTrust trust, string installLocation, string folder)

@@ -91,11 +91,34 @@ namespace BulkCrapUninstallerTests.StoreApps
         [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "0" })]
         [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "abc" })]
         [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "-5" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "2147484" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "2147483648" })]
         [DataRow(new[] { "remove", "--full-name", "A", "--deprovision-everything" })]
         [DataRow(new[] { "plan" })]
         public void Parse_RejectsInvalidRemoveCommandLines(string[] args)
         {
             Assert.AreEqual(HelperVerb.Invalid, HelperCommand.Parse(args).Verb);
+        }
+
+        [TestMethod]
+        public void Parse_RemoveAcceptsTheLargestTimeoutThatAWaitCanTake()
+        {
+            var command = HelperCommand.Parse(["remove", "--full-name", "A", "--timeout-seconds", HelperCommand.MaxTimeoutSeconds.ToString()]);
+
+            Assert.AreEqual(HelperVerb.Remove, command.Verb);
+            Assert.IsTrue(command.Timeout.TotalMilliseconds <= int.MaxValue);
+        }
+
+        [TestMethod]
+        public void ClampWaitTimeout_LimitsTheTimeoutToWhatAWaitHandleTakes()
+        {
+            var tooLong = TimeSpan.FromMilliseconds((double)int.MaxValue + 1);
+
+            Assert.AreEqual(TimeSpan.FromMilliseconds(int.MaxValue), HelperCommand.ClampWaitTimeout(tooLong));
+            Assert.AreEqual(TimeSpan.FromMilliseconds(int.MaxValue), HelperCommand.ClampWaitTimeout(TimeSpan.MaxValue));
+            Assert.AreEqual(TimeSpan.FromMilliseconds(int.MaxValue), HelperCommand.ClampWaitTimeout(TimeSpan.FromMilliseconds(int.MaxValue)));
+            Assert.AreEqual(TimeSpan.FromMinutes(10), HelperCommand.ClampWaitTimeout(TimeSpan.FromMinutes(10)));
+            Assert.AreEqual(TimeSpan.FromSeconds(1), HelperCommand.ClampWaitTimeout(TimeSpan.FromSeconds(1)));
         }
 
         [TestMethod]
