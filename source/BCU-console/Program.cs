@@ -174,6 +174,8 @@ Exit codes:
  5	- ""junk remove"" found items but every one that was not already removed is protected (system folders,
 	  drive roots, files of installed applications), so nothing was removed and protected items remain.
 	  Items that were already gone count as ""already removed"" in the summary and do not change this.
+	  The summary line counts every item once: deleted, would be deleted (dry run), failed, protected,
+	  already removed and listed (scan).
  6	- A source of installed applications could not be read (it threw an error, or its helper program is
 	  missing, failed or timed out), so the list of installed applications is incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
 	  with /J skips the leftover cleanup. Without elevation some sources can not be read at all, so

@@ -104,6 +104,12 @@ namespace BCU_console
         /// <summary>Items that were already gone when their turn came, for example the content of a folder that was just removed.</summary>
         public int Skipped => Items.Count(x => x.Status == JunkStatus.Skipped);
 
+        /// <summary>Items that a dry run would delete.</summary>
+        public int WouldDelete => Items.Count(x => x.Status == JunkStatus.WouldDelete);
+
+        /// <summary>Items that a scan only lists.</summary>
+        public int Listed => Items.Count(x => x.Status == JunkStatus.Found);
+
         /// <summary>Folder that received the backups of deleted registry items, null when none was made.</summary>
         public string BackupDirectory { get; set; }
     }
@@ -150,6 +156,12 @@ namespace BCU_console
 
         /// <summary>Items that were already gone when their turn came, for example the content of a folder that was just removed.</summary>
         public int Skipped => Items.Count(x => x.Status == JunkStatus.Skipped);
+
+        /// <summary>Items that a dry run would delete.</summary>
+        public int WouldDelete => Items.Count(x => x.Status == JunkStatus.WouldDelete);
+
+        /// <summary>Items that a scan only lists.</summary>
+        public int Listed => Items.Count(x => x.Status == JunkStatus.Found);
         public bool Cancelled { get; set; }
 
         /// <summary>Folder that received the backups of deleted registry items, null when none was made.</summary>
@@ -222,7 +234,7 @@ namespace BCU_console
                 yield return item.Error == null ? line : line + " - " + item.Error;
             }
 
-            yield return $"{report.Found} item(s): {report.Deleted} deleted, {report.Failed} failed, {report.Protected} protected, {report.Skipped} already removed.";
+            yield return $"{report.Found} item(s): {report.Deleted} deleted, {report.WouldDelete} would be deleted, {report.Failed} failed, {report.Protected} protected, {report.Skipped} already removed, {report.Listed} listed.";
             if (report.DryRun)
                 yield return "Dry run finished. No changes were made.";
             if (report.BackupDirectory != null)

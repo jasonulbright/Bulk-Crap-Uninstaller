@@ -26,8 +26,24 @@ namespace BulkCrapUninstallerTests
 
             var summary = TextReport.Junk(report).Single(x => x.Contains("item(s)"));
 
-            Assert.AreEqual("5 item(s): 1 deleted, 1 failed, 1 protected, 2 already removed.", summary);
-            Assert.AreEqual(report.Found, report.Deleted + report.Failed + report.Protected + report.Skipped);
+            Assert.AreEqual("5 item(s): 1 deleted, 0 would be deleted, 1 failed, 1 protected, 2 already removed, 0 listed.", summary);
+            Assert.AreEqual(report.Found, report.Deleted + report.WouldDelete + report.Failed + report.Protected + report.Skipped + report.Listed);
+        }
+
+        [TestMethod]
+        public void Summary_DryRunAndScan_CountWouldDeleteAndListed()
+        {
+            var report = Report(Item("a", JunkStatus.WouldDelete), Item("b", JunkStatus.WouldDelete), Item("c", JunkStatus.Protected),
+                Item("d", JunkStatus.Found));
+
+            var summary = TextReport.Junk(report).Single(x => x.Contains("item(s)"));
+
+            Assert.AreEqual("4 item(s): 0 deleted, 2 would be deleted, 0 failed, 1 protected, 0 already removed, 1 listed.", summary);
+            Assert.AreEqual(report.Found, report.Deleted + report.WouldDelete + report.Failed + report.Protected + report.Skipped + report.Listed);
+
+            using var document = JsonDocument.Parse(JsonOutput.Serialize(report));
+            Assert.AreEqual(2, document.RootElement.GetProperty("WouldDelete").GetInt32());
+            Assert.AreEqual(1, document.RootElement.GetProperty("Listed").GetInt32());
         }
 
         [TestMethod]
