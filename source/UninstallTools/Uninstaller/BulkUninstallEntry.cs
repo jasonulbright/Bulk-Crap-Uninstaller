@@ -48,6 +48,24 @@ namespace UninstallTools.Uninstaller
         /// </summary>
         internal static Func<Process[]> MsiexecProcessLister { get; set; } = () => Process.GetProcessesByName("msiexec");
 
+        /// <summary>
+        ///     Lists the products that Windows Installer knows. Null if the list could not be read to its end.
+        ///     Replaceable so that tests do not depend on the machine.
+        /// </summary>
+        internal static Func<IReadOnlyCollection<Guid>> MsiProductLister { get; set; } =
+            () => MsiTools.TryMsiEnumProducts(out var products) ? products : null;
+
+        /// <summary>
+        ///     An entry counts as already uninstalled only if it has a product code and a complete product list
+        ///     does not hold that code. An entry without a product code, for example one that names an .msi file,
+        ///     is in no product list, and a failed or empty list says nothing about any product.
+        /// </summary>
+        internal static bool IsMsiProductKnownAbsent(Guid productCode, IReadOnlyCollection<Guid> installedProducts)
+        {
+            return productCode != Guid.Empty && installedProducts != null && installedProducts.Count > 0 &&
+                   !installedProducts.Contains(productCode);
+        }
+
         private readonly object _operationLock = new();
 
         private readonly Dictionary<string, PerfCounterEntry> _perfCounterBuffer = new();
@@ -149,7 +167,7 @@ namespace UninstallTools.Uninstaller
 
                     // Always reenumerate products in case any were uninstalled
                     if (ApplicationEntryTools.PathPointsToMsiExec(uninstallString) &&
-                        MsiTools.MsiEnumProducts().All(g => !g.Equals(UninstallerEntry.BundleProviderKey)))
+                        IsMsiProductKnownAbsent(UninstallerEntry.BundleProviderKey, MsiProductLister()))
                     {
                         CurrentStatus = UninstallStatus.Completed;
                         Finished = true;
