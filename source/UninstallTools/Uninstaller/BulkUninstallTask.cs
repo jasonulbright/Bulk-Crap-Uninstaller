@@ -303,7 +303,7 @@ namespace UninstallTools.Uninstaller
             return false;
         }
 
-        private static bool CheckForTypeCollisions(UninstallerType target, IEnumerable<UninstallerType> running)
+        internal static bool CheckForTypeCollisions(UninstallerType target, IEnumerable<UninstallerType> running)
         {
             switch (target)
             {
@@ -318,6 +318,8 @@ namespace UninstallTools.Uninstaller
                 case UninstallerType.Chocolatey:
                 // Scripts can do many things that could interfere
                 case UninstallerType.PowerShell:
+                // Winget runs the package's own uninstaller or removes files, and two winget runs can block each other
+                case UninstallerType.Winget:
                     target = UninstallerType.Msiexec;
                     break;
 
@@ -337,7 +339,7 @@ namespace UninstallTools.Uninstaller
             foreach (var item in running)
             {
                 var x = item;
-                if (x == UninstallerType.InstallShield || x == UninstallerType.WindowsFeature || x == UninstallerType.SdbInst || x == UninstallerType.Unknown)
+                if (x == UninstallerType.InstallShield || x == UninstallerType.WindowsFeature || x == UninstallerType.SdbInst || x == UninstallerType.Unknown || x == UninstallerType.Winget)
                     x = UninstallerType.Msiexec;
 
                 if (x == target)
