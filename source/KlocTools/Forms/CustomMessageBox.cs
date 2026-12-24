@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using Klocman.Extensions;
+using Klocman.Forms.Tools;
 using Klocman.Tools;
 
 namespace Klocman.Forms
@@ -54,7 +55,7 @@ namespace Klocman.Forms
                     && SystemFonts.MessageBoxFont.FontFamily.IsStyleAvailable(FontStyle.Regular))
                 {
                     // use the special, windows-vista font style if we are running vista (using Segoe UI).
-                    label1.ForeColor = Color.FromArgb(0, 51, 153); // [ColorTranslator.FromHtml("#003399")]
+                    label1.ForeColor = ThemeColors.MainInstructionColor(SystemColors.Window);
                     label1.Font = new Font("Segoe UI", 12.0f, FontStyle.Regular, GraphicsUnit.Point);
                 }
                 else
