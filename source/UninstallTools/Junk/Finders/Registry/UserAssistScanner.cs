@@ -44,30 +44,35 @@ namespace UninstallTools.Junk.Finders.Registry
                     if (key == null)
                         continue;
 
-                    foreach (var valueName in key.GetValueNames())
-                    {
-                        // Convert the value name to a usable form
-                        var convertedName = Rot13(valueName);
-                        var guidEnd = convertedName.IndexOf('}') + 1;
-                        Guid g;
-                        if (guidEnd > 0 && GuidTools.GuidTryParse(convertedName.Substring(0, guidEnd), out g))
-                            convertedName = KnownFolders.GetKnownFolderPath(g) + convertedName.Substring(guidEnd);
-
-                        // Check for matches
-                        if (convertedName.StartsWith(target.InstallLocation,
-                            StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            var junk = new RegistryValueJunk(key.Name, valueName, target, this);
-                            junk.DisplayValueName = convertedName;
-                            junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-                            yield return junk;
-                        }
-                    }
+                    foreach (var junk in FindMatchingValues(target, key.Name, key.GetValueNames()))
+                        yield return junk;
                 }
             }
         }
 
-        private static string Rot13(string input)
+        internal IEnumerable<IJunkResult> FindMatchingValues(ApplicationUninstallerEntry target, string keyName, IEnumerable<string> valueNames)
+        {
+            foreach (var valueName in valueNames)
+            {
+                // Convert the value name to a usable form
+                var convertedName = Rot13(valueName);
+                var guidEnd = convertedName.IndexOf('}') + 1;
+                Guid g;
+                if (guidEnd > 0 && GuidTools.GuidTryParse(convertedName.Substring(0, guidEnd), out g))
+                    convertedName = KnownFolders.GetKnownFolderPath(g) + convertedName.Substring(guidEnd);
+
+                // Check for matches
+                if (PathTools.IsPathInsideInstallLocation(target.InstallLocation, convertedName))
+                {
+                    var junk = new RegistryValueJunk(keyName, valueName, target, this);
+                    junk.DisplayValueName = convertedName;
+                    junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                    yield return junk;
+                }
+            }
+        }
+
+        internal static string Rot13(string input)
         {
             if (string.IsNullOrEmpty(input))
                 return input;

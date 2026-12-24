@@ -29,23 +29,7 @@ namespace UninstallTools.Junk.Finders.Registry
             if (string.IsNullOrEmpty(target.InstallLocation))
                 return returnList;
 
-            string pathRoot;
-
-            try
-            {
-                pathRoot = Path.GetPathRoot(target.InstallLocation) ?? throw new ArgumentException("No path root for " + target.InstallLocation);
-            }
-            catch (SystemException ex)
-            {
-                Trace.WriteLine(ex);
-                return returnList;
-            }
-
-            var unrootedLocation = pathRoot.Length >= 1
-                ? target.InstallLocation.Replace(pathRoot, string.Empty)
-                : target.InstallLocation;
-
-            if (string.IsNullOrEmpty(unrootedLocation.Trim()))
+            if (!HasUsableLocation(target))
                 return returnList;
 
             try
@@ -83,6 +67,14 @@ namespace UninstallTools.Junk.Finders.Registry
             }
 
             return returnList;
+        }
+
+        /// <summary>
+        /// The location must be a folder below a drive or share root.
+        /// </summary>
+        internal static bool HasUsableLocation(ApplicationUninstallerEntry target)
+        {
+            return Klocman.Tools.PathTools.IsUsableInstallLocation(target.InstallLocation);
         }
 
         public string CategoryName => Localisation.Junk_DebugTracing_GroupName;
