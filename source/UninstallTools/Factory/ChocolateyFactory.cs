@@ -19,8 +19,8 @@ namespace UninstallTools.Factory
                 var chocoPath = PathTools.GetFullPathOfExecutable("choco.exe");
                 if (string.IsNullOrEmpty(chocoPath)) return false;
 
-                var result = StartProcessAndReadOutput(chocoPath, string.Empty);
-                if (result.StartsWith("Chocolatey", StringComparison.Ordinal))
+                var result = StartProcessAndReadOutput(chocoPath, string.Empty, QuickCommandTimeout);
+                if (result != null && result.StartsWith("Chocolatey", StringComparison.Ordinal))
                 {
                     chocoLocation = chocoPath;
                     return true;
@@ -41,7 +41,7 @@ namespace UninstallTools.Factory
 
             // Check on every reload in case Chocolatey was uninstalled since last reload
             if (!GetChocoInfo(out var chocoFullFilename)) return results;
-            var versionResult = StartProcessAndReadOutput(chocoFullFilename, "--version");
+            var versionResult = StartProcessAndReadOutput(chocoFullFilename, "--version", QuickCommandTimeout);
             if (string.IsNullOrEmpty(versionResult)) return results;
 
             var versionString = versionResult.Trim();
@@ -204,22 +204,12 @@ namespace UninstallTools.Factory
         public bool IsEnabled() => UninstallToolsGlobalConfig.ScanChocolatey;
         public string DisplayName => Localisation.Progress_AppStores_Chocolatey;
 
-        private static string StartProcessAndReadOutput(string filename, string args)
+        private static readonly TimeSpan QuickCommandTimeout = TimeSpan.FromSeconds(30);
+
+        internal static string StartProcessAndReadOutput(string filename, string args, TimeSpan? timeout = null)
         {
-            using (var process = Process.Start(new ProcessStartInfo(filename, args)
-            {
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = false,
-                CreateNoWindow = true,
-                StandardOutputEncoding = Encoding.Default
-            }))
-            {
-                var sw = Stopwatch.StartNew();
-                var output = process?.StandardOutput.ReadToEnd();
-                Trace.WriteLine($"[Performance] Running command {filename} {args} took {sw.ElapsedMilliseconds}ms");
-                return output;
-            }
+            return FactoryTools.ReadOutputOrReportTimeout(filename, args,
+                timeout ?? FactoryTools.DefaultHelperTimeout, Encoding.Default);
         }
     }
 }
