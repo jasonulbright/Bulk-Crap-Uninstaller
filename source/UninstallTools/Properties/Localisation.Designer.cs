@@ -1175,6 +1175,15 @@ namespace UninstallTools.Properties {
                 return ResourceManager.GetString("UninstallError_UninstallerReturnedCode", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This entry is uninstalled with winget, but winget.exe could not be found for the current user.
+        /// </summary>
+        internal static string UninstallError_WingetNotFound {
+            get {
+                return ResourceManager.GetString("UninstallError_WingetNotFound", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Uninstaller timed out.
