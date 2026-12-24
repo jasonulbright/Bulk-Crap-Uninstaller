@@ -286,13 +286,14 @@ namespace BulkCrapUninstallerTests.Junk
                 var result = ScanFolder(weak).Single();
                 Assert.IsFalse(result.Confidence.ConfidenceParts.Contains(ConfidenceRecords.ExplicitConnection));
 
+                // The temporary folder has a shared name in its path ("Temp"), so even evidence of ownership does not connect the folder
                 var withUninstaller = new ApplicationUninstallerEntry { InstallLocation = folder, DisplayName = "Unrelated Product" };
                 withUninstaller.UninstallString = "\"" + Path.Combine(folder, "bin", "unins000.exe") + "\"";
                 Assert.AreEqual(InstallLocationTrust.Weak, withUninstaller.GetInstallLocationTrust());
-                Assert.IsTrue(ScanFolder(withUninstaller).Single().Confidence.ConfidenceParts.Contains(ConfidenceRecords.ExplicitConnection));
+                Assert.IsFalse(ScanFolder(withUninstaller).Single().Confidence.ConfidenceParts.Contains(ConfidenceRecords.ExplicitConnection));
 
                 var named = new ApplicationUninstallerEntry { InstallLocation = folder, DisplayName = "Games Collection" };
-                Assert.IsTrue(ScanFolder(named).Single().Confidence.ConfidenceParts.Contains(ConfidenceRecords.ExplicitConnection));
+                Assert.IsFalse(ScanFolder(named).Single().Confidence.ConfidenceParts.Contains(ConfidenceRecords.ExplicitConnection));
             }
             finally
             {
