@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -51,12 +52,11 @@ namespace UninstallTools.Factory
 
             var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
 
-            foreach (var package in scan.Packages)
+            foreach (var package in scan.Packages.Where(IsListed))
             {
-                if (string.IsNullOrEmpty(package.InstallPath) || !Directory.Exists(package.InstallPath)) continue;
-
-                var result = CreateEntry(package, HelperPath, windowsPath);
-                result.InstallDate = Directory.GetCreationTime(package.InstallPath);
+                var result = CreateEntry(package, HelperPath, windowsPath, Directory.Exists);
+                if (result.InstallDate == default && result.InstallLocation != null)
+                    result.InstallDate = Directory.GetCreationTime(result.InstallLocation);
 
                 if (File.Exists(package.LogoPath))
                 {
@@ -79,14 +79,29 @@ namespace UninstallTools.Factory
         }
 
         /// <summary>
-        /// Create an entry from package data without reading the disk.
+        /// Main packages that Windows reports as usable. Packages that are disabled or not available are skipped.
         /// </summary>
-        internal static ApplicationUninstallerEntry CreateEntry(PackageRecord package, string helperPath, string windowsPath)
+        internal static bool IsListed(PackageRecord package)
+        {
+            return package.Kind == PackageKind.Main && !package.IsDisabled && !package.IsNotAvailable;
+        }
+
+        /// <summary>
+        /// Create an entry from package data. The disk is only touched through <paramref name="directoryExists"/>.
+        /// A package whose folder is missing is still listed, without an install location, so that a broken
+        /// registration can be removed.
+        /// </summary>
+        internal static ApplicationUninstallerEntry CreateEntry(PackageRecord package, string helperPath, string windowsPath,
+            Func<string, bool> directoryExists)
         {
             var fullName = package.FullName;
             var separatorIndex = fullName.IndexOf("_", StringComparison.Ordinal);
             var uninstallStr = $"\"{helperPath}\" /uninstall \"{fullName}\"";
             var isProtected = package.Signature == PackageSignature.System;
+            var hasFolder = !string.IsNullOrEmpty(package.InstallPath) && directoryExists(package.InstallPath);
+            if (!hasFolder)
+                Trace.WriteLine($"Store app {fullName} has no install folder on disk");
+
             var result = new ApplicationUninstallerEntry
             {
                 Comment = fullName,
@@ -95,15 +110,19 @@ namespace UninstallTools.Factory
                 UninstallString = uninstallStr,
                 QuietUninstallString = uninstallStr,
                 RawDisplayName = string.IsNullOrEmpty(package.DisplayName) ? fullName : package.DisplayName,
+                DisplayVersion = string.IsNullOrEmpty(package.Version) ? null : package.Version,
                 Publisher = package.PublisherDisplayName,
                 IsValid = true,
                 UninstallerKind = UninstallerType.StoreApp,
-                InstallLocation = package.InstallPath,
+                InstallLocation = hasFolder ? package.InstallPath : null,
                 IsProtected = isProtected,
                 SystemComponent = isProtected
             };
 
-            if (result.InstallLocation.StartsWith(windowsPath, StringComparison.InvariantCultureIgnoreCase))
+            if (package.InstalledDate.HasValue)
+                result.InstallDate = package.InstalledDate.Value.LocalDateTime;
+
+            if (hasFolder && result.InstallLocation.StartsWith(windowsPath, StringComparison.InvariantCultureIgnoreCase))
                 result.SystemComponent = true;
 
             return result;
