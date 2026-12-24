@@ -152,14 +152,14 @@ winget registers an uninstall command in the registry for portable packages. BCU
 - **The `persist` folder is a leftover.** Scoop keeps the data of an app in `<scoop root>\persist\<name>` and leaves it when the app is removed. BCU lists that folder in the leftover window with no confidence, so it is not checked. Check it only if you want to remove the data of the app.
 - When Scoop itself is uninstalled, BCU also offers the global Scoop folder.
 - The scan is on by default.
-- Scoop commands that do not finish within 3 minutes are stopped and reported as an error. The Scoop list is then missing from the scan.
+- Scoop commands that do not finish within 3 minutes are stopped and reported as an error. The Scoop list is then missing from the scan. A `scoop export` that timed out, did not start or exited with an error code is a failed source: BCU-console exits with 6 and removes no leftovers (see [console.md](console.md#exit-codes)).
 
 ## Chocolatey
 - BCU finds `choco.exe` on `PATH` and checks its version. Chocolatey 2 and later lists local packages with `choco list`. Older versions use the local-only switch.
 - An app is removed with `choco uninstall <name> -y -r`.
 - BCU adds a leftover item that runs the same uninstall with `-n --skipautouninstaller`. That removes the package record from Chocolatey after the original uninstaller has already run. Use it when Chocolatey still lists a package whose files are gone.
 - The scan is on by default.
-- Chocolatey commands are stopped when they do not finish. The version check has 30 seconds, the package list 3 minutes. The error is reported and the Chocolatey list is then missing from the scan.
+- Chocolatey commands are stopped when they do not finish. The version check has 30 seconds, the package list 3 minutes. The error is reported and the Chocolatey list is then missing from the scan. A Chocolatey command that timed out, did not start, exited with an error code, or returned no version or no list is a failed source: BCU-console exits with 6 and removes no leftovers (see [console.md](console.md#exit-codes)). The exit code 2 of `choco list` is not an error.
 - A leftover item that runs a Chocolatey command is `Failed` in BCU-console when the command exits with an error code. The exit codes 3010 and 1641 only ask for a restart and are not errors.
 
 ## Exit codes of uninstallers

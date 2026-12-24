@@ -41,29 +41,8 @@ namespace UninstallTools.Factory
 
             // Check on every reload in case Chocolatey was uninstalled since last reload
             if (!GetChocoInfo(out var chocoFullFilename)) return results;
-            var versionResult = StartProcessAndReadOutput(chocoFullFilename, "--version", QuickCommandTimeout);
-            if (string.IsNullOrEmpty(versionResult)) return results;
-
-            var versionString = versionResult.Trim();
-            string result;
-            if (Version.TryParse(versionString, out var version))
-            {
-                if (version >= new Version(2, 0, 0))
-                {
-                    result = StartProcessAndReadOutput(chocoFullFilename, @"list -nocolor --detail");
-                }
-                else
-                {
-                    result = StartProcessAndReadOutput(chocoFullFilename, @"list -lo -nocolor --detail");
-                }
-            }
-            else
-            {
-                Trace.WriteLine("Failed to parse Chocolatey version: " + versionString);
-                return results;
-            }
-            
-            if (string.IsNullOrEmpty(result)) return results;
+            var result = ReadPackageList((args, timeout) => FactoryTools.RunHelper(chocoFullFilename, args, timeout, Encoding.Default));
+            if (result == null) return results;
 
             foreach (var info in SplitPackageBlocks(result))
             {
@@ -114,6 +93,32 @@ namespace UninstallTools.Factory
             }
 
             return results;
+        }
+
+        /// <summary>
+        /// Ask Chocolatey for its version and for the list of local packages.
+        /// A command that timed out or failed is recorded as a failure of this source.
+        /// </summary>
+        /// <param name="run">Runs choco with the given arguments and timeout.</param>
+        /// <returns>The output of the list command, or null if the list could not be read.</returns>
+        internal static string ReadPackageList(Func<string, TimeSpan, FactoryTools.HelperRunResult> run)
+        {
+            var versionResult = FactoryTools.ReadRequiredOutput(nameof(ChocolateyFactory), "choco --version",
+                run("--version", QuickCommandTimeout), QuickCommandTimeout, false);
+            if (versionResult == null) return null;
+
+            var versionString = versionResult.Trim();
+            if (!Version.TryParse(versionString, out var version))
+            {
+                ApplicationUninstallerFactory.ReportSourceFailure(nameof(ChocolateyFactory),
+                    "choco --version returned text that is not a version: " + versionString);
+                return null;
+            }
+
+            var listArgs = version >= new Version(2, 0, 0) ? @"list -nocolor --detail" : @"list -lo -nocolor --detail";
+            // With the feature useEnhancedExitCodes, a list without results exits with 2
+            return FactoryTools.ReadRequiredOutput(nameof(ChocolateyFactory), "choco list",
+                run(listArgs, FactoryTools.DefaultHelperTimeout), FactoryTools.DefaultHelperTimeout, false, 0, 2);
         }
 
         private static readonly System.Text.RegularExpressions.Regex PackageStartRegex =
@@ -209,7 +214,7 @@ namespace UninstallTools.Factory
         internal static string StartProcessAndReadOutput(string filename, string args, TimeSpan? timeout = null)
         {
             return FactoryTools.ReadOutputOrReportTimeout(filename, args,
-                timeout ?? FactoryTools.DefaultHelperTimeout, Encoding.Default);
+                timeout ?? FactoryTools.DefaultHelperTimeout, Encoding.Default, nameof(ChocolateyFactory));
         }
     }
 }

@@ -56,17 +56,62 @@ namespace UninstallTools.Factory
         /// Run a program that writes text in the given encoding and return its output. The program is stopped
         /// together with its child processes if it does not finish within the timeout. A timeout is passed to
         /// the error reporter, because the list of the packages of that source is missing from the scan then.
+        /// With a <paramref name="source"/> the timeout is also recorded as a failure of that source.
         /// </summary>
         /// <returns>The output, also if the exit code is not 0. Null if the program did not start or did not finish.</returns>
-        internal static string ReadOutputOrReportTimeout(string filename, string args, TimeSpan timeout, Encoding encoding)
+        internal static string ReadOutputOrReportTimeout(string filename, string args, TimeSpan timeout, Encoding encoding, string source = null)
         {
             var result = RunHelper(filename, args, timeout, encoding);
             if (result.Started && !result.Finished)
             {
-                UninstallToolsGlobalConfig.ReportError(new TimeoutException(
-                    $"{Path.GetFileName(filename)} did not finish within {timeout.TotalSeconds:0} seconds and was stopped."));
+                var message = TimeoutMessage(Path.GetFileName(filename), timeout);
+                UninstallToolsGlobalConfig.ReportError(new TimeoutException(message));
+                if (source != null)
+                    ApplicationUninstallerFactory.ReportSourceFailure(source, message);
             }
             return result.Finished ? result.Output : null;
+        }
+
+        private static string TimeoutMessage(string command, TimeSpan timeout) =>
+            $"{command} did not finish within {timeout.TotalSeconds:0} seconds and was stopped.";
+
+        /// <summary>
+        /// Why the result of a package manager command cannot be used as the list of that source, or null if it can.
+        /// </summary>
+        /// <param name="command">Name of the command for the message.</param>
+        /// <param name="allowEmptyOutput">False if the command always writes text when it works.</param>
+        /// <param name="acceptedExitCodes">Exit codes of a command that worked. Only 0 if none is given.</param>
+        internal static string CommandProblem(string command, HelperRunResult result, TimeSpan timeout, bool allowEmptyOutput,
+            params int[] acceptedExitCodes)
+        {
+            if (!result.Started)
+                return $"{command} could not be started.";
+            if (!result.Finished)
+                return TimeoutMessage(command, timeout);
+            if (acceptedExitCodes.Length == 0 ? result.ExitCode != 0 : !acceptedExitCodes.Contains(result.ExitCode))
+                return $"{command} failed with exit code {result.ExitCode}.";
+            if (!allowEmptyOutput && string.IsNullOrWhiteSpace(result.Output))
+                return $"{command} returned no output.";
+            return null;
+        }
+
+        /// <summary>
+        /// Return the output of a package manager command that the list of a source depends on. A command that did
+        /// not start, did not finish, failed or returned nothing is recorded as a failure of the source, because its
+        /// packages are missing from the scan then. A timeout also goes to the error reporter.
+        /// </summary>
+        /// <returns>The output, or null after a failure was recorded.</returns>
+        internal static string ReadRequiredOutput(string source, string command, HelperRunResult result, TimeSpan timeout,
+            bool allowEmptyOutput, params int[] acceptedExitCodes)
+        {
+            var problem = CommandProblem(command, result, timeout, allowEmptyOutput, acceptedExitCodes);
+            if (problem == null)
+                return result.Output ?? string.Empty;
+
+            if (result.Started && !result.Finished)
+                UninstallToolsGlobalConfig.ReportError(new TimeoutException(problem));
+            ApplicationUninstallerFactory.ReportSourceFailure(source, problem);
+            return null;
         }
 
         internal static HelperRunResult RunHelper(string filename, string args, TimeSpan timeout, Encoding encoding)
