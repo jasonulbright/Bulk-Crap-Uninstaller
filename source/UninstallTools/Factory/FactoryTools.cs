@@ -37,7 +37,21 @@ namespace UninstallTools.Factory
         /// </summary>
         internal static string StartHelperAndReadOutput(string filename, string args, TimeSpan timeout)
         {
-            if (!File.Exists(filename)) return null;
+            var result = RunHelper(filename, args, timeout);
+            return result.Finished && result.ExitCode == 0 ? result.Output : null;
+        }
+
+        internal sealed record HelperRunResult(bool Started, bool Finished, int ExitCode, string Output);
+
+        /// <summary>
+        /// Run a helper that outputs unicode and return its exit code together with the output, also when the exit
+        /// code is not 0. A helper that does not finish within the timeout is killed together with its child
+        /// processes, and the result has Finished set to false.
+        /// </summary>
+        internal static HelperRunResult RunHelper(string filename, string args, TimeSpan timeout)
+        {
+            var notStarted = new HelperRunResult(false, false, -1, null);
+            if (!File.Exists(filename)) return notStarted;
 
             using (var process = Process.Start(new ProcessStartInfo(filename, args)
             {
@@ -48,7 +62,7 @@ namespace UninstallTools.Factory
                 StandardOutputEncoding = Encoding.Unicode
             }))
             {
-                if (process == null) return null;
+                if (process == null) return notStarted;
 
                 try
                 {
@@ -67,16 +81,16 @@ namespace UninstallTools.Factory
                     {
                         Trace.TraceWarning($"Helper {filename} {args} did not finish within {timeout.TotalSeconds:0}s and was stopped. Its results are skipped.");
                         KillHelper(process);
-                        return null;
+                        return new HelperRunResult(true, false, -1, null);
                     }
 
                     Trace.WriteLine($"[Performance] Running command {filename} {args} took {sw.ElapsedMilliseconds}ms");
-                    return process.ExitCode == 0 ? outputTask.Result : null;
+                    return new HelperRunResult(true, true, process.ExitCode, outputTask.Result);
                 }
                 catch (Win32Exception ex)
                 {
                     PremadeDialogs.GenericError(ex);
-                    return null;
+                    return notStarted;
                 }
             }
         }

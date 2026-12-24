@@ -1463,5 +1463,23 @@ namespace UninstallTools.Properties {
                 return ResourceManager.GetString("CustomNote", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Searching for Windows Store apps took too long and was stopped. The list of Store apps is incomplete..
+        /// </summary>
+        internal static string StoreApps_ScanTimedOut {
+            get {
+                return ResourceManager.GetString("StoreApps_ScanTimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Searching for Windows Store apps failed ({0}). The list of Store apps is incomplete..
+        /// </summary>
+        internal static string StoreApps_ScanFailed {
+            get {
+                return ResourceManager.GetString("StoreApps_ScanFailed", resourceCulture);
+            }
+        }
+        
     }
 }
