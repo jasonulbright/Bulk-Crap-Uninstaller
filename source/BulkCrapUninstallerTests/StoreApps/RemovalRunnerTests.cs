@@ -190,6 +190,39 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
+        public void Run_DeprovisionsWhenOnlyResourcePackagesOfTheFamilyRemain()
+        {
+            var fixture = PackageFixture.Load();
+            var main = fixture.Get(Notes);
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != OldNotes).Concat(
+            [
+                main with { FullName = "Contoso.Notes_2.1.0.0_neutral_split.language-de_8wekyb3d8bbwe", Kind = PackageKind.Resource, DependsOn = [] }
+            ]).ToList();
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(new FakeCatalog(fixture), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            CollectionAssert.AreEqual(new[] { NotesFamily }, remover.Deprovisions);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionWhenAnotherMainVersionOfTheFamilyIsInstalled()
+        {
+            var fixture = PackageFixture.Load();
+            var main = fixture.Get(Notes);
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != OldNotes).Concat(
+            [
+                main with { FullName = "Contoso.Notes_2.2.0.0_x64__8wekyb3d8bbwe", Version = "2.2.0.0", DependsOn = [] }
+            ]).ToList();
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(new FakeCatalog(fixture), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.AreEqual(1, remover.Removals.Count);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
         public void Run_DoesNotDeprovisionUnlessAskedTo()
         {
             var remover = new FakeRemover();
