@@ -76,9 +76,9 @@ namespace Klocman.IO
                 StandardOutputEncoding = Encoding.GetEncoding(850)
             };
 
-            var process = Process.Start(psi);
+            using var process = Process.Start(psi) ??
+                                throw new IOException("Dism could not be started");
 
-            Debug.Assert(process != null);
             var output = process.StandardOutput.ReadToEnd();
 
             process.WaitForExit();

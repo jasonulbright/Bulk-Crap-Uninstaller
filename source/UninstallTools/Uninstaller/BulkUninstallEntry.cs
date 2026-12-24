@@ -402,10 +402,16 @@ namespace UninstallTools.Uninstaller
         /// </summary>
         private const int TerminatedByUser = -1073741510;
 
-        private void UninstallThread(object parameters)
+        internal void UninstallThread(object parameters)
         {
-            var options = parameters as RunUninstallerOptions;
-            Debug.Assert(options != null, "options != null");
+            if (parameters is not RunUninstallerOptions options)
+            {
+                // Nothing can run without options, and the finished state keeps the task from waiting for this entry
+                CurrentStatus = UninstallStatus.Failed;
+                CurrentError = new ArgumentException("The uninstall options are missing.", nameof(parameters));
+                Finished = true;
+                return;
+            }
 
             Exception error = null;
             var retry = false;
