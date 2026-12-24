@@ -54,4 +54,13 @@
   <data name="Winget_Error_NotFound" xml:space="preserve">
     <value>winget.exe could not be found for the current user</value>
   </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. BCU has no other uninstaller for this entry</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>To remove it, run this command in a terminal that is not started as administrator: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget did not uninstall the package ({0}). The uninstaller of the application was used instead</value>
+  </data>
 </root>

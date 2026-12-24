@@ -13,6 +13,7 @@ using System.Linq;
 using System.Threading;
 using Klocman.Extensions;
 using Klocman.Localising;
+using UninstallTools.Winget;
 
 namespace UninstallTools.Uninstaller
 {
@@ -167,7 +168,7 @@ namespace UninstallTools.Uninstaller
 
                     var running =
                         AllUninstallersList.Where(x => x.CurrentStatus == UninstallStatus.Uninstalling).ToList();
-                    var runningTypes = running.Select(y => y.UninstallerEntry.UninstallerKind).ToList();
+                    var runningTypes = running.Select(y => WingetFallback.GetCollisionKind(y.UninstallerEntry)).ToList();
                     var loudBlocked = OneLoudLimit && running.Any(y => !y.IsSilentPossible);
 
                     var result = AllUninstallersList.FirstOrDefault(x =>
@@ -175,7 +176,7 @@ namespace UninstallTools.Uninstaller
                         if (x.CurrentStatus != UninstallStatus.Waiting || (loudBlocked && !x.IsSilentPossible))
                             return false;
 
-                        if (CheckForTypeCollisions(x.UninstallerEntry.UninstallerKind, runningTypes))
+                        if (CheckForTypeCollisions(WingetFallback.GetCollisionKind(x.UninstallerEntry), runningTypes))
                             return false;
 
                         if (CheckForAdvancedCollisions(x.UninstallerEntry, running.Select(y => y.UninstallerEntry)))

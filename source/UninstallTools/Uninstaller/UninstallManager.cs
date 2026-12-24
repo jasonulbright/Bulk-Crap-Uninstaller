@@ -71,18 +71,48 @@ namespace UninstallTools.Uninstaller
         /// <exception cref="FormatException">Exception while decoding or attempting to run the uninstaller command. </exception>
         public static Process RunUninstaller(this ApplicationUninstallerEntry entry, bool silentIfAvailable, bool simulate, bool safeMode = false)
         {
+            return RunUninstaller(entry, silentIfAvailable, simulate, safeMode, true, out _);
+        }
+
+        /// <summary>
+        ///     Start the uninstaller of the entry.
+        /// </summary>
+        /// <param name="allowWinget">
+        ///     If false, no command that starts winget is used. Only the uninstall commands of the entry
+        ///     that do not start winget are considered.
+        /// </param>
+        /// <param name="usedWinget">True if the started command is a winget command that BCU built.</param>
+        /// <param name="allowPreferredWinget">
+        ///     If true, the setting to prefer winget for portable packages can replace the registered command.
+        ///     The caller must then evaluate the winget exit code and handle a refusal. Other callers show
+        ///     the registered command to the user, so they must start that command.
+        /// </param>
+        /// <exception cref="IOException">Uninstaller returned error code.</exception>
+        /// <exception cref="NoWayToUninstallException">There are no usable ways of uninstalling this entry </exception>
+        /// <exception cref="FormatException">Exception while decoding or attempting to run the uninstaller command. </exception>
+        internal static Process RunUninstaller(ApplicationUninstallerEntry entry, bool silentIfAvailable, bool simulate,
+            bool safeMode, bool allowWinget, out bool usedWinget, bool allowPreferredWinget = false)
+        {
             if (entry == null) throw new ArgumentNullException(nameof(entry));
+            usedWinget = false;
             try
             {
                 ProcessStartInfo startInfo = null;
                 string fallBack = null;
 
-                if (entry.UninstallerKind == UninstallerType.Winget && !string.IsNullOrEmpty(entry.WingetProductCode))
+                if (allowWinget && entry.UninstallerKind == UninstallerType.Winget && !string.IsNullOrEmpty(entry.WingetProductCode))
                 {
                     // Build the command from the product code instead of re-parsing the registered string
                     startInfo = CreateWingetStartInfo(entry, silentIfAvailable, () => ExecutableResolver(WingetPathResolver.FileName));
+                    usedWinget = true;
                 }
-                else if (silentIfAvailable && entry.QuietUninstallPossible)
+                else if (allowWinget && allowPreferredWinget && WingetFallback.IsPreferredPortable(entry) &&
+                         TryCreateWingetStartInfoById(entry, silentIfAvailable, () => ExecutableResolver(WingetPathResolver.FileName), out startInfo))
+                {
+                    usedWinget = true;
+                }
+                else if (silentIfAvailable && entry.QuietUninstallPossible &&
+                         (allowWinget || !WingetFallback.IsWingetCommand(entry.QuietUninstallString)))
                 {
                     // Use supplied quiet uninstaller if any
                     try
@@ -100,7 +130,8 @@ namespace UninstallTools.Uninstaller
                         fallBack = entry.QuietUninstallString;
                     }
                 }
-                else if (entry.UninstallPossible)
+                else if (entry.UninstallPossible &&
+                         (allowWinget || !WingetFallback.IsWingetCommand(entry.UninstallString)))
                 {
                     // Fall back to the non-quiet uninstaller
                     try
@@ -134,12 +165,12 @@ namespace UninstallTools.Uninstaller
                 }
 
                 if (fallBack != null)
-                    return Process.Start(new ProcessStartInfo(fallBack) { UseShellExecute = true });
+                    return ProcessStarter(new ProcessStartInfo(fallBack) { UseShellExecute = true });
 
                 if (startInfo != null)
                 {
                     startInfo.UseShellExecute = true;
-                    return Process.Start(startInfo);
+                    return ProcessStarter(startInfo);
                 }
 
                 // Cant do shit, capt'n
@@ -163,6 +194,11 @@ namespace UninstallTools.Uninstaller
         ///     Resolves a bare winget file name to a full path. Replaceable so that tests do not depend on the machine.
         /// </summary>
         internal static Func<string, string> ExecutableResolver { get; set; } = _ => WingetPathResolver.Resolve();
+
+        /// <summary>
+        ///     Starts the uninstall command. Replaceable so that tests do not start a real uninstaller.
+        /// </summary>
+        internal static Func<ProcessStartInfo, Process> ProcessStarter { get; set; } = Process.Start;
 
         /// <summary>
         ///     Replace a bare "winget" file name with the full path of winget.exe, so that the process
@@ -205,6 +241,49 @@ namespace UninstallTools.Uninstaller
             {
                 WindowStyle = silent ? ProcessWindowStyle.Minimized : ProcessWindowStyle.Normal
             };
+        }
+
+        /// <summary>
+        ///     Start command for uninstalling a package that winget knows, using its exact package id.
+        /// </summary>
+        /// <returns>
+        ///     False if winget.exe could not be found, or the id can not be used as an argument. The entry
+        ///     then keeps its own uninstaller.
+        /// </returns>
+        internal static bool TryCreateWingetStartInfoById(ApplicationUninstallerEntry entry, bool silent,
+            Func<string> resolveWinget, out ProcessStartInfo startInfo)
+        {
+            startInfo = null;
+            var wingetPath = resolveWinget();
+            if (string.IsNullOrEmpty(wingetPath))
+                return false;
+
+            IReadOnlyList<string> args;
+            try
+            {
+                args = BuildWingetArgumentsById(entry, silent);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+
+            startInfo = new ProcessStartInfo(wingetPath, WingetUninstallCommand.ToCommandLine(args))
+            {
+                WindowStyle = silent ? ProcessWindowStyle.Minimized : ProcessWindowStyle.Normal
+            };
+            return true;
+        }
+
+        private static IReadOnlyList<string> BuildWingetArgumentsById(ApplicationUninstallerEntry entry, bool silent)
+        {
+            return WingetUninstallCommand.Build(new WingetUninstallOptions
+            {
+                Id = entry.WingetId,
+                Source = entry.WingetSource,
+                Silent = silent,
+                AcceptSourceAgreements = UninstallToolsGlobalConfig.WingetAcceptSourceAgreements
+            });
         }
 
         public static bool QuietUninstallerIsCLI(this ApplicationUninstallerEntry entry)

@@ -112,6 +112,7 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(checkBoxScanDrives, x => x.ScanDrives, this);
             _settings.BindControl(checkBoxScanRegistry, x => x.ScanRegistry, this);
             _settings.BindControl(checkBoxPreDefined, x => x.ScanPreDefined, this);
+            SetupWingetUninstallSettings();
 
             foreach (YesNoAsk value in Enum.GetValues(typeof(YesNoAsk)))
             {

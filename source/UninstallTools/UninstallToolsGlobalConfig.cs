@@ -259,6 +259,13 @@ namespace UninstallTools
         public static bool WingetAcceptSourceAgreements { get; set; }
 
         /// <summary>
+        ///     Uninstall with winget the applications that winget knows as portable packages, also when the entry
+        ///     has an uninstall command of its own. Off by default. If winget refuses, the entry's own
+        ///     uninstaller is used.
+        /// </summary>
+        public static bool WingetPreferForPortable { get; set; }
+
+        /// <summary>
         ///     Ask the Windows Package Manager which installed programs it manages, and add the package id, source
         ///     and newest version to the matching entries. Needs the network for the source data.
         /// </summary>
