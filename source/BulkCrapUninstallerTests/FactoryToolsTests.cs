@@ -39,7 +39,7 @@ namespace BulkCrapUninstallerTests
         public void StartHelperAndReadOutput_KillsHelperThatExceedsTimeout()
         {
             // The marker makes the ping command line unique so it can be found afterwards
-            var marker = "127.0.0." + (10 + Environment.TickCount % 200);
+            var marker = "127.0.0." + (Random.Shared.Next(10, 250));
             var args = $"/c ping -n 40 {marker} > nul";
             var sw = Stopwatch.StartNew();
 
