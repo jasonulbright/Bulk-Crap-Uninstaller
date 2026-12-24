@@ -248,7 +248,7 @@ namespace UninstallTools.Junk.Finders.Registry
             foreach (var valueName in key.GetValueNames())
             {
                 // The MRUList value holds the order of the other values, not a program name
-                if (valueName.Equals("MRUList", StringComparison.OrdinalIgnoreCase)) continue;
+                if (string.IsNullOrEmpty(valueName) || valueName.Equals("MRUList", StringComparison.OrdinalIgnoreCase)) continue;
 
                 if (RegistryValueJunk.CanBackup(key.GetValueKind(valueName)) && key.GetValue(valueName) is string valueData)
                     results.Add(new AssociationValue(key.Name, valueName, valueData));
