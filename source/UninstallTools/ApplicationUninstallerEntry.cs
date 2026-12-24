@@ -375,7 +375,7 @@ namespace UninstallTools
         ///     How far the install location can be trusted as the folder of this application alone.
         ///     Computed once and remembered; a junk scan prepares it for all entries so that shared folders are recognized.
         /// </summary>
-        internal Junk.InstallLocationTrust GetInstallLocationTrust()
+        public Junk.InstallLocationTrust GetInstallLocationTrust()
         {
             return Junk.InstallLocationTrustClassifier.GetTrust(this);
         }
