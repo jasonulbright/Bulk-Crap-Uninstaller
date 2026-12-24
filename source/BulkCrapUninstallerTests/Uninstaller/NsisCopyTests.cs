@@ -115,6 +115,44 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
+        public void CleanUpNsisCopy_DeletesTheCopyOfAStoppedProcess()
+        {
+            var uninstaller = MakeUninstaller("a", "content");
+            using var process = NsisEntry("Fixture", uninstaller).RunUninstaller(false, false);
+            var folder = Path.GetDirectoryName(_started.Single().FileName);
+            process.Kill(true);
+            process.WaitForExit();
+
+            UninstallManager.CleanUpNsisCopy(process);
+
+            Assert.IsFalse(Directory.Exists(folder));
+        }
+
+        [TestMethod]
+        public void TerminatedRun_LeavesNoCopy()
+        {
+            var uninstaller = MakeUninstaller("a", "content");
+            var entry = new BulkUninstallEntry(NsisEntry("Fixture", uninstaller), false, UninstallStatus.Waiting);
+            entry.RunUninstaller(new BulkUninstallEntry.RunUninstallerOptions(false, false, false, false, null));
+            var limit = Stopwatch.StartNew();
+            while (_started.Count == 0)
+            {
+                Assert.IsLessThan(10, limit.Elapsed.TotalSeconds, "The uninstaller did not start.");
+                Thread.Sleep(20);
+            }
+            var folder = Path.GetDirectoryName(_started[0].FileName);
+
+            entry.SkipWaiting(true);
+            while (entry.IsRunning)
+            {
+                Assert.IsLessThan(30, limit.Elapsed.TotalSeconds, "The uninstall did not end.");
+                Thread.Sleep(50);
+            }
+
+            Assert.IsFalse(Directory.Exists(folder));
+        }
+
+        [TestMethod]
         public void StartFails_CopyIsDeletedAtOnce()
         {
             var uninstaller = MakeUninstaller("a", "content");

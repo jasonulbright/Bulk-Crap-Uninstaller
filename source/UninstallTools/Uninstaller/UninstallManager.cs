@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.ComponentModel;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading;
 using Klocman.Extensions;
@@ -351,7 +352,20 @@ namespace UninstallTools.Uninstaller
 
         private const string NsisCopyFolderPrefix = "BCU";
 
-        private static readonly Regex NsisCopyFolderName = new("^BCU[0-9a-f]{12}$", RegexOptions.CultureInvariant);
+        private static readonly Regex NsisCopyFolderName = new("^BCU[0-9a-f]{12}\\z", RegexOptions.CultureInvariant);
+
+        private static readonly ConditionalWeakTable<Process, string> CopyFolders = new();
+
+        /// <summary>
+        ///     Delete the copy of the NSIS uninstaller that the process runs from, if it has one. The exit event
+        ///     does not fire for a process object that was disposed before the process ended, for example after
+        ///     the process was stopped, so the caller that ends the run calls this as well.
+        /// </summary>
+        internal static void CleanUpNsisCopy(Process process)
+        {
+            if (process != null && CopyFolders.TryGetValue(process, out var folder))
+                DeleteNsisCopyFolder(folder);
+        }
 
         private static Process StartAndCleanUpCopy(ProcessStartInfo startInfo, string copyFolder)
         {
@@ -372,6 +386,7 @@ namespace UninstallTools.Uninstaller
             if (process == null)
                 return null;
 
+            CopyFolders.AddOrUpdate(process, copyFolder);
             try
             {
                 process.Exited += (_, _) => DeleteNsisCopyFolder(copyFolder);
