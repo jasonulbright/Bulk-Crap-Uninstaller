@@ -185,7 +185,7 @@ Administrator rights:
  without it those sources fail and ""junk remove"" (also --dry-run) exits with 6. Without
  elevation some applications and details cannot be read, so the list can be incomplete (a note is
  printed and the JSON field ""Elevated"" is false). ""uninstall"" (without /N) and ""junk remove""
- (without --dry-run) need an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped, running ones finish.
+ (without --dry-run) need an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped and running ones get up to 60 seconds to finish. Those still running after that are left running (not stopped), listed as ""Uninstalling"" in the results and in ""StillRunning"" of the JSON result, and the exit code is 1223. A second Ctrl+C reports them the same way and exits at once.
 
 Exit codes:
  0	- The operation completed successfully.
@@ -207,7 +207,8 @@ Exit codes:
 	  options that ""junk remove"" refuses (see above).
  740	- The command needs administrator rights and the program was not started elevated.
  1168	- No installed application matched the uninstall list or the selection.
- 1223	- The operation was canceled by the user (answering no, or Ctrl+C).";
+ 1223	- The operation was canceled by the user (answering no, or Ctrl+C). After Ctrl+C, uninstallers that were
+	  still running are not stopped: they are listed in the result and the console exits without them.";
 
         private static void ShowHelp(TextWriter writer) => writer.WriteLine(HelpText);
 
@@ -265,6 +266,7 @@ Exit codes:
 
         private static volatile bool _cancelRequested;
         private static volatile BulkUninstallTask _activeTask;
+        private static volatile UninstallEnvelope _activeReport;
         private static volatile bool _scanning;
         private static volatile bool _prompting;
 
@@ -377,16 +379,16 @@ Exit codes:
             if (_cancelRequested)
             {
                 Console.Error.WriteLine("Second cancel request: exiting now.");
-                Environment.Exit(ExitCodes.Cancelled);
+                ReportAndExitNow(_activeTask);
             }
             _cancelRequested = true;
 
             var task = _activeTask;
             if (task != null)
             {
-                task.Aborted = true;
+                task.StopStarting = true;
                 Console.Error.WriteLine();
-                Console.Error.WriteLine("Cancelling: waiting uninstallers are skipped, running ones are allowed to finish. Press Ctrl+C again to exit immediately.");
+                Console.Error.WriteLine($"Cancelling: waiting uninstallers are skipped, running ones are allowed to finish (for up to {UninstallWait.DefaultGrace.TotalSeconds:0} seconds, then they are left running and reported). Press Ctrl+C again to exit immediately.");
             }
             else if (_scanning || _prompting)
             {
@@ -675,20 +677,20 @@ Exit codes:
                 }
             };
 
+            _activeReport = report;
             _activeTask = task;
             task.Start();
-            done.Wait();
+            var stillRunning = UninstallWait.Run(task, done, () => _cancelRequested, UninstallWait.DefaultGrace, TimeSpan.FromMilliseconds(200));
             _activeTask = null;
 
-            report.Results = task.AllUninstallersList.Select(x => new UninstallResult
-            {
-                DisplayName = x.UninstallerEntry.DisplayName,
-                Status = x.CurrentStatus.ToString(),
-                Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry)
-            }).ToList();
+            report.Results = BuildResults(task, stillRunning);
+            report.StillRunning = stillRunning.Select(x => x.UninstallerEntry.DisplayName).ToList();
 
             if (_cancelRequested)
-                return Finish(report, ExitCodes.Cancelled);
+            {
+                var cancelled = Finish(report, ExitCodes.Cancelled, StillRunningMessage(report.StillRunning));
+                return UninstallWait.ExitIfStillRunning(stillRunning, cancelled, FlushOutput, Environment.Exit);
+            }
 
             var junkFailures = 0;
             var incomplete = args.JunkLevel == null ? null : JunkExecutor.IncompleteScanProblem(_sourceFailures);
@@ -962,9 +964,62 @@ Exit codes:
             return apps.Count > shown ? $"{text}; and {apps.Count - shown} more" : text;
         }
 
+        private static List<UninstallResult> BuildResults(BulkUninstallTask task, IReadOnlyCollection<BulkUninstallEntry> stillRunning) =>
+            task.AllUninstallersList.Select(x => stillRunning.Contains(x)
+                ? new UninstallResult
+                {
+                    DisplayName = x.UninstallerEntry.DisplayName,
+                    Status = UninstallStatus.Uninstalling.ToString(),
+                    Error = UninstallWait.StillRunningNote(UninstallWait.DefaultGrace)
+                }
+                : new UninstallResult
+                {
+                    DisplayName = x.UninstallerEntry.DisplayName,
+                    Status = x.CurrentStatus.ToString(),
+                    Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry)
+                }).ToList();
+
+        private static string StillRunningMessage(IReadOnlyCollection<string> names) => names.Count == 0 ? null :
+            $"{names.Count} uninstaller(s) still run and were not stopped: {string.Join("; ", names)}";
+
+        private static void FlushOutput()
+        {
+            try
+            {
+                _data.Flush();
+                Console.Error.Flush();
+            }
+            catch (IOException) { }
+        }
+
+        private static readonly object _finishLock = new();
+        private static bool _resultWritten;
+
+        /// <summary>A second Ctrl+C: write the result with the uninstallers that still run, then exit.</summary>
+        private static void ReportAndExitNow(BulkUninstallTask task)
+        {
+            var report = _activeReport;
+            if (report != null && task != null)
+            {
+                var running = task.AllUninstallersList.Where(x => x.IsRunning).ToList();
+                report.Results = BuildResults(task, running);
+                report.StillRunning = running.Select(x => x.UninstallerEntry.DisplayName).ToList();
+                Finish(report, ExitCodes.Cancelled, StillRunningMessage(report.StillRunning));
+                FlushOutput();
+            }
+            Environment.Exit(ExitCodes.Cancelled);
+        }
+
         /// <summary>Print the final result in the selected format and return the exit code.</summary>
         private static int Finish(UninstallEnvelope report, int exitCode, string error = null)
         {
+            lock (_finishLock)
+            {
+                // The result is written once, whichever of the main thread and a second Ctrl+C gets here first
+                if (_resultWritten)
+                    return exitCode;
+                _resultWritten = true;
+            }
             JsonOutput.Fill(report, "uninstall", exitCode, _isElevated, error);
             report.Cancelled = exitCode == ExitCodes.Cancelled;
 
