@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Klocman.Tools;
 using UninstallTools.Factory;
 
 namespace BulkCrapUninstallerTests
@@ -58,6 +59,26 @@ namespace BulkCrapUninstallerTests
             StringAssert.Contains(output, "ran");
             Assert.IsNotNull(recorded);
             Assert.AreEqual("uninstall" + Environment.NewLine + "foo" + Environment.NewLine, recorded);
+        }
+
+        [TestMethod]
+        public void MakeScoopCommand_ScriptPathWithSpacesAndUnicode_RunsTheScript()
+        {
+            var output = RunFakeScoop("Pr\u00f3gram S\u00e7oop \u65e5\u672c", "uninstall foo --global", out var recorded);
+
+            StringAssert.Contains(output, "ran");
+            Assert.AreEqual("uninstall" + Environment.NewLine + "foo" + Environment.NewLine + "--global" + Environment.NewLine, recorded);
+        }
+
+        [TestMethod]
+        public void MakeScoopCommand_UninstallString_SurvivesParsing()
+        {
+            var script = @"C:\Users\Jane Doe\scoop\shims\scoop.ps1";
+            var text = ScoopFactory.MakeScoopCommand(@"C:\Windows\powershell.exe", script, ScoopFactory.GetUninstallArguments("git", true)).ToString();
+
+            Assert.IsTrue(ProcessStartCommand.TryParse(text, out var parsed));
+            Assert.AreEqual(@"C:\Windows\powershell.exe", parsed.FileName);
+            Assert.AreEqual("-NoProfile -ExecutionPolicy Unrestricted -File \"" + script + "\" uninstall git --global", parsed.Arguments);
         }
 
         [TestMethod]
