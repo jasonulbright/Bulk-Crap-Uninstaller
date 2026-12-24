@@ -105,6 +105,40 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
+        public void SendDuringStop_IsNotBlockedByTheWaitForTheDaemon()
+        {
+            var daemon = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c ping -n 30 127.0.0.1 >nul")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            });
+            try
+            {
+                var task = NewTask();
+                task.AttachDaemonProcess(daemon);
+                task.AttachDaemonWriter(new StringWriter());
+
+                // The daemon does not exit after "stop", so the stop waits for it
+                var stopping = Task.Run(task.StopAutomationDaemon);
+                Thread.Sleep(500);
+
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                task.SendProcessesToWatchToDeamon([1]);
+
+                Assert.IsLessThan(2, sw.Elapsed.TotalSeconds);
+                Assert.IsFalse(stopping.IsCompleted, "The stop should still be waiting.");
+                stopping.Wait();
+            }
+            finally
+            {
+                if (!daemon.HasExited)
+                    daemon.Kill(true);
+                daemon.Dispose();
+            }
+        }
+
+        [TestMethod]
         public void ClosedWriter_DoesNotThrow()
         {
             var task = NewTask();

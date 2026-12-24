@@ -220,39 +220,44 @@ namespace UninstallTools.Uninstaller
 
         internal void StopAutomationDaemon()
         {
+            NamedPipeClientStream client;
+            TextWriter writer;
+            Process daemon;
+
+            // Only take the fields under the lock. Waiting for the daemon must not block the senders.
             lock (_daemonLock)
             {
-                try
-                {
-                    var client = _client;
-                    var writer = _writer;
-                    _client = null;
-                    _writer = null;
-
-                    using (client)
-                    using (writer)
-                    {
-                        writer?.WriteLine(@"stop");
-                    }
-
-                    if (_quietUninstallDaemonProcess != null && !_quietUninstallDaemonProcess.HasExited)
-                    {
-                        // Without a connection the daemon can not be told to stop, so waiting would only delay the end
-                        if (writer == null)
-                            _quietUninstallDaemonProcess.Kill();
-                        else
-                            _quietUninstallDaemonProcess.WaitForExit(7000);
-                    }
-                }
-                catch (SystemException ex)
-                {
-                    Trace.WriteLine(@"Failed to peacefully close automatizer daemon: " + ex);
-
-                    try { _quietUninstallDaemonProcess?.Kill(); }
-                    catch (SystemException) { }
-                }
-
+                client = _client;
+                writer = _writer;
+                daemon = _quietUninstallDaemonProcess;
+                _client = null;
+                _writer = null;
                 _quietUninstallDaemonProcess = null;
+            }
+
+            try
+            {
+                using (client)
+                using (writer)
+                {
+                    writer?.WriteLine(@"stop");
+                }
+
+                if (daemon != null && !daemon.HasExited)
+                {
+                    // Without a connection the daemon can not be told to stop, so waiting would only delay the end
+                    if (writer == null)
+                        daemon.Kill();
+                    else
+                        daemon.WaitForExit(7000);
+                }
+            }
+            catch (SystemException ex)
+            {
+                Trace.WriteLine(@"Failed to peacefully close automatizer daemon: " + ex);
+
+                try { daemon?.Kill(); }
+                catch (SystemException) { }
             }
         }
 
