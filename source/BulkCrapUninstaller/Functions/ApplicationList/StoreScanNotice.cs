@@ -53,11 +53,15 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 AutoSize = false,
                 IsLink = true,
                 LinkBehavior = LinkBehavior.HoverUnderline,
-                LinkColor = ThemeColors.LinkColor(statusStrip.BackColor),
-                ActiveLinkColor = ThemeColors.LinkColor(statusStrip.BackColor),
-                VisitedLinkColor = ThemeColors.VisitedLinkColor(statusStrip.BackColor),
                 Visible = false
             };
+            // Light colors keep the defaults of the control
+            if (ThemeColors.IsDark(statusStrip.BackColor))
+            {
+                Label.LinkColor = ThemeColors.LinkColor(statusStrip.BackColor);
+                Label.ActiveLinkColor = ThemeColors.ActiveLinkColor(statusStrip.BackColor);
+                Label.VisitedLinkColor = ThemeColors.VisitedLinkColor(statusStrip.BackColor);
+            }
             Label.Click += (_, _) => ShowMessages();
 
             MenuItem = new ToolStripMenuItem

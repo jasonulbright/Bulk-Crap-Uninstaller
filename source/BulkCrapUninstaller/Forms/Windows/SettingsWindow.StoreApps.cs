@@ -89,14 +89,13 @@ namespace BulkCrapUninstaller.Forms
         /// </summary>
         internal static void WrapToParentWidth(CheckBox box)
         {
-            // Check glyph, its gap and some room for the rendering differences
-            const int glyphWidth = 20;
-
             box.AutoSize = false;
 
             void Update()
             {
                 if (box.Parent == null) return;
+                // Check glyph, its gap and some room for the rendering differences. The glyph grows with the DPI.
+                var glyphWidth = (int)System.Math.Ceiling(20 * (box.DeviceDpi / 96.0));
                 var oneLine = box.GetPreferredSize(System.Drawing.Size.Empty).Height;
                 var textWidth = System.Math.Max(1, box.Parent.DisplayRectangle.Width - box.Margin.Horizontal - box.Padding.Horizontal - glyphWidth);
                 var textHeight = TextRenderer.MeasureText(box.Text, box.Font,

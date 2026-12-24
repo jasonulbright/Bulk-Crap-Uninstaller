@@ -125,7 +125,7 @@ namespace BulkCrapUninstallerTests
             ThemeColors.ApplyLinkColors(root);
 
             Assert.AreEqual(ThemeColors.LinkColor(DarkControl).ToArgb(), link.LinkColor.ToArgb());
-            Assert.AreEqual(ThemeColors.LinkColor(DarkControl).ToArgb(), link.ActiveLinkColor.ToArgb());
+            Assert.AreEqual(ThemeColors.ActiveLinkColor(DarkControl).ToArgb(), link.ActiveLinkColor.ToArgb());
             Assert.AreEqual(ThemeColors.VisitedLinkColor(DarkControl).ToArgb(), link.VisitedLinkColor.ToArgb());
             Assert.IsGreaterThanOrEqualTo(4.5, Contrast(link.LinkColor, DarkControl));
         }
@@ -138,6 +138,32 @@ namespace BulkCrapUninstallerTests
 
             Assert.IsGreaterThanOrEqualTo(4.5, Contrast(notice.Label.LinkColor, DarkControl));
             Assert.IsGreaterThanOrEqualTo(4.5, Contrast(notice.Label.VisitedLinkColor, DarkControl));
+        }
+
+        [TestMethod]
+        public void ApplyLinkColors_KeepsTheDefaultsOnLightColors()
+        {
+            using var root = new System.Windows.Forms.Panel { BackColor = Color.FromArgb(240, 240, 240) };
+            using var link = new System.Windows.Forms.LinkLabel();
+            var defaults = (link.LinkColor.ToArgb(), link.ActiveLinkColor.ToArgb(), link.VisitedLinkColor.ToArgb(), link.DisabledLinkColor.ToArgb());
+            root.Controls.Add(link);
+
+            ThemeColors.ApplyLinkColors(root);
+
+            Assert.AreEqual(defaults, (link.LinkColor.ToArgb(), link.ActiveLinkColor.ToArgb(), link.VisitedLinkColor.ToArgb(), link.DisabledLinkColor.ToArgb()));
+        }
+
+        [TestMethod]
+        public void ApplyLinkColors_DarkColorsAlsoCoverActiveAndDisabledLinks()
+        {
+            using var root = new System.Windows.Forms.Panel { BackColor = DarkControl };
+            using var link = new System.Windows.Forms.LinkLabel();
+            root.Controls.Add(link);
+
+            ThemeColors.ApplyLinkColors(root);
+
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(link.ActiveLinkColor, DarkControl));
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(link.DisabledLinkColor, DarkControl));
         }
     }
 }
