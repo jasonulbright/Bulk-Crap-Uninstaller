@@ -137,25 +137,7 @@ namespace BulkCrapUninstaller.Functions
         /// </summary>
         internal static string[] PrepareProcessFilters(IEnumerable<string> filters)
         {
-            var result = new List<string>();
-            foreach (var raw in filters)
-            {
-                if (string.IsNullOrWhiteSpace(raw)) continue;
-
-                var filter = raw.Trim().Trim('"').Trim().TrimEnd('\\', '/');
-                if (filter.Length == 0 || IsServerOnlyPath(filter) || PathTools.IsDriveRoot(filter)
-                    || UninstallToolsGlobalConfig.IsKnownFolder(filter))
-                    continue;
-
-                result.Add(filter);
-            }
-            return result.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        }
-
-        // A UNC path with a server name but no share is not a valid path and would otherwise be kept as a filter
-        private static bool IsServerOnlyPath(string path)
-        {
-            return path.StartsWith(@"\\", StringComparison.Ordinal) && path.IndexOf('\\', 2) < 0;
+            return ProcessPathFilter.Prepare(filters);
         }
 
         /// <summary>
@@ -163,10 +145,7 @@ namespace BulkCrapUninstaller.Functions
         /// </summary>
         internal static bool IsPathInsideFilter(string path, string filter)
         {
-            if (string.IsNullOrEmpty(path) || string.IsNullOrEmpty(filter) || !path.StartsWith(filter, StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            return path.Length == filter.Length || path[filter.Length] == '\\' || path[filter.Length] == '/';
+            return ProcessPathFilter.IsPathInside(path, filter);
         }
 
         private static int[] GetRelatedProcessIds(string[] filters, bool doNotKillSteam)
