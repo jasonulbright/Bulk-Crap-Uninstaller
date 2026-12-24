@@ -64,10 +64,23 @@ namespace UninstallTools.Winget
             if (IsAbsolute(programFiles))
             {
                 var packages = getDirectories(Path.Combine(programFiles, "WindowsApps"), "Microsoft.DesktopAppInstaller_*__8wekyb3d8bbwe");
-                // Newest folder name first, so a newer version wins
-                foreach (var package in packages.OrderByDescending(x => x, StringComparer.OrdinalIgnoreCase))
+                // Newest version first. Version numbers are compared as numbers, not as text
+                foreach (var package in packages
+                             .OrderByDescending(GetPackageVersion)
+                             .ThenByDescending(x => x, StringComparer.OrdinalIgnoreCase))
                     yield return Path.Combine(package, FileName);
             }
+        }
+
+        /// <summary>
+        ///     Version part of a folder named Microsoft.DesktopAppInstaller_&lt;version&gt;_&lt;arch&gt;__&lt;publisher id&gt;.
+        ///     A name without a readable version sorts last.
+        /// </summary>
+        private static Version GetPackageVersion(string package)
+        {
+            var name = Path.GetFileName((package ?? "").TrimEnd('\\', '/'));
+            var parts = name.Split('_');
+            return parts.Length > 1 && Version.TryParse(parts[1], out var version) ? version : new Version(0, 0);
         }
 
         private static bool IsAbsolute(string path)
