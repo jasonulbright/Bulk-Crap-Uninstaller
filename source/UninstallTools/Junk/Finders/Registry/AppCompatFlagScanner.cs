@@ -3,7 +3,6 @@
     Apache License Version 2.0
 */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Klocman.Tools;
@@ -41,17 +40,21 @@ namespace UninstallTools.Junk.Finders.Registry
                     if (key == null)
                         continue;
 
-                    foreach (var valueName in key.GetValueNames())
-                    {
-                        // Check for matches
-                        if (valueName.StartsWith(target.InstallLocation,
-                            StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            var junk = new RegistryValueJunk(key.Name, valueName, target, this);
-                            junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-                            yield return junk;
-                        }
-                    }
+                    foreach (var junk in FindMatchingValues(target, key.Name, key.GetValueNames()))
+                        yield return junk;
+                }
+            }
+        }
+
+        internal IEnumerable<IJunkResult> FindMatchingValues(ApplicationUninstallerEntry target, string keyName, IEnumerable<string> valueNames)
+        {
+            foreach (var valueName in valueNames)
+            {
+                if (PathTools.IsPathInsideInstallLocation(target.InstallLocation, valueName))
+                {
+                    var junk = new RegistryValueJunk(keyName, valueName, target, this);
+                    junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                    yield return junk;
                 }
             }
         }

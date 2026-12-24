@@ -395,5 +395,120 @@ namespace Klocman.Tools
 
             return subPath.StartsWith(basePath + '/', StringComparison.InvariantCultureIgnoreCase) || includeExactMatch && subPath.Equals(basePath, StringComparison.InvariantCultureIgnoreCase);
         }
+
+        /// <summary>
+        /// Check if a path found in a registry value or a file points to or into an install location.
+        /// Only whole path segments match, so "C:\App" does not match "C:\App2\file.exe". A location that is a drive or share root
+        /// matches nothing, and neither does a path that is not fully qualified.
+        /// </summary>
+        public static bool IsPathInsideInstallLocation(string installLocation, string path)
+        {
+            if (!IsUsableInstallLocation(installLocation) || string.IsNullOrWhiteSpace(path)) return false;
+
+            path = path.Trim().Trim('"').Trim();
+            if (!IsFullyQualifiedSafe(path)) return false;
+
+            return SubPathIsInsideBasePath(installLocation.Trim().Trim('"').Trim(), path, true, true);
+        }
+
+        /// <summary>
+        /// True if the location is a fully qualified path that is not the root of a drive or share (or a server name alone).
+        /// </summary>
+        public static bool IsUsableInstallLocation(string installLocation)
+        {
+            if (string.IsNullOrWhiteSpace(installLocation)) return false;
+
+            installLocation = installLocation.Trim().Trim('"').Trim();
+            return IsFullyQualifiedSafe(installLocation) && !IsRootOrServerOnly(installLocation);
+        }
+
+        /// <summary>
+        /// Check if path is the same as, or inside of, basePath. Only whole path segments match.
+        /// Unlike <see cref="IsPathInsideInstallLocation"/> a drive or share root as the base matches everything on it,
+        /// for checks that protect a folder from being offered for removal.
+        /// </summary>
+        public static bool IsPathAtOrInside(string basePath, string path)
+        {
+            if (string.IsNullOrWhiteSpace(basePath) || string.IsNullOrWhiteSpace(path)) return false;
+
+            if (IsDriveRoot(basePath))
+            {
+                try
+                {
+                    return string.Equals(Path.GetPathRoot(Path.GetFullPath(basePath.Trim().Trim('"'))),
+                        Path.GetPathRoot(Path.GetFullPath(path.Trim().Trim('"'))), StringComparison.OrdinalIgnoreCase);
+                }
+                catch (SystemException) { return false; }
+            }
+
+            return SubPathIsInsideBasePath(basePath, path, true, true);
+        }
+
+        /// <summary>
+        /// Check if text (for example the data of a registry value) contains the path as whole segments.
+        /// With <paramref name="allowUnrooted"/> the path without its drive letter also matches, but only where it is not
+        /// preceded by another drive letter, so it finds volume relative paths like "\Device\HarddiskVolume3\App" and not "D:\App".
+        /// UNC paths are never searched unrooted. The match must start at the start of the text or after a separator and end at the end of the text or
+        /// at a separator, so "C:\App" is not found in "C:\App2". Drive and share roots match nothing.
+        /// </summary>
+        public static bool ContainsPathSegments(string text, string path, bool allowUnrooted = false)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrWhiteSpace(path)) return false;
+
+            path = path.Trim().Trim('"').Trim();
+            if (IsRootOrServerOnly(path)) return false;
+
+            var needles = new List<(string Text, char[] BoundaryBefore)> { (path.TrimEnd('\\', '/'), ContainsBoundaryBefore) };
+            var root = Path.GetPathRoot(path);
+            if (allowUnrooted && !string.IsNullOrEmpty(root) && !root.StartsWith(@"\\", StringComparison.Ordinal) && !root.StartsWith("//", StringComparison.Ordinal))
+                needles.Add((path.Substring(root.Length).Trim('\\', '/'), ContainsBoundaryBeforeUnrooted));
+
+            foreach (var (needle, boundaryBefore) in needles)
+            {
+                if (needle.Length == 0) continue;
+
+                var index = 0;
+                while ((index = text.IndexOf(needle, index, StringComparison.OrdinalIgnoreCase)) >= 0)
+                {
+                    var end = index + needle.Length;
+                    var startsOnBoundary = index == 0 || boundaryBefore.Contains(text[index - 1]);
+                    // Only a volume relative path has no drive letter: the match must start the text or follow an NT volume name
+                    if (startsOnBoundary && ReferenceEquals(boundaryBefore, ContainsBoundaryBeforeUnrooted) && index > 1
+                        && !FollowsNtVolumeName(text, index))
+                        startsOnBoundary = false;
+                    var endsOnBoundary = end == text.Length || ContainsBoundaryAfter.Contains(text[end]);
+                    if (startsOnBoundary && endsOnBoundary) return true;
+                    index++;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool FollowsNtVolumeName(string text, int index)
+        {
+            var volumeEnd = index - 1;
+            var volumeStart = text.LastIndexOfAny(['\\', '/'], volumeEnd - 1) + 1;
+            var volume = text.Substring(volumeStart, volumeEnd - volumeStart);
+            return volume.StartsWith("HarddiskVolume", StringComparison.OrdinalIgnoreCase)
+                   || volume.StartsWith("Volume{", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static readonly char[] ContainsBoundaryBefore = ['\\', '/', '"', '\'', ' ', '|', '=', ';'];
+        private static readonly char[] ContainsBoundaryBeforeUnrooted = ['\\', '/'];
+        private static readonly char[] ContainsBoundaryAfter = ['\\', '/', '"', '\'', '|', ';'];
+
+        private static bool IsFullyQualifiedSafe(string path)
+        {
+            try { return Path.IsPathFullyQualified(path); }
+            catch (ArgumentException) { return false; }
+        }
+
+        private static bool IsRootOrServerOnly(string path)
+        {
+            if (IsDriveRoot(path)) return true;
+            if (!path.StartsWith(@"\\", StringComparison.Ordinal) && !path.StartsWith("//", StringComparison.Ordinal)) return false;
+            return path.Substring(2).Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries).Length <= 2;
+        }
     }
 }
