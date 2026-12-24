@@ -4,6 +4,7 @@
 */
 
 using System.Drawing;
+using BrightIdeasSoftware;
 using BulkCrapUninstaller.Properties;
 using Klocman.Resources;
 using UninstallTools;
@@ -12,7 +13,22 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 {
     internal static class ApplicationListConstants
     {
-        public static ApplicationListColors Colors => Settings.Default.MiscColorblind ? ApplicationListColors.ColorBlind : ApplicationListColors.Normal;
+        public static ApplicationListColors Colors => ApplicationListColors.Get(Settings.Default.MiscColorblind, DarkModeColors.UsesDarkColors);
+
+        /// <summary>
+        /// The treemap draws on its own black background and shows no text, so it keeps the light colors.
+        /// </summary>
+        public static ApplicationListColors TreemapColors => ApplicationListColors.Get(Settings.Default.MiscColorblind, false);
+
+        /// <summary>
+        /// Get the text color for a row with the given background color.
+        /// Empty means that the row keeps the default text color.
+        /// </summary>
+        public static Color GetRowTextColor(Color rowBackColor, bool darkList)
+        {
+            if (!darkList || rowBackColor.IsEmpty) return Color.Empty;
+            return DarkModeColors.ReadableTextColor(rowBackColor);
+        }
 
         public static string GetApplicationCertificateText(ApplicationUninstallerEntry entry)
         {
@@ -79,24 +95,24 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         public static Color GetApplicationTreemapColor(ApplicationUninstallerEntry entry)
         {
             if (entry.UninstallerKind == UninstallerType.WindowsFeature)
-                return Colors.WindowsFeatureColor;
+                return TreemapColors.WindowsFeatureColor;
 
             if (entry.UninstallerKind == UninstallerType.StoreApp)
-                return Colors.WindowsStoreAppColor;
+                return TreemapColors.WindowsStoreAppColor;
 
             if (entry.IsOrphaned)
-                return Colors.UnregisteredColor;
+                return TreemapColors.UnregisteredColor;
 
             if (!entry.IsValid)
-                return Colors.InvalidColor;
+                return TreemapColors.InvalidColor;
 
             if (Settings.Default.AdvancedTestCertificates)
             {
                 var result = entry.IsCertificateValid(true);
                 if (result.HasValue)
                     return result.Value
-                        ? Colors.VerifiedColor
-                        : Colors.UnverifiedColor;
+                        ? TreemapColors.VerifiedColor
+                        : TreemapColors.UnverifiedColor;
             }
 
             return Color.White;
