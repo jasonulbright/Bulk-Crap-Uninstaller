@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>winget не знайшов пакет</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>winget знайшов кілька відповідних пакетів</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>winget потребує прав адміністратора</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>winget не має відомостей про видалення цього пакета</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>Деінсталятор, запущений winget, завершився помилкою</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>Угоди джерел winget не прийнято</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>winget не зміг видалити портативний пакет</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>winget не зміг видалити один або кілька пакетів</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>winget не дозволяє цю дію з облікового запису адміністратора для пакета, установленого для одного користувача</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>Програма запущена. Закрийте її та повторіть спробу</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>Для завершення видалення потрібне перезавантаження</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>winget повернув код помилки {0}</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>winget не завершив роботу вчасно</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>winget.exe не знайдено для поточного користувача</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. BCU не має іншого деінсталятора для цього запису</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>Щоб видалити його, виконайте цю команду в терміналі, запущеному не від імені адміністратора: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget не видалив пакет ({0}). Натомість використано деінсталятор програми</value>
+  </data>
+</root>

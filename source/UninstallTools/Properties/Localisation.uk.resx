@@ -581,4 +581,138 @@
     <value>Може належати іншій програмі зі схожою назвою</value>
     <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>Цей запис видаляється за допомогою winget, але winget.exe не знайдено для поточного користувача</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>Один пошук знайшов підозріло багато елементів, збіг, імовірно, надто широкий</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>Назва збігається з назвою теки встановлення</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Більше</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Менше</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>Зіставлення файлів</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Пакет winget</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Код продукту winget</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Ідентифікатор winget</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Джерело winget</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Доступна версія у winget</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Пошук програм Windows Store тривав надто довго і був зупинений. Список програм Store неповний.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>Сканування winget пропущено, бо бракує допоміжної програми winget. Відомості winget не показано.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>Сканування winget завершилося помилкою або тривало надто довго. Відомості winget не показано.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget не зміг прочитати свої джерела пакетів. Ідентифікатори пакетів winget і доступні версії не показано.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>Сканування winget завершилося помилкою ({0}). Відомості winget не показано.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Пошук програм Windows Store завершився помилкою ({0}). Список програм Store неповний.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>Не вдалося прочитати розділ реєстру {0} ({1}). Зареєстровані в ньому програми не показано у списку.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>Не вдалося прочитати розділи видалення в реєстрі (кількість: {0}). Їхні програми не показано у списку.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>Щоб показати програми Store усіх користувачів, потрібні права адміністратора. Показано лише програми Store поточного користувача.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows захищає цю програму і не дозволяє її видаляти.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>Програма запущена. Закрийте її та повторіть спробу.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Цей пакет потрібен іншим установленим програмам, тому його не видалено.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>Програму не встановлено для облікового запису, від імені якого запущено BCU. Видаліть її для всіх користувачів.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>Пакет більше не встановлено. Оновіть список.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows не завершила видалення програми вчасно. Видалення ще може завершитися. Оновіть список, щоб побачити результат.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Windows не змогла визначити, яким програмам потрібен цей пакет, тому його не видалено.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>Не вдалося отримати список програм інших користувачів, тому у видаленні для всіх користувачів відмовлено. Запустіть BCU від імені адміністратора.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>Програму видалено, але Windows досі може встановлювати її для нових користувачів.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Область програми Store</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Тип пакета Store</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Сімейство пакетів Store</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Розмір даних програми Store (цей користувач)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>Цей користувач</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>Цей користувач і ще {0}</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Інші користувачі ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Не встановлено для жодного користувача (підготовлено)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0} і нові користувачі</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>Програма</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Платформа</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Пакет ресурсів</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>Додатковий пакет</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Набір пакетів</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (режим розробки)</value>
+  </data>
 </root>

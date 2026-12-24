@@ -760,4 +760,119 @@ Můžete zkusit zakázat detekci kolizí v nastavení, není doporučeno.</value
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Vyberte, kam chcete zálohu uložit. Bude vytvořen nový adresář.</value>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>Odinstalace pomocí winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>Pro odinstalaci přenosných balíčků dávat přednost winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>Ve výchozím stavu vypnuto. Vyžaduje skenování winget. Je-li zapnuto, aplikace, kterou winget zná jako přenosný balíček, se odinstaluje pomocí winget, i když má aplikace vlastní odinstalátor. Pokud winget odmítne, například proto, že balíček byl nainstalován pro jednoho uživatele a BCU běží jako správce, použije BCU odinstalátor aplikace. Pokud aplikace žádný nemá, odinstalace se nahlásí jako neúspěšná.</value>
+  </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (zobrazuje ID winget, zdroj a nejnovější verzi nainstalovaných aplikací)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Zeptá se Správce balíčků systému Windows, které nainstalované aplikace zná. Čtení zdrojů vyžaduje připojení k internetu. Skenování nic neinstaluje, neaktualizuje ani neodebírá. Sloupce jsou ve výchozím stavu skryté; zobrazíte je kliknutím pravým tlačítkem na záhlaví seznamu.</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>Při odinstalaci pomocí winget přijmout smlouvy zdrojů winget</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>Ve výchozím stavu vypnuto. Je-li zapnuto, předá BCU nástroji winget parametr --accept-source-agreements, čímž vaším jménem přijme podmínky zdrojů winget (například zdroje Microsoft Store). Je-li vypnuto, odinstalace, která vyžaduje smlouvu, skončí chybou; podmínky si pak můžete přečíst a přijmout sami spuštěním winget v terminálu.</value>
+  </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Adresa webového vyhledávání (%s = název aplikace, prázdné = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>Toto není webová adresa (http nebo https). Dál se používá dříve uložená adresa.</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
+    <value>Zavřít okno bez odebrání čehokoli?</value>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Details" xml:space="preserve">
+    <value>Seznam nalezených pozůstatků bude ztracen. Položky zůstanou v počítači a lze je znovu najít jen novým skenováním.</value>
+  </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>Po dokončení zavřít toto okno</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
+  <data name="SettingsWindow_ExcludedFolders" xml:space="preserve">
+    <value>Složky, které má hledání aplikací přeskočit, jedna na každém řádku (např. D:\Music). Jejich podsložky se přeskočí také.</value>
+  </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>Stejně jako Windows</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>Světlý</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>Tmavý</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>Barevný režim</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Odebrat aplikace Windows Store</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>Systém Windows může aplikaci ze Storu odebrat pro jednoho uživatele nebo pro všechny uživatele tohoto počítače. Zvolte, jak se mají následující aplikace odebrat.</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>Pouze pro účet, pod kterým běží BCU ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>Pro všechny uživatele tohoto počítače</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - nainstalováno pro: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>neznámé</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>Odebrat</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>Aplikace:</value>
+  </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Také zabránit systému Windows instalovat tyto aplikace novým uživatelům</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>Aktualizace systému Windows může aplikaci vrátit. K pozdější opětovné instalaci je potřeba Store nebo instalační médium systému Windows. Týká se to jen aplikací, které systém Windows instaluje každému novému uživateli.</value>
+  </data>
+  <data name="Settings_ScanStoreAppsAllUsers" xml:space="preserve">
+    <value>Aplikace ze Storu všech uživatelů (vyžaduje oprávnění správce)</value>
+  </data>
+  <data name="Settings_ScanStoreAppComponents" xml:space="preserve">
+    <value>Součásti aplikací ze Storu (balíčky rozhraní, prostředků a volitelné balíčky)</value>
+  </data>
+  <data name="Settings_ScanStoreAppsInfo" xml:space="preserve">
+    <value>Jsou-li aplikace všech uživatelů vypnuté, zobrazí se jen aplikace účtu, pod kterým běží BCU. Součásti, které potřebují jiné aplikace, se zobrazují jako chráněné.</value>
+  </data>
+  <data name="StoreScanNotice_One" xml:space="preserve">
+    <value>Upozornění ze skenování: {0}</value>
+  </data>
+  <data name="StoreScanNotice_Many" xml:space="preserve">
+    <value>Skenování: počet upozornění: {0}</value>
+  </data>
+  <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
+    <value>Upozornění ze skenování</value>
+  </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>Upozornění ze skenování...</value>
+  </data>
 </root>

@@ -584,4 +584,138 @@
     <value>類似の名前を持つ別のアプリに属している可能性があります。</value>
     <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>この項目は winget でアンインストールされますが、現在のユーザーの winget.exe が見つかりませんでした</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>1 回の検索で不自然に多くの項目が一致しました。一致条件が広すぎる可能性があります</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>名前がインストール フォルダー名と一致しました</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>より大きい</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>より小さい</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>ファイルの関連付け</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Winget パッケージ</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Winget 製品コード</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Winget ID</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Winget ソース</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Winget で利用可能なバージョン</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Windows ストアアプリの検索に時間がかかりすぎたため、中止されました。ストアアプリの一覧は不完全です。</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>winget ヘルパーが見つからないため、winget スキャンはスキップされました。Winget の情報は表示されません。</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>winget スキャンが失敗したか、時間がかかりすぎました。Winget の情報は表示されません。</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget がパッケージ ソースを読み取れませんでした。Winget パッケージ ID と利用可能なバージョンは表示されません。</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>winget スキャンが失敗しました ({0})。Winget の情報は表示されません。</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Windows ストアアプリの検索が失敗しました ({0})。ストアアプリの一覧は不完全です。</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>レジストリ キー {0} を読み取れませんでした ({1})。そこに登録されているアプリケーションは一覧に表示されません。</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>レジストリ内の {0} 個のアンインストール キーを読み取れませんでした。それらのアプリケーションは一覧に表示されません。</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>すべてのユーザーのストアアプリを一覧表示するには管理者権限が必要です。現在のユーザーのストアアプリのみが表示されます。</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows はこのアプリを保護しており、削除を許可していません。</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>アプリが実行中です。閉じてからもう一度お試しください。</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>インストールされている他のアプリがこのパッケージを必要としているため、削除されませんでした。</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>このアプリは BCU を実行しているアカウントにはインストールされていません。代わりにすべてのユーザーから削除してください。</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>パッケージは既にインストールされていません。一覧を更新してください。</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows は時間内にアプリの削除を完了しませんでした。削除はこの後に完了する可能性があります。結果を確認するには一覧を更新してください。</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>このパッケージを必要とするアプリを Windows が判別できなかったため、削除されませんでした。</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>他のユーザーのアプリを一覧表示できなかったため、すべてのユーザーからの削除は拒否されました。BCU を管理者として実行してください。</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>アプリは削除されましたが、Windows は引き続き新しいユーザーにインストールできます。</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>ストアアプリのスコープ</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>ストア パッケージの種類</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>ストア パッケージ ファミリ</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>ストアアプリのデータ サイズ (このユーザー)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>このユーザー</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>このユーザーと他 {0} 人</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>他のユーザー ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>どのユーザーにもインストールされていない (ステージング済み)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0}、および新しいユーザー</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>アプリ</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>フレームワーク</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>リソース パッケージ</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>オプション パッケージ</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>バンドル</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (開発モード)</value>
+  </data>
 </root>

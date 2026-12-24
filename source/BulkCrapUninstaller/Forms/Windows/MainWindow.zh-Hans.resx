@@ -600,4 +600,7 @@
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>查看无效项</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>主要命令</value>
+  </data>
 </root>

@@ -540,4 +540,7 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>انشاء نقطه استعاده جديده</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>الأوامر الرئيسية</value>
+  </data>
 </root>

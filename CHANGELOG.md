@@ -112,6 +112,10 @@ Changes since v6.3. No release or version number has been assigned.
 - Make list colors readable in dark mode (#57).
 - Replace fixed label and separator colors on dark backgrounds (#60).
 
+### Translations
+
+- Add machine translations of the strings added since v6.3 to all 22 language files. Native review is welcome (#117).
+
 ### Build
 
 - Target .NET 10 and update CI, the publish script and the installer (#12).

@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>το winget δεν βρήκε το πακέτο</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>το winget βρήκε περισσότερα από ένα πακέτα που ταιριάζουν</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>το winget χρειάζεται δικαιώματα διαχειριστή</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>το winget δεν έχει πληροφορίες απεγκατάστασης για αυτό το πακέτο</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>Ο απεγκαταστάτης που ξεκίνησε το winget απέτυχε</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>Οι συμφωνίες πηγών του winget δεν έχουν γίνει αποδεκτές</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>το winget δεν μπόρεσε να καταργήσει το φορητό πακέτο</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>Ένα ή περισσότερα πακέτα δεν μπόρεσαν να απεγκατασταθούν από το winget</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>το winget δεν επιτρέπει αυτή την ενέργεια από λογαριασμό διαχειριστή για πακέτο που εγκαταστάθηκε για έναν μόνο χρήστη</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>Η εφαρμογή εκτελείται. Κλείστε την και δοκιμάστε ξανά</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>Απαιτείται επανεκκίνηση για την ολοκλήρωση της απεγκατάστασης</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>το winget επέστρεψε τον κωδικό σφάλματος {0}</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>το winget δεν ολοκληρώθηκε εγκαίρως</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>το winget.exe δεν βρέθηκε για τον τρέχοντα χρήστη</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. Το BCU δεν έχει άλλον απεγκαταστάτη για αυτή την καταχώρηση</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>Για να το καταργήσετε, εκτελέστε αυτή την εντολή σε τερματικό που δεν έχει ξεκινήσει ως διαχειριστής: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>το winget δεν απεγκατέστησε το πακέτο ({0}). Χρησιμοποιήθηκε στη θέση του ο απεγκαταστάτης της εφαρμογής</value>
+  </data>
+</root>

@@ -588,4 +588,138 @@
   <data name="Confidence_DirectlyInsideKnownFolder" xml:space="preserve">
     <value>直接從已知的資料夾裡面尋找</value>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>此項目使用 winget 移除，但找不到目前使用者的 winget.exe</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>單次搜尋符合的項目多得可疑，比對範圍可能過寬</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>名稱與安裝資料夾名稱相符</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>大於</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>小於</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>檔案關聯</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Winget 包</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Winget 產品代碼</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Winget ID</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Winget 來源</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Winget 可用版本</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>尋找Windows商店應用程式花費太久，已停止。商店應用程式清單不完整。</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>由於缺少 winget 協助程式，已略過 winget 掃描。不會顯示 Winget 資訊。</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>winget 掃描失敗或花費太久。不會顯示 Winget 資訊。</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget 無法讀取其包來源。不會顯示 Winget 包 ID 和可用版本。</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>winget 掃描失敗（{0}）。不會顯示 Winget 資訊。</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>尋找Windows商店應用程式失敗（{0}）。商店應用程式清單不完整。</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>無法讀取註冊表機碼 {0}（{1}）。在其中登錄的應用程式未列出。</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>無法讀取註冊表中的 {0} 個移除機碼。其應用程式未列出。</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>列出所有使用者的商店應用程式需要系統管理員權限。只會顯示目前使用者的商店應用程式。</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows 保護此應用程式，不允許將其移除。</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>應用程式正在執行。請將其關閉後再試一次。</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>其他已安裝的應用程式需要此包，因此未將其移除。</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>未為執行 BCU 的帳戶安裝此應用程式。請改為針對所有使用者移除。</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>此包已不再安裝。請重新整理清單。</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows 未能及時完成應用程式的移除。移除仍可能完成。請重新整理清單以查看結果。</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Windows 無法判斷哪些應用程式需要此包，因此未將其移除。</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>無法列出其他使用者的應用程式，因此已拒絕針對所有使用者移除。請以系統管理員身分執行 BCU。</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>應用程式已移除，但 Windows 仍可為新使用者安裝它。</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>商店應用程式範圍</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>商店包類型</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>商店包系列</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>商店應用程式資料大小（此使用者）</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>此使用者</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>此使用者和另外 {0} 位使用者</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>其他使用者（{0}）</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>未為任何使用者安裝（已暫存）</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0}，以及新使用者</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>應用程式</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>架構</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>資源包</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>選用包</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>套件組合</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0}（開發模式）</value>
+  </data>
 </root>

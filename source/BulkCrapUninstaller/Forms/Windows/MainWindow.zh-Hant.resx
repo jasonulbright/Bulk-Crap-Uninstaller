@@ -591,4 +591,7 @@
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>重設所有欄位</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>主要命令</value>
+  </data>
 </root>

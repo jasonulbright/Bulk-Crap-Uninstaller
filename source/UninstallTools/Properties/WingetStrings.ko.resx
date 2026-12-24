@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>winget이 꾸러미를 찾지 못했습니다</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>winget이 일치하는 꾸러미를 둘 이상 찾았습니다</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>winget에 관리자 권한이 필요합니다</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>winget에 이 꾸러미의 제거 정보가 없습니다</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>winget이 시작한 제거 프로그램이 실패했습니다</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>winget 원본 계약에 동의하지 않았습니다</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>winget이 이동식 꾸러미를 제거하지 못했습니다</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>하나 이상의 꾸러미를 winget으로 제거하지 못했습니다</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>winget은 단일 사용자용으로 설치된 꾸러미에 대해 관리자 계정에서 이 작업을 허용하지 않습니다</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>응용 프로그램이 실행 중입니다. 닫고 다시 시도하십시오</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>제거를 완료하려면 다시 시작해야 합니다</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>winget이 오류 코드 {0}을(를) 반환했습니다</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>winget이 제시간에 끝나지 않았습니다</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>현재 사용자의 winget.exe를 찾을 수 없습니다</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. BCU에는 이 항목에 대한 다른 제거 프로그램이 없습니다</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>제거하려면 관리자로 시작하지 않은 터미널에서 이 명령을 실행하십시오: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget이 꾸러미를 제거하지 않았습니다 ({0}). 대신 응용 프로그램의 제거 프로그램이 사용되었습니다</value>
+  </data>
+</root>

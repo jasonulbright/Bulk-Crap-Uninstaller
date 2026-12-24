@@ -588,4 +588,7 @@
   <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
     <value>Sahipliği alın</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Ana komutlar</value>
+  </data>
 </root>

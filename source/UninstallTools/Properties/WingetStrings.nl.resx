@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>winget heeft het pakket niet gevonden</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>winget heeft meer dan één overeenkomend pakket gevonden</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>winget heeft administratorrechten nodig</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>winget heeft geen de-installatiegegevens voor dit pakket</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>De door winget gestarte de-installer is mislukt</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>De bronovereenkomsten van winget zijn niet geaccepteerd</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>winget kon het portable pakket niet verwijderen</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>Een of meer pakketten konden niet door winget worden gede-installeerd</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>winget staat deze actie niet toe vanuit een administratoraccount voor een pakket dat voor één gebruiker is geïnstalleerd</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>Het programma is actief. Sluit het en probeer het opnieuw</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>Opnieuw opstarten is vereist om de de-installatie te voltooien</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>winget gaf foutcode {0} terug</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>winget was niet op tijd klaar</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>winget.exe is niet gevonden voor de huidige gebruiker</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. BCU heeft geen andere de-installer voor dit item</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>Voer deze opdracht uit in een terminal die niet als administrator is gestart om het te verwijderen: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget heeft het pakket niet gede-installeerd ({0}). In plaats daarvan is de de-installer van het programma gebruikt</value>
+  </data>
+</root>

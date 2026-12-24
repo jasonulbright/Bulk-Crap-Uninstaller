@@ -591,4 +591,7 @@
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Tự động căn chỉnh kích thước các cột</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Lệnh chính</value>
+  </data>
 </root>

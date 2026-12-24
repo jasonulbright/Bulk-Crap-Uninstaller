@@ -588,4 +588,7 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Bulk Crap Uninstaller</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Huvudkommandon</value>
+  </data>
 </root>

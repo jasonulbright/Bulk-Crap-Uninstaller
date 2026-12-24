@@ -285,4 +285,7 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Τοποθεσία πηγής</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Κύριες εντολές</value>
+  </data>
 </root>

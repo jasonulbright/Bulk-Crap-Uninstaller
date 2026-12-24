@@ -600,4 +600,7 @@
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>Voir les Invalides</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Commandes principales</value>
+  </data>
 </root>

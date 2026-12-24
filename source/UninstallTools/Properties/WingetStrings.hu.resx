@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>a winget nem találta a csomagot</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>a winget egynél több egyező csomagot talált</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>a wingetnek rendszergazdai jog szükséges</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>a wingetnek nincs eltávolítási információja ehhez a csomaghoz</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>A winget által elindított eltávolító sikertelen volt</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>A winget forrásszerződései nincsenek elfogadva</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>a winget nem tudta eltávolítani a hordozható csomagot</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>Egy vagy több csomagot a winget nem tudott eltávolítani</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>a winget rendszergazdai fiókból nem engedi ezt a műveletet olyan csomagnál, amelyet egyetlen felhasználónak telepítettek</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>Az alkalmazás fut. Zárja be, és próbálja újra</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>Az eltávolítás befejezéséhez újraindítás szükséges</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>a winget a következő hibakódot adta vissza: {0}</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>a winget nem végzett időben</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>a winget.exe nem található az aktuális felhasználónál</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. A BCU-nak nincs más eltávolítója ehhez a bejegyzéshez</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>Az eltávolításhoz futtassa ezt a parancsot egy nem rendszergazdaként indított terminálban: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>a winget nem távolította el a csomagot ({0}). Helyette az alkalmazás eltávolítója lett használva</value>
+  </data>
+</root>
