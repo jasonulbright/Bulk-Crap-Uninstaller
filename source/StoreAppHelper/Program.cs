@@ -6,6 +6,7 @@
 using System;
 using System.IO;
 using Klocman;
+using StoreApps;
 using Microsoft.Win32.Interop;
 
 namespace StoreAppHelper
@@ -24,9 +25,9 @@ namespace StoreAppHelper
             {
                 try
                 {
-                    var result = AppManager.QueryApps();
+                    var result = AppManager.QueryApps(new WinRtPackageCatalog());
                     foreach (var app in result)
-                        Console.WriteLine(HelperTools.ObjectToConsoleOutput(app));
+                        Console.WriteLine(LegacyAppFormat.Format(app));
                     return (int)ResultWin32.ERROR_SUCCESS;
                 }
                 catch (IOException ex)
