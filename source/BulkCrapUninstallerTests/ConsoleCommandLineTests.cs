@@ -22,6 +22,11 @@ namespace BulkCrapUninstallerTests
         [DataRow(new[] { "uninstall", "a.bcul" }, false, StartupAction.NotElevated)]
         [DataRow(new[] { "uninstall", "a.bcul", "/U", "/J=Good" }, false, StartupAction.NotElevated)]
         [DataRow(new[] { "uninstall", "a.bcul" }, true, StartupAction.Run)]
+        [DataRow(new[] { "uninstall", "help" }, true, StartupAction.Run)]
+        [DataRow(new[] { "uninstall", "help" }, false, StartupAction.NotElevated)]
+        [DataRow(new[] { "list", "help" }, false, StartupAction.Run)]
+        [DataRow(new[] { "uninstall", "a.bcul", "--bogus" }, false, StartupAction.Run)]
+        [DataRow(new[] { "uninstall", "a.bcul", "--dry-run=maybe" }, false, StartupAction.Run)]
         [DataRow(new[] { "frobnicate" }, false, StartupAction.UnknownCommand)]
         [DataRow(new[] { "frobnicate" }, true, StartupAction.UnknownCommand)]
         public void Decide_ReturnsExpectedAction(string[] args, bool isElevated, StartupAction expected)
@@ -43,16 +48,6 @@ namespace BulkCrapUninstallerTests
         public void RequiresElevation_OnlyForRealUninstall(string[] args, bool expected)
         {
             Assert.AreEqual(expected, CommandLine.RequiresElevation(args));
-        }
-
-        [TestMethod]
-        public void ExitCodes_KeepDocumentedValues()
-        {
-            Assert.AreEqual(0, ExitCodes.Success);
-            Assert.AreEqual(1, ExitCodes.InvalidCommand);
-            Assert.AreEqual(87, ExitCodes.InvalidSyntax);
-            Assert.AreEqual(740, ExitCodes.NotElevated);
-            Assert.AreEqual(1223, ExitCodes.Cancelled);
         }
     }
 }

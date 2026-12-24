@@ -70,7 +70,15 @@ namespace UninstallTools
 
         public static string SerializeApplicationEntriesToJson(IEnumerable<ApplicationUninstallerEntry> items)
         {
-            var entries = (items ?? Enumerable.Empty<ApplicationUninstallerEntry>()).Select(x => new
+            return JsonSerializer.Serialize(ToJsonModel(items), new JsonSerializerOptions { WriteIndented = true });
+        }
+
+        /// <summary>
+        ///     The fields written for each application in JSON output. The objects are meant for a JSON serializer.
+        /// </summary>
+        public static IEnumerable<object> ToJsonModel(IEnumerable<ApplicationUninstallerEntry> items)
+        {
+            return (items ?? Enumerable.Empty<ApplicationUninstallerEntry>()).Select(x => (object)new
             {
                 x.DisplayName,
                 x.DisplayVersion,
@@ -99,8 +107,7 @@ namespace UninstallTools
                 BundleProviderKey = x.BundleProviderKey == Guid.Empty ? null : x.BundleProviderKey.ToString(),
                 x.QuietUninstallPossible,
                 x.UninstallPossible,
-            });
-            return JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true });
+            }).ToList();
         }
 
         public ApplicationEntrySerializer(IEnumerable<ApplicationUninstallerEntry> items)
