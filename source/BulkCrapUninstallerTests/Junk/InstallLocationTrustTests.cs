@@ -241,7 +241,7 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void Classify_EntriesSharingOneLocation_AreWeakEvenWithEvidence()
         {
-            var a = Entry(@"C:\Program Files\Suite", "Suite Word", @"C:\Program Files\Suite\word.exe");
+            var a = Entry(@"C:\Program Files\Suite", "Suite", @"C:\Program Files\Suite\word.exe");
             var b = Entry(@"C:\Program Files\Suite\", "Suite Excel", @"C:\Program Files\Suite\excel.exe");
 
             Assert.AreEqual(InstallLocationTrust.Weak, Classify(a, b));
@@ -304,6 +304,25 @@ namespace BulkCrapUninstallerTests.Junk
         {
             Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\App", "Another Program")));
             Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Ex", "Example Application")));
+        }
+
+        [TestMethod]
+        public void Classify_GenericOrVendorFolderName_IsNotStrong()
+        {
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Tools", "Tools for Widgets")));
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Games", "Games Collection")));
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Mozilla", "Mozilla Firefox")));
+
+            var adobe = Entry(@"C:\Program Files\Adobe", "Adobe Reader");
+            adobe.Publisher = "Adobe Systems Incorporated";
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(adobe));
+        }
+
+        [TestMethod]
+        public void Classify_FolderNameWithVersionOrEditionSuffix_IsStrong()
+        {
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Notepad++", "Notepad++ 8.5 (64-bit)")));
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Widget Studio", "Widget Studio Pro")));
         }
 
         [TestMethod]
