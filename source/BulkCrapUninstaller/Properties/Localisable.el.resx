@@ -918,4 +918,10 @@ The lists are separated by a single newline.</comment>
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Ειδοποιήσεις σάρωσης...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>{0} υπολείμματα δεν αφαιρέθηκαν</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... ({0} ακόμη, ελέγξτε το αρχείο καταγραφής)</value>
+  </data>
 </root>

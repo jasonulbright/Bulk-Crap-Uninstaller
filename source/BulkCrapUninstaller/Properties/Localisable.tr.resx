@@ -895,4 +895,10 @@ Ayarlarda çarpışma algılamayı devre dışı bırakmayı deneyebilirsiniz, a
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Tarama bildirimleri...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>{0} artık öğe kaldırılamadı</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... ({0} tane daha, günlüğe bakın)</value>
+  </data>
 </root>

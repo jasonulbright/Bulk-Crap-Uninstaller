@@ -915,4 +915,10 @@ Het kan noodzakelijk zijn om te de-installeren en het dan opnieuw te installeren
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Scanmeldingen...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>{0} overgebleven item(s) zijn niet verwijderd</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... ({0} meer, controleer het logboek)</value>
+  </data>
 </root>

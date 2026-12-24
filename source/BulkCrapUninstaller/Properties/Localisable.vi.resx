@@ -909,4 +909,10 @@ Bạn có thể thử tắt tính năng phát hiện xung đột trong phần c�
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Thông báo quét...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>Không xóa được {0} mục còn sót lại</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... (còn {0} mục, hãy xem nhật ký)</value>
+  </data>
 </root>

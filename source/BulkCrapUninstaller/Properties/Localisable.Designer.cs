@@ -2305,5 +2305,23 @@ namespace BulkCrapUninstaller.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to {0} leftover item(s) were not removed.
+        /// </summary>
+        internal static string JunkRemove_FailuresHeading {
+            get {
+                return ResourceManager.GetString("JunkRemove_FailuresHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ... ({0} more, check the log).
+        /// </summary>
+        internal static string JunkRemove_FailuresMore {
+            get {
+                return ResourceManager.GetString("JunkRemove_FailuresMore", resourceCulture);
+            }
+        }
+        
     }
 }

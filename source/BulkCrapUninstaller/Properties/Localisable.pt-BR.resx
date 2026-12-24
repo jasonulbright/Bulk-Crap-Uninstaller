@@ -904,4 +904,10 @@ Você pode tentar desabilitar a detecção de conflitos nas configurações, mas
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Avisos da verificação...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>{0} item(ns) restante(s) não foram removidos</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... (mais {0}, verifique o log)</value>
+  </data>
 </root>

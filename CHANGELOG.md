@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Translate the summary of leftover items that could not be removed (heading and the "more" line) in the 22 language sets. They were English only. The new strings are machine translated.
 - Limit the Store and winget scan notice in the status bar to a quarter of the window width (at least 120 pixels) and cut its text with an ellipsis, so the size and total items are no longer pushed out of the bar (the notice was 545 pixels wide in English and 718 in Russian). A test measures every language.
 - Wrap the captions of the Store app and winget check boxes on the detection settings page instead of clipping them. The English caption of the winget source agreement option needed 428 pixels in a 397 pixel wide page, and 19 of 23 languages were clipped. A test measures every language.
 - Use readable link colors on dark system colors: the hyperlinks of the About window, the first start wizard and the news window, and the Store and winget scan notice in the status bar no longer stay blue (contrast 1.9:1 on the dark control color).
