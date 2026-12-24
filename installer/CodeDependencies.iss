@@ -549,6 +549,18 @@ begin
   end;
 end;
 
+procedure Dependency_AddDotNet100Desktop;
+begin
+  // https://dotnet.microsoft.com/download/dotnet/10.0
+  if not Dependency_IsNetCoreInstalled('Microsoft.WindowsDesktop.App', 10, 0, 16) then begin
+    Dependency_Add('dotnet100desktop' + Dependency_ArchSuffix + '.exe',
+      '/lcid ' + IntToStr(GetUILanguage) + ' /passive /norestart',
+      '.NET Desktop Runtime 10.0.16' + Dependency_ArchTitle,
+      Dependency_String('https://download.microsoft.com/download/91e2a7be-db21-4df0-be3e-56aa8b96af02/d49dfee0-7254-46d2-b187-d2a3680c256e/windowsdesktop-runtime-10.0.16-win-x86.exe', 'https://download.microsoft.com/download/91e2a7be-db21-4df0-be3e-56aa8b96af02/5fe82fec-2fb4-4a85-871a-859550d33f4c/windowsdesktop-runtime-10.0.16-win-x64.exe'),
+      Dependency_String('4c2f5f103cabe571433fd5dea6e8bea2bb7a9128580d4f379cd1cbe5c4e7c1a6', 'cb64d47d25e65b95d9a33acacabc8742bf432db2cc687e0642765566fc3a3fd3'), False, False);
+  end;
+end;
+
 procedure Dependency_AddVC2005;
 begin
   // https://www.microsoft.com/en-us/download/details.aspx?id=26347

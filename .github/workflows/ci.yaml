@@ -17,16 +17,26 @@ jobs:
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
     
+    # global.json pins SDK 10 (rollForward latestFeature)
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+
+    # Only the C++ launcher needs MSBuild from Visual Studio
     - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
 
     - name: Restore
-      run: msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
-    
+      run: dotnet restore source\BulkCrapUninstaller.sln -p:Platform="Any CPU"
+
     - name: Build
+      run: dotnet build source\BulkCrapUninstaller.sln --no-restore --configuration Release -p:Platform="Any CPU" -p:filealignment=512
+
+    # Publishing a solution builds shared projects in parallel and fails on locked files, so it runs after the build
+    - name: Publish
       run: >
-           msbuild source\BulkCrapUninstaller.sln /t:Publish /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
-           /p:filealignment=512 /p:DeployOnBuild=true /p:PublishSingleFile=False /p:SelfContained=False /p:PublishReadyToRun=false /p:PublishTrimmed=False
-           /p:PublishProtocol=FileSystem /p:PublishDir="${{ github.workspace }}\bin\publish"
+           dotnet publish source\BulkCrapUninstaller.sln --no-build --configuration Release -p:Platform="Any CPU"
+           -p:SelfContained=False -p:PublishReadyToRun=false -p:PublishTrimmed=False
+           -p:PublishProtocol=FileSystem -p:PublishDir="${{ github.workspace }}\bin\publish"
 
     - name: Build launcher
       run: >
@@ -41,7 +51,6 @@ jobs:
       run: >
            dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj
            --configuration Release
-           --no-restore
            --logger "trx;LogFileName=BulkCrapUninstallerTests.trx"
            --results-directory "${{ github.workspace }}\TestResults"
 
