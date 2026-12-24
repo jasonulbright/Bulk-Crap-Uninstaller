@@ -62,7 +62,7 @@ namespace UninstallTools.Factory
 
                 IEnumerable<DirectoryInfo> FindDirsOnDrive(DriveInfo d)
                 {
-                    return d.RootDirectory.GetDirectories().Where(x => goodNames.Contains(x.Name, StringComparison.InvariantCultureIgnoreCase) && !AppExecutablesSearcher.IsLink(x));
+                    return d.RootDirectory.GetDirectories().Where(x => goodNames.Contains(x.Name, StringComparison.InvariantCultureIgnoreCase));
                 }
 
                 var drives = DriveInfo.GetDrives();
@@ -74,7 +74,7 @@ namespace UninstallTools.Factory
                         case DriveType.Fixed:
                             try
                             {
-                                pfDirectories.AddRange(FindDirsOnDrive(driveInfo));
+                                pfDirectories.AddRange(RemoveRedundantLinks(FindDirsOnDrive(driveInfo), pfDirectories.Select(x => x.FullName)));
                             }
                             catch (SystemException ex)
                             {
@@ -104,23 +104,68 @@ namespace UninstallTools.Factory
             var directoriesToSkip = dirsToSkip.ToList();
 
             // Get sub directories which could contain user programs
-            var directoriesToCheck = pfDirectories.SelectMany(x =>
+            var allSubdirectories = pfDirectories.SelectMany(x =>
             {
                 try
                 {
-                    return x.GetDirectories().Where(d => !AppExecutablesSearcher.IsLink(d));
+                    return x.GetDirectories();
                 }
                 catch (SystemException ex)
                 {
                     Trace.WriteLine($"Could not access a program files directory: {x?.Name} | Reason:{ex.Message}");
                 }
                 return Enumerable.Empty<DirectoryInfo>();
-            });
+            }).ToList();
+
+            // A link to a folder that is scanned anyway would list the same application twice
+            var scannedPaths = pfDirectories.Select(x => x.FullName)
+                .Concat(allSubdirectories.Where(x => !AppExecutablesSearcher.IsLink(x)).Select(x => x.FullName)).ToList();
+            var directoriesToCheck = RemoveRedundantLinks(allSubdirectories, scannedPaths);
 
             // Get directories that can be relatively safely checked
             return directoriesToCheck.Where(check => !directoriesToSkip.Any(skip =>
                 check.FullName.StartsWith(skip, StringComparison.InvariantCultureIgnoreCase)))
                 .Distinct((pair, otherPair) => PathTools.PathsEqual(pair.FullName, otherPair.FullName));
+        }
+
+        /// <summary>
+        /// Remove symbolic links and junctions that point to a folder that is already scanned, to a drive root, or to a protected folder.
+        /// Links to other folders are kept, so an application installed elsewhere and linked into Program Files is still found.
+        /// </summary>
+        internal static List<DirectoryInfo> RemoveRedundantLinks(IEnumerable<DirectoryInfo> directories, IEnumerable<string> scannedPaths)
+        {
+            var scanned = scannedPaths.ToList();
+            return directories.Where(x => !IsRedundantLink(x, scanned)).ToList();
+        }
+
+        private static bool IsRedundantLink(DirectoryInfo directory, ICollection<string> scannedPaths)
+        {
+            if (!AppExecutablesSearcher.IsLink(directory))
+                return false;
+
+            string target;
+            try
+            {
+                target = directory.ResolveLinkTarget(true)?.FullName;
+            }
+            catch (IOException)
+            {
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return true;
+            }
+
+            // Broken or unresolvable link
+            if (string.IsNullOrEmpty(target) || !Directory.Exists(target))
+                return true;
+
+            if (string.Equals(Path.GetPathRoot(target)?.TrimEnd('\\'), target.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) || UninstallToolsGlobalConfig.IsKnownFolder(target)
+                || UninstallToolsGlobalConfig.IsSystemDirectory(target))
+                return true;
+
+            return scannedPaths.Any(scanned => PathTools.SubPathIsInsideBasePath(scanned, target, true, true));
         }
 
         /// <summary>
