@@ -106,6 +106,13 @@ namespace BCU_console
             registryProblem != null && (exitCode == Success || exitCode == NoMatch) ? IncompleteScan : exitCode;
 
         /// <summary>
+        ///     Exit code of a junk removal run or dry run. A dry run gives the code the real run would give: items that
+        ///     would be deleted count as deleted.
+        /// </summary>
+        public static int ForJunkRun(JunkEnvelope report) =>
+            ForJunk(report.Deleted + report.WouldDelete, report.Failed, report.Protected);
+
+        /// <summary>
         ///     Exit code of a junk removal. A protected item is not a failure, but a run that deleted nothing and
         ///     left protected items behind says so. An item that was already removed does not count either way: a run
         ///     with only such items succeeds, and one with such items and protected items is that same case.
