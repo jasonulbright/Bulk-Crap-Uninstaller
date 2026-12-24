@@ -185,5 +185,32 @@ namespace UninstallTools.Properties {
                 return ResourceManager.GetString("Winget_Error_NotFound", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}. BCU has no other uninstaller for this entry.
+        /// </summary>
+        internal static string Winget_Fallback_NoOtherUninstaller {
+            get {
+                return ResourceManager.GetString("Winget_Fallback_NoOtherUninstaller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To remove it, run this command in a terminal that is not started as administrator: {0}.
+        /// </summary>
+        internal static string Winget_Fallback_RunAsUser {
+            get {
+                return ResourceManager.GetString("Winget_Fallback_RunAsUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to winget did not uninstall the package ({0}). The uninstaller of the application was used instead.
+        /// </summary>
+        internal static string Winget_Fallback_UsedOwnUninstaller {
+            get {
+                return ResourceManager.GetString("Winget_Fallback_UsedOwnUninstaller", resourceCulture);
+            }
+        }
     }
 }

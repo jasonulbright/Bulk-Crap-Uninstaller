@@ -23,6 +23,7 @@ namespace UninstallTools.Winget
                 entry.WingetId = null;
                 entry.WingetSource = null;
                 entry.WingetAvailableVersion = null;
+                entry.WingetInstallerType = null;
             }
         }
 
@@ -113,6 +114,7 @@ namespace UninstallTools.Winget
             entry.WingetId = package.Id;
             entry.WingetSource = package.Source ?? string.Empty;
             entry.WingetAvailableVersion = package.AvailableVersion ?? string.Empty;
+            entry.WingetInstallerType = package.InstallerType ?? string.Empty;
         }
     }
 }
