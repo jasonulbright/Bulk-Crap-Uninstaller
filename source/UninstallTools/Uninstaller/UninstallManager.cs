@@ -12,6 +12,7 @@ using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Properties;
+using UninstallTools.Winget;
 
 namespace UninstallTools.Uninstaller
 {
@@ -154,9 +155,9 @@ namespace UninstallTools.Uninstaller
         }
 
         /// <summary>
-        ///     Resolves a bare executable name to a full path. Replaceable so that tests do not depend on the machine.
+        ///     Resolves a bare winget file name to a full path. Replaceable so that tests do not depend on the machine.
         /// </summary>
-        internal static Func<string, string> ExecutableResolver { get; set; } = PathTools.GetFullPathOfExecutable;
+        internal static Func<string, string> ExecutableResolver { get; set; } = _ => WingetPathResolver.Resolve();
 
         /// <summary>
         ///     Replace a bare "winget" file name with the full path of winget.exe, so that the process
