@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Text.RegularExpressions;
 
@@ -29,18 +30,19 @@ namespace UninstallTools.Winget
         }
 
         /// <summary>
-        ///     Ask winget for its version. Returns null if winget is missing, fails or does not answer in time.
+        ///     Ask winget for its version. Returns null if winget is missing, fails or does not answer in time. A missing or broken winget gives null.
         /// </summary>
         public static Version GetVersion(IWingetRunner runner, TimeSpan timeout)
         {
             try
             {
                 var result = runner.Run(new List<string> { "--version" }, timeout);
-                if (result.TimedOut || result.ExitCode != 0) return null;
+                if (result.TimedOut || result.OutputIncomplete || result.ExitCode != 0) return null;
                 return TryParse(result.StdOut, out var version) ? version : null;
             }
-            catch (FileNotFoundException)
+            catch (Exception ex) when (ex is FileNotFoundException or Win32Exception)
             {
+                // Win32Exception: the app execution alias exists but its package is gone
                 return null;
             }
         }

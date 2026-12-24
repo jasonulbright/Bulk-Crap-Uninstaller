@@ -56,6 +56,11 @@ namespace BulkCrapUninstallerTests.Winget
                 new FakeWingetRunner { DefaultResult = new(0, "garbage", "", false) }, TimeSpan.FromSeconds(1)));
             Assert.IsNull(WingetVersion.GetVersion(
                 new FakeWingetRunner { Throw = new FileNotFoundException() }, TimeSpan.FromSeconds(1)));
+            // Dead app execution alias
+            Assert.IsNull(WingetVersion.GetVersion(
+                new FakeWingetRunner { Throw = new System.ComponentModel.Win32Exception(1920) }, TimeSpan.FromSeconds(1)));
+            Assert.IsNull(WingetVersion.GetVersion(
+                new FakeWingetRunner { DefaultResult = new WingetRunResult(0, "v1.30.320", "", false, true) }, TimeSpan.FromSeconds(1)));
         }
     }
 }
