@@ -8,6 +8,12 @@ namespace BulkCrapUninstallerTests
     public class JunkRemoveWindowTests
     {
         [TestMethod]
+        public void ShouldConfirmEscape_DropDownOpen_ReturnsFalse()
+        {
+            Assert.IsFalse(JunkRemoveWindow.ShouldConfirmEscape(3, true));
+        }
+
+        [TestMethod]
         [DataRow(0, false)]
         [DataRow(1, true)]
         [DataRow(25, true)]
