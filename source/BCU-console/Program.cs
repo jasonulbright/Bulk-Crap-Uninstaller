@@ -26,9 +26,7 @@ namespace BCU_console
 {
     internal static class Program
     {
-        private static void ShowHelp()
-        {
-            Console.WriteLine(@"BCU-console [help | /?] - Show help (this screen)
+        private const string HelpText = @"BCU-console [help | /?] - Show help (this screen)
 
 BCU-console --version - Show the program version.
 
@@ -45,35 +43,52 @@ BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export 
 BCU-console list [/Q] [/U] [/V] [/F=<Format>] - Display a list of installed applications.
 
 Switches:
- /Q             - Use quiet uninstallers wherever possible (by default only use loud).
+ /Q             - Use quiet uninstallers wherever possible (by default only use loud). In ""list"" and
+                  ""export"" it hides scan progress. ""--prefer-quiet"" is also accepted.
  /U             - Unattended mode (do not ask user for confirmation). WARNING: ONLY USE AFTER
                   THOROUGH TESTING. UNINSTALL LISTS SHOULD BE AS SPECIFIC AS POSSIBLE TO AVOID
-                  FALSE POSITIVES. THERE ARE NO WARRANTIES, USE WITH CAUTION.
+                  FALSE POSITIVES. THERE ARE NO WARRANTIES, USE WITH CAUTION. ""--unattended"" is
+                  also accepted. Without /U the program asks for confirmation and refuses to run
+                  when standard input is redirected.
  /J=<Level>     - Attempt to clean up leftover ""junk"" (Registry entries and files/folders) after
                   uninstall. If no level is passed then defaults to ""VeryGood"". ***WARNING***: USE
                   EXTREME CAUTION WHEN CHOOSING ANY LEVEL BELOW VeryGood. THERE ARE NO WARRANTIES.
-                  Valid levels are: VeryGood, Good, Questionable, Bad, Unknown
+                  Valid levels (not case sensitive, numbers are rejected) are: VeryGood, Good,
+                  Questionable, Bad, Unknown. ""--junk"" is also accepted.
  /V             - Verbose logging mode (show more information about what is currently happening).
+                  ""--verbose"" is also accepted.
  /N             - Dry run (preview) mode. Runs the uninstall task in simulation mode to show which
                   applications would be uninstalled and, when combined with /J, which junk items
                   would be removed, without uninstalling or deleting anything. ""--dry-run"" is
                   also accepted.
+ --quiet        - No banner and no progress messages. Results, warnings and errors are still
+                  written. (Not the same as /Q.)
  /F=<Format>    - Output format, valid formats are ""json"" and ""xml"" (the default is a plaintext
                   table for list and an xml file for export). ""--format=<Format>"" is also accepted.
-                  When this switch is used all progress messages are written to standard error, so
-                  that standard output of ""list"" contains only the serialized document.
+                  With ""json"" the result of every command, including uninstall, dry runs and
+                  errors, is one JSON document on standard output.
+
+Output:
+ Results are written to standard output. Progress, warnings and errors are written to standard
+ error. Redirected output is UTF-8 without a byte order mark.
 
 Administrator rights:
  help, --version, list, export and ""uninstall"" with /N work without elevation. Without
  elevation some applications and details cannot be read, so the list can be incomplete (a note is
- printed). ""uninstall"" (without /N) and junk removal need an elevated prompt.
+ printed and the JSON field ""Elevated"" is false). ""uninstall"" (without /N) and junk removal need
+ an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped, running ones finish.
 
-Return codes:
+Exit codes:
  0	- The operation completed successfully.
- 1	- Invalid arguments, or a dry run matched no applications.
+ 2	- Some of the selected uninstallers or junk items failed.
+ 3	- All of the selected uninstallers failed.
+ 13	- Unexpected error.
+ 87	- Invalid command, option, option value or file (code 1 of earlier versions).
  740	- The command needs administrator rights and the program was not started elevated.
- 1223	- The operation was canceled by the user.");
-        }
+ 1168	- No installed application matched the uninstall list.
+ 1223	- The operation was canceled by the user (answering no, or Ctrl+C).";
+
+        private static void ShowHelp(TextWriter writer) => writer.WriteLine(HelpText);
 
         /// <summary>
         /// Holds the console window open after printing help, but only when doing so is both safe and useful:
@@ -114,40 +129,56 @@ Return codes:
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern uint GetConsoleProcessList(uint[] lpdwProcessList, uint dwProcessCount);
 
-        private static TextWriter _dataOutput;
+        private static TextWriter _data;
+        private static CliArguments _args;
+
+        /// <summary>The format named on the command line, valid or not, so that errors use it too.</summary>
+        private static OutputFormat _format;
         private static bool _isElevated;
+
+        private static volatile bool _cancelRequested;
+        private static volatile BulkUninstallTask _activeTask;
+        private static volatile bool _scanning;
+        private static volatile bool _prompting;
 
         private static bool IsElevated()
         {
             using var identity = WindowsIdentity.GetCurrent();
             return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
         }
-      
+
         private static int Main(string[] args)
         {
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             Thread.CurrentThread.CurrentUICulture = CultureInfo.InvariantCulture;
 
-            // Library errors must never open a dialog: they go to standard error instead.
-            UninstallToolsGlobalConfig.ErrorReporter = new TextWriterErrorReporter(Console.Error,
-                args.Any(x => x.Equals("/V", StringComparison.OrdinalIgnoreCase)));
-
+            _args = ArgumentParser.Parse(args);
+            _format = ArgumentParser.PeekFormat(args);
             _isElevated = IsElevated();
-            var action = CommandLine.Decide(args, _isElevated);
+            var action = CommandLine.Decide(_args, args.Length == 0, _isElevated);
 
-            var isMachineReadable = GetFormatArgument(args) != null;
-
-            try { Console.OutputEncoding = isMachineReadable ? new UTF8Encoding(false) : Encoding.Unicode; }
+            try
+            {
+                Console.OutputEncoding = ConsoleEncoding.Choose(Console.IsOutputRedirected,
+                    Console.IsErrorRedirected, _format != OutputFormat.None);
+            }
             catch (SystemException) { }
 
-            _dataOutput = Console.Out;
-            if (isMachineReadable)
-                Console.SetOut(Console.Error);
+            // Setting the encoding replaces the console writers, so the reporter takes standard error afterwards.
+            // Library errors must never open a dialog: they go to standard error instead.
+            UninstallToolsGlobalConfig.ErrorReporter = new TextWriterErrorReporter(Console.Error, _args.Verbose);
+
+            // Standard output carries results only. Everything written with Console.WriteLine is
+            // progress and goes to standard error, or nowhere with --quiet.
+            _data = Console.Out;
+            Console.SetOut(_args.Quiet ? TextWriter.Null : Console.Error);
+
+            Console.CancelKeyPress += OnCancelKeyPress;
 
             var info = Assembly.GetExecutingAssembly();
             if (action == StartupAction.ShowVersion)
             {
-                _dataOutput.WriteLine(info.GetName().Version);
+                _data.WriteLine(info.GetName().Version);
                 return ExitCodes.Success;
             }
 
@@ -156,71 +187,110 @@ Return codes:
 
             if (action == StartupAction.ShowHelp)
             {
-                ShowHelp();
+                ShowHelp(_data);
                 WaitForKeyIfStandalone();
                 return ExitCodes.Success;
             }
 
             if (action == StartupAction.NotElevated)
             {
-                Console.Error.WriteLine(@"This command needs administrator rights. Start BCU-console from an elevated prompt.");
-                Console.Error.WriteLine(@"Without elevation help, --version, list, export and ""uninstall /N"" (dry run) are available.");
-                return ExitCodes.NotElevated;
+                return Fail(args[0].ToLowerInvariant(), ExitCodes.NotElevated,
+                    "This command needs administrator rights. Start BCU-console from an elevated prompt. " +
+                    "Without elevation help, --version, list, export and \"uninstall /N\" (dry run) are available.");
             }
+
+            if (action == StartupAction.UnknownCommand)
+                return Fail(args[0], ExitCodes.InvalidSyntax,
+                    $"Invalid command \"{args[0]}\". Valid commands are list, export, uninstall and help.");
+
+            if (!_args.IsValid)
+                return Fail(_args.Command, ExitCodes.InvalidSyntax, "Invalid command syntax. " + _args.Error);
 
             try
             {
-                switch (args[0].Normalize().ToLowerInvariant())
+                switch (_args.Command)
                 {
                     case "uninstall":
-                        return ProcessUninstallCommand(args.Skip(1).ToArray());
+                        return ProcessUninstallCommand(_args);
                     case "list":
-                        return ProcessListCommand(args.Skip(1).ToArray());
-                    case "export":
-                        return ProcessExportCommand(args.Skip(1).ToArray());
+                        return ProcessListCommand(_args);
                     default:
-                        Console.WriteLine($"Invalid command \"{args[0]}\"\n");
-                        ShowHelp();
-                        return 1;
+                        return ProcessExportCommand(_args);
                 }
             }
-            catch (SystemException ex)
+            catch (Exception ex)
             {
-                Console.WriteLine(@"Encountered an unexpected error!");
-                Console.WriteLine(ex);
-                return ExitCodes.UnexpectedError;
+                return Fail(_args.Command, ExitCodes.UnexpectedError,
+                    "Encountered an unexpected error: " + (_args.Verbose ? ex.ToString() : ex.Message));
             }
         }
 
-        private static int ProcessListCommand(string[] args)
+        /// <summary>
+        ///     Report an error: text on standard error and, with --format=json, a JSON document on standard output.
+        /// </summary>
+        private static int Fail(string command, int exitCode, string message)
         {
-            var isVerbose = args.Any(x => x.Equals("/V", StringComparison.OrdinalIgnoreCase));
-            var isQuiet = args.Any(x => x.Equals("/Q", StringComparison.OrdinalIgnoreCase));
-            var isUnattended = args.Any(x => x.Equals("/U", StringComparison.OrdinalIgnoreCase));
+            Console.Error.WriteLine("Error: " + message);
+            if (_format == OutputFormat.Json)
+                WriteJson(JsonOutput.Fill(new StatusEnvelope(), command, exitCode, _isElevated, message));
+            return exitCode;
+        }
 
-            var format = GetFormatArgument(args);
-            if (format != null && !IsSupportedFormat(format))
-                return ShowInvalidSyntaxError($"Unsupported format \"{format}\", valid formats are \"json\" and \"xml\"");
+        private static void WriteJson(Envelope envelope) => _data.WriteLine(JsonOutput.Serialize(envelope));
 
-            var apps = QueryApps(isQuiet, isUnattended, isVerbose);
+        private static void OnCancelKeyPress(object sender, ConsoleCancelEventArgs e)
+        {
+            // Keep the process alive, so that a running uninstaller is not left half way through
+            e.Cancel = true;
 
-            if (format != null)
+            if (_cancelRequested)
             {
-                _dataOutput.WriteLine(format.Equals("json", StringComparison.OrdinalIgnoreCase)
-                    ? ApplicationEntrySerializer.SerializeApplicationEntriesToJson(apps)
-                    : ApplicationEntrySerializer.SerializeApplicationEntriesToXml(apps));
-                return 0;
+                Console.Error.WriteLine("Second cancel request: exiting now.");
+                Environment.Exit(ExitCodes.Cancelled);
+            }
+            _cancelRequested = true;
+
+            var task = _activeTask;
+            if (task != null)
+            {
+                task.Aborted = true;
+                Console.Error.WriteLine();
+                Console.Error.WriteLine("Cancelling: waiting uninstallers are skipped, running ones are allowed to finish. Press Ctrl+C again to exit immediately.");
+            }
+            else if (_scanning || _prompting)
+            {
+                // Nothing is changed while scanning or waiting for an answer, it is safe to stop at any point
+                Console.Error.WriteLine("Cancelled.");
+                if (_format == OutputFormat.Json)
+                    WriteJson(JsonOutput.Fill(new StatusEnvelope(), _args.Command, ExitCodes.Cancelled, _isElevated, "Cancelled by the user."));
+                Environment.Exit(ExitCodes.Cancelled);
+            }
+        }
+
+        private static int ProcessListCommand(CliArguments args)
+        {
+            var apps = QueryApps(args);
+
+            if (args.Format == OutputFormat.Json)
+            {
+                WriteJson(JsonOutput.Fill(new ListEnvelope
+                {
+                    Count = apps.Count,
+                    Applications = ApplicationEntrySerializer.ToJsonModel(apps)
+                }, "list", ExitCodes.Success, _isElevated));
+                return ExitCodes.Success;
+            }
+
+            if (args.Format == OutputFormat.Xml)
+            {
+                _data.WriteLine(ApplicationEntrySerializer.SerializeApplicationEntriesToXml(apps));
+                return ExitCodes.Success;
             }
 
             var serializer = new ApplicationEntrySerializer(apps);
 
-            Console.WriteLine($@"{"Display Name",-40}  {"Version",-20}  {"Source",-40}");
-            var sb = new StringBuilder(82);
-            for (var i = 0; i < 102; i++)
-            {
-                sb.Append('-');
-            }
-            Console.WriteLine(sb.ToString());
+            _data.WriteLine($@"{"Display Name",-40}  {"Version",-20}  {"Source",-40}");
+            _data.WriteLine(new string('-', 102));
 
             foreach (var entry in serializer.Items)
             {
@@ -242,101 +312,111 @@ Return codes:
                     source = source.Substring(0, 40);
                 }
 
-                Console.WriteLine($@"{displayName,-40}  {version,-20}  {source,-40}");
+                _data.WriteLine($@"{displayName,-40}  {version,-20}  {source,-40}");
             }
-            return 0;
+            return ExitCodes.Success;
         }
 
-        private static int ProcessExportCommand(string[] args)
+        private static int ProcessExportCommand(CliArguments args)
         {
-            var isVerbose = args.Any(x => x.Equals("/V", StringComparison.OrdinalIgnoreCase));
-            var isQuiet = args.Any(x => x.Equals("/Q", StringComparison.OrdinalIgnoreCase));
-            var isUnattended = args.Any(x => x.Equals("/U", StringComparison.OrdinalIgnoreCase));
+            if (args.Positionals.Count != 1)
+                return Fail("export", ExitCodes.InvalidSyntax, "Invalid command syntax. Missing export filename or invalid arguments");
 
-            var format = GetFormatArgument(args);
-            if (format != null && !IsSupportedFormat(format))
-                return ShowInvalidSyntaxError($"Unsupported format \"{format}\", valid formats are \"json\" and \"xml\"");
-
-            args = args.Where(x => !x.StartsWith("/", StringComparison.Ordinal) &&
-                                   !x.StartsWith("--", StringComparison.Ordinal)).ToArray();
-            if (args.Length != 1)
-                return ShowInvalidSyntaxError("Missing export filename or invalid arguments");
-
-            Console.WriteLine($@"Starting export to {args[0]}");
-            var apps = QueryApps(isQuiet, isUnattended, isVerbose);
+            var file = args.Positionals[0];
+            Console.WriteLine($@"Starting export to {file}");
+            var apps = QueryApps(args);
 
             Console.WriteLine(@"Exporting data...");
-            if (format != null && format.Equals("json", StringComparison.OrdinalIgnoreCase))
-                ApplicationEntrySerializer.SerializeApplicationEntriesToJson(args[0], apps);
+            var isJson = args.Format == OutputFormat.Json;
+            if (isJson)
+                ApplicationEntrySerializer.SerializeApplicationEntriesToJson(file, apps);
             else
-                ApplicationEntrySerializer.SerializeApplicationEntries(args[0], apps);
-            Console.WriteLine(@"Success!");
-            return 0;
+                ApplicationEntrySerializer.SerializeApplicationEntries(file, apps);
+
+            if (isJson)
+                WriteJson(JsonOutput.Fill(new ExportEnvelope { File = Path.GetFullPath(file), FileFormat = "json", Count = apps.Count },
+                    "export", ExitCodes.Success, _isElevated));
+            else
+                _data.WriteLine($@"Exported {apps.Count} applications to {file}");
+            return ExitCodes.Success;
         }
 
-        private static int ProcessUninstallCommand(string[] args)
+        private static int ProcessUninstallCommand(CliArguments args)
         {
-            if (args.Length < 1)
-                return ShowInvalidSyntaxError("Missing path argument");
+            if (args.Positionals.Count != 1)
+                return Fail("uninstall", ExitCodes.InvalidSyntax, "Invalid command syntax. Missing path argument");
 
-            if (!File.Exists(args[0]))
-                return ShowInvalidSyntaxError("Invalid path or missing list file");
+            var path = args.Positionals[0];
+            if (!File.Exists(path))
+                return Fail("uninstall", ExitCodes.InvalidSyntax, "Invalid command syntax. Invalid path or missing list file");
 
             UninstallList list;
             try
             {
-                list = UninstallList.ReadFromFile(args[0]);
+                list = UninstallList.ReadFromFile(path);
                 if (list == null || list.Filters.Count == 0)
                     throw new IOException("List is empty");
             }
             catch (SystemException ex)
             {
-                return ShowInvalidSyntaxError(
-                    $"Invalid or damaged uninstall list file - \"{args[0]}\"\nError: {ex.Message}\n");
+                return Fail("uninstall", ExitCodes.InvalidSyntax,
+                    $"Invalid command syntax. Invalid or damaged uninstall list file - \"{path}\" - {ex.Message}");
             }
 
-            var isVerbose = args.Any(x => x.Equals("/V", StringComparison.OrdinalIgnoreCase));
-            var isQuiet = args.Any(x => x.Equals("/Q", StringComparison.OrdinalIgnoreCase));
-            var isUnattended = args.Any(x => x.Equals("/U", StringComparison.OrdinalIgnoreCase));
-            var isDryRun = args.Any(x => x.Equals("/N", StringComparison.OrdinalIgnoreCase) ||
-                                         x.Equals("--dry-run", StringComparison.OrdinalIgnoreCase));
+            if (!args.Unattended && !args.DryRun && Console.IsInputRedirected)
+                return Fail("uninstall", ExitCodes.InvalidSyntax,
+                    "A confirmation is required but standard input is redirected. Use /U for unattended runs or /N for a dry run.");
 
-            int junkArgumentIndex = Array.FindIndex(args, a => a.Equals("/J", StringComparison.OrdinalIgnoreCase));
-            string junkArg = args.Where(a => a.Equals("/J", StringComparison.OrdinalIgnoreCase) || a.StartsWith("/J=", StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? string.Empty;
-            ConfidenceLevel? junkConfidenceLevel = null;
-            if(junkArg.IsNotEmpty()) {
-                string[] junkSplit = junkArg.Split('=', 2);
-                junkConfidenceLevel = ConfidenceLevel.VeryGood;
-                if (junkSplit.Length == 2) {
-                    if (!Enum.TryParse(junkSplit[1], out ConfidenceLevel parsedJunkConfidenceLevel)) {
-                        Console.WriteLine($"An invalid junk confidence level was passed: {junkSplit[1]}");
-                        ShowHelp();
-                        return 1;
-                    }
-                    junkConfidenceLevel = parsedJunkConfidenceLevel;
-                }
-            }
-            if (isUnattended && !isDryRun)
+            if (args.Unattended && !args.DryRun)
                 Console.WriteLine(@"WARNING: Running in unattended mode. To abort press Ctrl+C or close the window.");
 
-            return RunUninstall(list, isQuiet, isUnattended, isVerbose, isDryRun, junkConfidenceLevel);
+            return RunUninstall(args, list);
         }
 
-        private static int RunUninstall(UninstallList list, bool isQuiet, bool isUnattended, bool isVerbose, bool isDryRun, ConfidenceLevel? junkConfidenceLevel = null)
+        private static bool Confirm()
         {
+            Console.Error.WriteLine(@"Do you want to continue? [Y]es/[N]o");
+            _prompting = true;
+            try
+            {
+                return Console.ReadKey(true).Key == ConsoleKey.Y;
+            }
+            finally
+            {
+                _prompting = false;
+            }
+        }
+
+        private static int RunUninstall(CliArguments args, UninstallList list)
+        {
+            var isDryRun = args.DryRun;
+            var report = JsonOutput.Fill(new UninstallEnvelope { DryRun = isDryRun }, "uninstall", ExitCodes.Success, _isElevated);
+
             if (isDryRun)
                 Console.WriteLine(@"DRY RUN: Nothing will be uninstalled and no files or registry entries will be deleted.");
 
             Console.WriteLine(@"Starting bulk uninstall...");
-            var apps = QueryApps(isQuiet, isUnattended, isVerbose);
+            var apps = QueryApps(args);
+            if (_cancelRequested)
+                return Finish(report, ExitCodes.Cancelled);
 
             apps = apps.Where(a => list.TestEntry(a) == true).OrderBy(x => x.DisplayName).ToList();
 
             if (apps.Count == 0)
             {
                 Console.WriteLine(@"No applications matched the supplied uninstall list.");
-                return isDryRun ? 1 : 0;
+                return Finish(report, ExitCodes.NoMatch, "No applications matched the supplied uninstall list.");
             }
+
+            report.Matched = apps.Select(a => new MatchedApplication
+            {
+                DisplayName = a.DisplayName,
+                DisplayVersion = a.DisplayVersion,
+                Publisher = a.Publisher,
+                RegistryKeyName = a.RegistryKeyName,
+                UninstallerKind = a.UninstallerKind.ToString(),
+                Command = args.PreferQuietUninstallers && a.QuietUninstallPossible ? a.QuietUninstallString : a.UninstallString
+            }).ToList();
 
             Console.WriteLine(@"{0} application(s) were matched by the list: {1}", apps.Count,
                           string.Join("; ", apps.Select(x => x.DisplayName)));
@@ -344,142 +424,217 @@ Return codes:
             if (!isDryRun)
                 Console.WriteLine(@"These applications will now be uninstalled PERMANENTLY.");
 
-            if (!isUnattended && !isDryRun)
+            if (!args.Unattended && !isDryRun && !Confirm())
             {
-                Console.WriteLine(@"Do you want to continue? [Y]es/[N]o");
-                if (Console.ReadKey(true).Key != ConsoleKey.Y)
-                    return CancelledByUser();
+                Console.WriteLine(@"Operation cancelled by the user.");
+                return Finish(report, ExitCodes.Cancelled);
             }
 
             Console.WriteLine(@"Setting-up for the uninstall task...");
             var targets = apps.Select(a => new BulkUninstallEntry(a, a.QuietUninstallPossible, UninstallStatus.Waiting))
                 .ToList();
             var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(false, isQuiet, isDryRun, true, true));
-            var isDone = false;
-            task.OnStatusChanged += (sender, args) =>
+                new BulkUninstallConfiguration(false, args.PreferQuietUninstallers, isDryRun, true, true));
+
+            using var done = new ManualResetEventSlim(false);
+            var progressLock = new object();
+            task.OnStatusChanged += (sender, e) =>
             {
-                ClearCurrentConsoleLine();
-
-                var running = task.AllUninstallersList.Count(x => x.IsRunning);
-                var waiting = task.AllUninstallersList.Count(x => x.CurrentStatus == UninstallStatus.Waiting);
-                var finished = task.AllUninstallersList.Count(x => x.Finished);
-                var errors = task.AllUninstallersList.Count(x => x.CurrentStatus == UninstallStatus.Failed ||
-                    x.CurrentStatus == UninstallStatus.Invalid);
-                Console.Write("Running: {0}, Waiting: {1}, Finished: {2}, Failed: {3}",
-                    running, waiting, finished, errors);
-
-                if (task.Finished)
+                lock (progressLock)
                 {
-                    isDone = true;
-                    Console.WriteLine();
-                    Console.WriteLine(@"Uninstall task Finished.");
+                    var running = task.AllUninstallersList.Count(x => x.IsRunning);
+                    var waiting = task.AllUninstallersList.Count(x => x.CurrentStatus == UninstallStatus.Waiting);
+                    var finished = task.AllUninstallersList.Count(x => x.Finished);
+                    var errors = task.AllUninstallersList.Count(x => x.CurrentStatus == UninstallStatus.Failed ||
+                        x.CurrentStatus == UninstallStatus.Invalid);
+                    WriteProgressLine(string.Format("Running: {0}, Waiting: {1}, Finished: {2}, Failed: {3}",
+                        running, waiting, finished, errors));
 
-                    foreach (var error in task.AllUninstallersList.Where(x =>
-                        x.CurrentStatus != UninstallStatus.Completed && x.CurrentError != null))
-                        Console.WriteLine($@"Error: {error.UninstallerEntry.DisplayName} - {error.CurrentError.Message}");
+                    if (task.Finished)
+                    {
+                        Console.WriteLine();
+                        Console.WriteLine(@"Uninstall task Finished.");
+                        done.Set();
+                    }
                 }
             };
+
+            _activeTask = task;
             task.Start();
+            done.Wait();
+            _activeTask = null;
 
-            while (!isDone)
-                Thread.Sleep(250);
+            report.Results = task.AllUninstallersList.Select(x => new UninstallResult
+            {
+                DisplayName = x.UninstallerEntry.DisplayName,
+                Status = x.CurrentStatus.ToString(),
+                Error = x.CurrentError?.Message
+            }).ToList();
 
-            if (junkConfidenceLevel is not null) {
-                Console.WriteLine($"Starting junk cleanup with a minimum confidence level of {junkConfidenceLevel}");
-                if (isDryRun)
-                    Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
-                List<IJunkResult> remainingJunk = JunkManager.FindJunk(apps, apps, _ => { })
-                    .Where(j => j.Confidence.GetConfidence() >= junkConfidenceLevel)
-                    .ToList();
+            if (_cancelRequested)
+                return Finish(report, ExitCodes.Cancelled);
 
-                if (!remainingJunk.Any()) {
-                    Console.WriteLine($"No remaining junk found for any target applications.");
-                    if (isDryRun)
-                        Console.WriteLine(@"Dry run finished. No changes were made.");
-                    return 0;
-                }
-
-                Console.WriteLine(isDryRun
-                    ? "The following junk items would be permanently deleted:"
-                    : "The following junk items will be permanently deleted:");
-                remainingJunk.ForEach(Console.WriteLine);
-                if (!isUnattended && !isDryRun) {
-                    Console.WriteLine(@"Do you want to continue? [Y]es/[N]o");
-                    if (Console.ReadKey(true).Key != ConsoleKey.Y)
-                        return CancelledByUser();
-                }
-
-                foreach (ApplicationUninstallerEntry entry in apps) {
-                    // ApplicationUninstallerEntry doesn't currently implement an equality operator so ToLongString() will do as an object "hash".
-                    List<IJunkResult> appJunk = remainingJunk.Where(j => j.Application.ToLongString().Equals(entry.ToLongString())).ToList();
-                    Console.WriteLine($"{entry.DisplayName} Junk - {appJunk.Count} Entries Found");
-                    if (!isDryRun)
-                        appJunk.ForEach(j => j.Delete());
-                }
+            var junkFailures = 0;
+            if (args.JunkLevel is { } junkLevel)
+            {
+                var cancelledDuringJunk = RunJunkCleanup(args, report, apps, junkLevel, out junkFailures);
+                if (cancelledDuringJunk)
+                    return Finish(report, ExitCodes.Cancelled);
             }
 
-            if (isDryRun)
-                Console.WriteLine(@"Dry run finished. No changes were made.");
-            return 0;
+            var statuses = task.AllUninstallersList.Select(x => x.CurrentStatus).ToList();
+            return Finish(report, ExitCodes.ForUninstall(statuses, false, junkFailures));
         }
 
-        public static void ClearCurrentConsoleLine()
+        /// <returns>True if the user cancelled.</returns>
+        private static bool RunJunkCleanup(CliArguments args, UninstallEnvelope report,
+            IList<ApplicationUninstallerEntry> apps, ConfidenceLevel junkLevel, out int failures)
         {
-            if (Console.IsOutputRedirected)
+            failures = 0;
+            var isDryRun = args.DryRun;
+            report.Junk = new JunkReport { Level = junkLevel.ToString() };
+
+            Console.WriteLine($"Starting junk cleanup with a minimum confidence level of {junkLevel}");
+            if (isDryRun)
+                Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
+
+            var remainingJunk = JunkManager.FindJunk(apps, apps, _ => { })
+                .Where(j => j.Confidence.GetConfidence() >= junkLevel)
+                .ToList();
+
+            if (!remainingJunk.Any())
             {
-                Console.WriteLine();
+                Console.WriteLine($"No remaining junk found for any target applications.");
+                return false;
+            }
+
+            Console.WriteLine(isDryRun
+                ? "The following junk items would be permanently deleted:"
+                : "The following junk items will be permanently deleted:");
+            foreach (var junk in remainingJunk)
+                Console.WriteLine(junk);
+
+            if (!args.Unattended && !isDryRun && !Confirm())
+            {
+                Console.WriteLine(@"Operation cancelled by the user.");
+                return true;
+            }
+
+            foreach (var junk in remainingJunk)
+            {
+                if (_cancelRequested)
+                    return true;
+
+                var item = new JunkItemReport
+                {
+                    Application = junk.Application?.DisplayName,
+                    Item = junk.GetDisplayName(),
+                    Type = junk.GetType().Name,
+                    Confidence = junk.Confidence.GetConfidence().ToString(),
+                    Status = isDryRun ? JunkStatus.WouldDelete : JunkStatus.Deleted
+                };
+
+                if (!isDryRun)
+                {
+                    try
+                    {
+                        junk.Delete();
+                    }
+                    catch (Exception ex)
+                    {
+                        item.Status = JunkStatus.Failed;
+                        item.Error = ex.Message;
+                        failures++;
+                    }
+                }
+                report.Junk.Items.Add(item);
+            }
+
+            return false;
+        }
+
+        /// <summary>Print the final result in the selected format and return the exit code.</summary>
+        private static int Finish(UninstallEnvelope report, int exitCode, string error = null)
+        {
+            JsonOutput.Fill(report, "uninstall", exitCode, _isElevated, error);
+            report.Cancelled = exitCode == ExitCodes.Cancelled;
+
+            if (_args.Format == OutputFormat.Json)
+            {
+                WriteJson(report);
+            }
+            else
+            {
+                foreach (var line in TextReport.Uninstall(report))
+                    _data.WriteLine(line);
+                if (exitCode != ExitCodes.Success && error != null)
+                    Console.Error.WriteLine("Error: " + error);
+            }
+            return exitCode;
+        }
+
+        private static void WriteProgressLine(string text)
+        {
+            if (_args.Quiet)
+                return;
+
+            if (Console.IsErrorRedirected)
+            {
+                Console.Error.WriteLine(text);
                 return;
             }
 
-            var currentLineCursor = Console.CursorTop;
-            Console.SetCursorPosition(0, Console.CursorTop);
-            Console.Write(new string(' ', Console.WindowWidth));
-            Console.SetCursorPosition(0, currentLineCursor);
+            // Rewrite the status line in place
+            int width;
+            try { width = Console.WindowWidth - 1; }
+            catch (IOException) { width = text.Length; }
+            Console.Error.Write("\r" + text.PadRight(Math.Max(text.Length, width)));
         }
 
-        private static int CancelledByUser()
-        {
-            Console.WriteLine(@"Operation cancelled by the user.");
-            return ExitCodes.Cancelled;
-        }
-
-        private static IList<ApplicationUninstallerEntry> QueryApps(bool isQuiet, bool isUnattended, bool isVerbose)
+        private static IList<ApplicationUninstallerEntry> QueryApps(CliArguments args)
         {
             ConfigureUninstallTools();
 
             Console.WriteLine(@"Looking for applications...");
             string previousMain = null;
 
-            IList<ApplicationUninstallerEntry> result;
-            if (isQuiet || isUnattended)
+            _scanning = true;
+            try
             {
-                result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { });
-            }
-            else
-            {
-                result = ApplicationUninstallerFactory.GetUninstallerEntries(report =>
-                            {
-                                if (previousMain != report.Message)
+                IList<ApplicationUninstallerEntry> result;
+                if (args.PreferQuietUninstallers || args.Unattended)
+                {
+                    result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { });
+                }
+                else
+                {
+                    result = ApplicationUninstallerFactory.GetUninstallerEntries(report =>
                                 {
-                                    previousMain = report.Message;
-                                    Console.WriteLine(report.Message);
-                                }
-                                if (isVerbose)
-                                {
-                                    if (!string.IsNullOrEmpty(report.Inner?.Message))
+                                    if (previousMain != report.Message)
                                     {
-                                        Console.Write("-> ");
-                                        Console.WriteLine(report.Inner.Message);
+                                        previousMain = report.Message;
+                                        Console.WriteLine(report.Message);
                                     }
-                                }
-                            });
-            }
+                                    if (args.Verbose)
+                                    {
+                                        if (!string.IsNullOrEmpty(report.Inner?.Message))
+                                        {
+                                            Console.Write("-> ");
+                                            Console.WriteLine(report.Inner.Message);
+                                        }
+                                    }
+                                });
+                }
 
-            Console.WriteLine("Found {0} applications.", result.Count);
-            if (!_isElevated)
-                Console.WriteLine(@"Note: not running elevated. Some applications and details may be missing from this scan.");
-            return result;
+                Console.WriteLine("Found {0} applications.", result.Count);
+                if (!_isElevated)
+                    Console.WriteLine(@"Note: not running elevated. Some applications and details may be missing from this scan.");
+                return result;
+            }
+            finally
+            {
+                _scanning = false;
+            }
         }
 
         private static void ConfigureUninstallTools()
@@ -490,30 +645,6 @@ Return codes:
             UninstallToolsGlobalConfig.UseQuietUninstallDaemon = true;
             UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles = true;
             UninstallToolsGlobalConfig.EnableAppInfoCache = false;
-        }
-
-        private static int ShowInvalidSyntaxError(string message)
-        {
-            Console.WriteLine("Invalid command syntax. " + message);
-            return ExitCodes.InvalidSyntax;
-        }
-
-        private static string GetFormatArgument(string[] args)
-        {
-            foreach (var arg in args)
-            {
-                if (arg.StartsWith("/F=", StringComparison.OrdinalIgnoreCase))
-                    return arg.Substring("/F=".Length);
-                if (arg.StartsWith("--format=", StringComparison.OrdinalIgnoreCase))
-                    return arg.Substring("--format=".Length);
-            }
-            return null;
-        }
-
-        private static bool IsSupportedFormat(string format)
-        {
-            return format.Equals("json", StringComparison.OrdinalIgnoreCase) ||
-                   format.Equals("xml", StringComparison.OrdinalIgnoreCase);
         }
     }
 }
