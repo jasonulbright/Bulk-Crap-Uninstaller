@@ -219,6 +219,9 @@
   <data name="UninstallError_UninstallerReturnedCode" xml:space="preserve">
     <value>Uninstaller returned error code: </value>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>This entry is uninstalled with winget, but winget.exe could not be found for the current user</value>
+  </data>
   <data name="Confidence_Bad" xml:space="preserve">
     <value>Bad</value>
   </data>
