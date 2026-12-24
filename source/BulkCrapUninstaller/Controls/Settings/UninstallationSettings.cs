@@ -8,6 +8,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Klocman;
 using Klocman.Binding.Settings;
+using Klocman.Forms.Tools;
 using Klocman.IO;
 
 namespace BulkCrapUninstaller.Controls
@@ -59,7 +60,7 @@ namespace BulkCrapUninstaller.Controls
             sb.Subscribe((sender, args) => checkBoxGenerateStuck.Enabled = args.NewValue, settings => settings.QuietAutomatization, this);
         
             sb.Subscribe(
-                (x, y) => checkBoxSimulate.ForeColor = y.NewValue ? Color.OrangeRed : SystemColors.ControlText,
+                (x, y) => checkBoxSimulate.ForeColor = y.NewValue ? ThemeColors.WarningTextColor(SystemColors.Control) : SystemColors.ControlText,
                 x => x.AdvancedSimulate, this);
         
             sb.SendUpdates(this);
