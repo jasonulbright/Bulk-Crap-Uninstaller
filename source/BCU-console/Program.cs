@@ -49,11 +49,14 @@ BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the 
  that does not fit into the Recycle Bin of its drive (or whose drive has no bin) is not deleted and is
  reported as Failed. Only applications that were uninstalled (status Completed) have their leftovers
  removed by /J.
- <what> is one of: selection options of installed applications (see below), a .bcul list file,
- ""--app-name <name> [--app-publisher <text>] [--app-location <path>]"" for an application that is
- already uninstalled (refused while it is still installed), or ""--orphans"" for folders in the
- program folders that no installed application owns. ""junk remove"" with selection options refuses
- a selection of more than one application (exit 4) unless --all is given.
+ ""junk remove"" works only on leftovers that no installed application owns: ""--app-name <name>
+ [--app-publisher <text>] [--app-location <path>]"" for an application that is not installed (refused
+ while it is installed, or when --app-location is the folder of an installed application), or
+ ""--orphans"" for folders in the program folders that no installed application owns. It does not
+ accept a selection of installed applications or a list file. Items inside the folder of an installed
+ application, or that are its uninstall key, are reported as Protected and never deleted. To remove the
+ leftovers of an installed application, uninstall it with /J=<level>.
+ ""junk scan"" also accepts selection options and a .bcul list file, and only reads.
 
 BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export installed application data to a file.
  [drive:][path]	– Specifies drive and directory to where the export should be saved.
@@ -658,7 +661,9 @@ Exit codes:
 
             // The scan sees the complete list of installed applications, so that files of any other application stay protected
             var remainingJunk = ScanJunk(() => JunkManager.FindJunk(removed, installed, _ => { }).ToList());
-            var candidates = JunkExecutor.Scan(remainingJunk, junkLevel);
+            // The applications that were just uninstalled are the only ones whose files may go
+            var stillInstalled = installed.Where(x => !removed.Contains(x)).ToList();
+            var candidates = JunkExecutor.Scan(remainingJunk, junkLevel, stillInstalled);
 
             if (candidates.Count == 0)
             {
@@ -679,6 +684,7 @@ Exit codes:
             }
 
             var options = JunkOptions(args, junkLevel);
+            options.Installed = stillInstalled;
             report.Junk.Items.AddRange(JunkExecutor.Run(remainingJunk, options, () => _cancelRequested, out var cancelled));
             failures = report.Junk.Failed;
             if (!isDryRun && !args.NoBackup && report.Junk.Items.Any(x => x.Status == JunkStatus.Deleted))
@@ -765,7 +771,13 @@ Exit codes:
                     // its files are live files, so the request is refused.
                     if (installed.Any(x => string.Equals(x.DisplayName, args.AppName, StringComparison.OrdinalIgnoreCase)))
                         return Fail("junk", ExitCodes.InvalidSyntax,
-                            $"\"{args.AppName}\" is still installed. Select it with --name --exact, or uninstall it first.");
+                            $"\"{args.AppName}\" is still installed. Uninstall it first, then remove its leftovers.");
+
+                    var live = args.AppLocation == null ? null
+                        : installed.FirstOrDefault(x => JunkExecutor.Overlaps(args.AppLocation, x.InstallLocation));
+                    if (live != null)
+                        return Fail("junk", ExitCodes.InvalidSyntax,
+                            $"--app-location \"{args.AppLocation}\" is the folder of the installed application \"{live.DisplayName}\" (or holds it). Leftovers are searched only for applications that are not installed.");
 
                     targets = new List<ApplicationUninstallerEntry>
                     {
@@ -804,11 +816,12 @@ Exit codes:
 
             if (!isRemove)
             {
-                report.Items = JunkExecutor.Scan(found, level);
+                report.Items = JunkExecutor.Scan(found, level, installed);
                 return FinishJunk(report, ExitCodes.Success);
             }
 
             var options = JunkOptions(args, level);
+            options.Installed = installed.ToList();
             report.Items = JunkExecutor.Run(found, options, () => _cancelRequested, out var cancelled);
             if (!args.DryRun && !args.NoBackup && report.Items.Any(x => x.Status == JunkStatus.Deleted))
                 report.BackupDirectory = options.BackupDirectory;

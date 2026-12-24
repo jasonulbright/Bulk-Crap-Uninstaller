@@ -60,6 +60,38 @@ namespace UninstallTools.Junk.Containers
         internal static bool CanRecycle(long itemSize, long recycleBinCapacity, bool binDisabled) =>
             !binDisabled && recycleBinCapacity > 0 && itemSize <= recycleBinCapacity;
 
+        /// <summary>
+        ///     The shell works with paths of up to MAX_PATH characters. Longer ones can be deleted for good, without
+        ///     a trip through the Recycle Bin, so an item holding one is refused.
+        /// </summary>
+        internal const int ShellPathLimit = 259;
+
+        internal static bool PathTooLongForShell(int longestPathLength) => longestPathLength >= ShellPathLimit;
+
+        private static int LongestPath(string path)
+        {
+            var longest = path.Length;
+            if (!Directory.Exists(path))
+                return longest;
+
+            var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
+            foreach (var entry in new DirectoryInfo(path).EnumerateFileSystemInfos("*", options))
+                longest = Math.Max(longest, entry.FullName.Length);
+            return longest;
+        }
+
+        /// <summary>The policy "Do not move deleted files to the Recycle Bin" is set for the machine or the user.</summary>
+        internal static bool RecycleBinOffByPolicy(object machineValue, object userValue) =>
+            (machineValue is int machine && machine != 0) || (userValue is int user && user != 0);
+
+        private static bool PolicyTurnsBinOff()
+        {
+            const string policy = @"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer";
+            using var machine = Registry.LocalMachine.OpenSubKey(policy);
+            using var user = Registry.CurrentUser.OpenSubKey(policy);
+            return RecycleBinOffByPolicy(machine?.GetValue("NoRecycleFiles"), user?.GetValue("NoRecycleFiles"));
+        }
+
         private static long SizeOf(string path)
         {
             if (File.Exists(path))
@@ -126,6 +158,11 @@ namespace UninstallTools.Junk.Containers
 
             if (allowUndo && (File.Exists(fullPath) || Directory.Exists(fullPath)))
             {
+                if (PathTooLongForShell(LongestPath(fullPath)))
+                    throw new IOException($"\"{fullPath}\" holds a path of {ShellPathLimit} characters or more, which the shell may delete for good instead of recycling. It was not deleted.");
+                if (PolicyTurnsBinOff())
+                    throw new IOException($"The Recycle Bin is turned off by policy (NoRecycleFiles). \"{fullPath}\" was not deleted.");
+
                 QueryBin(fullPath, out var capacity, out var disabled);
                 if (!CanRecycle(SizeOf(fullPath), capacity, disabled))
                     throw new IOException($"\"{fullPath}\" can not be moved to the Recycle Bin (too large, or the bin is off for the drive). It was not deleted.");

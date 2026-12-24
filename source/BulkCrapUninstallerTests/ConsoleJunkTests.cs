@@ -316,6 +316,172 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(expected, SilentRecycle.CanRecycle(size, capacity, disabled));
         }
 
+        // --- live files of installed applications
+
+        private ApplicationUninstallerEntry InstalledApp(string name, string location, string registryPath = null) => new()
+        {
+            DisplayName = name,
+            InstallLocation = location,
+            RegistryPath = registryPath
+        };
+
+        [TestMethod]
+        public void Overlaps_SameParentAndChild_AreDetected_SiblingsAreNot()
+        {
+            Assert.IsTrue(JunkExecutor.Overlaps(@"C:\Program Files\Obsidian", @"C:\Program Files\Obsidian\"));
+            Assert.IsTrue(JunkExecutor.Overlaps(@"C:\Program Files\Obsidian\locales", @"C:\Program Files\Obsidian"));
+            Assert.IsTrue(JunkExecutor.Overlaps(@"C:\Program Files", @"C:\Program Files\Obsidian"));
+            Assert.IsFalse(JunkExecutor.Overlaps(@"C:\Program Files\Obsidian2", @"C:\Program Files\Obsidian"));
+            Assert.IsFalse(JunkExecutor.Overlaps(null, @"C:\Program Files\Obsidian"));
+            Assert.IsFalse(JunkExecutor.Overlaps(@"C:\x", ""));
+        }
+
+        [TestMethod]
+        public void Run_FolderInsideAnInstalledApplication_IsProtected_AndKept()
+        {
+            // Reproduction: the install folder of an installed program was listed as WouldDelete
+            var appFolder = Path.Combine(_dir, "Obsidian");
+            Directory.CreateDirectory(appFolder);
+            var junk = new FileSystemJunk(new DirectoryInfo(appFolder), null, null);
+            junk.Confidence.Add(new ConfidenceRecord(20));
+            var options = Options(ConfidenceLevel.Unknown);
+            options.Installed = new[] { InstalledApp("Obsidian", appFolder) };
+
+            var report = JunkExecutor.Run(new[] { junk }, options, () => false, out _);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            StringAssert.Contains(report[0].Error, "Obsidian");
+            Assert.IsTrue(Directory.Exists(appFolder));
+        }
+
+        [TestMethod]
+        public void Run_DryRun_AlsoMarksTheInstalledFolderProtected_NotWouldDelete()
+        {
+            var appFolder = Path.Combine(_dir, "Obsidian");
+            Directory.CreateDirectory(Path.Combine(appFolder, "sub"));
+            var junk = new FileSystemJunk(new DirectoryInfo(Path.Combine(appFolder, "sub")), null, null);
+            junk.Confidence.Add(new ConfidenceRecord(20));
+            var options = Options(ConfidenceLevel.Unknown, dryRun: true);
+            options.Installed = new[] { InstalledApp("Obsidian", appFolder) };
+
+            var report = JunkExecutor.Run(new[] { junk }, options, () => false, out _);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+        }
+
+        [TestMethod]
+        public void Run_FolderHoldingAnInstalledApplication_IsProtected()
+        {
+            var appFolder = Path.Combine(_dir, "Vendor", "App");
+            Directory.CreateDirectory(appFolder);
+            var junk = new FileSystemJunk(new DirectoryInfo(Path.Combine(_dir, "Vendor")), null, null);
+            junk.Confidence.Add(new ConfidenceRecord(20));
+            var options = Options(ConfidenceLevel.Unknown);
+            options.Installed = new[] { InstalledApp("App", appFolder) };
+
+            var report = JunkExecutor.Run(new[] { junk }, options, () => false, out _);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            Assert.IsTrue(Directory.Exists(appFolder));
+        }
+
+        [TestMethod]
+        public void Run_UninstallKeyOfAnInstalledApplication_IsProtected()
+        {
+            // Reproduction: the HKLM Uninstall key of an installed program was listed as WouldDelete
+            const string key = @"HKEY_CURRENT_USER\Software\BcuFixture\Uninstall\Obsidian";
+            var own = new RegistryKeyJunk(key, null, null);
+            own.Confidence.Add(new ConfidenceRecord(20));
+            var inside = new RegistryValueJunk(key + @"\Sub", "Value", null, null);
+            inside.Confidence.Add(new ConfidenceRecord(20));
+            var other = new RegistryKeyJunk(key + "2", null, null);
+            other.Confidence.Add(new ConfidenceRecord(20));
+            var options = Options(ConfidenceLevel.Unknown, dryRun: true);
+            options.Installed = new[] { InstalledApp("Obsidian", null, key.ToLowerInvariant() + @"\") };
+
+            var report = JunkExecutor.Run(new IJunkResult[] { own, inside, other }, options, () => false, out _);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            Assert.AreEqual(JunkStatus.Protected, report[1].Status);
+            Assert.AreEqual(JunkStatus.WouldDelete, report[2].Status);
+        }
+
+        [TestMethod]
+        public void Scan_MarksInstalledFilesProtected()
+        {
+            var appFolder = Path.Combine(_dir, "Obsidian");
+            Directory.CreateDirectory(appFolder);
+            var junk = new FileSystemJunk(new DirectoryInfo(appFolder), null, null);
+            junk.Confidence.Add(new ConfidenceRecord(20));
+
+            var report = JunkExecutor.Scan(new[] { junk }, ConfidenceLevel.Unknown, new[] { InstalledApp("Obsidian", appFolder) });
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+        }
+
+        [TestMethod]
+        public void Run_NoInstalledList_ChecksNothingMore()
+        {
+            var junk = new FakeJunk("x", 10);
+
+            var report = JunkExecutor.Run(new[] { junk }, Options(ConfidenceLevel.Good), () => false, out _);
+
+            Assert.AreEqual(JunkStatus.Deleted, report[0].Status);
+        }
+
+        [TestMethod]
+        public void Parse_JunkRemove_RefusesSelectionAndListFile_ScanAllowsThem()
+        {
+            // Reproduction: junk remove --name Obsidian --exact --level=VeryGood
+            var selection = Error("junk", "remove", "--name", "Obsidian", "--exact", "--level=VeryGood", "--yes");
+            StringAssert.Contains(selection, "does not accept a selection");
+            StringAssert.Contains(Error("junk", "remove", "--name", "Obsidian", "--level=VeryGood", "--dry-run"), "does not accept a selection");
+            StringAssert.Contains(Error("junk", "remove", "list.bcul", "--level=Good", "--yes"), "does not accept a selection");
+            StringAssert.Contains(Error("junk", "remove", "--guid", "{00000000-0000-0000-0000-000000000000}", "--all", "--level=Good", "--yes"), "does not accept a selection");
+
+            Assert.IsNull(Error("junk", "scan", "--name", "Obsidian", "--exact"));
+            Assert.IsNull(Error("junk", "scan", "list.bcul"));
+            Assert.IsNull(Error("junk", "remove", "--app-name", "zzz", "--level=Good", "--yes"));
+            Assert.IsNull(Error("junk", "remove", "--orphans", "--level=Good", "--dry-run"));
+        }
+
+        // --- long paths and the Recycle Bin policy
+
+        [TestMethod]
+        [DataRow(100, false)]
+        [DataRow(258, false)]
+        [DataRow(259, true)]
+        [DataRow(400, true)]
+        public void PathTooLongForShell_FromTheShellLimit(int length, bool expected)
+        {
+            Assert.AreEqual(expected, SilentRecycle.PathTooLongForShell(length));
+        }
+
+        [TestMethod]
+        public void RecycleBinOffByPolicy_WhenEitherHiveSetsTheValue()
+        {
+            Assert.IsFalse(SilentRecycle.RecycleBinOffByPolicy(null, null));
+            Assert.IsFalse(SilentRecycle.RecycleBinOffByPolicy(0, 0));
+            Assert.IsTrue(SilentRecycle.RecycleBinOffByPolicy(1, null));
+            Assert.IsTrue(SilentRecycle.RecycleBinOffByPolicy(null, 1));
+            Assert.IsFalse(SilentRecycle.RecycleBinOffByPolicy("1", null));
+        }
+
+        [TestMethod]
+        public void SilentRecycle_FolderWithAVeryLongDescendant_IsRefusedAndKept()
+        {
+            var folder = Path.Combine(_dir, "long");
+            var deep = Path.Combine(folder, new string('a', 90), new string('b', 90), new string('c', 90));
+            Directory.CreateDirectory(deep);
+            File.WriteAllText(Path.Combine(deep, "f.txt"), "x");
+            Assert.IsTrue(Path.Combine(deep, "f.txt").Length >= 259);
+
+            var ex = Assert.ThrowsExactly<IOException>(() => SilentRecycle.Delete(folder, allowUndo: true));
+
+            StringAssert.Contains(ex.Message, "not deleted");
+            Assert.IsTrue(File.Exists(Path.Combine(deep, "f.txt")));
+        }
+
         // --- exit codes and reports
 
         [TestMethod]
@@ -394,10 +560,10 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void Parse_JunkRemove_NeedsLevelAndYesOrDryRun()
         {
-            StringAssert.Contains(Error("junk", "remove", "--name", "x", "--yes"), "--level");
-            StringAssert.Contains(Error("junk", "remove", "--name", "x", "--level=good"), "--yes");
-            Assert.IsNull(Error("junk", "remove", "--name", "x", "--level=good", "--yes"));
-            Assert.IsNull(Error("junk", "remove", "--name", "x", "--level", "Good", "--dry-run"));
+            StringAssert.Contains(Error("junk", "remove", "--app-name", "x", "--yes"), "--level");
+            StringAssert.Contains(Error("junk", "remove", "--app-name", "x", "--level=good"), "--yes");
+            Assert.IsNull(Error("junk", "remove", "--app-name", "x", "--level=good", "--yes"));
+            Assert.IsNull(Error("junk", "remove", "--app-name", "x", "--level", "Good", "--dry-run"));
         }
 
         [TestMethod]
