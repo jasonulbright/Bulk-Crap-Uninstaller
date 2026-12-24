@@ -9,69 +9,94 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Klocman;
-using WUApiLib;
 
 namespace WinUpdateHelper
 {
     internal static class UpdateManager
     {
+        // Values of the WUApiLib OperationResultCode enumeration.
+        private enum OperationResultCode
+        {
+            NotStarted = 0,
+            InProgress = 1,
+            Succeeded = 2,
+            SucceededWithErrors = 3,
+            Failed = 4,
+            Aborted = 5
+        }
+
+        // The Windows Update Agent API is used through late binding, so no interop assembly is required at build time.
+        private static dynamic CreateComObject(string progId)
+        {
+            var type = Type.GetTypeFromProgID(progId, true);
+            return Activator.CreateInstance(type);
+        }
+
+        private static List<dynamic> ToList(dynamic collection)
+        {
+            var result = new List<dynamic>();
+            foreach (dynamic item in collection)
+                result.Add(item);
+            return result;
+        }
+
         public static void UninstallUpdate(string updateId)
         {
             Console.WriteLine("Scanning updates...");
-            var wuaSession = new UpdateSessionClass();
+            var wuaSession = CreateComObject("Microsoft.Update.Session");
             var wuaSearcher = wuaSession.CreateUpdateSearcher();
             var wuaSearch =
                 wuaSearcher.Search($"Type='Software' and IsInstalled=1 and UpdateID='{updateId}' and IsPresent=1");
-            var updates = wuaSearch.Updates.OfType<IUpdate>().ToList();
+            List<dynamic> updates = ToList(wuaSearch.Updates);
             if (!updates.Any())
                 throw new ArgumentException("Selected update was not found");
-            var uninstallable = updates.Where(x => x.IsUninstallable).ToList();
+            var uninstallable = updates.Where(x => (bool)x.IsUninstallable).ToList();
             if (!uninstallable.Any())
                 throw new ArgumentException("Selected update is not uninstallable");
 
             var wuaInstaller = wuaSession.CreateUpdateInstaller();
-            wuaInstaller.Updates = new UpdateCollectionClass();
+            wuaInstaller.Updates = CreateComObject("Microsoft.Update.UpdateColl");
             foreach (var update in uninstallable)
                 wuaInstaller.Updates.Add(update);
 
-            Console.WriteLine("Uninstalling " + string.Join("; ", uninstallable.Select(x => x.Title)) + "...");
+            Console.WriteLine("Uninstalling " + string.Join("; ", uninstallable.Select(x => (string)x.Title)) + "...");
             WaitForInstallerBusy(wuaInstaller);
             var result = wuaInstaller.Uninstall();
             WaitForInstallerBusy(wuaInstaller);
 
-            switch (result.ResultCode)
+            switch ((OperationResultCode)(int)result.ResultCode)
             {
-                case OperationResultCode.orcNotStarted:
+                case OperationResultCode.NotStarted:
                     throw new ArgumentException("Selected update is not uninstallable");
-                case OperationResultCode.orcInProgress:
+                case OperationResultCode.InProgress:
                     break;
-                case OperationResultCode.orcSucceeded:
+                case OperationResultCode.Succeeded:
                     break;
-                case OperationResultCode.orcSucceededWithErrors:
+                case OperationResultCode.SucceededWithErrors:
                     break;
-                case OperationResultCode.orcFailed:
-                    throw new COMException("Selected update is not uninstallable", result.HResult);
-                case OperationResultCode.orcAborted:
+                case OperationResultCode.Failed:
+                    throw new COMException("Selected update is not uninstallable", (int)result.HResult);
+                case OperationResultCode.Aborted:
                     throw new OperationCanceledException("Selected update is not uninstallable");
             }
             Console.WriteLine("Uninstall successful");
         }
 
-        private static void WaitForInstallerBusy(IUpdateInstaller wuaInstaller)
+        private static void WaitForInstallerBusy(dynamic wuaInstaller)
         {
             var count = 0;
             // Wait for some seconds
-            while (wuaInstaller.IsBusy && count++ < 30) Thread.Sleep(250);
+            while ((bool)wuaInstaller.IsBusy && count++ < 30) Thread.Sleep(250);
             if (count >= 20)
                 throw new TimeoutException("Update installer is busy");
         }
 
         public static void WriteUpdateList()
         {
-            var wuaSession = new UpdateSessionClass();
+            var wuaSession = CreateComObject("Microsoft.Update.Session");
             var wuaSearcher = wuaSession.CreateUpdateSearcher();
             var wuaSearch = wuaSearcher.Search("IsInstalled=1 and IsPresent=1 and Type='Software'");
-            var updates = wuaSearch.Updates.OfType<IUpdate>().ToList();
+            List<dynamic> updates = ToList(wuaSearch.Updates);
             
             foreach (var update in updates)
             {
@@ -79,17 +104,17 @@ namespace WinUpdateHelper
 
                 var result = HelperTools.KeyValueListToConsoleOutput(new List<KeyValuePair<string, object>>
                 {
-                    new(nameof(id.UpdateID), id.UpdateID),
-                    new(nameof(id.RevisionNumber), id.RevisionNumber),
+                    new("UpdateID", (object)id.UpdateID),
+                    new("RevisionNumber", (object)id.RevisionNumber),
 
-                    new(nameof(update.Title), update.Title),
-                    new(nameof(update.IsUninstallable), update.IsUninstallable),
+                    new("Title", (object)update.Title),
+                    new("IsUninstallable", (object)update.IsUninstallable),
 
-                    new(nameof(update.SupportUrl), update.SupportUrl),
+                    new("SupportUrl", (object)update.SupportUrl),
 
-                    new(nameof(update.MinDownloadSize), update.MinDownloadSize),
-                    new(nameof(update.MaxDownloadSize), update.MaxDownloadSize),
-                    new(nameof(update.LastDeploymentChangeTime), update.LastDeploymentChangeTime)
+                    new("MinDownloadSize", (object)update.MinDownloadSize),
+                    new("MaxDownloadSize", (object)update.MaxDownloadSize),
+                    new("LastDeploymentChangeTime", (object)update.LastDeploymentChangeTime)
                 });
 
                 Console.WriteLine(result);
