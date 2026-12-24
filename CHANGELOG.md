@@ -38,6 +38,13 @@ Changes since v6.3. No release or version number has been assigned.
 - BCU-console runs unattended: no dialogs, and no elevation for read-only commands (#28).
 - Stable exit-code table and JSON output (#35).
 - Query filters and selection by name, GUID, key or publisher (#40).
+- Add `junk scan`, and `junk remove` limited to `--orphans` and to the cleanup after `uninstall /J`, which now removes the leftovers only of applications whose uninstall is verified, backs up registry items first and never deletes protected locations (#43).
+- Add the `winget` scan source and `--winget`, `--store-components` and `--exclude-dir`, so that the console can use the scan options of the window (#99).
+- Do not run the uninstaller of a protected or invalid application, and add `--include-protected` (#100).
+- Let running uninstallers finish for up to 60 seconds when the console is cancelled, and report the ones that still run (#101).
+- Report a Chocolatey junk command that exits with an error as failed (#102).
+- Count items that were already removed in the junk summary, and make the help for exit code 5 match the code (#103).
+- Find every path in a registry value, also with forward slashes, when `junk remove --orphans` checks which folders the registry points to (#104).
 
 ### Store apps
 
