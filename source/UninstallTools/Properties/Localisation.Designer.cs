@@ -610,6 +610,15 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to File associations.
+        /// </summary>
+        internal static string Junk_FileAssociation_GroupName {
+            get {
+                return ResourceManager.GetString("Junk_FileAssociation_GroupName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Audio policy config.
         /// </summary>
         internal static string Junk_AudioPolicy_GroupName {
