@@ -9,6 +9,10 @@ Changes since v6.3. No release or version number has been assigned.
 ### Fixes
 
 - Count the registry as using a folder when it appears in a service ImagePath, in the shell command of a file type or in an App Paths entry (default and Path values), so an orphan folder referenced there is protected. The console junk scan reads these places in the same cached pass.
+- Keep a running total of the size sent to the Recycle Bin per drive during one junk removal run (graphical and console) and refuse an item that would push the total over the capacity of the bin, so the shell does not purge items deleted earlier in the same run.
+- Pass the release tag name to the winget publish workflow through an environment variable instead of expanding it inside the script. A test rejects event expressions inside workflow script lines.
+- Reset an enum setting that holds an undefined value (for example WindowColorMode 7 after a hand edit) to its default on load, so saving settings no longer throws. Recreate the settings document when the settings file has the wrong root element.
+- Fix three Greek strings that used `{0)` instead of `{0}` and threw a FormatException (system restore point name, hours ago, invalid path). A test now validates the format items of every localised resource value.
 - Treat an install location that is a junction or symbolic link as weak (#133).
 - Fix the registry path of the Store app key in RegisteredApplications and two malformed UserAssist GUIDs (#132).
 - Treat an install location as weak when another application has its install location or uninstaller inside of it (#131).

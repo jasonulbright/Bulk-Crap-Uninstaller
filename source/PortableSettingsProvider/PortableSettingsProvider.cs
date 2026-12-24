@@ -58,7 +58,9 @@ namespace PortableSettingsProvider
                     }
                     catch (Exception)
                     {
-                        //Create new document
+                        //Create new document, the failed load can leave a partial one behind
+                        _settingsXml = new XmlDocument();
+                        _settingsRootNode = null;
                         var dec = _settingsXml.CreateXmlDeclaration("1.0", "utf-8", string.Empty);
                         _settingsXml.AppendChild(dec);
 

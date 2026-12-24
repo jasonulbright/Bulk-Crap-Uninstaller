@@ -34,7 +34,8 @@ namespace UninstallTools.Junk.Containers
         /// <summary>
         ///     Get the reason why the item would not be recycled, or null if it can be sent to the Recycle Bin.
         /// </summary>
-        internal static string GetRefusalReason(string path, long itemSize, int longestPathLength, bool policyOff, long binCapacity, bool binDisabled)
+        internal static string GetRefusalReason(string path, long itemSize, int longestPathLength, bool policyOff, long binCapacity, bool binDisabled,
+            RecycleBatch batch = null)
         {
             if (PathTooLongForShell(longestPathLength))
                 return $"it holds a path of {ShellPathLimit} characters or more, which the shell may delete for good instead of recycling";
@@ -42,6 +43,8 @@ namespace UninstallTools.Junk.Containers
                 return "the Recycle Bin is turned off by policy";
             if (!CanRecycle(itemSize, binCapacity, binDisabled))
                 return "it can not be moved to the Recycle Bin (too large, or the drive has no bin or the bin is off)";
+            if (batch != null && !batch.TryAdd(Path.GetPathRoot(path), itemSize, binCapacity))
+                return "together with the items already deleted in this run it would exceed the capacity of the Recycle Bin, and the shell would delete earlier items for good";
             return null;
         }
 
@@ -53,7 +56,8 @@ namespace UninstallTools.Junk.Containers
                 return;
 
             QueryBin(fullPath, out var capacity, out var disabled);
-            var reason = GetRefusalReason(fullPath, SizeOf(fullPath, capacity), LongestPathOf(fullPath), PolicyTurnsBinOff(), capacity, disabled);
+            var reason = GetRefusalReason(fullPath, SizeOf(fullPath, capacity), LongestPathOf(fullPath), PolicyTurnsBinOff(), capacity, disabled,
+                RecycleBatch.Current);
             if (reason != null)
                 throw new IOException($"\"{fullPath}\" was not deleted: {reason}. Remove it by hand if that is intended.");
         }
