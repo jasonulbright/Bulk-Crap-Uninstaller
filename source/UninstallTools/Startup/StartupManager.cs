@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Klocman.Tools;
 using Microsoft.Win32.TaskScheduler;
@@ -125,11 +126,40 @@ namespace UninstallTools.Startup
                         regOpened = true;
                     }
                 }
-                else if (!string.IsNullOrEmpty(item.FullLongName))
-                    WindowsTools.OpenExplorerFocusedOnObject(item.FullLongName);
-                else if (!string.IsNullOrEmpty(item.CommandFilePath))
-                    WindowsTools.OpenExplorerFocusedOnObject(item.CommandFilePath);
+                else
+                {
+                    var target = GetExplorerTarget(item);
+                    if (target != null)
+                        WindowsTools.OpenExplorerFocusedOnObject(target);
+                }
             }
+        }
+
+        /// <summary>
+        /// Get the file or folder to show in Explorer for a startup entry, or null if the entry has none.
+        /// The long name is a path only for entries that are files (startup folder links). For a task or a service it is
+        /// a name like "Service\Name", and Explorer opens an unrelated folder when it gets a path that does not exist.
+        /// </summary>
+        internal static string GetExplorerTarget(StartupEntryBase entry)
+        {
+            if (entry == null) return null;
+
+            foreach (var path in new[] { entry.FullLongName, entry.CommandFilePath })
+            {
+                if (string.IsNullOrWhiteSpace(path)) continue;
+
+                try
+                {
+                    if (Path.IsPathFullyQualified(path) && (File.Exists(path) || Directory.Exists(path)))
+                        return path;
+                }
+                catch (ArgumentException)
+                {
+                    // Not a path at all
+                }
+            }
+
+            return null;
         }
     }
 }
