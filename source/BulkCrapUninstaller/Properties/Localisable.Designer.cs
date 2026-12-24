@@ -2224,5 +2224,68 @@ namespace BulkCrapUninstaller.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Store apps of all users (needs administrator rights).
+        /// </summary>
+        internal static string Settings_ScanStoreAppsAllUsers {
+            get {
+                return ResourceManager.GetString("Settings_ScanStoreAppsAllUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store app components (framework, resource and optional packages).
+        /// </summary>
+        internal static string Settings_ScanStoreAppComponents {
+            get {
+                return ResourceManager.GetString("Settings_ScanStoreAppComponents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When apps of all users are off, only the apps of the account that runs BCU are listed. Components that other apps need are shown as protected..
+        /// </summary>
+        internal static string Settings_ScanStoreAppsInfo {
+            get {
+                return ResourceManager.GetString("Settings_ScanStoreAppsInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store apps: {0}.
+        /// </summary>
+        internal static string StoreScanNotice_One {
+            get {
+                return ResourceManager.GetString("StoreScanNotice_One", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store apps: {0} notices.
+        /// </summary>
+        internal static string StoreScanNotice_Many {
+            get {
+                return ResourceManager.GetString("StoreScanNotice_Many", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store app scan notices.
+        /// </summary>
+        internal static string StoreScanNotice_AccessibleName {
+            get {
+                return ResourceManager.GetString("StoreScanNotice_AccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store app scan notices....
+        /// </summary>
+        internal static string StoreScanNotice_MenuItem {
+            get {
+                return ResourceManager.GetString("StoreScanNotice_MenuItem", resourceCulture);
+            }
+        }
+        
     }
 }
