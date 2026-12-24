@@ -127,6 +127,9 @@ namespace OculusHelper
 
         public static void RemoveApp(string canonicalName)
         {
+            if (string.IsNullOrWhiteSpace(canonicalName))
+                throw new ArgumentException("The app name is empty", nameof(canonicalName));
+
             Console.WriteLine("Looking for apps with canonical name: " + canonicalName);
 
             var apps = QueryOculusApps()
@@ -143,12 +146,30 @@ namespace OculusHelper
                 RemoveApp(app);
         }
 
+        /// <summary>
+        ///     The name is used as a wildcard to find the files to delete, so a short or empty one could match
+        ///     unrelated files in the library.
+        /// </summary>
+        internal const int MinimumCanonicalNameLength = 11;
+
+        internal static void ValidateCanonicalName(OculusApp app)
+        {
+            if (app == null)
+                throw new ArgumentNullException(nameof(app));
+
+            var name = app.CanonicalName;
+            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < MinimumCanonicalNameLength ||
+                name.IndexOfAny(new[] { '*', '?', '\\', '/' }) >= 0)
+                throw new ArgumentException($"\"{name}\" is not a valid app name", nameof(app));
+        }
+
         public static void RemoveApp(OculusApp app)
         {
+            ValidateCanonicalName(app);
+
             CloseOculusClient();
 
             Console.WriteLine("Removing Oculus app: " + app.CanonicalName);
-            Debug.Assert(app.CanonicalName.Length > 10);
 
             foreach (var libraryLocation in OculusLibraryLocations)
             {

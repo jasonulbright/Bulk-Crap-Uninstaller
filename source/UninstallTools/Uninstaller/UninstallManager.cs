@@ -125,7 +125,6 @@ namespace UninstallTools.Uninstaller
                     try
                     {
                         startInfo = ProcessTools.SeparateArgsFromCommand(entry.QuietUninstallString).ToProcessStartInfo();
-                        Debug.Assert(!startInfo.FileName.Contains(' ') || File.Exists(startInfo.FileName));
                         if (QuietUninstallerIsCLI(entry))
                         {
                             // Safe to minimize quiet command windows
@@ -144,7 +143,6 @@ namespace UninstallTools.Uninstaller
                     try
                     {
                         startInfo = ProcessTools.SeparateArgsFromCommand(entry.UninstallString).ToProcessStartInfo();
-                        Debug.Assert(!startInfo.FileName.Contains(' ') || File.Exists(startInfo.FileName));
 
                         runNsisFromCopy = entry.UninstallerKind == UninstallerType.Nsis && !safeMode;
                     }
@@ -318,7 +316,22 @@ namespace UninstallTools.Uninstaller
         /// <returns>
         ///     Folder that holds the copy of the uninstaller, to be deleted after the run. Null if the command was not changed.
         /// </returns>
-        private static string UpdateNsisStartInfo(ProcessStartInfo startInfo)
+        /// <summary>
+        ///     Folder to pass to the NSIS copy as the original location. A drive root keeps its trailing backslash,
+        ///     because "C:" would mean the current folder of that drive.
+        /// </summary>
+        internal static string GetNsisOriginalDirectory(string uninstallerFileName)
+        {
+            var parentDirectory = Path.GetDirectoryName(uninstallerFileName);
+            if (string.IsNullOrEmpty(parentDirectory))
+                return null;
+
+            return string.Equals(parentDirectory, Path.GetPathRoot(parentDirectory), StringComparison.OrdinalIgnoreCase)
+                ? parentDirectory
+                : parentDirectory.TrimEnd('\\');
+        }
+
+        internal static string UpdateNsisStartInfo(ProcessStartInfo startInfo)
         {
             var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));
             if (!string.IsNullOrEmpty(startInfo.Arguments) // Only works reliably if uninstaller doesn't use any Arguments already.
@@ -327,8 +340,9 @@ namespace UninstallTools.Uninstaller
                 || (dirName != null && dirName.Equals("uninstall", StringComparison.InvariantCultureIgnoreCase)))
                 return null;
 
-            var originalDirectory = Path.GetDirectoryName(startInfo.FileName)?.TrimEnd('\\');
-            Debug.Assert(originalDirectory != null);
+            var originalDirectory = GetNsisOriginalDirectory(startInfo.FileName);
+            if (string.IsNullOrEmpty(originalDirectory))
+                return null;
 
             // Every run gets its own folder, so that entries with similar names do not overwrite each other's copy
             var copyFolder = Path.Combine(Path.GetTempPath(), NsisCopyFolderPrefix + Guid.NewGuid().ToString("N").Substring(0, 12));

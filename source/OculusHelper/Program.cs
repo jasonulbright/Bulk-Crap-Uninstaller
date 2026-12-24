@@ -48,6 +48,11 @@ namespace OculusHelper
                 {
                     return (int)HelperTools.ExtractHrefCode(ex);
                 }
+                catch (ArgumentException ex)
+                {
+                    LogWriter.WriteExceptionToLog(ex);
+                    return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
+                }
                 catch (Exception ex)
                 {
                     LogWriter.WriteExceptionToLog(ex);
