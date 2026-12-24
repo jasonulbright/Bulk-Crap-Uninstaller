@@ -44,7 +44,7 @@ BCU-console uninstall --name "Contoso Editor" --exact /Q /U
 ## Commands
 | Command | What it does |
 |---|---|
-| `help`, `/?` | Prints the help text. With no arguments the tool also prints help. |
+| `help`, `/?`, `--help`, `-h` | Prints the help text. With no arguments the tool also prints help. |
 | `--version` | Prints the program version, for example `6.3.0.0`. |
 | `list` | Prints installed applications. Accepts selection options, `--fields`, `--sort`, `--sources` and the [scan options](#scan-options). |
 | `export <file>` | Writes the installed applications to a file. XML by default, JSON with `/F=json`. |
@@ -120,7 +120,7 @@ The registry scan reads the uninstall keys in `HKLM` and `HKCU`. If one of these
 | `/V` | `--verbose` | Show more detail, and full error text. |
 | `/N` | `--dry-run` | Preview only. See [Dry run](#dry-run). |
 | | `--quiet` | No banner and no progress messages. Results, warnings and errors are still written. This is not the same as `/Q`. |
-| `/F=<Format>` | `--format=<Format>` | `json` or `xml`. The default is a text table for `list` and an XML file for `export`. |
+| `/F=<Format>` | `--format=<Format>` | `json` or `xml`. The format can also be the next argument (`/F json`). The default is a text table for `list` and an XML file for `export`. |
 
 `/U` removes the safety question. Test with `/N` first, and keep uninstall lists and selections as narrow as possible.
 

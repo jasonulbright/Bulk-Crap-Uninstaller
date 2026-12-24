@@ -26,7 +26,7 @@ namespace BCU_console
 {
     internal static class Program
     {
-        private const string HelpText = @"BCU-console [help | /?] - Show help (this screen)
+        private const string HelpText = @"BCU-console [help | /? | --help | -h] - Show help (this screen)
 
 BCU-console --version - Show the program version.
 
@@ -176,7 +176,8 @@ Switches:
  --quiet        - No banner and no progress messages. Results, warnings and errors are still
                   written. (Not the same as /Q.)
  /F=<Format>    - Output format, valid formats are ""json"" and ""xml"" (the default is a plaintext
-                  table for list and an xml file for export). ""--format=<Format>"" is also accepted.
+                  table for list and an xml file for export). ""--format=<Format>"" is also accepted, and the
+                  format can be the next argument (""/F json"", ""--format json"").
                   With ""json"" the result of every command, including uninstall, dry runs and
                   errors, is one JSON document on standard output.
 
