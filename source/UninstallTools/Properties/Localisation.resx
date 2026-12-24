@@ -259,6 +259,9 @@
   <data name="ConfidencePart_ProductNameDodgyMatch" xml:space="preserve">
     <value>Product name did not match very well</value>
   </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>Name matched the installation folder name</value>
+  </data>
   <data name="ConfidencePart_ProductNamePerfectMatch" xml:space="preserve">
     <value>Product name matched perfectly</value>
   </data>
