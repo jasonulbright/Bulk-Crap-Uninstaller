@@ -53,13 +53,9 @@ namespace BulkCrapUninstallerTests.Uninstaller
         {
             UninstallManager.ProcessStarter = _starter;
 
-            // The changed command runs a copy of the uninstaller from the temporary folder
-            foreach (var copy in _started.Select(x => x.FileName).Where(x => !string.Equals(x, _uninstaller, StringComparison.OrdinalIgnoreCase)))
-            {
-                if (Path.GetFileName(copy).EndsWith("_uninst.exe", StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(Path.GetDirectoryName(copy), Path.GetTempPath().TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
-                    File.Delete(copy);
-            }
+            // The changed command runs a copy of the uninstaller from the temporary folder.
+            // Its name is the first 8 characters of the entry name and the file name.
+            File.Delete(Path.Combine(Path.GetTempPath(), "BcuNsisF_uninst.exe"));
             Directory.Delete(_root, true);
         }
 
@@ -123,6 +119,59 @@ namespace BulkCrapUninstallerTests.Uninstaller
 
             Assert.AreEqual(UninstallStatus.Failed, result.CurrentStatus);
             Assert.HasCount(2, _started);
+        }
+
+        [TestMethod]
+        public void FirstStartThrows_IsRetriedWithTheRegisteredCommand()
+        {
+            var fake = UninstallManager.ProcessStarter;
+            UninstallManager.ProcessStarter = startInfo =>
+            {
+                if (startInfo.Arguments.StartsWith("_?=", StringComparison.Ordinal))
+                {
+                    lock (_started) _started.Add(startInfo);
+                    throw new System.ComponentModel.Win32Exception(5);
+                }
+                return fake(startInfo);
+            };
+
+            var result = Run(LoudNsisEntry());
+
+            Assert.AreEqual(UninstallStatus.Completed, result.CurrentStatus);
+            Assert.HasCount(2, _started);
+            Assert.AreEqual("_?=" + _root, _started[0].Arguments);
+            Assert.AreEqual(_uninstaller, _started[1].FileName, true);
+            Assert.AreEqual(string.Empty, _started[1].Arguments ?? string.Empty);
+        }
+
+        [TestMethod]
+        public void CopyOfTheUninstallerFails_TheRegisteredCommandStillRuns()
+        {
+            // The copy fails because the file is missing. The start of the registered command is faked.
+            File.Delete(_uninstaller);
+
+            var result = Run(LoudNsisEntry());
+
+            Assert.AreEqual(UninstallStatus.Completed, result.CurrentStatus);
+            var only = _started.Single();
+            Assert.AreEqual(_uninstaller, only.FileName, true);
+            Assert.AreEqual(string.Empty, only.Arguments ?? string.Empty);
+        }
+
+        [TestMethod]
+        public void EveryStartThrows_IsFailedAfterTheRetry()
+        {
+            var attempts = 0;
+            UninstallManager.ProcessStarter = _ =>
+            {
+                attempts++;
+                throw new System.ComponentModel.Win32Exception(5);
+            };
+
+            var result = Run(LoudNsisEntry());
+
+            Assert.AreEqual(UninstallStatus.Failed, result.CurrentStatus);
+            Assert.AreEqual(2, attempts);
         }
 
         [TestMethod]
