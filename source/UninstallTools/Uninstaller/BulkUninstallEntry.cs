@@ -187,7 +187,7 @@ namespace UninstallTools.Uninstaller
                 if (Finished)
                     return;
 
-                if (!IsRunning && CurrentStatus == UninstallStatus.Waiting)
+                if (!IsRunning && (CurrentStatus == UninstallStatus.Waiting || CurrentStatus == UninstallStatus.Paused))
                 {
                     // Nothing is running, so there is nothing for the skip level to apply to. A level left
                     // behind would end the next run of this entry as soon as it starts.
