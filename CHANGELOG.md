@@ -61,6 +61,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Report a Chocolatey junk command that exits with an error as failed (#102).
 - Count items that were already removed in the junk summary, and make the help for exit code 5 match the code (#103).
 - Find every path in a registry value, also with forward slashes, when `junk remove --orphans` checks which folders the registry points to (#104).
+- Report a Chocolatey or Scoop command that timed out or failed as a failed source: exit code 6 in the console and no leftover removal by `junk remove --orphans` and `uninstall /J`. Before, the scan continued without the packages of that source (#119).
 - Name every helper program in the console help, state the elevation rules of `junk scan` and `junk remove --dry-run` once, and exit `junk scan` with 6 when a source of installed applications failed (#110).
 
 ### Store apps
