@@ -125,6 +125,9 @@ namespace BulkCrapUninstaller.Forms
             _uninstallerListPostProcesser.UninstallerFileLock = _appUninstaller.PublicUninstallLock;
             _listView.ListRefreshIsRunningChanged += listView_ListRefreshIsRunningChanged;
             _storeScanNotice = new StoreScanNotice(statusStrip1, viewToolStripMenuItem, this);
+            onlineSearchToolStripMenuItem.DropDownOpening += (_, _) => UpdateSearchEngineMenuText();
+            lookUpOnlineToolStripMenuItem.DropDownOpening += (_, _) => UpdateSearchEngineMenuText();
+            UpdateSearchEngineMenuText();
 
             // Filter changed events
             advancedFilters1.CurrentListChanged += RefreshSidebarVisibility;
@@ -1650,6 +1653,16 @@ namespace BulkCrapUninstaller.Forms
         private void filterEditor1_FocusSearchTarget(object sender, EventArgs e)
         {
             uninstallerObjectListView.Focus();
+        }
+
+        /// <summary>
+        ///     The search item uses the engine from the settings, so its text names that engine.
+        /// </summary>
+        private void UpdateSearchEngineMenuText()
+        {
+            var name = OnlineSearchTools.GetSearchEngineName(Settings.Default.MiscSearchEngineUrl);
+            googleToolStripMenuItem.Text = name;
+            toolStripMenuItem15.Text = name;
         }
 
         private void googleToolStripMenuItem_Click(object sender, EventArgs e)
