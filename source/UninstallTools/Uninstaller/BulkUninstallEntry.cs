@@ -14,6 +14,7 @@ using Klocman.Extensions;
 using Klocman.IO;
 using Klocman.Tools;
 using UninstallTools.Factory;
+using UninstallTools.Junk;
 using UninstallTools.Properties;
 using UninstallTools.Winget;
 
@@ -41,6 +42,11 @@ namespace UninstallTools.Uninstaller
                     }
                 }
             }).Where(x => !string.IsNullOrEmpty(x)).Concat(new[] { "explorer" }).Distinct().ToArray();
+
+        /// <summary>
+        ///     Lists the msiexec processes whose children are waited for. Replaceable so that tests do not depend on the machine.
+        /// </summary>
+        internal static Func<Process[]> MsiexecProcessLister { get; set; } = () => Process.GetProcessesByName("msiexec");
 
         private readonly object _operationLock = new();
 
@@ -455,7 +461,7 @@ namespace UninstallTools.Uninstaller
 
                         if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec)
                         {
-                            foreach (var watchedProcess in Process.GetProcessesByName("msiexec"))
+                            foreach (var watchedProcess in MsiexecProcessLister())
                                 watchedProcesses.AddRange(watchedProcess.GetChildProcesses());
                         }
 
@@ -511,9 +517,8 @@ namespace UninstallTools.Uninstaller
                         // Kill the uninstaller (and children) if user told us to or if it was idle for too long
                         if (_skipLevel == SkipCurrentLevel.Terminate)
                         {
-                            if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec)
-                                watchedProcesses.AddRange(Process.GetProcessesByName("Msiexec"));
-
+                            // Only the processes that this run started or saw are stopped. Other msiexec
+                            // processes can belong to installs that BCU knows nothing about.
                             KillProcesses(watchedProcesses);
                             break;
                         }
@@ -716,20 +721,44 @@ namespace UninstallTools.Uninstaller
             }).Where(x => x >= 0);
         }
 
-        private void FindAndAddProcessesToWatch(ICollection<Process> watchedProcesses, int[] runningProcessIds)
+        /// <summary>
+        ///     Folders whose processes belong to this entry. Empty if the install location can not be trusted
+        ///     to be the folder of this application, for example a shared or system folder.
+        /// </summary>
+        internal static string[] GetProcessFilters(ApplicationUninstallerEntry entry)
         {
+            if (string.IsNullOrEmpty(entry.InstallLocation) || !entry.IsInstallLocationValid() ||
+                entry.GetInstallLocationTrust() == InstallLocationTrust.None)
+                return [];
+
+            return ProcessPathFilter.Prepare([entry.InstallLocation]);
+        }
+
+        internal static bool BelongsToFolders(string mainModulePath, Func<string> getCommandLine, string[] filters)
+        {
+            foreach (var filter in filters)
+            {
+                if (ProcessPathFilter.IsPathInside(mainModulePath, filter))
+                    return true;
+            }
+
+            var commandLine = getCommandLine();
+            return filters.Any(filter => ProcessPathFilter.CommandLineReferencesFolder(commandLine, filter));
+        }
+
+        internal void FindAndAddProcessesToWatch(ICollection<Process> watchedProcesses, int[] runningProcessIds)
+        {
+            var filters = GetProcessFilters(UninstallerEntry);
+            if (filters.Length == 0)
+                return;
+
             var candidates = Process.GetProcesses().Where(x => !runningProcessIds.Contains(x.Id));
             foreach (var process in candidates)
             {
                 try
                 {
-                    if (process.MainModule!.FileName!.Contains(
-                            UninstallerEntry.InstallLocation, StringComparison.InvariantCultureIgnoreCase) ||
-                        process.GetCommandLine().Contains(
-                            UninstallerEntry.InstallLocation, StringComparison.InvariantCultureIgnoreCase))
-                    {
+                    if (BelongsToFolders(process.MainModule!.FileName!, process.GetCommandLine, filters))
                         watchedProcesses.Add(process);
-                    }
                 }
                 catch
                 {
