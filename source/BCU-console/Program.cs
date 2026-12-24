@@ -203,7 +203,8 @@ Exit codes:
 	  drive roots, files of installed applications), so nothing was removed and protected items remain.
 	  Items that were already gone count as ""already removed"" in the summary and do not change this.
 	  The summary line counts every item once: deleted, would be deleted (dry run), failed, protected,
-	  already removed and listed (scan).
+	  already removed and listed (scan). A dry run exits with the code the real run would give: its
+	  would-be-deleted items count as deleted.
  6	- A source of installed applications could not be read (it threw an error, or its helper program is
 	  missing, failed or timed out; also a winget scan that could not finish when ""winget"" was asked for), so the list of installed applications is incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
 	  with /J skips the leftover cleanup. ""junk scan"" still lists its items and exits with 6, because items
@@ -969,7 +970,7 @@ Exit codes:
 
             if (cancelled)
                 return FinishJunk(report, ExitCodes.Cancelled);
-            return FinishJunk(report, args.DryRun ? ExitCodes.Success : ExitCodes.ForJunk(report.Deleted, report.Failed, report.Protected));
+            return FinishJunk(report, ExitCodes.ForJunkRun(report));
         }
 
         private static int FinishJunk(JunkEnvelope report, int exitCode, string error = null)

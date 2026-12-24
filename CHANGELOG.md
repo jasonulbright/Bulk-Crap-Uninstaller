@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Behavior change for scripts: `junk remove --dry-run` exited with 0 always. It now exits with the code the real run would give: 0, 2, 3 or 5 (5 when every item is protected). The help and doc/console.md say so.
 - Stop printing a stack trace to standard error for every junk command: the unavailable HomeGroup shell folder (Windows 11) is skipped quietly, and the "Attempt failed" message of skipped items goes to the trace output, which `--verbose` shows.
 - Translate the summary of leftover items that could not be removed (heading and the "more" line) in the 22 language sets. They were English only. The new strings are machine translated.
 - Limit the Store and winget scan notice in the status bar to a quarter of the window width (at least 120 pixels) and cut its text with an ellipsis, so the size and total items are no longer pushed out of the bar (the notice was 545 pixels wide in English and 718 in Russian). A test measures every language.
