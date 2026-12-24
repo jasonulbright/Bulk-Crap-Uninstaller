@@ -175,8 +175,9 @@ namespace UninstallTools.Junk
         internal static IReadOnlyList<(ApplicationUninstallerEntry Entry, string Location)> GetLocations(
             IEnumerable<ApplicationUninstallerEntry> entries)
         {
-            return entries?.Where(x => !string.IsNullOrWhiteSpace(x.InstallLocation))
-                       .Select(x => (x, x.InstallLocation)).ToList()
+            // Entries without a location stay in the list: their uninstaller can still be inside of another application's folder
+            return entries?.Where(x => !string.IsNullOrWhiteSpace(x.InstallLocation) || !string.IsNullOrWhiteSpace(x.UninstallerFullFilename))
+                       .Select(x => (x, x.InstallLocation ?? string.Empty)).ToList()
                    ?? [];
         }
 
@@ -202,7 +203,7 @@ namespace UninstallTools.Junk
                 return InstallLocationTrust.None;
 
             // Several entries at one folder (products of one suite) can't be told apart by it
-            if (otherEntries.Any(x => !ReferenceEquals(x.Entry, entry) && SameFolder(x.Location.Trim().Trim('"'), normalized)))
+            if (otherEntries.Any(x => !ReferenceEquals(x.Entry, entry) && !string.IsNullOrWhiteSpace(x.Location) && SameFolder(x.Location.Trim().Trim('"'), normalized)))
                 return InstallLocationTrust.Weak;
 
             var programRoot = env.ProgramRoots.FirstOrDefault(x => IsInsideOrSame(x, normalized) && !SameFolder(x, normalized));
@@ -214,7 +215,8 @@ namespace UninstallTools.Junk
                     return InstallLocationTrust.Weak;
 
                 // Listed executables are not evidence: they are found by scanning the install location itself
-                return HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized)
+                return (HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized))
+                       && !HoldsOtherEntry(entry, normalized, otherEntries)
                     ? InstallLocationTrust.Strong
                     : InstallLocationTrust.Weak;
             }
@@ -223,7 +225,8 @@ namespace UninstallTools.Junk
             // and either the uninstaller of the entry directly inside of it or a folder name that matches the product.
             // Listed executables are not evidence: they are found by scanning the install location itself.
             if (GetDepthBelowRoot(normalized) >= 2 && !HasForbiddenName(normalized, env)
-                && (HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized)))
+                && (HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized))
+                && !HoldsOtherEntry(entry, normalized, otherEntries))
                 return InstallLocationTrust.Strong;
 
             return InstallLocationTrust.Weak;
@@ -288,6 +291,32 @@ namespace UninstallTools.Junk
         {
             return normalizedPath.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries)
                 .Any(segment => env.ForbiddenNames.Any(x => x.Equals(segment, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        /// <summary>
+        /// Another application has its install location or its uninstaller below the folder, so the folder is not one application's alone.
+        /// </summary>
+        private static bool HoldsOtherEntry(ApplicationUninstallerEntry entry, string normalizedLocation,
+            IReadOnlyList<(ApplicationUninstallerEntry Entry, string Location)> otherEntries)
+        {
+            var prefix = normalizedLocation + '\\';
+            foreach (var (other, otherLocation) in otherEntries)
+            {
+                if (ReferenceEquals(other, entry)) continue;
+
+                // The cheap prefix test rejects nearly all entries before a path is normalized
+                var location = otherLocation.Trim().Trim('"');
+                if (location.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    && IsInsideOrSame(normalizedLocation, Normalize(location)))
+                    return true;
+
+                var uninstaller = other.UninstallerFullFilename?.Trim().Trim('"');
+                if (!string.IsNullOrWhiteSpace(uninstaller) && uninstaller.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    && IsFullyQualified(uninstaller) && IsInsideOrSame(normalizedLocation, Normalize(uninstaller)))
+                    return true;
+            }
+
+            return false;
         }
 
         private static bool HasUninstallerAsDirectChild(ApplicationUninstallerEntry entry, string normalizedLocation)
@@ -355,7 +384,7 @@ namespace UninstallTools.Junk
             var children = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var (other, otherLocation) in otherEntries)
             {
-                if (ReferenceEquals(other, entry)) continue;
+                if (ReferenceEquals(other, entry) || string.IsNullOrWhiteSpace(otherLocation)) continue;
 
                 var otherNormalized = Normalize(otherLocation.Trim().Trim('"'));
                 var index = otherNormalized.LastIndexOfAny(['\\', '/']);
