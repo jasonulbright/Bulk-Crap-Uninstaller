@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Translate the summary of leftover items that could not be removed (heading and the "more" line) in the 22 language sets. They were English only. The new strings are machine translated.
 - Offer the leftovers of a bulk uninstall in the graphical interface only after the uninstall is verified, with the same rule as the console `/J` option: the uninstall key, MSI product, or install folder, uninstaller or main executable is gone and nothing shows the program is still installed. An uninstaller that exits successfully after the user cancelled it no longer exposes the install folder, and the user is told once which programs could not be verified.
 - Count the registry as using a folder when it appears in a service ImagePath, in the shell command of a file type or in an App Paths entry (default and Path values), so an orphan folder referenced there is protected. The console junk scan reads these places in the same cached pass.
 - Keep a running total of the size sent to the Recycle Bin per drive during one junk removal run (graphical and console) and refuse an item that would push the total over the capacity of the bin, so the shell does not purge items deleted earlier in the same run.

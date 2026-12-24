@@ -910,4 +910,10 @@ Desmarque la casilla de reposo para cancelar.</value>
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Avisos del análisis...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>No se eliminaron {0} elementos sobrantes</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... ({0} más, consulte el registro)</value>
+  </data>
 </root>

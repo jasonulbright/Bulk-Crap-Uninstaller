@@ -906,4 +906,10 @@ Można spróbować wyłączyć wykrywanie kolizji w ustawieniach, ale nie jest t
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Uwagi ze skanowania...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>Nie usunięto pozostałych elementów: {0}</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... (jeszcze {0}, sprawdź dziennik)</value>
+  </data>
 </root>

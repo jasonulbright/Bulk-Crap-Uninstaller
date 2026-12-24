@@ -921,4 +921,10 @@ The lists are separated by a single newline.</comment>
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Зауваження сканування...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>Не вдалося видалити залишкові елементи: {0}</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... (ще {0}, перегляньте журнал)</value>
+  </data>
 </root>
