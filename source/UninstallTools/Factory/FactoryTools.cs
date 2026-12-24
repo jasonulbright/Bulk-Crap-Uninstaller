@@ -11,7 +11,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Klocman.Extensions;
-using Klocman.Forms.Tools;
 
 namespace UninstallTools.Factory
 {
@@ -89,7 +88,7 @@ namespace UninstallTools.Factory
                 }
                 catch (Win32Exception ex)
                 {
-                    PremadeDialogs.GenericError(ex);
+                    UninstallToolsGlobalConfig.ReportError(ex);
                     return notStarted;
                 }
             }

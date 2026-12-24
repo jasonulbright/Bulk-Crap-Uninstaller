@@ -5,7 +5,6 @@
 
 using System;
 using System.Diagnostics;
-using Klocman.Forms.Tools;
 using Klocman.Tools;
 
 namespace UninstallTools.Junk.Containers
@@ -55,7 +54,7 @@ namespace UninstallTools.Junk.Containers
             }
             catch (SystemException ex)
             {
-                PremadeDialogs.GenericError(ex);
+                UninstallToolsGlobalConfig.ReportError(ex);
             }
         }
     }

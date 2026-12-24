@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Text;
 using System.Threading;
 using UninstallTools;
@@ -28,6 +29,8 @@ namespace BCU_console
         private static void ShowHelp()
         {
             Console.WriteLine(@"BCU-console [help | /?] - Show help (this screen)
+
+BCU-console --version - Show the program version.
 
 BCU-console uninstall [drive:][path]filename [/Q] [/U] [/V] [/N] [/J=<Level>] - Uninstall applications.
  [drive:][path]	– Specifies drive and directory of the uninstall list.
@@ -60,9 +63,15 @@ Switches:
                   When this switch is used all progress messages are written to standard error, so
                   that standard output of ""list"" contains only the serialized document.
 
+Administrator rights:
+ help, --version, list, export and ""uninstall"" with /N work without elevation. Without
+ elevation some applications and details cannot be read, so the list can be incomplete (a note is
+ printed). ""uninstall"" (without /N) and junk removal need an elevated prompt.
+
 Return codes:
  0	- The operation completed successfully.
  1	- Invalid arguments, or a dry run matched no applications.
+ 740	- The command needs administrator rights and the program was not started elevated.
  1223	- The operation was canceled by the user.");
         }
 
@@ -106,11 +115,25 @@ Return codes:
         private static extern uint GetConsoleProcessList(uint[] lpdwProcessList, uint dwProcessCount);
 
         private static TextWriter _dataOutput;
+        private static bool _isElevated;
+
+        private static bool IsElevated()
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        }
       
         private static int Main(string[] args)
         {
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             Thread.CurrentThread.CurrentUICulture = CultureInfo.InvariantCulture;
+
+            // Library errors must never open a dialog: they go to standard error instead.
+            UninstallToolsGlobalConfig.ErrorReporter = new TextWriterErrorReporter(Console.Error,
+                args.Any(x => x.Equals("/V", StringComparison.OrdinalIgnoreCase)));
+
+            _isElevated = IsElevated();
+            var action = CommandLine.Decide(args, _isElevated);
 
             var isMachineReadable = GetFormatArgument(args) != null;
 
@@ -122,16 +145,27 @@ Return codes:
                 Console.SetOut(Console.Error);
 
             var info = Assembly.GetExecutingAssembly();
+            if (action == StartupAction.ShowVersion)
+            {
+                _dataOutput.WriteLine(info.GetName().Version);
+                return ExitCodes.Success;
+            }
+
             Console.WriteLine(info.FullName);
             Console.WriteLine();
 
-            if (args.Length == 0 || args.Any(x =>
-                    x.Equals("help", StringComparison.OrdinalIgnoreCase) ||
-                    x.Equals("/?", StringComparison.OrdinalIgnoreCase)))
+            if (action == StartupAction.ShowHelp)
             {
                 ShowHelp();
                 WaitForKeyIfStandalone();
-                return 0;
+                return ExitCodes.Success;
+            }
+
+            if (action == StartupAction.NotElevated)
+            {
+                Console.Error.WriteLine(@"This command needs administrator rights. Start BCU-console from an elevated prompt.");
+                Console.Error.WriteLine(@"Without elevation help, --version, list, export and ""uninstall /N"" (dry run) are available.");
+                return ExitCodes.NotElevated;
             }
 
             try
@@ -154,7 +188,7 @@ Return codes:
             {
                 Console.WriteLine(@"Encountered an unexpected error!");
                 Console.WriteLine(ex);
-                return 13;
+                return ExitCodes.UnexpectedError;
             }
         }
 
@@ -407,7 +441,7 @@ Return codes:
         private static int CancelledByUser()
         {
             Console.WriteLine(@"Operation cancelled by the user.");
-            return 1223;
+            return ExitCodes.Cancelled;
         }
 
         private static IList<ApplicationUninstallerEntry> QueryApps(bool isQuiet, bool isUnattended, bool isVerbose)
@@ -443,6 +477,8 @@ Return codes:
             }
 
             Console.WriteLine("Found {0} applications.", result.Count);
+            if (!_isElevated)
+                Console.WriteLine(@"Note: not running elevated. Some applications and details may be missing from this scan.");
             return result;
         }
 
@@ -459,7 +495,7 @@ Return codes:
         private static int ShowInvalidSyntaxError(string message)
         {
             Console.WriteLine("Invalid command syntax. " + message);
-            return 87;
+            return ExitCodes.InvalidSyntax;
         }
 
         private static string GetFormatArgument(string[] args)
