@@ -626,4 +626,7 @@
   <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
     <value>The apps of other users could not be listed, so removal for all users was refused. Run BCU as administrator.</value>
   </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>The app was removed, but Windows can still install it for new users.</value>
+  </data>
 </root>

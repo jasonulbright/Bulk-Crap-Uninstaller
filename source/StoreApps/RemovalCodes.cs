@@ -21,6 +21,9 @@ namespace StoreApps
         public const int DependenciesUnknown = unchecked((int)0xE0534005);
         public const int OtherUsersNotListed = unchecked((int)0xE0534006);
 
+        /// <summary>The package was removed, but Windows could not be told to stop installing it for new users.</summary>
+        public const int DeprovisionFailed = unchecked((int)0xE0534004);
+
         /// <summary>
         /// Sort an error code from the deployment service.
         /// </summary>

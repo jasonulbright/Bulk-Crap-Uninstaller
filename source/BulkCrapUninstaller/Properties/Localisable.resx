@@ -844,4 +844,10 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="StoreRemoval_AppsLabel" xml:space="preserve">
     <value>Apps:</value>
   </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Also stop Windows from installing these apps for new users</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>A Windows update can bring an app back. Installing it again later needs the Store or the Windows installation media. This applies only to apps that Windows installs for every new user.</value>
+  </data>
 </root>
