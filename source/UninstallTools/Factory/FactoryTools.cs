@@ -18,9 +18,24 @@ namespace UninstallTools.Factory
     internal static class FactoryTools
     {
         /// <summary>
+        /// Longest time a helper program may run before it is killed and its result discarded.
+        /// </summary>
+        internal static readonly TimeSpan DefaultHelperTimeout = TimeSpan.FromMinutes(3);
+
+        /// <summary>
         /// Warning: only use with helpers that output unicode and use 0 as success return code.
         /// </summary>
         internal static string StartHelperAndReadOutput(string filename, string args)
+        {
+            return StartHelperAndReadOutput(filename, args, DefaultHelperTimeout);
+        }
+
+        /// <summary>
+        /// Warning: only use with helpers that output unicode and use 0 as success return code.
+        /// Returns null if the helper fails or does not finish within the timeout. A helper that
+        /// times out is killed together with its child processes.
+        /// </summary>
+        internal static string StartHelperAndReadOutput(string filename, string args, TimeSpan timeout)
         {
             if (!File.Exists(filename)) return null;
 
@@ -33,18 +48,49 @@ namespace UninstallTools.Factory
                 StandardOutputEncoding = Encoding.Unicode
             }))
             {
+                if (process == null) return null;
+
                 try
                 {
                     var sw = Stopwatch.StartNew();
-                    var output = process?.StandardOutput.ReadToEnd();
+                    var outputTask = process.StandardOutput.ReadToEndAsync();
+
+                    var finished = process.WaitForExit((int)timeout.TotalMilliseconds);
+                    if (finished)
+                    {
+                        // The pipe stays open if the helper left a child process running
+                        var remaining = timeout - sw.Elapsed;
+                        finished = outputTask.Wait(remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero);
+                    }
+
+                    if (!finished)
+                    {
+                        Trace.TraceWarning($"Helper {filename} {args} did not finish within {timeout.TotalSeconds:0}s and was stopped. Its results are skipped.");
+                        KillHelper(process);
+                        return null;
+                    }
+
                     Trace.WriteLine($"[Performance] Running command {filename} {args} took {sw.ElapsedMilliseconds}ms");
-                    return process?.ExitCode == 0 ? output : null;
+                    return process.ExitCode == 0 ? outputTask.Result : null;
                 }
                 catch (Win32Exception ex)
                 {
                     PremadeDialogs.GenericError(ex);
                     return null;
                 }
+            }
+        }
+
+        private static void KillHelper(Process process)
+        {
+            try
+            {
+                process.Kill(true);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+            {
+                // Already exited or access denied, nothing left to do
+                Trace.WriteLine("Failed to kill helper process: " + ex.Message);
             }
         }
 
