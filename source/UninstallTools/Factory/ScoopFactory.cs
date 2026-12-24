@@ -494,20 +494,9 @@ namespace UninstallTools.Factory
 
         private static string RunScoopCommand(string scoopArgs)
         {
-            var startInfo = MakeScoopCommand(scoopArgs).ToProcessStartInfo();
-            startInfo.UseShellExecute = false;
-            startInfo.RedirectStandardOutput = true;
-            startInfo.RedirectStandardError = false;
-            startInfo.CreateNoWindow = true;
-            startInfo.StandardOutputEncoding = Encoding.Default;
-
-            using (var process = Process.Start(startInfo))
-            {
-                var sw = Stopwatch.StartNew();
-                var output = process?.StandardOutput.ReadToEnd();
-                Trace.WriteLine($"[Performance] Running command {startInfo.FileName} {startInfo.Arguments} took {sw.ElapsedMilliseconds}ms");
-                return output;
-            }
+            var command = MakeScoopCommand(scoopArgs);
+            return FactoryTools.ReadOutputOrReportTimeout(command.FileName, command.Arguments,
+                FactoryTools.DefaultHelperTimeout, Encoding.Default);
         }
 
         private static ProcessStartCommand MakeScoopCommand(string scoopArgs)
