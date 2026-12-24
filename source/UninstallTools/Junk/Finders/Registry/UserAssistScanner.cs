@@ -33,7 +33,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            if (string.IsNullOrEmpty(target.InstallLocation))
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong)
                 yield break;
 
             foreach (var userAssistGuid in UserAssistGuids)
@@ -52,6 +52,9 @@ namespace UninstallTools.Junk.Finders.Registry
 
         internal IEnumerable<IJunkResult> FindMatchingValues(ApplicationUninstallerEntry target, string keyName, IEnumerable<string> valueNames)
         {
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong)
+                yield break;
+
             foreach (var valueName in valueNames)
             {
                 // Convert the value name to a usable form

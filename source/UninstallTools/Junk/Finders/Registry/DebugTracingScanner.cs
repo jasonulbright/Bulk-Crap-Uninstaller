@@ -26,7 +26,8 @@ namespace UninstallTools.Junk.Finders.Registry
         {
             var returnList = new List<IJunkResult>();
 
-            if (string.IsNullOrEmpty(target.InstallLocation))
+            // The match is made by executable names, which are only reliable when the location belongs to this application alone
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong)
                 return returnList;
 
             if (!HasUsableLocation(target))
