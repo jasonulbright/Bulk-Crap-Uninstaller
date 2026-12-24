@@ -16,7 +16,7 @@ namespace UninstallTools.Junk.Finders.Registry
 {
     public class RegisteredApplicationsFinder : JunkCreatorBase
     {
-        private struct RegAppEntry
+        internal struct RegAppEntry
         {
             public RegAppEntry(string valueName, string rootKeyName, string targetSubKeyPath)
             {
@@ -34,7 +34,7 @@ namespace UninstallTools.Junk.Finders.Registry
                         if (pathParts[i] == "Packages")
                         {
                             AppName = pathParts[i + 1];
-                            AppKey = string.Join("\\", pathParts, 0, i + 2);
+                            AppKey = Path.Combine(rootKeyName, string.Join("\\", pathParts, 0, i + 2));
                             break;
                         }
                     }
