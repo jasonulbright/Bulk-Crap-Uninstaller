@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Treat an install location that is a junction or symbolic link as weak (#133).
 - Fix the registry path of the Store app key in RegisteredApplications and two malformed UserAssist GUIDs (#132).
 - Treat an install location as weak when another application has its install location or uninstaller inside of it (#131).
 - Do not trust a generic, publisher or vendor folder name (Tools, Games, Mozilla, Adobe) as the folder of one application (#130).
