@@ -30,6 +30,9 @@ namespace UninstallTools.Factory.InfoAdders
         {
             if (target.UninstallerKind != UninstallerType.StoreApp || target.StorePackage == null) return;
 
+            // A size that is already set comes from the entry of an earlier scan and can be out of date
+            target.StoreAppDataSize = FileSize.Empty;
+
             try
             {
                 var folder = StoreAppDisplay.GetDataFolder(target.StorePackage, _getLocalApplicationData());
@@ -46,7 +49,7 @@ namespace UninstallTools.Factory.InfoAdders
 
         public string[] RequiredValueNames { get; } = { nameof(ApplicationUninstallerEntry.StorePackage) };
         public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
+        public bool AlwaysRun { get; } = true;
         public string[] CanProduceValueNames { get; } = { nameof(ApplicationUninstallerEntry.StoreAppDataSize) };
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
     }

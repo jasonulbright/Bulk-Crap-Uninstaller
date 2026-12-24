@@ -363,6 +363,43 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
+        public void DataSize_CopiedFromAnEarlierScan_IsMeasuredAgain()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "gui", Guid.NewGuid().ToString("N"));
+            try
+            {
+                var data = Path.Combine(root, "Packages", "Contoso.Notes_8wekyb3d8bbwe");
+                Directory.CreateDirectory(data);
+                File.WriteAllBytes(Path.Combine(data, "notes.db"), new byte[4 * 1024]);
+                var generator = new StoreAppDataSizeGenerator(() => root, DirectorySizeTools.GetDirectorySizeInBytes);
+
+                var manager = new InfoAdderManager();
+                var earlier = new ApplicationUninstallerEntry { UninstallerKind = UninstallerType.StoreApp, StorePackage = Package() };
+                generator.AddMissingInformation(earlier);
+                Assert.AreEqual(4, earlier.StoreAppDataSize.GetKbSize());
+
+                // The next scan in the same session takes missing values from the earlier entry
+                File.WriteAllBytes(Path.Combine(data, "more.db"), new byte[6 * 1024]);
+                var current = new ApplicationUninstallerEntry { UninstallerKind = UninstallerType.StoreApp, StorePackage = Package() };
+                manager.CopyMissingInformation(current, earlier);
+                Assert.AreEqual(4, current.StoreAppDataSize.GetKbSize());
+
+                Assert.IsTrue(generator.AlwaysRun);
+                generator.AddMissingInformation(current);
+                Assert.AreEqual(10, current.StoreAppDataSize.GetKbSize());
+
+                // The data folder is gone: the old size must not stay
+                Directory.Delete(data, true);
+                generator.AddMissingInformation(current);
+                Assert.AreEqual(FileSize.Empty, current.StoreAppDataSize);
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
+        [TestMethod]
         public void DataSize_IsNotWrittenToTheCache()
         {
             var entry = new ApplicationUninstallerEntry
