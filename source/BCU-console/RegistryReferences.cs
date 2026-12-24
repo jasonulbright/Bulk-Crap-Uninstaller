@@ -14,7 +14,9 @@ namespace BCU_console
     {
         private const int MaxDepth = 4;
 
-        private static readonly Regex PathPattern = new(@"[A-Za-z]:\\[^""|;*?<>\r\n]*", RegexOptions.Compiled);
+        // A path runs up to a character that can not be in a path, or up to the next drive path, so that
+        // "C:\A\a.exe C:\B\b.exe" gives two paths. Both kinds of slash are accepted.
+        private static readonly Regex PathPattern = new(@"[A-Za-z]:[\\/][^""|;*?<>\r\n]*?(?=[A-Za-z]:[\\/]|[""|;*?<>\r\n]|$)", RegexOptions.Compiled);
 
         private readonly HashSet<string> _folders = new(StringComparer.OrdinalIgnoreCase);
 
@@ -40,7 +42,7 @@ namespace BCU_console
                 catch (ArgumentException) { expanded = value; }
 
                 foreach (Match match in PathPattern.Matches(expanded))
-                    AddWithParents(match.Value);
+                    AddWithParents(match.Value.Replace('/', '\\'));
             }
         }
 
