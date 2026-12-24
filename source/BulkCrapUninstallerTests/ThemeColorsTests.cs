@@ -1,0 +1,93 @@
+using System;
+using System.Drawing;
+using Klocman.Forms.Tools;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace BulkCrapUninstallerTests
+{
+    [TestClass]
+    public class ThemeColorsTests
+    {
+        // Values of the dark system color set of .NET 10 (SystemColors with the alternative color set)
+        private static readonly Color DarkWindow = Color.FromArgb(50, 50, 50);
+        private static readonly Color DarkControl = Color.FromArgb(32, 32, 32);
+        private static readonly Color DarkControlLightLight = Color.FromArgb(31, 31, 31);
+        private static readonly Color DarkGrayText = Color.FromArgb(150, 150, 150);
+
+        private static readonly Color LightMainInstruction = Color.FromArgb(0, 51, 153);
+        private static readonly Color FirstStartLogoGray = Color.FromArgb(64, 64, 64);
+
+        private static double Luminance(Color color)
+        {
+            static double Linear(byte channel)
+            {
+                var c = channel / 255.0;
+                return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+            }
+
+            return 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+        }
+
+        private static double Contrast(Color first, Color second)
+        {
+            var l1 = Luminance(first);
+            var l2 = Luminance(second);
+            return (Math.Max(l1, l2) + 0.05) / (Math.Min(l1, l2) + 0.05);
+        }
+
+        [TestMethod]
+        public void IsDark_SeparatesLightAndDarkBackgrounds()
+        {
+            Assert.IsTrue(ThemeColors.IsDark(DarkWindow));
+            Assert.IsTrue(ThemeColors.IsDark(DarkControl));
+            Assert.IsTrue(ThemeColors.IsDark(Color.Black));
+            Assert.IsFalse(ThemeColors.IsDark(Color.White));
+            Assert.IsFalse(ThemeColors.IsDark(Color.FromArgb(240, 240, 240)));
+        }
+
+        [TestMethod]
+        public void MainInstructionColor_KeepsTheBlueOnLightBackground()
+        {
+            Assert.AreEqual(LightMainInstruction.ToArgb(), ThemeColors.MainInstructionColor(Color.White).ToArgb());
+        }
+
+        [TestMethod]
+        public void MainInstructionColor_IsReadableOnDarkBackground()
+        {
+            // The defect: the fixed dark blue on the dark window color
+            Assert.IsLessThan(4.5, Contrast(LightMainInstruction, DarkWindow));
+
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(ThemeColors.MainInstructionColor(DarkWindow), DarkWindow));
+        }
+
+        [TestMethod]
+        public void SecondaryTextColor_KeepsTheDesignColorOnLightBackground()
+        {
+            Assert.AreEqual(FirstStartLogoGray.ToArgb(), ThemeColors.SecondaryTextColor(FirstStartLogoGray, Color.White).ToArgb());
+        }
+
+        [TestMethod]
+        public void SecondaryTextColor_UsesSystemGrayTextOnDarkBackground()
+        {
+            // The defect: the fixed dark gray on the dark wizard background
+            Assert.IsLessThan(4.5, Contrast(FirstStartLogoGray, DarkControlLightLight));
+
+            Assert.AreEqual(SystemColors.GrayText, ThemeColors.SecondaryTextColor(FirstStartLogoGray, DarkControlLightLight));
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(DarkGrayText, DarkControlLightLight));
+        }
+
+        [TestMethod]
+        public void SeparatorColors_KeepTheFixedColorsOnLightBackground()
+        {
+            Assert.AreEqual(Color.DarkGray, ThemeColors.SeparatorShadowColor(Color.White));
+            Assert.AreEqual(Color.White, ThemeColors.SeparatorHighlightColor(Color.White));
+        }
+
+        [TestMethod]
+        public void SeparatorColors_UseSystemColorsOnDarkBackground()
+        {
+            Assert.AreEqual(SystemColors.ControlDark, ThemeColors.SeparatorShadowColor(DarkControl));
+            Assert.AreEqual(SystemColors.ControlLight, ThemeColors.SeparatorHighlightColor(DarkControl));
+        }
+    }
+}
