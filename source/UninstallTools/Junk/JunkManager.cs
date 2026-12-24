@@ -36,12 +36,16 @@ namespace UninstallTools.Junk
         }
 
         /// <param name="getSubKeyCount">Gets the number of subkeys of a registry key, or null if it can't be read.</param>
-        internal static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input, Func<string, int?> getSubKeyCount)
+        /// <param name="environment">The folders that are never offered. The folders of the running system if null.</param>
+        internal static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input, Func<string, int?> getSubKeyCount,
+            InstallLocationTrustEnvironment environment = null)
         {
             var prohibitedLocations = GetProhibitedLocations();
+            environment ??= InstallLocationTrustEnvironment.Current;
 
             return RemoveDuplicates(input)
                 .Where(x => JunkDoesNotPointToDirectories(x, prohibitedLocations))
+                .Where(x => JunkIsNotProtectedFolder(x, environment))
                 .Where(JunkDoesNotPointToSelf)
                 .Where(x => RegistryKeyIsSafeToOffer(x, getSubKeyCount));
         }
@@ -194,6 +198,22 @@ namespace UninstallTools.Junk
             }
         }
 
+        /// <summary>
+        /// Drive roots, the folders that hold installed applications and everything that contains them (profile, AppData,
+        /// the Users folder) are never offered, whichever scanner produced them.
+        /// </summary>
+        private static bool JunkIsNotProtectedFolder(IJunkResult result, InstallLocationTrustEnvironment environment)
+        {
+            if (result is not FileSystemJunk { Path: not null } fileSystemJunk)
+                return true;
+
+            if (!InstallLocationTrustClassifier.IsProtectedFolder(fileSystemJunk.Path.FullName, environment))
+                return true;
+
+            Trace.WriteLine("Folder not offered, it is a drive root or a folder that holds applications: " + fileSystemJunk.Path.FullName);
+            return false;
+        }
+
         private static bool JunkDoesNotPointToDirectories(IJunkResult arg, HashSet<string> prohibitedDirs)
         {
             if (arg is not FileSystemJunk fileSystemJunk)
@@ -294,4 +314,4 @@ namespace UninstallTools.Junk
             return CleanUpResults(pfScanner.FindAllJunk().ToList());
         }
     }
-}
+}
