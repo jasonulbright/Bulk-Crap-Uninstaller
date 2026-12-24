@@ -315,6 +315,8 @@ Exit codes:
             // Setting the encoding replaces the console writers, so the reporter takes standard error afterwards.
             // Library errors must never open a dialog: they go to standard error instead.
             UninstallToolsGlobalConfig.ErrorReporter = new TextWriterErrorReporter(Console.Error, _args.Verbose);
+            if (_args.Verbose)
+                System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
 
             // Standard output carries results only. Everything written with Console.WriteLine is
             // progress and goes to standard error, or nowhere with --quiet.
