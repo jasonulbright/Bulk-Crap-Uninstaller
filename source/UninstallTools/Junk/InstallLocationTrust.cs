@@ -212,7 +212,8 @@ namespace UninstallTools.Junk
                 if (HasForbiddenName(relative, env))
                     return InstallLocationTrust.Weak;
 
-                return ContainsExecutableOfEntry(entry, normalized) || FolderNameMatchesEntry(entry, normalized)
+                // Listed executables are not evidence: they are found by scanning the install location itself
+                return HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized)
                     ? InstallLocationTrust.Strong
                     : InstallLocationTrust.Weak;
             }
@@ -230,12 +231,25 @@ namespace UninstallTools.Junk
         /// <summary>
         /// True if the install location holds the uninstaller of the entry, or is named like the product.
         /// </summary>
-        internal static bool LocationHasOwnershipEvidence(ApplicationUninstallerEntry entry)
+        internal static bool LocationHasOwnershipEvidence(ApplicationUninstallerEntry entry) =>
+            LocationHasOwnershipEvidence(entry, InstallLocationTrustEnvironment.Current);
+
+        /// <summary>
+        /// Evidence never applies to a drive root, a folder directly below it, a program or system folder,
+        /// or a path with a shared folder name in it: those can hold the uninstaller of one application and still be shared.
+        /// </summary>
+        internal static bool LocationHasOwnershipEvidence(ApplicationUninstallerEntry entry, InstallLocationTrustEnvironment env)
         {
             var location = entry.InstallLocation?.Trim().Trim('"').Trim();
-            if (string.IsNullOrEmpty(location) || !IsFullyQualified(location)) return false;
+            if (string.IsNullOrEmpty(location) || !IsFullyQualified(location) || IsDriveOrShareRoot(location)) return false;
 
             var normalized = Normalize(location);
+            if (GetDepthBelowRoot(normalized) < 2 || HasForbiddenName(normalized, env)
+                || env.ProgramRoots.Any(x => SameFolder(x, normalized))
+                || env.ForbiddenFolders.Any(x => SameFolder(x, normalized))
+                || env.ForbiddenTrees.Any(x => IsInsideOrSame(x, normalized)))
+                return false;
+
             var uninstaller = entry.UninstallerFullFilename?.Trim().Trim('"');
             if (!string.IsNullOrWhiteSpace(uninstaller) && IsFullyQualified(uninstaller)
                 && IsInsideOrSame(normalized, Normalize(uninstaller)) && !SameFolder(uninstaller, normalized))
@@ -351,13 +365,6 @@ namespace UninstallTools.Junk
             }
 
             return children.Count >= 2;
-        }
-
-        private static bool ContainsExecutableOfEntry(ApplicationUninstallerEntry entry, string normalizedLocation)
-        {
-            var files = entry.SortedExecutables ?? [];
-            return files.Append(entry.UninstallerFullFilename).Any(file =>
-                !string.IsNullOrWhiteSpace(file) && IsInsideOrSame(normalizedLocation, Normalize(file)) && !SameFolder(file, normalizedLocation));
         }
 
         private static string Simplify(string value) =>
