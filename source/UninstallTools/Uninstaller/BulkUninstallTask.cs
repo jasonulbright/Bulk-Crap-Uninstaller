@@ -209,7 +209,16 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        private void StopAutomationDaemon()
+        /// <summary>
+        ///     Replace the daemon process. Tests use this to avoid starting the daemon.
+        /// </summary>
+        internal void AttachDaemonProcess(Process process)
+        {
+            lock (_daemonLock)
+                _quietUninstallDaemonProcess = process;
+        }
+
+        internal void StopAutomationDaemon()
         {
             lock (_daemonLock)
             {
@@ -227,7 +236,13 @@ namespace UninstallTools.Uninstaller
                     }
 
                     if (_quietUninstallDaemonProcess != null && !_quietUninstallDaemonProcess.HasExited)
-                        _quietUninstallDaemonProcess.WaitForExit(7000);
+                    {
+                        // Without a connection the daemon can not be told to stop, so waiting would only delay the end
+                        if (writer == null)
+                            _quietUninstallDaemonProcess.Kill();
+                        else
+                            _quietUninstallDaemonProcess.WaitForExit(7000);
+                    }
                 }
                 catch (SystemException ex)
                 {

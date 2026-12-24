@@ -74,6 +74,37 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
+        public void StopAfterTheConnectionWasDropped_StopsTheDaemonProcessAtOnce()
+        {
+            // A command prompt that waits stands in for the daemon
+            var daemon = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c ping -n 30 127.0.0.1 >nul")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            });
+            try
+            {
+                var task = NewTask();
+                task.AttachDaemonProcess(daemon);
+                task.AttachDaemonWriter(new BrokenPipeWriter());
+                task.SendProcessesToWatchToDeamon([1]);
+
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                task.StopAutomationDaemon();
+
+                Assert.IsLessThan(5, sw.Elapsed.TotalSeconds);
+                Assert.IsTrue(daemon.WaitForExit(5000), "The daemon process should be stopped.");
+            }
+            finally
+            {
+                if (!daemon.HasExited)
+                    daemon.Kill(true);
+                daemon.Dispose();
+            }
+        }
+
+        [TestMethod]
         public void ClosedWriter_DoesNotThrow()
         {
             var task = NewTask();
