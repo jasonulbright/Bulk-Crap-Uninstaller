@@ -176,5 +176,46 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(new[] { "Invalid", "SkippedGone" }, result.Select(x => x.DisplayName).ToArray());
             Assert.AreEqual(0, notVerified.Count);
         }
+
+        // --- wiring used by the graphical interface
+
+        [TestMethod]
+        public void GuiLeftoverTargets_CancelledUninstallerThatExitedZero_IsNotOfferedAndNoticeListsIt()
+        {
+            var entry = new ApplicationUninstallerEntry { DisplayName = "Cancelled", RegistryPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Fake\Cancelled" };
+            List<string> notice = null;
+
+            var result = BulkCrapUninstaller.Functions.AppUninstaller.LeftoverTargets(new[] { Result(entry) }, false,
+                Verifier(keyExists: true), x => notice = x);
+
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notice.Single(), "Cancelled");
+        }
+
+        [TestMethod]
+        public void GuiLeftoverTargets_VerifiedUninstall_IsOfferedWithoutNotice()
+        {
+            var entry = new ApplicationUninstallerEntry { DisplayName = "Gone", RegistryPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Fake\Gone" };
+            var notified = false;
+
+            var result = BulkCrapUninstaller.Functions.AppUninstaller.LeftoverTargets(new[] { Result(entry) }, false,
+                Verifier(keyExists: false), _ => notified = true);
+
+            Assert.AreEqual(1, result.Count);
+            Assert.IsFalse(notified);
+        }
+
+        [TestMethod]
+        public void GuiLeftoverTargets_Simulation_SkipsVerificationAndNotice()
+        {
+            var entry = new ApplicationUninstallerEntry { DisplayName = "Simulated", RegistryPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Fake\Simulated" };
+            var notified = false;
+
+            var result = BulkCrapUninstaller.Functions.AppUninstaller.LeftoverTargets(new[] { Result(entry) }, true,
+                Verifier(keyExists: true), _ => notified = true);
+
+            Assert.AreEqual(1, result.Count);
+            Assert.IsFalse(notified);
+        }
     }
 }
