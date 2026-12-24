@@ -187,6 +187,12 @@ namespace UninstallTools
         /// without them the scan falls back to the current user and says so.
         /// </summary>
         public static bool ScanStoreAppsAllUsers { get; set; } = true;
+
+        /// <summary>
+        /// Also list framework, resource and optional Store packages. Packages that other packages need, or that
+        /// Windows protects, are listed as protected.
+        /// </summary>
+        public static bool ScanStoreAppComponents { get; set; }
         public static bool ScanOculus { get; set; } = true;
         public static bool ScanWinFeatures { get; set; } = true;
         public static bool ScanWinUpdates { get; set; } = true;

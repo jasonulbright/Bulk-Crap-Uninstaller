@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using StoreApps;
 using UninstallTools;
@@ -17,8 +18,9 @@ namespace BulkCrapUninstallerTests.StoreApps
         private static bool Exists(string path) => true;
         private static bool Missing(string path) => false;
 
-        private static ApplicationUninstallerEntry Create(PackageRecord package, Func<string, bool> exists = null) =>
-            StoreAppFactory.CreateEntry(package, Helper, @"C:\Windows", exists ?? Exists);
+        private static ApplicationUninstallerEntry Create(PackageRecord package, Func<string, bool> exists = null,
+            BlockReason? blockedBecause = null) =>
+            StoreAppFactory.CreateEntry(package, Helper, @"C:\Windows", exists ?? Exists, blockedBecause);
 
         [TestMethod]
         public void CreateEntry_MapsPackageFields()
@@ -152,13 +154,65 @@ namespace BulkCrapUninstallerTests.StoreApps
         public void TryDescribe_GivesTextForCodesTheHelperReturns()
         {
             foreach (var code in new[] { RemovalCodes.Protected, RemovalCodes.InUse, RemovalCodes.HasDependents,
-                         RemovalCodes.NotInstalledForUser, RemovalCodes.NotFound, RemovalCodes.TimedOut })
+                         RemovalCodes.NotInstalledForUser, RemovalCodes.NotFound, RemovalCodes.TimedOut, RemovalCodes.DeprovisionFailed })
             {
                 Assert.IsTrue(StoreAppErrors.TryDescribe(code, out var text), code.ToString());
                 Assert.IsFalse(string.IsNullOrWhiteSpace(text));
             }
 
             Assert.IsFalse(StoreAppErrors.TryDescribe(1, out _));
+        }
+
+        [TestMethod]
+        public void IsListed_ListsComponentsOnlyWhenAskedTo()
+        {
+            var framework = Fixture.Get("Contoso.Runtime_1.0.0.0_x64__8wekyb3d8bbwe");
+
+            Assert.IsFalse(StoreAppFactory.IsListed(framework));
+            Assert.IsTrue(StoreAppFactory.IsListed(framework, true));
+            Assert.IsFalse(StoreAppFactory.IsListed(framework with { IsDisabled = true }, true));
+        }
+
+        [TestMethod]
+        public void CreateEntry_ProtectsAFrameworkThatOtherPackagesNeed()
+        {
+            var framework = Fixture.Get("Contoso.Runtime_1.0.0.0_x64__8wekyb3d8bbwe");
+            var reason = RemovalPlanner.Plan(framework.FullName, RemovalScope.AllUsers, Fixture.Packages, null).Reason;
+
+            var entry = Create(framework, blockedBecause: reason);
+
+            Assert.AreEqual(BlockReason.HasDependents, reason);
+            Assert.IsTrue(entry.IsProtected);
+        }
+
+        [TestMethod]
+        public void CreateEntry_OffersAFrameworkThatNobodyNeeds()
+        {
+            var framework = Fixture.Get("Contoso.Runtime_1.0.0.0_x64__8wekyb3d8bbwe");
+            var others = Fixture.Packages.Where(p => p.FullName != Notes).ToList();
+            var reason = RemovalPlanner.Plan(framework.FullName, RemovalScope.AllUsers, others, null).Reason;
+
+            var entry = Create(framework, blockedBecause: reason);
+
+            Assert.IsFalse(entry.IsProtected);
+        }
+
+        [TestMethod]
+        public void SetRemovalScope_AddsDeprovisionOnlyForProvisionedPackagesAndAllUsers()
+        {
+            var provisioned = Create(Fixture.Get(Notes));
+            provisioned.StorePackage = Fixture.Get(Notes);
+            var notProvisioned = Create(Fixture.Get(Notes) with { IsProvisioned = false });
+            notProvisioned.StorePackage = Fixture.Get(Notes) with { IsProvisioned = false };
+
+            StoreAppFactory.SetRemovalScope(provisioned, RemovalScope.AllUsers, true);
+            StoreAppFactory.SetRemovalScope(notProvisioned, RemovalScope.AllUsers, true);
+
+            StringAssert.EndsWith(provisioned.UninstallString, "--scope all --deprovision");
+            StringAssert.EndsWith(notProvisioned.UninstallString, "--scope all");
+
+            StoreAppFactory.SetRemovalScope(provisioned, RemovalScope.CurrentUser, true);
+            StringAssert.EndsWith(provisioned.UninstallString, "--scope user");
         }
 
         [TestMethod]

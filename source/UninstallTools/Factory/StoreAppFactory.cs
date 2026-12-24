@@ -47,14 +47,16 @@ namespace UninstallTools.Factory
             var results = new List<ApplicationUninstallerEntry>();
             if (!IsHelperAvailable()) return results;
 
-            var scan = StoreAppScan.Scan(UninstallToolsGlobalConfig.ScanStoreAppsAllUsers, args => FactoryTools.RunHelper(HelperPath, args, FactoryTools.DefaultHelperTimeout));
+            var scan = StoreAppScan.Scan(UninstallToolsGlobalConfig.ScanStoreAppsAllUsers, UninstallToolsGlobalConfig.ScanStoreAppComponents, args => FactoryTools.RunHelper(HelperPath, args, FactoryTools.DefaultHelperTimeout));
             LastScanMessages = scan.Messages;
 
             var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
 
-            foreach (var package in scan.Packages.Where(IsListed))
+            var includeComponents = UninstallToolsGlobalConfig.ScanStoreAppComponents;
+            foreach (var package in scan.Packages.Where(p => IsListed(p, includeComponents)))
             {
-                var result = CreateEntry(package, HelperPath, windowsPath, Directory.Exists);
+                var blockedBecause = RemovalPlanner.Plan(package.FullName, RemovalScope.AllUsers, scan.Packages, null).Reason;
+                var result = CreateEntry(package, HelperPath, windowsPath, Directory.Exists, blockedBecause);
                 result.StorePackage = package;
                 if (result.InstallDate == default && result.InstallLocation != null)
                     result.InstallDate = Directory.GetCreationTime(result.InstallLocation);
@@ -82,28 +84,33 @@ namespace UninstallTools.Factory
         /// <summary>
         /// Command line that removes one package. The helper refuses packages that must not be removed.
         /// </summary>
-        internal static string BuildRemoveCommand(string helperPath, string fullName, RemovalScope scope)
+        internal static string BuildRemoveCommand(string helperPath, string fullName, RemovalScope scope, bool deprovision = false)
         {
-            return $"\"{helperPath}\" remove --full-name \"{fullName}\" --scope {(scope == RemovalScope.AllUsers ? "all" : "user")}";
+            var command = $"\"{helperPath}\" remove --full-name \"{fullName}\" --scope {(scope == RemovalScope.AllUsers ? "all" : "user")}";
+            return deprovision && scope == RemovalScope.AllUsers ? command + " --deprovision" : command;
         }
 
         /// <summary>
         /// Make the entry remove the package with the given scope. Does nothing for other entries.
         /// </summary>
-        public static void SetRemovalScope(ApplicationUninstallerEntry entry, RemovalScope scope)
+        /// <param name="deprovision">Also stop Windows from installing the app for new users. Only used for all
+        /// users and for packages that Windows provisions.</param>
+        public static void SetRemovalScope(ApplicationUninstallerEntry entry, RemovalScope scope, bool deprovision = false)
         {
             if (entry.UninstallerKind != UninstallerType.StoreApp) return;
-            var command = BuildRemoveCommand(HelperPath, entry.Comment, scope);
+            var command = BuildRemoveCommand(HelperPath, entry.Comment, scope,
+                deprovision && entry.StorePackage?.IsProvisioned == true);
             entry.UninstallString = command;
             entry.QuietUninstallString = command;
         }
 
         /// <summary>
-        /// Main packages that Windows reports as usable. Packages that are disabled or not available are skipped.
+        /// Main packages, and the other kinds if asked for, that Windows reports as usable. Packages that are disabled or not
+        /// available are skipped.
         /// </summary>
-        internal static bool IsListed(PackageRecord package)
+        internal static bool IsListed(PackageRecord package, bool includeComponents = false)
         {
-            return package.Kind == PackageKind.Main && !package.IsDisabled && !package.IsNotAvailable;
+            return (includeComponents || package.Kind == PackageKind.Main) && !package.IsDisabled && !package.IsNotAvailable;
         }
 
         /// <summary>
@@ -111,13 +118,15 @@ namespace UninstallTools.Factory
         /// A package whose folder is missing is still listed, without an install location, so that a broken
         /// registration can be removed.
         /// </summary>
+        /// <param name="blockedBecause">Result of the removal planner for the package. If null, only the reasons that
+        /// depend on the package itself are checked.</param>
         internal static ApplicationUninstallerEntry CreateEntry(PackageRecord package, string helperPath, string windowsPath,
-            Func<string, bool> directoryExists)
+            Func<string, bool> directoryExists, BlockReason? blockedBecause = null)
         {
             var fullName = package.FullName;
             var separatorIndex = fullName.IndexOf("_", StringComparison.Ordinal);
             var uninstallStr = BuildRemoveCommand(helperPath, fullName, RemovalScope.CurrentUser);
-            var isProtected = RemovalPlanner.GetFixedBlock(package) != BlockReason.None;
+            var isProtected = (blockedBecause ?? RemovalPlanner.GetFixedBlock(package)) != BlockReason.None;
             var hasFolder = !string.IsNullOrEmpty(package.InstallPath) && directoryExists(package.InstallPath);
             if (!hasFolder)
                 Trace.WriteLine($"Store app {fullName} has no install folder on disk");
