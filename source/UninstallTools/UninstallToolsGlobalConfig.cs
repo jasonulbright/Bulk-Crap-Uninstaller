@@ -281,6 +281,9 @@ namespace UninstallTools
         {
             if (string.IsNullOrEmpty(installLocation)) return false;
 
+            // Must run on the raw string: a bare "C:" would otherwise resolve to the current directory of that drive
+            if (PathTools.IsDriveRoot(installLocation)) return true;
+
             try
             {
                 return IsSystemDirectory(new DirectoryInfo(installLocation));
