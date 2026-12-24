@@ -57,6 +57,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
             {
                 RawDisplayName = "BcuExitCodeFixture",
                 UninstallerKind = kind,
+                // Msiexec is not used here: its watch loop lists the msiexec processes of the machine.
                 // An argument stops the NSIS command from being changed to run from a copy.
                 UninstallString = "\"" + _uninstaller + "\" /S"
             }, false, UninstallStatus.Waiting);
@@ -74,8 +75,8 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
-        [DataRow(UninstallerType.Msiexec, 3010)]
-        [DataRow(UninstallerType.Msiexec, 1641)]
+        [DataRow(UninstallerType.InnoSetup, 3010)]
+        [DataRow(UninstallerType.Chocolatey, 1641)]
         [DataRow(UninstallerType.InnoSetup, 3010)]
         [DataRow(UninstallerType.Chocolatey, 3010)]
         [DataRow(UninstallerType.Unknown, 1641)]
@@ -93,7 +94,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
         [TestMethod]
         public void SuccessCode_CompletesWithoutANote()
         {
-            var entry = Run(UninstallerType.Msiexec, 0);
+            var entry = Run(UninstallerType.InnoSetup, 0);
 
             Assert.AreEqual(UninstallStatus.Completed, entry.CurrentStatus);
             Assert.IsNull(entry.CompletionNote);
@@ -113,7 +114,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
         [TestMethod]
         public void UnknownCode_IsAFailureWithoutANote()
         {
-            var entry = Run(UninstallerType.Msiexec, 1234);
+            var entry = Run(UninstallerType.InnoSetup, 1234);
 
             Assert.AreEqual(UninstallStatus.Failed, entry.CurrentStatus);
             Assert.IsNull(entry.CompletionNote);
