@@ -112,6 +112,25 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
+        [DataRow(1359)] // ERROR_INTERNAL_ERROR, the Oculus helper after an unexpected error
+        [DataRow(160)]
+        [DataRow(-2147024864)] // 0x80070020, a file error code that the helper passes on
+        public void OculusHelperFailureCode_IsAFailure(int exitCode)
+        {
+            var entry = Run(UninstallerType.Oculus, exitCode);
+
+            Assert.AreEqual(UninstallStatus.Failed, entry.CurrentStatus);
+            Assert.IsNotNull(entry.CurrentError);
+            Assert.IsNull(entry.CompletionNote);
+        }
+
+        [TestMethod]
+        public void OculusHelperSuccessCode_Completes()
+        {
+            Assert.AreEqual(UninstallStatus.Completed, Run(UninstallerType.Oculus, 0).CurrentStatus);
+        }
+
+        [TestMethod]
         public void UnknownCode_IsAFailureWithoutANote()
         {
             var entry = Run(UninstallerType.InnoSetup, 1234);
