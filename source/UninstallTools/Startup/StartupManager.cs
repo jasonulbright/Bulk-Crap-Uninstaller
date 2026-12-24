@@ -68,8 +68,9 @@ namespace UninstallTools.Startup
                     if (!string.IsNullOrEmpty(instLoc) && command.StartsWith(instLoc, StringComparison.OrdinalIgnoreCase)
                         && PathTools.IsPathInsideInstallLocation(instLoc, command))
                     {
-                        instLocTrusted ??= uninstaller.IsInstallLocationValid()
-                                           && uninstaller.GetInstallLocationTrust() == InstallLocationTrust.Strong;
+                        // A weak location (MSI or vendor layout like Google\Chrome) is accepted if it is below a program folder
+                        // and neither shared by nature nor used by another application
+                        instLocTrusted ??= uninstaller.IsInstallLocationValid() && IsLocationTrustedForStartup(uninstaller, instLoc, uninstallers, env);
 
                         // Don't assign if any application has a more specific location that holds the command (same depth is fine)
                         if (instLocTrusted.Value && !HasMoreSpecificLocation(uninstallers, uninstaller, instLoc, command))
@@ -92,6 +93,22 @@ namespace UninstallTools.Startup
 
                 if (positives.Count > 0)
                     uninstaller.StartupEntries = positives;
+            }
+        }
+
+        private static bool IsLocationTrustedForStartup(ApplicationUninstallerEntry entry, string location,
+            IEnumerable<ApplicationUninstallerEntry> all, InstallLocationTrustEnvironment env)
+        {
+            switch (entry.GetInstallLocationTrust())
+            {
+                case InstallLocationTrust.Strong:
+                    return true;
+                case InstallLocationTrust.Weak:
+                    return env.ProgramRoots.Any(x => PathTools.IsPathInsideInstallLocation(x, location))
+                           && !UninstallerFolderOwnership.IsSharedByNature(location, env)
+                           && !UninstallerFolderOwnership.IsUsedByOtherEntry(entry, location, all);
+                default:
+                    return false;
             }
         }
 

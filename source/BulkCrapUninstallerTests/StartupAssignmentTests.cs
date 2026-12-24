@@ -70,6 +70,26 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void InstallLocation_WeakVendorFolderInProgramFiles_IsAssigned()
+        {
+            var app = App("Contoso Widget", Path.Combine(ProgramFiles, @"Contoso\Widget"));
+            Assert.AreEqual(InstallLocationTrust.Weak, app.GetInstallLocationTrust());
+            var tray = new FakeStartup(Path.Combine(ProgramFiles, @"Contoso\Widget\tray.exe"));
+
+            CollectionAssert.AreEqual(new[] { tray }, Assign(app, null, tray));
+        }
+
+        [TestMethod]
+        public void InstallLocation_WeakSubfolderCommand_IsAssigned()
+        {
+            var app = App("Quux Product", Path.Combine(ProgramFiles, @"Vendorx\Browser"));
+            Assert.AreEqual(InstallLocationTrust.Weak, app.GetInstallLocationTrust());
+            var update = new FakeStartup(Path.Combine(ProgramFiles, @"Vendorx\Browser\Update\setup.exe"));
+
+            CollectionAssert.AreEqual(new[] { update }, Assign(app, null, update));
+        }
+
+        [TestMethod]
         public void InstallLocation_SharedFolderWithoutTrust_TakesNothingBelowIt()
         {
             var app = App("Vendor Shared Components", Path.Combine(ProgramFiles, "Common Files"));
