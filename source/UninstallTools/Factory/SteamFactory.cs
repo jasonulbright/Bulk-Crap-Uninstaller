@@ -99,11 +99,13 @@ namespace UninstallTools.Factory
 
         #region IJunkCreator
 
+        private const string AppRatingPrefix = "Steam App ";
         private static readonly string[] TempFolderNames = { "downloading", "shadercache", "temp" };
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) { }
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            if (target.UninstallerKind != UninstallerType.Steam || string.IsNullOrEmpty(target.InstallLocation))
+            if (target.UninstallerKind != UninstallerType.Steam || string.IsNullOrEmpty(target.InstallLocation)
+                || target.RatingId == null || !target.RatingId.StartsWith(AppRatingPrefix, StringComparison.Ordinal))
                 return Enumerable.Empty<IJunkResult>();
 
             var results = new List<IJunkResult>();
@@ -114,8 +116,7 @@ namespace UninstallTools.Factory
                 if (d.Exists && d.Parent?.Name == "common" && d.Parent.Parent != null)
                 {
                     var libraryDir = d.Parent.Parent.FullName;
-                    Debug.Assert(target.RatingId.StartsWith("Steam App "));
-                    var appIdStr = target.RatingId.Substring("Steam App ".Length);
+                    var appIdStr = target.RatingId.Substring(AppRatingPrefix.Length);
                     foreach (var cacheFolderName in TempFolderNames)
                     {
                         var subpath = Path.Combine(libraryDir, cacheFolderName, appIdStr);
