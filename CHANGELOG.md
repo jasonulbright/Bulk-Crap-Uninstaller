@@ -18,6 +18,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Use a longer stall limit for uninstallers that use CPU without I/O (#22).
 - Protect the installed .NET runtime that BCU runs on (#20).
 - Skip symbolic links and junctions when scanning for applications (#19).
+- Run MSI uninstallers that have no product code instead of marking them completed (#121).
 - Do not match generic names such as "Update" to product names (#13).
 - Match running processes, targeted folders and install locations by whole path segments (#26, #47, #53).
 - Find external commands in system and absolute path directories (#59).
