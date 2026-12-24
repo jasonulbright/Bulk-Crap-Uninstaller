@@ -111,6 +111,7 @@ namespace UninstallTools.Uninstaller
             //bug handle already running
             CurrentError = null;
             CompletionNote = null;
+            _skipLevel = SkipCurrentLevel.None;
             _skipWinget = false;
             _wingetRefusal = null;
             CurrentStatus = UninstallStatus.Waiting;
@@ -174,7 +175,12 @@ namespace UninstallTools.Uninstaller
                     return;
 
                 if (!IsRunning && CurrentStatus == UninstallStatus.Waiting)
+                {
+                    // Nothing is running, so there is nothing for the skip level to apply to. A level left
+                    // behind would end the next run of this entry as soon as it starts.
                     CurrentStatus = UninstallStatus.Skipped;
+                    return;
+                }
 
                 // Do not allow skipping of Msiexec uninstallers because they will hold up the rest of Msiexec uninstallers in the task
                 if (CurrentStatus == UninstallStatus.Uninstalling &&
@@ -182,7 +188,8 @@ namespace UninstallTools.Uninstaller
                     !terminate)
                     return;
 
-                _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
+                if (IsRunning)
+                    _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
             }
         }
 
@@ -388,8 +395,12 @@ namespace UninstallTools.Uninstaller
                 using (var uninstaller = UninstallManager.RunUninstaller(UninstallerEntry, options.PreferQuiet,
                            options.Simulate, !_canRetry, !_skipWinget, out var usedWinget, true))
                 {
-                    // Can be null during simulation
-                    if (uninstaller == null) return;
+                    if (uninstaller == null)
+                    {
+                        // Null is only expected during simulation. Otherwise nothing is known to have started.
+                        if (options.Simulate) return;
+                        throw new IOException("The uninstaller did not start.");
+                    }
                     started = true;
 
                     if (options.PreferQuiet && UninstallerEntry.QuietUninstallPossible)
