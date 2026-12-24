@@ -577,6 +577,12 @@
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell script</value>
   </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Winget package</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Winget product code</value>
+  </data>
   <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
     <value>Debug Tracing/Logging Configuration</value>
   </data>
