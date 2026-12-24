@@ -200,5 +200,54 @@ namespace BulkCrapUninstallerTests.Junk
 
             Assert.IsEmpty(records);
         }
+
+        [TestMethod]
+        [DataRow("Games")]
+        [DataRow("Apps")]
+        [DataRow("Files")]
+        [DataRow("Utilities")]
+        public void MatchesInstallFolderName_AddedGenericFolderNames_ReturnFalse(string folder)
+        {
+            var entry = CreateInstalledEntry("Contoso Editor", folder);
+            entry.RawDisplayName = "Contoso Editor";
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, folder));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_FolderStartsWithPublisher_ReturnsFalse()
+        {
+            var entry = CreateEntry("Contoso Editor", "Contoso Inc");
+            entry.InstallLocation = Path.Combine(ProgramFiles, "Contoso Shared Data");
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "Contoso Shared Data"));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_PublisherStartsWithFolder_ReturnsFalse()
+        {
+            var entry = CreateEntry("Contoso Editor", "Contoso Software Group");
+            entry.InstallLocation = Path.Combine(ProgramFiles, "Contoso Soft");
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "Contoso Soft"));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_OtherEntryWithoutLocationFromSamePublisher_ReturnsFalse()
+        {
+            var entry = CreateEntry("Suite Launcher", "Fabrikam Inc");
+            entry.InstallLocation = Path.Combine(ProgramFiles, "SuiteHome");
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "SuiteHome", null, new[] { "Fabrikam" }));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_OtherEntryWithoutLocationFromOtherPublisher_ReturnsTrue()
+        {
+            var entry = CreateEntry("Suite Launcher", "Fabrikam Inc");
+            entry.InstallLocation = Path.Combine(ProgramFiles, "SuiteHome");
+
+            Assert.IsTrue(ConfidenceGenerators.MatchesInstallFolderName(entry, "SuiteHome", null, new[] { "Contoso" }));
+        }
     }
 }
