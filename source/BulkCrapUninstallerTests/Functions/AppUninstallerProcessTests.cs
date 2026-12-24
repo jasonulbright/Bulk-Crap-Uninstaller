@@ -54,8 +54,15 @@ namespace BulkCrapUninstallerTests.Functions
             finally
             {
                 _process?.Dispose();
-                if (Directory.Exists(_baseDir))
-                    Directory.Delete(_baseDir, true);
+                try
+                {
+                    if (Directory.Exists(_baseDir))
+                        Directory.Delete(_baseDir, true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // The process may still hold a file open for a moment. A leftover temp folder is harmless.
+                }
             }
         }
 
@@ -108,6 +115,23 @@ namespace BulkCrapUninstallerTests.Functions
         public void IsPathInsideFilter_MatchesWholePathSegments(string path, string filter, bool expected)
         {
             Assert.AreEqual(expected, AppUninstaller.IsPathInsideFilter(path, filter));
+        }
+
+        [TestMethod]
+        [DataRow(@"\\server")]
+        [DataRow(@"\\server\")]
+        [DataRow(@"\\")]
+        [DataRow(@"\\server\share")]
+        [DataRow(@"\\server\share\")]
+        public void PrepareProcessFilters_ServerOrShareRoot_IsDroppedWithoutThrowing(string path)
+        {
+            Assert.IsEmpty(AppUninstaller.PrepareProcessFilters(new[] { path }));
+        }
+
+        [TestMethod]
+        public void PrepareProcessFilters_FolderOnShare_IsKept()
+        {
+            CollectionAssert.AreEqual(new[] { @"\\server\share\App" }, AppUninstaller.PrepareProcessFilters(new[] { @"\\server\share\App\" }));
         }
 
         [TestMethod]
