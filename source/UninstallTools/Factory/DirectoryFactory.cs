@@ -62,7 +62,7 @@ namespace UninstallTools.Factory
 
                 IEnumerable<DirectoryInfo> FindDirsOnDrive(DriveInfo d)
                 {
-                    return d.RootDirectory.GetDirectories().Where(x => goodNames.Contains(x.Name, StringComparison.InvariantCultureIgnoreCase));
+                    return d.RootDirectory.GetDirectories().Where(x => goodNames.Contains(x.Name, StringComparison.InvariantCultureIgnoreCase) && !AppExecutablesSearcher.IsLink(x));
                 }
 
                 var drives = DriveInfo.GetDrives();
@@ -108,7 +108,7 @@ namespace UninstallTools.Factory
             {
                 try
                 {
-                    return x.GetDirectories();
+                    return x.GetDirectories().Where(d => !AppExecutablesSearcher.IsLink(d));
                 }
                 catch (SystemException ex)
                 {
