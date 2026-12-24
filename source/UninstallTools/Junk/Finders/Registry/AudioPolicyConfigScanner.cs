@@ -29,50 +29,40 @@ namespace UninstallTools.Junk.Finders.Registry
 
             if (string.IsNullOrEmpty(target.InstallLocation))
                 return returnList;
-            
-            string pathRoot;
-
-            try
-            {
-                pathRoot = Path.GetPathRoot(target.InstallLocation) ?? throw new ArgumentException("No path root for " + target.InstallLocation);
-            }
-            catch (SystemException ex)
-            {
-                Trace.WriteLine(ex);
-                return returnList;
-            }
-
-            var unrootedLocation = pathRoot.Length >= 1
-                ? target.InstallLocation.Replace(pathRoot, string.Empty)
-                : target.InstallLocation;
-
-            if (string.IsNullOrEmpty(unrootedLocation.Trim()))
-                return returnList;
 
             using (var key = RegistryTools.OpenRegistryKey(Path.Combine(SoftwareRegKeyScanner.KeyCu, AudioPolicyConfigSubkey)))
             {
                 if (key == null)
                     return returnList;
 
+                var entries = new List<KeyValuePair<string, string>>();
                 foreach (var subKeyName in key.GetSubKeyNames())
                 {
                     using (var subKey = key.OpenSubKey(subKeyName))
                     {
                         if (subKey == null) continue;
-
-                        var defVal = subKey.GetStringSafe(null);
-                        if (defVal != null &&
-                            defVal.Contains(unrootedLocation, StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            var junk = new RegistryKeyJunk(subKey.Name, target, this);
-                            junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-                            returnList.Add(junk);
-                        }
+                        entries.Add(new KeyValuePair<string, string>(subKey.Name, subKey.GetStringSafe(null)));
                     }
                 }
+
+                returnList.AddRange(FindMatchingKeys(target, entries));
             }
 
             return returnList;
+        }
+
+        /// <param name="keys">Full key names and the default values of the keys.</param>
+        internal IEnumerable<IJunkResult> FindMatchingKeys(ApplicationUninstallerEntry target, IEnumerable<KeyValuePair<string, string>> keys)
+        {
+            foreach (var key in keys)
+            {
+                if (PathTools.ContainsPathSegments(key.Value, target.InstallLocation, true))
+                {
+                    var junk = new RegistryKeyJunk(key.Key, target, this);
+                    junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                    yield return junk;
+                }
+            }
         }
 
         public string CategoryName => Localisation.Junk_AudioPolicy_GroupName;
