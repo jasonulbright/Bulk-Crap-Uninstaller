@@ -47,7 +47,7 @@ namespace UninstallTools.Factory
             var results = new List<ApplicationUninstallerEntry>();
             if (!IsHelperAvailable()) return results;
 
-            var scan = StoreAppScan.Scan(args => FactoryTools.RunHelper(HelperPath, args, FactoryTools.DefaultHelperTimeout));
+            var scan = StoreAppScan.Scan(UninstallToolsGlobalConfig.ScanStoreAppsAllUsers, args => FactoryTools.RunHelper(HelperPath, args, FactoryTools.DefaultHelperTimeout));
             LastScanMessages = scan.Messages;
 
             var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
@@ -55,6 +55,7 @@ namespace UninstallTools.Factory
             foreach (var package in scan.Packages.Where(IsListed))
             {
                 var result = CreateEntry(package, HelperPath, windowsPath, Directory.Exists);
+                result.StorePackage = package;
                 if (result.InstallDate == default && result.InstallLocation != null)
                     result.InstallDate = Directory.GetCreationTime(result.InstallLocation);
 
