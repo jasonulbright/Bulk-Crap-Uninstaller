@@ -26,6 +26,8 @@ namespace UninstallTools.Junk.Confidence
 
         public static readonly ConfidenceRecord ProductNameDodgyMatch = new(-2, Localisation.ConfidencePart_ProductNameDodgyMatch);
 
+        public static readonly ConfidenceRecord InstallFolderNameMatch = new(2, Localisation.ConfidencePart_InstallFolderNameMatch);
+
         public static readonly ConfidenceRecord ProductNamePerfectMatch = new(2, Localisation.ConfidencePart_ProductNamePerfectMatch);
 
         public static readonly ConfidenceRecord QuestionableDirectoryName = new(-3, Localisation.ConfidencePart_QuestionableDirectoryName);

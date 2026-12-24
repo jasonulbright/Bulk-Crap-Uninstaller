@@ -101,10 +101,17 @@ namespace UninstallTools.Junk.Finders.Drive
             return results;
         }
 
-        private static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, string itemParentPath,
+        internal static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, string itemParentPath,
             ApplicationUninstallerEntry uninstaller, int level)
         {
             var baseOutput = ConfidenceGenerators.GenerateConfidence(itemName, itemParentPath, level, uninstaller).ToList();
+
+            // The data folder often carries the short name of the install folder instead of the product name
+            if (baseOutput.Count == 0 && ConfidenceGenerators.MatchesInstallFolderName(uninstaller, itemName))
+            {
+                baseOutput = ConfidenceGenerators.GenerateConfidence(itemName, 0, itemParentPath, level, uninstaller).ToList();
+                baseOutput[0] = ConfidenceRecords.InstallFolderNameMatch;
+            }
 
             if (!baseOutput.Any(x => x.Change > 0))
                 return Enumerable.Empty<ConfidenceRecord>();

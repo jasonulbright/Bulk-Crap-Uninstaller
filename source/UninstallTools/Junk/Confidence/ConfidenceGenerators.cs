@@ -113,6 +113,23 @@ namespace UninstallTools.Junk.Confidence
             return -1;
         }
 
+        /// <summary>
+        /// True if the name is the same as the name of the folder the application is installed in.
+        /// Short and generic names never match.
+        /// </summary>
+        internal static bool MatchesInstallFolderName(ApplicationUninstallerEntry applicationUninstallerEntry, string str)
+        {
+            if (string.IsNullOrWhiteSpace(str) || !applicationUninstallerEntry.IsInstallLocationValid())
+                return false;
+
+            var folderName = PathTools.GetName(applicationUninstallerEntry.InstallLocation.TrimEnd('\\', '/'))
+                ?.Replace('_', ' ').Trim();
+            str = str.Replace('_', ' ').Trim();
+
+            return !string.IsNullOrEmpty(folderName) && folderName.Length > 4 && !GenericNames.Contains(folderName)
+                   && folderName.Equals(str, StringComparison.OrdinalIgnoreCase);
+        }
+
         // Check if name is the same as publisher, could be "Adobe AIR" getting matched to a folder "Adobe"
         internal static bool ItemNameEqualsCompanyName(ApplicationUninstallerEntry applicationUninstallerEntry, string itemName)
         {
