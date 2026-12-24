@@ -1607,6 +1607,141 @@ namespace UninstallTools.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Store app scope.
+        /// </summary>
+        internal static string StoreAppScope {
+            get {
+                return ResourceManager.GetString("StoreAppScope", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store package type.
+        /// </summary>
+        internal static string StoreAppPackageType {
+            get {
+                return ResourceManager.GetString("StoreAppPackageType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store package family.
+        /// </summary>
+        internal static string StoreAppFamilyName {
+            get {
+                return ResourceManager.GetString("StoreAppFamilyName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store app data size (this user).
+        /// </summary>
+        internal static string StoreAppDataSize {
+            get {
+                return ResourceManager.GetString("StoreAppDataSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This user.
+        /// </summary>
+        internal static string StoreApps_Scope_ThisUser {
+            get {
+                return ResourceManager.GetString("StoreApps_Scope_ThisUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This user and {0} more.
+        /// </summary>
+        internal static string StoreApps_Scope_ThisUserAndOthers {
+            get {
+                return ResourceManager.GetString("StoreApps_Scope_ThisUserAndOthers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other users ({0}).
+        /// </summary>
+        internal static string StoreApps_Scope_OtherUsers {
+            get {
+                return ResourceManager.GetString("StoreApps_Scope_OtherUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not installed for any user (staged).
+        /// </summary>
+        internal static string StoreApps_Scope_NotInstalled {
+            get {
+                return ResourceManager.GetString("StoreApps_Scope_NotInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, and new users.
+        /// </summary>
+        internal static string StoreApps_Scope_Provisioned {
+            get {
+                return ResourceManager.GetString("StoreApps_Scope_Provisioned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to App.
+        /// </summary>
+        internal static string StoreApps_Type_Main {
+            get {
+                return ResourceManager.GetString("StoreApps_Type_Main", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Framework.
+        /// </summary>
+        internal static string StoreApps_Type_Framework {
+            get {
+                return ResourceManager.GetString("StoreApps_Type_Framework", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Resource package.
+        /// </summary>
+        internal static string StoreApps_Type_Resource {
+            get {
+                return ResourceManager.GetString("StoreApps_Type_Resource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optional package.
+        /// </summary>
+        internal static string StoreApps_Type_Optional {
+            get {
+                return ResourceManager.GetString("StoreApps_Type_Optional", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bundle.
+        /// </summary>
+        internal static string StoreApps_Type_Bundle {
+            get {
+                return ResourceManager.GetString("StoreApps_Type_Bundle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} (development mode).
+        /// </summary>
+        internal static string StoreApps_Type_DevelopmentMode {
+            get {
+                return ResourceManager.GetString("StoreApps_Type_DevelopmentMode", resourceCulture);
+            }
+        }
+        
         
         /// <summary>
         ///   Looks up a localized string similar to Winget package.
