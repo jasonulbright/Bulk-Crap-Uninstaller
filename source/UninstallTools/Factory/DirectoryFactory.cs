@@ -101,6 +101,8 @@ namespace UninstallTools.Factory
                 }
             }
 
+            pfDirectories.RemoveAll(x => UninstallToolsGlobalConfig.IsExcludedFromScan(x.FullName));
+
             var directoriesToSkip = dirsToSkip.ToList();
 
             // Get sub directories which could contain user programs
@@ -125,6 +127,7 @@ namespace UninstallTools.Factory
             // Get directories that can be relatively safely checked
             return directoriesToCheck.Where(check => !directoriesToSkip.Any(skip =>
                 check.FullName.StartsWith(skip, StringComparison.InvariantCultureIgnoreCase)))
+                .Where(check => !UninstallToolsGlobalConfig.IsExcludedFromScan(check.FullName))
                 .Distinct((pair, otherPair) => PathTools.PathsEqual(pair.FullName, otherPair.FullName));
         }
 
@@ -258,6 +261,10 @@ namespace UninstallTools.Factory
         {
             // Level 0 is for the pf folder itself. First subfolder is level 1.
             if (level > 2 || dirsToSkip.Any(x => directory.FullName.Contains(x, StringComparison.InvariantCultureIgnoreCase)))
+                return;
+
+            // The folder that the caller asks for is always read. Excluded folders below it are not.
+            if (level > 0 && UninstallToolsGlobalConfig.IsExcludedFromScan(directory.FullName))
                 return;
 
             // Get contents of this installDir
