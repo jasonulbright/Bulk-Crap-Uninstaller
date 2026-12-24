@@ -38,7 +38,7 @@ Every item has a list of reasons. Each reason adds or removes points. The sum de
 | below 0 | Bad |
 | no reasons | Unknown |
 
-Examples of reasons that add points: the item is an explicit connection of the application (for example it names the install folder), the product name matches perfectly, the company name matches, the folder name matches the install folder, the item is the uninstall key of the application. Examples that remove points: the company name did not match, the name is only a dodgy match, the folder is still used by something, the name is shared with another installed application, the item sits directly inside a known folder, the item belongs to a Store app.
+Examples of reasons that add points: the item is an explicit connection of the application (for example it names the install folder), the product name matches perfectly, the company name matches, the folder name matches the install folder, the item is the uninstall key of the application. Examples that remove points: the company name did not match, the name is only a weak match, the folder is still used by something, the name is shared with another installed application, the item sits directly inside a known folder, the item belongs to a Store app.
 
 Select an item in the leftover window to see its reasons and its score.
 
@@ -90,8 +90,8 @@ Items that match the name of a different installed application get a penalty as 
 ## The leftover window
 After an uninstall BCU offers to search for leftovers and shows the window.
 
-- Items of `Good` or better are checked. The drop-down "Select" checks everything up to a level you choose. Choosing `Bad` or `Questionable` asks for a confirmation.
-- "Hide low confidence" hides items with a negative score. It is on by default. If **every** item has a low confidence, the filter stays off, so that the window is not empty, and nothing is selected.
+- In the window, items of `Good` or better are checked. The drop-down "Select" checks everything up to a level you choose. Choosing `Bad` or `Questionable` asks for a confirmation.
+- "Hide items with bad confidence" hides items with a negative score. It is on by default. If **every** item has a low confidence, the filter stays off, so that the window is not empty, and nothing is selected.
 - Pressing Esc with rows selected asks before the window closes.
 - The window shows the reasons for each item, and you can export the list.
 
