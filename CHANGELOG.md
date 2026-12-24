@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Wrap the captions of the Store app and winget check boxes on the detection settings page instead of clipping them. The English caption of the winget source agreement option needed 428 pixels in a 397 pixel wide page, and 19 of 23 languages were clipped. A test measures every language.
 - Use readable link colors on dark system colors: the hyperlinks of the About window, the first start wizard and the news window, and the Store and winget scan notice in the status bar no longer stay blue (contrast 1.9:1 on the dark control color).
 - Offer the leftovers of a bulk uninstall in the graphical interface only after the uninstall is verified, with the same rule as the console `/J` option: the uninstall key, MSI product, or install folder, uninstaller or main executable is gone and nothing shows the program is still installed. An uninstaller that exits successfully after the user cancelled it no longer exposes the install folder, and the user is told once which programs could not be verified.
 - Count the registry as using a folder when it appears in a service ImagePath, in the shell command of a file type or in an App Paths entry (default and Path values), so an orphan folder referenced there is protected. The console junk scan reads these places in the same cached pass.
