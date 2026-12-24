@@ -86,8 +86,7 @@ namespace StoreApps
 
         /// <param name="allPackages">Every installed package, including frameworks, so that dependents are found.</param>
         /// <param name="currentUserSid">Account that runs the removal, or null if unknown.</param>
-        /// <param name="droppedPackages">Packages that could not be listed. Frameworks, resource and optional packages
-        /// are refused then, because a dropped package may depend on them.</param>
+        /// <param name="droppedPackages">Packages that could not be listed. Every package is refused then, because a dropped package may depend on them.</param>
         /// <param name="allUsersListed">False if only the current user could be listed. Removal for all users is
         /// refused then, because other users may have dependents.</param>
         public static RemovalPlan Plan(string fullName, RemovalScope scope, IReadOnlyCollection<PackageRecord> allPackages,
@@ -112,7 +111,7 @@ namespace StoreApps
             var reason = GetFixedBlock(package);
             if (reason == BlockReason.None && dependents.Count > 0)
                 reason = BlockReason.HasDependents;
-            if (reason == BlockReason.None && package.Kind != PackageKind.Main && package.Kind != PackageKind.Bundle
+            if (reason == BlockReason.None
                 && (droppedPackages > 0 || allPackages.Any(p => !p.DependenciesKnown)))
                 reason = BlockReason.DependenciesUnknown;
             if (reason == BlockReason.None && scope == RemovalScope.AllUsers && !allUsersListed)
