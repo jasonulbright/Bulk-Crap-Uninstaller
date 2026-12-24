@@ -32,6 +32,28 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        [DataRow("/quiet")]
+        [DataRow("/N")]
+        [DataRow("/u")]
+        [DataRow("--quiet")]
+        [DataRow("/J=Good")]
+        public void Parse_FormatFollowedByAnotherOption_SaysAValueIsNeeded(string next)
+        {
+            var result = ArgumentParser.Parse(new[] { "list", "/F", next });
+
+            Assert.IsFalse(result.IsValid);
+            StringAssert.Contains(result.Error, "needs a value");
+        }
+
+        [TestMethod]
+        public void Parse_FormatFollowedByAnotherOption_KeepsTheOption()
+        {
+            var result = ArgumentParser.Parse(new[] { "list", "/F=json", "/N" });
+
+            Assert.IsTrue(result.DryRun);
+        }
+
+        [TestMethod]
         public void Parse_FormatWithUnknownValue_NamesTheValue()
         {
             var result = ArgumentParser.Parse(new[] { "list", "/F", "csv" });

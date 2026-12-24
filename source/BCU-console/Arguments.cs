@@ -188,8 +188,10 @@ namespace BCU_console
 
                 if (value == null && ValueOptions.Contains(name))
                 {
-                    // "--name text": the value is the next argument, unless that is another option
-                    if (i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                    // "--name text": the value is the next argument, unless that is another option. A format
+                    // is never a path or a switch, so a "/" or "-" start means the value is missing.
+                    if (i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal) &&
+                        !(name is "/f" or "--format" && (args[i + 1].StartsWith("/") || args[i + 1].StartsWith("-"))))
                         value = args[++i];
                     else
                     {
