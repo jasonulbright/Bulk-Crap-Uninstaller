@@ -27,6 +27,49 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        [DataRow(99)]
+        [DataRow(-1)]
+        [DataRow(3)]
+        public void SelectColorMode_UnknownValue_ShowsSystem(int value)
+        {
+            using var comboBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            foreach (AppColorMode mode in System.Enum.GetValues(typeof(AppColorMode)))
+                comboBox.Items.Add(new LocalisedEnumWrapper(mode));
+            SettingsWindow.SelectColorMode(comboBox, AppColorMode.Dark);
+
+            SettingsWindow.SelectColorMode(comboBox, (AppColorMode)value);
+
+            Assert.AreEqual(AppColorMode.System, ((LocalisedEnumWrapper)comboBox.SelectedItem!).TargetEnum);
+        }
+
+        [TestMethod]
+        public void SelectColorMode_UnknownValueOnAnEmptyCombo_ShowsSystem()
+        {
+            using var comboBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            foreach (AppColorMode mode in System.Enum.GetValues(typeof(AppColorMode)))
+                comboBox.Items.Add(new LocalisedEnumWrapper(mode));
+            Assert.IsNull(comboBox.SelectedItem);
+
+            SettingsWindow.SelectColorMode(comboBox, (AppColorMode)99);
+
+            Assert.AreEqual(AppColorMode.System, ((LocalisedEnumWrapper)comboBox.SelectedItem!).TargetEnum);
+        }
+
+        [TestMethod]
+        [DataRow(AppColorMode.Light)]
+        [DataRow(AppColorMode.Dark)]
+        public void SelectColorMode_KnownValue_IsSelected(AppColorMode mode)
+        {
+            using var comboBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            foreach (AppColorMode value in System.Enum.GetValues(typeof(AppColorMode)))
+                comboBox.Items.Add(new LocalisedEnumWrapper(value));
+
+            SettingsWindow.SelectColorMode(comboBox, mode);
+
+            Assert.AreEqual(mode, ((LocalisedEnumWrapper)comboBox.SelectedItem!).TargetEnum);
+        }
+
+        [TestMethod]
         public void WindowColorMode_DefaultFollowsWindows()
         {
             var property = typeof(Settings).GetProperty(nameof(Settings.WindowColorMode));
