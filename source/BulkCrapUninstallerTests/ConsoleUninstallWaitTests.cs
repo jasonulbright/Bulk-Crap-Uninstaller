@@ -163,6 +163,51 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void Run_MsiexecEntry_CanNotBeSkipped_SoItIsReportedAndTheProcessMustExit()
+        {
+            var savedLister = BulkUninstallEntry.MsiexecProcessLister;
+            BulkUninstallEntry.MsiexecProcessLister = () => Array.Empty<Process>();
+            try
+            {
+                var running = Entry("msi", 40);
+                running.UninstallerEntry.UninstallerKind = UninstallerType.Msiexec;
+                using var task = Task(running);
+                using var done = Watch(task);
+
+                task.Start();
+                while (!running.IsRunning)
+                    Thread.Sleep(10);
+                var stillRunning = UninstallWait.Run(task, done, () => true, TimeSpan.FromSeconds(1), Poll, TimeSpan.FromSeconds(1));
+
+                CollectionAssert.AreEqual(new[] { running }, stillRunning.ToArray());
+                Assert.IsFalse(task.Finished, "an Msiexec entry ignores the skip, so its worker is still alive");
+                Assert.IsTrue(IsAlive(_started[0]));
+
+                var order = new List<string>();
+                var code = UninstallWait.ExitIfStillRunning(stillRunning, ExitCodes.Cancelled, () => order.Add("flush"),
+                    x => order.Add("exit " + x));
+
+                CollectionAssert.AreEqual(new[] { "flush", "exit 1223" }, order);
+                Assert.AreEqual(ExitCodes.Cancelled, code);
+            }
+            finally
+            {
+                BulkUninstallEntry.MsiexecProcessLister = savedLister;
+            }
+        }
+
+        [TestMethod]
+        public void ExitIfStillRunning_NothingRunning_DoesNotExit()
+        {
+            var called = false;
+
+            var code = UninstallWait.ExitIfStillRunning(Array.Empty<BulkUninstallEntry>(), 1223, () => called = true, _ => called = true);
+
+            Assert.IsFalse(called);
+            Assert.AreEqual(1223, code);
+        }
+
+        [TestMethod]
         public void StillRunningNote_NamesTheWaitingTime()
         {
             StringAssert.Contains(UninstallWait.StillRunningNote(TimeSpan.FromSeconds(60)), "60 second");

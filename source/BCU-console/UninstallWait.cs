@@ -20,7 +20,7 @@ namespace BCU_console
         /// <param name="done">Set when the task is finished.</param>
         /// <returns>The entries that were still running when the console stopped waiting. Empty if all finished.</returns>
         public static IReadOnlyList<BulkUninstallEntry> Run(BulkUninstallTask task, ManualResetEventSlim done,
-            Func<bool> cancelRequested, TimeSpan grace, TimeSpan poll)
+            Func<bool> cancelRequested, TimeSpan grace, TimeSpan poll, TimeSpan? abandonWait = null)
         {
             while (!done.Wait(poll))
             {
@@ -38,8 +38,28 @@ namespace BCU_console
 
             // Abandon the task so that its worker ends. The processes of the uninstallers go on without it
             task.Aborted = true;
-            done.Wait(TimeSpan.FromSeconds(10));
+            // An entry that refuses to be skipped (an Msiexec uninstaller) keeps the worker alive, so this wait is bounded
+            done.Wait(abandonWait ?? TimeSpan.FromSeconds(10));
             return stillRunning;
+        }
+
+        /// <summary>
+        ///     The worker thread of a task that still has a running uninstaller that can not be skipped does not end,
+        ///     and would keep the process alive until that uninstaller finishes. After the report is written the
+        ///     process is ended, so that "left running" holds for the console too. The uninstaller processes go on.
+        /// </summary>
+        /// <param name="flush">Writes out the standard streams.</param>
+        /// <param name="exit">Ends the process. Replaced in tests.</param>
+        /// <returns>The exit code, when the process is not ended.</returns>
+        public static int ExitIfStillRunning(IReadOnlyCollection<BulkUninstallEntry> stillRunning, int exitCode,
+            Action flush, Action<int> exit)
+        {
+            if (stillRunning.Count == 0)
+                return exitCode;
+
+            flush();
+            exit(exitCode);
+            return exitCode;
         }
 
         public static string StillRunningNote(TimeSpan grace) =>
