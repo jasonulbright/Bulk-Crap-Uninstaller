@@ -53,7 +53,7 @@ namespace UninstallTools.Junk
                     if (UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory) || UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
                         continue;
 
-                    if (subDirectory.FullName.ContainsAny(_otherInstallLocations, StringComparison.CurrentCultureIgnoreCase))
+                    if (_otherInstallLocations.Any(x => PathTools.IsPathAtOrInside(x, subDirectory.FullName)))
                         continue;
 
                     var questionableDirName = subDirectory.Name.ContainsAny(UninstallToolsGlobalConfig.QuestionableDirectoryNames, StringComparison.CurrentCultureIgnoreCase);
