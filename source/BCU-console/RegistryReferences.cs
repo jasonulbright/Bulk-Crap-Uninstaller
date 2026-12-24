@@ -21,7 +21,7 @@ namespace BCU_console
         private readonly HashSet<string> _folders = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Supplies every text value of the registry that can hold a path. Replaced by fakes in tests.</summary>
-        public static Func<IEnumerable<string>> ValueSource { get; set; } = ReadRegistryValues;
+        public static Func<IEnumerable<string>> ValueSource { get; set; } = () => ReadValues(RegistryNode.Open);
 
         private static RegistryReferences _cached;
 
@@ -67,54 +67,117 @@ namespace BCU_console
             return !string.IsNullOrEmpty(path) && _folders.Contains(path);
         }
 
-        private static IEnumerable<string> ReadRegistryValues()
+        /// <summary>One registry key. Real keys are wrapped by <see cref="RegistryNode" />, tests supply fakes.</summary>
+        internal interface IRegistryNode : IDisposable
         {
-            var roots = new (RegistryKey Hive, string Path, string Skip)[]
+            string[] GetSubKeyNames();
+
+            /// <summary>Opens a child key, or returns null when it is missing or can not be read.</summary>
+            IRegistryNode OpenSubKey(string name);
+
+            /// <summary>The text values of the key as (name, text) pairs. A multi-string value gives one pair per line.</summary>
+            IEnumerable<(string Name, string Text)> GetTextValues();
+        }
+
+        /// <summary>
+        ///     One bounded pass: the general walk of the software hives, then the places that hold a path below the
+        ///     depth of that walk or outside of it: service images, shell commands of file types and application paths.
+        /// </summary>
+        /// <param name="open">Opens a key of a hive (HKLM when the flag is true, otherwise HKCU), or returns null.</param>
+        internal static IEnumerable<string> ReadValues(Func<bool, string, IRegistryNode> open)
+        {
+            var roots = new (bool Machine, string Path, string Skip)[]
             {
-                (Registry.LocalMachine, "SOFTWARE", "WOW6432Node"),
-                (Registry.LocalMachine, @"SOFTWARE\WOW6432Node", null),
-                (Registry.CurrentUser, "SOFTWARE", null)
+                (true, "SOFTWARE", "WOW6432Node"),
+                (true, @"SOFTWARE\WOW6432Node", null),
+                (false, "SOFTWARE", null)
             };
-            foreach (var (hive, path, skip) in roots)
+            foreach (var (machine, path, skip) in roots)
             {
-                RegistryKey root;
-                try { root = hive.OpenSubKey(path); }
-                catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException) { continue; }
+                using var root = open(machine, path);
                 if (root == null)
                     continue;
-                using (root)
+                foreach (var value in Walk(root, 0, skip))
+                    yield return value;
+            }
+
+            foreach (var value in ReadServiceImages(open))
+                yield return value;
+
+            foreach (var classes in new[] { (true, @"SOFTWARE\Classes"), (true, @"SOFTWARE\WOW6432Node\Classes"), (false, @"SOFTWARE\Classes") })
+                foreach (var value in ReadShellCommands(open, classes.Item1, classes.Item2))
+                    yield return value;
+
+            foreach (var appPaths in new[] { (true, AppPathsKey), (true, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths"), (false, AppPathsKey) })
+                foreach (var value in ReadAppPaths(open, appPaths.Item1, appPaths.Item2))
+                    yield return value;
+        }
+
+        private const string AppPathsKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths";
+
+        /// <summary>The ImagePath of every service: the folder of a service executable or driver is in use.</summary>
+        private static IEnumerable<string> ReadServiceImages(Func<bool, string, IRegistryNode> open)
+        {
+            using var services = open(true, @"SYSTEM\CurrentControlSet\Services");
+            if (services == null)
+                yield break;
+            foreach (var name in services.GetSubKeyNames())
+            {
+                using var service = services.OpenSubKey(name);
+                if (service == null)
+                    continue;
+                foreach (var (valueName, text) in service.GetTextValues())
+                    if (valueName.Equals("ImagePath", StringComparison.OrdinalIgnoreCase))
+                        yield return text;
+            }
+        }
+
+        /// <summary>The default value of Classes\&lt;progid&gt;\shell\&lt;verb&gt;\command of every file type.</summary>
+        private static IEnumerable<string> ReadShellCommands(Func<bool, string, IRegistryNode> open, bool machine, string path)
+        {
+            using var classes = open(machine, path);
+            if (classes == null)
+                yield break;
+            foreach (var progId in classes.GetSubKeyNames())
+            {
+                using var progKey = classes.OpenSubKey(progId);
+                using var shell = progKey?.OpenSubKey("shell");
+                if (shell == null)
+                    continue;
+                foreach (var verb in shell.GetSubKeyNames())
                 {
-                    foreach (var value in Walk(root, 0, skip))
-                        yield return value;
+                    using var verbKey = shell.OpenSubKey(verb);
+                    using var command = verbKey?.OpenSubKey("command");
+                    if (command == null)
+                        continue;
+                    foreach (var (valueName, text) in command.GetTextValues())
+                        if (valueName.Length == 0)
+                            yield return text;
                 }
             }
         }
 
-        private static IEnumerable<string> Walk(RegistryKey key, int depth, string skipChild)
+        /// <summary>The default value and the Path value of every App Paths entry.</summary>
+        private static IEnumerable<string> ReadAppPaths(Func<bool, string, IRegistryNode> open, bool machine, string path)
         {
-            string[] valueNames;
-            try { valueNames = key.GetValueNames(); }
-            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException) { valueNames = Array.Empty<string>(); }
-
-            foreach (var name in valueNames)
+            using var appPaths = open(machine, path);
+            if (appPaths == null)
+                yield break;
+            foreach (var exe in appPaths.GetSubKeyNames())
             {
-                object data;
-                RegistryValueKind kind;
-                try
-                {
-                    kind = key.GetValueKind(name);
-                    if (kind is not (RegistryValueKind.String or RegistryValueKind.ExpandString or RegistryValueKind.MultiString))
-                        continue;
-                    data = key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-                }
-                catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException) { continue; }
-
-                if (data is string text)
-                    yield return text;
-                else if (data is string[] many)
-                    foreach (var item in many)
-                        yield return item;
+                using var key = appPaths.OpenSubKey(exe);
+                if (key == null)
+                    continue;
+                foreach (var (valueName, text) in key.GetTextValues())
+                    if (valueName.Length == 0 || valueName.Equals("Path", StringComparison.OrdinalIgnoreCase))
+                        yield return text;
             }
+        }
+
+        private static IEnumerable<string> Walk(IRegistryNode key, int depth, string skipChild)
+        {
+            foreach (var (_, text) in key.GetTextValues())
+                yield return text;
 
             if (depth >= MaxDepth)
                 yield break;
@@ -127,17 +190,75 @@ namespace BCU_console
             {
                 if (skipChild != null && child.Equals(skipChild, StringComparison.OrdinalIgnoreCase))
                     continue;
-                RegistryKey sub;
-                try { sub = key.OpenSubKey(child); }
-                catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException) { continue; }
+                using var sub = key.OpenSubKey(child);
                 if (sub == null)
                     continue;
-                using (sub)
-                {
-                    foreach (var value in Walk(sub, depth + 1, null))
-                        yield return value;
-                }
+                foreach (var value in Walk(sub, depth + 1, null))
+                    yield return value;
             }
+        }
+
+        private sealed class RegistryNode : IRegistryNode
+        {
+            private readonly RegistryKey _key;
+
+            private RegistryNode(RegistryKey key) => _key = key;
+
+            public static IRegistryNode Open(bool machine, string path)
+            {
+                try
+                {
+                    var key = (machine ? Registry.LocalMachine : Registry.CurrentUser).OpenSubKey(path);
+                    return key == null ? null : new RegistryNode(key);
+                }
+                catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException) { return null; }
+            }
+
+            public string[] GetSubKeyNames()
+            {
+                try { return _key.GetSubKeyNames(); }
+                catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException) { return Array.Empty<string>(); }
+            }
+
+            public IRegistryNode OpenSubKey(string name)
+            {
+                try
+                {
+                    var key = _key.OpenSubKey(name);
+                    return key == null ? null : new RegistryNode(key);
+                }
+                catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException) { return null; }
+            }
+
+            public IEnumerable<(string Name, string Text)> GetTextValues()
+            {
+                var result = new List<(string Name, string Text)>();
+                string[] valueNames;
+                try { valueNames = _key.GetValueNames(); }
+                catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException) { return result; }
+
+                foreach (var name in valueNames)
+                {
+                    object data;
+                    try
+                    {
+                        var kind = _key.GetValueKind(name);
+                        if (kind is not (RegistryValueKind.String or RegistryValueKind.ExpandString or RegistryValueKind.MultiString))
+                            continue;
+                        data = _key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+                    }
+                    catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException) { continue; }
+
+                    if (data is string text)
+                        result.Add((name, text));
+                    else if (data is string[] many)
+                        result.AddRange(many.Select(item => (name, item)));
+                }
+
+                return result;
+            }
+
+            public void Dispose() => _key.Dispose();
         }
     }
 }
