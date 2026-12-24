@@ -95,7 +95,7 @@ namespace UninstallerAutomatizer
 
             OnStatusUpdate(new UninstallHandlerUpdateArgs(UninstallHandlerUpdateKind.Normal, string.Format(Localization.Message_Starting, UninstallTarget)));
 
-            _automationThread = new Thread(AutomationThread) { Name = "AutomationThread", IsBackground = false, Priority = ThreadPriority.AboveNormal };
+            _automationThread = new Thread(AutomationThread) { Name = "AutomationThread", IsBackground = true, Priority = ThreadPriority.AboveNormal };
             _automationThread.Start();
         }
 
@@ -104,7 +104,7 @@ namespace UninstallerAutomatizer
             IsDaemon = true;
             OnStatusUpdate(new UninstallHandlerUpdateArgs(UninstallHandlerUpdateKind.Normal, Localization.UninstallHandler_StartDaemon));
 
-            _automationThread = new Thread(DaemonThread) { Name = "AutomationThread", IsBackground = false, Priority = ThreadPriority.AboveNormal };
+            _automationThread = new Thread(DaemonThread) { Name = "AutomationThread", IsBackground = true, Priority = ThreadPriority.AboveNormal };
             _automationThread.Start();
         }
 
@@ -118,76 +118,21 @@ namespace UninstallerAutomatizer
             try
             {
                 using (var server = new NamedPipeServerStream("UninstallAutomatizerDaemon", PipeDirection.In))
-                using (var reader = new StreamReader(server))
                 {
                     while (true)
                     {
                         server.WaitForConnection();
                         Debug.WriteLine("Client connected through pipe");
-                        while (true)
-                        {
-                            var line = reader.ReadLine()?.ToLowerInvariant();
 
-                            Debug.WriteLine("Received through pipe: " + (line ?? "NULL"));
+                        bool stopRequested;
+                        using (var reader = new StreamReader(server, leaveOpen: true))
+                            stopRequested = ProcessClientLines(reader, HandleDaemonLine);
 
-                            if (line == null)
-                            {
-                                Thread.Sleep(500);
-                                continue;
-                            }
+                        if (stopRequested)
+                            return;
 
-                            if (line == "stop")
-                                return;
-
-                            int pid;
-                            if (!int.TryParse(line, out pid))
-                            {
-                                OnStatusUpdate(new UninstallHandlerUpdateArgs(UninstallHandlerUpdateKind.Normal,
-                                    string.Format(Localization.UninstallHandler_InvalidProcessNumber, pid)));
-                                continue;
-                            }
-
-                            try
-                            {
-                                if (_runningHooks.TryGetValue(pid, out var ttt) && !ttt.IsCompleted)
-                                    continue;
-
-                                var target = Process.GetProcessById(pid);
-
-                                if (!ProcessCanBeAutomatized(target))
-                                {
-                                    Debug.WriteLine("Tried to automate not allowed process: " + target.ProcessName);
-                                    continue;
-                                }
-
-                                var app = Application.Attach(target);
-
-                                var t = new Task(() =>
-                                {
-                                    try
-                                    {
-                                        Debug.WriteLine("Running automatizer on thread pool");
-                                        AutomatedUninstallManager.AutomatizeApplication(app, AutomatizeStatusCallback);
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        OnStatusUpdate(new UninstallHandlerUpdateArgs(UninstallHandlerUpdateKind.Normal,
-                                            string.Format(Localization.Message_UninstallFailed,
-                                                ex.InnerException?.Message ?? ex.Message)));
-                                    }
-                                    finally
-                                    {
-                                        _runningHooks.TryRemove(pid, out _);
-                                    }
-                                });
-
-                                _runningHooks.AddOrUpdate(pid, t, (i, task) => t);
-
-                                Debug.WriteLine("Created automatizer thread");
-                                t.Start();
-                            }
-                            catch (SystemException ex) { Console.WriteLine(ex); }
-                        }
+                        // Client is gone, allow the next one to connect
+                        server.Disconnect();
                     }
                 }
             }
@@ -200,6 +145,87 @@ namespace UninstallerAutomatizer
             {
                 OnStatusUpdate(new UninstallHandlerUpdateArgs(UninstallHandlerUpdateKind.Succeeded, Localization.Message_Success));
             }
+        }
+
+        /// <summary>
+        /// Pass lines from a connected client to the handler until the client disconnects (end of stream)
+        /// or the handler asks to stop.
+        /// </summary>
+        /// <param name="reader">Reader over the client connection</param>
+        /// <param name="handleLine">Receives each lower-cased line. Returns true to stop the daemon.</param>
+        /// <returns>True if the handler requested a stop, false if the client disconnected.</returns>
+        internal static bool ProcessClientLines(TextReader reader, Func<string, bool> handleLine)
+        {
+            while (true)
+            {
+                var line = reader.ReadLine()?.ToLowerInvariant();
+
+                Debug.WriteLine("Received through pipe: " + (line ?? "NULL"));
+
+                if (line == null)
+                    return false;
+
+                if (handleLine(line))
+                    return true;
+            }
+        }
+
+        /// <returns>True if the daemon should stop.</returns>
+        private bool HandleDaemonLine(string line)
+        {
+            if (line == "stop")
+                return true;
+
+            int pid;
+            if (!int.TryParse(line, out pid))
+            {
+                OnStatusUpdate(new UninstallHandlerUpdateArgs(UninstallHandlerUpdateKind.Normal,
+                    string.Format(Localization.UninstallHandler_InvalidProcessNumber, line)));
+                return false;
+            }
+
+            try
+            {
+                if (_runningHooks.TryGetValue(pid, out var ttt) && !ttt.IsCompleted)
+                    return false;
+
+                var target = Process.GetProcessById(pid);
+
+                if (!ProcessCanBeAutomatized(target))
+                {
+                    Debug.WriteLine("Tried to automate not allowed process: " + target.ProcessName);
+                    return false;
+                }
+
+                var app = Application.Attach(target);
+
+                var t = new Task(() =>
+                {
+                    try
+                    {
+                        Debug.WriteLine("Running automatizer on thread pool");
+                        AutomatedUninstallManager.AutomatizeApplication(app, AutomatizeStatusCallback);
+                    }
+                    catch (Exception ex)
+                    {
+                        OnStatusUpdate(new UninstallHandlerUpdateArgs(UninstallHandlerUpdateKind.Normal,
+                            string.Format(Localization.Message_UninstallFailed,
+                                ex.InnerException?.Message ?? ex.Message)));
+                    }
+                    finally
+                    {
+                        _runningHooks.TryRemove(pid, out _);
+                    }
+                });
+
+                _runningHooks.AddOrUpdate(pid, t, (i, task) => t);
+
+                Debug.WriteLine("Created automatizer thread");
+                t.Start();
+            }
+            catch (SystemException ex) { Console.WriteLine(ex); }
+
+            return false;
         }
 
         private static bool ProcessCanBeAutomatized(Process target)
