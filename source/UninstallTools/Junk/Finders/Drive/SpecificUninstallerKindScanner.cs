@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
@@ -28,9 +29,14 @@ namespace UninstallTools.Junk.Finders.Drive
 
                     if (dirPath == null) yield break;
 
-                    var targetDir = new DirectoryInfo(dirPath);
-                    result = new FileSystemJunk(targetDir, target, this);
-                    break;
+                    // The folder of the uninstaller can be a shared one. It is only connected to the application if it is
+                    // the trusted install location or inside of it, and other applications that use it lower the confidence.
+                    var ownsFolder = target.IsInstallLocationValid()
+                                     && FolderBelongsToApplication(target.GetInstallLocationTrust(), target.InstallLocation, dirPath);
+                    result = GetJunkNodeFromLocation(GetOtherInstallLocations(target), dirPath, target, ownsFolder);
+                    if (result == null) yield break;
+                    yield return result;
+                    yield break;
                     
                 case UninstallerType.InnoSetup:
                 case UninstallerType.Nsis:
@@ -55,6 +61,11 @@ namespace UninstallTools.Junk.Finders.Drive
             result.Confidence.Add(ConfidenceRecords.ExplicitConnection);
 
             yield return result;
+        }
+
+        internal static bool FolderBelongsToApplication(InstallLocationTrust trust, string installLocation, string folder)
+        {
+            return trust == InstallLocationTrust.Strong && PathTools.IsPathAtOrInside(installLocation, folder);
         }
 
         public override string CategoryName => Localisation.Junk_Drive_GroupName;
