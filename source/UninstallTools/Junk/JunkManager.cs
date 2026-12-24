@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Klocman.Extensions;
-using Klocman.Forms.Tools;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
@@ -272,7 +271,7 @@ namespace UninstallTools.Junk
                     // Results found before a scanner throws are kept
                     var found = new List<IJunkResult>();
                     try { found.AddRange(junkCreator.FindJunk(target)); }
-                    catch (SystemException ex) { PremadeDialogs.GenericError(ex); }
+                    catch (SystemException ex) { UninstallToolsGlobalConfig.ReportError(ex); }
 
                     ApplyResultSetGuard(found);
                     results.AddRange(found);
