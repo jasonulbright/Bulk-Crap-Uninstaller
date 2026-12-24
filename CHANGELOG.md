@@ -118,3 +118,4 @@ Changes since v6.3. No release or version number has been assigned.
 - Lower the installer LZMA dictionary to 64 MB (#10).
 - Update the Visual Studio requirement and the repository links in the documentation (#67).
 - Run the WinGet publish workflow only in the upstream repository, so that it never runs in the fork (#109).
+- Update the user manual `doc/BCU_manual.html` for the changes since v6.3: requirements, Store apps, settings, leftovers, BCU-console, StoreAppHelper and WingetHelper (#112).
