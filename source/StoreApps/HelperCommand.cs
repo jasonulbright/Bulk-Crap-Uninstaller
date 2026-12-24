@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace StoreApps
 {
@@ -32,6 +32,15 @@ namespace StoreApps
 
         /// <summary>Largest accepted timeout. A wait handle takes the timeout as a 32-bit number of milliseconds.</summary>
         public const int MaxTimeoutSeconds = int.MaxValue / 1000;
+
+        /// <summary>
+        /// Limit a timeout to what a wait handle takes, which is a 32-bit number of milliseconds.
+        /// A longer wait would throw after the removal already started.
+        /// </summary>
+        public static TimeSpan ClampWaitTimeout(TimeSpan timeout)
+        {
+            return timeout.TotalMilliseconds > int.MaxValue ? TimeSpan.FromMilliseconds(int.MaxValue) : timeout;
+        }
 
         /// <summary>Longest time to wait for a removal.</summary>
         public TimeSpan Timeout { get; private init; } = DefaultRemovalTimeout;

@@ -27,9 +27,7 @@ namespace StoreAppHelper
         {
             try
             {
-                // Anything above int.MaxValue ms makes WaitOne throw after the removal already started
-                if (timeout.TotalMilliseconds > int.MaxValue)
-                    timeout = TimeSpan.FromMilliseconds(int.MaxValue);
+                timeout = HelperCommand.ClampWaitTimeout(timeout);
 
                 var operation = start();
                 using var completed = new ManualResetEvent(false);

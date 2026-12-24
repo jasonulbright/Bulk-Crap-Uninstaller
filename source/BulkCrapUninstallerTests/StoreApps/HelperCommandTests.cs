@@ -110,6 +110,18 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
+        public void ClampWaitTimeout_LimitsTheTimeoutToWhatAWaitHandleTakes()
+        {
+            var tooLong = TimeSpan.FromMilliseconds((double)int.MaxValue + 1);
+
+            Assert.AreEqual(TimeSpan.FromMilliseconds(int.MaxValue), HelperCommand.ClampWaitTimeout(tooLong));
+            Assert.AreEqual(TimeSpan.FromMilliseconds(int.MaxValue), HelperCommand.ClampWaitTimeout(TimeSpan.MaxValue));
+            Assert.AreEqual(TimeSpan.FromMilliseconds(int.MaxValue), HelperCommand.ClampWaitTimeout(TimeSpan.FromMilliseconds(int.MaxValue)));
+            Assert.AreEqual(TimeSpan.FromMinutes(10), HelperCommand.ClampWaitTimeout(TimeSpan.FromMinutes(10)));
+            Assert.AreEqual(TimeSpan.FromSeconds(1), HelperCommand.ClampWaitTimeout(TimeSpan.FromSeconds(1)));
+        }
+
+        [TestMethod]
         public void Parse_RemoveAcceptsDeprovisionForAllUsers()
         {
             var command = HelperCommand.Parse(["remove", "--full-name", "A_1.0.0.0_x64__b", "--scope", "all", "--deprovision"]);
