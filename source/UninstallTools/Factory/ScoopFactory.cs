@@ -210,6 +210,12 @@ namespace UninstallTools.Factory
                 var export = JsonSerializer.Deserialize(ExtractJsonObject(result), _jsonContext.ExportInfo);
                 foreach (var app in export?.Apps ?? [])
                 {
+                    if (!IsSafeAppName(app.Name))
+                    {
+                        Trace.WriteLine("[Factory] Skipping Scoop app with an unsupported name: " + app.Name);
+                        continue;
+                    }
+
                     var entry = CreateUninstallerEntry(
                         app.Name, app.Version, app.IsPublic, exeSearcher);
 
@@ -253,6 +259,12 @@ namespace UninstallTools.Factory
                     if (string.Equals(name, "\"apps\":", StringComparison.Ordinal) ||
                         string.Equals(name, "\"buckets\":", StringComparison.Ordinal))
                         throw new InvalidDataException("Scoop export is in unkown or invalid format! Try updating Scoop and try again.\n\nContents:\n" + result, e);
+
+                    if (!IsSafeAppName(name))
+                    {
+                        Trace.WriteLine("[Factory] Skipping Scoop app with an unsupported name: " + name);
+                        continue;
+                    }
 
                     var entry = CreateUninstallerEntry(name, version, isGlobal, exeSearcher);
 
@@ -513,7 +525,22 @@ namespace UninstallTools.Factory
 
         private static ProcessStartCommand MakeScoopCommand(string scoopArgs)
         {
-            return new ProcessStartCommand(_powershellPath, $"-NoProfile -ex unrestricted \"{_scriptPath}\" {scoopArgs}");
+            return MakeScoopCommand(_powershellPath, _scriptPath, scoopArgs);
+        }
+
+        // Without -File a quoted script path is only a string expression, so the script never runs when the path has a space
+        internal static ProcessStartCommand MakeScoopCommand(string powershellPath, string scriptPath, string scoopArgs)
+        {
+            return new ProcessStartCommand(powershellPath, $"-NoProfile -ExecutionPolicy Unrestricted -File \"{scriptPath}\" {scoopArgs}");
+        }
+
+        /// <summary>
+        ///     Scoop app names are single words. Anything else would be split or interpreted
+        ///     when it is placed in the uninstall command line.
+        /// </summary>
+        internal static bool IsSafeAppName(string name)
+        {
+            return !string.IsNullOrEmpty(name) && System.Text.RegularExpressions.Regex.IsMatch(name, @"^[A-Za-z0-9][A-Za-z0-9._@+-]*$");
         }
 
 

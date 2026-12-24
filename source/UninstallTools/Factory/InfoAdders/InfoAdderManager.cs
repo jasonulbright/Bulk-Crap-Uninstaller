@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Klocman.Extensions;
@@ -170,6 +171,20 @@ namespace UninstallTools.Factory.InfoAdders
         /// <param name="entryToMerge">Copy from this object</param>
         public void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge)
         {
+            CopyMissingInformation(baseEntry, entryToMerge, false);
+        }
+
+        /// <summary>
+        /// Copy missing property values
+        /// </summary>
+        /// <param name="baseEntry">Copy values to this object</param>
+        /// <param name="entryToMerge">Copy from this object</param>
+        /// <param name="onlyFillMissing">
+        /// Never replace a value that <paramref name="baseEntry"/> already has. Use it when
+        /// <paramref name="entryToMerge"/> can be older than <paramref name="baseEntry"/>, for example a cached entry.
+        /// </param>
+        public void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge, bool onlyFillMissing)
+        {
             // If one of these is not null it will be merged by loop below. If both are not null they need special logic.
             if (baseEntry.StartupEntries != null && entryToMerge.StartupEntries != null)
             {
@@ -182,6 +197,11 @@ namespace UninstallTools.Factory.InfoAdders
                 var newValue = property.CompiledGet(entryToMerge);
                 if (Equals(newValue, property.Tag)) return;
 
+                // A cached install location that is gone is stale. Copying it would also store it in the cache again.
+                if (onlyFillMissing && property.PropertyInfo.Name == nameof(ApplicationUninstallerEntry.InstallLocation) &&
+                    newValue is string cachedLocation && !Directory.Exists(cachedLocation))
+                    return;
+
                 if (alwaysCopy)
                 {
                     property.CompiledSet(baseEntry, newValue);
@@ -191,8 +211,8 @@ namespace UninstallTools.Factory.InfoAdders
                     // Copy new value to base entry if base doesn't have the value set, 
                     // or if the values are strings and merged value is longer
                     var oldValue = property.CompiledGet(baseEntry);
-                    if (Equals(oldValue, property.Tag) || 
-                        newValue is string sNew && oldValue is string sOld && sNew.Length > sOld.Length)
+                    if (Equals(oldValue, property.Tag) || IsEmptyString(oldValue) ||
+                        !onlyFillMissing && newValue is string sNew && oldValue is string sOld && sNew.Length > sOld.Length)
                     {
                         property.CompiledSet(baseEntry, newValue);
                     }
@@ -204,7 +224,17 @@ namespace UninstallTools.Factory.InfoAdders
 
             // Make sure that all uninstaller-related properties are only copied when necessary, and that UninstallerKind 
             // always changes together with the uninstall strings or we will get bugs elsewhere if there is a mismatch
-            if (baseEntry.UninstallerKind == UninstallerType.Unknown && entryToMerge.UninstallerKind != UninstallerType.Unknown || 
+            if (onlyFillMissing)
+            {
+                if (!baseEntry.UninstallPossible)
+                {
+                    if (baseEntry.UninstallerKind == UninstallerType.Unknown)
+                        baseEntry.UninstallerKind = entryToMerge.UninstallerKind;
+                    foreach (var property in UninstallerProperties)
+                        CopyPropertyIfBetter(property, false);
+                }
+            }
+            else if (baseEntry.UninstallerKind == UninstallerType.Unknown && entryToMerge.UninstallerKind != UninstallerType.Unknown || 
                 baseEntry.UninstallerKind == UninstallerType.SimpleDelete && entryToMerge.UninstallPossible || 
                 !baseEntry.UninstallPossible || 
                 entryToMerge.UninstallerKind == UninstallerType.PowerShell)
@@ -215,6 +245,11 @@ namespace UninstallTools.Factory.InfoAdders
             }
 
             baseEntry.AdditionalJunk.AddRange(entryToMerge.AdditionalJunk);
+        }
+
+        private static bool IsEmptyString(object value)
+        {
+            return value is string text && text.Length == 0;
         }
     }
 }
