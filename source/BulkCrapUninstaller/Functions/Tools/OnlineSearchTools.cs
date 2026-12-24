@@ -27,6 +27,24 @@ namespace BulkCrapUninstaller.Functions.Tools
             SearchOnline(selectedUninstallers, x => BuildSearchUrl(customUrl, x), GetFullName);
         }
 
+        internal const string DefaultSearchName = "Google";
+
+        /// <summary>
+        ///     Name of the search engine for a menu item: the host name of a valid custom address, otherwise Google.
+        /// </summary>
+        internal static string GetSearchEngineName(string customUrl)
+        {
+            if (!IsValidSearchUrl(customUrl)) return DefaultSearchName;
+
+            var address = customUrl.Trim().Replace(SearchTermPlaceholder, "x", StringComparison.Ordinal);
+            if (!TryGetWebAddress(address, out var parsed)) return DefaultSearchName;
+
+            var host = new Uri(parsed).Host;
+            if (host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) && host.Length > 4)
+                host = host.Substring(4);
+            return host;
+        }
+
         /// <summary>
         ///     Check if the text is a web address that the search can open. Other schemes are refused,
         ///     because the address is started through the shell and could start a program or open a file.

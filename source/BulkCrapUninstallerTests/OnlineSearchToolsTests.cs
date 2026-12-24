@@ -141,6 +141,60 @@ namespace BulkCrapUninstallerTests
                 .Invoke(control, [2]);
         }
 
+        [DataTestMethod]
+        [DataRow(null, "Google")]
+        [DataRow("", "Google")]
+        [DataRow("   ", "Google")]
+        [DataRow("calc.exe", "Google")]
+        [DataRow("file:///C:/x.exe", "Google")]
+        [DataRow("https://duckduckgo.com/?q=%s", "duckduckgo.com")]
+        [DataRow(" https://www.bing.com/search?q= ", "bing.com")]
+        [DataRow("https://search.example.org:8443/q/%s/x", "search.example.org")]
+        public void GetSearchEngineName_IsNeutralAndFollowsTheConfiguredHost(string customUrl, string expected)
+        {
+            Assert.AreEqual(expected, OnlineSearchTools.GetSearchEngineName(customUrl));
+        }
+
+        [TestMethod]
+        public void SettingsWindow_StoredInvalidSearchAddress_ShowsHintAndKeepsTheValue()
+        {
+            Exception failure = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    using var window = new SettingsWindow();
+                    window.EnsureSearchUrlBox();
+                    var hint = window.Controls.Find("labelSearchUrlInvalid", true).OfType<Label>().Single();
+                    var textBox = window.Controls.Find("textBoxSearchUrl", true).OfType<TextBox>().Single();
+
+                    window.ShowStoredSearchUrl("calc.exe");
+                    Assert.IsTrue(IsShown(hint));
+                    Assert.AreEqual("calc.exe", textBox.Text);
+
+                    window.ShowStoredSearchUrl("https://kagi.com/search?q=");
+                    Assert.IsFalse(IsShown(hint));
+
+                    window.ShowStoredSearchUrl("");
+                    Assert.IsFalse(IsShown(hint));
+
+                    window.ShowStoredSearchUrl(null);
+                    Assert.IsFalse(IsShown(hint));
+                    Assert.AreEqual(string.Empty, textBox.Text);
+                }
+                catch (Exception e)
+                {
+                    failure = e;
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+
+            if (failure != null)
+                Assert.Fail(failure.ToString());
+        }
+
         [TestMethod]
         public void MiscSearchEngineUrl_DefaultIsEmpty()
         {
