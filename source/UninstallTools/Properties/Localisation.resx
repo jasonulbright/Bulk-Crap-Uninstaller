@@ -253,6 +253,9 @@
   <data name="ConfidencePart_ExplicitConnection" xml:space="preserve">
     <value>Item is explicitly mentioned in the uninstaller</value>
   </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>A single search matched suspiciously many items, the match is probably too broad</value>
+  </data>
   <data name="ConfidencePart_IsUninstallerRegistryKey" xml:space="preserve">
     <value>Registry entry of the uninstaller</value>
   </data>
