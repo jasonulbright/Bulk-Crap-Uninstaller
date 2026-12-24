@@ -65,19 +65,9 @@ namespace UninstallTools.Factory
             
             if (string.IsNullOrEmpty(result)) return results;
 
-            var re = new System.Text.RegularExpressions.Regex(@"\n\w.+\r\n Title:");
-            var match = re.Match(result);
-            if (!match.Success) return results;
-            var begin = match.Index + 1;
-
-            while (true)
+            foreach (var info in SplitPackageBlocks(result))
             {
-                match = match.NextMatch();
-                if (!match.Success) break;
-                var end = match.Index + 1;
-                var info = result.Substring(begin, end - begin);
-                int i = info.IndexOf(' '), j = info.IndexOf("\r\n", StringComparison.Ordinal);
-                var appName = new { name = info.Substring(0, i), version = info.Substring(i + 1, j - i - 1) };
+                if (!TryParsePackageHeader(info, out var appName)) continue;
 
                 var kvps = ExtractPackageInformation(info);
                 if (kvps.Count == 0) continue;
@@ -86,8 +76,8 @@ namespace UninstallTools.Factory
 
                 AddInfo(entry, kvps, "Title", (e, s) => e.RawDisplayName = s);
 
-                entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(appName.version);
-                entry.RatingId = "Choco " + appName.name;
+                entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(appName.Version);
+                entry.RatingId = "Choco " + appName.Name;
                 entry.UninstallerKind = UninstallerType.Chocolatey;
 
                 AddInfo(entry, kvps, "Summary", (e, s) => e.Comment = s);
@@ -106,7 +96,7 @@ namespace UninstallTools.Factory
                         AddInfo(entry, kvps, "Chocolatey Package Source", (e, s) => e.AboutUrl = s);
                 }
 
-                var psc = new ProcessStartCommand(chocoFullFilename, $"uninstall {appName.name} -y -r");
+                var psc = new ProcessStartCommand(chocoFullFilename, $"uninstall {appName.Name} -y -r");
 
                 entry.UninstallString = psc.ToString();
 
@@ -121,10 +111,44 @@ namespace UninstallTools.Factory
                 entry.AdditionalJunk.Add(junk);
 
                 results.Add(entry);
-                begin = end;
             }
 
             return results;
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex PackageStartRegex =
+            new(@"^\w.*\r?\n Title:", System.Text.RegularExpressions.RegexOptions.Multiline);
+
+        /// <summary>
+        ///     Split the output of "choco list --detail" into one text block per package.
+        ///     The last block runs to the end of the output.
+        /// </summary>
+        internal static List<string> SplitPackageBlocks(string output)
+        {
+            var blocks = new List<string>();
+            if (string.IsNullOrEmpty(output)) return blocks;
+
+            var matches = PackageStartRegex.Matches(output);
+            for (var i = 0; i < matches.Count; i++)
+            {
+                var begin = matches[i].Index;
+                var end = i + 1 < matches.Count ? matches[i + 1].Index : output.Length;
+                blocks.Add(output.Substring(begin, end - begin));
+            }
+
+            return blocks;
+        }
+
+        internal static bool TryParsePackageHeader(string block, out (string Name, string Version) header)
+        {
+            header = default;
+            var lineEnd = block.IndexOfAny(new[] { '\r', '\n' });
+            var firstLine = (lineEnd < 0 ? block : block.Substring(0, lineEnd)).Trim();
+            var space = firstLine.IndexOf(' ');
+            if (space <= 0) return false;
+
+            header = (firstLine.Substring(0, space), firstLine.Substring(space + 1).Trim());
+            return true;
         }
 
         private static string GetChocoInstallLocation(string chocoFullFilename)
@@ -152,7 +176,7 @@ namespace UninstallTools.Factory
             }
         }
 
-        private static Dictionary<string, string> ExtractPackageInformation(string result)
+        internal static Dictionary<string, string> ExtractPackageInformation(string result)
         {
             // Parse the console output into lines, then into key-value pairs
             var lines = result.Split(NewlineSeparators, StringSplitOptions.RemoveEmptyEntries)
@@ -170,7 +194,8 @@ namespace UninstallTools.Factory
                 var val = line.Substring(i + 2);
                 if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(val)) continue;
 
-                kvps.Add(key, val);
+                // Keep the first value when a key repeats
+                kvps.TryAdd(key, val);
             }
 
             return kvps;
