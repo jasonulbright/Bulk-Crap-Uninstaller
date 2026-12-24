@@ -175,7 +175,7 @@ namespace BulkCrapUninstaller.Forms
                 settings => settings.BackupLeftoversDirectory, this);
 
             EnsureSearchUrlBox();
-            _textBoxSearchUrl.Text = _settings.Settings.MiscSearchEngineUrl ?? string.Empty;
+            ShowStoredSearchUrl(_settings.Settings.MiscSearchEngineUrl);
             _textBoxSearchUrl.TextChanged += (sender, args) =>
                 UpdateSearchUrl(_textBoxSearchUrl.Text, x => _settings.Settings.MiscSearchEngineUrl = x);
 
@@ -475,6 +475,17 @@ namespace BulkCrapUninstaller.Forms
             // A larger font or a longer translation can make the boxes higher than the page
             tabPageMisc.AutoScroll = true;
             tabPageMisc.ResumeLayout(true);
+        }
+
+        /// <summary>
+        ///     Show the stored search address. A stored value that is not a valid address, for example one that
+        ///     was edited by hand, gets the same hint as typed input. The stored value is not changed.
+        /// </summary>
+        internal void ShowStoredSearchUrl(string stored)
+        {
+            _textBoxSearchUrl.Text = stored ?? string.Empty;
+            var trimmed = _textBoxSearchUrl.Text.Trim();
+            _labelSearchUrlInvalid.Visible = trimmed.Length > 0 && !Functions.Tools.OnlineSearchTools.IsValidSearchUrl(trimmed);
         }
 
         /// <summary>
