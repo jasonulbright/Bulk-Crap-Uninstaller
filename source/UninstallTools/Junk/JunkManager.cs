@@ -132,6 +132,7 @@ namespace UninstallTools.Junk
 
             var results = new List<IJunkResult>();
             var targetEntries = targets as IList<ApplicationUninstallerEntry> ?? targets.ToList();
+            InstallLocationTrustClassifier.Prepare(targetEntries, allUninstallers);
             var progress = 0;
             foreach (var junkCreator in scanners)
             {
