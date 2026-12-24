@@ -35,6 +35,8 @@ Visual Studio 2019 or 2022 is recommended to edit and compile the source. You ne
 
 The source should compile from within VS without any extra work. If the compile fails the first time, try to Rebuild Solution.
 
+The managed projects also build with the .NET 10 SDK: `dotnet build source\BulkCrapUninstaller.sln` (add `-p:Platform=x64` or `-p:Platform=ARM64` for those platforms), and `dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj` runs the tests. The C++ launcher is not part of the solution build because the .NET CLI cannot load C++ projects. Build it with Visual Studio MSBuild: `msbuild source\BCU-launcher\BCU-launcher.vcxproj /p:Configuration=Release /p:Platform=Win32`. It is a single 32-bit executable that starts the x86, x64 or ARM64 build.
+
 Some of the tests require running as 64bit to pass, or some specific applications to be installed.
 
 ### Overview of the codebase
