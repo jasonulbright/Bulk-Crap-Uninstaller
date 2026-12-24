@@ -40,7 +40,7 @@ namespace BulkCrapUninstallerTests.Junk
             IEnumerable<string> otherLocations = null, IEnumerable<string> otherExecutables = null)
         {
             return new FileAssociationScanner().FindMatches(Target(location ?? AppDir), data,
-                otherLocations ?? [], otherExecutables ?? [], _ => false).ToList();
+                otherLocations ?? [], otherExecutables ?? []).ToList();
         }
 
         private static void AssertExplicit(IEnumerable<IJunkResult> results)
@@ -98,7 +98,7 @@ namespace BulkCrapUninstallerTests.Junk
             var data = ReportedLeftovers();
             data.Classes.Add(ProgId("RootApp", @"C:\tool.exe"));
 
-            var results = new FileAssociationScanner().FindMatches(Target(location), data, [], [], _ => false);
+            var results = new FileAssociationScanner().FindMatches(Target(location), data, [], []);
 
             Assert.IsEmpty(results.ToList());
         }
@@ -110,11 +110,98 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
-        public void FindMatches_SystemDirectory_FindsNothing()
+        public void FindMatches_InstallFolderDoesNotExist_StillFindsLeftovers()
         {
-            var results = new FileAssociationScanner().FindMatches(Target(AppDir), ReportedLeftovers(), [], [], _ => true);
+            // After a normal uninstall the folder is gone. The system location check must not read the file system.
+            Assert.IsFalse(Directory.Exists(AppDir));
 
-            Assert.IsEmpty(results.ToList());
+            Assert.HasCount(5, Find(ReportedLeftovers()));
+        }
+
+        [TestMethod]
+        public void IsSystemLocation_ChecksThePathTextOnly()
+        {
+            const string windows = @"C:\Windows";
+
+            Assert.IsTrue(FileAssociationScanner.IsSystemLocation(windows, windows));
+            Assert.IsTrue(FileAssociationScanner.IsSystemLocation(@"c:\windows\System32\Missing", windows));
+            Assert.IsTrue(FileAssociationScanner.IsSystemLocation(@"C:\", windows));
+            Assert.IsTrue(FileAssociationScanner.IsSystemLocation("", windows));
+            Assert.IsFalse(FileAssociationScanner.IsSystemLocation(@"C:\WindowsApp", windows));
+            Assert.IsFalse(FileAssociationScanner.IsSystemLocation(@"C:\Program Files\Missing Folder", windows));
+        }
+
+        [TestMethod]
+        public void FindMatches_SameProgIdInOtherHiveForAnotherProgram_KeepsOpenWithValues()
+        {
+            const string machineClasses = @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes";
+            var data = ReportedLeftovers();
+            data.Classes.Add(new AssociationClass(machineClasses + @"\BitTorrent", "BitTorrent", false, [OtherExe], false));
+
+            var results = Find(data);
+
+            Assert.IsFalse(results.OfType<RegistryValueJunk>().Any(x => x.FullRegKeyPath.EndsWith("OpenWithProgids", StringComparison.Ordinal)));
+            // The key of the target itself is still a leftover. The key of the other program is not.
+            Assert.IsTrue(results.Any(x => x is RegistryKeyJunk { FullRegKeyPath: Classes + @"\bittorrent" }));
+            Assert.IsFalse(results.OfType<RegistryKeyJunk>().Any(x => x.FullRegKeyPath.StartsWith(machineClasses, StringComparison.Ordinal)));
+        }
+
+        [TestMethod]
+        public void FindMatches_SameProgIdInOtherHiveWithoutCommands_KeepsOpenWithValues()
+        {
+            var data = ReportedLeftovers();
+            data.Classes.Add(new AssociationClass(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\bittorrent", "bittorrent", false, [], false));
+
+            Assert.IsFalse(Find(data).OfType<RegistryValueJunk>().Any(x => x.FullRegKeyPath.EndsWith("OpenWithProgids", StringComparison.Ordinal)));
+        }
+
+        [TestMethod]
+        public void FindMatches_SameProgIdInBothHivesOwned_OffersOpenWithValues()
+        {
+            var data = ReportedLeftovers();
+            data.Classes.Add(new AssociationClass(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\bittorrent", "bittorrent", false, [AppExe], false));
+
+            Assert.HasCount(2, Find(data).OfType<RegistryValueJunk>().Where(x => x.FullRegKeyPath.EndsWith("OpenWithProgids", StringComparison.Ordinal)).ToList());
+        }
+
+        [TestMethod]
+        public void FindMatches_ExecutableNameWithoutOwnedApplicationsKey_KeepsOpenWithListValue()
+        {
+            // javaw.exe of the target is the command of a program identifier, but no Applications key proves that the name is its own
+            var javaw = Path.Combine(AppDir, "javaw.exe");
+            var data = new AssociationData();
+            data.Classes.Add(ProgId("Target.File", javaw));
+            data.OpenWithList.Add(new AssociationValue(FileExts + @"\.jar\OpenWithList", "a", "javaw.exe"));
+
+            var results = Find(data);
+
+            Assert.HasCount(1, results);
+            Assert.IsNotInstanceOfType<RegistryValueJunk>(results[0]);
+        }
+
+        [TestMethod]
+        public void FindMatches_ApplicationsKeyOfAnotherProgramInOtherHive_KeepsOpenWithListValue()
+        {
+            var data = ReportedLeftovers();
+            data.Classes.Add(new AssociationClass(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\Torrent.exe", "Torrent.exe", true, [OtherExe], false));
+
+            Assert.IsFalse(Find(data).OfType<RegistryValueJunk>().Any(x => x.FullRegKeyPath.EndsWith("OpenWithList", StringComparison.Ordinal)));
+        }
+
+        [TestMethod]
+        public void Backup_RegNoneAndBinaryValues_HaveARestorableExport()
+        {
+            var none = RegistryValueJunk.CreateBinaryValueExport(Classes + @"\.torrent\OpenWithProgids", "bittorrent", Microsoft.Win32.RegistryValueKind.None, null);
+            Assert.AreEqual("Windows Registry Editor Version 5.00\r\n\r\n[" + Classes + @"\.torrent\OpenWithProgids]" + "\r\n\"bittorrent\"=hex(0):\r\n", none);
+
+            var binary = RegistryValueJunk.CreateBinaryValueExport("HKEY_CURRENT_USER\\Software\\X", "a\\b\"c", Microsoft.Win32.RegistryValueKind.Binary, [0, 0x1f, 0xab]);
+            StringAssert.EndsWith(binary, "\"a\\\\b\\\"c\"=hex:00,1f,ab\r\n");
+
+            var unnamed = RegistryValueJunk.CreateBinaryValueExport("HKEY_CURRENT_USER\\Software\\X", "", Microsoft.Win32.RegistryValueKind.None, [1]);
+            StringAssert.EndsWith(unnamed, "@=hex(0):01\r\n");
+
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                RegistryValueJunk.CreateBinaryValueExport("HKEY_CURRENT_USER\\Software\\X", "a", Microsoft.Win32.RegistryValueKind.DWord, [1]));
         }
 
         [TestMethod]

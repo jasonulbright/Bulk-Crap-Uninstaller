@@ -70,20 +70,31 @@ namespace UninstallTools.Junk.Finders.Registry
                 others.SelectMany(x => x.SortedExecutables ?? []).Select(GetFileNameSafe).Where(x => x != null));
         }
 
-        private static bool CanScan(ApplicationUninstallerEntry target, Func<string, bool> isSystemDirectory = null)
+        private static bool CanScan(ApplicationUninstallerEntry target)
         {
             return target.GetInstallLocationTrust() == InstallLocationTrust.Strong
-                   && !(isSystemDirectory ?? UninstallToolsGlobalConfig.IsSystemDirectory)(target.InstallLocation);
+                   && !IsSystemLocation(target.InstallLocation, WindowsDirectory.Value);
+        }
+
+        private static readonly Lazy<string> WindowsDirectory = new(() => PathTools.GetWindowsDirectory().FullName);
+
+        /// <summary>
+        /// Check by the text of the path only. After an uninstall the install folder is normally gone,
+        /// and a check that reads the attributes of a missing folder reports it as a system folder.
+        /// </summary>
+        internal static bool IsSystemLocation(string location, string windowsDirectory)
+        {
+            return string.IsNullOrWhiteSpace(location) || PathTools.IsDriveRoot(location)
+                   || PathTools.IsPathAtOrInside(windowsDirectory, location);
         }
 
         /// <param name="otherInstallLocations">Install locations of the other applications. A program inside one of them is not a leftover of the target.</param>
         /// <param name="otherExecutableNames">File names of the executables of the other applications.</param>
-        /// <param name="isSystemDirectory">Replaces the file system based system directory check, for tests.</param>
         internal IEnumerable<IJunkResult> FindMatches(ApplicationUninstallerEntry target, AssociationData data,
-            IEnumerable<string> otherInstallLocations, IEnumerable<string> otherExecutableNames, Func<string, bool> isSystemDirectory = null)
+            IEnumerable<string> otherInstallLocations, IEnumerable<string> otherExecutableNames)
         {
             var results = new List<IJunkResult>();
-            if (!CanScan(target, isSystemDirectory))
+            if (!CanScan(target))
                 return results;
 
             var otherLocations = otherInstallLocations.ToList();
@@ -91,31 +102,25 @@ namespace UninstallTools.Junk.Finders.Registry
                 PathTools.IsPathInsideInstallLocation(target.InstallLocation, path)
                 && !otherLocations.Any(x => PathTools.IsPathInsideInstallLocation(x, path));
 
-            var ownedProgIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var ownedExecutableNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // Every command of the class must start a program of the target. A class with a command of another program is shared.
+            bool IsOwnedClass(AssociationClass classInfo) =>
+                classInfo.CommandPaths.Count > 0 && classInfo.CommandPaths.All(IsOwnedProgram)
+                && (classInfo.IsApplicationKey || !classInfo.IsComOrShellClass && !IsSharedClassName(classInfo.Name));
 
-            foreach (var classInfo in data.Classes)
-            {
-                // Every command of the class must start a program of the target. A class with a command of another program is shared.
-                if (classInfo.CommandPaths.Count == 0 || !classInfo.CommandPaths.All(IsOwnedProgram))
-                    continue;
-
-                if (classInfo.IsApplicationKey)
-                {
-                    ownedExecutableNames.Add(classInfo.Name);
-                }
-                else
-                {
-                    if (classInfo.IsComOrShellClass || IsSharedClassName(classInfo.Name))
-                        continue;
-
-                    ownedProgIds.Add(classInfo.Name);
-                    foreach (var name in classInfo.CommandPaths.Select(GetFileNameSafe).Where(x => x != null))
-                        ownedExecutableNames.Add(name);
-                }
-
+            foreach (var classInfo in data.Classes.Where(IsOwnedClass))
                 results.Add(Explicit(new RegistryKeyJunk(classInfo.KeyPath, target, this)));
-            }
+
+            // An open-with value holds only a name. The same name can exist in the other registry hive for another program,
+            // so a name counts as owned only if every class with that name is owned.
+            HashSet<string> GetOwnedNames(bool applicationKeys) =>
+                data.Classes.Where(x => x.IsApplicationKey == applicationKeys)
+                    .GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+                    .Where(group => group.All(IsOwnedClass))
+                    .Select(group => group.Key)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var ownedProgIds = GetOwnedNames(false);
+            var ownedExecutableNames = GetOwnedNames(true);
 
             foreach (var value in data.OpenWithProgIds)
             {
@@ -264,11 +269,10 @@ namespace UninstallTools.Junk.Finders.Registry
 
         private static void ReadClass(RegistryKey parent, string className, bool isApplicationKey, ICollection<AssociationClass> results)
         {
-            using var shellKey = parent.OpenSubKey(className + @"\shell");
-            if (shellKey == null) return;
-
+            // A class without commands is recorded too: it shows that the name is in use and that this key is not owned
             var commands = new List<string>();
-            foreach (var verb in shellKey.GetSubKeyNames())
+            using var shellKey = parent.OpenSubKey(className + @"\shell");
+            foreach (var verb in shellKey?.GetSubKeyNames() ?? [])
             {
                 using var commandKey = shellKey.OpenSubKey(verb + @"\command");
                 var command = commandKey?.GetStringSafe(null);
@@ -277,7 +281,6 @@ namespace UninstallTools.Junk.Finders.Registry
                 // A command without a full path keeps its text, so that it never counts as a program of the target
                 commands.Add(GetCommandPath(command) ?? command);
             }
-            if (commands.Count == 0) return;
 
             bool HasSubKey(string name)
             {
@@ -286,7 +289,7 @@ namespace UninstallTools.Junk.Finders.Registry
             }
 
             results.Add(new AssociationClass(parent.Name + @"\" + className, className, isApplicationKey, commands,
-                !isApplicationKey && (HasSubKey("CLSID") || HasSubKey("ShellEx"))));
+                !isApplicationKey && commands.Count > 0 && (HasSubKey("CLSID") || HasSubKey("ShellEx"))));
         }
 
         internal sealed class AssociationData
@@ -303,7 +306,7 @@ namespace UninstallTools.Junk.Finders.Registry
         /// <param name="KeyPath">Full path of the class key.</param>
         /// <param name="Name">Name of the class key: a program identifier, or the file name of a program for an "Applications" key.</param>
         /// <param name="IsApplicationKey">The key is a subkey of "Applications".</param>
-        /// <param name="CommandPaths">Programs that the shell commands of the class start.</param>
+        /// <param name="CommandPaths">Programs that the shell commands of the class start. Empty for a class without commands.</param>
         /// <param name="IsComOrShellClass">The class has a CLSID or ShellEx subkey. The COM scanner handles such classes.</param>
         internal sealed record AssociationClass(string KeyPath, string Name, bool IsApplicationKey, IReadOnlyList<string> CommandPaths, bool IsComOrShellClass);
 
