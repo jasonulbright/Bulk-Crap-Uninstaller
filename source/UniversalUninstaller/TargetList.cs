@@ -9,27 +9,12 @@ using System.Windows.Forms;
 using BrightIdeasSoftware;
 using Klocman.IO;
 using Klocman.Tools;
-using Scripting;
 using UniversalUninstaller.Properties;
 
 namespace UniversalUninstaller
 {
     public partial class TargetList : UserControl
     {
-        static readonly FileSystemObjectClass FileSystemObject;
-
-        static TargetList()
-        {
-            try
-            {
-                FileSystemObject = new FileSystemObjectClass();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(@"WARNING: Scripting.FileSystemObjectClass is not available - " + ex.Message);
-            }
-        }
-
         public TargetList()
         {
             InitializeComponent();
@@ -67,14 +52,12 @@ namespace UniversalUninstaller
             if (treeEntry.IsDirectory == false)
                 return FileSize.FromBytes(((FileInfo)treeEntry.FileSystemInfo).Length);
 
-            if (FileSystemObject == null || treeEntry.FileSystemInfo is not DirectoryInfo dirInfo || !dirInfo.Exists)
+            if (treeEntry.FileSystemInfo is not DirectoryInfo dirInfo || !dirInfo.Exists)
                 return FileSize.Empty;
 
             try
             {
-                var folder = FileSystemObject.GetFolder(dirInfo.FullName);
-                var size = new FileSize(Convert.ToInt64(folder.Size) / 1024);
-                return size;
+                return FileSize.FromBytes(DirectorySizeTools.GetDirectorySizeInBytes(dirInfo.FullName));
             }
             catch (Exception ex)
             {
