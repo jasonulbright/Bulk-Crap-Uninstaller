@@ -99,6 +99,25 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
+        public void Parse_RemoveAcceptsDeprovisionForAllUsers()
+        {
+            var command = HelperCommand.Parse(["remove", "--full-name", "A_1.0.0.0_x64__b", "--scope", "all", "--deprovision"]);
+
+            Assert.AreEqual(HelperVerb.Remove, command.Verb);
+            Assert.IsTrue(command.Deprovision);
+            Assert.IsFalse(HelperCommand.Parse(["remove", "--full-name", "A_1.0.0.0_x64__b", "--scope", "all"]).Deprovision);
+        }
+
+        [TestMethod]
+        [DataRow(new[] { "remove", "--full-name", "A", "--deprovision" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--scope", "user", "--deprovision" })]
+        [DataRow(new[] { "plan", "--full-name", "A", "--scope", "all", "--deprovision" })]
+        public void Parse_RejectsDeprovisionWithoutRemovalForAllUsers(string[] args)
+        {
+            Assert.AreEqual(HelperVerb.Invalid, HelperCommand.Parse(args).Verb);
+        }
+
+        [TestMethod]
         public void Parse_RejectsNull()
         {
             Assert.AreEqual(HelperVerb.Invalid, HelperCommand.Parse(null).Verb);

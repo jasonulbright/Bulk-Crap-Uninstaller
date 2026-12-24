@@ -16,6 +16,13 @@ namespace BulkCrapUninstallerTests.StoreApps
 
         private static FakeCatalog Catalog() => new(PackageFixture.Load());
 
+        private static FakeCatalog CatalogWithoutOldNotes()
+        {
+            var fixture = PackageFixture.Load();
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != "Contoso.Notes_2.0.0.0_x64__8wekyb3d8bbwe").ToList();
+            return new FakeCatalog(fixture);
+        }
+
         [TestMethod]
         public void Run_RemovesAnAllowedPackageWithTheRequestedScope()
         {
@@ -139,6 +146,151 @@ namespace BulkCrapUninstallerTests.StoreApps
             Assert.AreEqual(RemovalCodes.HasDependents, outcome.HResult);
             Assert.AreEqual(0, remover.Removals.Count);
             CollectionAssert.AreEqual(new[] { QueryScope.AllUsers, QueryScope.CurrentUser }, catalog.Calls.Select(c => c.Scope).ToList());
+        }
+
+        private const string NotesFamily = "Contoso.Notes_8wekyb3d8bbwe";
+
+        [TestMethod]
+        public void Run_DeprovisionsTheFamilyAfterRemovalForAllUsers()
+        {
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(CatalogWithoutOldNotes(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.IsTrue(outcome.IsSuccess);
+            CollectionAssert.AreEqual(new[] { NotesFamily }, remover.Deprovisions);
+        }
+
+        private const string OldNotes = "Contoso.Notes_2.0.0.0_x64__8wekyb3d8bbwe";
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionWhileAnotherVersionOfTheFamilyRemains()
+        {
+            var remover = new FakeRemover();
+
+            // The newer version 2.1 and the staged 2.0 share a family; removing the old row keeps the new one
+            var outcome = RemovalRunner.Run(Catalog(), remover, OldNotes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.IsTrue(outcome.IsSuccess);
+            Assert.AreEqual(1, remover.Removals.Count);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DeprovisionsWhenTheLastPackageOfTheFamilyIsRemoved()
+        {
+            var fixture = PackageFixture.Load();
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != OldNotes)
+                .Select(p => p.FullName == Notes ? p with { IsProvisioned = true } : p).ToList();
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(new FakeCatalog(fixture), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            CollectionAssert.AreEqual(new[] { NotesFamily }, remover.Deprovisions);
+        }
+
+        [TestMethod]
+        public void Run_DeprovisionsWhenOnlyResourcePackagesOfTheFamilyRemain()
+        {
+            var fixture = PackageFixture.Load();
+            var main = fixture.Get(Notes);
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != OldNotes).Concat(
+            [
+                main with { FullName = "Contoso.Notes_2.1.0.0_neutral_split.language-de_8wekyb3d8bbwe", Kind = PackageKind.Resource, DependsOn = [] }
+            ]).ToList();
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(new FakeCatalog(fixture), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            CollectionAssert.AreEqual(new[] { NotesFamily }, remover.Deprovisions);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionWhenAnotherMainVersionOfTheFamilyIsInstalled()
+        {
+            var fixture = PackageFixture.Load();
+            var main = fixture.Get(Notes);
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != OldNotes).Concat(
+            [
+                main with { FullName = "Contoso.Notes_2.2.0.0_x64__8wekyb3d8bbwe", Version = "2.2.0.0", DependsOn = [] }
+            ]).ToList();
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(new FakeCatalog(fixture), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.AreEqual(1, remover.Removals.Count);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionUnlessAskedTo()
+        {
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout);
+
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionForTheCurrentUserScope()
+        {
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.CurrentUser, UserOne, Timeout, deprovision: true);
+
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionAfterAFailedRemoval()
+        {
+            var remover = new FakeRemover { RemoveOutcome = new RemovalOutcome(RemovalResult.Failed, 5, "denied") };
+
+            var outcome = RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.IsFalse(outcome.IsSuccess);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionAPackageThatWindowsDoesNotProvision()
+        {
+            var fixture = PackageFixture.Load();
+            fixture.Packages = fixture.Packages.Select(p => p.FullName == Notes ? p with { IsProvisioned = false } : p).ToList();
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(new FakeCatalog(fixture), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.IsTrue(outcome.IsSuccess);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionARefusedPackage()
+        {
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(Catalog(), remover, Store, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.AreEqual(RemovalResult.Blocked, outcome.Result);
+            Assert.AreEqual(0, remover.Removals.Count);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_ReportsThatTheAppWasRemovedWhenDeprovisioningFails()
+        {
+            var remover = new FakeRemover
+            {
+                DeprovisionOutcome = new RemovalOutcome(RemovalResult.Failed, unchecked((int)0x80070005), "denied")
+            };
+
+            var outcome = RemovalRunner.Run(CatalogWithoutOldNotes(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.AreEqual(1, remover.Removals.Count);
+            Assert.AreEqual(RemovalCodes.DeprovisionFailed, outcome.HResult);
+            StringAssert.Contains(outcome.ErrorText, "0x80070005");
         }
 
         [TestMethod]
