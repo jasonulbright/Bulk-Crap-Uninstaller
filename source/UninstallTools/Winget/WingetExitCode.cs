@@ -72,6 +72,26 @@ namespace UninstallTools.Winget
         }
 
         /// <summary>
+        ///     True if the uninstall worked. A result that asks for a restart is a success.
+        /// </summary>
+        public static bool IsSuccess(int exitCode)
+        {
+            var code = Classify(exitCode);
+            return code == WingetExitCode.Success || code == WingetExitCode.RebootRequiredToFinish;
+        }
+
+        /// <summary>
+        ///     Short description of the result for an error message, followed by the exit code in hex.
+        /// </summary>
+        public static string GetMessageWithCode(int exitCode)
+        {
+            var message = GetMessage(exitCode);
+            return Classify(exitCode) == WingetExitCode.Other
+                ? message
+                : message + " (0x" + unchecked((uint)exitCode).ToString("X8") + ")";
+        }
+
+        /// <summary>
         ///     Short description of the result for an error message.
         /// </summary>
         public static string GetMessage(int exitCode)

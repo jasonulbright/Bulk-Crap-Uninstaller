@@ -77,7 +77,12 @@ namespace UninstallTools.Uninstaller
                 ProcessStartInfo startInfo = null;
                 string fallBack = null;
 
-                if (silentIfAvailable && entry.QuietUninstallPossible)
+                if (entry.UninstallerKind == UninstallerType.Winget && !string.IsNullOrEmpty(entry.WingetProductCode))
+                {
+                    // Build the command from the product code instead of re-parsing the registered string
+                    startInfo = CreateWingetStartInfo(entry, silentIfAvailable, () => ExecutableResolver(WingetPathResolver.FileName));
+                }
+                else if (silentIfAvailable && entry.QuietUninstallPossible)
                 {
                     // Use supplied quiet uninstaller if any
                     try
@@ -176,6 +181,30 @@ namespace UninstallTools.Uninstaller
                 throw new NoWayToUninstallException(Localisation.UninstallError_WingetNotFound);
 
             startInfo.FileName = fullPath;
+        }
+
+        /// <summary>
+        ///     Start command for uninstalling a package that winget registered, using its product code.
+        /// </summary>
+        /// <exception cref="NoWayToUninstallException">winget.exe could not be found.</exception>
+        internal static ProcessStartInfo CreateWingetStartInfo(ApplicationUninstallerEntry entry, bool silent,
+            Func<string> resolveWinget)
+        {
+            var wingetPath = resolveWinget();
+            if (string.IsNullOrEmpty(wingetPath))
+                throw new NoWayToUninstallException(WingetStrings.Winget_Error_NotFound);
+
+            var args = WingetUninstallCommand.Build(new WingetUninstallOptions
+            {
+                ProductCode = entry.WingetProductCode,
+                Silent = silent,
+                AcceptSourceAgreements = UninstallToolsGlobalConfig.WingetAcceptSourceAgreements
+            });
+
+            return new ProcessStartInfo(wingetPath, WingetUninstallCommand.ToCommandLine(args))
+            {
+                WindowStyle = silent ? ProcessWindowStyle.Minimized : ProcessWindowStyle.Normal
+            };
         }
 
         public static bool QuietUninstallerIsCLI(this ApplicationUninstallerEntry entry)
