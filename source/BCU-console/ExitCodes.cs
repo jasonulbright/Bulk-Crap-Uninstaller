@@ -23,6 +23,15 @@ namespace BCU_console
         /// <summary>The selection matched more than one application and --all was not given.</summary>
         public const int AmbiguousMatch = 4;
 
+        /// <summary>A junk removal found items, and every one of them was protected, so nothing was removed.</summary>
+        public const int NothingRemoved = 5;
+
+        /// <summary>
+        ///     A source of installed applications could not be read, so the list of installed applications is
+        ///     incomplete and no leftovers were removed.
+        /// </summary>
+        public const int IncompleteScan = 6;
+
         /// <summary>Unexpected error (ERROR_UNHANDLED_EXCEPTION is not used: 13 predates this table).</summary>
         public const int UnexpectedError = 13;
 
@@ -71,6 +80,17 @@ namespace BCU_console
             return null;
         }
 
+        /// <summary>
+        ///     Exit code of a junk removal. A protected item is not a failure, but a run in which protection
+        ///     was the only outcome removed nothing, and says so.
+        /// </summary>
+        public static int ForJunk(int deleted, int failed, int protectedItems)
+        {
+            if (failed > 0)
+                return deleted == 0 ? AllFailed : SomeFailed;
+            return deleted == 0 && protectedItems > 0 ? NothingRemoved : Success;
+        }
+
         /// <summary>Short name of a code for messages and JSON.</summary>
         public static string Describe(int code)
         {
@@ -80,6 +100,8 @@ namespace BCU_console
                 case SomeFailed: return "SomeFailed";
                 case AllFailed: return "AllFailed";
                 case AmbiguousMatch: return "AmbiguousMatch";
+                case NothingRemoved: return "NothingRemoved";
+                case IncompleteScan: return "IncompleteScan";
                 case UnexpectedError: return "UnexpectedError";
                 case InvalidSyntax: return "InvalidSyntax";
                 case NotElevated: return "NotElevated";

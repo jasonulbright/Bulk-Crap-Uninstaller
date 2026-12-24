@@ -45,10 +45,16 @@ namespace UninstallTools.Factory
             ListGenerationProgress.ListGenerationCallback progressCallback)
         {
             var results = new List<ApplicationUninstallerEntry>();
-            if (!IsHelperAvailable()) return results;
+            if (!IsHelperAvailable())
+            {
+                ApplicationUninstallerFactory.ReportSourceFailure(nameof(StoreAppFactory), "StoreAppHelper.exe is missing, Store apps are not listed");
+                return results;
+            }
 
             var scan = StoreAppScan.Scan(UninstallToolsGlobalConfig.ScanStoreAppsAllUsers, UninstallToolsGlobalConfig.ScanStoreAppComponents, args => FactoryTools.RunHelper(HelperPath, args, FactoryTools.DefaultHelperTimeout));
             LastScanMessages = scan.Messages;
+            if (scan.Incomplete != null)
+                ApplicationUninstallerFactory.ReportSourceFailure(nameof(StoreAppFactory), "The list of Store apps is incomplete: " + scan.Incomplete);
 
             var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
 

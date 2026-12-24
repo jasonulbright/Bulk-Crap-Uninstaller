@@ -18,7 +18,12 @@ namespace UninstallTools
     /// </summary>
     public sealed class DialogErrorReporter : IErrorReporter
     {
-        public void Report(Exception ex) => PremadeDialogs.GenericError(ex);
+        /// <summary>
+        ///     Opens the dialog. Tests replace it, so that a test process never opens a window.
+        /// </summary>
+        internal static Action<Exception> ShowDialog { get; set; } = PremadeDialogs.GenericError;
+
+        public void Report(Exception ex) => ShowDialog(ex);
     }
 
     /// <summary>
