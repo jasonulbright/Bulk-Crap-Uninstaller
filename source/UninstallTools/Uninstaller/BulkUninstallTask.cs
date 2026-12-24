@@ -148,6 +148,10 @@ namespace UninstallTools.Uninstaller
             if (targetList == null || configuration == null)
                 throw new ArgumentException("BulkUninstallTask is incomplete, this should not have happened.");
 
+            // The container rule of the trust check needs to see all entries of the task
+            var entries = targetList.Select(x => x.UninstallerEntry).ToList();
+            Junk.InstallLocationTrustClassifier.Prepare(entries, entries);
+
             if (ShouldStartAutomationDaemon(configuration, targetList))
                 StartAutomationDaemon();
 
