@@ -91,6 +91,21 @@ namespace BCU_console
             incompleteScanWarning == null ? Success : IncompleteScan;
 
         /// <summary>
+        ///     Exit code of a command that lists installed applications. The applications are listed in every case, and
+        ///     a registry that could not be read gives <see cref="IncompleteScan" />.
+        /// </summary>
+        public static int ForList(string registryProblem) =>
+            registryProblem == null ? Success : IncompleteScan;
+
+        /// <summary>
+        ///     Exit code of an uninstall run after a scan in which the registry could not be read. A result that
+        ///     depends on a complete list (success, or no match) becomes <see cref="IncompleteScan" />. A failure or
+        ///     another refusal keeps its own code.
+        /// </summary>
+        public static int WithRegistryProblem(int exitCode, string registryProblem) =>
+            registryProblem != null && (exitCode == Success || exitCode == NoMatch) ? IncompleteScan : exitCode;
+
+        /// <summary>
         ///     Exit code of a junk removal. A protected item is not a failure, but a run that deleted nothing and
         ///     left protected items behind says so. An item that was already removed does not count either way: a run
         ///     with only such items succeeds, and one with such items and protected items is that same case.

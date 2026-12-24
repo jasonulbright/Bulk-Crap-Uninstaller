@@ -321,6 +321,21 @@ namespace BCU_console
         }
 
         /// <summary>
+        ///     Why the list of installed applications can not be relied on after the given failures of the scan, or
+        ///     null when the registry was read. The registry is the main source: without one of its uninstall keys
+        ///     a list, an export or a selection misses applications.
+        /// </summary>
+        public static string RegistryScanProblem(IReadOnlyCollection<FactoryFailure> failures)
+        {
+            var registry = failures?.Where(x => x.Source == nameof(RegistryFactory)).ToList();
+            if (registry == null || registry.Count == 0)
+                return null;
+
+            return "The list of installed applications is incomplete, because the registry could not be read: " +
+                   string.Join(" ", registry.Select(x => x.Error?.Message));
+        }
+
+        /// <summary>
         ///     The text for a scan that only lists items, from the text of <see cref="IncompleteScanProblem" />.
         ///     The items are not removed, but they must not be removed by hand either.
         /// </summary>
