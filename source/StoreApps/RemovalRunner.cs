@@ -11,13 +11,19 @@ namespace StoreApps
     {
         public static RemovalPlan Plan(IPackageCatalog catalog, string fullName, RemovalScope scope, string currentUserSid)
         {
-            return RemovalPlanner.Plan(fullName, scope, ListAll(catalog), currentUserSid);
+            return Plan(Inventory.Load(catalog), fullName, scope, currentUserSid);
+        }
+
+        private static RemovalPlan Plan(Inventory inventory, string fullName, RemovalScope scope, string currentUserSid)
+        {
+            return RemovalPlanner.Plan(fullName, scope, inventory.Packages, currentUserSid, inventory.Dropped, inventory.AllUsersListed);
         }
 
         public static RemovalOutcome Run(IPackageCatalog catalog, IPackageRemover remover, string fullName,
             RemovalScope scope, string currentUserSid, TimeSpan timeout)
         {
-            var plan = Plan(catalog, fullName, scope, currentUserSid);
+            var inventory = Inventory.Load(catalog);
+            var plan = Plan(inventory, fullName, scope, currentUserSid);
             if (!plan.IsAllowed)
                 return new RemovalOutcome(RemovalResult.Blocked, RemovalCodes.FromBlockReason(plan.Reason), plan.Reason.ToString());
 
@@ -33,18 +39,23 @@ namespace StoreApps
         }
 
         /// <summary>
-        /// All packages including frameworks. Falls back to the current user if the other users cannot be listed,
-        /// which can hide dependents that exist only for other users.
+        /// All packages including frameworks, read without display information. Falls back to the current user if
+        /// the other users cannot be listed, which can hide dependents that exist only for other users.
         /// </summary>
-        private static IReadOnlyList<PackageRecord> ListAll(IPackageCatalog catalog)
+        private sealed record Inventory(IReadOnlyList<PackageRecord> Packages, int Dropped, bool AllUsersListed)
         {
-            try
+            public static Inventory Load(IPackageCatalog catalog)
             {
-                return catalog.ListPackages(QueryScope.AllUsers, true);
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return catalog.ListPackages(QueryScope.CurrentUser, true);
+                try
+                {
+                    var all = catalog.ListPackages(QueryScope.AllUsers, true, true);
+                    return new Inventory(all, catalog.DroppedPackages, true);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    var current = catalog.ListPackages(QueryScope.CurrentUser, true, true);
+                    return new Inventory(current, catalog.DroppedPackages, false);
+                }
             }
         }
     }

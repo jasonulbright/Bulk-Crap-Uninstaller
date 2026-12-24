@@ -18,6 +18,8 @@ namespace StoreApps
         public const int HasDependents = unchecked((int)0xE0534001);
         public const int NotInstalledForUser = unchecked((int)0xE0534002);
         public const int NotFound = unchecked((int)0xE0534003);
+        public const int DependenciesUnknown = unchecked((int)0xE0534005);
+        public const int OtherUsersNotListed = unchecked((int)0xE0534006);
 
         /// <summary>
         /// Sort an error code from the deployment service.
@@ -42,6 +44,8 @@ namespace StoreApps
                 BlockReason.HasDependents => HasDependents,
                 BlockReason.NotInstalledForUser => NotInstalledForUser,
                 BlockReason.NotFound => NotFound,
+                BlockReason.DependenciesUnknown => DependenciesUnknown,
+                BlockReason.OtherUsersNotListed => OtherUsersNotListed,
                 _ => Protected
             };
         }

@@ -620,4 +620,10 @@
   <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
     <value>Windows did not finish removing the app in time. The removal may still complete. Refresh the list to see the result.</value>
   </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Windows could not tell which apps need this package, so it was not removed.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>The apps of other users could not be listed, so removal for all users was refused. Run BCU as administrator.</value>
+  </data>
 </root>
