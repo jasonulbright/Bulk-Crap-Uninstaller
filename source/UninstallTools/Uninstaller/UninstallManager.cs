@@ -11,6 +11,7 @@ using System.Threading;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Factory;
+using UninstallTools.Properties;
 
 namespace UninstallTools.Uninstaller
 {
@@ -115,6 +116,9 @@ namespace UninstallTools.Uninstaller
                     throw new NoWayToUninstallException();
                 }
 
+                if (startInfo != null)
+                    ResolveBareWinget(startInfo, ExecutableResolver);
+
                 if (simulate)
                 {
                     Thread.Sleep(SimulationDelay);
@@ -147,6 +151,30 @@ namespace UninstallTools.Uninstaller
             {
                 throw new FormatException(ex.Message, ex);
             }
+        }
+
+        /// <summary>
+        ///     Resolves a bare executable name to a full path. Replaceable so that tests do not depend on the machine.
+        /// </summary>
+        internal static Func<string, string> ExecutableResolver { get; set; } = PathTools.GetFullPathOfExecutable;
+
+        /// <summary>
+        ///     Replace a bare "winget" file name with the full path of winget.exe, so that the process
+        ///     does not depend on how the shell resolves it. Other file names are not changed.
+        /// </summary>
+        /// <exception cref="NoWayToUninstallException">winget.exe could not be found.</exception>
+        internal static void ResolveBareWinget(ProcessStartInfo startInfo, Func<string, string> resolve)
+        {
+            var fileName = startInfo.FileName;
+            if (!string.Equals(fileName, "winget", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(fileName, "winget.exe", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var fullPath = resolve("winget.exe");
+            if (string.IsNullOrEmpty(fullPath))
+                throw new NoWayToUninstallException(Localisation.UninstallError_WingetNotFound);
+
+            startInfo.FileName = fullPath;
         }
 
         public static bool QuietUninstallerIsCLI(this ApplicationUninstallerEntry entry)
