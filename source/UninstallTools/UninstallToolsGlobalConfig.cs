@@ -174,6 +174,23 @@ namespace UninstallTools
         public static string[] CustomProgramFiles { get; set; }
 
         /// <summary>
+        ///     Directories that the drive scan for applications must not read. Their subdirectories are skipped too.
+        /// </summary>
+        public static string[] ExcludedScanDirectories { get; set; }
+
+        /// <summary>
+        ///     Check if the path is one of the <see cref="ExcludedScanDirectories"/> or is inside of one.
+        /// </summary>
+        public static bool IsExcludedFromScan(string path)
+        {
+            var excluded = ExcludedScanDirectories;
+            if (excluded == null || excluded.Length == 0 || string.IsNullOrWhiteSpace(path))
+                return false;
+
+            return excluded.Any(x => !string.IsNullOrWhiteSpace(x) && PathTools.SubPathIsInsideBasePath(x, path, true, true));
+        }
+
+        /// <summary>
         ///     Directory names that should be ignored for safety.
         /// </summary>
         internal static IEnumerable<string> DirectoryNameBlacklist { get; }

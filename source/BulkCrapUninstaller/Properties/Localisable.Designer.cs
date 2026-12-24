@@ -1820,6 +1820,15 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Folders that the scan for applications must skip, one in each line (e.g. D:\Music). Their subfolders are skipped too..
+        /// </summary>
+        internal static string SettingsWindow_ExcludedFolders {
+            get {
+                return ResourceManager.GetString("SettingsWindow_ExcludedFolders", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to x64.
         /// </summary>
         internal static string Str64Bit {
