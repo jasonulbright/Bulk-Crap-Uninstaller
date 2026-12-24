@@ -51,5 +51,25 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEquivalent(new[] { "root", "child1", "child2", "other" },
                 Enumerable.Range(0, 4).Select(i => (string)tree.GetModelObject(i)).ToArray());
         }
+
+        private class OldName { private int virtualListSize = 0; public int Read() => virtualListSize; }
+        private class NewName { private int _virtualListSize = 0; public int Read() => _virtualListSize; }
+        private class BothNames { private int _virtualListSize = 0; private int virtualListSize = 0; public int Read() => _virtualListSize + virtualListSize; }
+
+        [TestMethod]
+        public void FindVirtualListSizeField_FindsEitherName_AndPrefersTheNewOne()
+        {
+            Assert.AreEqual("_virtualListSize", VirtualObjectListView.FindVirtualListSizeField(typeof(ListView))?.Name);
+            Assert.AreEqual("virtualListSize", VirtualObjectListView.FindVirtualListSizeField(typeof(OldName))?.Name);
+            Assert.AreEqual("_virtualListSize", VirtualObjectListView.FindVirtualListSizeField(typeof(NewName))?.Name);
+            Assert.AreEqual("_virtualListSize", VirtualObjectListView.FindVirtualListSizeField(typeof(BothNames))?.Name);
+        }
+
+        // A missing field must not stop the program: the setter falls back to the property of the base class
+        [TestMethod]
+        public void FindVirtualListSizeField_TypeWithoutTheField_ReturnsNull()
+        {
+            Assert.IsNull(VirtualObjectListView.FindVirtualListSizeField(typeof(string)));
+        }
     }
 }
