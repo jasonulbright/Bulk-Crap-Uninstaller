@@ -51,7 +51,7 @@ namespace UninstallTools.Uninstaller
         // Set after winget refused this entry. The next run uses the uninstaller that the entry registered itself.
         private bool _skipWinget;
         private string _wingetRefusal;
-        private SkipCurrentLevel _skipLevel = SkipCurrentLevel.None;
+        private volatile SkipCurrentLevel _skipLevel = SkipCurrentLevel.None;
         private Thread _worker;
 
         public BulkUninstallEntry(ApplicationUninstallerEntry uninstallerEntry, bool isSilentPossible,
@@ -111,6 +111,7 @@ namespace UninstallTools.Uninstaller
             //bug handle already running
             CurrentError = null;
             CompletionNote = null;
+            _skipLevel = SkipCurrentLevel.None;
             _skipWinget = false;
             _wingetRefusal = null;
             CurrentStatus = UninstallStatus.Waiting;
@@ -154,6 +155,8 @@ namespace UninstallTools.Uninstaller
 
                 try
                 {
+                    // A level that arrived while the previous run was ending belongs to that run
+                    _skipLevel = SkipCurrentLevel.None;
                     _worker = new Thread(UninstallThread) { Name = "RunBulkUninstall_Worker", IsBackground = false };
                     _worker.Start(options);
                 }
@@ -166,6 +169,11 @@ namespace UninstallTools.Uninstaller
             }
         }
 
+        internal static bool WasRemovedAfterUnknownStart(ApplicationUninstallerEntry entry)
+        {
+            return entry.IsRegistered && !entry.RegKeyStillExists();
+        }
+
         public void SkipWaiting(bool terminate)
         {
             lock (_operationLock)
@@ -174,7 +182,12 @@ namespace UninstallTools.Uninstaller
                     return;
 
                 if (!IsRunning && CurrentStatus == UninstallStatus.Waiting)
+                {
+                    // Nothing is running, so there is nothing for the skip level to apply to. A level left
+                    // behind would end the next run of this entry as soon as it starts.
                     CurrentStatus = UninstallStatus.Skipped;
+                    return;
+                }
 
                 // Do not allow skipping of Msiexec uninstallers because they will hold up the rest of Msiexec uninstallers in the task
                 if (CurrentStatus == UninstallStatus.Uninstalling &&
@@ -182,7 +195,8 @@ namespace UninstallTools.Uninstaller
                     !terminate)
                     return;
 
-                _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
+                if (IsRunning)
+                    _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
             }
         }
 
@@ -389,8 +403,13 @@ namespace UninstallTools.Uninstaller
                 using (var uninstaller = UninstallManager.RunUninstaller(UninstallerEntry, options.PreferQuiet,
                            options.Simulate, !_canRetry, !_skipWinget, out var usedWinget, true))
                 {
-                    // Can be null during simulation
-                    if (uninstaller == null) return;
+                    if (uninstaller == null)
+                    {
+                        // Null is expected during simulation. A command that the shell handed to a running
+                        // process also gives no process, so the registry decides whether the uninstall happened.
+                        if (options.Simulate || WasRemovedAfterUnknownStart(UninstallerEntry)) return;
+                        throw new IOException("The uninstaller did not start.");
+                    }
                     started = true;
                     runProcess = uninstaller;
 
