@@ -276,6 +276,10 @@ Exit codes:
         /// <summary>Sources of installed applications that failed in the last scan.</summary>
         private static readonly List<FactoryFailure> _sourceFailures = new();
 
+        /// <summary>The scan for installed applications. Tests replace it, so that no real scan runs.</summary>
+        internal static Func<ListGenerationProgress.ListGenerationCallback, ICollection<FactoryFailure>, IList<ApplicationUninstallerEntry>> Scanner { get; set; } =
+            ApplicationUninstallerFactory.GetUninstallerEntries;
+
         private static volatile bool _cancelRequested;
         private static volatile BulkUninstallTask _activeTask;
         private static volatile UninstallEnvelope _activeReport;
@@ -1099,11 +1103,11 @@ Exit codes:
                 IList<ApplicationUninstallerEntry> result;
                 if (args.PreferQuietUninstallers || args.Unattended)
                 {
-                    result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, _sourceFailures);
+                    result = Scanner(_ => { }, _sourceFailures);
                 }
                 else
                 {
-                    result = ApplicationUninstallerFactory.GetUninstallerEntries(report =>
+                    result = Scanner(report =>
                                 {
                                     if (previousMain != report.Message)
                                     {
@@ -1121,7 +1125,8 @@ Exit codes:
                                 }, _sourceFailures);
                 }
 
-                foreach (var failure in _sourceFailures.ToList())
+                // A failure of the registry is printed once, as the error that every command ends with
+                foreach (var failure in _sourceFailures.Where(x => x.Source != nameof(RegistryFactory)).ToList())
                     Console.Error.WriteLine($"Warning: {failure.Source} could not be read completely: {failure.Error?.Message}");
 
                 var unreadableKeys = UninstallToolsGlobalConfig.ScanRegistry ? RegistryFactory.LastScan.UnreadableEntriesWarning : null;
