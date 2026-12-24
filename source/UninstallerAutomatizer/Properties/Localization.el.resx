@@ -124,7 +124,7 @@
     <value>΄Αγνωστος τύπος απεγκαταστάτη: {0}</value>
   </data>
   <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Λάθος διαδρομή ή το αρχείο δεν υπάρχει: {0)</value>
+    <value>Λάθος διαδρομή ή το αρχείο δεν υπάρχει: {0}</value>
   </data>
   <data name="Error_NotSupported" xml:space="preserve">
     <value>Η αυτοματοποίηση των {0} απεγκαταστατών δεν υποστηρίζεται</value>
