@@ -176,6 +176,67 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
+        [DataRow(PackageKind.Framework)]
+        [DataRow(PackageKind.Resource)]
+        [DataRow(PackageKind.Optional)]
+        public void Plan_BlocksComponentsWhenSomeDependenciesAreUnknown(PackageKind kind)
+        {
+            var component = Pkg("Contoso.Component") with { Kind = kind };
+            var unreadable = Pkg("Contoso.Unreadable") with { DependenciesKnown = false };
+
+            var plan = RemovalPlanner.Plan(component.FullName, RemovalScope.AllUsers, [component, unreadable], null);
+
+            Assert.AreEqual(BlockReason.DependenciesUnknown, plan.Reason);
+        }
+
+        [TestMethod]
+        public void Plan_BlocksComponentsWhenPackagesWereDropped()
+        {
+            var component = Pkg("Contoso.Component") with { Kind = PackageKind.Framework };
+
+            var plan = RemovalPlanner.Plan(component.FullName, RemovalScope.AllUsers, [component], null, droppedPackages: 1);
+
+            Assert.AreEqual(BlockReason.DependenciesUnknown, plan.Reason);
+        }
+
+        [TestMethod]
+        public void Plan_BlocksAComponentWhoseOwnDependenciesAreUnknown()
+        {
+            var component = Pkg("Contoso.Component") with { Kind = PackageKind.Framework, DependenciesKnown = false };
+
+            var plan = RemovalPlanner.Plan(component.FullName, RemovalScope.AllUsers, [component], null);
+
+            Assert.AreEqual(BlockReason.DependenciesUnknown, plan.Reason);
+        }
+
+        [TestMethod]
+        public void Plan_DoesNotBlockMainPackagesForUnknownDependenciesOrDroppedPackages()
+        {
+            var main = Pkg("Contoso.App");
+            var unreadable = Pkg("Contoso.Unreadable") with { DependenciesKnown = false };
+
+            var plan = RemovalPlanner.Plan(main.FullName, RemovalScope.AllUsers, [main, unreadable], null, droppedPackages: 2);
+
+            Assert.IsTrue(plan.IsAllowed);
+        }
+
+        [TestMethod]
+        public void Plan_BlocksAllUsersRemovalWhenOtherUsersWereNotListed()
+        {
+            var plan = RemovalPlanner.Plan(Notes, RemovalScope.AllUsers, Fixture.Packages, UserOne, allUsersListed: false);
+
+            Assert.AreEqual(BlockReason.OtherUsersNotListed, plan.Reason);
+        }
+
+        [TestMethod]
+        public void Plan_AllowsCurrentUserRemovalWhenOtherUsersWereNotListed()
+        {
+            var plan = RemovalPlanner.Plan(Notes, RemovalScope.CurrentUser, Fixture.Packages, UserOne, allUsersListed: false);
+
+            Assert.IsTrue(plan.IsAllowed);
+        }
+
+        [TestMethod]
         public void Plan_ReportsUnknownPackage()
         {
             var plan = Plan("Missing_1.0.0.0_x64__abc");
@@ -204,7 +265,8 @@ namespace BulkCrapUninstallerTests.StoreApps
         public void RemovalCodes_EveryBlockReasonHasAnExitCode()
         {
             var codes = new[] { BlockReason.StoreApp, BlockReason.SystemSigned, BlockReason.KnownNonRemovable,
-                    BlockReason.HasDependents, BlockReason.NotInstalledForUser, BlockReason.NotFound }
+                    BlockReason.HasDependents, BlockReason.NotInstalledForUser, BlockReason.NotFound,
+                    BlockReason.DependenciesUnknown, BlockReason.OtherUsersNotListed }
                 .Select(RemovalCodes.FromBlockReason).ToList();
 
             Assert.IsTrue(codes.All(c => c != 0));

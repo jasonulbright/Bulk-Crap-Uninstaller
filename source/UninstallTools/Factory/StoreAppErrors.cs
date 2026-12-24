@@ -17,6 +17,8 @@ namespace UninstallTools.Factory
                 RemovalCodes.HasDependents => Localisation.StoreApps_ErrorHasDependents,
                 RemovalCodes.NotInstalledForUser => Localisation.StoreApps_ErrorNotInstalledForUser,
                 RemovalCodes.NotFound => Localisation.StoreApps_ErrorNotFound,
+                RemovalCodes.DependenciesUnknown => Localisation.StoreApps_ErrorDependenciesUnknown,
+                RemovalCodes.OtherUsersNotListed => Localisation.StoreApps_ErrorOtherUsersNotListed,
                 RemovalCodes.TimedOut => Localisation.StoreApps_ErrorTimedOut,
                 _ => null
             };

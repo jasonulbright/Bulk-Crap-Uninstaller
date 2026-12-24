@@ -37,10 +37,13 @@ namespace BulkCrapUninstallerTests.StoreApps
     {
         public List<(QueryScope Scope, bool IncludeComponents)> Calls { get; } = [];
         public Exception ThrowForAllUsers { get; set; }
+        public int DroppedPackages { get; set; }
+        public List<bool> LightweightCalls { get; } = [];
 
-        public IReadOnlyList<PackageRecord> ListPackages(QueryScope scope, bool includeComponents)
+        public IReadOnlyList<PackageRecord> ListPackages(QueryScope scope, bool includeComponents, bool lightweight = false)
         {
             Calls.Add((scope, includeComponents));
+            LightweightCalls.Add(lightweight);
             if (scope == QueryScope.AllUsers && ThrowForAllUsers != null)
                 throw ThrowForAllUsers;
             return fixture.Packages

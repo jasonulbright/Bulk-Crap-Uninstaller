@@ -17,7 +17,11 @@ namespace StoreApps
         /// <summary>Another installed package depends on this one.</summary>
         HasDependents,
         /// <summary>Removal for the current user was asked for, but the current user does not have the package.</summary>
-        NotInstalledForUser
+        NotInstalledForUser,
+        /// <summary>The dependencies of some package are unknown, so a dependent could be missed.</summary>
+        DependenciesUnknown,
+        /// <summary>Removal for all users was asked for, but only the current user could be listed.</summary>
+        OtherUsersNotListed
     }
 
     /// <summary>
@@ -82,8 +86,12 @@ namespace StoreApps
 
         /// <param name="allPackages">Every installed package, including frameworks, so that dependents are found.</param>
         /// <param name="currentUserSid">Account that runs the removal, or null if unknown.</param>
+        /// <param name="droppedPackages">Packages that could not be listed. Frameworks, resource and optional packages
+        /// are refused then, because a dropped package may depend on them.</param>
+        /// <param name="allUsersListed">False if only the current user could be listed. Removal for all users is
+        /// refused then, because other users may have dependents.</param>
         public static RemovalPlan Plan(string fullName, RemovalScope scope, IReadOnlyCollection<PackageRecord> allPackages,
-            string currentUserSid)
+            string currentUserSid, int droppedPackages = 0, bool allUsersListed = true)
         {
             var package = allPackages.FirstOrDefault(p =>
                 string.Equals(p.FullName, fullName, StringComparison.OrdinalIgnoreCase));
@@ -104,6 +112,11 @@ namespace StoreApps
             var reason = GetFixedBlock(package);
             if (reason == BlockReason.None && dependents.Count > 0)
                 reason = BlockReason.HasDependents;
+            if (reason == BlockReason.None && package.Kind != PackageKind.Main && package.Kind != PackageKind.Bundle
+                && (droppedPackages > 0 || allPackages.Any(p => !p.DependenciesKnown)))
+                reason = BlockReason.DependenciesUnknown;
+            if (reason == BlockReason.None && scope == RemovalScope.AllUsers && !allUsersListed)
+                reason = BlockReason.OtherUsersNotListed;
             if (reason == BlockReason.None && scope == RemovalScope.CurrentUser
                 && package.Users.Count > 0 && currentUserSid != null && currentUsers.Count == 0)
                 reason = BlockReason.NotInstalledForUser;
