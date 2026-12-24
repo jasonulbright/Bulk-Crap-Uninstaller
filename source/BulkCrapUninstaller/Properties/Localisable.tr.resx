@@ -318,6 +318,14 @@ Uyarı: Güncelleme sırasında "Update" klasörü ve BCU dizininin içindeki "U
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Arta kalan kalıntı bulunamadı. BleachBit gibi geçici bir dosya temizleyici çalıştırabilmeniz için hala bir miktar kalıntı kalmış olabilir.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Kaldırma işlemi doğrulanamadı, bu nedenle bu programlar için kalıntılar sunulmuyor.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU bu programların kaldırıldığını doğrulayamadı (örneğin kaldırıcı iptal edildi ancak başarı bildirdi). Dosyaları korunur.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Panoya kopyalamak için hiçbir şey yoktu. Ya seçilen kaldırıcıyı bu bilgi biti yok ya da hiçbir şey seçmediniz.</value>
   </data>

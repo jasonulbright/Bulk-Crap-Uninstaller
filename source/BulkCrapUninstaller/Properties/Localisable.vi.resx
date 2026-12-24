@@ -325,6 +325,14 @@ Cảnh báo: Trong quá trình cập nhật, thư mục "Update" và tệp "Upda
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Không tìm thấy tàn dư phần mềm nào trên hệ thống. Tuy nhiên, vẫn có thể còn sót lại một số mảnh vụn nhỏ, bạn có thể chạy một công cụ dọn tệp tạm thời chuyên dụng như BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Không thể xác minh việc gỡ cài đặt, vì vậy phần còn sót của các chương trình này không được đề xuất.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU không thể xác nhận các chương trình này đã được gỡ bỏ (ví dụ: trình gỡ cài đặt bị hủy nhưng báo thành công). Các tệp của chúng được giữ lại.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Không có dữ liệu nào để sao chép vào bộ nhớ tạm. Có thể do ứng dụng được chọn không chứa thông tin này hoặc bạn chưa chọn bất kỳ mục nào.</value>
   </data>
