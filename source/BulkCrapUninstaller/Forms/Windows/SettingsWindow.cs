@@ -5,6 +5,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -69,7 +70,33 @@ namespace BulkCrapUninstaller.Forms
             textBox.TabIndex = textBoxProgramFolders.TabIndex + 2;
             groupBoxProgramFolders.ResumeLayout(true);
 
+            // The window has a fixed size. If the labels and the excluded folders box take too much room, for
+            // example with a large display scale or a long translation, the tab scrolls instead of squeezing the
+            // program folders box.
+            tabPageFolders.AutoScroll = true;
+            groupBoxProgramFolders.Layout += (_, _) => UpdateFoldersTabMinimumHeight();
+            tabPageFolders.FontChanged += (_, _) => UpdateFoldersTabMinimumHeight();
+            UpdateFoldersTabMinimumHeight();
+
             return textBox;
+        }
+
+        /// <summary>
+        ///     Lines of the program folders box that stay visible before the folders tab starts to scroll.
+        /// </summary>
+        internal const int MinimumProgramFolderLines = 5;
+
+        private void UpdateFoldersTabMinimumHeight()
+        {
+            var docked = groupBoxProgramFolders.Controls.Cast<Control>()
+                .Where(x => x != textBoxProgramFolders && x.Dock is DockStyle.Top or DockStyle.Bottom)
+                .Sum(x => x.Height + x.Margin.Vertical);
+            var chrome = groupBoxProgramFolders.Height - groupBoxProgramFolders.DisplayRectangle.Height;
+            var minimum = tabPageFolders.Padding.Vertical + chrome + docked +
+                          textBoxProgramFolders.Font.Height * MinimumProgramFolderLines + 8;
+
+            if (tabPageFolders.AutoScrollMinSize.Height != minimum)
+                tabPageFolders.AutoScrollMinSize = new Size(0, minimum);
         }
 
         protected override void OnLoad(EventArgs e)
