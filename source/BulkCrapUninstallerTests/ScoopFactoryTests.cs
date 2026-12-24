@@ -119,11 +119,47 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        [DataRow("app", false, "uninstall app --purge")]
-        [DataRow("app", true, "uninstall app --purge --global")]
-        public void GetUninstallArguments_PurgesPersistedData(string name, bool isGlobal, string expected)
+        [DataRow("app", false, "uninstall app")]
+        [DataRow("app", true, "uninstall app --global")]
+        public void GetUninstallArguments_DoesNotPurgePersistedData(string name, bool isGlobal, string expected)
         {
             Assert.AreEqual(expected, ScoopFactory.GetUninstallArguments(name, isGlobal));
+        }
+
+        [TestMethod]
+        public void AddInstallDirectoryInformation_AddsExistingPersistDirectoryAsJunk()
+        {
+            var appDir = MakeApp("withdata", "{\"architecture\":\"64bit\"}", "{\"bin\":\"app.exe\"}");
+            var persist = Path.Combine(_root, "persist", "withdata");
+            Directory.CreateDirectory(persist);
+            var entry = new ApplicationUninstallerEntry { RawDisplayName = "withdata" };
+
+            ScoopFactory.AddInstallDirectoryInformation(entry, appDir, new AppExecutablesSearcher());
+
+            var junk = entry.AdditionalJunk.OfType<UninstallTools.Junk.Containers.FileSystemJunk>().Single();
+            Assert.AreEqual(persist, junk.Path.FullName);
+        }
+
+        [TestMethod]
+        public void AddInstallDirectoryInformation_AddsNoJunkWithoutPersistDirectory()
+        {
+            var appDir = MakeApp("nodata", "{\"architecture\":\"64bit\"}", "{\"bin\":\"app.exe\"}");
+            var entry = new ApplicationUninstallerEntry { RawDisplayName = "nodata" };
+
+            ScoopFactory.AddInstallDirectoryInformation(entry, appDir, new AppExecutablesSearcher());
+
+            Assert.AreEqual(0, entry.AdditionalJunk.Count);
+        }
+
+        [TestMethod]
+        public void ExtractJsonObject_IgnoresTrailingTextContainingBraces()
+        {
+            const string json = "{\r\n  \"apps\": [\r\n    { \"name\": \"a\" }\r\n  ]\r\n}";
+            var output = "WARN first\r\n" + json + "\r\nWARN {bucket} is outdated }\r\n";
+
+            var extracted = ScoopFactory.ExtractJsonObject(output);
+
+            Assert.AreEqual(json, extracted);
         }
 
         [TestMethod]

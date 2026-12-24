@@ -319,13 +319,13 @@ namespace UninstallTools.Factory
 
         internal static string GetUninstallArguments(string name, bool isGlobal)
         {
-            // Purge removes the persisted data folder of the app together with the app
-            return "uninstall " + name + " --purge" + (isGlobal ? " --global" : "");
+            return "uninstall " + name + (isGlobal ? " --global" : "");
         }
 
         /// <summary>
         ///     Remove any text that Scoop printed around the JSON object (warnings, update notices).
-        ///     Returns the input when no JSON object start is found.
+        ///     Reads exactly one JSON value starting at the first line that begins with an opening brace
+        ///     and ignores everything after it. Returns the input when no JSON object is found.
         /// </summary>
         internal static string ExtractJsonObject(string output)
         {
@@ -335,8 +335,46 @@ namespace UninstallTools.Factory
             if (!start.Success) return output;
 
             var begin = output.IndexOf('{', start.Index);
-            var end = output.LastIndexOf('}');
-            return end > begin ? output.Substring(begin, end - begin + 1) : output;
+            try
+            {
+                var bytes = Encoding.UTF8.GetBytes(output.Substring(begin));
+                var reader = new Utf8JsonReader(bytes);
+                reader.Read();
+                reader.Skip();
+                return Encoding.UTF8.GetString(bytes, 0, (int)reader.BytesConsumed);
+            }
+            catch (JsonException)
+            {
+                return output;
+            }
+        }
+
+        /// <summary>
+        ///     Add the persist directory of the app as junk, so the user can choose to remove it.
+        /// </summary>
+        internal static void AddPersistJunk(ApplicationUninstallerEntry entry, string installDir)
+        {
+            try
+            {
+                var appName = Path.GetFileName(installDir.TrimEnd('\\', '/'));
+                var scoopRoot = Path.GetDirectoryName(Path.GetDirectoryName(installDir.TrimEnd('\\', '/')));
+                if (string.IsNullOrEmpty(appName) || string.IsNullOrEmpty(scoopRoot)) return;
+
+                var persistRoot = Path.GetFullPath(Path.Combine(scoopRoot, "persist"));
+                var persistDir = Path.GetFullPath(Path.Combine(persistRoot, appName));
+                if (!persistDir.StartsWith(persistRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                    || !Directory.Exists(persistDir))
+                    return;
+
+                var junk = new FileSystemJunk(new DirectoryInfo(persistDir), entry, null);
+                junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                junk.Confidence.Add(4);
+                entry.AdditionalJunk.Add(junk);
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+            {
+                Trace.WriteLine($"[Factory] Failed to check Scoop persist directory of {installDir}: {ex.Message}");
+            }
         }
 
         internal static FileSize GetDirectorySize(string directory)
@@ -449,6 +487,7 @@ namespace UninstallTools.Factory
             }
 
             entry.InstallLocation = installDir;
+            AddPersistJunk(entry, installDir);
         }
 
         public bool IsEnabled() => UninstallToolsGlobalConfig.ScanScoop;
