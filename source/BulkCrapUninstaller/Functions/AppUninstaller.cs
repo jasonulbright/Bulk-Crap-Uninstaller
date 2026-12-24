@@ -282,12 +282,8 @@ namespace BulkCrapUninstaller.Functions
 
                     UninstallProgressWindow.ShowUninstallDialog(status, entries => SearchForAndRemoveJunk(entries, allUninstallerList));
 
-                    var junkRemoveTargetsQuery = from bulkUninstallEntry in status.AllUninstallersList
-                                                 where bulkUninstallEntry.CurrentStatus == UninstallStatus.Completed
-                                                       || bulkUninstallEntry.CurrentStatus == UninstallStatus.Invalid
-                                                       || (bulkUninstallEntry.CurrentStatus == UninstallStatus.Skipped
-                                                           && !bulkUninstallEntry.UninstallerEntry.IsStillPresent())
-                                                 select bulkUninstallEntry.UninstallerEntry;
+                    var junkRemoveTargetsQuery = LeftoverTargets(status.AllUninstallersList, _settings.AdvancedSimulate,
+                        null, MessageBoxes.UninstallNotVerifiedInfo);
 
                     if (MessageBoxes.LookForJunkQuestion())
                         SearchForAndRemoveJunk(junkRemoveTargetsQuery, allUninstallerList);
@@ -319,6 +315,28 @@ namespace BulkCrapUninstaller.Functions
                 if (listRefreshNeeded)
                     _initiateListRefresh();
             }
+        }
+
+        /// <summary>
+        ///     Applications to search for leftovers after a bulk uninstall. A simulation changes nothing, so it
+        ///     is not verified and keeps the plain status rule; otherwise a completed uninstall needs proof and
+        ///     <paramref name="notify" /> receives the ones that could not be verified.
+        /// </summary>
+        internal static List<ApplicationUninstallerEntry> LeftoverTargets(IEnumerable<BulkUninstallEntry> results,
+            bool simulate, UninstallVerifier verifier, Action<List<string>> notify)
+        {
+            if (simulate)
+            {
+                return results.Where(x => x.CurrentStatus == UninstallStatus.Completed
+                                          || x.CurrentStatus == UninstallStatus.Invalid
+                                          || (x.CurrentStatus == UninstallStatus.Skipped && !x.UninstallerEntry.IsStillPresent()))
+                    .Select(x => x.UninstallerEntry).ToList();
+            }
+
+            var targets = UninstallVerifier.LeftoverTargets(results, verifier, out var notVerified);
+            if (notVerified.Count > 0)
+                notify?.Invoke(notVerified);
+            return targets;
         }
 
         /// <summary>

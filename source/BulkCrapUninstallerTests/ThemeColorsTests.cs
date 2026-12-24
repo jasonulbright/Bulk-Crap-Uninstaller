@@ -99,5 +99,45 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(SystemColors.ControlDark, ThemeColors.SeparatorShadowColor(DarkControl));
             Assert.AreEqual(SystemColors.ControlLight, ThemeColors.SeparatorHighlightColor(DarkControl));
         }
+
+        [TestMethod]
+        public void LinkColors_AreReadableOnEveryBackground()
+        {
+            // The defect: the fixed blue (0, 0, 255) on the dark control color
+            Assert.IsLessThan(4.5, Contrast(Color.FromArgb(0, 0, 255), DarkControl));
+
+            foreach (var background in new[] { Color.White, Color.FromArgb(240, 240, 240), DarkWindow, DarkControl, DarkControlLightLight })
+            {
+                Assert.IsGreaterThanOrEqualTo(4.5, Contrast(ThemeColors.LinkColor(background), background), background.ToString());
+                Assert.IsGreaterThanOrEqualTo(4.5, Contrast(ThemeColors.VisitedLinkColor(background), background), background.ToString());
+            }
+        }
+
+        [TestMethod]
+        public void ApplyLinkColors_SetsEveryLinkLabelInTheTree()
+        {
+            using var root = new System.Windows.Forms.Panel { BackColor = DarkControl };
+            using var inner = new System.Windows.Forms.Panel();
+            using var link = new System.Windows.Forms.LinkLabel { BackColor = Color.Transparent };
+            inner.Controls.Add(link);
+            root.Controls.Add(inner);
+
+            ThemeColors.ApplyLinkColors(root);
+
+            Assert.AreEqual(ThemeColors.LinkColor(DarkControl).ToArgb(), link.LinkColor.ToArgb());
+            Assert.AreEqual(ThemeColors.LinkColor(DarkControl).ToArgb(), link.ActiveLinkColor.ToArgb());
+            Assert.AreEqual(ThemeColors.VisitedLinkColor(DarkControl).ToArgb(), link.VisitedLinkColor.ToArgb());
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(link.LinkColor, DarkControl));
+        }
+
+        [TestMethod]
+        public void StoreScanNoticeLabel_UsesThemeLinkColors()
+        {
+            using var strip = new System.Windows.Forms.StatusStrip { BackColor = DarkControl };
+            var notice = new BulkCrapUninstaller.Functions.ApplicationList.StoreScanNotice(strip);
+
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(notice.Label.LinkColor, DarkControl));
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(notice.Label.VisitedLinkColor, DarkControl));
+        }
     }
 }

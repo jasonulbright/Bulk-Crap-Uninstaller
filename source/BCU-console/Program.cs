@@ -745,7 +745,7 @@ Exit codes:
                 }
                 else
                 {
-                    removed = JunkExecutor.UninstalledEntries(task.AllUninstallersList, null, out notVerified);
+                    removed = UninstallVerifier.UninstalledEntries(task.AllUninstallersList, null, out notVerified);
                 }
                 var cancelledDuringJunk = RunJunkCleanup(args, report, removed, notVerified, installed, junkLevel, out junkFailures);
                 if (cancelledDuringJunk)

@@ -328,6 +328,14 @@ Von Zeit zu Zeit sollten Sie kontrollieren, ob nicht einer der Uninstaller abges
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Keine Elemente gefunden. Mögliche Rückstände können Sie mit einem temporären Dateireiniger wie BleachBit entfernen.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Die Deinstallation konnte nicht überprüft werden, daher werden für diese Programme keine Rückstände angeboten.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU konnte nicht bestätigen, dass diese Programme entfernt wurden (z. B. wurde das Deinstallationsprogramm abgebrochen, meldete aber Erfolg). Ihre Dateien bleiben erhalten.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Es gab nichts in die Zwischenablage zu kopieren. Sie haben entweder nichts ausgewählt oder die Information stammt vom Uninstaller</value>
   </data>

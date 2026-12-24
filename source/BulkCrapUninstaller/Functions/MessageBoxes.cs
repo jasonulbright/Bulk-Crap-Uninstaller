@@ -215,6 +215,16 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Information, Buttons.ButtonOk));
         }
 
+        internal static void UninstallNotVerifiedInfo(IEnumerable<string> notVerified)
+        {
+            CustomMessageBox.ShowDialog(DefaultOwner,
+                new CmbBasicSettings(Localisable.MessageBoxes_Title_Leftover_removal,
+                    Localisable.MessageBoxes_UninstallNotVerified_Message,
+                    string.Format(Localisable.MessageBoxes_UninstallNotVerified_Details,
+                        string.Join(Environment.NewLine, notVerified)),
+                    SystemIcons.Warning, Buttons.ButtonOk));
+        }
+
         internal static void NoNetworkConnected()
         {
             CustomMessageBox.ShowDialog(DefaultOwner,

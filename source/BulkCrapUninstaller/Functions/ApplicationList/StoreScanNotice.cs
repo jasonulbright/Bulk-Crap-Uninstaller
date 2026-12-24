@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Properties;
+using Klocman.Forms.Tools;
 
 namespace BulkCrapUninstaller.Functions.ApplicationList
 {
@@ -52,6 +53,9 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 AutoSize = false,
                 IsLink = true,
                 LinkBehavior = LinkBehavior.HoverUnderline,
+                LinkColor = ThemeColors.LinkColor(statusStrip.BackColor),
+                ActiveLinkColor = ThemeColors.LinkColor(statusStrip.BackColor),
+                VisitedLinkColor = ThemeColors.VisitedLinkColor(statusStrip.BackColor),
                 Visible = false
             };
             Label.Click += (_, _) => ShowMessages();

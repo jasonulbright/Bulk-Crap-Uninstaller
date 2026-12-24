@@ -218,6 +218,14 @@ Bestanden en mappen worden verplaatst naar de prullenbak, van waaruit u deze kun
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Geen restanten gevonden. Mogelijke restanten kunt u met een tijdelijke bestandenreiniger zoals BleachBit verwijderen.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>De verwijdering kon niet worden geverifieerd, daarom worden voor deze programma's geen restanten aangeboden.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU kon niet bevestigen dat deze programma's zijn verwijderd (bijvoorbeeld: het verwijderprogramma is geannuleerd maar meldde succes). Hun bestanden blijven behouden.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Online zoeken</value>
   </data>
