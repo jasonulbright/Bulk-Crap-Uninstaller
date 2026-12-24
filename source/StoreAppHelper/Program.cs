@@ -50,8 +50,8 @@ namespace StoreAppHelper
             catch (Exception ex)
             {
                 LogWriter.WriteExceptionToLog(ex);
-                var code = ex is NotSupportedException ? (int)ResultWin32.ERROR_NOT_SUPPORTED
-                    : ex is UnauthorizedAccessException ? (int)ResultWin32.ERROR_ACCESS_DENIED
+                var code = ex is UnauthorizedAccessException ? (int)ResultWin32.ERROR_ACCESS_DENIED
+                    : ex is NotSupportedException ? (int)ResultWin32.ERROR_NOT_SUPPORTED
                     : ex is IOException ? (int)HelperTools.ExtractHrefCode(ex)
                     : (int)ResultWin32.ERROR_FUNCTION_FAILED;
                 var kind = ex is UnauthorizedAccessException ? "AccessDenied" : ex is NotSupportedException ? "NotSupported" : "Failed";

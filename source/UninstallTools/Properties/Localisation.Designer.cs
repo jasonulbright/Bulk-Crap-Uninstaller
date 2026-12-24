@@ -1481,5 +1481,14 @@ namespace UninstallTools.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Administrator rights are needed to list the Store apps of all users. Only the Store apps of the current user are shown..
+        /// </summary>
+        internal static string StoreApps_ScanCurrentUserOnly {
+            get {
+                return ResourceManager.GetString("StoreApps_ScanCurrentUserOnly", resourceCulture);
+            }
+        }
+        
     }
 }
