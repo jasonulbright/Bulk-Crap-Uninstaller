@@ -57,6 +57,23 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void AutoCloseCheckBox_IsLastInTabOrderOfItsPanel()
+        {
+            using var panel = new System.Windows.Forms.FlowLayoutPanel();
+            using var closeButton = new System.Windows.Forms.Button { TabIndex = 2 };
+            using var sleepCheckBox = new System.Windows.Forms.CheckBox { TabIndex = 3 };
+            panel.Controls.Add(closeButton);
+            panel.Controls.Add(sleepCheckBox);
+            using var checkBox = UninstallProgressWindow.CreateAutoCloseCheckBox();
+
+            UninstallProgressWindow.AddAfterExistingControls(panel, checkBox);
+
+            Assert.AreSame(panel, checkBox.Parent);
+            Assert.AreEqual(4, checkBox.TabIndex);
+            Assert.IsTrue(closeButton.TabIndex < checkBox.TabIndex && sleepCheckBox.TabIndex < checkBox.TabIndex);
+        }
+
+        [TestMethod]
         public void UninstallAutoCloseProgress_DefaultIsFalse()
         {
             var property = typeof(Settings).GetProperty(nameof(Settings.UninstallAutoCloseProgress));

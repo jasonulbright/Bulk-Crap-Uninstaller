@@ -86,7 +86,7 @@ namespace BulkCrapUninstaller.Forms
             }
 
             _checkBoxAutoClose = CreateAutoCloseCheckBox();
-            flowLayoutPanel2.Controls.Add(_checkBoxAutoClose);
+            AddAfterExistingControls(flowLayoutPanel2, _checkBoxAutoClose);
             _settings.BindControl(_checkBoxAutoClose, settings => settings.UninstallAutoCloseProgress, this);
 
             _settings.SendUpdates(this);
@@ -154,6 +154,16 @@ namespace BulkCrapUninstaller.Forms
                         label1.Text = Localisable.UninstallProgressWindow_TaskDoneNextStep;
                 }
             };
+        }
+
+        /// <summary>
+        ///     Add the control to the panel and put it last in the tab order of the panel.
+        ///     A new control has the tab index 0 and would otherwise come before the designer controls.
+        /// </summary>
+        internal static void AddAfterExistingControls(Control panel, Control control)
+        {
+            control.TabIndex = panel.Controls.Count == 0 ? 0 : panel.Controls.Cast<Control>().Max(x => x.TabIndex) + 1;
+            panel.Controls.Add(control);
         }
 
         internal static CheckBox CreateAutoCloseCheckBox()
