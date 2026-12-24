@@ -166,7 +166,7 @@
     <value>Χτες</value>
   </data>
   <data name="ToFuzzyTimeSinceString_Hours_Since" xml:space="preserve">
-    <value>{0) ώρες πριν</value>
+    <value>{0} ώρες πριν</value>
   </data>
   <data name="ToFuzzyTimeSinceString_Hours_Single" xml:space="preserve">
     <value>Μία ώρα πριν</value>
