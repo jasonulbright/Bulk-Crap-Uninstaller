@@ -32,12 +32,31 @@ Changes since v6.3. No release or version number has been assigned.
 - Find the virtual list size field of ListView on .NET (#51).
 - Give the main toolbar an accessible name and role (#16) and put the auto-close check box last in the tab order of its panel (#70).
 - Add settings for the address of the online search (#61), a list of folders that the drive scan skips (#55), and an option to close the uninstall progress window when the task is done (#58).
+- Skip the Steam temporary folder scan for entries without an app rating ID (#73).
+- Clear the skip level when an uninstall is reset, and fail an uninstaller that did not start (#77).
+- Count the exit codes 3010 and 1641 as success and show a restart note. Count the NSIS exit code 1627 as a failure (#80).
+- Run the changed NSIS uninstaller from a unique temporary folder and delete it after the run (#93).
+- Match the processes of an uninstall by whole install folder segments, and limit what the MSI terminate stops (#83).
+- Write the pipe replies of the UninstallerAutomatizer daemon one at a time, and survive a broken pipe (#86).
+- Stop Chocolatey and Scoop commands that do not finish, and report them (#89).
+- Write the Store app fields in the list export (#76).
+- Name the configured search engine in the menu, and flag an invalid stored address in the settings (#85).
+- Show System for a color mode setting that is out of range (#88).
+- Let the Folders tab of the settings scroll (#82) and use a readable color for the Simulate option text (#90).
 
 ### Command line
 
 - BCU-console runs unattended: no dialogs, and no elevation for read-only commands (#28).
 - Stable exit-code table and JSON output (#35).
 - Query filters and selection by name, GUID, key or publisher (#40).
+- Add `junk scan`, and `junk remove` limited to `--orphans` with `--level=Good|VeryGood` and `--yes` or `--dry-run` (#43). Other selectors exit with 87.
+- Clean the leftovers after `uninstall /J` only for an application whose uninstall is verified. Back up registry items first and never delete protected locations (#43).
+- Add the `winget` scan source and `--winget`, `--store-components` and `--exclude-dir`, so that the console can use the scan options of the window (#99).
+- Do not run the uninstaller of a protected or invalid application, and add `--include-protected` (#100).
+- Let running uninstallers finish for up to 60 seconds when the console is cancelled, and report the ones that still run with exit code 1223 (#101).
+- Report a Chocolatey junk command that exits with an error as failed (#102).
+- Count items that were already removed in the junk summary, and make the help for exit code 5 match the code (#103).
+- Find every path in a registry value, also with forward slashes, when `junk remove --orphans` checks which folders the registry points to (#104).
 
 ### Store apps
 
@@ -57,6 +76,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Add a winget helper that reads the installed packages through the Windows Package Manager COM API and match them to uninstaller entries (#45).
 - Show winget ID, source and available version, and add winget settings (#54).
 - Fall back to the application's own uninstaller when winget refuses, and add an opt-in to prefer winget (#63).
+- Report a failed winget scan in the scan notice (#79).
 
 ### Leftover detection
 
@@ -67,6 +87,17 @@ Changes since v6.3. No release or version number has been assigned.
 - List leftovers when all of them have low confidence (#64).
 - Do not select leftovers shared with another installed version by default (#65).
 - Find file association leftovers in the registry (#66).
+- Never offer drive roots or the folders that hold applications as leftovers (#84).
+- Skip folders that Windows owns in the Program Files orphan scan (#87).
+- Require real evidence before an install location is trusted (#91).
+- Protect the folders of applications that have no registry key (#92).
+- Keep COM registrations per classes key and scan only their own key (#94).
+- Match crash reports by whole executable name and read the tracing key read-only (#97).
+- Report the errors of one leftover scan as a single summary (#95).
+- Refuse to delete leftovers in a way that would bypass the Recycle Bin, and show one summary of what was not removed (#96).
+- Escape registry value names in exports, and fail the key backup when nothing is exported (#81).
+- Back up expand-string registry values with their variables and type (#98).
+- List the Scoop persist folder without checking it (#78).
 
 ### Dark mode
 

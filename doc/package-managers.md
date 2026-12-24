@@ -43,7 +43,7 @@ When Store apps are part of an uninstall, BCU asks once:
 
 The dialog lists each app with the accounts that have it. Apps that are protected are not offered.
 
-BCU-console always removes a Store app for the current user. It has no scope option.
+BCU-console always removes a Store app for the current user. It has no scope option. It lists Store components with `--store-components`, see [console.md](console.md#scan-options).
 
 ### Removal planner: what is refused
 Before a package is removed, a planner checks it. This happens in the helper too, so a command that is started by hand is checked as well. A package is refused when:
@@ -86,7 +86,17 @@ BCU uses the Windows Package Manager in two ways: to show what winget knows abou
 - The scan runs `WingetHelper\WingetHelper.exe`, which uses the Windows Package Manager COM interface. BCU never reads the text output of `winget list`, because it depends on the language and the window width.
 - The scan reads the installed packages first. It needs no network. Then it reads the winget sources for the package id, the source and the newest version. This part needs a network connection. If it is slow or fails, the installed list is kept, without package ids. The time is limited to 30 seconds for the installed list and 2 minutes for the sources.
 - The scan only reads. It never installs, updates or removes anything.
-- BCU-console does not run the winget scan.
+- BCU-console runs the winget scan only when `--sources winget` or `--winget` is given. See [console.md](console.md#scan-options). A scan that cannot finish is a failed source there (exit code 6).
+
+#### Scan messages
+When the scan does not finish, the status bar notice of the main window shows one of these messages. The list then has no winget columns, and the notice is shared with the Store app scan messages.
+
+| Message | Cause |
+|---|---|
+| The winget scan was skipped because the winget helper is missing. Winget information is not shown. | `WingetHelper\WingetHelper.exe` is not in the BCU folder. |
+| The winget scan failed or took too long. Winget information is not shown. | The helper did not finish in time. |
+| Winget could not read its package sources. Winget package ids and available versions are not shown. | The installed list was read, the sources were not. |
+| The winget scan failed (details). Winget information is not shown. | The helper returned an error. |
 
 #### Columns
 The scan adds three columns: **Winget ID**, **Winget source** and **Winget available version**. They are hidden by default. Right-click the list header to show them. They are also part of the export.
@@ -139,12 +149,21 @@ winget registers an uninstall command in the registry for portable packages. BCU
 - Scoop is found through the `SCOOP` and `SCOOP_GLOBAL` environment variables, the folder of the `scoop` command on `PATH`, and the Scoop `config.json` (`root_path` and `global_path`). The default is `%USERPROFILE%\scoop`.
 - BCU lists Scoop itself and every app from `scoop export`. Global apps are marked by Scoop and uninstalled with `--global`.
 - An app is removed with `scoop uninstall <name>`. BCU does **not** pass `--purge`.
-- **The `persist` folder is a leftover.** Scoop keeps the data of an app in `<scoop root>\persist\<name>` and leaves it when the app is removed. BCU offers that folder in the leftover window with the confidence `VeryGood`. The window selects every item of `Good` or better by default, so the folder is checked. Uncheck it to keep the data of the app.
+- **The `persist` folder is a leftover.** Scoop keeps the data of an app in `<scoop root>\persist\<name>` and leaves it when the app is removed. BCU lists that folder in the leftover window with no confidence, so it is not checked. Check it only if you want to remove the data of the app.
 - When Scoop itself is uninstalled, BCU also offers the global Scoop folder.
 - The scan is on by default.
+- Scoop commands that do not finish within 3 minutes are stopped and reported as an error. The Scoop list is then missing from the scan.
 
 ## Chocolatey
 - BCU finds `choco.exe` on `PATH` and checks its version. Chocolatey 2 and later lists local packages with `choco list`. Older versions use the local-only switch.
 - An app is removed with `choco uninstall <name> -y -r`.
 - BCU adds a leftover item that runs the same uninstall with `-n --skipautouninstaller`. That removes the package record from Chocolatey after the original uninstaller has already run. Use it when Chocolatey still lists a package whose files are gone.
 - The scan is on by default.
+- Chocolatey commands are stopped when they do not finish. The version check has 30 seconds, the package list 3 minutes. The error is reported and the Chocolatey list is then missing from the scan.
+- A leftover item that runs a Chocolatey command is `Failed` in BCU-console when the command exits with an error code. The exit codes 3010 and 1641 only ask for a restart and are not errors.
+
+## Exit codes of uninstallers
+An uninstaller that exits with 3010 or 1641 asks for a restart. BCU counts it as completed and adds a restart note to the name of the entry in the uninstall window. This holds for every kind of uninstaller, not only for winget and Chocolatey. An NSIS uninstaller that exits with 1627 failed. BCU counts it as failed.
+
+## Export
+The export of the list (XML and JSON) has the Store app fields `StoreAppScope`, `StoreAppPackageType`, `StoreAppFamilyName` and `StoreAppDataSize` (`StoreAppDataSizeKb` in JSON). The winget columns are exported too. An entry that is not a Store app has empty values.

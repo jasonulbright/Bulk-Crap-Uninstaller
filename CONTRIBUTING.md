@@ -48,7 +48,7 @@ The codebase is split into the user interfaces (BCU-console and BulkCrapUninstal
 
 The helpers adapt different kinds of applications into something that BCUninstaller can easily digest, and decouple highly specialized code from the main application. All of the helpers use CLI to talk with the UninstallTools library, and can be freely used by themselves in batch scripts and such.
 
-User documentation for the command line, package managers, leftover detection and newer settings is in the `doc` folder (`console.md`, `package-managers.md`, `leftovers.md`, `settings.md`). Update those pages when a change affects what they describe.
+User documentation for the command line, package managers, leftover detection and newer settings is in the `doc` folder (`console.md`, `package-managers.md`, `leftovers.md`, `settings.md`). Update those pages when a change affects what they describe. Add a line to `CHANGELOG.md` for every change that users can see.
 
 Here's a simplified class diagram of UninstallTools, the place where most of the magic happens:
 ![preview](./doc/SimplifiedClassDiagram.png)

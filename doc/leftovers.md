@@ -2,7 +2,7 @@
 
 After an uninstall, an application often leaves files, folders, shortcuts and registry entries behind. BCU calls them leftovers (in the code, "junk"). This page explains how BCU decides what to offer, how sure it is, and what protects your data.
 
-It matches the code on `master`. The commands that scan and remove leftovers from the command line are in review, see [console.md](console.md).
+It matches the code on `master`. The commands that scan and remove leftovers from the command line are in [console.md](console.md), see [Command line](#command-line).
 
 ## Contents
 - [What the scan looks for](#what-the-scan-looks-for)
@@ -14,6 +14,7 @@ It matches the code on `master`. The commands that scan and remove leftovers fro
 - [Applications that share files](#applications-that-share-files)
 - [The leftover window](#the-leftover-window)
 - [Data loss safeguards](#data-loss-safeguards)
+- [Command line](#command-line)
 
 ## What the scan looks for
 For every uninstalled application, a set of scanners searches the places where applications leave data. Each scanner returns items. An item is a folder, a file, a shortcut, a startup entry, a registry key or a registry value.
@@ -23,9 +24,9 @@ For every uninstalled application, a set of scanners searches the places where a
 | Drives | The install folder, data folders in Program Files, ProgramData and the user profile, the folder of the uninstaller, Prefetch files, Windows Error Reporting folders |
 | Shortcuts and startup | Start menu and desktop shortcuts, startup entries |
 | Registry | The application's own keys under `SOFTWARE`, uninstaller keys, installer folder lists, COM classes, file associations and open-with lists, registered applications, firewall rules, event logs, UserAssist, compatibility flags, audio policy, tracing and debug keys |
-| Package managers | The Scoop `persist` folder, and the Chocolatey package record, see [package-managers.md](package-managers.md) |
+| Package managers | The Scoop `persist` folder (listed, but not checked), and the Chocolatey package record, see [package-managers.md](package-managers.md) |
 
-The function "Clean up Program Files folders" uses a separate scanner. It looks for folders in the program folders that no installed application owns. It uses the same confidence levels.
+The function "Clean up Program Files folders" uses a separate scanner. It looks for folders in the program folders that no installed application owns. It uses the same confidence levels. It skips folders that Windows owns, for example `WindowsApps`, `ModifiableWindowsApps`, `WindowsPowerShell`, `Windows Defender`, `Windows Mail`, `Windows NT`, `Common Files`, `Internet Explorer`, `Microsoft.NET`, `dotnet`, `Reference Assemblies`, `MSBuild`, `IIS` and `Uninstall Information`.
 
 ## Confidence
 Every item has a list of reasons. Each reason adds or removes points. The sum decides the level:
@@ -57,6 +58,8 @@ So BCU first classifies the install location of each application:
 
 Trust is computed once for each scan, with the knowledge of all other installed applications.
 
+A location becomes Strong only with real evidence. The uninstaller of the application inside the folder is evidence. An executable that was found by scanning the folder itself is not evidence, because a scan of a shared folder finds executables too. Evidence never applies to a drive root, a folder directly below a drive root, a program or system folder, or a path that holds a shared folder name. Those folders can hold the uninstaller of one application and still be shared.
+
 ## Matching by whole path segments
 A path matches another path only when the whole segments are equal. `C:\Program Files\Foo` matches `C:\Program Files\Foo\bin`. It does not match `C:\Program Files\FooBar`.
 
@@ -74,11 +77,15 @@ The two limits are configured values, not measurements.
 ## Protected locations
 Whatever a scanner returns, BCU never offers:
 
+- A drive root or share root, a folder that holds installed applications (Program Files, ProgramData, the profile roots), and any folder that contains one of them (the profile folder, `AppData`, the `Users` folder). This holds for every scanner.
 - A folder that is a known folder of Windows (Desktop, Documents, Downloads, Program Files and so on).
 - A drive root, a folder with the System attribute, and anything in the Windows folder or the Downloads folder.
 - A folder whose name is on the list of shared or system names: `Microsoft`, `Microsoft Games`, `Temp`, `Programs`, `Common`, `Common Files`, `Clients`, `Downloads`, `Desktop`, `Internet Explorer`, `Windows`, `Windows NT`, `Windows Photo Viewer`, `Windows Mail`, `Windows Defender`, `Windows Media Player`, `Uninstall Information`, `Reference Assemblies`, `InstallShield Installation Information`, `Installer`, `winsxs`, `WindowsApps`, `DirectX`, `DirectXRedist`.
 - Anything inside the folder of BCU itself.
 - The installed .NET runtime that BCU runs on. It is marked as protected in the application list.
+- The folders of an application that has no registry key (for example a Steam, Store, Scoop, Chocolatey or portable entry) while that application is still installed. BCU cannot check such an entry against the registry, so it assumes the entry is present.
+
+Two scanners match narrowly. The crash report scanner offers a report folder only when the report names an executable of the application by its whole file name, and the crashed program is inside the install location. The COM scanner searches only the classes key that a server was read from. The same GUID in another hive, for example the 32-bit and the 64-bit view, is a different registration.
 
 ## Applications that share files
 Another installed copy of the same product, for example another version in a different folder, shares the folders and keys that are named after the product or its publisher. When BCU finds such a copy, it caps those items at `Questionable`. They are not selected by default. This protects the files of the version you keep.
@@ -97,10 +104,19 @@ After an uninstall BCU offers to search for leftovers and shows the window.
 
 ## Data loss safeguards
 - **Nothing is deleted without the user.** The window lists the items. You check the ones to remove.
-- **Files go to the Recycle Bin.** You can restore them.
-- **Registry backup.** Before registry keys are removed, BCU can export them to `.reg` files. The setting "Backup leftovers" is `Ask` by default. The file association scanner offers an open-with value only when its type can be backed up. Binary and none-type values are exported in hexadecimal form.
+- **Files go to the Recycle Bin.** You can restore them. BCU refuses a delete that would bypass the bin: an item that is too large for the bin, a drive that has no bin or has the bin turned off, a policy that turns the bin off, or a path of 260 characters or more. The shell would delete such an item for good without a warning. BCU leaves it in place. When leftovers could not be removed, one dialog lists up to 10 of them with the reason ("N leftover item(s) were not removed"). Remove those items by hand if that is what you want.
+- **Registry backup.** Before registry keys are removed, BCU can export them to `.reg` files. The setting "Backup leftovers" is `Ask` by default. The file association scanner offers an open-with value only when its type can be backed up. Binary and none-type values are exported in hexadecimal form. Expand-string values are exported with their variables and their type. Value names are escaped in the `.reg` file. If a key backup exports nothing, the backup fails and BCU does not delete the key.
 - **Running programs.** Before files are removed, BCU checks that no program runs from the folders. A window lists the programs that run from them.
 - **Confidence is conservative.** An item without evidence for the application stays at `Unknown`, `Bad` or `Questionable`.
 - **Trust before connection.** Scanners connect through the install location only when it is trusted.
 - **Result set guard and container keys** keep a broad rule from offering large parts of the registry.
+- **One summary for scan errors.** When a scan of leftovers meets errors, the window shows one message. Equal errors are listed once. It does not show one message for every application and scanner.
 - **Dry run.** From the command line, `uninstall /N /J=<Level>` lists what would be removed and removes nothing.
+
+## Command line
+BCU-console has two ways to work with leftovers. The details and the exit codes are in [console.md](console.md).
+
+- `junk scan` lists leftovers with their confidence, score and reasons. It reads only. It scans installed applications, a `.bcul` list, one application that is not installed, or the orphan folders.
+- `junk remove --orphans --level=Good|VeryGood` with `--yes` or `--dry-run` removes folders in the program folders that no installed application owns. It is the only selection that `junk remove` accepts. All others exit with 87. An orphan that the registry refers to, by a value that holds its path, is reported as `Protected` and kept.
+- `uninstall ... /J=<Level>` removes the leftovers of an application only after its uninstall is verified: the status is `Completed`, and the uninstall key is gone, the MSI product is gone, or the install folder no longer holds the uninstaller or the main executable. With no proof, nothing is cleaned.
+- The console uses the same protected locations as the window. Items below Program Files, ProgramData and `AppData` can be removed. Everything else, including drive roots and the folders of a user profile outside `AppData`, is reported as `Protected`.
