@@ -452,6 +452,7 @@ namespace BulkCrapUninstaller.Functions
                 if (!CheckForRunningProcessesBeforeCleanup(selectedJunk)) return false;
 
                 //Removing the junk
+                var failures = new List<string>();
                 LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
                 {
                     var top = selectedJunk.Count;
@@ -482,13 +483,36 @@ namespace BulkCrapUninstaller.Functions
                             catch (Exception ex)
                             {
                                 Console.WriteLine("Exception while removing junk: " + ex);
+                                lock (failures) failures.Add(junkNode.GetDisplayName() + " - " + ex.Message);
                             }
                         }
                     }
                 });
 
+                if (failures.Count > 0)
+                    ShowRemovalFailures(failures);
+
                 return true;
             }
+        }
+
+        /// <summary>
+        ///     One summary for all leftovers that could not be removed, for example because the Recycle Bin can not take them.
+        /// </summary>
+        private static void ShowRemovalFailures(List<string> failures)
+        {
+            var (heading, details) = FormatRemovalFailures(failures);
+            PremadeDialogs.GenericError(heading, details);
+        }
+
+        internal static (string Heading, string Details) FormatRemovalFailures(List<string> failures)
+        {
+            var sorted = failures.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+            var listed = sorted.Take(10).ToList();
+            if (sorted.Count > listed.Count)
+                listed.Add($"... ({sorted.Count - listed.Count} more, check the log)");
+
+            return ($"{sorted.Count} leftover item(s) were not removed", string.Join(Environment.NewLine, listed));
         }
 
         public void SearchForAndRemoveProgramFilesJunk(IEnumerable<ApplicationUninstallerEntry> allUninstallers)
