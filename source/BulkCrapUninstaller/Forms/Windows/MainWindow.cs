@@ -27,6 +27,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using UninstallTools.Winget;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -1446,7 +1447,9 @@ namespace BulkCrapUninstaller.Forms
             _anyInvalid = _listView.AllUninstallers.Any(x => !x.IsValid);
             _anyTweaks = _listView.AllUninstallers.Any(x => x.IsScriptTweak);
 
-            _storeScanNotice.Update(UninstallToolsGlobalConfig.ScanStoreApps ? StoreAppFactory.LastScanMessages : []);
+            _storeScanNotice.Update(
+                (UninstallToolsGlobalConfig.ScanStoreApps ? StoreAppFactory.LastScanMessages : [])
+                .Concat(UninstallToolsGlobalConfig.ScanWinget ? WingetScan.LastScanMessages : []));
 
             propertiesSidebar.StoreAppsEnabled = _anyStoreApps;
             propertiesSidebar.WinFeaturesEnabled = _anyWinFeatures;
