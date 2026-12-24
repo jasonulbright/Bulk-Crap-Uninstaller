@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
 using StoreApps;
 using Windows.ApplicationModel;
@@ -20,19 +21,29 @@ namespace StoreAppHelper
     {
         public IReadOnlyList<PackageRecord> ListPackages(QueryScope scope, bool includeComponents)
         {
-            if (scope != QueryScope.CurrentUser)
-                throw new NotSupportedException("Only the current user can be listed");
-
             var packageManager = new PackageManager();
-            var userSecurityId = WindowsIdentity.GetCurrent().User?.Value;
             var types = includeComponents
                 ? PackageTypes.Main | PackageTypes.Framework | PackageTypes.Resource | PackageTypes.Optional
                 : PackageTypes.Main;
 
-            var results = new List<PackageRecord>();
-            foreach (var package in packageManager.FindPackagesForUserWithPackageTypes(userSecurityId, types))
+            IEnumerable<Package> packages;
+            try
             {
-                var record = TryCreateRecord(package);
+                packages = scope == QueryScope.AllUsers
+                    ? packageManager.FindPackagesWithPackageTypes(types)
+                    : packageManager.FindPackagesForUserWithPackageTypes(WindowsIdentity.GetCurrent().User?.Value, types);
+                // The listing is lazy, so force it here to see an access error
+                packages = packages.ToList();
+            }
+            catch (COMException ex) when (ex.HResult == unchecked((int)0x80070005))
+            {
+                throw new UnauthorizedAccessException(ex.Message, ex);
+            }
+
+            var results = new List<PackageRecord>();
+            foreach (var package in packages)
+            {
+                var record = TryCreateRecord(package, packageManager, scope == QueryScope.AllUsers);
                 if (record != null)
                     results.Add(record);
             }
@@ -41,7 +52,7 @@ namespace StoreAppHelper
 
         public IReadOnlyList<string> ListProvisionedFamilies() => Array.Empty<string>();
 
-        private static PackageRecord TryCreateRecord(Package package)
+        private static PackageRecord TryCreateRecord(Package package, PackageManager packageManager, bool includeUsers)
         {
             try
             {
@@ -63,6 +74,7 @@ namespace StoreAppHelper
                     Signature = GetSignature(package),
                     IsDevelopmentMode = TryGet(() => package.IsDevelopmentMode),
                     InstalledDate = TryGet(() => (DateTimeOffset?)package.InstalledDate),
+                    Users = includeUsers ? ListUsers(packageManager, id.FullName) : Array.Empty<PackageUser>(),
                     IsDisabled = package.Status.Disabled,
                     IsNotAvailable = package.Status.NotAvailable
                 };
@@ -72,6 +84,14 @@ namespace StoreAppHelper
                 Klocman.LogWriter.WriteExceptionToLog(exception);
                 return null;
             }
+        }
+
+        private static IReadOnlyList<PackageUser> ListUsers(PackageManager packageManager, string fullName)
+        {
+            return TryGet(() => (IReadOnlyList<PackageUser>)packageManager.FindUsers(fullName)
+                       .Select(u => new PackageUser(u.UserSecurityId, u.InstallState.ToString()))
+                       .ToList())
+                   ?? Array.Empty<PackageUser>();
         }
 
         /// <summary>
