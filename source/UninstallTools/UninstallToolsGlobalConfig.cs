@@ -58,8 +58,9 @@ namespace UninstallTools
             StockProgramFiles = new[]
             {
                 WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROGRAM_FILES),
-                WindowsTools.GetProgramFilesX86Path()
-            }.Distinct().ToList();
+                WindowsTools.GetProgramFilesX86Path(),
+                GetProgramFilesArmPath()
+            }.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
 
             // JunkSearchDirs --------------
             var localData = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_LOCAL_APPDATA);
@@ -215,6 +216,19 @@ namespace UninstallTools
         ///     Built-in program files paths.
         /// </summary>
         internal static IEnumerable<string> StockProgramFiles { get; }
+
+        /// <summary>
+        ///     Program Files folder of ARM64 applications on ARM64 Windows, usually "Program Files (Arm)". Null if it can't be determined.
+        /// </summary>
+        private static string GetProgramFilesArmPath()
+        {
+            var fromEnvironment = Environment.GetEnvironmentVariable("ProgramFiles(Arm)");
+            if (!string.IsNullOrWhiteSpace(fromEnvironment))
+                return fromEnvironment;
+
+            var root = Path.GetPathRoot(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROGRAM_FILES));
+            return string.IsNullOrEmpty(root) ? null : Path.Combine(root, "Program Files (Arm)");
+        }
 
         public static bool UseQuietUninstallDaemon { get; set; }
 
