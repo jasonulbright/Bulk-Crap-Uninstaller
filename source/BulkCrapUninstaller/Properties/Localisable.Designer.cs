@@ -692,6 +692,24 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The list of detected leftovers will be lost. The items stay on your computer and can only be found again by running a new scan..
+        /// </summary>
+        internal static string MessageBoxes_ConfirmCloseJunkWindow_Details {
+            get {
+                return ResourceManager.GetString("MessageBoxes_ConfirmCloseJunkWindow_Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close the window without removing anything?.
+        /// </summary>
+        internal static string MessageBoxes_ConfirmCloseJunkWindow_Message {
+            get {
+                return ResourceManager.GetString("MessageBoxes_ConfirmCloseJunkWindow_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Removing items marked with confidence lower than Good can be very dangerous! It is recommended that you verify that every single item is safe to delete..
         /// </summary>
         internal static string MessageBoxes_ConfirmLowConfidenceQuestion_Details {

@@ -118,6 +118,16 @@ namespace BulkCrapUninstaller.Functions
             { StartPosition = FormStartPosition.CenterParent, AlwaysOnTop = true });
         }
 
+        internal static bool ConfirmCloseJunkWindow(Form owner)
+        {
+            return CustomMessageBox.ShowDialog(owner ?? DefaultOwner,
+                new CmbBasicSettings(Localisable.MessageBoxes_Title_Junk_Leftover_removal,
+                    Localisable.MessageBoxes_ConfirmCloseJunkWindow_Message,
+                    Localisable.MessageBoxes_ConfirmCloseJunkWindow_Details,
+                    SystemIcons.Question, Buttons.ButtonYes, Buttons.ButtonNo)) ==
+                   CustomMessageBox.PressedButton.Middle;
+        }
+
         internal static bool ConfirmLowConfidenceQuestion(Form owner)
         {
             return CustomMessageBox.ShowDialog(owner ?? DefaultOwner,
