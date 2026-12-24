@@ -41,7 +41,8 @@ namespace UninstallTools.Junk.Finders
         /// </summary>
         public static bool CheckIfDirIsStillUsed(string location, IEnumerable<string> otherInstallLocations)
         {
-            return !string.IsNullOrEmpty(location) && otherInstallLocations.Any(x => x.TrimEnd('\\').StartsWith(location, StringComparison.InvariantCultureIgnoreCase));
+            return !string.IsNullOrWhiteSpace(location)
+                   && otherInstallLocations.Any(x => PathTools.IsPathAtOrInside(location, x));
         }
 
         private static readonly string FullWindowsDirectoryName = PathTools.GetWindowsDirectory().FullName;

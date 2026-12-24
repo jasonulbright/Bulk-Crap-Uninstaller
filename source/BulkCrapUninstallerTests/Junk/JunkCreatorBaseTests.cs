@@ -103,6 +103,14 @@ namespace BulkCrapUninstallerTests.Junk
             Assert.IsFalse(JunkCreatorBase.CheckIfDirIsStillUsed(string.Empty, [@"C:\Apps\Suite"]));
         }
 
+        [TestMethod]
+        public void CheckIfDirIsStillUsed_SiblingWithSamePrefix_ReturnsFalse()
+        {
+            Assert.IsFalse(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\App", [@"C:\App2\Module"]));
+            Assert.IsFalse(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\App", [@"C:\Application"]));
+            Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\App", [@"C:\App\Module"]));
+        }
+
         private sealed class TestCreator : JunkCreatorBase
         {
             public override string CategoryName => "Test";
