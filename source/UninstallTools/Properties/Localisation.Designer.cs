@@ -448,6 +448,24 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Greater than.
+        /// </summary>
+        internal static string FilterComparisonMethod_GreaterThan {
+            get {
+                return ResourceManager.GetString("FilterComparisonMethod_GreaterThan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Less than.
+        /// </summary>
+        internal static string FilterComparisonMethod_LessThan {
+            get {
+                return ResourceManager.GetString("FilterComparisonMethod_LessThan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Regex.
         /// </summary>
         internal static string FilterComparisonMethod_Regex {

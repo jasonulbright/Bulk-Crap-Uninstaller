@@ -328,6 +328,14 @@
   <data name="FilterComparisonMethod_Equals" xml:space="preserve">
     <value>Equals</value>
   </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Greater than</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Less than</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
   <data name="FilterComparisonMethod_Regex" xml:space="preserve">
     <value>Regex</value>
   </data>

@@ -15,6 +15,8 @@ namespace UninstallTools.Lists
         [LocalisedName(typeof (Localisation), "FilterComparisonMethod_Contains")] Contains,
         [LocalisedName(typeof (Localisation), "FilterComparisonMethod_StartsWith")] StartsWith,
         [LocalisedName(typeof (Localisation), "FilterComparisonMethod_EndsWith")] EndsWith,
-        [LocalisedName(typeof (Localisation), "FilterComparisonMethod_Regex")] Regex
+        [LocalisedName(typeof (Localisation), "FilterComparisonMethod_Regex")] Regex,
+        [LocalisedName(typeof (Localisation), "FilterComparisonMethod_GreaterThan")] GreaterThan,
+        [LocalisedName(typeof (Localisation), "FilterComparisonMethod_LessThan")] LessThan
     }
 }
