@@ -32,7 +32,7 @@ If you want to get the latest features and fixes as soon as they are available, 
 ## System requirements
 #### BCUninstaller v6
 - Earliest supported OS: Windows 10 (may work on Windows 7)
-- Requirements: .NET 10 desktop runtime (not needed for portable)
+- Requirements: .NET 10 desktop runtime to run (not needed for the portable version). The .NET 10 SDK is needed to build BCU from source.
 
 To get this version download the latest release from the links below.
 
@@ -59,8 +59,45 @@ To get this version compile the [legacy 4.x branch](https://github.com/BCUninsta
 ## How can I help?
 Please check the [contribution](CONTRIBUTING.md) notes!
 
+## Command line
+BCU ships with `BCU-console.exe`, a command line tool for scripts and unattended runs. It lists, exports and uninstalls applications, and prints JSON when asked.
+
+```
+BCU-console list --name "Contoso" --format=json
+BCU-console uninstall --name "Contoso Editor" --exact --dry-run
+BCU-console uninstall "C:\lists\old-tools.bcul" /Q /N /J=VeryGood
+BCU-console export apps.json /F=json
+```
+
+- Results go to standard output. Progress, warnings and errors go to standard error. With `/F=json` standard output holds one JSON document and nothing else.
+- `help`, `--version`, `list`, `export` and `uninstall` with `--dry-run` (or `/N`) run without administrator rights. `uninstall` without a dry run needs an elevated prompt and exits with 740 otherwise.
+- Always run `uninstall` with `--dry-run` first to see what would run. Without `/U` the tool asks before it uninstalls.
+- Exit codes are fixed: 0 success, 2 some failed, 3 all failed, 4 ambiguous selection, 87 invalid syntax, 740 needs elevation, 1168 no match, 1223 cancelled.
+- Commands to scan and remove leftovers (`junk scan`, `junk remove`) are in review and are not part of the released tool yet.
+
+The full guide is in [doc/console.md](doc/console.md).
+
+## Documentation
+- [Command line guide](doc/console.md)
+- [Windows Store apps, winget, Scoop and Chocolatey](doc/package-managers.md)
+- [How leftovers are found and what protects your data](doc/leftovers.md)
+- [Settings added since version 6.3](doc/settings.md)
+- [The full manual](doc/BCU_manual.html) (written for older versions, see the notes in the guides above where behavior changed)
+
 ## Compiling
-Development is done on Visual Studio 2022. The solution should just load and build without doing anything extra, provided necessary VS features are installed.
+Building needs the .NET 10 SDK. `global.json` pins SDK 10, so a newer feature band is accepted. Visual Studio 2026 (version 18.0 or later) loads the solution without extra steps, provided the `.NET desktop development` and `Desktop development with C++` workloads are installed.
+
+From a command prompt in the repository folder:
+
+```
+dotnet build source\BulkCrapUninstaller.sln
+dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj
+```
+
+The first build downloads NuGet packages, including the ones for the winget helper, so it needs network access or a filled package cache. The C++ launcher is not part of the `dotnet build` solution build. Build it with Visual Studio MSBuild, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Continuous integration (`.github/workflows/ci.yaml`) builds and tests on `windows-2022` for every pull request and every push to `master`.
+
 The installer is compiled with InnoSetup v6.4. To make a release you have to first run the `publish.bat` script.
 
 ## Screenshots
