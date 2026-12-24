@@ -51,6 +51,36 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(0, CountProcessesWithCommandLine(marker), "The helper or its child is still running");
         }
 
+        [TestMethod]
+        public void RunHelper_ReturnsExitCodeOfFailedHelper()
+        {
+            var result = FactoryTools.RunHelper(CmdPath, "/c exit 3", TimeSpan.FromSeconds(30));
+
+            Assert.IsTrue(result.Started);
+            Assert.IsTrue(result.Finished);
+            Assert.AreEqual(3, result.ExitCode);
+            Assert.IsNotNull(result.Output);
+        }
+
+        [TestMethod]
+        public void RunHelper_ReportsMissingFileAsNotStarted()
+        {
+            var result = FactoryTools.RunHelper(@"C:\missing\helper.exe", "", TimeSpan.FromSeconds(5));
+
+            Assert.IsFalse(result.Started);
+            Assert.IsFalse(result.Finished);
+        }
+
+        [TestMethod]
+        public void RunHelper_ReportsHelperThatExceedsTimeoutAsNotFinished()
+        {
+            var result = FactoryTools.RunHelper(CmdPath, "/c ping -n 40 127.0.0.77 > nul", TimeSpan.FromMilliseconds(1000));
+
+            Assert.IsTrue(result.Started);
+            Assert.IsFalse(result.Finished);
+            Assert.IsNull(result.Output);
+        }
+
         private static int CountProcessesWithCommandLine(string marker)
         {
             using var searcher = new System.Management.ManagementObjectSearcher(

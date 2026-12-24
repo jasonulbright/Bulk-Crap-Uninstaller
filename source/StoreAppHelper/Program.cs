@@ -16,51 +16,88 @@ namespace StoreAppHelper
         [STAThread]
         private static int Main(string[] args)
         {
-            if (args.Length == 0)
+            var command = HelperCommand.Parse(args);
+            if (command.Verb == HelperVerb.Invalid)
+            {
+                Console.Error.WriteLine(command.Problem);
                 return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
+            }
 
             HelperTools.SetupEncoding();
 
-            if (args.Length == 1 && string.Equals(args[0], @"/query", StringComparison.OrdinalIgnoreCase))
+            switch (command.Verb)
             {
-                try
-                {
-                    var result = AppManager.QueryApps(new WinRtPackageCatalog());
-                    foreach (var app in result)
-                        Console.WriteLine(LegacyAppFormat.Format(app));
-                    return (int)ResultWin32.ERROR_SUCCESS;
-                }
-                catch (IOException ex)
-                {
-                    LogWriter.WriteExceptionToLog(ex);
-                    return (int)HelperTools.ExtractHrefCode(ex);
-                }
-                catch (Exception ex)
-                {
-                    LogWriter.WriteExceptionToLog(ex);
-                    return (int)ResultWin32.ERROR_FUNCTION_FAILED;
-                }
+                case HelperVerb.Query:
+                    return RunQuery(command);
+                case HelperVerb.LegacyQuery:
+                    return RunLegacyQuery();
+                case HelperVerb.LegacyUninstall:
+                    return RunLegacyUninstall(command.FullName);
+                default:
+                    return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
             }
+        }
 
-            if (args.Length == 2 && string.Equals(args[0], @"/uninstall", StringComparison.OrdinalIgnoreCase))
+        private static int RunQuery(HelperCommand command)
+        {
+            try
             {
-                try
-                {
-                    AppManager.UninstallApp(args[1]);
-                    return (int)ResultWin32.ERROR_SUCCESS;
-                }
-                catch (IOException ex)
-                {
-                    return (int)HelperTools.ExtractHrefCode(ex);
-                }
-                catch (Exception ex)
-                {
-                    LogWriter.WriteExceptionToLog(ex);
-                    return (int)ResultWin32.ERROR_FUNCTION_FAILED;
-                }
+                var packages = new WinRtPackageCatalog().ListPackages(command.Scope, command.IncludeComponents);
+                foreach (var package in packages)
+                    Console.WriteLine(StoreAppProtocol.WritePackage(package));
+                return (int)ResultWin32.ERROR_SUCCESS;
             }
+            catch (Exception ex)
+            {
+                LogWriter.WriteExceptionToLog(ex);
+                var code = ex is NotSupportedException ? (int)ResultWin32.ERROR_NOT_SUPPORTED
+                    : ex is UnauthorizedAccessException ? (int)ResultWin32.ERROR_ACCESS_DENIED
+                    : ex is IOException ? (int)HelperTools.ExtractHrefCode(ex)
+                    : (int)ResultWin32.ERROR_FUNCTION_FAILED;
+                var kind = ex is UnauthorizedAccessException ? "AccessDenied" : ex is NotSupportedException ? "NotSupported" : "Failed";
+                Console.WriteLine(StoreAppProtocol.WriteError(
+                    new ProtocolError(StoreAppProtocol.FormatHResult(code), ex.Message, kind)));
+                return code;
+            }
+        }
 
-            return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
+        private static int RunLegacyQuery()
+        {
+            try
+            {
+                var result = AppManager.QueryApps(new WinRtPackageCatalog());
+                foreach (var app in result)
+                    Console.WriteLine(LegacyAppFormat.Format(app));
+                return (int)ResultWin32.ERROR_SUCCESS;
+            }
+            catch (IOException ex)
+            {
+                LogWriter.WriteExceptionToLog(ex);
+                return (int)HelperTools.ExtractHrefCode(ex);
+            }
+            catch (Exception ex)
+            {
+                LogWriter.WriteExceptionToLog(ex);
+                return (int)ResultWin32.ERROR_FUNCTION_FAILED;
+            }
+        }
+
+        private static int RunLegacyUninstall(string fullName)
+        {
+            try
+            {
+                AppManager.UninstallApp(fullName);
+                return (int)ResultWin32.ERROR_SUCCESS;
+            }
+            catch (IOException ex)
+            {
+                return (int)HelperTools.ExtractHrefCode(ex);
+            }
+            catch (Exception ex)
+            {
+                LogWriter.WriteExceptionToLog(ex);
+                return (int)ResultWin32.ERROR_FUNCTION_FAILED;
+            }
         }
     }
 }
