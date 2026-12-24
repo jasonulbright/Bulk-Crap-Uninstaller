@@ -109,6 +109,8 @@ These options change what the scan reads. They are valid for `list`, `export`, `
 
 A winget scan that could not finish (the helper program is missing or fails, or the source data could not be read) is reported as a failed source, in the same way as the Store scan. See exit code 6. The warning is printed for every command.
 
+The registry scan reads the uninstall keys in `HKLM` and `HKCU`. If one of these keys cannot be opened or listed, the registry is a failed source: all applications that are registered there are missing. See exit code 6. If only the uninstall key of a single application cannot be read, for example because access is denied, the tool prints a warning with the number of such keys and continues. That is not a failed source and does not change the exit code.
+
 ## Switches
 | Switch | Long form | Meaning |
 |---|---|---|
@@ -207,7 +209,7 @@ if ($result.ExitCode -eq 0) { $result.Matched | Format-Table DisplayName, Comman
 | 3 | AllFailed | Every selected uninstaller failed, or none was run. |
 | 4 | AmbiguousMatch | The selection matched more than one application and `--all` was not given. Nothing changed. |
 | 5 | NothingRemoved | `junk remove` found items, and every one that was not already removed is protected (system folders, drive roots, files of installed applications). Nothing was removed and protected items remain. |
-| 6 | IncompleteScan | A source of installed applications could not be read. It threw an error, or its helper program is missing, failed or timed out. A winget scan that was asked for could not finish. The list of installed applications is incomplete. `junk remove` stops before it looks for leftovers, also with `--dry-run`. `uninstall` with `/J` skips the leftover cleanup. `junk scan` still lists its items, for review, and exits with 6. Without elevation some sources cannot be read at all. So this code can mean that `junk scan` or `junk remove --dry-run` needs an elevated prompt. |
+| 6 | IncompleteScan | A source of installed applications could not be read. It threw an error, or its helper program is missing, failed or timed out. A winget scan that was asked for could not finish. The list of installed applications is incomplete. `junk remove` stops before it looks for leftovers, also with `--dry-run`. `uninstall` with `/J` skips the leftover cleanup. `junk scan` still lists its items, for review, and exits with 6. Without elevation some sources cannot be read at all. So this code can mean that `junk scan` or `junk remove --dry-run` needs an elevated prompt. A registry key that holds the uninstall keys (in `HKLM` or `HKCU`) and could not be read is also a failed source. For this source `list`, `export` and `uninstall` without `/J` exit with 6 too: the applications that were found are still listed or uninstalled, and 6 replaces 0 and 1168. |
 | 13 | UnexpectedError | Unexpected error. |
 | 87 | InvalidSyntax | Invalid command, option, option value or file. Earlier versions used 1. |
 | 740 | NotElevated | The command needs administrator rights and the tool did not start elevated. |

@@ -1451,7 +1451,8 @@ namespace BulkCrapUninstaller.Forms
             _anyTweaks = _listView.AllUninstallers.Any(x => x.IsScriptTweak);
 
             _storeScanNotice.Update(
-                (UninstallToolsGlobalConfig.ScanStoreApps ? StoreAppFactory.LastScanMessages : [])
+                (UninstallToolsGlobalConfig.ScanRegistry ? RegistryFactory.LastScan.Messages : [])
+                .Concat(UninstallToolsGlobalConfig.ScanStoreApps ? StoreAppFactory.LastScanMessages : [])
                 .Concat(UninstallToolsGlobalConfig.ScanWinget ? WingetScan.LastScanMessages : []));
 
             propertiesSidebar.StoreAppsEnabled = _anyStoreApps;

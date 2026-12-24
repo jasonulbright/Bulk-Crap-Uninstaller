@@ -6,9 +6,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security;
+using System.Threading;
 using Klocman.Extensions;
 using Klocman.IO;
 using Klocman.Tools;
@@ -45,35 +47,84 @@ namespace UninstallTools.Factory
             @"SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall";
 
         private readonly IEnumerable<Guid> _windowsInstallerValidGuids;
+        private readonly IEnumerable<IUninstallKeyRoot> _roots;
+        private readonly Func<RegistryKey, bool, ApplicationUninstallerEntry> _createEntry;
 
         public RegistryFactory(IEnumerable<Guid> windowsInstallerValidGuids)
         {
             _windowsInstallerValidGuids = windowsInstallerValidGuids;
+            _createEntry = TryCreateFromRegistry;
         }
+
+        /// <summary>
+        /// For tests: read the given keys instead of the registry of this computer.
+        /// </summary>
+        internal RegistryFactory(IEnumerable<Guid> windowsInstallerValidGuids, IEnumerable<IUninstallKeyRoot> roots,
+            Func<RegistryKey, bool, ApplicationUninstallerEntry> createEntry) : this(windowsInstallerValidGuids)
+        {
+            _roots = roots;
+            if (createEntry != null)
+                _createEntry = createEntry;
+        }
+
+        /// <summary>
+        /// What the last scan of any instance could not read. Empty if that scan was complete, or if the
+        /// registry scan is off.
+        /// </summary>
+        public static RegistryScanSummary LastScan { get; private set; } = RegistryScanSummary.Empty;
+
+        /// <summary>
+        /// What the last scan of this instance could not read.
+        /// </summary>
+        public RegistryScanSummary ScanSummary { get; private set; } = RegistryScanSummary.Empty;
+
+        internal static void ClearLastScan() => LastScan = RegistryScanSummary.Empty;
+
+        private static bool IsAccessError(Exception ex) =>
+            ex is SecurityException or UnauthorizedAccessException or IOException;
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
         {
             var uninstallerRegistryKeys = new List<KeyValuePair<RegistryKey, bool>>();
+            var failedKeys = new List<string>();
+            var unreadableEntries = 0;
 
             progressCallback(new ListGenerationProgress(0, -1, Localisation.Progress_Registry_Gathering));
 
-            foreach (var kvp in GetParentRegistryKeys())
+            foreach (var root in _roots ?? GetParentRegistryKeys())
             {
                 try
                 {
-                    uninstallerRegistryKeys.AddRange(
-                        kvp.Key.GetSubKeyNames()
-                            .Select(subkeyName => OpenSubKeySafe(kvp.Key, subkeyName))
-                            .Where(subkey => subkey != null)
-                            .Select(subkey => new KeyValuePair<RegistryKey, bool>(subkey, kvp.Value)));
+                    if (!root.Open())
+                        continue;
+
+                    foreach (var subkeyName in root.GetSubKeyNames())
+                    {
+                        RegistryKey subkey;
+                        try
+                        {
+                            subkey = root.OpenSubKey(subkeyName);
+                        }
+                        catch (Exception ex) when (IsAccessError(ex))
+                        {
+                            // One application key that can not be opened must not hide the other applications
+                            unreadableEntries++;
+                            Trace.WriteLine($@"Failed to open registry key {root.Name}\{subkeyName} - {ex}");
+                            continue;
+                        }
+
+                        if (subkey != null)
+                            uninstallerRegistryKeys.Add(new KeyValuePair<RegistryKey, bool>(subkey, root.Is64Bit));
+                    }
                 }
-                catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
+                catch (Exception ex) when (IsAccessError(ex))
                 {
-                    Trace.WriteLine($@"Failed to enumerate registry key {kvp.Key.Name} - {ex}");
+                    Trace.WriteLine($@"Failed to enumerate registry key {root.Name} - {ex}");
+                    failedKeys.Add(string.Format(CultureInfo.CurrentCulture, Localisation.Registry_Scan_KeyFailed, root.Name, ex.Message));
                 }
                 finally
                 {
-                    kvp.Key.Close();
+                    root.Close();
                 }
             }
 
@@ -81,9 +132,14 @@ namespace UninstallTools.Factory
             {
                 try
                 {
-                    var entry = TryCreateFromRegistry(data.Key, data.Value);
+                    var entry = _createEntry(data.Key, data.Value);
                     if (entry != null)
                         state.Add(entry);
+                }
+                catch (Exception ex) when (IsAccessError(ex))
+                {
+                    Interlocked.Increment(ref unreadableEntries);
+                    Trace.WriteLine($@"Failed to read reg entry {data.Key.Name} - {ex}");
                 }
                 catch (Exception ex)
                 {
@@ -116,7 +172,12 @@ namespace UninstallTools.Factory
 
             workSpreader.Start(dataBuckets, progressCallback);
 
-            return workSpreader.Join().SelectMany(x => x).ToList();
+            var results = workSpreader.Join().SelectMany(x => x).ToList();
+
+            ScanSummary = new RegistryScanSummary(failedKeys, unreadableEntries);
+            LastScan = ScanSummary;
+
+            return results;
         }
 
         private static string GetAboutUrl(RegistryKey uninstallerKey)
@@ -261,47 +322,27 @@ namespace UninstallTools.Factory
             return Convert.ToInt32(uninstallerKey.GetValue("NoRemove", 0)) != 0;
         }
 
-        private static RegistryKey OpenSubKeySafe(RegistryKey baseKey, string name, bool writable = false)
+        private static IEnumerable<IUninstallKeyRoot> GetParentRegistryKeys()
         {
-            try
-            {
-                return baseKey.OpenSubKey(name, writable);
-            }
-            catch (SecurityException)
-            {
-                return null;
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return null;
-            }
-            catch (IOException)
-            {
-                return null;
-            }
-        }
-
-        private static IEnumerable<KeyValuePair<RegistryKey, bool>> GetParentRegistryKeys()
-        {
-            var keysToCheck = new List<KeyValuePair<RegistryKey, bool>>();
+            var keysToCheck = new List<IUninstallKeyRoot>();
 
             var hklm = Registry.LocalMachine;
             var hkcu = Registry.CurrentUser;
 
             if (ProcessTools.Is64BitProcess)
             {
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hklm, RegUninstallersKeyDirect), true));
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hkcu, RegUninstallersKeyDirect), true));
+                keysToCheck.Add(new RegistryUninstallKeyRoot(hklm, RegUninstallersKeyDirect, true));
+                keysToCheck.Add(new RegistryUninstallKeyRoot(hkcu, RegUninstallersKeyDirect, true));
 
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hklm, RegUninstallersKeyWow), false));
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hkcu, RegUninstallersKeyWow), false));
+                keysToCheck.Add(new RegistryUninstallKeyRoot(hklm, RegUninstallersKeyWow, false));
+                keysToCheck.Add(new RegistryUninstallKeyRoot(hkcu, RegUninstallersKeyWow, false));
             }
             else
             {
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hklm, RegUninstallersKeyDirect), false));
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hkcu, RegUninstallersKeyDirect), false));
+                keysToCheck.Add(new RegistryUninstallKeyRoot(hklm, RegUninstallersKeyDirect, false));
+                keysToCheck.Add(new RegistryUninstallKeyRoot(hkcu, RegUninstallersKeyDirect, false));
             }
-            return keysToCheck.Where(x => x.Key != null);
+            return keysToCheck;
         }
 
         private static UninstallerType GetUninstallerType(RegistryKey uninstallerKey)

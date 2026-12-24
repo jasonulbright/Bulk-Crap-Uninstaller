@@ -643,6 +643,12 @@
   <data name="StoreApps_ScanFailed" xml:space="preserve">
     <value>Searching for Windows Store apps failed ({0}). The list of Store apps is incomplete.</value>
   </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>The registry key {0} could not be read ({1}). The applications that are registered there are not listed.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>{0} uninstall key(s) in the registry could not be read. Their applications are not listed.</value>
+  </data>
   <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
     <value>Administrator rights are needed to list the Store apps of all users. Only the Store apps of the current user are shown.</value>
   </data>
