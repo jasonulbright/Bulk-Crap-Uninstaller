@@ -38,6 +38,11 @@ jobs:
            -p:SelfContained=False -p:PublishReadyToRun=false -p:PublishTrimmed=False
            -p:PublishProtocol=FileSystem -p:PublishDir="${{ github.workspace }}\bin\publish"
 
+    - name: Build x64 and ARM64
+      run: |
+           dotnet build source\BulkCrapUninstaller.sln --configuration Release -p:Platform=x64
+           dotnet build source\BulkCrapUninstaller.sln --configuration Release -p:Platform=ARM64
+
     - name: Build launcher
       run: >
            msbuild "source\BCU-launcher\BCU-launcher.vcxproj" /t:Build /p:Configuration=Release /p:Platform=Win32 /m /verbosity:minimal
