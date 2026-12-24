@@ -152,6 +152,10 @@ namespace UninstallTools.Lists
                 ? ComparisonTargetInfo.ComparisonTargets.Where(x => x.IsOrderedValue)
                 : new[] {TargetProperty};
 
+            // A text such as "1.5" is a size and, in many cultures, also a date. In a search in all properties the size wins.
+            if (allTargets && TryParseSizeInKb(FilterText, out _))
+                targets = targets.Where(x => x.ValueType != typeof(DateTime));
+
             bool? result = null;
 
             foreach (var target in targets)
@@ -235,14 +239,21 @@ namespace UninstallTools.Lists
                    || DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out date);
         }
 
-        // A whole number counts as a version with one part, so that "5" is less than "5.1" and "10" is greater than "9.5"
-        private static bool TryParseVersion(string text, out Version version)
+        /// <summary>
+        ///     Read the leading numeric parts of a version, at most four. A suffix such as "-beta" or " (64-bit)" is ignored,
+        ///     so "10.0-beta" is greater than "9.5". A whole number counts as a version with one part.
+        /// </summary>
+        internal static bool TryParseVersion(string text, out Version version)
         {
-            text = text.Trim();
-            if (text.Length > 0 && text.All(char.IsAsciiDigit))
-                text += ".0";
+            version = null;
+            var match = Regex.Match(text ?? string.Empty, @"^\s*[vV]?(\d+(?:\.\d+){0,3})", RegexOptions.CultureInvariant);
+            if (!match.Success) return false;
 
-            return Version.TryParse(text, out version);
+            var number = match.Groups[1].Value;
+            if (!number.Contains('.'))
+                number += ".0";
+
+            return Version.TryParse(number, out version);
         }
 
         public bool Enabled { get; set; } = true;

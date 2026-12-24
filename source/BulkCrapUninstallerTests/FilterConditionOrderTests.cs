@@ -78,6 +78,11 @@ namespace BulkCrapUninstallerTests
         [DataRow("10", "9.5", true)]
         [DataRow("5", "5.1", false)]
         [DataRow("120.0.6099.71", "100", true)]
+        [DataRow("10.0-beta", "9.5", true)]
+        [DataRow("9.5", "10.0-beta", false)]
+        [DataRow("v2.10 (64-bit)", "2.9", true)]
+        [DataRow("1.2.3.4.5", "1.2.3.10", false)]
+        [DataRow("3.0rc1", "3.0", false)]
         public void GreaterThan_Version_ComparesByParts(string version, string filterText, bool expected)
         {
             var entry = Entry(version: version);
@@ -116,6 +121,28 @@ namespace BulkCrapUninstallerTests
             Assert.IsFalse(Test(entry, ComparisonMethod.GreaterThan, "800", null));
             Assert.IsTrue(Test(entry, ComparisonMethod.GreaterThan, "2024-01-01", null));
             Assert.IsNull(Test(entry, ComparisonMethod.GreaterThan, "apple", null));
+        }
+
+        [TestMethod]
+        [DataRow("1.5")]
+        [DataRow("1,5")]
+        public void AllProperties_TextThatIsSizeAndDate_IsReadAsSizeOnly(string filterText)
+        {
+            var previous = System.Threading.Thread.CurrentThread.CurrentCulture;
+            System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+            try
+            {
+                // 1 MB, installed next year: later than every date the text could mean, but smaller than 1.5 MB
+                var entry = Entry(sizeKb: 1024, installDate: new DateTime(DateTime.Now.Year + 1, 6, 1));
+
+                Assert.IsFalse(Test(entry, ComparisonMethod.GreaterThan, filterText, null));
+                Assert.IsTrue(Test(entry, ComparisonMethod.LessThan, filterText, null));
+                Assert.IsNull(Test(Entry(installDate: new DateTime(DateTime.Now.Year + 1, 6, 1)), ComparisonMethod.GreaterThan, filterText, null));
+            }
+            finally
+            {
+                System.Threading.Thread.CurrentThread.CurrentCulture = previous;
+            }
         }
 
         [TestMethod]

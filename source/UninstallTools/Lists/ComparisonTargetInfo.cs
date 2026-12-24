@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Klocman.IO;
-using Klocman.IO;
 using Klocman.Localising;
 using UninstallTools.Properties;
 
