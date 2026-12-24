@@ -117,6 +117,14 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.Comment))]
         public string Comment { get; set; }
 
+        /// <summary>
+        ///     Product code that winget uses to find this package, for example Exiv2.Exiv2_Microsoft.Winget.Source_8wekyb3d8bbwe.
+        ///     Empty if the entry is not uninstalled through winget.
+        /// </summary>
+        [ComparisonTarget]
+        [LocalisedName(typeof(Localisation), nameof(Localisation.WingetProductCode))]
+        public string WingetProductCode { get; set; }
+
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.CustomNote))]
         public string CustomNote
