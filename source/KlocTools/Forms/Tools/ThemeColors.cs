@@ -4,6 +4,7 @@
 */
 
 using System.Drawing;
+using System.Windows.Forms;
 
 namespace Klocman.Forms.Tools
 {
@@ -41,6 +42,54 @@ namespace Klocman.Forms.Tools
             return IsDark(background)
                 ? Color.FromArgb(255, 138, 101)
                 : Color.FromArgb(180, 40, 0);
+        }
+
+        /// <summary>
+        /// Color of a hyperlink. It has a contrast of at least 4.5:1 on white, on the light control color and
+        /// on the dark window and control colors.
+        /// </summary>
+        public static Color LinkColor(Color background)
+        {
+            return IsDark(background)
+                ? Color.FromArgb(140, 196, 255)
+                : Color.FromArgb(0, 0, 255);
+        }
+
+        /// <summary>
+        /// Color of a visited hyperlink. Same contrast limits as <see cref="LinkColor"/>.
+        /// </summary>
+        public static Color VisitedLinkColor(Color background)
+        {
+            return IsDark(background)
+                ? Color.FromArgb(210, 180, 255)
+                : Color.FromArgb(128, 0, 128);
+        }
+
+        /// <summary>
+        /// Set the link colors of every <see cref="LinkLabel"/> in the control tree for the background of
+        /// the label.
+        /// </summary>
+        public static void ApplyLinkColors(Control root)
+        {
+            if (root == null) return;
+            foreach (Control child in root.Controls)
+            {
+                if (child is LinkLabel link)
+                {
+                    var background = EffectiveBackColor(link);
+                    link.LinkColor = LinkColor(background);
+                    link.ActiveLinkColor = LinkColor(background);
+                    link.VisitedLinkColor = VisitedLinkColor(background);
+                }
+                ApplyLinkColors(child);
+            }
+        }
+
+        private static Color EffectiveBackColor(Control control)
+        {
+            for (var c = control; c != null; c = c.Parent)
+                if (c.BackColor.A == 255) return c.BackColor;
+            return SystemColors.Control;
         }
 
         /// <summary>

@@ -18,6 +18,8 @@ namespace BulkCrapUninstaller.Forms
 
             if (DesignMode) return;
 
+            Klocman.Forms.Tools.ThemeColors.ApplyLinkColors(this);
+
             var version = Program.AssemblyVersion;
             labelTitle.Text = string.Format(Program.IsAfterUpgrade ? Localisable.NewsPopup_UpdatedTitle : Localisable.NewsPopup_FirstStartTitle,
                 version.Major + "." + version.Minor + (version.Build > 0 ? "." + version.Build : string.Empty));
