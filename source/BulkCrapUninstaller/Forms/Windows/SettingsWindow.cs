@@ -108,6 +108,7 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(checkBoxOculus, x => x.ScanOculus, this);
             _settings.BindControl(checkBoxScanWinFeatures, x => x.ScanWinFeatures, this);
             _settings.BindControl(checkBoxScanWinUpdates, x => x.ScanWinUpdates, this);
+            SetupStoreAppSettings();
 
             _settings.BindControl(checkBoxScanDrives, x => x.ScanDrives, this);
             _settings.BindControl(checkBoxScanRegistry, x => x.ScanRegistry, this);

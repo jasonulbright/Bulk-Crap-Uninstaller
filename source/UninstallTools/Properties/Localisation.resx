@@ -658,4 +658,49 @@
   <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
     <value>The app was removed, but Windows can still install it for new users.</value>
   </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Store app scope</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Store package type</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Store package family</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Store app data size (this user)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>This user</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>This user and {0} more</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Other users ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Not installed for any user (staged)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0}, and new users</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Framework</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Resource package</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>Optional package</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Bundle</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (development mode)</value>
+  </data>
 </root>

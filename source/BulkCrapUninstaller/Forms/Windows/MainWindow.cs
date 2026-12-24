@@ -46,6 +46,7 @@ namespace BulkCrapUninstaller.Forms
         public static CertificateCache CertificateCache { get; } = new(CertificateCacheFilename);
 
         private readonly UninstallerListViewUpdater _listView;
+        private readonly StoreScanNotice _storeScanNotice;
         private readonly SettingTools _setMan;
         private readonly WindowStyleController _styleController;
         private readonly AppUninstaller _appUninstaller;
@@ -82,6 +83,7 @@ namespace BulkCrapUninstaller.Forms
 
             // Setup settings
             _setMan = new SettingTools(Settings.Default.SettingBinder, this);
+            StoreAppListColumns.Add(uninstallerObjectListView);
             _setMan.LoadSettings();
             BindControlsToSettings();
 
@@ -122,6 +124,7 @@ namespace BulkCrapUninstaller.Forms
             _uninstallerListPostProcesser.UninstallerPostprocessingProgressUpdate += UpdateStatusbarOnPostprocessingUpdate;
             _uninstallerListPostProcesser.UninstallerFileLock = _appUninstaller.PublicUninstallLock;
             _listView.ListRefreshIsRunningChanged += listView_ListRefreshIsRunningChanged;
+            _storeScanNotice = new StoreScanNotice(statusStrip1);
 
             // Filter changed events
             advancedFilters1.CurrentListChanged += RefreshSidebarVisibility;
@@ -291,6 +294,8 @@ namespace BulkCrapUninstaller.Forms
 
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanSteam = y.NewValue, x => x.ScanSteam, this);
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanStoreApps = y.NewValue, x => x.ScanStoreApps, this);
+            _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanStoreAppsAllUsers = y.NewValue, x => x.ScanStoreAppsAllUsers, this);
+            _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanStoreAppComponents = y.NewValue, x => x.ScanStoreAppComponents, this);
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanWinFeatures = y.NewValue, x => x.ScanWinFeatures, this);
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanWinUpdates = y.NewValue, x => x.ScanWinUpdates, this);
 
@@ -1439,6 +1444,8 @@ namespace BulkCrapUninstaller.Forms
             _anyUpdates = _listView.AllUninstallers.Any(x => x.IsUpdate);
             _anyInvalid = _listView.AllUninstallers.Any(x => !x.IsValid);
             _anyTweaks = _listView.AllUninstallers.Any(x => x.IsScriptTweak);
+
+            _storeScanNotice.Update(UninstallToolsGlobalConfig.ScanStoreApps ? StoreAppFactory.LastScanMessages : []);
 
             propertiesSidebar.StoreAppsEnabled = _anyStoreApps;
             propertiesSidebar.WinFeaturesEnabled = _anyWinFeatures;

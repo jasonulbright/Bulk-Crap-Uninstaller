@@ -179,6 +179,46 @@ namespace UninstallTools
         public StoreApps.PackageRecord StorePackage { get; set; }
 
         /// <summary>
+        ///     Who has the Store app installed. Empty for other entries, or if the scan could not tell.
+        /// </summary>
+        [ComparisonTarget]
+        [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppScope))]
+        public string StoreAppScope => StoreAppDisplay.GetScopeText(StorePackage, CurrentUserSid.Value);
+
+        /// <summary>
+        ///     Role of the Store package, for example app or framework. Empty for other entries.
+        /// </summary>
+        [ComparisonTarget]
+        [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppPackageType))]
+        public string StoreAppPackageType => StoreAppDisplay.GetPackageTypeText(StorePackage);
+
+        /// <summary>
+        ///     Family name of the Store package. All versions of one app share it. Empty for other entries.
+        /// </summary>
+        [ComparisonTarget]
+        [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppFamilyName))]
+        public string StoreAppFamilyName => StorePackage?.FamilyName ?? string.Empty;
+
+        /// <summary>
+        ///     Size of the data that the Store app keeps for the current user. Empty if unknown or not a Store app.
+        /// </summary>
+        [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppDataSize))]
+        public FileSize StoreAppDataSize { get; set; }
+
+        private static readonly Lazy<string> CurrentUserSid = new(() =>
+        {
+            try
+            {
+                using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+                return identity.User?.Value ?? string.Empty;
+            }
+            catch (System.Security.SecurityException)
+            {
+                return string.Empty;
+            }
+        });
+
+        /// <summary>
         ///     Protection from uninstalling.
         /// </summary>
         [ComparisonTarget]
