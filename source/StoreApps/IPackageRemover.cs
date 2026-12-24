@@ -23,6 +23,7 @@ namespace StoreApps
 
     public sealed record RemovalOutcome(RemovalResult Result, int HResult = 0, string ErrorText = null)
     {
+        [System.Text.Json.Serialization.JsonIgnore]
         public bool IsSuccess => Result == RemovalResult.Succeeded;
     }
 
