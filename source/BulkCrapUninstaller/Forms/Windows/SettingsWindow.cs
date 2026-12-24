@@ -382,6 +382,8 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxColorMode_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (_showingColorMode) return;
+
             if (_comboBoxColorMode.SelectedItem is LocalisedEnumWrapper wrapper)
             {
                 var newValue = (AppColorMode)wrapper.TargetEnum;
@@ -393,13 +395,36 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
+        private bool _showingColorMode;
+
         private void ColorModeSettingChanged(object sender, SettingChangedEventArgs<AppColorMode> args)
         {
-            var newSelection = _comboBoxColorMode.Items.Cast<LocalisedEnumWrapper>().FirstOrDefault(x => x.TargetEnum.Equals(args.NewValue));
-            if (newSelection == null || newSelection.Equals(_comboBoxColorMode.SelectedItem))
+            // Showing a stored value is not a choice of the user, so it is neither written back nor needs a restart
+            _showingColorMode = true;
+            try
+            {
+                SelectColorMode(_comboBoxColorMode, args.NewValue);
+            }
+            finally
+            {
+                _showingColorMode = false;
+            }
+        }
+
+        /// <summary>
+        ///     Select the entry of the mode. A value that is not a known mode, for example one from a hand-edited
+        ///     settings file, is shown as System, which is also what the application uses for it.
+        /// </summary>
+        internal static void SelectColorMode(ComboBox comboBox, AppColorMode mode)
+        {
+            if (!Enum.IsDefined(typeof(AppColorMode), mode))
+                mode = AppColorMode.System;
+
+            var newSelection = comboBox.Items.Cast<LocalisedEnumWrapper>().FirstOrDefault(x => x.TargetEnum.Equals(mode));
+            if (newSelection == null || newSelection.Equals(comboBox.SelectedItem))
                 return;
 
-            _comboBoxColorMode.SelectedItem = newSelection;
+            comboBox.SelectedItem = newSelection;
         }
 
         private TextBox _textBoxSearchUrl;
