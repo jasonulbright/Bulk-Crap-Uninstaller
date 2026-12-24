@@ -284,6 +284,14 @@
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Δε βρέθηκαν υπολείμματα Ενδέχεται να υπάρχουν ακόμη κάποια κατάλοιπα, οπότε μπορείτε να εκτελέσετε ένα πρόγραμμα καθαρισμού προσωρινών αρχείων όπως το BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Η απεγκατάσταση δεν μπόρεσε να επαληθευτεί, επομένως δεν προσφέρονται υπολείμματα για αυτά τα προγράμματα.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>Το BCU δεν μπόρεσε να επιβεβαιώσει ότι αυτά τα προγράμματα αφαιρέθηκαν (για παράδειγμα, το πρόγραμμα απεγκατάστασης ακυρώθηκε αλλά ανέφερε επιτυχία). Τα αρχεία τους διατηρούνται.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_Error_details" xml:space="preserve">
     <value>
 

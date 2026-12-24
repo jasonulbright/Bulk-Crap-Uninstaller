@@ -326,6 +326,14 @@ Varning: Under uppdateringen kommer mappen "Update" och filen "Update.zip" inuti
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Inga rester hittades. Det kan dock fortfarande finnas några rester kvar så du kan köra en filrensare som BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Avinstallationen kunde inte verifieras, så rester av dessa program erbjuds inte.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU kunde inte bekräfta att dessa program togs bort (till exempel avbröts avinstallationsprogrammet men rapporterade lyckat resultat). Deras filer behålls.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Det fanns inget att kopiera till urklipp. Antingen har ingen vald avinstallationsprogram denna information eller så valde du ingenting.</value>
   </data>

@@ -331,6 +331,14 @@ Aviso: Durante a actualização, a pasta "Actualizar" e o arquivo "Update.zip" i
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Não foram detectctados vestígios residuais. Ainda assim poderão ter ficado alguns, de maneira que poderá correr um utilitário de limpeza como o BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Não foi possível verificar a desinstalação, pelo que não são oferecidos resíduos destes programas.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>O BCU não conseguiu confirmar que estes programas foram removidos (por exemplo, o desinstalador foi cancelado, mas indicou sucesso). Os respetivos ficheiros foram mantidos.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Não havia nada para copiar para a área de transferência. Ou, então, o desinstalador selecionado não tem a mínima informação ou você não seleccionou nada.</value>
   </data>

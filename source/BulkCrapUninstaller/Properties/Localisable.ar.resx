@@ -328,6 +328,14 @@
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>لم يتم العثور على ملفات متبقية. قد تبقى بعض البقايا الأخرى، لذا يمكنك تشغيل أداة تنظيف ملفات مؤقتة مثل BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>تعذّر التحقق من إلغاء التثبيت، لذلك لن تُعرض بقايا هذه البرامج.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>تعذّر على BCU التأكد من إزالة هذه البرامج (على سبيل المثال، أُلغي برنامج إلغاء التثبيت لكنه أبلغ عن النجاح). تم الاحتفاظ بملفاتها.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>لا يوجد شيء لنسخه إلى الحافظة. إما أن برنامج إلغاء التثبيت المحدد لا يحتوي على هذه المعلومة، أو أنك لم تُحدد أي شيء.</value>
   </data>

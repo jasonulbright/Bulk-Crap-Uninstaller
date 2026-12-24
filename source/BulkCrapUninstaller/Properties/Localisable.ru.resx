@@ -328,6 +328,14 @@
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Остатки не найдены. Тем не менее, могли остаться временные файлы, Вы можете запустить чистку временных файлов, например, в BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Удаление не удалось проверить, поэтому остатки этих программ не предлагаются.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU не смог подтвердить, что эти программы удалены (например, программа удаления была отменена, но сообщила об успехе). Их файлы сохранены.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Нечего копировать в буфер обмена. Выбранное не имеет этот блок информации, либо ничего не выбрано.</value>
   </data>
