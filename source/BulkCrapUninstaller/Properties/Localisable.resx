@@ -915,15 +915,15 @@ You can try disabling collision detection in the settings, but it is not recomme
     <value>When apps of all users are off, only the apps of the account that runs BCU are listed. Components that other apps need are shown as protected.</value>
   </data>
   <data name="StoreScanNotice_One" xml:space="preserve">
-    <value>Store apps: {0}</value>
+    <value>Scan notice: {0}</value>
   </data>
   <data name="StoreScanNotice_Many" xml:space="preserve">
-    <value>Store apps: {0} notices</value>
+    <value>Scan: {0} notices</value>
   </data>
   <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
-    <value>Store app scan notices</value>
+    <value>Scan notices</value>
   </data>
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
-    <value>Store app scan notices...</value>
+    <value>Scan notices...</value>
   </data>
 </root>

@@ -147,16 +147,7 @@ namespace UninstallTools.Factory
                 ActiveRuntimeProtection.MarkProtectedEntries(mergedResults);
 
                 if (UninstallToolsGlobalConfig.ScanWinget)
-                {
-                    try
-                    {
-                        WingetPackageMatcher.Apply(mergedResults, new WingetHelperCatalog().GetInstalledPackages());
-                    }
-                    catch (Exception ex)
-                    {
-                        Trace.WriteLine(@"Failed to read winget packages: " + ex);
-                    }
-                }
+                    WingetScan.Apply(mergedResults, new WingetHelperCatalog());
 
                 // Cache missing information to speed up future scans
                 if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
