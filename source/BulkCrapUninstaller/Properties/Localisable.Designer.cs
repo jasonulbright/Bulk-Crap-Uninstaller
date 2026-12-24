@@ -1981,5 +1981,86 @@ namespace BulkCrapUninstaller.Properties {
                 return ResourceManager.GetString("UninstallProgressWindow_Uninstalling", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Remove Windows Store apps.
+        /// </summary>
+        internal static string StoreRemoval_Title {
+            get {
+                return ResourceManager.GetString("StoreRemoval_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows can remove a Store app for one user or for every user of this PC. Choose how the following apps are removed..
+        /// </summary>
+        internal static string StoreRemoval_Intro {
+            get {
+                return ResourceManager.GetString("StoreRemoval_Intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only for the account that runs BCU ({0}).
+        /// </summary>
+        internal static string StoreRemoval_ThisUser {
+            get {
+                return ResourceManager.GetString("StoreRemoval_ThisUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For all users of this PC.
+        /// </summary>
+        internal static string StoreRemoval_AllUsers {
+            get {
+                return ResourceManager.GetString("StoreRemoval_AllUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} {1} - installed for: {2}.
+        /// </summary>
+        internal static string StoreRemoval_AppLine {
+            get {
+                return ResourceManager.GetString("StoreRemoval_AppLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to unknown.
+        /// </summary>
+        internal static string StoreRemoval_NoUsers {
+            get {
+                return ResourceManager.GetString("StoreRemoval_NoUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        internal static string StoreRemoval_Remove {
+            get {
+                return ResourceManager.GetString("StoreRemoval_Remove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string StoreRemoval_Cancel {
+            get {
+                return ResourceManager.GetString("StoreRemoval_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apps:.
+        /// </summary>
+        internal static string StoreRemoval_AppsLabel {
+            get {
+                return ResourceManager.GetString("StoreRemoval_AppsLabel", resourceCulture);
+            }
+        }
+        
     }
 }

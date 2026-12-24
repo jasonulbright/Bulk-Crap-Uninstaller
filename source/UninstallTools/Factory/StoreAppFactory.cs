@@ -80,6 +80,25 @@ namespace UninstallTools.Factory
         }
 
         /// <summary>
+        /// Command line that removes one package. The helper refuses packages that must not be removed.
+        /// </summary>
+        internal static string BuildRemoveCommand(string helperPath, string fullName, RemovalScope scope)
+        {
+            return $"\"{helperPath}\" remove --full-name \"{fullName}\" --scope {(scope == RemovalScope.AllUsers ? "all" : "user")}";
+        }
+
+        /// <summary>
+        /// Make the entry remove the package with the given scope. Does nothing for other entries.
+        /// </summary>
+        public static void SetRemovalScope(ApplicationUninstallerEntry entry, RemovalScope scope)
+        {
+            if (entry.UninstallerKind != UninstallerType.StoreApp) return;
+            var command = BuildRemoveCommand(HelperPath, entry.Comment, scope);
+            entry.UninstallString = command;
+            entry.QuietUninstallString = command;
+        }
+
+        /// <summary>
         /// Main packages that Windows reports as usable. Packages that are disabled or not available are skipped.
         /// </summary>
         internal static bool IsListed(PackageRecord package)
@@ -97,8 +116,8 @@ namespace UninstallTools.Factory
         {
             var fullName = package.FullName;
             var separatorIndex = fullName.IndexOf("_", StringComparison.Ordinal);
-            var uninstallStr = $"\"{helperPath}\" /uninstall \"{fullName}\"";
-            var isProtected = package.Signature == PackageSignature.System;
+            var uninstallStr = BuildRemoveCommand(helperPath, fullName, RemovalScope.CurrentUser);
+            var isProtected = RemovalPlanner.GetFixedBlock(package) != BlockReason.None;
             var hasFolder = !string.IsNullOrEmpty(package.InstallPath) && directoryExists(package.InstallPath);
             if (!hasFolder)
                 Trace.WriteLine($"Store app {fullName} has no install folder on disk");

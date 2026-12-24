@@ -817,4 +817,31 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="IntegrityColumn_Good" xml:space="preserve">
     <value>Good</value>
   </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Remove Windows Store apps</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>Windows can remove a Store app for one user or for every user of this PC. Choose how the following apps are removed.</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>Only for the account that runs BCU ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>For all users of this PC</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - installed for: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>Apps:</value>
+  </data>
 </root>

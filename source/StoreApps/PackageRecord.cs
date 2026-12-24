@@ -70,6 +70,12 @@ namespace StoreApps
         /// <summary>Full names of the packages that this package depends on.</summary>
         public IReadOnlyList<string> DependsOn { get; init; } = Array.Empty<string>();
 
+        /// <summary>
+        /// False if the dependencies could not be read. An empty <see cref="DependsOn"/> then means "unknown",
+        /// not "none".
+        /// </summary>
+        public bool DependenciesKnown { get; init; } = true;
+
         /// <summary>True if Windows installs the package for every new user profile.</summary>
         public bool IsProvisioned { get; init; }
     }
