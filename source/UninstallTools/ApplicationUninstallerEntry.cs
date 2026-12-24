@@ -144,9 +144,11 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayVersion))]
         public string DisplayVersion { get; set; }
 
+        [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.EstimatedSize))]
         public FileSize EstimatedSize { get; set; }
 
+        [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.InstallDate))]
         public DateTime InstallDate { get; set; }
 
