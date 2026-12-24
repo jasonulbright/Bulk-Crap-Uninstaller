@@ -187,7 +187,16 @@ namespace UninstallTools
             if (excluded == null || excluded.Length == 0 || string.IsNullOrWhiteSpace(path))
                 return false;
 
-            return excluded.Any(x => !string.IsNullOrWhiteSpace(x) && PathTools.SubPathIsInsideBasePath(x, path, true, true));
+            return excluded.Any(x => IsFullPath(x) && PathTools.IsPathAtOrInside(x, path));
+        }
+
+        // A relative entry would be resolved against the current directory of the process, so it is ignored
+        private static bool IsFullPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return false;
+
+            path = path.Trim().Trim('"').Trim();
+            return path.Length > 0 && (Path.IsPathFullyQualified(path) || PathTools.IsDriveRoot(path));
         }
 
         /// <summary>

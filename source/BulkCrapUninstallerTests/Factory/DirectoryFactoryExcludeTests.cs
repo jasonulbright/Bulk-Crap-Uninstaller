@@ -91,6 +91,41 @@ namespace BulkCrapUninstallerTests.Factory
         }
 
         [TestMethod]
+        [DataRow(@"D:\", @"D:\Music\Albums", true)]
+        [DataRow(@"D:\", @"D:\", true)]
+        [DataRow(@"d:\", @"D:\Music", true)]
+        [DataRow(@"D:", @"D:\Music", true)]
+        [DataRow(@"D:\", @"E:\Music", false)]
+        [DataRow(@"C:\", @"C:\Program Files\App", true)]
+        [DataRow(@"C:\", @"D:\Program Files\App", false)]
+        [DataRow(@"D:\Music\", @"D:\Music\Albums", true)]
+        [DataRow(@"D:\Music\\", @"D:\music", true)]
+        [DataRow(@"D:\MUSIC", @"d:\music\albums", true)]
+        [DataRow(@"D:\Music", @"D:\MusicTools", false)]
+        [DataRow(@"D:\Music", @"D:\", false)]
+        [DataRow(@"\\server\share", @"\\server\share\Apps\One", true)]
+        [DataRow(@"\\server\share\", @"\\SERVER\Share\Apps", true)]
+        [DataRow(@"\\server\share", @"\\server\share2\Apps", false)]
+        [DataRow(@"\\server\share", @"\\other\share\Apps", false)]
+        [DataRow(@"Music", @"D:\Music", false)]
+        [DataRow(@"\Music", @"D:\Music", false)]
+        public void IsExcludedFromScan_RootsSeparatorsAndCase(string excluded, string path, bool expected)
+        {
+            UninstallToolsGlobalConfig.ExcludedScanDirectories = [excluded];
+
+            Assert.AreEqual(expected, UninstallToolsGlobalConfig.IsExcludedFromScan(path));
+        }
+
+        [TestMethod]
+        public void IsExcludedFromScan_RelativeEntry_DoesNotExcludeTheCurrentDirectory()
+        {
+            UninstallToolsGlobalConfig.ExcludedScanDirectories = ["Music", "."];
+
+            Assert.IsFalse(UninstallToolsGlobalConfig.IsExcludedFromScan(Path.Combine(Environment.CurrentDirectory, "Music")));
+            Assert.IsFalse(UninstallToolsGlobalConfig.IsExcludedFromScan(Environment.CurrentDirectory));
+        }
+
+        [TestMethod]
         public void GetDirectoriesToScan_ExcludedSubfolder_IsNotReturned()
         {
             var programs = CreateDir("Programs");
