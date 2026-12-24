@@ -1490,5 +1490,59 @@ namespace UninstallTools.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Windows protects this app and does not allow it to be removed..
+        /// </summary>
+        internal static string StoreApps_ErrorProtected {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorProtected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app is running. Close it and try again..
+        /// </summary>
+        internal static string StoreApps_ErrorInUse {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other installed apps need this package, so it was not removed..
+        /// </summary>
+        internal static string StoreApps_ErrorHasDependents {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorHasDependents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app is not installed for the account that runs BCU. Remove it for all users instead..
+        /// </summary>
+        internal static string StoreApps_ErrorNotInstalledForUser {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorNotInstalledForUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The package is not installed any more. Refresh the list..
+        /// </summary>
+        internal static string StoreApps_ErrorNotFound {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows did not finish removing the app in time. The removal may still complete. Refresh the list to see the result..
+        /// </summary>
+        internal static string StoreApps_ErrorTimedOut {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorTimedOut", resourceCulture);
+            }
+        }
+        
     }
 }

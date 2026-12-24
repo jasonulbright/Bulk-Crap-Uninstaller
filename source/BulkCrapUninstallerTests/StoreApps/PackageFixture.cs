@@ -50,4 +50,29 @@ namespace BulkCrapUninstallerTests.StoreApps
 
         public IReadOnlyList<string> ListProvisionedFamilies() => fixture.ProvisionedFamilies;
     }
+
+    /// <summary>
+    /// Records removal requests and returns scripted outcomes. Never touches the system.
+    /// </summary>
+    internal sealed class FakeRemover : IPackageRemover
+    {
+        public List<(string FullName, RemovalScope Scope, TimeSpan Timeout)> Removals { get; } = [];
+        public List<string> Deprovisions { get; } = [];
+        public RemovalOutcome RemoveOutcome { get; set; } = new(RemovalResult.Succeeded);
+        public RemovalOutcome DeprovisionOutcome { get; set; } = new(RemovalResult.Succeeded);
+        public Exception ThrowOnRemove { get; set; }
+
+        public RemovalOutcome Remove(string fullName, RemovalScope scope, TimeSpan timeout)
+        {
+            Removals.Add((fullName, scope, timeout));
+            if (ThrowOnRemove != null) throw ThrowOnRemove;
+            return RemoveOutcome;
+        }
+
+        public RemovalOutcome Deprovision(string familyName, TimeSpan timeout)
+        {
+            Deprovisions.Add(familyName);
+            return DeprovisionOutcome;
+        }
+    }
 }

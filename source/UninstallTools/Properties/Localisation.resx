@@ -602,4 +602,22 @@
   <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
     <value>Administrator rights are needed to list the Store apps of all users. Only the Store apps of the current user are shown.</value>
   </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows protects this app and does not allow it to be removed.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>The app is running. Close it and try again.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Other installed apps need this package, so it was not removed.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>The app is not installed for the account that runs BCU. Remove it for all users instead.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>The package is not installed any more. Refresh the list.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows did not finish removing the app in time. The removal may still complete. Refresh the list to see the result.</value>
+  </data>
 </root>

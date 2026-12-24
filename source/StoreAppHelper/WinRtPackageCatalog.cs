@@ -1,8 +1,3 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -74,6 +69,8 @@ namespace StoreAppHelper
                     Signature = GetSignature(package),
                     IsDevelopmentMode = TryGet(() => package.IsDevelopmentMode),
                     InstalledDate = TryGet(() => (DateTimeOffset?)package.InstalledDate),
+                    DependsOn = TryGet(() => (IReadOnlyList<string>)package.Dependencies.Select(d => d.Id.FullName).ToList())
+                                ?? Array.Empty<string>(),
                     Users = includeUsers ? ListUsers(packageManager, id.FullName) : Array.Empty<PackageUser>(),
                     IsDisabled = package.Status.Disabled,
                     IsNotAvailable = package.Status.NotAvailable
