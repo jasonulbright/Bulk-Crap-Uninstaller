@@ -50,6 +50,9 @@ namespace BCU_console
         /// <summary>--all: allow a selection that matches more than one application.</summary>
         public bool All { get; set; }
 
+        /// <summary>--include-protected: also run the uninstallers of protected applications (turns off protection, like the setting of the window).</summary>
+        public bool IncludeProtected { get; set; }
+
         // Output of "list"
         public string Fields { get; set; }
         public string Sort { get; set; }
@@ -196,6 +199,7 @@ namespace BCU_console
                     case "/?": SetFlag(result, arg, value, v => result.Help = v); break;
                     case "--exact": SetFlag(result, arg, value, v => result.Exact = v); break;
                     case "--all": SetFlag(result, arg, value, v => result.All = v); break;
+                    case "--include-protected": SetFlag(result, arg, value, v => result.IncludeProtected = v); break;
                     case "--yes": SetFlag(result, arg, value, v => result.Yes = v); break;
                     case "--no-backup": SetFlag(result, arg, value, v => result.NoBackup = v); break;
                     case "--orphans": SetFlag(result, arg, value, v => result.Orphans = v); break;
@@ -281,6 +285,9 @@ namespace BCU_console
             var scanOptions = ScanOptionsProblem(a);
             if (scanOptions != null)
                 return scanOptions;
+
+            if (!isUninstall && a.IncludeProtected)
+                return "--include-protected is valid for uninstall only";
 
             if (isJunk)
                 return ValidateJunk(a);

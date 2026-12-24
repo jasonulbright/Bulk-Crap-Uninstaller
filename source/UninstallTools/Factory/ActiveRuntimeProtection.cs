@@ -10,7 +10,7 @@ namespace UninstallTools.Factory
     /// Protects the shared .NET runtime installation that the running process is loaded from.
     /// Removing it breaks every framework-dependent .NET application, including this one.
     /// </summary>
-    internal static class ActiveRuntimeProtection
+    public static class ActiveRuntimeProtection
     {
         private const string FrameworkDirectoryMarker = @"\shared\Microsoft.NETCore.App\";
 
@@ -30,6 +30,14 @@ namespace UninstallTools.Factory
 
             MarkProtectedEntries(entries, Environment.Version, RuntimeInformation.ProcessArchitecture);
         }
+
+        /// <summary>
+        /// True if the entry is the shared .NET runtime that this process runs on. Unlike the protected flag,
+        /// this does not depend on a scan and can not be switched off.
+        /// </summary>
+        public static bool IsActiveRuntime(ApplicationUninstallerEntry entry) =>
+            entry != null && IsFrameworkDependent(RuntimeEnvironment.GetRuntimeDirectory()) &&
+            IsActiveRuntimeName(entry.DisplayName, Environment.Version, RuntimeInformation.ProcessArchitecture);
 
         internal static void MarkProtectedEntries(IEnumerable<ApplicationUninstallerEntry> entries, Version runtimeVersion, Architecture architecture)
         {
