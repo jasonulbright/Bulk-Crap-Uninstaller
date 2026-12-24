@@ -210,6 +210,10 @@ Exit codes:
 	  of an application that is missing from the list can look like leftovers. Without elevation some
 	  sources can not be read at all, so this code can also mean that ""junk scan"" or ""junk remove
 	  --dry-run"" needs an elevated prompt on this computer.
+	  A registry key that holds the uninstall keys (in HKLM or HKCU) and could not be read is such a failed
+	  source, and it also gives 6 for ""list"", ""export"" and ""uninstall"" without /J: the applications that
+	  were found are still listed or uninstalled, and 6 replaces 0 and 1168. An uninstall key of a single
+	  application that could not be read is a warning only.
  13	- Unexpected error.
  87	- Invalid command, option, option value or file (code 1 of earlier versions). This includes the
 	  options that ""junk remove"" refuses (see above).
@@ -438,6 +442,8 @@ Exit codes:
                 return Fail("list", ExitCodes.InvalidSyntax, "Invalid command syntax. " + problem);
 
             var apps = filter.Apply(QueryApps(args)).ToList();
+            var registryProblem = JunkExecutor.RegistryScanProblem(_sourceFailures);
+            var exitCode = ExitCodes.ForList(registryProblem);
             SortSpec.TryApply(apps, args.Sort, out var sorted, out _);
             apps = sorted.ToList();
 
@@ -449,21 +455,21 @@ Exit codes:
                     Applications = fields == null
                         ? ApplicationEntrySerializer.ToJsonModel(apps)
                         : FieldSelection.Project(apps, fields).Cast<object>().ToList()
-                }, "list", ExitCodes.Success, _isElevated));
-                return ExitCodes.Success;
+                }, "list", exitCode, _isElevated, registryProblem));
+                return FinishList(exitCode, registryProblem);
             }
 
             if (args.Format == OutputFormat.Xml)
             {
                 _data.WriteLine(ApplicationEntrySerializer.SerializeApplicationEntriesToXml(apps));
-                return ExitCodes.Success;
+                return FinishList(exitCode, registryProblem);
             }
 
             if (fields != null)
             {
                 foreach (var line in FieldSelection.ToText(FieldSelection.Project(apps, fields), fields))
                     _data.WriteLine(line);
-                return ExitCodes.Success;
+                return FinishList(exitCode, registryProblem);
             }
 
             var serializer = new ApplicationEntrySerializer(apps);
@@ -493,7 +499,15 @@ Exit codes:
 
                 _data.WriteLine($@"{displayName,-40}  {version,-20}  {source,-40}");
             }
-            return ExitCodes.Success;
+            return FinishList(exitCode, registryProblem);
+        }
+
+        /// <summary>The applications are written in every case. A registry that could not be read is an error after them.</summary>
+        private static int FinishList(int exitCode, string registryProblem)
+        {
+            if (registryProblem != null)
+                Console.Error.WriteLine("Error: " + registryProblem);
+            return exitCode;
         }
 
         private static int ProcessExportCommand(CliArguments args)
@@ -510,6 +524,8 @@ Exit codes:
             var file = args.Positionals[0];
             Console.WriteLine($@"Starting export to {file}");
             var apps = QueryApps(args);
+            var registryProblem = JunkExecutor.RegistryScanProblem(_sourceFailures);
+            var exitCode = ExitCodes.ForList(registryProblem);
 
             Console.WriteLine(@"Exporting data...");
             var isJson = args.Format == OutputFormat.Json;
@@ -520,10 +536,10 @@ Exit codes:
 
             if (isJson)
                 WriteJson(JsonOutput.Fill(new ExportEnvelope { File = Path.GetFullPath(file), FileFormat = "json", Count = apps.Count },
-                    "export", ExitCodes.Success, _isElevated));
+                    "export", exitCode, _isElevated, registryProblem));
             else
                 _data.WriteLine($@"Exported {apps.Count} applications to {file}");
-            return ExitCodes.Success;
+            return FinishList(exitCode, registryProblem);
         }
 
         private static int ProcessUninstallCommand(CliArguments args)
@@ -607,6 +623,7 @@ Exit codes:
             var installed = QueryApps(args);
             if (_cancelRequested)
                 return Finish(report, ExitCodes.Cancelled);
+            var registryProblem = JunkExecutor.RegistryScanProblem(_sourceFailures);
 
             var apps = (list != null ? installed.Where(a => list.TestEntry(a) == true) : filter.Apply(installed))
                 .OrderBy(x => x.DisplayName).ToList();
@@ -618,7 +635,8 @@ Exit codes:
                     ? "No applications matched the supplied uninstall list."
                     : $"No applications matched the selection ({filter.Description}).";
                 Console.WriteLine(none);
-                return Finish(report, ExitCodes.NoMatch, none);
+                return Finish(report, ExitCodes.WithRegistryProblem(ExitCodes.NoMatch, registryProblem),
+                    registryProblem == null ? none : none + " " + registryProblem);
             }
 
             report.Matched = apps.Select(a => new MatchedApplication
@@ -731,7 +749,8 @@ Exit codes:
             }
 
             var statuses = task.AllUninstallersList.Select(x => x.CurrentStatus).ToList();
-            return Finish(report, ExitCodes.ForUninstall(statuses, false, junkFailures));
+            return Finish(report, ExitCodes.WithRegistryProblem(ExitCodes.ForUninstall(statuses, false, junkFailures), registryProblem),
+                registryProblem);
         }
 
         /// <returns>True if the user cancelled.</returns>
@@ -1104,6 +1123,10 @@ Exit codes:
 
                 foreach (var failure in _sourceFailures.ToList())
                     Console.Error.WriteLine($"Warning: {failure.Source} could not be read completely: {failure.Error?.Message}");
+
+                var unreadableKeys = UninstallToolsGlobalConfig.ScanRegistry ? RegistryFactory.LastScan.UnreadableEntriesWarning : null;
+                if (unreadableKeys != null)
+                    Console.Error.WriteLine("Warning: " + unreadableKeys);
 
                 Console.WriteLine("Found {0} applications.", result.Count);
                 if (!_isElevated)

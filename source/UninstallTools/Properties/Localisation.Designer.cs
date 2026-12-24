@@ -1563,6 +1563,24 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The registry key {0} could not be read ({1}). The applications that are registered there are not listed..
+        /// </summary>
+        internal static string Registry_Scan_KeyFailed {
+            get {
+                return ResourceManager.GetString("Registry_Scan_KeyFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} uninstall key(s) in the registry could not be read. Their applications are not listed..
+        /// </summary>
+        internal static string Registry_Scan_EntriesUnreadable {
+            get {
+                return ResourceManager.GetString("Registry_Scan_EntriesUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Administrator rights are needed to list the Store apps of all users. Only the Store apps of the current user are shown..
         /// </summary>
         internal static string StoreApps_ScanCurrentUserOnly {

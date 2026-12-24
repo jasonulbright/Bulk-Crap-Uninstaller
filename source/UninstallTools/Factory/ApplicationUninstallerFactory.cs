@@ -72,6 +72,7 @@ namespace UninstallTools.Factory
                         callback(regProgress);
                     });
                     Trace.WriteLine($"[Performance] Factory {nameof(RegistryFactory)} took {sw.ElapsedMilliseconds}ms to finish");
+                    AddRegistryFailures(registryFactory.ScanSummary, failures);
 
                     // Fill in install llocations for DirectoryFactory to improve speed and quality of results
                     if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
@@ -88,6 +89,7 @@ namespace UninstallTools.Factory
                 }
                 else
                 {
+                    RegistryFactory.ClearLastScan();
                     registryResults = new List<ApplicationUninstallerEntry>();
                 }
 
@@ -333,6 +335,16 @@ namespace UninstallTools.Factory
             var messages = WingetScan.Apply(entries, catalog);
             if (messages.Count > 0)
                 AddFailure(failures, nameof(WingetScan), new System.IO.IOException(string.Join(" ", messages)));
+        }
+
+        /// <summary>
+        /// Add one failure for every key with uninstall keys that the registry scan could not read. An unreadable
+        /// uninstall key of a single application is not a failure of the source.
+        /// </summary>
+        internal static void AddRegistryFailures(RegistryScanSummary summary, ICollection<FactoryFailure> failures)
+        {
+            foreach (var message in summary.FailedKeys)
+                AddFailure(failures, nameof(RegistryFactory), new System.IO.IOException(message));
         }
 
         private static volatile ICollection<FactoryFailure> _activeFailures;
