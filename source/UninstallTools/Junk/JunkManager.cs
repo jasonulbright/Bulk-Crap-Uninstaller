@@ -248,7 +248,7 @@ namespace UninstallTools.Junk
             {
                 try
                 {
-                    AddRange(knownFolderstype.GetProperties().Attempt(p => ((Windows.Storage.StorageFolder)p.GetValue(null))!.Path));
+                    AddRange(knownFolderstype.GetProperties().Select(TryGetKnownFolderPath));
                 }
                 catch (Exception ex)
                 {
@@ -257,6 +257,27 @@ namespace UninstallTools.Junk
             }
 
             return results;
+        }
+
+        /// <summary>
+        /// Read a Windows.Storage.KnownFolders property. Shell folders that do not exist on the system
+        /// (HomeGroup on Windows 11) throw a COMException, which is expected and yields null.
+        /// </summary>
+        internal static string TryGetKnownFolderPath(System.Reflection.PropertyInfo property)
+        {
+            try
+            {
+                return (property.GetValue(null) as Windows.Storage.StorageFolder)?.Path;
+            }
+            catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException is System.Runtime.InteropServices.COMException)
+            {
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine("Failed to read known folder " + property.Name + ": " + ex);
+                return null;
+            }
         }
 
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
