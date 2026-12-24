@@ -122,8 +122,8 @@ goto :eof
 rem -------------------------------------------------------------
 
 :buildLauncher
-rem Build via solution so platform mapping is respected automatically.
-%msbuild% "source\BulkCrapUninstaller.sln" /t:BCU-launcher /m /p:Configuration=%config% /p:Platform=%platform% "/p:SolutionDir=%solutionDir%\\" /verbosity:minimal
+rem One 32-bit launcher starts the x86, x64 or ARM64 build. It is not part of the solution build, so build the project directly.
+%msbuild% "source\BCU-launcher\BCU-launcher.vcxproj" /m /p:Configuration=%config% /p:Platform=Win32 "/p:SolutionDir=%solutionDir%\\" /verbosity:minimal
 
 goto :eof
 
