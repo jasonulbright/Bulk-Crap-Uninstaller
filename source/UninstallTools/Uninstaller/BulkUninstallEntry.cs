@@ -475,6 +475,12 @@ namespace UninstallTools.Uninstaller
                                 // 1 - Installation aborted by user (cancel button)
                                 _skipLevel = SkipCurrentLevel.Skip;
                             }
+                            else if (UninstallerEntry.UninstallerKind == UninstallerType.StoreApp &&
+                                     StoreAppErrors.TryDescribe(exitVar, out var storeAppError))
+                            {
+                                // Retrying does not help, Windows or the helper refused on purpose
+                                throw new IOException(storeAppError);
+                            }
                             else if (exitVar == -1073741510)
                             {
                                 /* 3221225786 / 0xC000013A / -1073741510 

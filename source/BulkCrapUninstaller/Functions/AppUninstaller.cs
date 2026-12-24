@@ -267,6 +267,9 @@ namespace BulkCrapUninstaller.Functions
                         taskEntries = wizard.Results;
                     }
 
+                    if (!StoreAppRemovalDialog.AskAndApply(MessageBoxes.DefaultOwner, taskEntries))
+                        return;
+
                     _visibleCallback(false);
 
                     // No turning back at this point (kind of)

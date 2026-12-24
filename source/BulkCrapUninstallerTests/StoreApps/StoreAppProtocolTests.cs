@@ -83,6 +83,22 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
+        public void Read_ReturnsPlan()
+        {
+            var package = Fixture.Get("Contoso.Runtime_1.0.0.0_x64__8wekyb3d8bbwe");
+            var plan = new RemovalPlan(package.FullName, RemovalScope.AllUsers, BlockReason.HasDependents, package,
+                ["Contoso.Notes_2.1.0.0_x64__8wekyb3d8bbwe"], package.Users);
+
+            var output = StoreAppProtocol.Read(StoreAppProtocol.WritePlan(plan));
+
+            Assert.AreEqual(BlockReason.HasDependents, output.Plan.Reason);
+            Assert.AreEqual(RemovalScope.AllUsers, output.Plan.Scope);
+            Assert.AreEqual("Contoso.Notes_2.1.0.0_x64__8wekyb3d8bbwe", output.Plan.Dependents.Single());
+            Assert.AreEqual(1, output.Plan.AffectedUsers.Count);
+            Assert.IsFalse(output.Plan.IsAllowed);
+        }
+
+        [TestMethod]
         public void Read_SkipsLinesThatAreNotUnderstood()
         {
             var good = StoreAppProtocol.WritePackage(Fixture.Packages[0]);
