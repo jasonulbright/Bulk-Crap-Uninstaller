@@ -147,6 +147,22 @@ namespace Klocman.Tools
             if (firstDot < 0)
                 return SeparateNonDottedCommand(fullCommand);
 
+            // Check if the command is a bare command name followed by switches, eg: winget uninstall --product-code a.b
+            {
+                var firstSpace = fullCommand.IndexOf(' ');
+                if (firstSpace > 0 && firstSpace < firstDot)
+                {
+                    var head = fullCommand.Substring(0, firstSpace);
+                    var beforeDot = fullCommand.Substring(firstSpace, firstDot - firstSpace);
+                    if (head.IndexOfAny(new[] { '.', '\\', '/', ':', '"', '\'' }) < 0 &&
+                        beforeDot.IndexOfAny(new[] { '\\', ':', '"' }) < 0 &&
+                        (beforeDot.Contains(" -") || beforeDot.Contains(" /")))
+                    {
+                        return new ProcessStartCommand(head, fullCommand.Substring(firstSpace));
+                    }
+                }
+            }
+
             // Check if the path is in format: ExecutableName C:\Argname.exe
             {
                 var pathRoot = fullCommand.IndexOf(":\\", StringComparison.InvariantCulture);
