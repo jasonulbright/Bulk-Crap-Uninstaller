@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Klocman.IO;
 using Klocman.Native;
 using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
@@ -206,8 +207,8 @@ namespace UninstallTools.Factory
             // JSON export format since July 2022
             try
             {
-                var export = JsonSerializer.Deserialize(result, _jsonContext.ExportInfo);
-                foreach (var app in export.Apps)
+                var export = JsonSerializer.Deserialize(ExtractJsonObject(result), _jsonContext.ExportInfo);
+                foreach (var app in export?.Apps ?? [])
                 {
                     var entry = CreateUninstallerEntry(
                         app.Name, app.Version, app.IsPublic, exeSearcher);
@@ -300,94 +301,154 @@ namespace UninstallTools.Factory
 
             var installDir = Path.Combine(isGlobal ? _scoopGlobalPath : _scoopUserPath, "apps\\" + name);
             if (Directory.Exists(installDir))
-            {
-                List<string> executables = new();
-                var currentDir = Path.Combine(installDir, "current");
-
-                try
-                {
-                    var install = JsonSerializer.Deserialize(
-                        File.ReadAllText(Path.Combine(currentDir, "install.json")),
-                        _jsonContext.AppInstall);
-
-                    var manifest = JsonSerializer.Deserialize(
-                        File.ReadAllText(Path.Combine(currentDir, "manifest.json")),
-                        _jsonContext.AppManifest);
-
-                    entry.AboutUrl = manifest.Homepage;
-
-                    var shortcuts = manifest.Architecture?[install.Architecture]?.Shortcuts ?? manifest.Shortcuts;
-                    if (shortcuts != null)
-                    {
-                        var files = shortcuts.Select(x => Path.Combine(currentDir, x[0]))
-                                             .Where(File.Exists)
-                                             .Select(Path.GetFullPath)
-                                             .Distinct(StringComparer.OrdinalIgnoreCase)
-                                             .ToList();
-
-                        executables.AddRange(files.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).Concat(files.Where(x => x.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))));
-
-                        var potentialIcons = files.Where(x => x.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)).Concat(files.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))).ToList();
-                        foreach (var potentialIcon in potentialIcons)
-                        {
-                            try
-                            {
-                                var icon = potentialIcon.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) ? new Icon(potentialIcon) : DrawingTools.ExtractAssociatedIcon(potentialIcon);
-                                if (icon == null || icon.Size == Size.Empty) continue;
-                                entry.IconBitmap = icon;
-                                break;
-                            }
-                            catch (Exception ex)
-                            {
-                                Console.WriteLine($@"Failed to get icon for [{name}] from [{potentialIcon}] - {ex}");
-                            }
-                        }
-                    }
-
-                    var bin = manifest.Architecture?[install.Architecture]?.Bin ?? manifest.Bin;
-                    if (bin != null)
-                    {
-                        var filteredBins = bin.Select(x => Path.Combine(installDir, "current", x))
-                                              .Where(File.Exists)
-                                              .Select(Path.GetFullPath)
-                                              .Except(executables, StringComparer.OrdinalIgnoreCase)
-                                              .Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || x.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))
-                                              .ToList();
-                        executables.AddRange(filteredBins);
-                    }
-
-                    var env = manifest.Architecture?[install.Architecture]?.EnvAddPath ?? manifest.EnvAddPath;
-                    if (env is { Length: > 0 })
-                    {
-                        currentDir = Path.Combine(currentDir, env[0]);
-                    }
-                }
-                catch (IOException)
-                { }
-                catch (UnauthorizedAccessException)
-                { }
-                catch (JsonException)
-                { }
-
-                if (executables.Any())
-                {
-                    // No need to sort, safe to assume the manifest has the most important executables in first positions
-                    entry.SortedExecutables = executables.ToArray();
-                }
-                else
-                {
-                    // Avoid looking for executables in old versions
-                    entry.InstallLocation = currentDir;
-                    searcher.AddMissingInformation(entry);
-                }
-
-                entry.InstallLocation = installDir;
-            }
+                AddInstallDirectoryInformation(entry, installDir, searcher);
 
             entry.UninstallerKind = UninstallerType.PowerShell;
-            entry.UninstallString = MakeScoopCommand("uninstall " + name + (isGlobal ? " --global" : "")).ToString();
+            entry.UninstallString = MakeScoopCommand(GetUninstallArguments(name, isGlobal)).ToString();
 
             return entry;
+        }
+
+        private static AppManifestArchitecture GetArchitectureSection(AppManifest manifest, AppInstall install)
+        {
+            if (manifest?.Architecture == null || string.IsNullOrEmpty(install?.Architecture))
+                return null;
+
+            return manifest.Architecture.TryGetValue(install.Architecture, out var section) ? section : null;
+        }
+
+        internal static string GetUninstallArguments(string name, bool isGlobal)
+        {
+            // Purge removes the persisted data folder of the app together with the app
+            return "uninstall " + name + " --purge" + (isGlobal ? " --global" : "");
+        }
+
+        /// <summary>
+        ///     Remove any text that Scoop printed around the JSON object (warnings, update notices).
+        ///     Returns the input when no JSON object start is found.
+        /// </summary>
+        internal static string ExtractJsonObject(string output)
+        {
+            if (string.IsNullOrEmpty(output)) return output;
+
+            var start = System.Text.RegularExpressions.Regex.Match(output, @"(?m)^[ \t]*\{");
+            if (!start.Success) return output;
+
+            var begin = output.IndexOf('{', start.Index);
+            var end = output.LastIndexOf('}');
+            return end > begin ? output.Substring(begin, end - begin + 1) : output;
+        }
+
+        internal static FileSize GetDirectorySize(string directory)
+        {
+            long bytes = 0;
+            try
+            {
+                // Junctions inside the directory point at persisted data that is not part of the installed version
+                var options = new EnumerationOptions
+                {
+                    RecurseSubdirectories = true,
+                    IgnoreInaccessible = true,
+                    AttributesToSkip = FileAttributes.ReparsePoint
+                };
+                foreach (var file in new DirectoryInfo(directory).EnumerateFiles("*", options))
+                    bytes += file.Length;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Trace.WriteLine($"[Factory] Failed to get size of {directory}: {ex.Message}");
+            }
+            return FileSize.FromBytes(bytes);
+        }
+
+        internal static void AddInstallDirectoryInformation(ApplicationUninstallerEntry entry, string installDir, AppExecutablesSearcher searcher)
+        {
+            List<string> executables = new();
+            var currentDir = Path.Combine(installDir, "current");
+
+            // Only the active version counts, older versions stay in sibling directories
+            if (Directory.Exists(currentDir))
+                entry.EstimatedSize = GetDirectorySize(currentDir);
+
+            try
+            {
+                var install = JsonSerializer.Deserialize(
+                    File.ReadAllText(Path.Combine(currentDir, "install.json")),
+                    _jsonContext.AppInstall);
+
+                var manifest = JsonSerializer.Deserialize(
+                    File.ReadAllText(Path.Combine(currentDir, "manifest.json")),
+                    _jsonContext.AppManifest);
+
+                entry.AboutUrl = manifest.Homepage;
+
+                var archSection = GetArchitectureSection(manifest, install);
+                var shortcuts = archSection?.Shortcuts ?? manifest.Shortcuts;
+                if (shortcuts != null)
+                {
+                    var files = shortcuts.Select(x => Path.Combine(currentDir, x[0]))
+                                         .Where(File.Exists)
+                                         .Select(Path.GetFullPath)
+                                         .Distinct(StringComparer.OrdinalIgnoreCase)
+                                         .ToList();
+
+                    executables.AddRange(files.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).Concat(files.Where(x => x.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))));
+
+                    var potentialIcons = files.Where(x => x.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)).Concat(files.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))).ToList();
+                    foreach (var potentialIcon in potentialIcons)
+                    {
+                        try
+                        {
+                            var icon = potentialIcon.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) ? new Icon(potentialIcon) : DrawingTools.ExtractAssociatedIcon(potentialIcon);
+                            if (icon == null || icon.Size == Size.Empty) continue;
+                            entry.IconBitmap = icon;
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($@"Failed to get icon for [{entry.RawDisplayName}] from [{potentialIcon}] - {ex}");
+                        }
+                    }
+                }
+
+                var bin = archSection?.Bin ?? manifest.Bin;
+                if (bin != null)
+                {
+                    var filteredBins = bin.Select(x => Path.Combine(installDir, "current", x))
+                                          .Where(File.Exists)
+                                          .Select(Path.GetFullPath)
+                                          .Except(executables, StringComparer.OrdinalIgnoreCase)
+                                          .Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || x.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))
+                                          .ToList();
+                    executables.AddRange(filteredBins);
+                }
+
+                var env = archSection?.EnvAddPath ?? manifest.EnvAddPath;
+                if (env is { Length: > 0 })
+                {
+                    currentDir = Path.Combine(currentDir, env[0]);
+                }
+            }
+            catch (IOException)
+            { }
+            catch (UnauthorizedAccessException)
+            { }
+            catch (JsonException)
+            { }
+
+            if (executables.Any())
+            {
+                // No need to sort, safe to assume the manifest has the most important executables in first positions
+                entry.SortedExecutables = executables.ToArray();
+            }
+            else
+            {
+                // Avoid looking for executables in old versions
+                entry.InstallLocation = currentDir;
+                searcher.AddMissingInformation(entry);
+            }
+
+            entry.InstallLocation = installDir;
         }
 
         public bool IsEnabled() => UninstallToolsGlobalConfig.ScanScoop;
