@@ -436,6 +436,12 @@
   <data name="toolStrip.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
     <value>NoControl</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Main commands</value>
+  </data>
+  <data name="toolStrip.AccessibleRole" type="System.Windows.Forms.AccessibleRole, System.Windows.Forms">
+    <value>ToolBar</value>
+  </data>
   <data name="toolStripButton1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
