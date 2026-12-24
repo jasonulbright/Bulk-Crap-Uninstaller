@@ -35,6 +35,24 @@ namespace UninstallTools.Factory.InfoAdders
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
 
 
+        // Version information of a runtime executable that an application built on it did not replace.
+        // The company in it is the author of the runtime, not the publisher of the application.
+        private static readonly (string Company, string Product)[] StockRuntimeVersionInfo =
+        {
+            ("GitHub, Inc.", "Electron")
+        };
+
+        /// <summary>
+        /// True if the company and product names are the ones that an application runtime ships with.
+        /// </summary>
+        internal static bool IsStockRuntimeVersionInfo(string companyName, string productName)
+        {
+            if (string.IsNullOrWhiteSpace(companyName) || string.IsNullOrWhiteSpace(productName)) return false;
+
+            return StockRuntimeVersionInfo.Any(x => x.Company.Equals(companyName.Trim(), StringComparison.OrdinalIgnoreCase)
+                                                    && x.Product.Equals(productName.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
         /// <summary>
         /// Add information from FileVersionInfo of specified file to the targetEntry
         /// </summary>
@@ -60,7 +78,8 @@ namespace UninstallTools.Factory.InfoAdders
                 unpopulatedCheck = target => true;
 
             var companyName = verInfo.CompanyName?.Trim();
-            if (unpopulatedCheck(targetEntry.Publisher) && !string.IsNullOrEmpty(companyName))
+            if (unpopulatedCheck(targetEntry.Publisher) && !string.IsNullOrEmpty(companyName)
+                && !IsStockRuntimeVersionInfo(companyName, verInfo.ProductName))
                 targetEntry.Publisher = companyName;
 
             if (unpopulatedCheck(targetEntry.RawDisplayName))
