@@ -4,7 +4,7 @@
 
 This guide matches the code on `master`. Two commands, `junk scan` and `junk remove`, are in pull request #43 and are marked **in review** below. They are not in a release yet. If a command here is missing from `BCU-console help`, it is one of those.
 
-The same text as the built-in help is printed by `BCU-console help`.
+`BCU-console help` prints the short form of this guide.
 
 ## Contents
 - [Quick start](#quick-start)
@@ -127,7 +127,7 @@ Notes:
 - `help` and `--version` are results. They go to standard output.
 - When output is redirected, or when `--format` is used, text is UTF-8 without a byte order mark. An interactive console keeps UTF-16.
 - With `/F=json` standard output holds one JSON document and nothing else. This is also true for errors, so a script can always parse standard output.
-- Library errors never open a dialog. They are written to standard error.
+- Library errors do not open a dialog. They are written to standard error. One exception on `master`: `/J` deletes files through a call that can show a Windows error dialog. In review (#43): no dialogs.
 - Ctrl+C cancels. Uninstallers that wait are skipped. Uninstallers that run are allowed to finish. A second Ctrl+C exits at once with 1223. During a scan or a question the tool stops at once, because nothing has changed yet.
 
 ## JSON output
@@ -156,7 +156,7 @@ An error document has only the common fields.
 | `Cancelled` | `true` when the run was cancelled. |
 | `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `Command`. |
 | `Results` | One item for each application that ran: `DisplayName`, `Status`, `Error`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. |
-| `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `Failed`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Status` (`WouldDelete`, `Deleted` or `Failed`) and `Error`. |
+| `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `Failed`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Status` (`WouldDelete`, `Deleted` or `Failed`) and `Error`. In review (#43): the statuses `Found` and `Protected`, and the fields `Score` and `Reasons`, are added. |
 
 Example of a script that reads the result:
 
@@ -234,7 +234,7 @@ An item is reported as `Protected` and is never deleted when one of these is tru
 - It is the data folder of an installed Store package, or the installed Store packages are not known.
 
 ### Leftovers with /J
-`uninstall ... /J=<Level>` removes leftovers only for applications whose status is `Completed`. It uses the same protections and the same backup.
+`uninstall ... /J=<Level>` on `master` looks for leftovers of every matched application, including ones that failed. In review (#43): only applications whose status is `Completed` have their leftovers removed, with the protections and the backup described above.
 
 ### Extra exit codes
 | Code | Name | Meaning |
@@ -262,7 +262,7 @@ BCU-console reads some sources through small helper programs. They must be in th
 | `UninstallerAutomatizer.exe` | Quiet automation of loud uninstallers |
 | `UniversalUninstaller.exe` | Entries that are removed by deleting a folder |
 
-A normal installation or the published folder holds all of them. If you copy only `BCU-console.exe`, the scan does not fail. It lists fewer applications, because each missing helper silently removes its source.
+A normal installation or the published folder holds all of them. Copy the whole folder, not only `BCU-console.exe`: it will not start without its libraries. If you copy the console without the helper programs, the scan does not fail. It lists fewer applications, because each missing helper silently removes its source.
 
 For `junk remove` this is dangerous, because a missing source makes an installed application look uninstalled. The junk commands (in review) treat a missing helper as an incomplete scan and exit with 6 instead of removing anything.
 
@@ -286,4 +286,4 @@ The old command line is the one of version 6.3. Scripts that parse its output or
 | An uninstall needed a `.bcul` file. | `uninstall` also takes selection options. `list` takes them too. |
 | The junk level was read with the .NET enumeration parser, so a number such as `9` was accepted. | Only the level names are accepted. |
 | Every source except Windows updates was scanned. | The same is still the default. `--sources` limits it. |
-| An error dialog from the library could block a script. | Dialogs never open. |
+| An error dialog from the library could block a script. | Library errors go to standard error. `/J` can still show a Windows error dialog when a file cannot be deleted. In review (#43): no dialogs. |

@@ -15,7 +15,7 @@ The scan of Store apps is on by default. It can be switched off in Settings.
 
 ### What the scan lists
 - By default the list shows the main packages that Windows reports as usable. Packages that are disabled or not available are skipped.
-- **Store app components** is off by default. When it is on, the list also shows framework, resource, optional and bundle packages. The package type column tells them apart.
+- **Store app components** is off by default. When it is on, the list also shows framework, resource and optional packages. The package type column tells them apart.
 - A package whose folder is missing is still listed, without an install location. This lets you remove a broken registration.
 - The list gets the install date and the version of the package.
 - Four columns describe Store apps: scope (who has the package), package type, data size (the size of `%LOCALAPPDATA%\Packages\<family>` for the current user) and family name. They are hidden by default. Right-click the list header to show them.
@@ -23,7 +23,7 @@ The scan of Store apps is on by default. It can be switched off in Settings.
 
 ### Per user and all users
 - **Store apps of all users** is on by default. Reading the packages of other users needs administrator rights.
-- Without administrator rights the scan lists the packages of the current user only. A notice appears in the status bar of the main window: "Administrator rights are needed to list the Store apps of other users. Only the Store apps of the current user are shown." Click the notice, or use the View menu, to read the full text.
+- Without administrator rights the scan lists the packages of the current user only. A notice appears in the status bar of the main window: "Administrator rights are needed to list the Store apps of all users. Only the Store apps of the current user are shown." Click the notice, or use the View menu, to read the full text.
 - When the setting is off, only the apps of the account that runs BCU are listed.
 
 ### Scan messages
@@ -94,7 +94,7 @@ The scan adds three columns: **Winget ID**, **Winget source** and **Winget avail
 A package is joined to a list entry only by an exact product code, or by an install location that exactly one entry and one package have. Names are never compared. A package with no match is not shown.
 
 #### Size of the helper
-`WingetHelper` needs its own copy of the .NET runtime and the Windows SDK projection, because the main program ships a different version of the same file. A self-contained x64 publish of the helper is about 103 MB, in its own `WingetHelper` folder. It adds that much to the download and to the installed size.
+`WingetHelper` needs its own copy of the .NET runtime and the Windows SDK projection, because the main program ships a different version of the same file. A self-contained x64 publish of the helper is about 103 MB, in its own `WingetHelper` folder. It adds about that much to the installed size (measured: 107,996,021 bytes for the self-contained x64 publish).
 
 ### Source agreements (opt-in)
 Some winget sources, for example the Microsoft Store source, need the user to accept terms.

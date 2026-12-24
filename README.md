@@ -72,7 +72,7 @@ BCU-console export apps.json /F=json
 - Results go to standard output. Progress, warnings and errors go to standard error. With `/F=json` standard output holds one JSON document and nothing else.
 - `help`, `--version`, `list`, `export` and `uninstall` with `--dry-run` (or `/N`) run without administrator rights. `uninstall` without a dry run needs an elevated prompt and exits with 740 otherwise.
 - Always run `uninstall` with `--dry-run` first to see what would run. Without `/U` the tool asks before it uninstalls.
-- Exit codes are fixed: 0 success, 2 some failed, 3 all failed, 4 ambiguous selection, 87 invalid syntax, 740 needs elevation, 1168 no match, 1223 cancelled.
+- Exit codes are listed in [doc/console.md](doc/console.md): 0 success, 2 some failed, 3 all failed, 4 ambiguous selection, 13 unexpected error, 87 invalid syntax, 740 needs elevation, 1168 no match, 1223 cancelled.
 - Commands to scan and remove leftovers (`junk scan`, `junk remove`) are in review and are not part of the released tool yet.
 
 The full guide is in [doc/console.md](doc/console.md).
