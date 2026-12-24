@@ -7,6 +7,7 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
+using BrightIdeasSoftware;
 using BulkCrapUninstaller.Functions.ApplicationList;
 using Klocman.Forms.Tools;
 
@@ -36,6 +37,19 @@ namespace BulkCrapUninstaller.Controls
             flowLayoutPanellabelVerified.BackColor = ApplicationListConstants.Colors.VerifiedColor;
             flowLayoutPanellabelWinFeature.BackColor = ApplicationListConstants.Colors.WindowsFeatureColor;
             flowLayoutPanellabelStoreApp.BackColor = ApplicationListConstants.Colors.WindowsStoreAppColor;
+
+            // The labels take their text color from these panels
+            var darkList = DarkModeColors.UsesDarkColors;
+            foreach (var panel in new[]
+                     {
+                         flowLayoutPanellabelInvalid, flowLayoutPanellabelOrphaned, flowLayoutPanellabelUnverified,
+                         flowLayoutPanellabelVerified, flowLayoutPanellabelWinFeature, flowLayoutPanellabelStoreApp
+                     })
+            {
+                var textColor = ApplicationListConstants.GetRowTextColor(panel.BackColor, darkList);
+                if (!textColor.IsEmpty)
+                    panel.ForeColor = textColor;
+            }
         }
 
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
