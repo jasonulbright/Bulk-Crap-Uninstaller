@@ -53,7 +53,7 @@ namespace UninstallTools.Junk.Finders
             {
                 var dirInfo = new DirectoryInfo(directory);
 
-                if (dirInfo.FullName.Contains(FullWindowsDirectoryName) || !dirInfo.Exists || dirInfo.Parent == null)
+                if (dirInfo.FullName.StartsWith(FullWindowsDirectoryName, StringComparison.OrdinalIgnoreCase) || !dirInfo.Exists || dirInfo.Parent == null)
                     return null;
 
                 var newNode = new FileSystemJunk(dirInfo, app, this);
