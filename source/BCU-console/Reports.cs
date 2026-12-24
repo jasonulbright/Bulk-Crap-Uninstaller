@@ -60,6 +60,12 @@ namespace BCU_console
         public string RegistryKeyName { get; set; }
         public string UninstallerKind { get; set; }
 
+        /// <summary>The application is protected. It is not uninstalled unless --include-protected is given.</summary>
+        public bool IsProtected { get; set; }
+
+        /// <summary>False when the uninstaller is not valid. Such an application is never uninstalled.</summary>
+        public bool IsValid { get; set; }
+
         /// <summary>The command line that the uninstaller runs (or would run in a dry run).</summary>
         public string Command { get; set; }
     }

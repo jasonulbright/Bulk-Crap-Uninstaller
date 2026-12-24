@@ -107,6 +107,12 @@ Selection options (list, uninstall and junk scan; all that are given must match;
                           - Install date (yyyy-MM-dd, inclusive). Applications with no install date
                             never match.
  --all                    - uninstall only: allow a selection of more than one application.
+ --include-protected      - uninstall only: also run the uninstallers of protected applications (system
+                            components, applications that Windows or another application needs, and entries
+                            that their installer marks as protected). The BCU window skips these unless
+                            ""Disable protection"" is on, and so does the console unless this option is given.
+                            An application with an invalid uninstaller is never run. Both are listed as
+                            Protected or Invalid, with the reason, in the output and count as not completed.
 
 Backup (uninstall with /J, junk remove):
  --backup-dir <dir>       - Folder for the registry backups. Default is a time stamped folder under
@@ -183,8 +189,9 @@ Administrator rights:
 
 Exit codes:
  0	- The operation completed successfully.
- 2	- Some of the selected uninstallers or junk items failed.
- 3	- All of the selected uninstallers failed.
+ 2	- Some of the selected uninstallers or junk items failed. An application that was not run because it
+	  is protected or invalid counts as not completed.
+ 3	- All of the selected uninstallers failed (or were not run, see 2).
  4	- The selection matched more than one application and --all was not given.
  5	- ""junk remove"" found items but every one that was not already removed is protected (system folders,
 	  drive roots, files of installed applications), so nothing was removed and protected items remain.
@@ -611,6 +618,8 @@ Exit codes:
                 Publisher = a.Publisher,
                 RegistryKeyName = a.RegistryKeyName,
                 UninstallerKind = a.UninstallerKind.ToString(),
+                IsProtected = a.IsProtected,
+                IsValid = a.IsValid,
                 Command = args.PreferQuietUninstallers && a.QuietUninstallPossible ? a.QuietUninstallString : a.UninstallString
             }).ToList();
 
@@ -626,8 +635,12 @@ Exit codes:
             Console.WriteLine(@"{0} application(s) were matched: {1}", apps.Count,
                           string.Join("; ", apps.Select(x => x.DisplayName)));
 
+            var targets = UninstallTargets.Create(apps, args.IncludeProtected);
+            foreach (var skipped in targets.Where(x => x.CurrentStatus != UninstallStatus.Waiting))
+                Console.WriteLine($"Will not run, {skipped.CurrentStatus}: {skipped.UninstallerEntry.DisplayName}");
+
             if (!isDryRun)
-                Console.WriteLine(@"These applications will now be uninstalled PERMANENTLY.");
+                Console.WriteLine(@"These applications will now be uninstalled PERMANENTLY, except the ones listed above as ""Will not run"".");
 
             if (!args.Unattended && !isDryRun && !Confirm())
             {
@@ -636,10 +649,8 @@ Exit codes:
             }
 
             Console.WriteLine(@"Setting-up for the uninstall task...");
-            var targets = apps.Select(a => new BulkUninstallEntry(a, a.QuietUninstallPossible, UninstallStatus.Waiting))
-                .ToList();
             var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(false, args.PreferQuietUninstallers, isDryRun, true, true));
+                new BulkUninstallConfiguration(args.IncludeProtected, args.PreferQuietUninstallers, isDryRun, true, true));
 
             using var done = new ManualResetEventSlim(false);
             var progressLock = new object();
@@ -673,7 +684,7 @@ Exit codes:
             {
                 DisplayName = x.UninstallerEntry.DisplayName,
                 Status = x.CurrentStatus.ToString(),
-                Error = x.CurrentError?.Message
+                Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus)
             }).ToList();
 
             if (_cancelRequested)
