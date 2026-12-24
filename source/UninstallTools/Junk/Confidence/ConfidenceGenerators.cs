@@ -184,6 +184,22 @@ namespace UninstallTools.Junk.Confidence
 
             var thisDisplayName = thisUninstaller.DisplayNameTrimmed;
 
+            // Another installed copy of the same product (for example another version) shares the folders and keys that are
+            // named after the product or its publisher. Keep them below the level that is selected by default.
+            if (otherUninstallers.Any(x => IsOtherInstallOfSameProduct(thisUninstaller, x)))
+            {
+                var publisher = thisUninstaller.PublisherTrimmed;
+                foreach (var shared in createdJunk.Where(x => !string.IsNullOrWhiteSpace(x.Value) &&
+                             (x.Value.Equals(thisDisplayName, StringComparison.OrdinalIgnoreCase) ||
+                              !string.IsNullOrWhiteSpace(publisher) && x.Value.Equals(publisher, StringComparison.OrdinalIgnoreCase))))
+                {
+                    const int highestQuestionable = 1;
+                    var change = Math.Min(ConfidenceRecords.UsedBySimilarNamedApp.Change,
+                        highestQuestionable - shared.Key.Confidence.GetRawConfidence());
+                    shared.Key.Confidence.Add(new ConfidenceRecord(change, ConfidenceRecords.UsedBySimilarNamedApp.Reason));
+                }
+            }
+
             // Check if any of the other apps match any of the entries, as long as the app names don't contain this app's name
             var otherFiltered = otherUninstallers.Where(x => x != thisUninstaller && !x.DisplayNameTrimmed.Contains(thisDisplayName)).ToList();
             var matchingWithOther = createdJunk.Where(x => otherFiltered.Any(y => y.DisplayNameTrimmed.Contains(x.Value)));
@@ -201,6 +217,26 @@ namespace UninstallTools.Junk.Confidence
 
             foreach (var sketchyJunk in matchingWithOther)
                 sketchyJunk.Key.Confidence.Add(ConfidenceRecords.UsedBySimilarNamedApp);
+        }
+
+        /// <summary>
+        /// True if the other entry has the same product name and is installed in a different folder.
+        /// Two entries with the same name and no different folder are treated as one installation, because
+        /// many installers register a bundle entry and a package entry for the same files.
+        /// </summary>
+        internal static bool IsOtherInstallOfSameProduct(ApplicationUninstallerEntry thisUninstaller, ApplicationUninstallerEntry other)
+        {
+            if (other == null || ReferenceEquals(other, thisUninstaller)) return false;
+
+            var name = thisUninstaller.DisplayNameTrimmed;
+            if (string.IsNullOrWhiteSpace(name) || !name.Equals(other.DisplayNameTrimmed, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (!PathTools.IsUsableInstallLocation(thisUninstaller.InstallLocation) || !PathTools.IsUsableInstallLocation(other.InstallLocation))
+                return false;
+
+            return !PathTools.SubPathIsInsideBasePath(thisUninstaller.InstallLocation, other.InstallLocation, true, true)
+                   && !PathTools.SubPathIsInsideBasePath(other.InstallLocation, thisUninstaller.InstallLocation, true, true);
         }
     }
 }
