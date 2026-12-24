@@ -54,8 +54,15 @@ namespace BulkCrapUninstallerTests.Functions
             finally
             {
                 _process?.Dispose();
-                if (Directory.Exists(_baseDir))
-                    Directory.Delete(_baseDir, true);
+                try
+                {
+                    if (Directory.Exists(_baseDir))
+                        Directory.Delete(_baseDir, true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // The process may still hold a file open for a moment. A leftover temp folder is harmless.
+                }
             }
         }
 
@@ -85,17 +92,59 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        [Ignore("Install location is matched as a raw string prefix, so \"App\" selects processes in \"App2\"")]
         public void GetRelatedProcessIds_InstallLocationIsPrefixOfSiblingFolder_DoesNotSelectProcess()
         {
             Assert.DoesNotContain(_process.Id, FindIds(Path.Combine(_baseDir, "App")));
         }
 
         [TestMethod]
-        [Ignore("A drive root as install location selects every process that runs from that drive")]
         public void GetRelatedProcessIds_InstallLocationIsDriveRoot_DoesNotSelectProcess()
         {
             Assert.DoesNotContain(_process.Id, FindIds(Path.GetPathRoot(_baseDir)));
+        }
+
+        [TestMethod]
+        [DataRow(@"C:\App\a.exe", @"C:\App", true)]
+        [DataRow(@"c:\app\sub\a.dll", @"C:\App", true)]
+        [DataRow(@"C:\App", @"C:\App", true)]
+        [DataRow(@"C:\App2\a.exe", @"C:\App", false)]
+        [DataRow(@"C:\Application.exe", @"C:\App", false)]
+        [DataRow(@"C:\App\a.exe", @"C:\App\a.exe", true)]
+        [DataRow(@"C:\App\a.exe", @"C:\App\a", false)]
+        [DataRow(null, @"C:\App", false)]
+        public void IsPathInsideFilter_MatchesWholePathSegments(string path, string filter, bool expected)
+        {
+            Assert.AreEqual(expected, AppUninstaller.IsPathInsideFilter(path, filter));
+        }
+
+        [TestMethod]
+        [DataRow(@"\\server")]
+        [DataRow(@"\\server\")]
+        [DataRow(@"\\")]
+        [DataRow(@"\\server\share")]
+        [DataRow(@"\\server\share\")]
+        public void PrepareProcessFilters_ServerOrShareRoot_IsDroppedWithoutThrowing(string path)
+        {
+            Assert.IsEmpty(AppUninstaller.PrepareProcessFilters(new[] { path }));
+        }
+
+        [TestMethod]
+        public void PrepareProcessFilters_FolderOnShare_IsKept()
+        {
+            CollectionAssert.AreEqual(new[] { @"\\server\share\App" }, AppUninstaller.PrepareProcessFilters(new[] { @"\\server\share\App\" }));
+        }
+
+        [TestMethod]
+        public void PrepareProcessFilters_DropsBlankRootsAndKnownFolders_NormalizesRest()
+        {
+            var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            var filters = AppUninstaller.PrepareProcessFilters(new[]
+            {
+                null, "", "  ", @"C:\", @"C:", programFiles, Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+                @"""D:\Tools\App\""", @"d:\tools\app", @"D:\Tools\Other\"
+            });
+
+            CollectionAssert.AreEqual(new[] { @"D:\Tools\App", @"D:\Tools\Other" }, filters);
         }
     }
 }

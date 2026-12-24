@@ -131,8 +131,51 @@ namespace BulkCrapUninstaller.Functions
             return true;
         }
 
+        /// <summary>
+        /// Normalize path filters and drop the ones that would match unrelated processes:
+        /// blank values, drive roots and well-known folders.
+        /// </summary>
+        internal static string[] PrepareProcessFilters(IEnumerable<string> filters)
+        {
+            var result = new List<string>();
+            foreach (var raw in filters)
+            {
+                if (string.IsNullOrWhiteSpace(raw)) continue;
+
+                var filter = raw.Trim().Trim('"').Trim().TrimEnd('\\', '/');
+                if (filter.Length == 0 || IsServerOnlyPath(filter) || PathTools.IsDriveRoot(filter)
+                    || UninstallToolsGlobalConfig.IsKnownFolder(filter))
+                    continue;
+
+                result.Add(filter);
+            }
+            return result.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+
+        // A UNC path with a server name but no share is not a valid path and would otherwise be kept as a filter
+        private static bool IsServerOnlyPath(string path)
+        {
+            return path.StartsWith(@"\\", StringComparison.Ordinal) && path.IndexOf('\\', 2) < 0;
+        }
+
+        /// <summary>
+        /// True if the path is the filter itself or is located inside of it. Compares whole path segments.
+        /// </summary>
+        internal static bool IsPathInsideFilter(string path, string filter)
+        {
+            if (string.IsNullOrEmpty(path) || string.IsNullOrEmpty(filter) || !path.StartsWith(filter, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return path.Length == filter.Length || path[filter.Length] == '\\' || path[filter.Length] == '/';
+        }
+
         private static int[] GetRelatedProcessIds(string[] filters, bool doNotKillSteam)
         {
+            filters = PrepareProcessFilters(filters);
+            if (filters.Length == 0) return Array.Empty<int>();
+
+            var systemPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_SYSTEM);
+
             var idsToCheck = new List<int>();
             foreach (var pr in Process.GetProcesses())
             {
@@ -144,36 +187,45 @@ namespace BulkCrapUninstaller.Functions
                     if (doNotKillSteam && pr.ProcessName.Equals("steam", StringComparison.OrdinalIgnoreCase))
                         continue;
 
-                    if (string.IsNullOrEmpty(pr.MainModule?.FileName) ||
-                        pr.MainModule.FileName.StartsWith(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_SYSTEM), StringComparison.OrdinalIgnoreCase))
+                    var mainFilename = pr.MainModule?.FileName;
+                    if (string.IsNullOrEmpty(mainFilename) ||
+                        mainFilename.StartsWith(systemPath, StringComparison.OrdinalIgnoreCase))
                         continue;
 
-                    var filenames = pr.Modules.Cast<ProcessModule>()
-                        .Select(x => x.FileName)
-                        .Where(s => !string.IsNullOrEmpty(s))
-                        .Distinct();
-
-                    if (filenames.Any(filename => filters.Any(filter =>
-                    {
-                        if (string.IsNullOrEmpty(filename))
-                            return false;
-
-                        if (!Path.IsPathRooted(filename))
-                            return false;
-
-                        return filename.StartsWith(filter, StringComparison.OrdinalIgnoreCase);
-                    })))
+                    // The main module is one of the modules, so a match here gives the same result without listing them all
+                    if (MatchesAnyFilter(mainFilename, filters))
                     {
                         idsToCheck.Add(pr.Id);
+                        continue;
                     }
+
+                    if (pr.Modules.Cast<ProcessModule>().Any(x => MatchesAnyFilter(x.FileName, filters)))
+                        idsToCheck.Add(pr.Id);
                 }
                 catch
                 {
                     // Ignore invalid processes
                 }
+                finally
+                {
+                    pr.Dispose();
+                }
             }
 
             return idsToCheck.ToArray();
+        }
+
+        private static bool MatchesAnyFilter(string filename, string[] filters)
+        {
+            if (string.IsNullOrEmpty(filename) || !Path.IsPathRooted(filename))
+                return false;
+
+            foreach (var filter in filters)
+            {
+                if (IsPathInsideFilter(filename, filter))
+                    return true;
+            }
+            return false;
         }
 
         public void RunUninstall(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
