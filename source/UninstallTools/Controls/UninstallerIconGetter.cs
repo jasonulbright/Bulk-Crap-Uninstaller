@@ -35,6 +35,7 @@ namespace UninstallTools.Controls
         /// <summary>
         /// DPI of the window that displays the icons. The icon list is created with a size scaled to this value.
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int Dpi { get; set; } = BaseDpi;
 
         /// <summary>
