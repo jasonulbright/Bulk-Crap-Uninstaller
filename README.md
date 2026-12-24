@@ -56,6 +56,22 @@ Make sure you have .Net Framework 4.5 installed with all available updates for y
 
 To get this version compile the [legacy 4.x branch](https://github.com/Klocman/Bulk-Crap-Uninstaller/tree/legacy-4.x) or download the [latest available 4.x release](https://github.com/Klocman/Bulk-Crap-Uninstaller/releases/tag/v4.16).
 
+## Command line
+`BCU-console.exe` runs from scripts and scheduled tasks. It lists and exports installed applications, uninstalls the applications that a selection or an uninstall list matches, and finds and removes leftover files and registry entries.
+
+```bat
+BCU-console --version
+BCU-console list --publisher Contoso --format=json --quiet
+BCU-console uninstall --name "Contoso Editor" --exact /N
+BCU-console uninstall --name "Contoso Editor" --exact /U
+BCU-console junk scan --app-name "Contoso Editor" --format=json
+BCU-console junk remove --app-name "Contoso Editor" --level=VeryGood --yes
+```
+
+`help`, `--version`, `list`, `export`, `junk scan` and dry runs (`/N`, `--dry-run`) work without administrator rights. Uninstalling and `junk remove` need an elevated process and exit with 740 otherwise. With `--format=json` the result is one JSON document on standard output and progress goes to standard error. Nothing is deleted without an explicit `--yes` (or `/U` for uninstall).
+
+Exit codes: 0 success, 2 some failed, 3 all failed, 4 ambiguous selection, 13 unexpected error, 87 invalid syntax, 740 not elevated, 1168 no match, 1223 cancelled. See [doc/console.md](doc/console.md) for all switches, selection options and the JSON format.
+
 ## How can I help?
 Please check the [contribution](CONTRIBUTING.md) notes!
 
