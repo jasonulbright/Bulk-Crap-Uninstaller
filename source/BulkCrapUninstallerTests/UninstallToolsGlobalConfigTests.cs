@@ -66,6 +66,47 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void IsSystemDirectory_MissingOrdinaryDirectoryOrFile_ReturnsFalse()
+        {
+            var missing = Path.Combine(_tempDir, "Removed Application");
+            Assert.IsFalse(Directory.Exists(missing));
+
+            Assert.IsFalse(UninstallToolsGlobalConfig.IsSystemDirectory(missing));
+            Assert.IsFalse(UninstallToolsGlobalConfig.IsSystemDirectory(new DirectoryInfo(missing)));
+            Assert.IsFalse(UninstallToolsGlobalConfig.IsSystemDirectory(Path.Combine(missing, "bin", "server.dll")));
+        }
+
+        [TestMethod]
+        public void IsSystemDirectory_MissingDirectoryInKnownSystemLocation_ReturnsTrue()
+        {
+            var windows = Environment.GetEnvironmentVariable("SystemRoot");
+
+            Assert.IsTrue(UninstallToolsGlobalConfig.IsSystemDirectory(Path.Combine(windows, "BcuTestMissing", "Sub")));
+            Assert.IsTrue(UninstallToolsGlobalConfig.IsSystemDirectory(Path.Combine(_tempDir, "Gone", "Common Files")));
+            Assert.IsTrue(UninstallToolsGlobalConfig.IsSystemDirectory(Path.Combine(_tempDir, "Gone", "windowsapps")));
+            Assert.IsTrue(UninstallToolsGlobalConfig.IsSystemDirectory(@"Q:\"));
+        }
+
+        [TestMethod]
+        public void IsSystemDirectory_ExistingFileWithSystemAttribute_ReturnsTrue()
+        {
+            // The COM scanner passes the path of a server file
+            var file = Path.Combine(_tempDir, "server.dll");
+            File.WriteAllBytes(file, [0]);
+            Assert.IsFalse(UninstallToolsGlobalConfig.IsSystemDirectory(file));
+
+            File.SetAttributes(file, FileAttributes.System);
+            try
+            {
+                Assert.IsTrue(UninstallToolsGlobalConfig.IsSystemDirectory(file));
+            }
+            finally
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+            }
+        }
+
+        [TestMethod]
         public void IsSystemDirectory_OrdinaryUserDirectory_ReturnsFalse()
         {
             var path = Path.Combine(_tempDir, "Example Application");
@@ -94,14 +135,6 @@ namespace BulkCrapUninstallerTests
         {
             Assert.IsFalse(UninstallToolsGlobalConfig.IsSystemDirectory((string)null));
             Assert.IsFalse(UninstallToolsGlobalConfig.IsSystemDirectory(string.Empty));
-        }
-
-        [TestMethod]
-        public void IsSystemDirectory_MissingDirectory_IsTreatedAsProtected()
-        {
-            var path = Path.Combine(_tempDir, "Missing");
-
-            Assert.IsTrue(UninstallToolsGlobalConfig.IsSystemDirectory(path));
         }
     }
 }
