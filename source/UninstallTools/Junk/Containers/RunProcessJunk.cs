@@ -5,13 +5,20 @@
 
 using System;
 using System.Diagnostics;
+using System.IO;
 using Klocman.Tools;
+using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Junk.Containers
 {
     public class RunProcessJunk : JunkResultBase
     {
         public ProcessStartCommand ProcessToStart { get; }
+
+        /// <summary>
+        ///     Starts the process. Tests replace it so that no window opens.
+        /// </summary>
+        internal static Func<ProcessStartInfo, Process> ProcessStarter { get; set; } = Process.Start;
 
         private readonly string _junkName;
 
@@ -26,6 +33,7 @@ namespace UninstallTools.Junk.Containers
 
         }
 
+        /// <exception cref="IOException">The process ended with an exit code that is not a success.</exception>
         public override void Delete()
         {
             try
@@ -33,7 +41,15 @@ namespace UninstallTools.Junk.Containers
                 var info = ProcessToStart.ToProcessStartInfo();
                 info.WindowStyle = ProcessWindowStyle.Minimized;
                 info.UseShellExecute = true;
-                Process.Start(info)?.WaitForExit();
+                using var process = ProcessStarter(info);
+                if (process == null)
+                    return;
+
+                process.WaitForExit();
+                var exitCode = process.ExitCode;
+                // 3010 and 1641 only ask for a restart
+                if (exitCode != 0 && BulkUninstallEntry.GetRestartNote(exitCode) == null)
+                    throw new IOException($"The command exited with code {exitCode}: {ProcessToStart}");
             }
             catch (SystemException ex)
             {
