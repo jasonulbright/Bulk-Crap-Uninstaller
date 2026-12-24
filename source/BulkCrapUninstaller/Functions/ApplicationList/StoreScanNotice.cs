@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Properties;
+using Klocman.Forms.Tools;
 
 namespace BulkCrapUninstaller.Functions.ApplicationList
 {
@@ -17,7 +18,16 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
     {
         internal const int MaximumTextLength = 90;
 
+        /// <summary>
+        ///     The notice never takes more than this share of the width of the status bar, so the items after it stay visible.
+        /// </summary>
+        internal const int WidthDivisor = 4;
+
+        internal const int MinimumWidth = 120;
+
         private readonly IWin32Window _owner;
+        private readonly StatusStrip _statusStrip;
+        private string _fullText = string.Empty;
         private IReadOnlyList<string> _messages = [];
         private Form _window;
 
@@ -28,6 +38,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         {
             if (statusStrip == null) throw new ArgumentNullException(nameof(statusStrip));
             _owner = owner;
+            _statusStrip = statusStrip;
 
             Label = new ToolStripStatusLabel
             {
@@ -39,8 +50,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 ImageScaling = ToolStripItemImageScaling.SizeToFit,
                 TextAlign = ContentAlignment.MiddleLeft,
                 AutoToolTip = false,
+                AutoSize = false,
                 IsLink = true,
                 LinkBehavior = LinkBehavior.HoverUnderline,
+                LinkColor = ThemeColors.LinkColor(statusStrip.BackColor),
+                ActiveLinkColor = ThemeColors.LinkColor(statusStrip.BackColor),
+                VisitedLinkColor = ThemeColors.VisitedLinkColor(statusStrip.BackColor),
                 Visible = false
             };
             Label.Click += (_, _) => ShowMessages();
@@ -58,6 +73,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             statusStrip.ShowItemToolTips = true;
             // After the first item, which is the status text that takes the free space
             statusStrip.Items.Insert(Math.Min(1, statusStrip.Items.Count), Label);
+            statusStrip.SizeChanged += (_, _) => FitToStatusBar();
         }
 
         public ToolStripStatusLabel Label { get; }
@@ -75,7 +91,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             var list = (messages ?? []).Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim()).Distinct().ToList();
 
             var fullText = string.Join(Environment.NewLine, list);
-            Label.Text = GetText(list);
+            _fullText = GetText(list);
+            FitToStatusBar();
             Label.ToolTipText = fullText;
             Label.AccessibleDescription = fullText;
             Label.Visible = list.Count > 0;
@@ -88,6 +105,33 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 else _window.Close();
             }
         }
+
+        /// <summary>
+        ///     Show as much of the text as fits in the share of the status bar that the notice may use, and size the
+        ///     item to the text. The full text stays in the tool tip and in the message window.
+        /// </summary>
+        private void FitToStatusBar()
+        {
+            var imageWidth = Label.Image == null ? 0 : _statusStrip.ImageScalingSize.Width;
+            var extra = imageWidth + Label.Padding.Horizontal + Label.Margin.Horizontal + 8;
+            var limit = Math.Max(MinimumWidth, _statusStrip.Width / WidthDivisor);
+            var font = Label.Font;
+
+            var text = _fullText;
+            var textLimit = Math.Max(1, limit - extra);
+            if (MeasureText(text, font) > textLimit)
+            {
+                while (text.Length > 1 && MeasureText(text + "...", font) > textLimit)
+                    text = text.Substring(0, text.Length - 1);
+                text = text.TrimEnd() + "...";
+            }
+
+            Label.Text = text;
+            Label.Width = Math.Min(limit, MeasureText(text, font) + extra);
+        }
+
+        private static int MeasureText(string text, Font font) =>
+            TextRenderer.MeasureText(text, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
 
         /// <summary>
         ///     Open the window with the full text of all messages, or bring it to the front.

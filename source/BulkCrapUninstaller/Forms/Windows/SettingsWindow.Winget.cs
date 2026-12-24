@@ -69,7 +69,7 @@ namespace BulkCrapUninstaller.Forms
 
         private CheckBox CreateWingetCheckBox(string text)
         {
-            return new CheckBox
+            var box = new CheckBox
             {
                 Text = text,
                 AutoSize = true,
@@ -78,6 +78,8 @@ namespace BulkCrapUninstaller.Forms
                 Padding = checkBoxScanStoreApps.Padding,
                 UseVisualStyleBackColor = true
             };
+            WrapToParentWidth(box);
+            return box;
         }
 
         private Label CreateWingetInfoLabel(string text)

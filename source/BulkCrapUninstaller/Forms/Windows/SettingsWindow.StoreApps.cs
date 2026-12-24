@@ -71,13 +71,51 @@ namespace BulkCrapUninstaller.Forms
 
         private static CheckBox CreateStoreAppOption(string text, Padding padding)
         {
-            return new CheckBox
+            var box = new CheckBox
             {
                 Text = text,
                 AutoSize = true,
                 Dock = DockStyle.Top,
                 Padding = padding,
                 UseVisualStyleBackColor = true
+            };
+            WrapToParentWidth(box);
+            return box;
+        }
+
+        /// <summary>
+        ///     An auto sized check box that is docked to the top does not wrap its text, so a long caption is
+        ///     clipped. The box gets the width of the parent and a height that fits the wrapped caption.
+        /// </summary>
+        internal static void WrapToParentWidth(CheckBox box)
+        {
+            // Check glyph, its gap and some room for the rendering differences
+            const int glyphWidth = 20;
+
+            box.AutoSize = false;
+
+            void Update()
+            {
+                if (box.Parent == null) return;
+                var oneLine = box.GetPreferredSize(System.Drawing.Size.Empty).Height;
+                var textWidth = System.Math.Max(1, box.Parent.DisplayRectangle.Width - box.Margin.Horizontal - box.Padding.Horizontal - glyphWidth);
+                var textHeight = TextRenderer.MeasureText(box.Text, box.Font,
+                    new System.Drawing.Size(textWidth, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height;
+                var height = System.Math.Max(oneLine, textHeight + box.Padding.Vertical + 2);
+                if (box.Height != height) box.Height = height;
+            }
+
+            System.EventHandler changed = (_, _) => Update();
+            box.TextChanged += changed;
+            box.FontChanged += changed;
+            box.ParentChanged += (_, _) =>
+            {
+                Update();
+                if (box.Parent != null) box.Parent.ClientSizeChanged += changed;
+            };
+            box.Disposed += (_, _) =>
+            {
+                if (box.Parent != null) box.Parent.ClientSizeChanged -= changed;
             };
         }
     }

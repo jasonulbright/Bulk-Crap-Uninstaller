@@ -286,7 +286,7 @@ namespace BulkCrapUninstallerTests.StoreApps
         [TestMethod]
         public void ScanNotice_IsHiddenUntilThereIsAMessage()
         {
-            using var strip = new StatusStrip();
+            using var strip = new StatusStrip { Width = 2000 };
             strip.Items.Add(new ToolStripStatusLabel("Ready"));
             strip.Items.Add(new ToolStripStatusLabel("Size"));
 
