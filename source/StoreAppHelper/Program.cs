@@ -87,7 +87,7 @@ namespace StoreAppHelper
             try
             {
                 var outcome = RemovalRunner.Run(new WinRtPackageCatalog(), new WinRtPackageRemover(), command.FullName,
-                    command.RemovalScope, CurrentUserSid(), command.Timeout);
+                    command.RemovalScope, CurrentUserSid(), command.Timeout, command.Deprovision);
                 Console.WriteLine(StoreAppProtocol.WriteOutcome(outcome));
                 if (outcome.IsSuccess) return (int)ResultWin32.ERROR_SUCCESS;
 

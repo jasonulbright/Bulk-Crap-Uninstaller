@@ -1562,5 +1562,14 @@ namespace UninstallTools.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to The app was removed, but Windows can still install it for new users..
+        /// </summary>
+        internal static string StoreApps_ErrorDeprovisionFailed {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorDeprovisionFailed", resourceCulture);
+            }
+        }
+        
     }
 }

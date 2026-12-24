@@ -141,6 +141,90 @@ namespace BulkCrapUninstallerTests.StoreApps
             CollectionAssert.AreEqual(new[] { QueryScope.AllUsers, QueryScope.CurrentUser }, catalog.Calls.Select(c => c.Scope).ToList());
         }
 
+        private const string NotesFamily = "Contoso.Notes_8wekyb3d8bbwe";
+
+        [TestMethod]
+        public void Run_DeprovisionsTheFamilyAfterRemovalForAllUsers()
+        {
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.IsTrue(outcome.IsSuccess);
+            CollectionAssert.AreEqual(new[] { NotesFamily }, remover.Deprovisions);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionUnlessAskedTo()
+        {
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout);
+
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionForTheCurrentUserScope()
+        {
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.CurrentUser, UserOne, Timeout, deprovision: true);
+
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionAfterAFailedRemoval()
+        {
+            var remover = new FakeRemover { RemoveOutcome = new RemovalOutcome(RemovalResult.Failed, 5, "denied") };
+
+            var outcome = RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.IsFalse(outcome.IsSuccess);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionAPackageThatWindowsDoesNotProvision()
+        {
+            var fixture = PackageFixture.Load();
+            fixture.Packages = fixture.Packages.Select(p => p.FullName == Notes ? p with { IsProvisioned = false } : p).ToList();
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(new FakeCatalog(fixture), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.IsTrue(outcome.IsSuccess);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionARefusedPackage()
+        {
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(Catalog(), remover, Store, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.AreEqual(RemovalResult.Blocked, outcome.Result);
+            Assert.AreEqual(0, remover.Removals.Count);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_ReportsThatTheAppWasRemovedWhenDeprovisioningFails()
+        {
+            var remover = new FakeRemover
+            {
+                DeprovisionOutcome = new RemovalOutcome(RemovalResult.Failed, unchecked((int)0x80070005), "denied")
+            };
+
+            var outcome = RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.AreEqual(1, remover.Removals.Count);
+            Assert.AreEqual(RemovalCodes.DeprovisionFailed, outcome.HResult);
+            StringAssert.Contains(outcome.ErrorText, "0x80070005");
+        }
+
         [TestMethod]
         public void Run_RefusesAllUsersRemovalWhenOtherUsersCannotBeListed()
         {

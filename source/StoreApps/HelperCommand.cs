@@ -27,6 +27,9 @@ namespace StoreApps
         public string FullName { get; private init; }
         public RemovalScope RemovalScope { get; private init; } = RemovalScope.CurrentUser;
 
+        /// <summary>Also stop Windows from installing the app for new users. Only valid for all users.</summary>
+        public bool Deprovision { get; private init; }
+
         /// <summary>Longest time to wait for a removal.</summary>
         public TimeSpan Timeout { get; private init; } = DefaultRemovalTimeout;
 
@@ -69,6 +72,7 @@ namespace StoreApps
             string fullName = null;
             var scope = RemovalScope.CurrentUser;
             var timeout = DefaultRemovalTimeout;
+            var deprovision = false;
 
             for (var i = 1; i < args.Length; i++)
             {
@@ -88,6 +92,10 @@ namespace StoreApps
                     else if (value.Equals("all", StringComparison.OrdinalIgnoreCase)) scope = RemovalScope.AllUsers;
                     else return Invalid("Unknown scope: " + value);
                 }
+                else if (option.Equals("--deprovision", StringComparison.OrdinalIgnoreCase))
+                {
+                    deprovision = true;
+                }
                 else if (option.Equals("--timeout-seconds", StringComparison.OrdinalIgnoreCase))
                 {
                     if (!hasValue) return Invalid("Missing value for --timeout-seconds");
@@ -105,7 +113,13 @@ namespace StoreApps
             if (string.IsNullOrWhiteSpace(fullName))
                 return Invalid("The package full name is required (--full-name)");
 
-            return new HelperCommand { Verb = verb, FullName = fullName, RemovalScope = scope, Timeout = timeout };
+            if (deprovision && (verb != HelperVerb.Remove || scope != RemovalScope.AllUsers))
+                return Invalid("--deprovision is only valid for remove with --scope all");
+
+            return new HelperCommand
+            {
+                Verb = verb, FullName = fullName, RemovalScope = scope, Timeout = timeout, Deprovision = deprovision
+            };
         }
 
         private static HelperCommand ParseQuery(string[] args)
