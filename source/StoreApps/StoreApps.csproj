@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+
+		<AssemblyTitle>Windows Store (MSIX) package model, removal planning and helper protocol</AssemblyTitle>
+		<RootNamespace>StoreApps</RootNamespace>
+	</PropertyGroup>
+
+</Project>
