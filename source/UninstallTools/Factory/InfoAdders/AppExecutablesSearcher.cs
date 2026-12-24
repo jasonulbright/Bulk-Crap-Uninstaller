@@ -75,9 +75,34 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
+        /// <summary>
+        /// True for symbolic links and junctions. Following them lists the same application a second time.
+        /// Other reparse points, like cloud file placeholders, are not links.
+        /// </summary>
+        internal static bool IsLink(FileSystemInfo info)
+        {
+            try
+            {
+                return (info.Attributes & FileAttributes.ReparsePoint) != 0 && info.LinkTarget != null;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
+        private static IEnumerable<FileInfo> GetExecutables(DirectoryInfo directory)
+        {
+            return directory.GetFiles("*.exe", SearchOption.TopDirectoryOnly).Where(x => !IsLink(x));
+        }
+
         internal static ScanDirectoryResult ScanDirectory(DirectoryInfo directory)
         {
-            var results = new List<FileInfo>(directory.GetFiles("*.exe", SearchOption.TopDirectoryOnly));
+            var results = new List<FileInfo>(GetExecutables(directory));
             var binSubdirs = new List<DirectoryInfo>();
             var otherSubdirs = new List<DirectoryInfo>();
             var maybeSubdirs = new List<DirectoryInfo>();
@@ -85,11 +110,13 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 try
                 {
+                    if (IsLink(subdir)) continue;
+
                     var subName = subdir.Name;
                     if (subName.StartsWithAny(BinaryDirectoryNames, StringComparison.OrdinalIgnoreCase))
                     {
                         binSubdirs.Add(subdir);
-                        results.AddRange(subdir.GetFiles("*.exe", SearchOption.TopDirectoryOnly));
+                        results.AddRange(GetExecutables(subdir));
                     }
                     else
                     {
