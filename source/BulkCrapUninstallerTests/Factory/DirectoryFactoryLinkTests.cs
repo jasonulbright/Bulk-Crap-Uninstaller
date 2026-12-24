@@ -100,6 +100,24 @@ namespace BulkCrapUninstallerTests.Factory
         }
 
         [TestMethod]
+        public void RemoveRedundantLinks_TwoJunctionsToSameUnscannedFolder_KeepsOnlyFirst()
+        {
+            var scanned = Path.Combine(_tempDir, "ProgramFiles");
+            var elsewhere = Path.Combine(_tempDir, "Elsewhere", "App");
+            Directory.CreateDirectory(scanned);
+            Directory.CreateDirectory(elsewhere);
+            var link1 = Path.Combine(scanned, "OutLink1");
+            var link2 = Path.Combine(scanned, "OutLink2");
+            CreateJunction(link1, elsewhere);
+            CreateJunction(link2, elsewhere);
+
+            var result = DirectoryFactory.RemoveRedundantLinks([new DirectoryInfo(link1), new DirectoryInfo(link2)], [scanned]);
+
+            Assert.HasCount(1, result);
+            Assert.AreEqual(link1, result[0].FullName);
+        }
+
+        [TestMethod]
         public void RemoveRedundantLinks_OrdinaryDirectory_IsKept()
         {
             var scanned = Path.Combine(_tempDir, "ProgramFiles");

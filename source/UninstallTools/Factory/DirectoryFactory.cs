@@ -135,11 +135,23 @@ namespace UninstallTools.Factory
         internal static List<DirectoryInfo> RemoveRedundantLinks(IEnumerable<DirectoryInfo> directories, IEnumerable<string> scannedPaths)
         {
             var scanned = scannedPaths.ToList();
-            return directories.Where(x => !IsRedundantLink(x, scanned)).ToList();
+            var result = new List<DirectoryInfo>();
+            foreach (var directory in directories)
+            {
+                if (IsRedundantLink(directory, scanned, out var keptTarget))
+                    continue;
+
+                // A kept link makes its target scanned, so a second link to the same folder is redundant
+                if (keptTarget != null)
+                    scanned.Add(keptTarget);
+                result.Add(directory);
+            }
+            return result;
         }
 
-        private static bool IsRedundantLink(DirectoryInfo directory, ICollection<string> scannedPaths)
+        private static bool IsRedundantLink(DirectoryInfo directory, ICollection<string> scannedPaths, out string keptTarget)
         {
+            keptTarget = null;
             if (!AppExecutablesSearcher.IsLink(directory))
                 return false;
 
@@ -165,7 +177,11 @@ namespace UninstallTools.Factory
                 || UninstallToolsGlobalConfig.IsSystemDirectory(target))
                 return true;
 
-            return scannedPaths.Any(scanned => PathTools.SubPathIsInsideBasePath(scanned, target, true, true));
+            if (scannedPaths.Any(scanned => PathTools.SubPathIsInsideBasePath(scanned, target, true, true)))
+                return true;
+
+            keptTarget = target;
+            return false;
         }
 
         /// <summary>
