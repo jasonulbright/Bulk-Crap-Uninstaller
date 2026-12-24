@@ -54,6 +54,7 @@ namespace BCU_console
             {
                 case "list":
                 case "export":
+                case "junk":
                     return StartupAction.Run;
                 case "uninstall":
                     // A command line with a syntax error is reported as such, whoever runs it

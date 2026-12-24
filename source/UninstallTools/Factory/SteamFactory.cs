@@ -46,9 +46,15 @@ namespace UninstallTools.Factory
             ListGenerationProgress.ListGenerationCallback progressCallback)
         {
             var results = new List<ApplicationUninstallerEntry>();
-            if (!GetSteamInfo(out var steamLocation)) return results;
+            var helperExists = File.Exists(SteamHelperPath);
+            var steamFound = GetSteamInfo(out var steamLocation);
+            var output = steamFound ? FactoryTools.StartHelperAndReadOutput(SteamHelperPath, "l /i") : null;
 
-            var output = FactoryTools.StartHelperAndReadOutput(SteamHelperPath, "l /i");
+            var problem = HelperSourceCheck.Problem("SteamHelper.exe", helperExists, steamFound, output != null,
+                () => HelperSourceCheck.AnyKeyExists(@"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam", @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", @"HKEY_CURRENT_USER\Software\Valve\Steam"));
+            if (problem != null)
+                ApplicationUninstallerFactory.ReportSourceFailure(nameof(SteamFactory), problem);
+
             if (string.IsNullOrEmpty(output)) return results;
 
             foreach (var data in FactoryTools.ExtractAppDataSetsFromHelperOutput(output))

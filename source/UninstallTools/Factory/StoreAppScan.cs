@@ -19,6 +19,11 @@ namespace UninstallTools.Factory
         /// Problems that the user should know about, for example a list that is incomplete. Localised.
         /// </summary>
         public List<string> Messages { get; } = [];
+
+        /// <summary>
+        /// Not localised reason why the list is not the complete list of packages, null when it is complete.
+        /// </summary>
+        public string Incomplete { get; set; }
     }
 
     internal static class StoreAppScan
@@ -69,11 +74,18 @@ namespace UninstallTools.Factory
             if (restrictedToCurrentUser && run.Started && run.Finished && run.ExitCode == 0)
                 result.Messages.Add(Localisation.StoreApps_ScanCurrentUserOnly);
 
+            if (restrictedToCurrentUser)
+                result.Incomplete = "the helper was denied access to the packages of other users";
+
             if (!run.Started)
+            {
+                result.Incomplete = "the helper could not be started";
                 return result;
+            }
 
             if (!run.Finished)
             {
+                result.Incomplete = "the helper timed out";
                 Trace.TraceWarning("Store app helper timed out");
                 result.Messages.Add(Localisation.StoreApps_ScanTimedOut);
                 return result;
@@ -87,7 +99,10 @@ namespace UninstallTools.Factory
                     Trace.TraceWarning($"Store app helper wrote {output.SkippedLines} lines that were not understood");
 
                 if (run.ExitCode != 0)
+                {
                     result.Messages.Add(DescribeFailure(output.Error, run.ExitCode));
+                    result.Incomplete = "the helper failed with exit code " + run.ExitCode.ToString(CultureInfo.InvariantCulture);
+                }
             }
             else if (run.ExitCode == 0)
             {
@@ -97,6 +112,7 @@ namespace UninstallTools.Factory
             else
             {
                 result.Messages.Add(DescribeFailure(null, run.ExitCode));
+                result.Incomplete = "the helper failed with exit code " + run.ExitCode.ToString(CultureInfo.InvariantCulture);
             }
 
             foreach (var message in result.Messages)

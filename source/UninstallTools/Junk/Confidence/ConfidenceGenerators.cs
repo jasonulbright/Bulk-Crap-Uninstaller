@@ -69,7 +69,26 @@ namespace UninstallTools.Junk.Confidence
         /// </summary>
         internal static int MatchStringToProductName(ApplicationUninstallerEntry applicationUninstallerEntry, string str)
         {
-            var productName = applicationUninstallerEntry.DisplayNameTrimmed.ToLowerInvariant();
+            return MatchStringToName(applicationUninstallerEntry.DisplayNameTrimmed.ToLowerInvariant(),
+                applicationUninstallerEntry.PublisherTrimmed.ToLower(), str);
+        }
+
+        /// <summary>
+        /// True for a name that describes a kind of file or component instead of a product.
+        /// </summary>
+        public static bool IsGenericName(string name)
+        {
+            return name != null && GenericNames.Contains(name.Trim());
+        }
+
+        /// <summary>
+        /// The comparison behind <see cref="MatchStringToProductName" />, for callers that have names instead of an entry.
+        /// -1 if match failed, 0 if string matched perfectly, higher if match was worse
+        /// </summary>
+        /// <param name="productName">Lower case product name without its version number.</param>
+        /// <param name="publisher">Lower case publisher name without its company suffix, or an empty string.</param>
+        public static int MatchStringToName(string productName, string publisher, string str)
+        {
             str = str.Replace('_', ' ').ToLowerInvariant().Trim();
             var lowestLength = Math.Min(productName.Length, str.Length);
 
@@ -88,8 +107,7 @@ namespace UninstallTools.Junk.Confidence
                 return result;
 
             // If the product name contains company name, try trimming it and testing again
-            var publisher = applicationUninstallerEntry.PublisherTrimmed.ToLower();
-            if (publisher.Length > 4 && productName.Contains(publisher))
+            if (publisher != null && publisher.Length > 4 && productName.Contains(publisher))
             {
                 var trimmedProductName = productName.Replace(publisher, "").Trim();
                 if (trimmedProductName.Length <= 4)

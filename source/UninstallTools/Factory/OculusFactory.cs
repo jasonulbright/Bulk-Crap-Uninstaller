@@ -21,9 +21,14 @@ namespace UninstallTools.Factory
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
         {
             var results = new List<ApplicationUninstallerEntry>();
-            if (!IsHelperAvailable()) return results;
+            var helperExists = IsHelperAvailable();
+            var output = helperExists ? FactoryTools.StartHelperAndReadOutput(HelperPath, "/query") : null;
 
-            var output = FactoryTools.StartHelperAndReadOutput(HelperPath, "/query");
+            var problem = HelperSourceCheck.Problem("OculusHelper.exe", helperExists, output != null, output != null,
+                () => HelperSourceCheck.AnyKeyExists(@"HKEY_LOCAL_MACHINE\SOFTWARE\Oculus VR, LLC\Oculus", @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Oculus VR, LLC\Oculus"));
+            if (problem != null)
+                ApplicationUninstallerFactory.ReportSourceFailure(nameof(OculusFactory), problem);
+
             if (string.IsNullOrEmpty(output)) return results;
 
             foreach (var data in FactoryTools.ExtractAppDataSetsFromHelperOutput(output))

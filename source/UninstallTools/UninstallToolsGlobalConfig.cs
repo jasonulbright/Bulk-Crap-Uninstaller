@@ -138,6 +138,18 @@ namespace UninstallTools
         public static IErrorReporter ErrorReporter { get; set; } = new DialogErrorReporter();
 
         /// <summary>
+        ///     Never show a dialog while deleting leftover files. Errors are thrown instead. Console
+        ///     programs and services set this, the graphical application leaves it off.
+        /// </summary>
+        public static bool SuppressDialogs { get; set; }
+
+        /// <summary>
+        ///     Milliseconds that a simulated uninstall (dry run) takes per application. The graphical
+        ///     application shows the simulation as progress, a console has no use for the wait.
+        /// </summary>
+        public static int SimulationDelay { get; set; } = 2500;
+
+        /// <summary>
         ///     Pass a caught exception to <see cref="ErrorReporter" />. A failing reporter never
         ///     breaks the operation that reported the error.
         /// </summary>
