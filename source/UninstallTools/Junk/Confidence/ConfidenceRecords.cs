@@ -22,6 +22,11 @@ namespace UninstallTools.Junk.Confidence
 
         public static readonly ConfidenceRecord ExplicitConnection = new(4, Localisation.ConfidencePart_ExplicitConnection);
 
+        /// <summary>
+        /// Applied together with the removal of the explicit connection when one search returns an implausible number of items.
+        /// </summary>
+        public static readonly ConfidenceRecord TooManyMatches = new(-4, Localisation.ConfidencePart_TooManyMatches);
+
         public static readonly ConfidenceRecord ItemNameEqualsCompanyName = new(-2, Localisation.ConfidencePart_ItemNameEqualsCompanyName);
 
         public static readonly ConfidenceRecord ProductNameDodgyMatch = new(-2, Localisation.ConfidencePart_ProductNameDodgyMatch);

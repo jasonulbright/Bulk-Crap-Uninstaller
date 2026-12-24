@@ -10,6 +10,7 @@ using System.Linq;
 using Klocman.Extensions;
 using Klocman.Forms.Tools;
 using Klocman.Tools;
+using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
 
@@ -17,13 +18,137 @@ namespace UninstallTools.Junk
 {
     public static class JunkManager
     {
+        /// <summary>
+        /// One scanner can return at most this many registry items for one application before the result set is
+        /// considered implausible. A single application normally owns tens of keys; a match of this size means the search
+        /// was too broad. The value is a configured limit, not a measurement.
+        /// </summary>
+        internal const int MaxRegistryResultsPerScannerAndTarget = 200;
+
+        /// <summary>
+        /// A registry key with more subkeys than this is a container shared by many components, not a key of one application.
+        /// The value is a configured limit, not a measurement.
+        /// </summary>
+        internal const int MaxSubKeysOfOfferedKey = 100;
+
         private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input)
+        {
+            return CleanUpResults(input, GetRegistrySubKeyCount);
+        }
+
+        /// <param name="getSubKeyCount">Gets the number of subkeys of a registry key, or null if it can't be read.</param>
+        internal static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input, Func<string, int?> getSubKeyCount)
         {
             var prohibitedLocations = GetProhibitedLocations();
 
             return RemoveDuplicates(input)
                 .Where(x => JunkDoesNotPointToDirectories(x, prohibitedLocations))
-                .Where(JunkDoesNotPointToSelf);
+                .Where(JunkDoesNotPointToSelf)
+                .Where(x => RegistryKeyIsSafeToOffer(x, getSubKeyCount));
+        }
+
+        private static int? GetRegistrySubKeyCount(string fullKeyPath)
+        {
+            try
+            {
+                using var key = RegistryTools.OpenRegistryKey(fullKeyPath, false, true);
+                return key?.SubKeyCount;
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or ObjectDisposedException)
+            {
+                Trace.WriteLine(ex);
+                return null;
+            }
+        }
+
+        private static readonly string[] ProtectedRegistryContainerKeys = BuildProtectedRegistryContainerKeys();
+
+        private static string[] BuildProtectedRegistryContainerKeys()
+        {
+            var results = new List<string>();
+            foreach (var hive in new[] { "HKEY_LOCAL_MACHINE", "HKEY_CURRENT_USER" })
+            {
+                var software = hive + @"\SOFTWARE";
+                results.Add(hive);
+                results.Add(software);
+                results.Add(software + @"\Wow6432Node");
+
+                foreach (var parent in new[] { software, software + @"\Wow6432Node" })
+                {
+                    results.Add(parent + @"\Classes");
+                    results.Add(parent + @"\Microsoft");
+                    results.Add(parent + @"\Policies");
+                    results.Add(parent + @"\Classes\Wow6432Node");
+
+                    foreach (var classes in new[] { parent + @"\Classes", parent + @"\Classes\Wow6432Node" })
+                    {
+                        foreach (var name in new[] { "CLSID", "Interface", "TypeLib", "AppID", "Installer", "MIME", "Local Settings" })
+                            results.Add(classes + @"\" + name);
+                    }
+                }
+            }
+
+            results.Add(@"HKEY_LOCAL_MACHINE\SYSTEM");
+            results.Add(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet");
+            results.Add(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services");
+            results.Add(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion");
+            results.Add(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
+            results.Add(@"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall");
+            results.Add(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
+            return results.ToArray();
+        }
+
+        /// <summary>
+        /// Safety net for registry keys, whatever scanner produced them. Never offer a container key itself
+        /// (for example SOFTWARE\Classes or Classes\CLSID), and never offer a key with a very large number
+        /// of subkeys unless its name matches the product. Registry values are not affected.
+        /// </summary>
+        private static bool RegistryKeyIsSafeToOffer(IJunkResult result, Func<string, int?> getSubKeyCount)
+        {
+            if (result is not RegistryKeyJunk keyJunk || result is RegistryValueJunk)
+                return true;
+
+            var path = keyJunk.FullRegKeyPath.Replace('/', '\\').TrimEnd('\\').Trim();
+            if (path.StartsWith("HKLM\\", StringComparison.OrdinalIgnoreCase))
+                path = "HKEY_LOCAL_MACHINE" + path.Substring(4);
+            else if (path.StartsWith("HKCU\\", StringComparison.OrdinalIgnoreCase))
+                path = "HKEY_CURRENT_USER" + path.Substring(4);
+
+            if (ProtectedRegistryContainerKeys.Contains(path, StringComparer.OrdinalIgnoreCase))
+            {
+                Trace.WriteLine("Registry key not offered, it is a shared container key: " + keyJunk.FullRegKeyPath);
+                return false;
+            }
+
+            if (keyJunk.Application != null && !string.IsNullOrWhiteSpace(keyJunk.RegKeyName)
+                && ConfidenceGenerators.MatchStringToProductName(keyJunk.Application, keyJunk.RegKeyName) >= 0)
+                return true;
+
+            var subKeyCount = getSubKeyCount(keyJunk.FullRegKeyPath);
+            if (subKeyCount > MaxSubKeysOfOfferedKey)
+            {
+                Trace.WriteLine($"Registry key not offered, it has {subKeyCount} subkeys and its name does not match the product: {keyJunk.FullRegKeyPath}");
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// If one scanner returned an implausible number of registry items for one application, the matching rule was too
+        /// broad. Such items lose their explicit connection and get a penalty, so that they are not suggested for removal.
+        /// </summary>
+        internal static void ApplyResultSetGuard(IReadOnlyCollection<IJunkResult> scannerResults)
+        {
+            var registryResults = scannerResults.OfType<RegistryKeyJunk>().ToList();
+            if (registryResults.Count <= MaxRegistryResultsPerScannerAndTarget)
+                return;
+
+            foreach (var result in registryResults)
+            {
+                result.Confidence.Remove(ConfidenceRecords.ExplicitConnection);
+                result.Confidence.Add(ConfidenceRecords.TooManyMatches);
+            }
         }
 
         /// <summary>
@@ -143,8 +268,13 @@ namespace UninstallTools.Junk
                     scannerProgress.Inner = new ListGenerationProgress(entryProgress++, targetEntries.Count, target.DisplayName);
                     progressCallback(scannerProgress);
 
-                    try { results.AddRange(junkCreator.FindJunk(target)); }
+                    // Results found before a scanner throws are kept
+                    var found = new List<IJunkResult>();
+                    try { found.AddRange(junkCreator.FindJunk(target)); }
                     catch (SystemException ex) { PremadeDialogs.GenericError(ex); }
+
+                    ApplyResultSetGuard(found);
+                    results.AddRange(found);
                 }
             }
 
