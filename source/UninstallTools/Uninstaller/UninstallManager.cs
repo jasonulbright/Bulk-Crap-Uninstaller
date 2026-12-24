@@ -124,12 +124,12 @@ namespace UninstallTools.Uninstaller
                 }
 
                 if (fallBack != null)
-                    return Process.Start(new ProcessStartInfo(fallBack) { UseShellExecute = true });
+                    return ProcessStarter(new ProcessStartInfo(fallBack) { UseShellExecute = true });
 
                 if (startInfo != null)
                 {
                     startInfo.UseShellExecute = true;
-                    return Process.Start(startInfo);
+                    return ProcessStarter(startInfo);
                 }
 
                 // Cant do shit, capt'n
@@ -172,6 +172,11 @@ namespace UninstallTools.Uninstaller
         ///     Check if NSIS needs to be executed directly to get the return code. If yes, update the ProcessStartInfo
         ///     http://nsis.sourceforge.net/Docs/AppendixD.html#errorlevels
         /// </summary>
+        /// <summary>
+        ///     Starts the uninstaller process. Tests replace it so that no uninstaller runs.
+        /// </summary>
+        internal static Func<ProcessStartInfo, Process> ProcessStarter { get; set; } = Process.Start;
+
         private static void UpdateNsisStartInfo(ProcessStartInfo startInfo, string entryName)
         {
             var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));

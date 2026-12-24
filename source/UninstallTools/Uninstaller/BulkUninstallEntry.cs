@@ -46,7 +46,7 @@ namespace UninstallTools.Uninstaller
         private readonly Dictionary<string, PerfCounterEntry> _perfCounterBuffer = new();
 
         private bool _canRetry = true;
-        private SkipCurrentLevel _skipLevel = SkipCurrentLevel.None;
+        private volatile SkipCurrentLevel _skipLevel = SkipCurrentLevel.None;
         private Thread _worker;
 
         public BulkUninstallEntry(ApplicationUninstallerEntry uninstallerEntry, bool isSilentPossible,
@@ -99,6 +99,7 @@ namespace UninstallTools.Uninstaller
         {
             //bug handle already running
             CurrentError = null;
+            _skipLevel = SkipCurrentLevel.None;
             CurrentStatus = UninstallStatus.Waiting;
             Finished = false;
         }
@@ -140,6 +141,8 @@ namespace UninstallTools.Uninstaller
 
                 try
                 {
+                    // A level that arrived while the previous run was ending belongs to that run
+                    _skipLevel = SkipCurrentLevel.None;
                     _worker = new Thread(UninstallThread) { Name = "RunBulkUninstall_Worker", IsBackground = false };
                     _worker.Start(options);
                 }
@@ -160,7 +163,12 @@ namespace UninstallTools.Uninstaller
                     return;
 
                 if (!IsRunning && CurrentStatus == UninstallStatus.Waiting)
+                {
+                    // Nothing is running, so there is nothing for the skip level to apply to. A level left
+                    // behind would end the next run of this entry as soon as it starts.
                     CurrentStatus = UninstallStatus.Skipped;
+                    return;
+                }
 
                 // Do not allow skipping of Msiexec uninstallers because they will hold up the rest of Msiexec uninstallers in the task
                 if (CurrentStatus == UninstallStatus.Uninstalling &&
@@ -168,7 +176,8 @@ namespace UninstallTools.Uninstaller
                     !terminate)
                     return;
 
-                _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
+                if (IsRunning)
+                    _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
             }
         }
 
