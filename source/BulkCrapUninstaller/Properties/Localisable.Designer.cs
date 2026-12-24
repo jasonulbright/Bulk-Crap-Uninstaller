@@ -701,6 +701,24 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Web search address (%s = application name, empty = Google).
+        /// </summary>
+        internal static string SettingsWindow_SearchUrl {
+            get {
+                return ResourceManager.GetString("SettingsWindow_SearchUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is not a web address (http or https). The address that was stored before stays in use..
+        /// </summary>
+        internal static string SettingsWindow_SearchUrlInvalid {
+            get {
+                return ResourceManager.GetString("SettingsWindow_SearchUrlInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Close the window without removing anything?.
         /// </summary>
         internal static string MessageBoxes_ConfirmCloseJunkWindow_Message {
@@ -1816,15 +1834,6 @@ namespace BulkCrapUninstaller.Properties {
         internal static string SearchNothingFoundMessage {
             get {
                 return ResourceManager.GetString("SearchNothingFoundMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Web search address (%s = application name, empty = Google).
-        /// </summary>
-        internal static string SettingsWindow_SearchUrl {
-            get {
-                return ResourceManager.GetString("SettingsWindow_SearchUrl", resourceCulture);
             }
         }
         

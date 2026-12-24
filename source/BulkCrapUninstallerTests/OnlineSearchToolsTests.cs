@@ -52,6 +52,9 @@ namespace BulkCrapUninstallerTests
         [DataRow("ftp://example.org/?q=")]
         [DataRow("https://")]
         [DataRow("\\\\server\\share\\tool.exe")]
+        [DataRow("https://example.org/?q=\" & calc.exe \"")]
+        [DataRow("https://example.org/?q=\r\ncalc.exe")]
+        [DataRow("https://example.org/\t?q=")]
         public void BuildSearchUrl_AddressThatIsNotAWebAddress_UsesDefault(string customUrl)
         {
             Assert.IsFalse(OnlineSearchTools.IsValidSearchUrl(customUrl));
@@ -65,6 +68,77 @@ namespace BulkCrapUninstallerTests
         public void IsValidSearchUrl_WebAddress_ReturnsTrue(string customUrl)
         {
             Assert.IsTrue(OnlineSearchTools.IsValidSearchUrl(customUrl));
+        }
+
+        [TestMethod]
+        [DataRow("https://example.org/find it?q=", "a b\"c", "https://example.org/find%20it?q=a+b%22c")]
+        [DataRow("https://example.org/?q=%s&l=<x>", "a", "https://example.org/?q=a&l=%3Cx%3E")]
+        [DataRow("HTTPS://Example.ORG/?q=", "a", "https://example.org/?q=a")]
+        [DataRow(null, "a b\"c\r\n", "https://www.google.com/search?q=a+b%22c%0d%0a")]
+        public void BuildSearchUrl_ReturnsEscapedAddressWithoutRawCharacters(string customUrl, string term, string expected)
+        {
+            var result = OnlineSearchTools.BuildSearchUrl(customUrl, term);
+
+            Assert.AreEqual(expected, result);
+            Assert.IsFalse(result.Any(x => x == ' ' || x == '"' || char.IsControl(x)));
+            Assert.IsTrue(Uri.IsWellFormedUriString(result, UriKind.Absolute));
+        }
+
+        [TestMethod]
+        public void SettingsWindow_InvalidSearchAddress_KeepsStoredValueAndShowsHint()
+        {
+            Exception failure = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    using var window = new SettingsWindow();
+                    window.EnsureSearchUrlBox();
+                    var hint = window.Controls.Find("labelSearchUrlInvalid", true).OfType<Label>().Single();
+                    var textBox = window.Controls.Find("textBoxSearchUrl", true).OfType<TextBox>().Single();
+                    string stored = "https://kagi.com/search?q=";
+                    var writes = 0;
+                    void Store(string x) { stored = x; writes++; }
+
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(hint.Text));
+                    Assert.AreSame(textBox.Parent, hint.Parent);
+                    Assert.IsFalse(IsShown(hint));
+
+                    Assert.IsFalse(window.UpdateSearchUrl("calc.exe", Store));
+                    Assert.AreEqual("https://kagi.com/search?q=", stored);
+                    Assert.AreEqual(0, writes);
+                    Assert.IsTrue(IsShown(hint));
+
+                    Assert.IsTrue(window.UpdateSearchUrl(" https://duckduckgo.com/?q=%s ", Store));
+                    Assert.AreEqual("https://duckduckgo.com/?q=%s", stored);
+                    Assert.IsFalse(IsShown(hint));
+
+                    Assert.IsFalse(window.UpdateSearchUrl("file:///C:/x.exe", Store));
+                    Assert.IsTrue(IsShown(hint));
+
+                    Assert.IsTrue(window.UpdateSearchUrl("  ", Store));
+                    Assert.AreEqual(string.Empty, stored);
+                    Assert.IsFalse(IsShown(hint));
+                    Assert.AreEqual(2, writes);
+                }
+                catch (Exception e)
+                {
+                    failure = e;
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+
+            if (failure != null)
+                Assert.Fail(failure.ToString());
+        }
+
+        // Control.Visible is false while a parent is not shown, so the flag of the control itself is read
+        private static bool IsShown(Control control)
+        {
+            return (bool)typeof(Control).GetMethod("GetState", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(control, [2]);
         }
 
         [TestMethod]
@@ -87,6 +161,8 @@ namespace BulkCrapUninstallerTests
                 try
                 {
                     using var window = new SettingsWindow();
+                    window.EnsureSearchUrlBox();
+                    window.EnsureSearchUrlBox();
 
                     var textBox = window.Controls.Find("textBoxSearchUrl", true).OfType<TextBox>().Single();
                     var groupBox = window.Controls.Find("groupBoxSearchUrl", true).OfType<GroupBox>().Single();

@@ -35,10 +35,25 @@ namespace BulkCrapUninstaller.Functions.Tools
         {
             if (string.IsNullOrWhiteSpace(url)) return false;
 
-            var probe = url.Trim().Replace(SearchTermPlaceholder, "x", StringComparison.Ordinal);
-            return Uri.TryCreate(probe, UriKind.Absolute, out var uri)
-                   && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
-                   && !string.IsNullOrEmpty(uri.Host);
+            url = url.Trim();
+            if (url.Any(x => char.IsControl(x) || x == '"')) return false;
+
+            return TryGetWebAddress(url.Replace(SearchTermPlaceholder, "x", StringComparison.Ordinal), out _);
+        }
+
+        /// <summary>
+        ///     Parse the text and return the escaped form of the address if it is an absolute http or https address.
+        /// </summary>
+        private static bool TryGetWebAddress(string text, out string address)
+        {
+            address = null;
+            if (!Uri.TryCreate(text, UriKind.Absolute, out var uri)
+                || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
+                || string.IsNullOrEmpty(uri.Host))
+                return false;
+
+            address = uri.AbsoluteUri;
+            return true;
         }
 
         internal const string SearchTermPlaceholder = "%s";
@@ -46,18 +61,24 @@ namespace BulkCrapUninstaller.Functions.Tools
         /// <summary>
         ///     Build the address of a search for the term. The encoded term replaces every %s in the custom address.
         ///     Without %s the term is added at the end. An invalid custom address gives the default search address.
+        ///     The result is parsed again and returned in its escaped form, so that no raw text from the setting reaches the shell.
         /// </summary>
         internal static string BuildSearchUrl(string customUrl, string searchTerm)
         {
             var encoded = HttpUtility.UrlEncode(searchTerm ?? string.Empty);
 
-            if (!IsValidSearchUrl(customUrl))
-                return DefaultSearchUrl + encoded;
+            if (IsValidSearchUrl(customUrl))
+            {
+                customUrl = customUrl.Trim();
+                var custom = customUrl.Contains(SearchTermPlaceholder, StringComparison.Ordinal)
+                    ? customUrl.Replace(SearchTermPlaceholder, encoded, StringComparison.Ordinal)
+                    : customUrl + encoded;
 
-            customUrl = customUrl.Trim();
-            return customUrl.Contains(SearchTermPlaceholder, StringComparison.Ordinal)
-                ? customUrl.Replace(SearchTermPlaceholder, encoded, StringComparison.Ordinal)
-                : customUrl + encoded;
+                if (TryGetWebAddress(custom, out var customAddress))
+                    return customAddress;
+            }
+
+            return new Uri(DefaultSearchUrl + encoded).AbsoluteUri;
         }
         public static void SearchFilehippo(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {

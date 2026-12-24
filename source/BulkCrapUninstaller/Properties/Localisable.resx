@@ -285,6 +285,10 @@ Warning: During update the folder "Update" and the file "Update.zip" inside of t
     <value>Web search address (%s = application name, empty = Google)</value>
     <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
   </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>This is not a web address (http or https). The address that was stored before stays in use.</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
   <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
     <value>Close the window without removing anything?</value>
   </data>

@@ -26,49 +26,9 @@ namespace BulkCrapUninstaller.Forms
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int OpenedTab { get { return tabControl.SelectedIndex; } set { tabControl.SelectedIndex = value; } }
 
-        private readonly TextBox _textBoxSearchUrl;
-
         public SettingsWindow()
         {
             InitializeComponent();
-
-            _textBoxSearchUrl = AddSearchUrlBox();
-        }
-
-        /// <summary>
-        ///     Add the box with the custom search address below the other boxes of the last tab.
-        ///     The control at the front is docked last, so it takes the place below the others.
-        /// </summary>
-        private TextBox AddSearchUrlBox()
-        {
-            var textBox = new TextBox
-            {
-                Name = "textBoxSearchUrl",
-                AccessibleName = Localisable.SettingsWindow_SearchUrl,
-                Dock = DockStyle.Top,
-                MaxLength = 2000
-            };
-            var groupBox = new GroupBox
-            {
-                Name = "groupBoxSearchUrl",
-                Text = Localisable.SettingsWindow_SearchUrl,
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = groupBox3.Margin,
-                Padding = groupBox3.Padding
-            };
-            groupBox.Controls.Add(textBox);
-
-            tabPageMisc.SuspendLayout();
-            tabPageMisc.Controls.Add(groupBox);
-            groupBox.BringToFront();
-            groupBox.TabIndex = tabPageMisc.Controls.Cast<Control>().Max(x => x.TabIndex) + 1;
-            // A larger font or a longer translation can make the boxes higher than the page
-            tabPageMisc.AutoScroll = true;
-            tabPageMisc.ResumeLayout(true);
-
-            return textBox;
         }
 
         protected override void OnLoad(EventArgs e)
@@ -94,7 +54,6 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(textBoxPostUninstall, x => x.ExternalPostCommands, this);
 
             _settings.BindControl(textBoxProgramFolders, x => x.FoldersCustomProgramDirs, this);
-            _settings.BindControl(_textBoxSearchUrl, x => x.MiscSearchEngineUrl, this);
             _settings.BindControl(checkBoxAutoInstallFolderDetect, x => x.FoldersAutoDetect, this);
             _settings.BindControl(checkBoxRemovable, x => x.FoldersScanRemovable, this);
             _settings.Subscribe((x, y) => checkBoxRemovable.Enabled = y.NewValue, x => x.FoldersAutoDetect, this);
@@ -142,6 +101,11 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindProperty(directorySelectBoxBackup,
                 box => box.DirectoryPath, nameof(directorySelectBoxBackup.DirectoryPathChanged),
                 settings => settings.BackupLeftoversDirectory, this);
+
+            EnsureSearchUrlBox();
+            _textBoxSearchUrl.Text = _settings.Settings.MiscSearchEngineUrl ?? string.Empty;
+            _textBoxSearchUrl.TextChanged += (sender, args) =>
+                UpdateSearchUrl(_textBoxSearchUrl.Text, x => _settings.Settings.MiscSearchEngineUrl = x);
 
             _settings.SendUpdates(this);
 
@@ -364,6 +328,73 @@ namespace BulkCrapUninstaller.Forms
                 return;
 
             _comboBoxColorMode.SelectedItem = newSelection;
+        }
+
+        private TextBox _textBoxSearchUrl;
+        private Label _labelSearchUrlInvalid;
+
+        /// <summary>
+        ///     Add the box with the custom search address below the other boxes of the last tab.
+        ///     The control at the front is docked last, so it takes the place below the others.
+        /// </summary>
+        internal void EnsureSearchUrlBox()
+        {
+            if (_textBoxSearchUrl != null) return;
+
+            _textBoxSearchUrl = new TextBox
+            {
+                Name = "textBoxSearchUrl",
+                AccessibleName = Localisable.SettingsWindow_SearchUrl,
+                Dock = DockStyle.Top,
+                MaxLength = 2000
+            };
+            _labelSearchUrlInvalid = new Label
+            {
+                Name = "labelSearchUrlInvalid",
+                Text = Localisable.SettingsWindow_SearchUrlInvalid,
+                AutoSize = true,
+                Dock = DockStyle.Top,
+                Padding = new Padding(0, 3, 0, 0),
+                Visible = false
+            };
+            var groupBox = new GroupBox
+            {
+                Name = "groupBoxSearchUrl",
+                Text = Localisable.SettingsWindow_SearchUrl,
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = groupBox3.Margin,
+                Padding = groupBox3.Padding
+            };
+            // The last added control is docked first, so the text box is above the hint
+            groupBox.Controls.Add(_labelSearchUrlInvalid);
+            groupBox.Controls.Add(_textBoxSearchUrl);
+
+            tabPageMisc.SuspendLayout();
+            tabPageMisc.Controls.Add(groupBox);
+            groupBox.BringToFront();
+            groupBox.TabIndex = tabPageMisc.Controls.Cast<Control>().Max(x => x.TabIndex) + 1;
+            // A larger font or a longer translation can make the boxes higher than the page
+            tabPageMisc.AutoScroll = true;
+            tabPageMisc.ResumeLayout(true);
+        }
+
+        /// <summary>
+        ///     Store the typed search address if it is empty or a valid web address.
+        ///     Otherwise keep the stored address and show the hint below the text box.
+        /// </summary>
+        /// <returns>True if the address was stored.</returns>
+        internal bool UpdateSearchUrl(string text, Action<string> store)
+        {
+            var trimmed = (text ?? string.Empty).Trim();
+            var accepted = trimmed.Length == 0 || Functions.Tools.OnlineSearchTools.IsValidSearchUrl(trimmed);
+
+            if (accepted)
+                store(trimmed);
+
+            _labelSearchUrlInvalid.Visible = !accepted;
+            return accepted;
         }
     }
 }
