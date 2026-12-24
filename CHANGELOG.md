@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Do not trust a generic, publisher or vendor folder name (Tools, Games, Mozilla, Adobe) as the folder of one application (#130).
 - Assign startup entries to an application only through a trusted install location or a folder that is not shared, and offer a shared uninstaller folder or file only when no other application uses it (#122).
 - Reject a drive root as install location and as Program Files folder (#3).
 - Open registry keys for writing in ScriptHelper tweaks (#2).
