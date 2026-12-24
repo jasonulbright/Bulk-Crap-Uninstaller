@@ -1,0 +1,104 @@
+{
+  "provisionedFamilies": [
+    "Contoso.Notes_8wekyb3d8bbwe",
+    "Microsoft.WindowsStore_8wekyb3d8bbwe"
+  ],
+  "packages": [
+    {
+      "fullName": "Contoso.Notes_2.1.0.0_x64__8wekyb3d8bbwe",
+      "familyName": "Contoso.Notes_8wekyb3d8bbwe",
+      "name": "Contoso.Notes",
+      "version": "2.1.0.0",
+      "architecture": "x64",
+      "displayName": "Contoso Notes",
+      "publisherDisplayName": "Contoso Ltd",
+      "logoPath": "C:\\Program Files\\WindowsApps\\Contoso.Notes_2.1.0.0_x64__8wekyb3d8bbwe\\Assets\\logo.png",
+      "installPath": "C:\\Program Files\\WindowsApps\\Contoso.Notes_2.1.0.0_x64__8wekyb3d8bbwe",
+      "kind": "Main",
+      "signature": "Store",
+      "installedDate": "2026-03-04T10:20:30+00:00",
+      "users": [
+        { "sid": "S-1-5-21-1000-1000-1000-1001", "state": "Installed" },
+        { "sid": "S-1-5-21-1000-1000-1000-1002", "state": "Installed" }
+      ],
+      "dependsOn": [
+        "Contoso.Runtime_1.0.0.0_x64__8wekyb3d8bbwe"
+      ],
+      "isProvisioned": true
+    },
+    {
+      "fullName": "Contoso.Runtime_1.0.0.0_x64__8wekyb3d8bbwe",
+      "familyName": "Contoso.Runtime_8wekyb3d8bbwe",
+      "name": "Contoso.Runtime",
+      "version": "1.0.0.0",
+      "architecture": "x64",
+      "displayName": "Contoso Runtime",
+      "installPath": "C:\\Program Files\\WindowsApps\\Contoso.Runtime_1.0.0.0_x64__8wekyb3d8bbwe",
+      "kind": "Framework",
+      "signature": "Store",
+      "users": [
+        { "sid": "S-1-5-21-1000-1000-1000-1001", "state": "Installed" }
+      ]
+    },
+    {
+      "fullName": "Contoso.Notes_2.0.0.0_x64__8wekyb3d8bbwe",
+      "familyName": "Contoso.Notes_8wekyb3d8bbwe",
+      "name": "Contoso.Notes",
+      "version": "2.0.0.0",
+      "architecture": "x64",
+      "displayName": "Contoso Notes",
+      "publisherDisplayName": "Contoso Ltd",
+      "installPath": "C:\\Program Files\\WindowsApps\\Contoso.Notes_2.0.0.0_x64__8wekyb3d8bbwe",
+      "kind": "Main",
+      "signature": "Store",
+      "installedDate": "2025-11-01T08:00:00+00:00",
+      "users": [
+        { "sid": "S-1-5-18", "state": "Staged" }
+      ]
+    },
+    {
+      "fullName": "Microsoft.WindowsStore_22601.1401.5.0_x64__8wekyb3d8bbwe",
+      "familyName": "Microsoft.WindowsStore_8wekyb3d8bbwe",
+      "name": "Microsoft.WindowsStore",
+      "version": "22601.1401.5.0",
+      "architecture": "x64",
+      "displayName": "Microsoft Store",
+      "publisherDisplayName": "Microsoft Corporation",
+      "installPath": "C:\\Program Files\\WindowsApps\\Microsoft.WindowsStore_22601.1401.5.0_x64__8wekyb3d8bbwe",
+      "kind": "Main",
+      "signature": "System",
+      "installedDate": "2026-01-15T00:00:00+00:00",
+      "users": [
+        { "sid": "S-1-5-21-1000-1000-1000-1001", "state": "Installed" }
+      ],
+      "isProvisioned": true
+    },
+    {
+      "fullName": "Fabrikam.Game_1.0.0.0_x86__abc123def456",
+      "familyName": "Fabrikam.Game_abc123def456",
+      "name": "Fabrikam.Game",
+      "version": "1.0.0.0",
+      "architecture": "x86",
+      "hasManifest": false,
+      "installPath": "C:\\Program Files\\WindowsApps\\Fabrikam.Game_1.0.0.0_x86__abc123def456",
+      "kind": "Main",
+      "signature": "Developer",
+      "isDevelopmentMode": true,
+      "users": [
+        { "sid": "S-1-5-21-1000-1000-1000-1001", "state": "Installed" }
+      ]
+    },
+    {
+      "fullName": "Fabrikam.Broken_3.0.0.0_neutral__abc123def456",
+      "familyName": "Fabrikam.Broken_abc123def456",
+      "name": "Fabrikam.Broken",
+      "version": "3.0.0.0",
+      "architecture": "neutral",
+      "displayName": "Fabrikam Broken",
+      "installPath": "C:\\Program Files\\WindowsApps\\Fabrikam.Broken_3.0.0.0_neutral__abc123def456",
+      "kind": "Main",
+      "signature": "Store",
+      "isDisabled": true
+    }
+  ]
+}
