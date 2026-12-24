@@ -41,7 +41,8 @@ BCU-console uninstall <selection options> [/Q] [/U] [/V] [/N] [/J=<Level>] [--al
  nothing and exits with 4, unless --all is given. Use /N first to see exactly what would run.
 
 BCU-console junk scan <what> [--level=<Level>] - List leftover files and registry entries (""junk"")
- with the confidence of each item. Reads only and deletes nothing. <what> is a selection of installed
+ with the confidence of each item. Reads only and deletes nothing. When a source of installed
+ applications failed the items are still listed, for review, and the exit code is 6. <what> is a selection of installed
  applications (selection options, see below), a .bcul list file, ""--app-name <name> [--app-publisher
  <text>] [--app-location <path>]"" for an application that is not installed, or ""--orphans"". Without
  --level every item is listed. Items for a named application are for review only: removing them is
@@ -88,9 +89,13 @@ BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export 
 BCU-console list [selection options] [--fields=<f1,f2>] [--sort=<key[:desc]>] [/Q] [/U] [/V] [/F=<Format>]
  - Display a list of installed applications.
 
-Helper programs: ScriptHelper.exe, StoreAppHelper.exe and the WingetHelper folder (WingetHelper.exe)
- must sit beside BCU-console.exe. A missing ScriptHelper.exe or StoreAppHelper.exe is reported as a
- failed source (exit code 6 for ""junk remove"" and for the leftover cleanup of ""uninstall"" with /J).
+Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHelper.exe,
+ WinUpdateHelper.exe, UninstallerAutomatizer.exe, UniversalUninstaller.exe and the WingetHelper folder
+ (WingetHelper.exe) must sit beside BCU-console.exe. A missing ScriptHelper.exe, StoreAppHelper.exe,
+ SteamHelper.exe or OculusHelper.exe is reported as a failed source (exit code 6 for ""junk scan"",
+ ""junk remove"" and the leftover cleanup of ""uninstall"" with /J). Without WinUpdateHelper.exe the
+ Windows updates are not listed, and without UninstallerAutomatizer.exe or UniversalUninstaller.exe the
+ quiet automation and the removal of a folder do not work.
 
 Selection options (list, uninstall and junk scan; all that are given must match; a value is written
  --name=text or --name text):
@@ -180,12 +185,13 @@ Output:
  error. Redirected output is UTF-8 without a byte order mark.
 
 Administrator rights:
- help, --version, list, export, ""junk scan"", ""junk remove --orphans --dry-run"" and ""uninstall"" with /N start
- without elevation, but the helper programs ScriptHelper.exe and StoreAppHelper.exe request elevation, so
- without it those sources fail and ""junk remove"" (also --dry-run) exits with 6. Without
- elevation some applications and details cannot be read, so the list can be incomplete (a note is
- printed and the JSON field ""Elevated"" is false). ""uninstall"" (without /N) and ""junk remove""
- (without --dry-run) need an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped and running ones get up to 60 seconds to finish. Those still running after that are left running (not stopped), listed as ""Uninstalling"" in the results and in ""StillRunning"" of the JSON result, and the exit code is 1223. A second Ctrl+C reports them the same way and exits at once.
+ help, --version, list, export, ""junk scan"", ""junk remove --orphans --dry-run"" and ""uninstall"" with /N are
+ not stopped for missing elevation (no exit code 740). The helper programs request elevation, so without it
+ their sources fail: ""junk scan"" and ""junk remove --dry-run"" then exit with 6 and need an elevated prompt for
+ a complete result. The other commands print a warning, and ""uninstall"" with /J exits with 6. Without elevation some applications and details
+ cannot be read, so the list can be incomplete (a note is printed and the JSON field ""Elevated"" is false).
+ ""uninstall"" (without /N) and ""junk remove"" (without --dry-run) need an elevated prompt and exit with 740
+ without one. Ctrl+C cancels: waiting uninstallers are skipped and running ones get up to 60 seconds to finish. Those still running after that are left running (not stopped), listed as ""Uninstalling"" in the results and in ""StillRunning"" of the JSON result, and the exit code is 1223. A second Ctrl+C reports them the same way and exits at once.
 
 Exit codes:
  0	- The operation completed successfully.
@@ -200,8 +206,10 @@ Exit codes:
 	  already removed and listed (scan).
  6	- A source of installed applications could not be read (it threw an error, or its helper program is
 	  missing, failed or timed out; also a winget scan that could not finish when ""winget"" was asked for), so the list of installed applications is incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
-	  with /J skips the leftover cleanup. Without elevation some sources can not be read at all, so
-	  this code can also mean that ""junk remove --dry-run"" needs an elevated prompt on this computer.
+	  with /J skips the leftover cleanup. ""junk scan"" still lists its items and exits with 6, because items
+	  of an application that is missing from the list can look like leftovers. Without elevation some
+	  sources can not be read at all, so this code can also mean that ""junk scan"" or ""junk remove
+	  --dry-run"" needs an elevated prompt on this computer.
  13	- Unexpected error.
  87	- Invalid command, option, option value or file (code 1 of earlier versions). This includes the
 	  options that ""junk remove"" refuses (see above).
@@ -810,7 +818,7 @@ Exit codes:
 
             if (isRemove && !args.DryRun && !_isElevated)
                 return Fail("junk", ExitCodes.NotElevated,
-                    "\"junk remove\" needs administrator rights. Start BCU-console from an elevated prompt. \"junk scan\" and \"junk remove --dry-run\" also need an elevated prompt when a helper program (ScriptHelper.exe, StoreAppHelper.exe) can not start without it (exit code 6).");
+                    "\"junk remove\" needs administrator rights. Start BCU-console from an elevated prompt. \"junk scan\" and \"junk remove --dry-run\" also need an elevated prompt when a helper program can not start without it (exit code 6).");
 
             UninstallList list = null;
             AppFilter filter = null;
@@ -850,13 +858,14 @@ Exit codes:
                 Console.Error.WriteLine("Warning: applications in the excluded folders are not in the list of installed applications, so their files can be listed as leftovers. Use this list for review only.");
 
             var incomplete = JunkExecutor.IncompleteScanProblem(_sourceFailures);
+            string scanWarning = null;
             if (incomplete != null)
             {
                 if (!_isElevated)
                     incomplete += " Some sources can only be read with administrator rights: start BCU-console from an elevated prompt.";
                 if (isRemove)
                     return FinishJunk(report, ExitCodes.IncompleteScan, incomplete);
-                Console.Error.WriteLine("Warning: " + incomplete.Replace("No leftovers were removed, because", "Do not remove the listed items:"));
+                scanWarning = JunkExecutor.ScanWarning(incomplete);
             }
 
             List<IJunkResult> found;
@@ -921,7 +930,9 @@ Exit codes:
             if (!isRemove)
             {
                 report.Items = JunkExecutor.Scan(found, level, installed, args.Orphans);
-                return FinishJunk(report, ExitCodes.Success);
+                // The items are listed for review, but a list that was made without every installed application
+                // can show files of a missing application as leftovers, so the exit code tells scripts about it
+                return FinishJunk(report, ExitCodes.ForJunkScan(scanWarning), scanWarning);
             }
 
             var options = JunkOptions(args, level);

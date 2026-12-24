@@ -84,6 +84,13 @@ namespace BCU_console
         }
 
         /// <summary>
+        ///     Exit code of a junk scan. The items are listed in every case, and a warning about an incomplete list of
+        ///     installed applications gives <see cref="IncompleteScan" /> like it does for a junk removal.
+        /// </summary>
+        public static int ForJunkScan(string incompleteScanWarning) =>
+            incompleteScanWarning == null ? Success : IncompleteScan;
+
+        /// <summary>
         ///     Exit code of a junk removal. A protected item is not a failure, but a run that deleted nothing and
         ///     left protected items behind says so. An item that was already removed does not count either way: a run
         ///     with only such items succeeds, and one with such items and protected items is that same case.
