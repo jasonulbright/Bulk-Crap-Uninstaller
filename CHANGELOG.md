@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Reset an enum setting that holds an undefined value (for example WindowColorMode 7 after a hand edit) to its default on load, so saving settings no longer throws. Recreate the settings document when the settings file has the wrong root element.
 - Fix three Greek strings that used `{0)` instead of `{0}` and threw a FormatException (system restore point name, hours ago, invalid path). A test now validates the format items of every localised resource value.
 - Treat an install location that is a junction or symbolic link as weak (#133).
 - Fix the registry path of the Store app key in RegisteredApplications and two malformed UserAssist GUIDs (#132).

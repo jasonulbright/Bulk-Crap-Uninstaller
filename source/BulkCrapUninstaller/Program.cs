@@ -14,6 +14,7 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Xml.Linq;
 using BulkCrapUninstaller.Forms;
+using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Functions.Ratings;
 using BulkCrapUninstaller.Properties;
 using Klocman.Extensions;
@@ -135,6 +136,8 @@ namespace BulkCrapUninstaller
                 File.Delete(ConfigFileFullname);
                 Settings.Default.Reload();
             }
+
+            SettingsEnumGuard.ResetUndefinedValues(Settings.Default);
 
             // Ensure the user ID is valid
             if (Settings.Default.MiscUserId == 0)
