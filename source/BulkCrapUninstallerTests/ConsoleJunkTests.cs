@@ -906,7 +906,7 @@ namespace BulkCrapUninstallerTests
             var lines = TextReport.Junk(report).ToList();
 
             Assert.AreEqual("WouldDelete (VeryGood): Contoso - item", lines[0]);
-            Assert.AreEqual("1 item(s): 0 deleted, 0 failed, 0 protected.", lines[1]);
+            Assert.AreEqual("1 item(s): 0 deleted, 1 would be deleted, 0 failed, 0 protected, 0 already removed, 0 listed.", lines[1]);
             Assert.AreEqual("Dry run finished. No changes were made.", lines[2]);
         }
 

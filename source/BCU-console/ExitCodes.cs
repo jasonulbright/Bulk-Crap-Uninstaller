@@ -23,7 +23,10 @@ namespace BCU_console
         /// <summary>The selection matched more than one application and --all was not given.</summary>
         public const int AmbiguousMatch = 4;
 
-        /// <summary>A junk removal found items, and every one of them was protected, so nothing was removed.</summary>
+        /// <summary>
+        ///     A junk removal found items, and every one that was not already removed is protected, so nothing was
+        ///     removed and protected items remain.
+        /// </summary>
         public const int NothingRemoved = 5;
 
         /// <summary>
@@ -81,8 +84,9 @@ namespace BCU_console
         }
 
         /// <summary>
-        ///     Exit code of a junk removal. A protected item is not a failure, but a run in which protection
-        ///     was the only outcome removed nothing, and says so.
+        ///     Exit code of a junk removal. A protected item is not a failure, but a run that deleted nothing and
+        ///     left protected items behind says so. An item that was already removed does not count either way: a run
+        ///     with only such items succeeds, and one with such items and protected items is that same case.
         /// </summary>
         public static int ForJunk(int deleted, int failed, int protectedItems)
         {
