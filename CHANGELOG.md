@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Keep a running total of the size sent to the Recycle Bin per drive during one junk removal run (graphical and console) and refuse an item that would push the total over the capacity of the bin, so the shell does not purge items deleted earlier in the same run.
 - Treat an install location that is a junction or symbolic link as weak (#133).
 - Fix the registry path of the Store app key in RegisteredApplications and two malformed UserAssist GUIDs (#132).
 - Treat an install location as weak when another application has its install location or uninstaller inside of it (#131).
