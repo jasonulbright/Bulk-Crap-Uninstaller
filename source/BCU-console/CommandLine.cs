@@ -3,19 +3,6 @@ using System.Linq;
 
 namespace BCU_console
 {
-    /// <summary>
-    ///     Process exit codes. Win32 error values are reused where one fits.
-    /// </summary>
-    internal static class ExitCodes
-    {
-        public const int Success = 0;
-        public const int InvalidCommand = 1;
-        public const int UnexpectedError = 13;
-        public const int InvalidSyntax = 87;
-        public const int NotElevated = 740;
-        public const int Cancelled = 1223;
-    }
-
     public enum StartupAction
     {
         ShowHelp,
