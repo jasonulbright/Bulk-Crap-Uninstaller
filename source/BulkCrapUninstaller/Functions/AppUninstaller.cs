@@ -900,6 +900,7 @@ namespace BulkCrapUninstaller.Functions
         private static bool IsOwnFolderOfEntry(ApplicationUninstallerEntry entry, IEnumerable<ApplicationUninstallerEntry> allEntries)
         {
             if (!entry.IsInstallLocationValid()
+                || !Directory.Exists(entry.InstallLocation)
                 || UninstallToolsGlobalConfig.IsSystemDirectory(entry.InstallLocation)
                 || entry.GetInstallLocationTrust() == InstallLocationTrust.None)
                 return false;

@@ -110,7 +110,7 @@ namespace UninstallTools.Factory.InfoAdders
                     if (string.IsNullOrWhiteSpace(entry.InstallLocation))
                     {
                         var bestGuess = executables.GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
-                                                   .Where(x => !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key)) // Deal with apps installing executables to the Windows directory
+                                                   .Where(x => Directory.Exists(x.Key) && !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key)) // Deal with apps installing executables to the Windows directory
                                                    .OrderByDescending(x => UninstallToolsGlobalConfig.IsPathInsideProgramFiles(x.Key)) // Always prefer PF
                                                    .ThenBy(x => x.Key.Length) // Shortest path is most likely to be the application root
                                                    .FirstOrDefault();
@@ -139,7 +139,7 @@ namespace UninstallTools.Factory.InfoAdders
                     var bestGuess = paths.Filenames
                                          .Where(Path.HasExtension)
                                          .GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
-                                         .Where(x => !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key)) // Deal with apps installing executables to the Windows directory
+                                         .Where(x => Directory.Exists(x.Key) && !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key)) // Deal with apps installing executables to the Windows directory
                                          .OrderByDescending(x => UninstallToolsGlobalConfig.IsPathInsideProgramFiles(x.Key)) // Always prefer PF
                                          .ThenByDescending(x => x.Count()) // Directory with the highest amount of files is the safest bet
                                          .ThenBy(x => x.Key.Length)
