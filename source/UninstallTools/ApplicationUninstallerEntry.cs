@@ -287,6 +287,21 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.RegistryPath))]
         public string RegistryPath { get; set; }
 
+        /// <summary>
+        ///     Id of the package in the winget source, for example Git.Git. Empty if winget has no matching package.
+        /// </summary>
+        public string WingetId { get; set; }
+
+        /// <summary>
+        ///     Name of the winget source that has the package. Empty if winget has no matching package.
+        /// </summary>
+        public string WingetSource { get; set; }
+
+        /// <summary>
+        ///     Newest version of the package in the winget source. Empty if unknown.
+        /// </summary>
+        public string WingetAvailableVersion { get; set; }
+
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.StartupEntries))]
         public IEnumerable<StartupEntryBase> StartupEntries { get; set; }

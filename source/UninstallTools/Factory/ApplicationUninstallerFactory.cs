@@ -15,6 +15,7 @@ using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Properties;
 using UninstallTools.Startup;
+using UninstallTools.Winget;
 
 namespace UninstallTools.Factory
 {
@@ -142,6 +143,18 @@ namespace UninstallTools.Factory
                 });
 
                 ActiveRuntimeProtection.MarkProtectedEntries(mergedResults);
+
+                if (UninstallToolsGlobalConfig.ScanWinget)
+                {
+                    try
+                    {
+                        WingetPackageMatcher.Apply(mergedResults, new WingetHelperCatalog().GetInstalledPackages());
+                    }
+                    catch (Exception ex)
+                    {
+                        Trace.WriteLine(@"Failed to read winget packages: " + ex);
+                    }
+                }
 
                 // Cache missing information to speed up future scans
                 if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
