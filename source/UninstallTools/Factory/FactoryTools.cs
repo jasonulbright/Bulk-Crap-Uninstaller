@@ -49,6 +49,28 @@ namespace UninstallTools.Factory
         /// </summary>
         internal static HelperRunResult RunHelper(string filename, string args, TimeSpan timeout)
         {
+            return RunHelper(filename, args, timeout, Encoding.Unicode);
+        }
+
+        /// <summary>
+        /// Run a program that writes text in the given encoding and return its output. The program is stopped
+        /// together with its child processes if it does not finish within the timeout. A timeout is passed to
+        /// the error reporter, because the list of the packages of that source is missing from the scan then.
+        /// </summary>
+        /// <returns>The output, also if the exit code is not 0. Null if the program did not start or did not finish.</returns>
+        internal static string ReadOutputOrReportTimeout(string filename, string args, TimeSpan timeout, Encoding encoding)
+        {
+            var result = RunHelper(filename, args, timeout, encoding);
+            if (result.Started && !result.Finished)
+            {
+                UninstallToolsGlobalConfig.ReportError(new TimeoutException(
+                    $"{Path.GetFileName(filename)} did not finish within {timeout.TotalSeconds:0} seconds and was stopped."));
+            }
+            return result.Finished ? result.Output : null;
+        }
+
+        internal static HelperRunResult RunHelper(string filename, string args, TimeSpan timeout, Encoding encoding)
+        {
             var notStarted = new HelperRunResult(false, false, -1, null);
             if (!File.Exists(filename)) return notStarted;
 
@@ -58,7 +80,7 @@ namespace UninstallTools.Factory
                 RedirectStandardOutput = true,
                 RedirectStandardError = false,
                 CreateNoWindow = true,
-                StandardOutputEncoding = Encoding.Unicode
+                StandardOutputEncoding = encoding
             }))
             {
                 if (process == null) return notStarted;
