@@ -883,4 +883,10 @@ Můžete zkusit zakázat detekci kolizí v nastavení, není doporučeno.</value
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Upozornění ze skenování...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>Nepodařilo se odebrat zbylé položky: {0}</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... (dalších: {0}, zkontrolujte protokol)</value>
+  </data>
 </root>

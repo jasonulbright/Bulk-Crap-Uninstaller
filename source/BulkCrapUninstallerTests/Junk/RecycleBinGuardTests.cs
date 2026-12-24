@@ -67,6 +67,32 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        public void FormatRemovalFailures_IsTranslatedInEveryLanguage()
+        {
+            var failures = Enumerable.Range(0, 12).Select(i => $@"D:\Big\item{i:D2} - too large").ToList();
+            var original = System.Globalization.CultureInfo.CurrentUICulture;
+            try
+            {
+                foreach (var name in new[] { "ar", "cs", "de", "el", "es", "fr", "hu", "it", "ja", "ko", "nl", "pl", "pt-BR", "pt", "ru", "sl", "sv", "tr", "uk", "vi", "zh-Hans", "zh-Hant" })
+                {
+                    System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(name);
+
+                    var (heading, details) = BulkCrapUninstaller.Functions.AppUninstaller.FormatRemovalFailures(failures);
+
+                    Assert.AreNotEqual("12 leftover item(s) were not removed", heading, name);
+                    StringAssert.Contains(heading, "12", name);
+                    var last = details.Split(Environment.NewLine).Last();
+                    Assert.AreNotEqual("... (2 more, check the log)", last, name);
+                    StringAssert.Contains(last, "2", name);
+                }
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = original;
+            }
+        }
+
+        [TestMethod]
         public void EnsureCanRecycle_JunctionToADeepTree_IsNotFollowed()
         {
             var root = Path.Combine(Path.GetTempPath(), "BcuTests-" + Guid.NewGuid().ToString("N"));

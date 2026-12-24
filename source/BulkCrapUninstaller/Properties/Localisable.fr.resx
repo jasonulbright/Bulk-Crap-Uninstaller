@@ -932,4 +932,10 @@ Vous pouver tenter de désactiver la prévention de collision dans les réglages
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Avis d'analyse...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>{0} élément(s) résiduel(s) n'ont pas été supprimés</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... ({0} de plus, consultez le journal)</value>
+  </data>
 </root>

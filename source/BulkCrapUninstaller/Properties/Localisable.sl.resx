@@ -890,4 +890,10 @@ Lahko poskusite onemogočiti zaznavanje sporov v Nastavitvah, toda to ni priporo
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Obvestila pregleda...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>Preostalih elementov ni bilo mogoče odstraniti: {0}</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... (še {0}, preverite dnevnik)</value>
+  </data>
 </root>

@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -538,9 +539,9 @@ namespace BulkCrapUninstaller.Functions
             var sorted = failures.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
             var listed = sorted.Take(10).ToList();
             if (sorted.Count > listed.Count)
-                listed.Add($"... ({sorted.Count - listed.Count} more, check the log)");
+                listed.Add(string.Format(CultureInfo.CurrentCulture, Localisable.JunkRemove_FailuresMore, sorted.Count - listed.Count));
 
-            return ($"{sorted.Count} leftover item(s) were not removed", string.Join(Environment.NewLine, listed));
+            return (string.Format(CultureInfo.CurrentCulture, Localisable.JunkRemove_FailuresHeading, sorted.Count), string.Join(Environment.NewLine, listed));
         }
 
         public void SearchForAndRemoveProgramFilesJunk(IEnumerable<ApplicationUninstallerEntry> allUninstallers)

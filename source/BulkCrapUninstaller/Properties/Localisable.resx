@@ -934,4 +934,10 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="StoreScanNotice_MenuItem" xml:space="preserve">
     <value>Scan notices...</value>
   </data>
+  <data name="JunkRemove_FailuresHeading" xml:space="preserve">
+    <value>{0} leftover item(s) were not removed</value>
+  </data>
+  <data name="JunkRemove_FailuresMore" xml:space="preserve">
+    <value>... ({0} more, check the log)</value>
+  </data>
 </root>
