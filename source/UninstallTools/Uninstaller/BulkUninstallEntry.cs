@@ -383,8 +383,9 @@ namespace UninstallTools.Uninstaller
             {
                 var processSnapshot = Process.GetProcesses().Select(x => x.Id).ToArray();
 
+                // Only the retry runs the command unchanged (safe mode). The first run uses the changed command.
                 using (var uninstaller = UninstallManager.RunUninstaller(UninstallerEntry, options.PreferQuiet,
-                           options.Simulate, _canRetry, !_skipWinget, out var usedWinget, true))
+                           options.Simulate, !_canRetry, !_skipWinget, out var usedWinget, true))
                 {
                     // Can be null during simulation
                     if (uninstaller == null) return;
