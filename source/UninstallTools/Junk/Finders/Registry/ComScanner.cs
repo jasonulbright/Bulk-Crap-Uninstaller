@@ -44,7 +44,7 @@ namespace UninstallTools.Junk.Finders.Registry
                     }
                 }
 
-                foreach (var classesKeyPath in _classesKeys)
+                foreach (var classesKeyPath in GetClassesKeysToScan(comEntry))
                 {
                     using (var classesKey = RegistryTools.OpenRegistryKey(classesKeyPath, false, true))
                     {
@@ -115,6 +115,26 @@ namespace UninstallTools.Junk.Finders.Registry
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Only the classes key that the server was read from is searched. The same GUID in another hive (for example the
+        /// 32-bit and the 64-bit view) is a different registration, possibly of another installation.
+        /// </summary>
+        internal static IEnumerable<string> GetClassesKeysToScan(ComEntry entry)
+        {
+            return string.IsNullOrEmpty(entry.ClassesKeyPath) ? [] : [entry.ClassesKeyPath];
+        }
+
+        /// <summary>
+        /// Get the entry of the GUID in the classes key, or create it. Entries are never shared between classes keys.
+        /// </summary>
+        internal static ComEntry GetOrCreateEntry(ICollection<ComEntry> entries, string classesKeyPath, string guid, out bool created)
+        {
+            var existing = entries.FirstOrDefault(x => string.Equals(x.ClassesKeyPath, classesKeyPath, StringComparison.OrdinalIgnoreCase)
+                                                       && string.Equals(x.Guid, guid, StringComparison.OrdinalIgnoreCase));
+            created = existing == null;
+            return existing ?? new ComEntry(guid, classesKeyPath);
         }
 
         /// <summary>
@@ -211,7 +231,9 @@ namespace UninstallTools.Junk.Finders.Registry
                             var proxyGuid = proxyKey?.GetValue(null, null) as string;
                             if (proxyGuid == null) continue;
 
-                            var matchClass = _comEntries.FirstOrDefault(x => string.Equals(x.Guid, proxyGuid, StringComparison.OrdinalIgnoreCase));
+                            // Only the class of the same classes key owns the interface
+                            var matchClass = _comEntries.FirstOrDefault(x => string.Equals(x.Guid, proxyGuid, StringComparison.OrdinalIgnoreCase)
+                                                                             && string.Equals(x.ClassesKeyPath, classesKeyPath, StringComparison.OrdinalIgnoreCase));
                             matchClass?.InterfaceNames.Add(Path.Combine(interfacesKey.Name, singleInterfaceKey));
                         }
                     }
@@ -237,7 +259,7 @@ namespace UninstallTools.Junk.Finders.Registry
                         guidKey = clsid.OpenSubKey(clsidGuid);
                         if (guidKey == null) continue;
 
-                        var result = results.FirstOrDefault(x => string.Equals(x.Guid, clsidGuid, StringComparison.OrdinalIgnoreCase)) ?? new ComEntry(clsidGuid);
+                        var result = GetOrCreateEntry(results, classes.Name, clsidGuid, out var created);
 
                         using (var inprocKey = guidKey.OpenSubKey("InprocServer32"))
                         {
@@ -259,7 +281,7 @@ namespace UninstallTools.Junk.Finders.Registry
                                 result.VersionIndependentProgId = indepProgIdKey.GetValue(null, null) as string;
                         }
 
-                        results.Add(result);
+                        if (created) results.Add(result);
                     }
                     catch (SystemException ex)
                     {
@@ -288,7 +310,7 @@ namespace UninstallTools.Junk.Finders.Registry
                         var versionKeyName = guidKey?.GetSubKeyNames().FirstOrDefault();
                         if (versionKeyName == null) continue;
 
-                        var result = results.FirstOrDefault(x => string.Equals(x.Guid, typeLibKeyGuid, StringComparison.OrdinalIgnoreCase)) ?? new ComEntry(typeLibKeyGuid);
+                        var result = GetOrCreateEntry(results, classes.Name, typeLibKeyGuid, out var created);
 
                         foreach (var fileKeyPath in new[] { Path.Combine(versionKeyName, "0\\win32"), Path.Combine(versionKeyName, "0\\win64") })
                         {
@@ -298,7 +320,7 @@ namespace UninstallTools.Junk.Finders.Registry
                                 if (path == null) continue;
 
                                 result.FullFilename = path;
-                                results.Add(result);
+                                if (created) results.Add(result);
                                 break;
                             }
                         }
@@ -348,14 +370,18 @@ namespace UninstallTools.Junk.Finders.Registry
             public readonly string Guid;
             public readonly List<string> InterfaceNames = new();
 
+            /// <summary>The classes key that the entry was read from.</summary>
+            public readonly string ClassesKeyPath;
+
             public string FullFilename;
             //https://docs.microsoft.com/en-us/windows/desktop/com/-progid--key
             public string ProgId;
             public string VersionIndependentProgId;
 
-            public ComEntry(string guid)
+            public ComEntry(string guid, string classesKeyPath = null)
             {
                 Guid = guid;
+                ClassesKeyPath = classesKeyPath;
             }
         }
     }
