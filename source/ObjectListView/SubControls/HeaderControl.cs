@@ -652,6 +652,10 @@ namespace BrightIdeasSoftware {
                         fontHandle = f.ToHfont();
                         NativeMethods.SelectObject(nmcustomdraw.hdc, fontHandle);
 
+                        // The dark header theme keeps the default black text color
+                        if (DarkModeColors.UsesDarkColors)
+                            NativeMethods.SetTextColor(nmcustomdraw.hdc, ColorTranslator.ToWin32(ListView.ForeColor));
+
                         m.Result = (IntPtr) (CDRF_NEWFONT | CDRF_NOTIFYPOSTPAINT);
                     }
 
@@ -945,6 +949,26 @@ namespace BrightIdeasSoftware {
         }
 
         /// <summary>
+        /// Draw a flat header background from the system colors, for dark color sets.
+        /// </summary>
+        /// <param name="g"></param>
+        /// <param name="r"></param>
+        /// <param name="isPressed"></param>
+        /// <param name="isHot"></param>
+        protected void DrawDarkBackground(Graphics g, Rectangle r, bool isPressed, bool isHot) {
+            Color backColor = SystemColors.Control;
+            if (isPressed)
+                backColor = SystemColors.ControlDark;
+            else if (isHot)
+                backColor = SystemColors.ControlLight;
+
+            using (Brush b = new SolidBrush(backColor))
+                g.FillRectangle(b, r);
+            using (Pen p = new Pen(SystemColors.ControlDark))
+                g.DrawLine(p, r.Right - 1, r.Top, r.Right - 1, r.Bottom - 1);
+        }
+
+        /// <summary>
         /// Draw a more-or-less pure themed header background.
         /// </summary>
         /// <param name="g"></param>
@@ -953,6 +977,12 @@ namespace BrightIdeasSoftware {
         /// <param name="isPressed"></param>
         /// <param name="isHot"></param>
         protected void DrawThemedBackground(Graphics g, Rectangle r, int columnIndex, bool isPressed, bool isHot) {
+            // VisualStyleRenderer has no dark variant of the header parts
+            if (DarkModeColors.UsesDarkColors) {
+                DrawDarkBackground(g, r, isPressed, isHot);
+                return;
+            }
+
             int part = 1; // normal item
             if (columnIndex == 0 &&
                 VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.ItemLeft.Normal))
@@ -1069,9 +1099,10 @@ namespace BrightIdeasSoftware {
                 flags |= TextFormatFlags.Right;
 
             Font f = ListView.HeaderUsesThemes ? ListView.Font : stateStyle.Font ?? ListView.Font;
-            Color color = ListView.HeaderUsesThemes ? Color.Black : stateStyle.ForeColor;
+            Color defaultColor = DarkModeColors.UsesDarkColors ? SystemColors.ControlText : Color.Black;
+            Color color = ListView.HeaderUsesThemes ? defaultColor : stateStyle.ForeColor;
             if (color.IsEmpty)
-                color = Color.Black;
+                color = defaultColor;
 
             const int imageTextGap = 3;
 
