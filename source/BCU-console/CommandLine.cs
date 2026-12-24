@@ -18,41 +18,48 @@ namespace BCU_console
     /// </summary>
     internal static class CommandLine
     {
-        public static bool IsHelpRequest(string[] args) =>
-            args.Length == 0 || args.Any(x => x.Equals("help", StringComparison.OrdinalIgnoreCase) ||
-                                              x.Equals("/?", StringComparison.OrdinalIgnoreCase));
-
-        public static bool IsVersionRequest(string[] args) =>
-            args.Any(x => x.Equals("--version", StringComparison.OrdinalIgnoreCase));
-
-        public static bool IsDryRun(string[] args) =>
-            args.Any(x => x.Equals("/N", StringComparison.OrdinalIgnoreCase) ||
-                          x.Equals("--dry-run", StringComparison.OrdinalIgnoreCase));
+        /// <summary>
+        ///     Help is asked for by no arguments, "help" as the command, or /?. A word "help" after
+        ///     another command is a value (a file name, for example) and does not ask for help.
+        /// </summary>
+        public static bool IsHelpRequest(CliArguments args) =>
+            args.Help || args.Command == "help" ||
+            (args.Command == null && args.Positionals.Any(x => x.Equals("help", StringComparison.OrdinalIgnoreCase)));
 
         /// <summary>
         ///     True when the command changes the machine and therefore needs administrator rights.
         ///     A dry run only reads, so it does not.
         /// </summary>
-        public static bool RequiresElevation(string[] args) =>
-            args.Length > 0 &&
-            args[0].Equals("uninstall", StringComparison.OrdinalIgnoreCase) &&
-            !IsDryRun(args);
+        public static bool RequiresElevation(CliArguments args) =>
+            args.Command == "uninstall" && !args.DryRun;
 
-        public static StartupAction Decide(string[] args, bool isElevated)
+        public static bool RequiresElevation(string[] args) => RequiresElevation(ArgumentParser.Parse(args));
+
+        public static StartupAction Decide(string[] args, bool isElevated) =>
+            Decide(ArgumentParser.Parse(args), args.Length == 0, isElevated);
+
+        /// <summary>
+        ///     Every decision is made on the parsed arguments, so that the value of an option is never
+        ///     mistaken for a switch or a command.
+        /// </summary>
+        public static StartupAction Decide(CliArguments args, bool noArguments, bool isElevated)
         {
-            if (IsHelpRequest(args))
+            if (noArguments || IsHelpRequest(args))
                 return StartupAction.ShowHelp;
 
-            if (IsVersionRequest(args))
+            if (args.Version)
                 return StartupAction.ShowVersion;
 
-            switch (args[0].Normalize().ToLowerInvariant())
+            switch (args.Command)
             {
                 case "list":
                 case "export":
                     return StartupAction.Run;
                 case "uninstall":
-                    return RequiresElevation(args) && !isElevated ? StartupAction.NotElevated : StartupAction.Run;
+                    // A command line with a syntax error is reported as such, whoever runs it
+                    return args.IsValid && RequiresElevation(args) && !isElevated
+                        ? StartupAction.NotElevated
+                        : StartupAction.Run;
                 default:
                     return StartupAction.UnknownCommand;
             }
