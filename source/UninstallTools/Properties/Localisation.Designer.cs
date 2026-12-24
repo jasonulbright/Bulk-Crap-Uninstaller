@@ -1607,5 +1607,32 @@ namespace UninstallTools.Properties {
                 return ResourceManager.GetString("WingetProductCode", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Winget ID.
+        /// </summary>
+        internal static string WingetId {
+            get {
+                return ResourceManager.GetString("WingetId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Winget source.
+        /// </summary>
+        internal static string WingetSource {
+            get {
+                return ResourceManager.GetString("WingetSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Winget available version.
+        /// </summary>
+        internal static string WingetAvailableVersion {
+            get {
+                return ResourceManager.GetString("WingetAvailableVersion", resourceCulture);
+            }
+        }
     }
 }

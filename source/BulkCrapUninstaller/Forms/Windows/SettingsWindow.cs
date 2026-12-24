@@ -60,6 +60,7 @@ namespace BulkCrapUninstaller.Forms
 
             _settings.BindControl(checkBoxChoco, x => x.ScanChocolatey, this);
             _settings.BindControl(checkBoxScoop, x => x.ScanScoop, this);
+            SetupWingetSettings();
             _settings.BindControl(checkBoxScanSteam, x => x.ScanSteam, this);
             _settings.BindControl(checkBoxScanStoreApps, x => x.ScanStoreApps, this);
             _settings.BindControl(checkBoxOculus, x => x.ScanOculus, this);
