@@ -163,6 +163,12 @@ namespace UninstallTools
         public MachineType Is64Bit { get; set; }
 
         /// <summary>
+        ///     Package details of a Store app entry, including the users that have it. Null for other entries.
+        /// </summary>
+        [XmlIgnore]
+        public StoreApps.PackageRecord StorePackage { get; set; }
+
+        /// <summary>
         ///     Protection from uninstalling.
         /// </summary>
         [ComparisonTarget]
