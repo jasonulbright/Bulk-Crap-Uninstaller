@@ -199,10 +199,72 @@ namespace UninstallTools.Uninstaller
             }
         }
 
+        public enum UninstallerActivity
+        {
+            /// <summary>No process could be measured.</summary>
+            Unknown,
+            /// <summary>Low CPU and low I/O.</summary>
+            Idle,
+            /// <summary>Some CPU use but no I/O. A process waiting at a prompt can look like this.</summary>
+            CpuWithoutIo,
+            /// <summary>Significant I/O.</summary>
+            Working
+        }
+
+        /// <summary>Idle samples, about one second each, after which the uninstaller is considered stalled.</summary>
+        internal const int IdleSampleLimit = 60;
+
+        // Use 1% for CPU and 10KB for I/O. Disk I/O bytes do not count file deletes or registry work, so CPU use alone is never a kill reason.
+        internal static UninstallerActivity ClassifyActivity(float cpuPercent, float ioBytesPerSecond)
+        {
+            if (ioBytesPerSecond > 10240)
+                return UninstallerActivity.Working;
+
+            return cpuPercent > 1 ? UninstallerActivity.CpuWithoutIo : UninstallerActivity.Idle;
+        }
+
         /// <summary>
-        ///     Returns true if uninstaller appears to be stalled. Blocks for 1000ms to gather data.
+        /// The uninstaller is working if any of its processes is working. Otherwise CPU use without I/O outweighs idleness.
         /// </summary>
-        private bool TestUninstallerForStalls(IEnumerable<string> childProcesses)
+        internal static UninstallerActivity CombineActivity(IEnumerable<UninstallerActivity> processActivities)
+        {
+            var result = UninstallerActivity.Unknown;
+            foreach (var activity in processActivities)
+            {
+                if (activity == UninstallerActivity.Working)
+                    return activity;
+                if (activity > result)
+                    result = activity;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Counts consecutive samples without progress. Only real work resets the count. Idle samples add to it.
+        /// Samples with CPU use but no I/O leave it unchanged, so a process that flickers around the idle threshold is still caught.
+        /// </summary>
+        internal static int NextIdleCount(int currentCount, UninstallerActivity activity)
+        {
+            switch (activity)
+            {
+                case UninstallerActivity.Working:
+                    return 0;
+                case UninstallerActivity.Idle:
+                    return currentCount + 1;
+                default:
+                    return currentCount;
+            }
+        }
+
+        internal static bool IsStalled(int idleSamples)
+        {
+            return idleSamples > IdleSampleLimit;
+        }
+
+        /// <summary>
+        ///     Classifies what the uninstaller is doing. Blocks for 1000ms to gather data.
+        /// </summary>
+        private UninstallerActivity TestUninstallerForStalls(IEnumerable<string> childProcesses)
         {
             var childProcessNames = childProcesses as IList<string> ?? childProcesses.ToList();
 
@@ -243,7 +305,7 @@ namespace UninstallTools.Uninstaller
             // Let the counters gather some data
             Thread.Sleep(1100);
 
-            bool? anyWorking = null;
+            var activities = new List<UninstallerActivity>();
 
             foreach (var perfCounterEntry in _perfCounterBuffer.ToList())
             {
@@ -258,16 +320,11 @@ namespace UninstallTools.Uninstaller
 
                     Debug.WriteLine("CPU " + c0 + "%, IO " + c1 + "B");
 
-                    // Check if process seems to be doing anything. Use 1% for CPU and 10KB for I/O
-                    if (c0 <= 1 && c1 <= 10240)
-                    {
-                        anyWorking = false;
-                    }
-                    else
-                    {
-                        anyWorking = true;
+                    var activity = ClassifyActivity(c0, c1);
+                    activities.Add(activity);
+
+                    if (activity == UninstallerActivity.Working)
                         break;
-                    }
                 }
                 catch
                 {
@@ -276,8 +333,7 @@ namespace UninstallTools.Uninstaller
                 }
             }
 
-            // Only return true if we had at least one process to test and it tested negatively
-            return anyWorking.HasValue && !anyWorking.Value;
+            return CombineActivity(activities);
         }
 
         private void UninstallThread(object parameters)
@@ -367,13 +423,11 @@ namespace UninstallTools.Uninstaller
                         {
                             var processNames = SafeGetProcessNames(watchedProcesses);
 
-                            if (TestUninstallerForStalls(processNames))
-                                idleCounter++;
-                            else
-                                idleCounter = 0;
+                            var activity = TestUninstallerForStalls(processNames);
+                            idleCounter = NextIdleCount(idleCounter, activity);
 
                             // Kill the uninstaller (and children) if they were idle/stalled for too long
-                            if (idleCounter > 30)
+                            if (IsStalled(idleCounter))
                             {
                                 KillProcesses(watchedProcesses);
                                 throw new IOException(Localisation.UninstallError_UninstallerTimedOut);
