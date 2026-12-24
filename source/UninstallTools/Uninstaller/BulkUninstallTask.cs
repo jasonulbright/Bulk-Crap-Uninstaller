@@ -132,6 +132,14 @@ namespace UninstallTools.Uninstaller
             }
         }
 
+        /// <summary>
+        ///     The daemon clicks through the windows of real quiet uninstallers. A simulation starts none, so it needs no daemon.
+        /// </summary>
+        internal static bool ShouldStartAutomationDaemon(BulkUninstallConfiguration configuration,
+            IEnumerable<BulkUninstallEntry> targets) =>
+            UninstallToolsGlobalConfig.UseQuietUninstallDaemon && configuration.PreferQuiet && !configuration.Simulate &&
+            targets.Any(x => x.IsSilentPossible);
+
         private void UninstallWorkerThread()
         {
             var targetList = AllUninstallersList;
@@ -139,8 +147,7 @@ namespace UninstallTools.Uninstaller
             if (targetList == null || configuration == null)
                 throw new ArgumentException("BulkUninstallTask is incomplete, this should not have happened.");
 
-            if (UninstallToolsGlobalConfig.UseQuietUninstallDaemon && configuration.PreferQuiet 
-                && AllUninstallersList.Any(x => x.IsSilentPossible))
+            if (ShouldStartAutomationDaemon(configuration, targetList))
                 StartAutomationDaemon();
 
             try
