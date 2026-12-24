@@ -210,14 +210,15 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
-        public void Plan_DoesNotBlockMainPackagesForUnknownDependenciesOrDroppedPackages()
+        public void Plan_BlocksMainPackagesForUnknownDependenciesOrDroppedPackages()
         {
             var main = Pkg("Contoso.App");
             var unreadable = Pkg("Contoso.Unreadable") with { DependenciesKnown = false };
 
-            var plan = RemovalPlanner.Plan(main.FullName, RemovalScope.AllUsers, [main, unreadable], null, droppedPackages: 2);
-
-            Assert.IsTrue(plan.IsAllowed);
+            Assert.AreEqual(BlockReason.DependenciesUnknown,
+                RemovalPlanner.Plan(main.FullName, RemovalScope.AllUsers, [main, unreadable], null).Reason);
+            Assert.AreEqual(BlockReason.DependenciesUnknown,
+                RemovalPlanner.Plan(main.FullName, RemovalScope.AllUsers, [main], null, droppedPackages: 2).Reason);
         }
 
         [TestMethod]
