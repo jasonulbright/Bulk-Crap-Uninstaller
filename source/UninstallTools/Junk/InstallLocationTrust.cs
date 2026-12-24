@@ -150,7 +150,7 @@ namespace UninstallTools.Junk
                 {
                     Location = target.InstallLocation,
                     Roots = env.Signature,
-                    Trust = Classify(target, otherLocations, env)
+                    Trust = CapForReparsePoint(target, Classify(target, otherLocations, env))
                 });
         }
 
@@ -166,8 +166,30 @@ namespace UninstallTools.Junk
                 && string.Equals(cached.Roots, env.Signature, StringComparison.Ordinal))
                 return cached.Trust;
 
-            var trust = Classify(entry, [], env);
+            var trust = CapForReparsePoint(entry, Classify(entry, [], env));
             Cache.AddOrUpdate(entry, new CachedTrust { Location = entry.InstallLocation, Roots = env.Signature, Trust = trust });
+            return trust;
+        }
+
+        /// <summary>
+        /// A junction or symbolic link as install location points somewhere else, so what lies below it
+        /// is not known to belong to the application. Such a location is at most weak.
+        /// </summary>
+        internal static InstallLocationTrust CapForReparsePoint(ApplicationUninstallerEntry entry, InstallLocationTrust trust)
+        {
+            if (trust != InstallLocationTrust.Strong) return trust;
+
+            try
+            {
+                var location = entry.InstallLocation?.Trim().Trim('"').Trim();
+                if (!string.IsNullOrEmpty(location) && new DirectoryInfo(location) is { Exists: true } info && info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    return InstallLocationTrust.Weak;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                // A location that cannot be read has not been shown to be a plain folder, but it is not a link either
+            }
+
             return trust;
         }
 
