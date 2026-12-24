@@ -46,8 +46,9 @@ namespace BulkCrapUninstaller.Forms
 
             if (junkNodes.All(x => x.Confidence.GetRawConfidence() < 0))
             {
+                // The filter would hide every row and leave the window empty. The rows stay unselected.
                 _confirmLowConfidenceMessageShown = true;
-                checkBoxHideLowConfidence.Checked = true;
+                checkBoxHideLowConfidence.Checked = false;
                 checkBoxHideLowConfidence.Enabled = false;
             }
             else if (junkNodes.All(x => x.Confidence.GetRawConfidence() >= 0))
