@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Klocman.Tools;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Winget
@@ -15,9 +16,11 @@ namespace UninstallTools.Winget
     /// </summary>
     public sealed class WingetRunner : IWingetRunner
     {
+        private static readonly TimeSpan StreamWait = TimeSpan.FromSeconds(5);
+
         private readonly Func<string> _pathResolver;
 
-        public WingetRunner() : this(() => PathTools.GetFullPathOfExecutable("winget.exe"))
+        public WingetRunner() : this(WingetPathResolver.Resolve)
         {
         }
 
@@ -74,15 +77,22 @@ namespace UninstallTools.Winget
                 {
                     process.Kill(true);
                 }
-                catch (InvalidOperationException)
+                catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or AggregateException)
                 {
-                    // Exited between the wait and the kill
+                    // Exited between the wait and the kill, or part of the tree could not be stopped
+                    Trace.WriteLine("Failed to stop winget: " + ex.Message);
                 }
-                process.WaitForExit();
+                process.WaitForExit(StreamWait);
             }
 
-            Task.WaitAll(stdOut, stdErr);
-            return new WingetRunResult(timedOut ? -1 : process.ExitCode, stdOut.Result, stdErr.Result, timedOut);
+            // A child that outlives winget can keep the pipes open, so the read must not wait for ever
+            var streamsDone = Task.WaitAll([stdOut, stdErr], StreamWait);
+            return new WingetRunResult(
+                timedOut ? -1 : process.ExitCode,
+                stdOut.IsCompletedSuccessfully ? stdOut.Result : string.Empty,
+                stdErr.IsCompletedSuccessfully ? stdErr.Result : string.Empty,
+                timedOut,
+                !streamsDone);
         }
     }
 }

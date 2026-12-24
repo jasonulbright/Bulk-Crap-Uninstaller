@@ -18,6 +18,7 @@ namespace UninstallTools.Winget
 
     /// <summary>
     ///     Outcome of one winget run. ExitCode is the raw process exit code (a negative number for HRESULT values).
+    ///     OutputIncomplete is set when the output streams did not close in time, so StdOut or StdErr can be cut short.
     /// </summary>
-    public sealed record WingetRunResult(int ExitCode, string StdOut, string StdErr, bool TimedOut);
+    public sealed record WingetRunResult(int ExitCode, string StdOut, string StdErr, bool TimedOut, bool OutputIncomplete = false);
 }
