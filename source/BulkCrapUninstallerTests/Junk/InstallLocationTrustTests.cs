@@ -20,7 +20,7 @@ namespace BulkCrapUninstallerTests.Junk
         private static InstallLocationTrust Classify(ApplicationUninstallerEntry entry, params ApplicationUninstallerEntry[] others)
         {
             var list = new List<(ApplicationUninstallerEntry, string)>();
-            foreach (var other in others) list.Add((other, other.InstallLocation));
+            foreach (var other in others) list.Add((other, other.InstallLocation ?? string.Empty));
             return InstallLocationTrustClassifier.Classify(entry, list, Env);
         }
 
@@ -70,12 +70,12 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
-        public void Classify_ParentOfOneOtherEntry_IsNotNone()
+        public void Classify_ParentOfOneOtherEntry_IsWeak()
         {
             var parent = Entry(@"C:\Program Files\Vendor", "Vendor Suite", @"C:\Program Files\Vendor\Suite.exe");
             var a = Entry(@"C:\Program Files\Vendor\A", "A");
 
-            Assert.AreEqual(InstallLocationTrust.Strong, Classify(parent, a));
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(parent, a));
         }
 
         [TestMethod]
@@ -304,6 +304,27 @@ namespace BulkCrapUninstallerTests.Junk
         {
             Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\App", "Another Program")));
             Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Ex", "Example Application")));
+        }
+
+        [TestMethod]
+        public void Classify_OtherApplicationInstalledInside_IsWeak()
+        {
+            var alpha = Entry(@"C:\Program Files\Alpha Suite", "Alpha Suite");
+            var beta = Entry(@"C:\Program Files\Alpha Suite\plugins\Beta Tool", "Beta Tool");
+
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(alpha));
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(alpha, beta));
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(beta, alpha));
+        }
+
+        [TestMethod]
+        public void Classify_OtherApplicationUninstallerInside_IsWeak()
+        {
+            var a = Entry(@"C:\Program Files\Tool A", "Tool A");
+            var b = Entry(null, "Tool B");
+            b.UninstallerFullFilename = @"C:\Program Files\Tool A\b\uninstall.exe";
+
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(a, b));
         }
 
         [TestMethod]
