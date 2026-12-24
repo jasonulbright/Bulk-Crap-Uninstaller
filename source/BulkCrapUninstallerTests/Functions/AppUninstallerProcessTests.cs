@@ -85,17 +85,42 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        [Ignore("Install location is matched as a raw string prefix, so \"App\" selects processes in \"App2\"")]
         public void GetRelatedProcessIds_InstallLocationIsPrefixOfSiblingFolder_DoesNotSelectProcess()
         {
             Assert.DoesNotContain(_process.Id, FindIds(Path.Combine(_baseDir, "App")));
         }
 
         [TestMethod]
-        [Ignore("A drive root as install location selects every process that runs from that drive")]
         public void GetRelatedProcessIds_InstallLocationIsDriveRoot_DoesNotSelectProcess()
         {
             Assert.DoesNotContain(_process.Id, FindIds(Path.GetPathRoot(_baseDir)));
+        }
+
+        [TestMethod]
+        [DataRow(@"C:\App\a.exe", @"C:\App", true)]
+        [DataRow(@"c:\app\sub\a.dll", @"C:\App", true)]
+        [DataRow(@"C:\App", @"C:\App", true)]
+        [DataRow(@"C:\App2\a.exe", @"C:\App", false)]
+        [DataRow(@"C:\Application.exe", @"C:\App", false)]
+        [DataRow(@"C:\App\a.exe", @"C:\App\a.exe", true)]
+        [DataRow(@"C:\App\a.exe", @"C:\App\a", false)]
+        [DataRow(null, @"C:\App", false)]
+        public void IsPathInsideFilter_MatchesWholePathSegments(string path, string filter, bool expected)
+        {
+            Assert.AreEqual(expected, AppUninstaller.IsPathInsideFilter(path, filter));
+        }
+
+        [TestMethod]
+        public void PrepareProcessFilters_DropsBlankRootsAndKnownFolders_NormalizesRest()
+        {
+            var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            var filters = AppUninstaller.PrepareProcessFilters(new[]
+            {
+                null, "", "  ", @"C:\", @"C:", programFiles, Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+                @"""D:\Tools\App\""", @"d:\tools\app", @"D:\Tools\Other\"
+            });
+
+            CollectionAssert.AreEqual(new[] { @"D:\Tools\App", @"D:\Tools\Other" }, filters);
         }
     }
 }
