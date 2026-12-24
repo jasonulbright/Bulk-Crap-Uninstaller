@@ -52,6 +52,17 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void OculusHelper_BadAppNameExitsWithBadArguments()
+        {
+            var main = typeof(OculusManager).Assembly.GetType("OculusHelper.Program")
+                .GetMethod("Main", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+
+            var code = (int)main.Invoke(null, new object[] { new[] { "/uninstall", "" } });
+
+            Assert.AreEqual(160, code); // ERROR_BAD_ARGUMENTS
+        }
+
+        [TestMethod]
         public void UninstallThread_WithoutOptionsFailsTheEntryInsteadOfCrashing()
         {
             var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry { DisplayName = "App" }, true,
@@ -94,15 +105,20 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        [DataRow(@"C:\uninstall.exe")]
-        [DataRow(@"C:\")]
-        public void NsisCopy_IsSkippedForADriveRoot(string path)
+        [DataRow(@"C:\uninstall.exe", @"C:\")]
+        [DataRow(@"D:\uninst.exe", @"D:\")]
+        [DataRow(@"C:\Tools\uninst.exe", @"C:\Tools")]
+        public void NsisCopy_KeepsTheBackslashOfADriveRoot(string path, string expected)
         {
-            var startInfo = new System.Diagnostics.ProcessStartInfo(path);
+            Assert.AreEqual(expected, UninstallManager.GetNsisOriginalDirectory(path));
+        }
 
-            Assert.IsNull(UninstallManager.UpdateNsisStartInfo(startInfo));
-            Assert.AreEqual(path, startInfo.FileName);
-            Assert.AreEqual(string.Empty, startInfo.Arguments);
+        [TestMethod]
+        public void NsisCopy_DriveRootUninstallerIsStillCopied()
+        {
+            // The uninstaller does not exist, so the copy fails: a null result would mean it runs in place
+            var startInfo = new System.Diagnostics.ProcessStartInfo(@"C:\uninst-bcu-missing-fixture.exe");
+            Assert.ThrowsExactly<FileNotFoundException>(() => UninstallManager.UpdateNsisStartInfo(startInfo));
         }
 
         [TestMethod]
