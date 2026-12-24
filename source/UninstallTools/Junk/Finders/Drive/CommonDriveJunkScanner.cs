@@ -57,7 +57,7 @@ namespace UninstallTools.Junk.Finders.Drive
                     FileSystemJunk newNode = null;
                     if (!UninstallToolsGlobalConfig.IsKnownFolder(dir))
                     {
-                        var generatedConfidence = GenerateConfidence(dir.GetNameWithoutExtension(), directory.FullName, uninstaller, level).ToList();
+                        var generatedConfidence = GenerateConfidence(dir.GetNameWithoutExtension(), directory.FullName, uninstaller, level, GetOtherInstallLocations(uninstaller)).ToList();
 
                         if (generatedConfidence.Any())
                         {
@@ -101,10 +101,19 @@ namespace UninstallTools.Junk.Finders.Drive
             return results;
         }
 
-        private static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, string itemParentPath,
-            ApplicationUninstallerEntry uninstaller, int level)
+        internal static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, string itemParentPath,
+            ApplicationUninstallerEntry uninstaller, int level, IEnumerable<string> otherInstallLocations = null)
         {
             var baseOutput = ConfidenceGenerators.GenerateConfidence(itemName, itemParentPath, level, uninstaller).ToList();
+
+            // The data folder often carries the short name of the install folder instead of the product name
+            // This evidence is weak on its own, so it is limited to the Questionable level. Other findings can raise it.
+            if (baseOutput.Count == 0 && ConfidenceGenerators.MatchesInstallFolderName(uninstaller, itemName, otherInstallLocations))
+            {
+                baseOutput.Add(ConfidenceRecords.InstallFolderNameMatch);
+                if (UninstallToolsGlobalConfig.IsKnownFolder(itemParentPath))
+                    baseOutput.Add(ConfidenceRecords.DirectlyInsideKnownFolder);
+            }
 
             if (!baseOutput.Any(x => x.Change > 0))
                 return Enumerable.Empty<ConfidenceRecord>();

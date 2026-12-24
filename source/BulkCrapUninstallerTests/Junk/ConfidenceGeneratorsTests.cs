@@ -1,6 +1,10 @@
+using System;
+using System.IO;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Junk.Confidence;
+using UninstallTools.Junk.Finders.Drive;
 
 namespace BulkCrapUninstallerTests.Junk
 {
@@ -82,6 +86,119 @@ namespace BulkCrapUninstallerTests.Junk
         public void MatchStringToProductName_GenericWordInsideSpecificName_StillMatches()
         {
             Assert.AreEqual(0, ConfidenceGenerators.MatchStringToProductName(CreateEntry("Contoso Update Tools"), "Contoso Update Tools"));
+        }
+
+        private static ApplicationUninstallerEntry CreateInstalledEntry(string name, string folderName)
+        {
+            var entry = CreateEntry(name);
+            entry.InstallLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), folderName);
+            return entry;
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_SameAsInstallFolder_ReturnsTrue()
+        {
+            var entry = CreateInstalledEntry("Logitech G HUB", "LGHUB");
+
+            Assert.IsTrue(ConfidenceGenerators.MatchesInstallFolderName(entry, "LGHUB"));
+            Assert.IsTrue(ConfidenceGenerators.MatchesInstallFolderName(entry, "lghub"));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_OtherNameShortNameOrGenericFolder_ReturnsFalse()
+        {
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(CreateInstalledEntry("Logitech G HUB", "LGHUB"), "Other"));
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(CreateInstalledEntry("Short", "Tool"), "Tool"));
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(CreateInstalledEntry("Contoso", "Update"), "Update"));
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(CreateEntry("Contoso Editor"), "Contoso"));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_InstallLocationIsProgramFilesRoot_ReturnsFalse()
+        {
+            var entry = CreateEntry("Contoso Editor");
+            entry.InstallLocation = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "Program Files"));
+        }
+
+        [TestMethod]
+        public void DriveScannerConfidence_FolderNamedLikeInstallFolder_IsOffered()
+        {
+            var entry = CreateInstalledEntry("Logitech G HUB", "LGHUB");
+            var parent = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+
+            var records = CommonDriveJunkScanner.GenerateConfidence("LGHUB", parent, entry, 0).ToList();
+
+            Assert.Contains(ConfidenceRecords.InstallFolderNameMatch, records);
+            Assert.IsLessThan(2, records.Sum(x => x.Change), "The rule alone must stay below the Good level.");
+        }
+
+        private static string ProgramFiles => Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+
+        [TestMethod]
+        public void MatchesInstallFolderName_FolderNamedAfterPublisher_ReturnsFalse()
+        {
+            var entry = CreateEntry("GeForce Experience", "NVIDIA Corporation");
+            entry.InstallLocation = Path.Combine(ProgramFiles, "NVIDIA Corporation");
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "NVIDIA Corporation"));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_FolderContainedInPublisher_ReturnsFalse()
+        {
+            var entry = CreateEntry("Contoso Editor", "The Contoso Software Company");
+            entry.InstallLocation = Path.Combine(ProgramFiles, "Contoso Software");
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "Contoso Software"));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_OtherApplicationInsideFolder_ReturnsFalse()
+        {
+            var entry = CreateInstalledEntry("Suite Launcher", "ContosoSuite");
+            var others = new[] { Path.Combine(ProgramFiles, "ContosoSuite", "Module") };
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "ContosoSuite", others));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_OtherApplicationInSameOrParentFolder_ReturnsFalse()
+        {
+            var entry = CreateInstalledEntry("Suite Launcher", "ContosoSuite");
+
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "ContosoSuite", new[] { entry.InstallLocation + @"" }));
+            Assert.IsFalse(ConfidenceGenerators.MatchesInstallFolderName(entry, "ContosoSuite", new[] { ProgramFiles }));
+        }
+
+        [TestMethod]
+        public void MatchesInstallFolderName_UnrelatedOtherApplications_ReturnsTrue()
+        {
+            var entry = CreateInstalledEntry("Logitech G HUB", "LGHUB");
+            var others = new[] { Path.Combine(ProgramFiles, "Fabrikam"), Path.Combine(ProgramFiles, "LGHUB2") };
+
+            Assert.IsTrue(ConfidenceGenerators.MatchesInstallFolderName(entry, "LGHUB", others));
+        }
+
+        [TestMethod]
+        public void DriveScannerConfidence_PublisherFolder_IsNotOffered()
+        {
+            var entry = CreateEntry("GeForce Experience", "NVIDIA Corporation");
+            entry.InstallLocation = Path.Combine(ProgramFiles, "NVIDIA Corporation");
+            var parent = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+            Assert.IsEmpty(CommonDriveJunkScanner.GenerateConfidence("NVIDIA Corporation", parent, entry, 0).ToList());
+        }
+
+        [TestMethod]
+        public void DriveScannerConfidence_UnrelatedFolder_IsNotOffered()
+        {
+            var entry = CreateInstalledEntry("Logitech G HUB", "LGHUB");
+
+            var records = CommonDriveJunkScanner.GenerateConfidence("Fabrikam", Path.GetTempPath(), entry, 0).ToList();
+
+            Assert.IsEmpty(records);
         }
     }
 }
