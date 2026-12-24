@@ -9,7 +9,11 @@ namespace StoreApps
         /// <summary>Original "/query": line based output, current user, main packages.</summary>
         LegacyQuery,
         /// <summary>Original "/uninstall full-name": remove for the current user.</summary>
-        LegacyUninstall
+        LegacyUninstall,
+        /// <summary>Remove one package.</summary>
+        Remove,
+        /// <summary>Show what removing one package would do, without removing anything.</summary>
+        Plan
     }
 
     /// <summary>
@@ -21,6 +25,12 @@ namespace StoreApps
         public QueryScope Scope { get; private init; } = QueryScope.CurrentUser;
         public bool IncludeComponents { get; private init; }
         public string FullName { get; private init; }
+        public RemovalScope RemovalScope { get; private init; } = RemovalScope.CurrentUser;
+
+        /// <summary>Longest time to wait for a removal.</summary>
+        public TimeSpan Timeout { get; private init; } = DefaultRemovalTimeout;
+
+        public static readonly TimeSpan DefaultRemovalTimeout = TimeSpan.FromMinutes(10);
 
         /// <summary>Why the command line was rejected. Set when <see cref="Verb"/> is Invalid.</summary>
         public string Problem { get; private init; }
@@ -45,7 +55,57 @@ namespace StoreApps
             if (verb.Equals("query", StringComparison.OrdinalIgnoreCase))
                 return ParseQuery(args);
 
+            if (verb.Equals("remove", StringComparison.OrdinalIgnoreCase))
+                return ParseRemove(args, HelperVerb.Remove);
+
+            if (verb.Equals("plan", StringComparison.OrdinalIgnoreCase))
+                return ParseRemove(args, HelperVerb.Plan);
+
             return Invalid("Unknown command: " + verb);
+        }
+
+        private static HelperCommand ParseRemove(string[] args, HelperVerb verb)
+        {
+            string fullName = null;
+            var scope = RemovalScope.CurrentUser;
+            var timeout = DefaultRemovalTimeout;
+
+            for (var i = 1; i < args.Length; i++)
+            {
+                var option = args[i];
+                var hasValue = i + 1 < args.Length;
+
+                if (option.Equals("--full-name", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!hasValue) return Invalid("Missing value for --full-name");
+                    fullName = args[++i];
+                }
+                else if (option.Equals("--scope", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!hasValue) return Invalid("Missing value for --scope");
+                    var value = args[++i];
+                    if (value.Equals("user", StringComparison.OrdinalIgnoreCase)) scope = RemovalScope.CurrentUser;
+                    else if (value.Equals("all", StringComparison.OrdinalIgnoreCase)) scope = RemovalScope.AllUsers;
+                    else return Invalid("Unknown scope: " + value);
+                }
+                else if (option.Equals("--timeout-seconds", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!hasValue) return Invalid("Missing value for --timeout-seconds");
+                    if (!int.TryParse(args[++i], System.Globalization.NumberStyles.None,
+                            System.Globalization.CultureInfo.InvariantCulture, out var seconds) || seconds < 1)
+                        return Invalid("The timeout must be a positive number of seconds");
+                    timeout = TimeSpan.FromSeconds(seconds);
+                }
+                else
+                {
+                    return Invalid("Unknown option: " + option);
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(fullName))
+                return Invalid("The package full name is required (--full-name)");
+
+            return new HelperCommand { Verb = verb, FullName = fullName, RemovalScope = scope, Timeout = timeout };
         }
 
         private static HelperCommand ParseQuery(string[] args)
