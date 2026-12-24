@@ -141,6 +141,20 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void AddInstallDirectoryInformation_PersistJunkIsNotPreselected()
+        {
+            var appDir = MakeApp("keepdata", "{\"architecture\":\"64bit\"}", "{\"bin\":\"app.exe\"}");
+            Directory.CreateDirectory(Path.Combine(_root, "persist", "keepdata"));
+            var entry = new ApplicationUninstallerEntry { RawDisplayName = "keepdata" };
+
+            ScoopFactory.AddInstallDirectoryInformation(entry, appDir, new AppExecutablesSearcher());
+
+            var junk = entry.AdditionalJunk.Single();
+            Assert.IsTrue(junk.Confidence.GetConfidence() < UninstallTools.Junk.Confidence.ConfidenceLevel.Good);
+            Assert.IsTrue(junk.Confidence.GetRawConfidence() <= 0);
+        }
+
+        [TestMethod]
         public void AddInstallDirectoryInformation_AddsNoJunkWithoutPersistDirectory()
         {
             var appDir = MakeApp("nodata", "{\"architecture\":\"64bit\"}", "{\"bin\":\"app.exe\"}");
