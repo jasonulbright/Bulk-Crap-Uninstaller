@@ -34,7 +34,7 @@ namespace BulkCrapUninstallerTests.StoreApps
             Assert.AreEqual("Contoso Ltd", entry.Publisher);
             Assert.AreEqual(package.InstallPath, entry.InstallLocation);
             Assert.AreEqual(UninstallerType.StoreApp, entry.UninstallerKind);
-            Assert.AreEqual($"\"{Helper}\" /uninstall \"{package.FullName}\"", entry.UninstallString);
+            Assert.AreEqual($"\"{Helper}\" remove --full-name \"{package.FullName}\" --scope user", entry.UninstallString);
             Assert.AreEqual(entry.UninstallString, entry.QuietUninstallString);
             Assert.IsFalse(entry.IsProtected);
             Assert.IsFalse(entry.SystemComponent);
@@ -107,6 +107,58 @@ namespace BulkCrapUninstallerTests.StoreApps
 
             Assert.IsTrue(entry.SystemComponent);
             Assert.IsFalse(entry.IsProtected);
+        }
+
+        [TestMethod]
+        [DataRow("Microsoft.DesktopAppInstaller")]
+        [DataRow("Microsoft.VCLibs.140.00")]
+        [DataRow("Microsoft.WindowsStore")]
+        public void CreateEntry_ProtectsPackagesThatMustNotBeRemoved(string name)
+        {
+            var package = Fixture.Get(Notes) with { Name = name };
+
+            var entry = Create(package);
+
+            Assert.IsTrue(entry.IsProtected);
+        }
+
+        [TestMethod]
+        public void SetRemovalScope_ChangesTheCommandOfAStoreEntry()
+        {
+            var entry = Create(Fixture.Get(Notes));
+
+            StoreAppFactory.SetRemovalScope(entry, RemovalScope.AllUsers);
+
+            StringAssert.EndsWith(entry.UninstallString, "--scope all");
+            StringAssert.Contains(entry.UninstallString, Notes);
+            Assert.AreEqual(entry.UninstallString, entry.QuietUninstallString);
+
+            StoreAppFactory.SetRemovalScope(entry, RemovalScope.CurrentUser);
+
+            StringAssert.EndsWith(entry.UninstallString, "--scope user");
+        }
+
+        [TestMethod]
+        public void SetRemovalScope_LeavesOtherEntriesAlone()
+        {
+            var entry = new ApplicationUninstallerEntry { UninstallString = "x.exe /u", UninstallerKind = UninstallerType.Nsis };
+
+            StoreAppFactory.SetRemovalScope(entry, RemovalScope.AllUsers);
+
+            Assert.AreEqual("x.exe /u", entry.UninstallString);
+        }
+
+        [TestMethod]
+        public void TryDescribe_GivesTextForCodesTheHelperReturns()
+        {
+            foreach (var code in new[] { RemovalCodes.Protected, RemovalCodes.InUse, RemovalCodes.HasDependents,
+                         RemovalCodes.NotInstalledForUser, RemovalCodes.NotFound, RemovalCodes.TimedOut })
+            {
+                Assert.IsTrue(StoreAppErrors.TryDescribe(code, out var text), code.ToString());
+                Assert.IsFalse(string.IsNullOrWhiteSpace(text));
+            }
+
+            Assert.IsFalse(StoreAppErrors.TryDescribe(1, out _));
         }
 
         [TestMethod]

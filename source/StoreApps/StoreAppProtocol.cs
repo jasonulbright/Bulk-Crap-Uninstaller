@@ -20,6 +20,7 @@ namespace StoreApps
         public List<PackageRecord> Packages { get; } = [];
         public ProtocolError Error { get; set; }
         public RemovalOutcome Outcome { get; set; }
+        public RemovalPlan Plan { get; set; }
 
         /// <summary>Lines that could not be understood.</summary>
         public int SkippedLines { get; set; }
@@ -27,7 +28,7 @@ namespace StoreApps
 
     /// <summary>
     /// Helper output format: one JSON object per line, each with exactly one of the properties
-    /// "package", "error" or "outcome". Strings are escaped, so a value never spans lines.
+    /// "package", "error", "plan" or "outcome". Strings are escaped, so a value never spans lines.
     /// </summary>
     public static class StoreAppProtocol
     {
@@ -43,6 +44,7 @@ namespace StoreApps
             public PackageRecord Package { get; set; }
             public ProtocolError Error { get; set; }
             public RemovalOutcome Outcome { get; set; }
+            public RemovalPlan Plan { get; set; }
         }
 
         public static string WritePackage(PackageRecord package) =>
@@ -50,6 +52,9 @@ namespace StoreApps
 
         public static string WriteError(ProtocolError error) =>
             JsonSerializer.Serialize(new Line { Error = error }, Options);
+
+        public static string WritePlan(RemovalPlan plan) =>
+            JsonSerializer.Serialize(new Line { Plan = plan }, Options);
 
         public static string WriteOutcome(RemovalOutcome outcome) =>
             JsonSerializer.Serialize(new Line { Outcome = outcome }, Options);
@@ -87,6 +92,7 @@ namespace StoreApps
                 if (line?.Package != null) result.Packages.Add(line.Package);
                 else if (line?.Error != null) result.Error = line.Error;
                 else if (line?.Outcome != null) result.Outcome = line.Outcome;
+                else if (line?.Plan != null) result.Plan = line.Plan;
                 else result.SkippedLines++;
             }
 
