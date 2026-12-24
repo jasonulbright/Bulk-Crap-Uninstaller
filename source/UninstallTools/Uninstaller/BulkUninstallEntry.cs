@@ -447,6 +447,9 @@ namespace UninstallTools.Uninstaller
                                         UninstallerEntry.QuietUninstallPossible;
 
                     var watchedProcesses = new List<Process> { uninstaller };
+                    // Children of msiexec processes that BCU did not start. They are waited for but never stopped,
+                    // because the Windows Installer service also works for installs that BCU knows nothing about.
+                    var waitOnlyProcesses = new List<Process>();
                     int[] previousWatchedProcessIds = { };
 
                     var idleCounter = 0;
@@ -461,15 +464,17 @@ namespace UninstallTools.Uninstaller
 
                         if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec)
                         {
-                            foreach (var watchedProcess in MsiexecProcessLister())
-                                watchedProcesses.AddRange(watchedProcess.GetChildProcesses());
+                            foreach (var msiexecProcess in MsiexecProcessLister())
+                                waitOnlyProcesses.AddRange(msiexecProcess.GetChildProcesses());
                         }
 
                         watchedProcesses = CleanupDeadProcesses(watchedProcesses, processSnapshot).ToList();
+                        waitOnlyProcesses = CleanupDeadProcesses(waitOnlyProcesses, processSnapshot).ToList();
+                        waitOnlyProcesses.RemoveAll(x => watchedProcesses.Any(w => w.Id == x.Id));
 
                         // Check if we are done, or if there are some proceses left that we missed.
                         // We are done when the entry process and all of its spawns exit.
-                        if (watchedProcesses.Count == 0)
+                        if (watchedProcesses.Count == 0 && waitOnlyProcesses.Count == 0)
                         {
                             if (string.IsNullOrEmpty(UninstallerEntry.InstallLocation))
                                 break;

@@ -67,8 +67,8 @@ namespace UninstallTools.Uninstaller
             while ((index = commandLine.IndexOf(filter, index, StringComparison.OrdinalIgnoreCase)) >= 0)
             {
                 var end = index + filter.Length;
-                var startsOk = index == 0 || " \t\"'=,;(".Contains(commandLine[index - 1]);
-                var endsOk = end == commandLine.Length || "\\/\"'".Contains(commandLine[end]);
+                var startsOk = index == 0 || " \t\"'=,;(:".Contains(commandLine[index - 1]);
+                var endsOk = end == commandLine.Length || "\\/\"' \t;,)".Contains(commandLine[end]);
                 if (startsOk && endsOk)
                     return true;
                 index++;

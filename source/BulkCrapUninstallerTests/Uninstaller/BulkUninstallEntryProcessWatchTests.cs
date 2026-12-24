@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Klocman.Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Uninstaller;
@@ -148,6 +149,13 @@ namespace BulkCrapUninstallerTests.Uninstaller
         [DataRow(@"run.exe --dir=C:\App", @"C:\App", true)]
         [DataRow(@"run.exe ""C:\App""", @"C:\App", true)]
         [DataRow(@"run.exe -c C:\app\sub\x.cfg", @"C:\App", true)]
+        [DataRow(@"run.exe --dir C:\App /s", @"C:\App", true)]
+        [DataRow(@"run.exe /D:C:\App", @"C:\App", true)]
+        [DataRow(@"run.exe a;C:\App;b", @"C:\App", true)]
+        [DataRow(@"run.exe C:\App,x", @"C:\App", true)]
+        [DataRow(@"run.exe (C:\App)", @"C:\App", true)]
+        [DataRow(@"C:\AppX\run.exe /s", @"C:\App", false)]
+        [DataRow(@"run.exe --dir C:\AppX /s", @"C:\App", false)]
         [DataRow(@"C:\Apple\run.exe /s", @"C:\App", false)]
         [DataRow(@"C:\AppData\run.exe /s", @"C:\App", false)]
         [DataRow(@"run.exe D:\C:\App\x", @"C:\App", false)]
@@ -156,6 +164,47 @@ namespace BulkCrapUninstallerTests.Uninstaller
         public void CommandLineReferencesFolder_MatchesWholePathSegments(string commandLine, string filter, bool expected)
         {
             Assert.AreEqual(expected, ProcessPathFilter.CommandLineReferencesFolder(commandLine, filter));
+        }
+
+        [TestMethod]
+        public void Terminate_DoesNotStopChildrenOfOtherMsiexecProcesses()
+        {
+            // The stand-in for a foreign msiexec starts after the run began, so its child is new to the run.
+            Process foreign = null;
+            BulkUninstallEntry.MsiexecProcessLister = () => foreign == null ? [] : [foreign];
+
+            var worker = StartCopyOfCmd("run", "setup.exe");
+            UninstallManager.ProcessStarter = _ => Process.GetProcessById(worker.Id);
+            var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry
+            {
+                RawDisplayName = "BcuWatchFixture",
+                UninstallerKind = UninstallerType.Msiexec,
+                UninstallString = "\"" + worker.StartInfo.FileName + "\""
+            }, false, UninstallStatus.Waiting);
+            entry.RunUninstaller(new BulkUninstallEntry.RunUninstallerOptions(false, false, false, false, null));
+            Thread.Sleep(1500);
+
+            foreign = StartCopyOfCmd("other", "msiexec.exe");
+            var limit = Stopwatch.StartNew();
+            Process child;
+            while ((child = foreign.GetChildProcesses().FirstOrDefault()) == null)
+            {
+                Assert.IsLessThan(10, limit.Elapsed.TotalSeconds, "The stand-in did not start a child.");
+                Thread.Sleep(50);
+            }
+            Thread.Sleep(2500);
+
+            entry.SkipWaiting(true);
+            limit.Restart();
+            while (entry.IsRunning)
+            {
+                Assert.IsLessThan(30, limit.Elapsed.TotalSeconds, "The uninstall did not end.");
+                Thread.Sleep(50);
+            }
+
+            Assert.IsTrue(worker.HasExited, "The started process should be stopped.");
+            Assert.IsFalse(child.HasExited, "A child of a foreign msiexec must stay.");
+            Assert.IsFalse(foreign.HasExited);
         }
 
         [TestMethod]
