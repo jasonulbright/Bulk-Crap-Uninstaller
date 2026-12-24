@@ -27,6 +27,8 @@ namespace StoreAppHelper
         {
             try
             {
+                timeout = HelperCommand.ClampWaitTimeout(timeout);
+
                 var operation = start();
                 using var completed = new ManualResetEvent(false);
                 operation.Completed += (_, _) => completed.Set();
