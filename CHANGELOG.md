@@ -19,6 +19,11 @@ Changes since v6.3. No release or version number has been assigned.
 - Use a longer stall limit for uninstallers that use CPU without I/O (#22).
 - Protect the installed .NET runtime that BCU runs on (#20).
 - Skip symbolic links and junctions when scanning for applications (#19).
+- Do not fail a simulated uninstall from a directory when no process starts (#128).
+- End the bulk uninstall worker when paused entries remain after an abort, and stop it when the task is disposed (#126).
+- Delete the temporary copy of an NSIS uninstaller after a skipped run ends (#125).
+- Clear the old error after a good retry, treat quiet NSIS exit codes 1 and 2 as failures, and keep a force-finished entry from being queued again (#124).
+- Run MSI uninstallers that have no product code instead of marking them completed (#121).
 - Do not match generic names such as "Update" to product names (#13).
 - Match running processes, targeted folders and install locations by whole path segments (#26, #47, #53).
 - Find external commands in system and absolute path directories (#59).
@@ -62,6 +67,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Report a Chocolatey junk command that exits with an error as failed (#102).
 - Count items that were already removed in the junk summary, and make the help for exit code 5 match the code (#103).
 - Find every path in a registry value, also with forward slashes, when `junk remove --orphans` checks which folders the registry points to (#104).
+- Report a Chocolatey or Scoop command that timed out or failed as a failed source: exit code 6 in the console and no leftover removal by `junk remove --orphans` and `uninstall /J`. Before, the scan continued without the packages of that source (#119).
 - Name every helper program in the console help, state the elevation rules of `junk scan` and `junk remove --dry-run` once, and exit `junk scan` with 6 when a source of installed applications failed (#110).
 
 ### Store apps
@@ -103,6 +109,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Refuse to delete leftovers in a way that would bypass the Recycle Bin, and show one summary of what was not removed (#96).
 - Escape registry value names in exports, and fail the key backup when nothing is exported (#81).
 - Back up expand-string registry values with their variables and type (#98).
+- Give the registry backup file of every key and value its own name, and never overwrite a backup file that exists. Two leftovers whose names differed only in `\`, `.` or `_` wrote the same file, so one of them was deleted without a backup (#118).
 - List the Scoop persist folder without checking it (#78).
 - Count Python, PowerShell module, shell, Perl, Ruby, PHP, Lua and Tcl scripts as runnable content in the Program Files orphan scan (#111).
 - Report a registry uninstall key that could not be read as a failed source: exit code 6 in the console, also for `list`, `export` and `uninstall`, and a scan notice in the window. An unreadable uninstall key of a single application is a warning only (#113).

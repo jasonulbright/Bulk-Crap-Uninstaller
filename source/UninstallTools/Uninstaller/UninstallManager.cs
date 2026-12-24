@@ -367,7 +367,9 @@ namespace UninstallTools.Uninstaller
 
         private static readonly Regex NsisCopyFolderName = new("^BCU[0-9a-f]{12}\\z", RegexOptions.CultureInvariant);
 
-        private static readonly ConditionalWeakTable<Process, string> CopyFolders = new();
+        private sealed record NsisCopy(string Folder, int ProcessId);
+
+        private static readonly ConditionalWeakTable<Process, NsisCopy> CopyFolders = new();
 
         /// <summary>
         ///     Delete the copy of the NSIS uninstaller that the process runs from, if it has one. The exit event
@@ -376,8 +378,32 @@ namespace UninstallTools.Uninstaller
         /// </summary>
         internal static void CleanUpNsisCopy(Process process)
         {
-            if (process != null && CopyFolders.TryGetValue(process, out var folder))
-                DeleteNsisCopyFolder(folder);
+            if (process == null || !CopyFolders.TryGetValue(process, out var copy))
+                return;
+
+            // A process that is still running holds its file open, for example after a skip. The delete
+            // then waits for the process to end. The waiter does not use the Process object, because the
+            // caller disposes it.
+            if (!DeleteNsisCopyFolder(copy.Folder) && Directory.Exists(copy.Folder))
+                new Thread(() => DeleteNsisCopyFolderAfterExit(copy))
+                {
+                    Name = "NsisCopyCleanup",
+                    IsBackground = true
+                }.Start();
+        }
+
+        private static void DeleteNsisCopyFolderAfterExit(NsisCopy copy)
+        {
+            try
+            {
+                using var running = Process.GetProcessById(copy.ProcessId);
+                running.WaitForExit();
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception)
+            {
+                // The process is already gone
+            }
+            DeleteNsisCopyFolder(copy.Folder);
         }
 
         private static Process StartAndCleanUpCopy(ProcessStartInfo startInfo, string copyFolder)
@@ -399,7 +425,7 @@ namespace UninstallTools.Uninstaller
             if (process == null)
                 return null;
 
-            CopyFolders.AddOrUpdate(process, copyFolder);
+            CopyFolders.AddOrUpdate(process, new NsisCopy(copyFolder, process.Id));
             try
             {
                 process.Exited += (_, _) => DeleteNsisCopyFolder(copyFolder);
