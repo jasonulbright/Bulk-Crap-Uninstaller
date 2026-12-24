@@ -91,9 +91,7 @@ namespace UninstallTools.Junk.Containers
             builder.AppendLine("Windows Registry Editor Version 5.00");
             builder.AppendLine();
             builder.AppendLine($"[{containingKeyPath}]");
-            builder.Append(string.IsNullOrEmpty(valueName)
-                ? "@"
-                : "\"" + valueName.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"");
+            builder.Append(RegistryTools.FormatRegValueName(valueName));
             builder.Append(valueKind == RegistryValueKind.None ? "=hex(0):" : "=hex:");
             builder.AppendLine(string.Join(",", (data ?? []).Select(x => x.ToString("x2"))));
             return builder.ToString();

@@ -40,7 +40,8 @@ namespace UninstallTools.Junk.Containers
         {
             var fileName = PathTools.SanitizeFileName(FullRegKeyPath.TrimStart('\\')) + ".reg";
             var path = Path.Combine(CreateBackupDirectory(backupDirectory), fileName);
-            RegistryTools.ExportRegistry(path, new[] { FullRegKeyPath });
+            if (!RegistryTools.ExportRegistry(path, new[] { FullRegKeyPath }))
+                throw new IOException($"Cannot create a backup of the registry key \"{FullRegKeyPath}\" because nothing could be exported.");
         }
 
         public override void Delete()
