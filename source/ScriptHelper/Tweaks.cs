@@ -44,9 +44,9 @@ namespace ScriptHelper
                     SystemIcon = "Shield",
                     OnUninstall = _ =>
                     {
-                        Registry.CurrentUser.OpenSubKey(@"Control Panel\Accessibility\StickyKeys")?.SetValue("Flags", "506", RegistryValueKind.String);
-                        Registry.CurrentUser.OpenSubKey(@"Control Panel\Accessibility\Keyboard Response")?.SetValue("Flags", "122", RegistryValueKind.String);
-                        Registry.CurrentUser.OpenSubKey(@"Control Panel\Accessibility\ToggleKeys")?.SetValue("Flags", "58", RegistryValueKind.String);
+                        RegistryWriter.SetValues(Registry.CurrentUser, @"Control Panel\Accessibility\StickyKeys", ("Flags", "506", RegistryValueKind.String));
+                        RegistryWriter.SetValues(Registry.CurrentUser, @"Control Panel\Accessibility\Keyboard Response", ("Flags", "122", RegistryValueKind.String));
+                        RegistryWriter.SetValues(Registry.CurrentUser, @"Control Panel\Accessibility\ToggleKeys", ("Flags", "58", RegistryValueKind.String));
                     },
                     IsPresent = () => Registry.CurrentUser.OpenSubKey(@"Control Panel\Accessibility\StickyKeys")?.GetValue("Flags")?.ToString() != "506" ||
                                       Registry.CurrentUser.OpenSubKey(@"Control Panel\Accessibility\Keyboard Response")?.GetValue("Flags")?.ToString() != "122" ||
@@ -60,27 +60,23 @@ namespace ScriptHelper
                     OnUninstall = _ =>
                     {
                         Console.WriteLine(@"Disabling automatic downloading and installing of subscribed content");
-                        var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager");
-                        if (key != null)
-                        {
-                            key.SetValue("FeatureManagementEnabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("OemPreInstalledAppsEnabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("PreInstalledAppsEnabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("SilentInstalledAppsEnabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("ContentDeliveryAllowed", 0, RegistryValueKind.DWord);
-                            key.SetValue("PreInstalledAppsEverEnabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("SubscribedContentEnabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("SubscribedContent-338388Enabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("SubscribedContent-338389Enabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("SubscribedContent-314559Enabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("SubscribedContent-338387Enabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("SubscribedContent-338393Enabled", 0, RegistryValueKind.DWord);
-                            key.SetValue("SystemPaneSuggestionsEnabled", 0, RegistryValueKind.DWord);
-                        }
+                        RegistryWriter.SetValues(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager",
+                            ("FeatureManagementEnabled", 0, RegistryValueKind.DWord),
+                            ("OemPreInstalledAppsEnabled", 0, RegistryValueKind.DWord),
+                            ("PreInstalledAppsEnabled", 0, RegistryValueKind.DWord),
+                            ("SilentInstalledAppsEnabled", 0, RegistryValueKind.DWord),
+                            ("ContentDeliveryAllowed", 0, RegistryValueKind.DWord),
+                            ("PreInstalledAppsEverEnabled", 0, RegistryValueKind.DWord),
+                            ("SubscribedContentEnabled", 0, RegistryValueKind.DWord),
+                            ("SubscribedContent-338388Enabled", 0, RegistryValueKind.DWord),
+                            ("SubscribedContent-338389Enabled", 0, RegistryValueKind.DWord),
+                            ("SubscribedContent-314559Enabled", 0, RegistryValueKind.DWord),
+                            ("SubscribedContent-338387Enabled", 0, RegistryValueKind.DWord),
+                            ("SubscribedContent-338393Enabled", 0, RegistryValueKind.DWord),
+                            ("SystemPaneSuggestionsEnabled", 0, RegistryValueKind.DWord));
 
-                        Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\WindowsStore")?.SetValue("AutoDownload", 2, RegistryValueKind.DWord);
-                        Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows\CloudContent")
-                            ?.SetValue("DisableWindowsConsumerFeatures", 1, RegistryValueKind.DWord);
+                        RegistryWriter.SetValues(Registry.LocalMachine, @"SOFTWARE\Policies\Microsoft\WindowsStore", ("AutoDownload", 2, RegistryValueKind.DWord));
+                        RegistryWriter.SetValues(Registry.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", ("DisableWindowsConsumerFeatures", 1, RegistryValueKind.DWord));
                     },
                     IsPresent = () =>
                     {
@@ -95,7 +91,7 @@ namespace ScriptHelper
                     DisplayName = "Decreased Wallpaper quality (high compression)",
                     Publisher = "Microsoft Corporation",
                     SystemIcon = "Shield",
-                    OnUninstall = _ => { Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop")?.SetValue("JPEGImportQuality", 100, RegistryValueKind.DWord); },
+                    OnUninstall = _ => { RegistryWriter.SetValues(Registry.CurrentUser, @"Control Panel\Desktop", ("JPEGImportQuality", 100, RegistryValueKind.DWord)); },
                     IsPresent = () =>
                     {
                         var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");
@@ -110,26 +106,22 @@ namespace ScriptHelper
                     SystemIcon = "Shield",
                     OnUninstall = _ =>
                     {
-                        var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Mouse");
-                        if (key != null)
-                        {
-                            Console.WriteLine(@"Disabling mouse acceleration");
-                            key.SetValue("MouseSensitivity", "10", RegistryValueKind.String);
-                            key.SetValue("MouseSpeed", "0", RegistryValueKind.String);
-                            key.SetValue("MouseThreshold1", "0", RegistryValueKind.String);
-                            key.SetValue("MouseThreshold2", "0", RegistryValueKind.String);
-
-                            // Curves depend on display dpi and hz. They can be generated with MarkC's mouse acceleration fix
-                            // They are only active with mouse acceleration turned on, so no reason to mess with them
-                            //key.SetValue("SmoothMouseXCurve", new byte[]{0x00, 0x00, 0x00,
-                            //    0x00, 0x00, 0x00, 0x00, 0x00, 0xC0, 0xCC, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            //    0x80, 0x99, 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x66, 0x26, 0x00, 0x00,
-                            //    0x00, 0x00, 0x00, 0x00, 0x33, 0x33, 0x00, 0x00, 0x00, 0x00, 0x00}, RegistryValueKind.Binary);
-                            //key.SetValue("SmoothMouseYCurve", new byte[]{0x00, 0x00, 0x00,
-                            //    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x38, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            //    0x00, 0x00, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA8, 0x00, 0x00,
-                            //    0x00, 0x00, 0x00, 0x00, 0x00, 0xE0, 0x00, 0x00, 0x00, 0x00, 0x00}, RegistryValueKind.Binary);
-                        }
+                        Console.WriteLine(@"Disabling mouse acceleration");
+                        RegistryWriter.SetValues(Registry.CurrentUser, @"Control Panel\Mouse",
+                            ("MouseSensitivity", "10", RegistryValueKind.String),
+                            ("MouseSpeed", "0", RegistryValueKind.String),
+                            ("MouseThreshold1", "0", RegistryValueKind.String),
+                            ("MouseThreshold2", "0", RegistryValueKind.String));
+                        // Curves depend on display dpi and hz. They can be generated with MarkC's mouse acceleration fix
+                        // They are only active with mouse acceleration turned on, so no reason to mess with them
+                        //key.SetValue("SmoothMouseXCurve", new byte[]{0x00, 0x00, 0x00,
+                        //    0x00, 0x00, 0x00, 0x00, 0x00, 0xC0, 0xCC, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        //    0x80, 0x99, 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x66, 0x26, 0x00, 0x00,
+                        //    0x00, 0x00, 0x00, 0x00, 0x33, 0x33, 0x00, 0x00, 0x00, 0x00, 0x00}, RegistryValueKind.Binary);
+                        //key.SetValue("SmoothMouseYCurve", new byte[]{0x00, 0x00, 0x00,
+                        //    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x38, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        //    0x00, 0x00, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA8, 0x00, 0x00,
+                        //    0x00, 0x00, 0x00, 0x00, 0x00, 0xE0, 0x00, 0x00, 0x00, 0x00, 0x00}, RegistryValueKind.Binary);
                     },
                     IsPresent = () => Registry.CurrentUser.OpenSubKey(@"Control Panel\Mouse")?.GetValue("MouseSpeed", "0")?.ToString() == "1"
                 },
