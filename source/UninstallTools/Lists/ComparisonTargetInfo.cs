@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Klocman.IO;
 using Klocman.Localising;
 using UninstallTools.Properties;
 
@@ -35,7 +36,11 @@ namespace UninstallTools.Lists
                     possibleStrings = Enum.GetNames(targetType).OrderBy(x => x).ToArray();
 
                 results.Add(new ComparisonTargetInfo(propertyInfo.Name, propertyInfo.GetLocalisedName(),
-                    entry => propertyInfo.GetValue(entry, null)?.ToString(), possibleStrings));
+                    entry => propertyInfo.GetValue(entry, null)?.ToString(), possibleStrings)
+                {
+                    ValueGetter = entry => propertyInfo.GetValue(entry, null),
+                    ValueType = targetType
+                });
             }
 
             ComparisonTargets = results;
@@ -64,5 +69,18 @@ namespace UninstallTools.Lists
         ///     It will not be included in an overall search in that case.
         /// </summary>
         public string[] PossibleStrings { get; }
+
+        /// <summary>
+        ///     Get the value of the property without the conversion to text.
+        /// </summary>
+        internal Func<ApplicationUninstallerEntry, object> ValueGetter { get; private init; }
+
+        internal Type ValueType { get; private init; }
+
+        /// <summary>
+        ///     Sizes and dates are compared as values. Their text depends on the culture,
+        ///     so a text search in all properties leaves them out.
+        /// </summary>
+        internal bool IsOrderedValue => ValueType == typeof(DateTime) || ValueType == typeof(FileSize);
     }
 }
