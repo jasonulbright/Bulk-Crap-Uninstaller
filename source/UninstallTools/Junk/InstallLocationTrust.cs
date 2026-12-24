@@ -227,6 +227,23 @@ namespace UninstallTools.Junk
             return InstallLocationTrust.Weak;
         }
 
+        /// <summary>
+        /// True if the install location holds the uninstaller of the entry, or is named like the product.
+        /// </summary>
+        internal static bool LocationHasOwnershipEvidence(ApplicationUninstallerEntry entry)
+        {
+            var location = entry.InstallLocation?.Trim().Trim('"').Trim();
+            if (string.IsNullOrEmpty(location) || !IsFullyQualified(location)) return false;
+
+            var normalized = Normalize(location);
+            var uninstaller = entry.UninstallerFullFilename?.Trim().Trim('"');
+            if (!string.IsNullOrWhiteSpace(uninstaller) && IsFullyQualified(uninstaller)
+                && IsInsideOrSame(normalized, Normalize(uninstaller)) && !SameFolder(uninstaller, normalized))
+                return true;
+
+            return FolderNameMatchesEntry(entry, normalized);
+        }
+
         private static int GetDepthBelowRoot(string normalizedPath)
         {
             var root = Path.GetPathRoot(normalizedPath) ?? string.Empty;

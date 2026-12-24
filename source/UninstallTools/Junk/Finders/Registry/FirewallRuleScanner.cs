@@ -22,7 +22,7 @@ namespace UninstallTools.Junk.Finders.Registry
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
             var results = new List<IJunkResult>();
-            if (string.IsNullOrEmpty(target.InstallLocation))
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong)
                 return results;
 
             using var key = GetFirewallRulesKey();
@@ -38,6 +38,9 @@ namespace UninstallTools.Junk.Finders.Registry
 
         internal IEnumerable<IJunkResult> FindMatchingRules(ApplicationUninstallerEntry target, IEnumerable<KeyValuePair<string, string>> rules)
         {
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong)
+                yield break;
+
             foreach (var rule in rules)
             {
                 var value = rule.Value;

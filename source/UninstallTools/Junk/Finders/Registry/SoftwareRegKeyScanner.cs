@@ -138,7 +138,7 @@ namespace UninstallTools.Junk.Finders.Registry
                     var confidence = ConfidenceGenerators.GenerateConfidence(keyName, keyDir, level, _uninstaller).ToList();
 
                     // Check if application's location is explicitly mentioned in any of the values
-                    if (softwareKey.TryGetValueNames().Any(valueName => TestValueForMatches(softwareKey, valueName)))
+                    if (softwareKey.TryGetValueNames().Any(valueName => TestValueForMatches(_uninstaller, valueName, softwareKey.GetStringSafe)))
                         confidence.Add(ConfidenceRecords.ExplicitConnection);
 
                     if (confidence.Any())
@@ -184,27 +184,34 @@ namespace UninstallTools.Junk.Finders.Registry
             return returnList;
         }
 
-        private bool TestValueForMatches(RegistryKey softwareKey, string valueName)
+        /// <summary>
+        /// Check if a value of a registry key points into the install location of the application.
+        /// </summary>
+        /// <param name="getStringValue">Reads a string value of the key by name, null name is the default value.</param>
+        internal static bool TestValueForMatches(ApplicationUninstallerEntry uninstaller, string valueName, Func<string, string> getStringValue)
         {
+            if (uninstaller.GetInstallLocationTrust() != InstallLocationTrust.Strong)
+                return false;
+
             bool hit;
             if (InstallDirKeyNames.Contains(valueName, StringComparison.InvariantCultureIgnoreCase))
             {
-                hit = PathTools.SubPathIsInsideBasePath(_uninstaller.InstallLocation, softwareKey.GetStringSafe(valueName), true, true);
+                hit = PathTools.SubPathIsInsideBasePath(uninstaller.InstallLocation, getStringValue(valueName), true, true);
             }
             else if (ExePathKeyNames.Contains(valueName, StringComparison.InvariantCultureIgnoreCase))
             {
-                hit = TestPathsMatchExe(softwareKey.GetStringSafe(valueName));
+                hit = TestPathsMatchExe(uninstaller, getStringValue(valueName));
             }
             else if (ExeOrDirPathKeyNames.Contains(valueName, StringComparison.InvariantCultureIgnoreCase))
             {
-                var path = softwareKey.GetStringSafe(valueName);
+                var path = getStringValue(valueName);
                 hit = File.Exists(path)
-                    ? TestPathsMatchExe(softwareKey.GetStringSafe(valueName))
-                    : PathTools.SubPathIsInsideBasePath(_uninstaller.InstallLocation, softwareKey.GetStringSafe(valueName), true, true);
+                    ? TestPathsMatchExe(uninstaller, getStringValue(valueName))
+                    : PathTools.SubPathIsInsideBasePath(uninstaller.InstallLocation, getStringValue(valueName), true, true);
             }
             else
             {
-                hit = PathTools.SubPathIsInsideBasePath(_uninstaller.InstallLocation, softwareKey.GetStringSafe(null), true, true);
+                hit = PathTools.SubPathIsInsideBasePath(uninstaller.InstallLocation, getStringValue(null), true, true);
             }
 
             return hit;
@@ -263,9 +270,9 @@ namespace UninstallTools.Junk.Finders.Registry
             return output;
         }
 
-        private bool TestPathsMatchExe(string keyValue)
+        private static bool TestPathsMatchExe(ApplicationUninstallerEntry uninstaller, string keyValue)
         {
-            return PathTools.SubPathIsInsideBasePath(_uninstaller.InstallLocation, Path.GetDirectoryName(keyValue), true, true);
+            return PathTools.SubPathIsInsideBasePath(uninstaller.InstallLocation, Path.GetDirectoryName(keyValue), true, true);
         }
     }
 }
