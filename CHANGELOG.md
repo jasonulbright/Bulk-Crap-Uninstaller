@@ -8,7 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
-- Treat an install location that is a junction or symbolic link as weak (#PR).
+- Treat an install location that is a junction or symbolic link as weak (#133).
 - Reject a drive root as install location and as Program Files folder (#3).
 - Open registry keys for writing in ScriptHelper tweaks (#2).
 - Fix parsing of winget uninstall strings (#1) and Chocolatey package lists (#11).
