@@ -63,7 +63,7 @@ OutputBaseFilename={#MyAppNameShort}_{#MyAppVersionShort}_setup
 Compression=lzma2/ultra
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
-LZMADictionarySize=548570
+LZMADictionarySize=65536
 LZMANumFastBytes=273
 LZMANumBlockThreads=8
 
