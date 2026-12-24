@@ -21,6 +21,7 @@ namespace BulkCrapUninstaller.Forms
     {
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
         private bool _restartNeeded;
+        private ComboBox _comboBoxColorMode;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int OpenedTab { get { return tabControl.SelectedIndex; } set { tabControl.SelectedIndex = value; } }
@@ -84,6 +85,10 @@ namespace BulkCrapUninstaller.Forms
                 comboBoxDoubleClick.Items.Add(wrapper);
             }
             _settings.Subscribe(DoubleClickSettingChanged, x => x.UninstallerListDoubleClickAction, this);
+
+            _comboBoxColorMode = AddColorModeRow(groupBoxMisc, panel5, label3, comboBoxDoubleClick);
+            _comboBoxColorMode.SelectedIndexChanged += comboBoxColorMode_SelectedIndexChanged;
+            _settings.Subscribe(ColorModeSettingChanged, x => x.WindowColorMode, this);
 
             comboBoxLanguage.Items.Add(Localisable.DefaultLanguage);
             foreach (var languageCode in CultureConfigurator.SupportedLanguages.OrderBy(x => x.DisplayName))
@@ -244,6 +249,80 @@ namespace BulkCrapUninstaller.Forms
                 return;
 
             comboBoxDoubleClick.SelectedItem = newSelection;
+        }
+
+        /// <summary>
+        /// Add a label and a selection box for the color mode below the template row.
+        /// The row copies the layout of the template controls.
+        /// </summary>
+        internal static ComboBox AddColorModeRow(Control container, Control templateRow, Label templateLabel, ComboBox templateComboBox)
+        {
+            var label = new Label
+            {
+                Name = "labelColorMode",
+                AutoSize = templateLabel.AutoSize,
+                Dock = templateLabel.Dock,
+                Margin = templateLabel.Margin,
+                Padding = templateLabel.Padding,
+                Text = Localisable.SettingsWindow_ColorModeLabel,
+                TabIndex = 0
+            };
+
+            var comboBox = new ComboBox
+            {
+                Name = "comboBoxColorMode",
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                FormattingEnabled = true,
+                Dock = templateComboBox.Dock,
+                Margin = templateComboBox.Margin,
+                Size = templateComboBox.Size,
+                AccessibleName = Localisable.SettingsWindow_ColorModeLabel,
+                TabIndex = 1
+            };
+            foreach (AppColorMode value in Enum.GetValues(typeof(AppColorMode)))
+                comboBox.Items.Add(new LocalisedEnumWrapper(value));
+
+            var row = new Panel
+            {
+                Name = "panelColorMode",
+                AutoSize = templateRow.AutoSize,
+                Dock = templateRow.Dock,
+                Margin = templateRow.Margin,
+                MinimumSize = templateRow.MinimumSize,
+                Padding = templateRow.Padding,
+                Size = templateRow.Size,
+                TabIndex = templateRow.TabIndex + 1
+            };
+            row.Controls.Add(comboBox);
+            row.Controls.Add(label);
+
+            // Docking runs from the last child to the first, so the new row goes directly before the template row
+            container.Controls.Add(row);
+            container.Controls.SetChildIndex(row, container.Controls.GetChildIndex(templateRow));
+
+            return comboBox;
+        }
+
+        private void comboBoxColorMode_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_comboBoxColorMode.SelectedItem is LocalisedEnumWrapper wrapper)
+            {
+                var newValue = (AppColorMode)wrapper.TargetEnum;
+                if (_settings.Settings.WindowColorMode == newValue)
+                    return;
+
+                _settings.Settings.WindowColorMode = newValue;
+                _restartNeeded = true;
+            }
+        }
+
+        private void ColorModeSettingChanged(object sender, SettingChangedEventArgs<AppColorMode> args)
+        {
+            var newSelection = _comboBoxColorMode.Items.Cast<LocalisedEnumWrapper>().FirstOrDefault(x => x.TargetEnum.Equals(args.NewValue));
+            if (newSelection == null || newSelection.Equals(_comboBoxColorMode.SelectedItem))
+                return;
+
+            _comboBoxColorMode.SelectedItem = newSelection;
         }
     }
 }

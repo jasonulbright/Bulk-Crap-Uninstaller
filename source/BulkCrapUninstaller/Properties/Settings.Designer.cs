@@ -1107,5 +1107,19 @@ namespace BulkCrapUninstaller.Properties {
                 this["UninstallerListDoubleClickAction"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider.PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("System")]
+        [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
+        public global::BulkCrapUninstaller.Forms.AppColorMode WindowColorMode {
+            get {
+                return ((global::BulkCrapUninstaller.Forms.AppColorMode)(this["WindowColorMode"]));
+            }
+            set {
+                this["WindowColorMode"] = value;
+            }
+        }
     }
 }
