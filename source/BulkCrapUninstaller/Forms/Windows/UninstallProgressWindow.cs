@@ -35,6 +35,7 @@ namespace BulkCrapUninstaller.Forms
         private static Func<IEnumerable<ApplicationUninstallerEntry>, bool> _uninstallManuallyAction;
 
         private int _sleepTimePassed;
+        private readonly CheckBox _checkBoxAutoClose;
 
         public static void ShowUninstallDialog(BulkUninstallTask status, Func<IEnumerable<ApplicationUninstallerEntry>, bool> uninstallManuallyAction)
         {
@@ -83,6 +84,10 @@ namespace BulkCrapUninstaller.Forms
                     else SleepControls.AllowSleepOrShutdown(windowHandle);
                 }, settings => settings.UninstallPreventShutdown, this);
             }
+
+            _checkBoxAutoClose = CreateAutoCloseCheckBox();
+            flowLayoutPanel2.Controls.Add(_checkBoxAutoClose);
+            _settings.BindControl(_checkBoxAutoClose, settings => settings.UninstallAutoCloseProgress, this);
 
             _settings.SendUpdates(this);
 
@@ -149,6 +154,29 @@ namespace BulkCrapUninstaller.Forms
                         label1.Text = Localisable.UninstallProgressWindow_TaskDoneNextStep;
                 }
             };
+        }
+
+        internal static CheckBox CreateAutoCloseCheckBox()
+        {
+            return new CheckBox
+            {
+                Name = "checkBoxAutoClose",
+                Text = Localisable.UninstallProgressWindow_AutoClose,
+                AutoSize = true,
+                Padding = new Padding(0, 4, 0, 0),
+                UseVisualStyleBackColor = true
+            };
+        }
+
+        /// <summary>
+        ///     Decide if the window closes by itself after the task ends.
+        ///     It stays open after an abort, when an uninstaller failed, and while the sleep countdown needs it.
+        /// </summary>
+        internal static bool ShouldAutoClose(bool autoCloseEnabled, bool sleepWhenDone, bool aborted, IEnumerable<UninstallStatus> statuses)
+        {
+            if (!autoCloseEnabled || sleepWhenDone || aborted) return false;
+
+            return statuses.All(x => x != UninstallStatus.Failed && x != UninstallStatus.Waiting && x != UninstallStatus.Uninstalling);
         }
 
         private IEnumerable<BulkUninstallEntry> SelectedTaskEntries
@@ -222,6 +250,14 @@ namespace BulkCrapUninstaller.Forms
             buttonClose.Text = Buttons.ButtonClose;
             pictureBox1.Image = Resources.check;
             buttonClose.Enabled = true;
+
+            // CanFocus is false while another dialog is open on top of this window. The user closes the window then.
+            if (CanFocus && ShouldAutoClose(_checkBoxAutoClose.Checked, checkBoxFinishSleep.Checked, _currentTargetStatus.Aborted,
+                    _currentTargetStatus.AllUninstallersList.Select(x => x.CurrentStatus)))
+            {
+                Close();
+                return;
+            }
 
             WindowsTools.FlashWindowEx(this);
             SystemSounds.Exclamation.Play();

@@ -472,6 +472,10 @@ Do you want to use "loud" uninstallers for those items, or should they be remove
     <value>Task finished</value>
     <comment>Shown on the status bar</comment>
   </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>Close this window when done</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
   <data name="UninstallProgressWindow_TaskDoneNextStep" xml:space="preserve">
     <value>Task finished. Close this window to continue; BCU may ask to scan for leftovers.</value>
     <comment>Shown on the status bar after uninstallers finish</comment>
