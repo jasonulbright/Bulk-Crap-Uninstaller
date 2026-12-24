@@ -79,11 +79,11 @@ namespace BulkCrapUninstallerTests.Winget
                 var script = "$p = Start-Process -FilePath ping.exe -ArgumentList '-n','120','127.0.0.1' -PassThru -WindowStyle Hidden; " +
                              $"Set-Content -Path '{pidFile}' -Value $p.Id; Start-Sleep -Seconds 120";
 
-                var result = RunScript(script, TimeSpan.FromSeconds(6));
+                // The child must have started before the timeout passes, so the timeout is long enough for a slow machine
+                var result = RunScript(script, TimeSpan.FromSeconds(20));
 
                 Assert.IsTrue(result.TimedOut);
-                Assert.IsTrue(File.Exists(pidFile), "The child process did not start in time");
-                var childPid = int.Parse(File.ReadAllText(pidFile).Trim());
+                var childPid = ReadPid(pidFile, TimeSpan.FromSeconds(10));
 
                 var stopwatch = Stopwatch.StartNew();
                 while (IsRunning(childPid) && stopwatch.Elapsed < TimeSpan.FromSeconds(10))
@@ -94,6 +94,40 @@ namespace BulkCrapUninstallerTests.Winget
             {
                 File.Delete(pidFile);
             }
+        }
+
+        private static int ReadPid(string pidFile, TimeSpan wait)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            while (stopwatch.Elapsed < wait)
+            {
+                try
+                {
+                    if (int.TryParse(File.ReadAllText(pidFile).Trim(), out var pid)) return pid;
+                }
+                catch (IOException)
+                {
+                    // Not written yet, or still being written
+                }
+                Thread.Sleep(100);
+            }
+            Assert.Fail("The child process did not start in time");
+            return 0;
+        }
+
+        [TestMethod]
+        public void Run_ChildKeepsPipeOpen_ReturnsIncompleteResultInsteadOfHanging()
+        {
+            // Winget exits at once, a detached child keeps inheriting the output pipes
+            var script = "Start-Process -FilePath ping.exe -ArgumentList '-n','20','127.0.0.1' -NoNewWindow; exit 3";
+            var stopwatch = Stopwatch.StartNew();
+
+            var result = RunScript(script, TimeSpan.FromSeconds(60));
+
+            Assert.AreEqual(3, result.ExitCode);
+            Assert.IsFalse(result.TimedOut);
+            Assert.IsTrue(result.OutputIncomplete);
+            Assert.IsLessThan(TimeSpan.FromSeconds(15), stopwatch.Elapsed);
         }
 
         [TestMethod]
