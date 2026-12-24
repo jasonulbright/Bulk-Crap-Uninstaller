@@ -21,7 +21,8 @@ namespace UninstallTools.Junk.Confidence
             "update", "updates", "updater", "setup", "install", "installer", "installation", "uninstall", "uninstaller",
             "launcher", "service", "services", "client", "server", "helper", "agent", "application", "applications",
             "program", "programs", "software", "tools", "runtime", "runtimes", "driver", "drivers", "config", "configuration",
-            "settings", "plugin", "plugins", "player", "manager", "browser", "common", "shared", "support", "framework"
+            "settings", "plugin", "plugins", "player", "manager", "browser", "common", "shared", "support", "framework",
+            "games", "game", "apps", "app", "data", "utilities", "utility", "files", "file"
         };
 
         public static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, ApplicationUninstallerEntry applicationUninstallerEntry)
@@ -118,8 +119,9 @@ namespace UninstallTools.Junk.Confidence
         /// Short and generic names never match. Folders that are shared with other applications or are named after the publisher never match.
         /// </summary>
         /// <param name="otherInstallLocations">Install locations of the other installed applications.</param>
+        /// <param name="publishersWithoutLocation">Publishers of the other applications that have no install location (suite parts, Steam games). Their folder is unknown, so one with this application's publisher may share the folder.</param>
         internal static bool MatchesInstallFolderName(ApplicationUninstallerEntry applicationUninstallerEntry, string str,
-            IEnumerable<string> otherInstallLocations = null)
+            IEnumerable<string> otherInstallLocations = null, IEnumerable<string> publishersWithoutLocation = null)
         {
             if (string.IsNullOrWhiteSpace(str) || !applicationUninstallerEntry.IsInstallLocationValid())
                 return false;
@@ -135,9 +137,22 @@ namespace UninstallTools.Junk.Confidence
             // A folder named after the publisher is a container for the data of all of its products
             foreach (var publisher in new[] { applicationUninstallerEntry.Publisher, applicationUninstallerEntry.PublisherTrimmed })
             {
-                if (!string.IsNullOrWhiteSpace(publisher) && publisher.Contains(folderName, StringComparison.OrdinalIgnoreCase))
+                if (string.IsNullOrWhiteSpace(publisher)) continue;
+
+                if (publisher.Contains(folderName, StringComparison.OrdinalIgnoreCase))
                     return false;
             }
+
+            // Also reject when one name is the start of the other, like "NVIDIA" and "NVIDIA Corporation Data"
+            var trimmedPublisher = applicationUninstallerEntry.PublisherTrimmed;
+            if (!string.IsNullOrWhiteSpace(trimmedPublisher)
+                && (folderName.StartsWith(trimmedPublisher, StringComparison.OrdinalIgnoreCase)
+                    || trimmedPublisher.StartsWith(folderName, StringComparison.OrdinalIgnoreCase)))
+                return false;
+
+            if (!string.IsNullOrWhiteSpace(trimmedPublisher) && publishersWithoutLocation != null
+                && publishersWithoutLocation.Any(x => string.Equals(x?.Trim(), trimmedPublisher.Trim(), StringComparison.OrdinalIgnoreCase)))
+                return false;
 
             // Another application installed inside of, at or above this folder shares it
             var installLocation = applicationUninstallerEntry.InstallLocation;
