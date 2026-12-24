@@ -251,6 +251,9 @@ namespace BCU_console
             var isExport = a.Command == "export";
             var isJunk = a.Command == "junk";
 
+            if (isUninstall && a.JunkLevel != null && a.Sources != null)
+                return "--sources can not be combined with /J: the leftover scan needs the complete list of installed applications";
+
             if (isJunk)
                 return ValidateJunk(a);
             if (a.Level != null || a.Yes || a.Orphans || a.AppName != null || a.AppPublisher != null || a.AppLocation != null)
@@ -291,8 +294,10 @@ namespace BCU_console
             if (sources != 1)
                 return "Choose exactly one of: selection options (such as --name), an uninstall list file, --app-name for an application that is already uninstalled, or --orphans";
 
-            if (a.Orphans && a.Sources != null)
-                return "--orphans needs the complete list of installed applications to tell which folders are unowned, do not limit the scan with --sources";
+            // Leftovers are told apart from the files of installed applications by the complete list of
+            // installed applications. A limited scan would unprotect the others and would hide that an application is installed.
+            if (a.Sources != null)
+                return "--sources is not valid for the junk command: the scan needs the complete list of installed applications";
             if (a.JunkLevel != null)
                 return "Use --level=<level> with the junk command, /J is for uninstall";
             if ((a.AppPublisher != null || a.AppLocation != null) && a.AppName == null)

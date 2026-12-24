@@ -45,7 +45,10 @@ BCU-console junk scan <what> [--level=<Level>] - List leftover files and registr
 BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the leftovers at or above
  the level. Nothing is deleted without --yes. There is no default level. Registry items are exported
  to a backup folder first (--backup-dir <dir>, or --no-backup), files go to the Recycle Bin. An item
- that cannot be backed up is kept. System folders and drive roots are never deleted.
+ that cannot be backed up is kept. System folders and drive roots are never deleted. A file or folder
+ that does not fit into the Recycle Bin of its drive (or whose drive has no bin) is not deleted and is
+ reported as Failed. Only applications that were uninstalled (status Completed) have their leftovers
+ removed by /J.
  <what> is one of: selection options of installed applications (see below), a .bcul list file,
  ""--app-name <name> [--app-publisher <text>] [--app-location <path>]"" for an application that is
  already uninstalled (refused while it is still installed), or ""--orphans"" for folders in the
@@ -93,6 +96,8 @@ Scan sources (list, export, uninstall):
  --sources <list>         - Scan only the named sources: registry, drives, predefined, steam, store,
                             oculus, features, updates, chocolatey, scoop. ""all"" adds Windows updates
                             to the default set, ""default"" is every source except updates.
+ --sources is not valid with ""junk"" or with /J, because the leftover scan needs the complete list of
+ installed applications.
 
 Switches:
  /Q             - Use quiet uninstallers wherever possible (by default only use loud). In ""list"" and
@@ -136,6 +141,7 @@ Exit codes:
  2	- Some of the selected uninstallers or junk items failed.
  3	- All of the selected uninstallers failed.
  4	- The selection matched more than one application and --all was not given.
+ 5	- ""junk remove"" found items but every one of them is protected (system folders, drive roots), so nothing was removed.
  13	- Unexpected error.
  87	- Invalid command, option, option value or file (code 1 of earlier versions).
  740	- The command needs administrator rights and the program was not started elevated.
@@ -214,6 +220,7 @@ Exit codes:
             _isElevated = IsElevated();
             var action = CommandLine.Decide(_args, args.Length == 0, _isElevated);
             UninstallToolsGlobalConfig.SuppressDialogs = true;
+            UninstallToolsGlobalConfig.SimulationDelay = 0;
 
             try
             {
@@ -523,11 +530,11 @@ Exit codes:
                 Console.WriteLine(@"DRY RUN: Nothing will be uninstalled and no files or registry entries will be deleted.");
 
             Console.WriteLine(@"Starting bulk uninstall...");
-            var apps = QueryApps(args);
+            var installed = QueryApps(args);
             if (_cancelRequested)
                 return Finish(report, ExitCodes.Cancelled);
 
-            apps = (list != null ? apps.Where(a => list.TestEntry(a) == true) : filter.Apply(apps))
+            var apps = (list != null ? installed.Where(a => list.TestEntry(a) == true) : filter.Apply(installed))
                 .OrderBy(x => x.DisplayName).ToList();
 
             var selection = ExitCodes.ForSelection(apps.Count, filter != null && !args.All);
@@ -618,7 +625,10 @@ Exit codes:
             var junkFailures = 0;
             if (args.JunkLevel is { } junkLevel)
             {
-                var cancelledDuringJunk = RunJunkCleanup(args, report, apps, junkLevel, out junkFailures);
+                // Only applications that really were uninstalled have leftovers. A failed, skipped or
+                // protected one is still installed, so its files are live files.
+                var removed = JunkExecutor.UninstalledEntries(task.AllUninstallersList);
+                var cancelledDuringJunk = RunJunkCleanup(args, report, removed, installed, junkLevel, out junkFailures);
                 if (cancelledDuringJunk)
                     return Finish(report, ExitCodes.Cancelled);
             }
@@ -629,7 +639,8 @@ Exit codes:
 
         /// <returns>True if the user cancelled.</returns>
         private static bool RunJunkCleanup(CliArguments args, UninstallEnvelope report,
-            IList<ApplicationUninstallerEntry> apps, ConfidenceLevel junkLevel, out int failures)
+            IList<ApplicationUninstallerEntry> removed, IList<ApplicationUninstallerEntry> installed,
+            ConfidenceLevel junkLevel, out int failures)
         {
             failures = 0;
             var isDryRun = args.DryRun;
@@ -639,7 +650,14 @@ Exit codes:
             if (isDryRun)
                 Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
 
-            var remainingJunk = JunkManager.FindJunk(apps, apps, _ => { }).ToList();
+            if (removed.Count == 0)
+            {
+                Console.WriteLine(@"No application was uninstalled, so there are no leftovers to remove.");
+                return false;
+            }
+
+            // The scan sees the complete list of installed applications, so that files of any other application stay protected
+            var remainingJunk = ScanJunk(() => JunkManager.FindJunk(removed, installed, _ => { }).ToList());
             var candidates = JunkExecutor.Scan(remainingJunk, junkLevel);
 
             if (candidates.Count == 0)
@@ -666,6 +684,20 @@ Exit codes:
             if (!isDryRun && !args.NoBackup && report.Junk.Items.Any(x => x.Status == JunkStatus.Deleted))
                 report.Junk.BackupDirectory = options.BackupDirectory;
             return cancelled;
+        }
+
+        /// <summary>A scan can not be interrupted part way, so Ctrl+C ends the process at once while it runs.</summary>
+        private static List<IJunkResult> ScanJunk(Func<List<IJunkResult>> scan)
+        {
+            _scanning = true;
+            try
+            {
+                return scan();
+            }
+            finally
+            {
+                _scanning = false;
+            }
         }
 
         private static JunkRunOptions JunkOptions(CliArguments args, ConfidenceLevel level) => new()
@@ -722,7 +754,7 @@ Exit codes:
             if (args.Orphans)
             {
                 Console.WriteLine(@"Looking for folders that no installed application owns...");
-                found = JunkManager.FindProgramFilesJunk(installed).ToList();
+                found = ScanJunk(() => JunkManager.FindProgramFilesJunk(installed).ToList());
             }
             else
             {
@@ -764,7 +796,7 @@ Exit codes:
 
                 report.Targets = targets.Select(x => x.DisplayName).ToList();
                 Console.WriteLine($"Looking for leftovers of {targets.Count} application(s)...");
-                found = JunkManager.FindJunk(targets, installed, _ => { }).ToList();
+                found = ScanJunk(() => JunkManager.FindJunk(targets, installed, _ => { }).ToList());
             }
 
             if (_cancelRequested)
@@ -783,7 +815,7 @@ Exit codes:
 
             if (cancelled)
                 return FinishJunk(report, ExitCodes.Cancelled);
-            return FinishJunk(report, args.DryRun ? ExitCodes.Success : ExitCodes.ForJunk(report.Deleted, report.Failed));
+            return FinishJunk(report, args.DryRun ? ExitCodes.Success : ExitCodes.ForJunk(report.Deleted, report.Failed, report.Protected));
         }
 
         private static int FinishJunk(JunkEnvelope report, int exitCode, string error = null)

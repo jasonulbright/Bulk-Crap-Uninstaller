@@ -18,7 +18,6 @@ namespace UninstallTools.Uninstaller
 {
     public static class UninstallManager
     {
-        private const int SimulationDelay = 2500;
 
         /// <summary>
         ///     Rename the uninstaller entry by changing registry data. The entry is not refreshed in the process.
@@ -127,7 +126,7 @@ namespace UninstallTools.Uninstaller
 
                 if (simulate)
                 {
-                    Thread.Sleep(SimulationDelay);
+                    Thread.Sleep(UninstallToolsGlobalConfig.SimulationDelay);
                     if (Debugger.IsAttached && new Random().Next(0, 2) == 0)
                         throw new IOException("Random failure for debugging");
                     return null;
@@ -274,7 +273,7 @@ namespace UninstallTools.Uninstaller
                 startInfo.UseShellExecute = false;
                 if (simulate)
                 {
-                    Thread.Sleep(SimulationDelay);
+                    Thread.Sleep(UninstallToolsGlobalConfig.SimulationDelay);
                     return 0;
                 }
                 return startInfo.StartAndWait();
@@ -323,7 +322,7 @@ namespace UninstallTools.Uninstaller
                 startInfo.UseShellExecute = false;
                 if (simulate)
                 {
-                    Thread.Sleep(SimulationDelay);
+                    Thread.Sleep(UninstallToolsGlobalConfig.SimulationDelay);
                     return 0;
                 }
                 return startInfo.StartAndWait();

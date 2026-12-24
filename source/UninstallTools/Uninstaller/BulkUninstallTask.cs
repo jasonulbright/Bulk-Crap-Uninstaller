@@ -162,7 +162,8 @@ namespace UninstallTools.Uninstaller
                             AllUninstallersList.ForEach(x => x.SkipWaiting(false));
                             break;
                         }
-                        Thread.Sleep(500);
+                        // A simulation without a delay does not need to wait for a launch slot
+                        Thread.Sleep(configuration.Simulate && UninstallToolsGlobalConfig.SimulationDelay < 500 ? 5 : 500);
                     } while (AllUninstallersList.Count(x => x.IsRunning) >= ConcurrentUninstallerCount);
 
                     var running =
