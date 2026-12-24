@@ -295,6 +295,15 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A single search matched suspiciously many items, the match is probably too broad.
+        /// </summary>
+        internal static string ConfidencePart_TooManyMatches {
+            get {
+                return ResourceManager.GetString("ConfidencePart_TooManyMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Removal of Store App data is problematic.
         /// </summary>
         internal static string ConfidencePart_IsStoreApp {
