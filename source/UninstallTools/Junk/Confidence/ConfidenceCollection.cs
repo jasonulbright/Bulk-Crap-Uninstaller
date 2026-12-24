@@ -64,6 +64,11 @@ namespace UninstallTools.Junk.Confidence
             _items.Add(value);
         }
 
+        internal void Remove(ConfidenceRecord value)
+        {
+            _items.RemoveAll(x => x.Equals(value));
+        }
+
         internal void AddRange(IEnumerable<ConfidenceRecord> values)
         {
             _items.AddRange(values.Where(x => !_items.Contains(x)));
