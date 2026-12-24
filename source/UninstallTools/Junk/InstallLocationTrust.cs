@@ -182,7 +182,9 @@ namespace UninstallTools.Junk
             try
             {
                 var location = entry.InstallLocation?.Trim().Trim('"').Trim();
-                if (!string.IsNullOrEmpty(location) && new DirectoryInfo(location) is { Exists: true } info && info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                // The attributes of the link itself are read (the target is not opened), so a link to a deleted
+                // or offline target and a symbolic link to a file are found as well. A missing path throws.
+                if (!string.IsNullOrEmpty(location) && File.GetAttributes(location).HasFlag(FileAttributes.ReparsePoint))
                     return InstallLocationTrust.Weak;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

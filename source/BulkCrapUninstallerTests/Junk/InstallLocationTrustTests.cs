@@ -308,6 +308,67 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        public void GetInstallLocationTrust_JunctionToDeletedTarget_IsWeak()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "fix3", System.Guid.NewGuid().ToString("N"));
+            var original = UninstallToolsGlobalConfig.CustomProgramFiles;
+            var target = Path.Combine(root, "target");
+            var junction = Path.Combine(root, "Programs", "Example Application");
+            try
+            {
+                Directory.CreateDirectory(target);
+                Directory.CreateDirectory(Path.GetDirectoryName(junction)!);
+                UninstallToolsGlobalConfig.CustomProgramFiles = [Path.Combine(root, "Programs")];
+                Assert.IsTrue(MakeLink($"mklink /J \"{junction}\" \"{target}\""), "junction was not created");
+                Directory.Delete(target);
+
+                var entry = new ApplicationUninstallerEntry { DisplayName = "Example Application", InstallLocation = junction };
+                Assert.AreEqual(InstallLocationTrust.Weak, entry.GetInstallLocationTrust());
+            }
+            finally
+            {
+                UninstallToolsGlobalConfig.CustomProgramFiles = original;
+                try { Directory.Delete(junction); } catch (IOException) { }
+                try { Directory.Delete(root, true); } catch (IOException) { }
+            }
+        }
+
+        [TestMethod]
+        public void GetInstallLocationTrust_SymbolicLinkToFileAsLocation_IsWeak()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "fix3", System.Guid.NewGuid().ToString("N"));
+            var original = UninstallToolsGlobalConfig.CustomProgramFiles;
+            var file = Path.Combine(root, "target.txt");
+            var link = Path.Combine(root, "Programs", "Example Application");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+                File.WriteAllText(file, "x");
+                UninstallToolsGlobalConfig.CustomProgramFiles = [Path.Combine(root, "Programs")];
+                if (!MakeLink($"mklink \"{link}\" \"{file}\""))
+                    Assert.Inconclusive("A symbolic link needs the privilege to create one.");
+
+                var entry = new ApplicationUninstallerEntry { DisplayName = "Example Application", InstallLocation = link };
+                Assert.AreEqual(InstallLocationTrust.Weak, entry.GetInstallLocationTrust());
+            }
+            finally
+            {
+                UninstallToolsGlobalConfig.CustomProgramFiles = original;
+                try { File.Delete(link); } catch (IOException) { }
+                try { Directory.Delete(root, true); } catch (IOException) { }
+            }
+        }
+
+        private static bool MakeLink(string command)
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c " + command)
+                { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+            using var process = System.Diagnostics.Process.Start(psi)!;
+            process.WaitForExit();
+            return process.ExitCode == 0;
+        }
+
+        [TestMethod]
         public void GetInstallLocationTrust_JunctionAsLocation_IsWeak()
         {
             var root = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "fix3", System.Guid.NewGuid().ToString("N"));
