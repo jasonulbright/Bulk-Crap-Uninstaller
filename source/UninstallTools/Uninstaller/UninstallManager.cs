@@ -82,11 +82,16 @@ namespace UninstallTools.Uninstaller
         ///     that do not start winget are considered.
         /// </param>
         /// <param name="usedWinget">True if the started command is a winget command that BCU built.</param>
+        /// <param name="allowPreferredWinget">
+        ///     If true, the setting to prefer winget for portable packages can replace the registered command.
+        ///     The caller must then evaluate the winget exit code and handle a refusal. Other callers show
+        ///     the registered command to the user, so they must start that command.
+        /// </param>
         /// <exception cref="IOException">Uninstaller returned error code.</exception>
         /// <exception cref="NoWayToUninstallException">There are no usable ways of uninstalling this entry </exception>
         /// <exception cref="FormatException">Exception while decoding or attempting to run the uninstaller command. </exception>
         internal static Process RunUninstaller(ApplicationUninstallerEntry entry, bool silentIfAvailable, bool simulate,
-            bool safeMode, bool allowWinget, out bool usedWinget)
+            bool safeMode, bool allowWinget, out bool usedWinget, bool allowPreferredWinget = false)
         {
             if (entry == null) throw new ArgumentNullException(nameof(entry));
             usedWinget = false;
@@ -101,7 +106,7 @@ namespace UninstallTools.Uninstaller
                     startInfo = CreateWingetStartInfo(entry, silentIfAvailable, () => ExecutableResolver(WingetPathResolver.FileName));
                     usedWinget = true;
                 }
-                else if (allowWinget && WingetFallback.IsPreferredPortable(entry) &&
+                else if (allowWinget && allowPreferredWinget && WingetFallback.IsPreferredPortable(entry) &&
                          TryCreateWingetStartInfoById(entry, silentIfAvailable, () => ExecutableResolver(WingetPathResolver.FileName), out startInfo))
                 {
                     usedWinget = true;

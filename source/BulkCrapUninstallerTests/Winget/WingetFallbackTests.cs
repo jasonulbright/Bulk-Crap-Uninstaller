@@ -289,6 +289,46 @@ namespace BulkCrapUninstallerTests.Winget
         }
 
         [TestMethod]
+        public void PublicRunUninstaller_PreferOn_StartsTheRegisteredCommand()
+        {
+            UninstallToolsGlobalConfig.WingetPreferForPortable = true;
+            var entry = PortableWithOwnUninstaller();
+            Assert.IsTrue(WingetFallback.IsPreferredPortable(entry));
+
+            using (var process = entry.RunUninstaller(false, false))
+                process.WaitForExit();
+            using (var process = entry.RunUninstaller())
+                process.WaitForExit();
+            using (var process = UninstallManager.RunUninstaller(entry, false, false, false, true, out var usedWinget))
+            {
+                process.WaitForExit();
+                Assert.IsFalse(usedWinget);
+            }
+
+            Assert.HasCount(3, _started);
+            Assert.IsTrue(_started.All(x => x.FileName == OwnUninstaller));
+        }
+
+        [TestMethod]
+        [DataRow(UninstallerType.Nsis, 1627)]
+        [DataRow(UninstallerType.Nsis, 1)]
+        [DataRow(UninstallerType.Nsis, 2)]
+        [DataRow(UninstallerType.Msiexec, 1602)]
+        [DataRow(UninstallerType.SimpleDelete, 1)]
+        public void PreferWinget_WingetExitCode_IsNotReadWithTheRulesOfTheEntryKind(UninstallerType kind, int exitCode)
+        {
+            UninstallToolsGlobalConfig.WingetPreferForPortable = true;
+            _wingetExitCode = exitCode;
+            var entry = PortableWithOwnUninstaller();
+            entry.UninstallerKind = kind;
+
+            var result = Run(entry);
+
+            Assert.AreEqual(UninstallStatus.Failed, result.CurrentStatus);
+            Assert.AreEqual(FakeWinget, _started.Single().FileName);
+        }
+
+        [TestMethod]
         public void RunUninstaller_WingetNotAllowed_NeverStartsAWingetCommand()
         {
             var entry = RegisteredByWinget();
