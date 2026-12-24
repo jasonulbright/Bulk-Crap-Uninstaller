@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace StoreApps
 {
@@ -29,6 +29,9 @@ namespace StoreApps
 
         /// <summary>Also stop Windows from installing the app for new users. Only valid for all users.</summary>
         public bool Deprovision { get; private init; }
+
+        /// <summary>Largest accepted timeout. A wait handle takes the timeout as a 32-bit number of milliseconds.</summary>
+        public const int MaxTimeoutSeconds = int.MaxValue / 1000;
 
         /// <summary>Longest time to wait for a removal.</summary>
         public TimeSpan Timeout { get; private init; } = DefaultRemovalTimeout;
@@ -100,8 +103,8 @@ namespace StoreApps
                 {
                     if (!hasValue) return Invalid("Missing value for --timeout-seconds");
                     if (!int.TryParse(args[++i], System.Globalization.NumberStyles.None,
-                            System.Globalization.CultureInfo.InvariantCulture, out var seconds) || seconds < 1)
-                        return Invalid("The timeout must be a positive number of seconds");
+                            System.Globalization.CultureInfo.InvariantCulture, out var seconds) || seconds < 1 || seconds > MaxTimeoutSeconds)
+                        return Invalid("The timeout must be between 1 and " + MaxTimeoutSeconds + " seconds");
                     timeout = TimeSpan.FromSeconds(seconds);
                 }
                 else

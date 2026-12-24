@@ -91,11 +91,22 @@ namespace BulkCrapUninstallerTests.StoreApps
         [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "0" })]
         [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "abc" })]
         [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "-5" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "2147484" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "2147483648" })]
         [DataRow(new[] { "remove", "--full-name", "A", "--deprovision-everything" })]
         [DataRow(new[] { "plan" })]
         public void Parse_RejectsInvalidRemoveCommandLines(string[] args)
         {
             Assert.AreEqual(HelperVerb.Invalid, HelperCommand.Parse(args).Verb);
+        }
+
+        [TestMethod]
+        public void Parse_RemoveAcceptsTheLargestTimeoutThatAWaitCanTake()
+        {
+            var command = HelperCommand.Parse(["remove", "--full-name", "A", "--timeout-seconds", HelperCommand.MaxTimeoutSeconds.ToString()]);
+
+            Assert.AreEqual(HelperVerb.Remove, command.Verb);
+            Assert.IsTrue(command.Timeout.TotalMilliseconds <= int.MaxValue);
         }
 
         [TestMethod]
