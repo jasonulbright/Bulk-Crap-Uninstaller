@@ -51,7 +51,7 @@ namespace UninstallTools.Uninstaller
         // Set after winget refused this entry. The next run uses the uninstaller that the entry registered itself.
         private bool _skipWinget;
         private string _wingetRefusal;
-        private SkipCurrentLevel _skipLevel = SkipCurrentLevel.None;
+        private volatile SkipCurrentLevel _skipLevel = SkipCurrentLevel.None;
         private Thread _worker;
 
         public BulkUninstallEntry(ApplicationUninstallerEntry uninstallerEntry, bool isSilentPossible,
@@ -155,6 +155,8 @@ namespace UninstallTools.Uninstaller
 
                 try
                 {
+                    // A level that arrived while the previous run was ending belongs to that run
+                    _skipLevel = SkipCurrentLevel.None;
                     _worker = new Thread(UninstallThread) { Name = "RunBulkUninstall_Worker", IsBackground = false };
                     _worker.Start(options);
                 }
@@ -165,6 +167,11 @@ namespace UninstallTools.Uninstaller
                     throw;
                 }
             }
+        }
+
+        internal static bool WasRemovedAfterUnknownStart(ApplicationUninstallerEntry entry)
+        {
+            return entry.IsRegistered && !entry.RegKeyStillExists();
         }
 
         public void SkipWaiting(bool terminate)
@@ -397,8 +404,9 @@ namespace UninstallTools.Uninstaller
                 {
                     if (uninstaller == null)
                     {
-                        // Null is only expected during simulation. Otherwise nothing is known to have started.
-                        if (options.Simulate) return;
+                        // Null is expected during simulation. A command that the shell handed to a running
+                        // process also gives no process, so the registry decides whether the uninstall happened.
+                        if (options.Simulate || WasRemovedAfterUnknownStart(UninstallerEntry)) return;
                         throw new IOException("The uninstaller did not start.");
                     }
                     started = true;

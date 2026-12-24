@@ -134,6 +134,29 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
+        public void UnknownStart_IsRemovedOnlyWhenTheRegisteredKeyIsGone()
+        {
+            Assert.IsFalse(BulkUninstallEntry.WasRemovedAfterUnknownStart(new ApplicationUninstallerEntry()));
+            Assert.IsTrue(BulkUninstallEntry.WasRemovedAfterUnknownStart(new ApplicationUninstallerEntry
+            {
+                IsRegistered = true,
+                RegistryPath = @"HKEY_CURRENT_USER\Software\BcuFixtureNoSuchKey" + Guid.NewGuid().ToString("N")
+            }));
+        }
+
+        [TestMethod]
+        public void SkipArrivingBetweenRuns_DoesNotEndTheNextRun()
+        {
+            var entry = NewEntry();
+            entry.SkipWaiting(true);
+            entry.Reset();
+            entry.RunUninstaller(Options());
+            WaitForEnd(entry);
+
+            Assert.AreEqual(UninstallStatus.Completed, entry.CurrentStatus);
+        }
+
+        [TestMethod]
         public void Simulation_CompletesWithoutStarting()
         {
             var entry = NewEntry();
