@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UninstallTools.Uninstaller;
+
+namespace BCU_console
+{
+    /// <summary>
+    ///     Process exit codes. Win32 error values are reused where one fits. The same table is
+    ///     printed by "help" and documented in doc\console.md.
+    /// </summary>
+    internal static class ExitCodes
+    {
+        /// <summary>The operation completed. Every selected uninstaller completed.</summary>
+        public const int Success = 0;
+
+        /// <summary>Some, not all, selected uninstallers or junk items failed.</summary>
+        public const int SomeFailed = 2;
+
+        /// <summary>Every selected uninstaller failed.</summary>
+        public const int AllFailed = 3;
+
+        /// <summary>Unexpected error (ERROR_UNHANDLED_EXCEPTION is not used: 13 predates this table).</summary>
+        public const int UnexpectedError = 13;
+
+        /// <summary>Invalid command, option, option value or file (ERROR_INVALID_PARAMETER).</summary>
+        public const int InvalidSyntax = 87;
+
+        /// <summary>The command needs administrator rights (ERROR_ELEVATION_REQUIRED).</summary>
+        public const int NotElevated = 740;
+
+        /// <summary>No installed application matched the selection (ERROR_NOT_FOUND).</summary>
+        public const int NoMatch = 1168;
+
+        /// <summary>Cancelled by the user, by answering no or by Ctrl+C (ERROR_CANCELLED).</summary>
+        public const int Cancelled = 1223;
+
+        /// <summary>
+        ///     Exit code of an uninstall run. Cancellation wins, then an empty selection. Only an
+        ///     application that ended as Completed counts as success, a skipped, protected or
+        ///     invalid one does not.
+        /// </summary>
+        public static int ForUninstall(IReadOnlyCollection<UninstallStatus> results, bool cancelled, int junkFailures)
+        {
+            if (cancelled)
+                return Cancelled;
+            if (results.Count == 0)
+                return NoMatch;
+
+            var failed = results.Count(x => x != UninstallStatus.Completed);
+            if (failed == results.Count)
+                return AllFailed;
+            if (failed > 0 || junkFailures > 0)
+                return SomeFailed;
+            return Success;
+        }
+
+        /// <summary>Short name of a code for messages and JSON.</summary>
+        public static string Describe(int code)
+        {
+            switch (code)
+            {
+                case Success: return "Success";
+                case SomeFailed: return "SomeFailed";
+                case AllFailed: return "AllFailed";
+                case UnexpectedError: return "UnexpectedError";
+                case InvalidSyntax: return "InvalidSyntax";
+                case NotElevated: return "NotElevated";
+                case NoMatch: return "NoMatch";
+                case Cancelled: return "Cancelled";
+                default: return "Unknown";
+            }
+        }
+    }
+}

@@ -1,0 +1,186 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using UninstallTools.Uninstaller;
+
+namespace BCU_console
+{
+    /// <summary>
+    ///     Common fields of every JSON document written to standard output. SchemaVersion changes
+    ///     only when a field is removed or changes meaning.
+    /// </summary>
+    internal abstract class Envelope
+    {
+        // Common fields first, then the fields of the specific document
+        [JsonPropertyOrder(-100)]
+        public int SchemaVersion { get; } = 1;
+        [JsonPropertyOrder(-99)]
+        public string Command { get; set; }
+        [JsonPropertyOrder(-98)]
+        public bool Success { get; set; }
+        [JsonPropertyOrder(-97)]
+        public int ExitCode { get; set; }
+        [JsonPropertyOrder(-96)]
+        public string ExitCodeName { get; set; }
+
+        /// <summary>False when the program ran without administrator rights and the scan may be incomplete.</summary>
+        [JsonPropertyOrder(-95)]
+        public bool Elevated { get; set; }
+
+        [JsonPropertyOrder(-94)]
+        public string Error { get; set; }
+    }
+
+    /// <summary>Document for commands that only report success or failure, and for every error.</summary>
+    internal sealed class StatusEnvelope : Envelope
+    {
+    }
+
+    internal sealed class ListEnvelope : Envelope
+    {
+        public int Count { get; set; }
+        public IEnumerable<object> Applications { get; set; }
+    }
+
+    internal sealed class ExportEnvelope : Envelope
+    {
+        public string File { get; set; }
+        public string FileFormat { get; set; }
+        public int Count { get; set; }
+    }
+
+    internal sealed class MatchedApplication
+    {
+        public string DisplayName { get; set; }
+        public string DisplayVersion { get; set; }
+        public string Publisher { get; set; }
+        public string RegistryKeyName { get; set; }
+        public string UninstallerKind { get; set; }
+
+        /// <summary>The command line that the uninstaller runs (or would run in a dry run).</summary>
+        public string Command { get; set; }
+    }
+
+    internal sealed class UninstallResult
+    {
+        public string DisplayName { get; set; }
+
+        /// <summary>Name of <see cref="UninstallStatus" />.</summary>
+        public string Status { get; set; }
+
+        public string Error { get; set; }
+    }
+
+    internal sealed class JunkItemReport
+    {
+        public string Application { get; set; }
+        public string Item { get; set; }
+        public string Type { get; set; }
+        public string Confidence { get; set; }
+
+        /// <summary>Found, WouldDelete, Deleted or Failed.</summary>
+        public string Status { get; set; }
+
+        public string Error { get; set; }
+    }
+
+    internal sealed class JunkReport
+    {
+        public string Level { get; set; }
+        public List<JunkItemReport> Items { get; } = new();
+        public int Deleted => Items.Count(x => x.Status == JunkStatus.Deleted);
+        public int Failed => Items.Count(x => x.Status == JunkStatus.Failed);
+    }
+
+    internal static class JunkStatus
+    {
+        public const string Found = "Found";
+        public const string WouldDelete = "WouldDelete";
+        public const string Deleted = "Deleted";
+        public const string Failed = "Failed";
+    }
+
+    internal sealed class UninstallEnvelope : Envelope
+    {
+        public bool DryRun { get; set; }
+        public bool Cancelled { get; set; }
+        public List<MatchedApplication> Matched { get; set; } = new();
+        public List<UninstallResult> Results { get; set; } = new();
+
+        /// <summary>Null when junk removal was not requested.</summary>
+        public JunkReport Junk { get; set; }
+    }
+
+    internal static class JsonOutput
+    {
+        private static readonly JsonSerializerOptions Options = new()
+        {
+            WriteIndented = true,
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+            Converters = { new JsonStringEnumConverter() }
+        };
+
+        public static string Serialize(Envelope envelope)
+        {
+            return JsonSerializer.Serialize(envelope, envelope.GetType(), Options);
+        }
+
+        public static T Fill<T>(T envelope, string command, int exitCode, bool elevated, string error = null)
+            where T : Envelope
+        {
+            envelope.Command = command;
+            envelope.ExitCode = exitCode;
+            envelope.ExitCodeName = ExitCodes.Describe(exitCode);
+            envelope.Success = exitCode == ExitCodes.Success;
+            envelope.Elevated = elevated;
+            envelope.Error = error;
+            return envelope;
+        }
+    }
+
+    internal static class TextReport
+    {
+        /// <summary>Plain text form of an uninstall result, one fact per line.</summary>
+        public static IEnumerable<string> Uninstall(UninstallEnvelope report)
+        {
+            if (report.Cancelled)
+                yield return "Cancelled: the uninstall was stopped before it finished.";
+
+            foreach (var result in report.Results)
+            {
+                yield return result.Error == null
+                    ? $"{result.Status}: {result.DisplayName}"
+                    : $"{result.Status}: {result.DisplayName} - {result.Error}";
+            }
+
+            if (report.Junk != null)
+            {
+                foreach (var item in report.Junk.Items)
+                {
+                    var line = $"Junk {item.Status} ({item.Confidence}): {item.Application} - {item.Item}";
+                    yield return item.Error == null ? line : line + " - " + item.Error;
+                }
+            }
+
+            if (report.DryRun)
+                yield return "Dry run finished. No changes were made.";
+        }
+    }
+
+    internal static class ConsoleEncoding
+    {
+        /// <summary>
+        ///     Redirected output and machine readable output are UTF-8 without a byte order mark, which
+        ///     every parser accepts. An interactive console keeps UTF-16, as before.
+        /// </summary>
+        public static System.Text.Encoding Choose(bool outputRedirected, bool errorRedirected, bool machineReadable)
+        {
+            return outputRedirected || errorRedirected || machineReadable
+                ? new System.Text.UTF8Encoding(false)
+                : System.Text.Encoding.Unicode;
+        }
+    }
+}
