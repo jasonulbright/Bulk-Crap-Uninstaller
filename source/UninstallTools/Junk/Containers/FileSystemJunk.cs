@@ -35,6 +35,9 @@ namespace UninstallTools.Junk.Containers
                 return;
             }
 
+            // The dialogs of the file API do not warn when an item is deleted for good because it does not fit into the bin
+            RecycleBinGuard.EnsureCanRecycle(Path.FullName);
+
             if (Path is DirectoryInfo)
                 FileSystem.DeleteDirectory(Path.FullName, UIOption.OnlyErrorDialogs,
                     RecycleOption.SendToRecycleBin, UICancelOption.DoNothing);
