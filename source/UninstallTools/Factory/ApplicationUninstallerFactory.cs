@@ -141,6 +141,8 @@ namespace UninstallTools.Factory
                     callback(infoAddProgress);
                 });
 
+                ActiveRuntimeProtection.MarkProtectedEntries(mergedResults);
+
                 // Cache missing information to speed up future scans
                 if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
                 {
