@@ -249,12 +249,20 @@ namespace UninstallTools.Junk
                 .Cast<IJunkCreator>()
                 .ToList();
 
+            return FindJunk(targets, allUninstallers, progressCallback, scanners);
+        }
+
+        internal static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
+            ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
+            IList<IJunkCreator> scanners)
+        {
             foreach (var junkCreator in scanners)
             {
                 junkCreator.Setup(allUninstallers);
             }
 
             var results = new List<IJunkResult>();
+            var scanErrors = new List<Exception>();
             var targetEntries = targets as IList<ApplicationUninstallerEntry> ?? targets.ToList();
             InstallLocationTrustClassifier.Prepare(targetEntries, allUninstallers);
             var progress = 0;
@@ -271,12 +279,14 @@ namespace UninstallTools.Junk
                     // Results found before a scanner throws are kept
                     var found = new List<IJunkResult>();
                     try { found.AddRange(junkCreator.FindJunk(target)); }
-                    catch (SystemException ex) { UninstallToolsGlobalConfig.ReportError(ex); }
+                    catch (SystemException ex) { scanErrors.Add(ex); }
 
                     ApplyResultSetGuard(found);
                     results.AddRange(found);
                 }
             }
+
+            ReportScanErrors(scanErrors);
 
             progressCallback(new ListGenerationProgress(-1, 0, Localisation.Junk_Progress_Finishing));
 
@@ -284,6 +294,28 @@ namespace UninstallTools.Junk
                 results.AddRange(target.AdditionalJunk);
 
             return CleanUpResults(results);
+        }
+
+        /// <summary>
+        /// Most distinct errors that a scan summary lists. The configured limit keeps the summary readable.
+        /// </summary>
+        internal const int MaxListedScanErrors = 10;
+
+        /// <summary>
+        /// Report the errors of one scan as a single error, so that a graphical application shows one message instead of
+        /// one for every application and scanner. Equal errors are listed once.
+        /// </summary>
+        internal static void ReportScanErrors(IReadOnlyCollection<Exception> errors)
+        {
+            if (errors.Count == 0)
+                return;
+
+            var distinct = errors.GroupBy(x => x.GetType().FullName + ": " + x.Message).Select(x => x.First()).ToList();
+            var message = $"{errors.Count} errors while looking for leftovers, {distinct.Count} different.";
+            if (distinct.Count > MaxListedScanErrors)
+                message += $" The first {MaxListedScanErrors} are listed.";
+
+            UninstallToolsGlobalConfig.ReportError(new AggregateException(message, distinct.Take(MaxListedScanErrors)));
         }
 
         public static IEnumerable<IJunkResult> FindProgramFilesJunk(
