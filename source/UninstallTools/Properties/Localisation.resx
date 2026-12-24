@@ -628,6 +628,18 @@
   <data name="StoreApps_ScanTimedOut" xml:space="preserve">
     <value>Searching for Windows Store apps took too long and was stopped. The list of Store apps is incomplete.</value>
   </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>The winget scan was skipped because the winget helper is missing. Winget information is not shown.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>The winget scan failed or took too long. Winget information is not shown.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget could not read its package sources. Winget package ids and available versions are not shown.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>The winget scan failed ({0}). Winget information is not shown.</value>
+  </data>
   <data name="StoreApps_ScanFailed" xml:space="preserve">
     <value>Searching for Windows Store apps failed ({0}). The list of Store apps is incomplete.</value>
   </data>

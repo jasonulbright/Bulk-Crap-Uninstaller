@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using UninstallTools.Factory;
+using UninstallTools.Properties;
 
 namespace UninstallTools.Winget
 {
@@ -38,14 +39,26 @@ namespace UninstallTools.Winget
         /// </summary>
         public IReadOnlyList<WingetPackageInfo> GetInstalledPackages()
         {
-            if (!File.Exists(_helperPath)) return [];
+            var messages = new List<string>();
+            LastMessages = messages;
+            if (!File.Exists(_helperPath))
+            {
+                messages.Add(Localisation.Winget_Scan_HelperMissing);
+                return [];
+            }
 
-            var packages = WingetHelperProtocol.Parse(Run("/query", InstalledTimeout), out var errors);
+            var queryOutput = Run("/query", InstalledTimeout);
+            var packages = WingetHelperProtocol.Parse(queryOutput, out var errors);
             LogErrors(errors);
+            if (queryOutput == null || (packages.Count == 0 && errors.Count > 0))
+                messages.Add(Localisation.Winget_Scan_QueryFailed);
             if (packages.Count == 0) return packages;
 
-            var sources = WingetHelperProtocol.ParseSources(Run("/sources", SourcesTimeout), out errors);
+            var sourcesOutput = Run("/sources", SourcesTimeout);
+            var sources = WingetHelperProtocol.ParseSources(sourcesOutput, out errors);
             LogErrors(errors);
+            if (sourcesOutput == null || (sources.Count == 0 && errors.Count > 0))
+                messages.Add(Localisation.Winget_Scan_SourcesFailed);
 
             var byLocalId = new Dictionary<string, WingetSourceInfo>(StringComparer.OrdinalIgnoreCase);
             foreach (var source in sources)
@@ -58,6 +71,9 @@ namespace UninstallTools.Winget
             }
             return packages;
         }
+
+        /// <inheritdoc />
+        public IReadOnlyList<string> LastMessages { get; private set; } = [];
 
         private string Run(string args, TimeSpan timeout)
         {

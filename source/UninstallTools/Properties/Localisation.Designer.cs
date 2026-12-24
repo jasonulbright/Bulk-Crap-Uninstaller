@@ -1518,6 +1518,42 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The winget scan was skipped because the winget helper is missing. Winget information is not shown..
+        /// </summary>
+        internal static string Winget_Scan_HelperMissing {
+            get {
+                return ResourceManager.GetString("Winget_Scan_HelperMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The winget scan failed or took too long. Winget information is not shown..
+        /// </summary>
+        internal static string Winget_Scan_QueryFailed {
+            get {
+                return ResourceManager.GetString("Winget_Scan_QueryFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Winget could not read its package sources. Winget package ids and available versions are not shown..
+        /// </summary>
+        internal static string Winget_Scan_SourcesFailed {
+            get {
+                return ResourceManager.GetString("Winget_Scan_SourcesFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The winget scan failed ({0}). Winget information is not shown..
+        /// </summary>
+        internal static string Winget_Scan_Failed {
+            get {
+                return ResourceManager.GetString("Winget_Scan_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Searching for Windows Store apps failed ({0}). The list of Store apps is incomplete..
         /// </summary>
         internal static string StoreApps_ScanFailed {

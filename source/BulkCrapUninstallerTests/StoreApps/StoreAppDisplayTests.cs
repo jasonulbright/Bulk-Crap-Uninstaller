@@ -302,7 +302,7 @@ namespace BulkCrapUninstallerTests.StoreApps
 
             notice.Update(["The scan of Store apps did not finish in time."]);
             Assert.IsTrue(notice.Label.Available);
-            Assert.AreEqual("Store apps: The scan of Store apps did not finish in time.", notice.Label.Text);
+            Assert.AreEqual("Scan notice: The scan of Store apps did not finish in time.", notice.Label.Text);
             Assert.AreEqual("The scan of Store apps did not finish in time.", notice.Label.ToolTipText);
             Assert.AreEqual(notice.Label.ToolTipText, notice.Label.AccessibleDescription);
 
@@ -319,7 +319,7 @@ namespace BulkCrapUninstallerTests.StoreApps
 
             notice.Update(["First problem", " ", "Second problem", "First problem"]);
 
-            Assert.AreEqual("Store apps: 2 notices", notice.Label.Text);
+            Assert.AreEqual("Scan: 2 notices", notice.Label.Text);
             Assert.AreEqual("First problem" + Environment.NewLine + "Second problem", notice.Label.ToolTipText);
         }
 
@@ -343,7 +343,7 @@ namespace BulkCrapUninstallerTests.StoreApps
             Assert.IsFalse(notice.MenuItem.Available);
             // Nothing to show, so no window opens
             notice.ShowMessages();
-            Assert.IsEmpty(Application.OpenForms.Cast<Form>().Where(x => x.Text == "Store app scan notices").ToList());
+            Assert.IsEmpty(Application.OpenForms.Cast<Form>().Where(x => x.Text == "Scan notices").ToList());
         }
 
         [TestMethod]
@@ -358,8 +358,19 @@ namespace BulkCrapUninstallerTests.StoreApps
             StringAssert.Contains(textBox.Text, "First problem");
             StringAssert.Contains(textBox.Text, "Second problem");
             Assert.IsFalse(string.IsNullOrWhiteSpace(textBox.AccessibleName));
-            Assert.AreEqual("Store app scan notices", window.Text);
+            Assert.AreEqual("Scan notices", window.Text);
             Assert.IsFalse(window.Modal);
+        }
+
+        [TestMethod]
+        public void ScanNotice_MessageWindowAndRefresh_UseTheSameFormat()
+        {
+            string[] messages = ["First problem", "Second problem"];
+            using var window = StoreScanNotice.CreateMessageWindow(messages);
+
+            Assert.AreEqual(StoreScanNotice.FormatWindowText(messages), window.Controls[0].Text);
+            Assert.AreEqual("First problem" + Environment.NewLine + Environment.NewLine + "Second problem",
+                StoreScanNotice.FormatWindowText(messages));
         }
 
         [TestMethod]
@@ -426,7 +437,7 @@ namespace BulkCrapUninstallerTests.StoreApps
             notice.Update([message]);
 
             Assert.IsTrue(notice.Label.Text.EndsWith("...", StringComparison.Ordinal));
-            Assert.IsLessThanOrEqualTo("Store apps: ".Length + StoreScanNotice.MaximumTextLength, notice.Label.Text.Length);
+            Assert.IsLessThanOrEqualTo("Scan notice: ".Length + StoreScanNotice.MaximumTextLength, notice.Label.Text.Length);
             Assert.AreEqual(message, notice.Label.ToolTipText);
         }
 
