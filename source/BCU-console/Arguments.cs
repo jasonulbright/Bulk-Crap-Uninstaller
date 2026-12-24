@@ -105,7 +105,7 @@ namespace BCU_console
         {
             "--name", "--publisher", "--regex", "--guid", "--key", "--source", "--installed-after",
             "--installed-before", "--fields", "--sort", "--sources", "--level", "--backup-dir", "--app-name",
-            "--app-publisher", "--app-location", "--exclude-dir"
+            "--app-publisher", "--app-location", "--exclude-dir", "/f", "--format"
         };
 
         public static string ValidJunkLevels => string.Join(", ", Enum.GetNames<ConfidenceLevel>().Reverse());
@@ -147,9 +147,13 @@ namespace BCU_console
         public static OutputFormat PeekFormat(string[] args)
         {
             var result = OutputFormat.None;
-            foreach (var arg in args)
+            for (var i = 0; i < args.Length; i++)
             {
+                var arg = args[i];
                 var value = ValueOf(arg, "/F", "--format");
+                if (value == null && i + 1 < args.Length &&
+                    (arg.Equals("/F", StringComparison.OrdinalIgnoreCase) || arg.Equals("--format", StringComparison.OrdinalIgnoreCase)))
+                    value = args[i + 1];
                 if (value != null && TryParseFormat(value, out var format))
                     result = format;
             }
@@ -163,6 +167,12 @@ namespace BCU_console
             for (var i = 0; i < args.Length; i++)
             {
                 var arg = args[i];
+                if (arg.Equals("-h", StringComparison.OrdinalIgnoreCase))
+                {
+                    result.Help = true;
+                    continue;
+                }
+
                 if (!IsSwitch(arg))
                 {
                     if (i == 0)
@@ -178,8 +188,10 @@ namespace BCU_console
 
                 if (value == null && ValueOptions.Contains(name))
                 {
-                    // "--name text": the value is the next argument, unless that is another option
-                    if (i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                    // "--name text": the value is the next argument, unless that is another option. A format
+                    // is never a path or a switch, so a "/" or "-" start means the value is missing.
+                    if (i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal) &&
+                        !(name is "/f" or "--format" && (args[i + 1].StartsWith("/") || args[i + 1].StartsWith("-"))))
                         value = args[++i];
                     else
                     {
@@ -196,7 +208,7 @@ namespace BCU_console
                     case "/n": case "--dry-run": SetFlag(result, arg, value, v => result.DryRun = v); break;
                     case "--quiet": SetFlag(result, arg, value, v => result.Quiet = v); break;
                     case "--version": SetFlag(result, arg, value, v => result.Version = v); break;
-                    case "/?": SetFlag(result, arg, value, v => result.Help = v); break;
+                    case "/?": case "--help": SetFlag(result, arg, value, v => result.Help = v); break;
                     case "--exact": SetFlag(result, arg, value, v => result.Exact = v); break;
                     case "--all": SetFlag(result, arg, value, v => result.All = v); break;
                     case "--include-protected": SetFlag(result, arg, value, v => result.IncludeProtected = v); break;
