@@ -63,7 +63,11 @@ namespace UninstallTools.Uninstaller
         /// <param name="entry">Application to uninstall</param>
         /// <param name="silentIfAvailable">Choose quiet uninstaller if it's available.</param>
         /// <param name="simulate">If true, nothing will actually be uninstalled</param>
-        /// <param name="safeMode">Don't modify the uninstall command to try avoid problems. Use when normal run fails.</param>
+        /// <param name="safeMode">
+        ///     If true, the uninstall command runs as it is registered. If false, a loud NSIS uninstaller runs
+        ///     from a copy with the "_?=" argument, so that the process that BCU waits for is the one that
+        ///     returns the real exit code. Use true for the retry after a normal run failed.
+        /// </param>
         /// <exception cref="IOException">Uninstaller returned error code.</exception>
         /// <exception cref="NoWayToUninstallException">There are no usable ways of uninstalling this entry </exception>
         /// <exception cref="FormatException">Exception while decoding or attempting to run the uninstaller command. </exception>
@@ -124,12 +128,12 @@ namespace UninstallTools.Uninstaller
                 }
 
                 if (fallBack != null)
-                    return Process.Start(new ProcessStartInfo(fallBack) { UseShellExecute = true });
+                    return ProcessStarter(new ProcessStartInfo(fallBack) { UseShellExecute = true });
 
                 if (startInfo != null)
                 {
                     startInfo.UseShellExecute = true;
-                    return Process.Start(startInfo);
+                    return ProcessStarter(startInfo);
                 }
 
                 // Cant do shit, capt'n
@@ -172,6 +176,11 @@ namespace UninstallTools.Uninstaller
         ///     Check if NSIS needs to be executed directly to get the return code. If yes, update the ProcessStartInfo
         ///     http://nsis.sourceforge.net/Docs/AppendixD.html#errorlevels
         /// </summary>
+        /// <summary>
+        ///     Starts the uninstaller process. Tests replace it so that no uninstaller runs.
+        /// </summary>
+        internal static Func<ProcessStartInfo, Process> ProcessStarter { get; set; } = Process.Start;
+
         private static void UpdateNsisStartInfo(ProcessStartInfo startInfo, string entryName)
         {
             var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));
