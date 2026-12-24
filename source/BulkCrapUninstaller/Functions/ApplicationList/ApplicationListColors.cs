@@ -19,6 +19,25 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             Color.FromArgb(unchecked((int) 0xff5189d3)), Color.FromArgb(unchecked((int)0xff91bfdb)),
             Color.FromArgb(unchecked((int)0xfffee090)), Color.FromArgb(unchecked((int) 0xffc9dade)));
 
+        /// <summary>
+        /// Dark tints of the normal colors, for use with light text on a dark list.
+        /// </summary>
+        public static ApplicationListColors NormalDark = new(
+            Color.FromArgb(30, 70, 32), Color.FromArgb(27, 58, 92),
+            Color.FromArgb(70, 70, 70), Color.FromArgb(92, 50, 33),
+            Color.FromArgb(78, 48, 112), Color.FromArgb(15, 74, 74));
+
+        /// <summary>
+        /// Get the colors for the color blind setting and the color set of the list.
+        /// The color blind colors are the same on a dark list, because their separation depends on
+        /// their brightness. The row text color must then be chosen for each row color.
+        /// </summary>
+        public static ApplicationListColors Get(bool colorBlind, bool darkList)
+        {
+            if (colorBlind) return ColorBlind;
+            return darkList ? NormalDark : Normal;
+        }
+
         public ApplicationListColors(Color verifiedColor, Color unverifiedColor, Color invalidColor,
             Color unregisteredColor, Color windowsFeatureColor, Color windowsStoreAppColor)
         {
