@@ -100,7 +100,6 @@ namespace BulkCrapUninstallerTests.Factory
 
         [TestMethod]
         [DataRow(nameof(ApplicationUninstallerEntry.DisplayVersion))]
-        [DataRow(nameof(ApplicationUninstallerEntry.InstallLocation))]
         [DataRow(nameof(ApplicationUninstallerEntry.DisplayIcon))]
         [DataRow(nameof(ApplicationUninstallerEntry.Publisher))]
         [DataRow(nameof(ApplicationUninstallerEntry.AboutUrl))]
@@ -112,7 +111,6 @@ namespace BulkCrapUninstallerTests.Factory
                 switch (field)
                 {
                     case nameof(ApplicationUninstallerEntry.DisplayVersion): fresh.DisplayVersion = empty; break;
-                    case nameof(ApplicationUninstallerEntry.InstallLocation): fresh.InstallLocation = empty; break;
                     case nameof(ApplicationUninstallerEntry.DisplayIcon): fresh.DisplayIcon = empty; break;
                     case nameof(ApplicationUninstallerEntry.Publisher): fresh.Publisher = empty; break;
                     case nameof(ApplicationUninstallerEntry.AboutUrl): fresh.AboutUrl = empty; break;
@@ -122,6 +120,47 @@ namespace BulkCrapUninstallerTests.Factory
 
                 Assert.AreEqual(Read(MakeCached(), field), Read(result, field));
             }
+        }
+
+        [TestMethod]
+        public void ApplyCache_InstallLocationMissingFromTheScan_IsTakenFromTheCacheWhenItStillExists()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "bcu-applycache-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var cached = MakeCached();
+                cached.InstallLocation = dir;
+                var fresh = MakeFresh();
+                fresh.InstallLocation = null;
+
+                var result = Apply(fresh, MakeCache(cached));
+
+                Assert.AreEqual(dir, result.InstallLocation);
+            }
+            finally
+            {
+                Directory.Delete(dir);
+            }
+        }
+
+        [TestMethod]
+        public void ApplyCache_InstallLocationMissingFromTheScan_IsNotTakenFromTheCacheWhenItIsGone()
+        {
+            var cached = MakeCached();
+            cached.InstallLocation = Path.Combine(Path.GetTempPath(), "bcu-applycache-gone-" + Guid.NewGuid().ToString("N"));
+            var fresh = MakeFresh();
+            fresh.InstallLocation = null;
+
+            var cache = MakeCache(cached);
+            var result = Apply(fresh, cache);
+
+            Assert.IsTrue(string.IsNullOrEmpty(result.InstallLocation));
+
+            // The scan stores the merged entry again, so a stale location must not survive in the cache
+            cache.TryCacheItem(result);
+            var second = Apply(MakeFresh(), cache);
+            Assert.AreEqual(NewLocation, second.InstallLocation);
         }
 
         [TestMethod]

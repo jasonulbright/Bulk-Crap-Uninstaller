@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Klocman.Extensions;
@@ -195,6 +196,11 @@ namespace UninstallTools.Factory.InfoAdders
                 // If entryToMerge has a default (not set) value for this property, skip it so we don't lose data
                 var newValue = property.CompiledGet(entryToMerge);
                 if (Equals(newValue, property.Tag)) return;
+
+                // A cached install location that is gone is stale. Copying it would also store it in the cache again.
+                if (onlyFillMissing && property.PropertyInfo.Name == nameof(ApplicationUninstallerEntry.InstallLocation) &&
+                    newValue is string cachedLocation && !Directory.Exists(cachedLocation))
+                    return;
 
                 if (alwaysCopy)
                 {
