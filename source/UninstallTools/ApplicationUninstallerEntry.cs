@@ -290,6 +290,13 @@ namespace UninstallTools
         public string RegistryPath { get; set; }
 
         /// <summary>
+        ///     Installer type that winget reports for the matching package, for example portable, exe or msi.
+        ///     Empty if winget has no matching package.
+        /// </summary>
+        [XmlIgnore]
+        public string WingetInstallerType { get; set; }
+
+        /// <summary>
         ///     Id of the package in the winget source, for example Git.Git. Empty if winget has no matching package.
         /// </summary>
         [XmlIgnore]

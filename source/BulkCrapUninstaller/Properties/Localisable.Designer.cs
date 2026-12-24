@@ -1847,6 +1847,33 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Uninstalling with winget.
+        /// </summary>
+        internal static string Settings_WingetUninstallGroup {
+            get {
+                return ResourceManager.GetString("Settings_WingetUninstallGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prefer winget to uninstall portable packages.
+        /// </summary>
+        internal static string Settings_WingetPreferForPortable {
+            get {
+                return ResourceManager.GetString("Settings_WingetPreferForPortable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Off by default. Needs the winget scan. When on, an application that winget knows as a portable package is uninstalled with winget, also when the application has an uninstaller of its own. If winget re [rest of string was truncated]";.
+        /// </summary>
+        internal static string Settings_WingetPreferForPortableInfo {
+            get {
+                return ResourceManager.GetString("Settings_WingetPreferForPortableInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to x64.
         /// </summary>
         internal static string Str64Bit {

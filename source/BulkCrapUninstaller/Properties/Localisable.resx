@@ -135,6 +135,15 @@
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>There are no entries matching your search criteria.</value>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>Uninstalling with winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>Prefer winget to uninstall portable packages</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>Off by default. Needs the winget scan. When on, an application that winget knows as a portable package is uninstalled with winget, also when the application has an uninstaller of its own. If winget refuses, for example because the package was installed for a single user and BCU runs as administrator, BCU uses the uninstaller of the application. If the application has none, the uninstall is reported as failed.</value>
+  </data>
   <data name="StrExportHeader" xml:space="preserve">
     <value>BCUninstaller export
 Publisher | Version | Date | Size | Registry | Uninstaller type | Uninstall string | Quiet uninstall string | Comments</value>

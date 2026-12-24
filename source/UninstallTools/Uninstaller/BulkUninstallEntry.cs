@@ -47,6 +47,10 @@ namespace UninstallTools.Uninstaller
         private readonly Dictionary<string, PerfCounterEntry> _perfCounterBuffer = new();
 
         private bool _canRetry = true;
+
+        // Set after winget refused this entry. The next run uses the uninstaller that the entry registered itself.
+        private bool _skipWinget;
+        private string _wingetRefusal;
         private SkipCurrentLevel _skipLevel = SkipCurrentLevel.None;
         private Thread _worker;
 
@@ -107,6 +111,8 @@ namespace UninstallTools.Uninstaller
             //bug handle already running
             CurrentError = null;
             CompletionNote = null;
+            _skipWinget = false;
+            _wingetRefusal = null;
             CurrentStatus = UninstallStatus.Waiting;
             Finished = false;
         }
@@ -366,11 +372,14 @@ namespace UninstallTools.Uninstaller
 
             Exception error = null;
             var retry = false;
+            var useOwnUninstaller = false;
+            var startAgain = false;
             try
             {
                 var processSnapshot = Process.GetProcesses().Select(x => x.Id).ToArray();
 
-                using (var uninstaller = UninstallerEntry.RunUninstaller(options.PreferQuiet, options.Simulate, _canRetry))
+                using (var uninstaller = UninstallManager.RunUninstaller(UninstallerEntry, options.PreferQuiet,
+                           options.Simulate, _canRetry, !_skipWinget, out var usedWinget))
                 {
                     // Can be null during simulation
                     if (uninstaller == null) return;
@@ -512,9 +521,26 @@ namespace UninstallTools.Uninstaller
                                     keyboard input CTRL+C or CTRL+Break or closing command prompt window. */
                                 _skipLevel = SkipCurrentLevel.Terminate;
                             }
-                            else if (UninstallerEntry.UninstallerKind == UninstallerType.Winget)
+                            else if (usedWinget || (UninstallerEntry.UninstallerKind == UninstallerType.Winget && !_skipWinget))
                             {
-                                CompletionNote = ThrowIfWingetFailed(exitVar);
+                                if (WingetExitCodes.IsSuccess(exitVar))
+                                {
+                                    CompletionNote = ThrowIfWingetFailed(exitVar);
+                                }
+                                else if (!WingetFallback.CanUseOwnUninstallerAfter(exitVar))
+                                {
+                                    ThrowIfWingetFailed(exitVar);
+                                }
+                                else if (WingetFallback.GetOwnUninstallCommand(UninstallerEntry, options.PreferQuiet) != null)
+                                {
+                                    // winget started nothing, so the entry is not uninstalled yet
+                                    _wingetRefusal = WingetExitCodes.GetMessageWithCode(exitVar);
+                                    useOwnUninstaller = true;
+                                }
+                                else
+                                {
+                                    throw new IOException(WingetFallback.DescribeFailureWithoutFallback(UninstallerEntry, exitVar));
+                                }
                             }
                             else
                             {
@@ -572,8 +598,18 @@ namespace UninstallTools.Uninstaller
                     CurrentStatus = UninstallStatus.Failed;
                     CurrentError = error;
                 }
+                else if (useOwnUninstaller)
+                {
+                    // Not finished: the task starts this entry again, then without winget
+                    _skipWinget = true;
+                    startAgain = true;
+                    CurrentStatus = UninstallStatus.Waiting;
+                }
                 else
                 {
+                    if (_wingetRefusal != null && CompletionNote == null)
+                        CompletionNote = string.Format(WingetStrings.Winget_Fallback_UsedOwnUninstaller, _wingetRefusal);
+
                     CurrentStatus = UninstallStatus.Completed;
                 }
 
@@ -582,7 +618,7 @@ namespace UninstallTools.Uninstaller
                     CurrentStatus = UninstallStatus.Waiting;
                     _canRetry = false;
                 }
-                else
+                else if (!startAgain)
                 {
                     Finished = true;
                 }

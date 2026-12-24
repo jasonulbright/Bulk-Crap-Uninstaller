@@ -298,6 +298,7 @@ namespace BulkCrapUninstaller.Forms
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanRegistry = y.NewValue, x => x.ScanRegistry, this);
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanPreDefined = y.NewValue, x => x.ScanPreDefined, this);
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanChocolatey = y.NewValue, x => x.ScanChocolatey, this);
+            _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.WingetPreferForPortable = y.NewValue, x => x.WingetPreferForPortable, this);
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanOculus = y.NewValue, x => x.ScanOculus, this);
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanScoop = y.NewValue, x => x.ScanScoop, this);
             _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ScanWinget = y.NewValue, x => x.ScanWinget, this);
