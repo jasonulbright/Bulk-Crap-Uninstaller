@@ -373,6 +373,7 @@ namespace BCU_console
             string backupDirectory = null;
             var index = options.Installed == null ? null : new InstalledIndex(options.Installed);
             var deletedPaths = new List<string>();
+            using var recycleBatch = RecycleBatch.Begin();
 
             foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel))
             {

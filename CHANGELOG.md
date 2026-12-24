@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Keep a running total of the size sent to the Recycle Bin per drive during one junk removal run (graphical and console) and refuse an item that would push the total over the capacity of the bin, so the shell does not purge items deleted earlier in the same run.
 - Pass the release tag name to the winget publish workflow through an environment variable instead of expanding it inside the script. A test rejects event expressions inside workflow script lines.
 - Reset an enum setting that holds an undefined value (for example WindowColorMode 7 after a hand edit) to its default on load, so saving settings no longer throws. Recreate the settings document when the settings file has the wrong root element.
 - Fix three Greek strings that used `{0)` instead of `{0}` and threw a FormatException (system restore point name, hours ago, invalid path). A test now validates the format items of every localised resource value.
