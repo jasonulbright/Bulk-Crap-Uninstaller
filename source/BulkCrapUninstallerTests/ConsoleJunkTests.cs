@@ -224,6 +224,16 @@ namespace BulkCrapUninstallerTests
             Assert.IsFalse(items.Any(x => x.Deleted));
         }
 
+        private static UninstallVerifier Verifier(bool keyExists = false, bool msiExists = false, params string[] existingFiles) => new()
+        {
+            RegKeyExists = _ => keyExists,
+            MsiProductExists = _ => msiExists,
+            FileExists = f => existingFiles.Contains(f, StringComparer.OrdinalIgnoreCase)
+        };
+
+        private static BulkUninstallEntry Result(ApplicationUninstallerEntry entry, UninstallStatus status = UninstallStatus.Completed) =>
+            new(entry, false, status);
+
         [TestMethod]
         public void UninstalledEntries_OnlyCompletedOnesHaveRemovableLeftovers()
         {
@@ -233,12 +243,80 @@ namespace BulkCrapUninstallerTests
                 UninstallStatus.Protected, UninstallStatus.Invalid, UninstallStatus.Waiting
             };
             var entries = statuses
-                .Select(s => new BulkUninstallEntry(new ApplicationUninstallerEntry { DisplayName = s.ToString() }, false, s))
+                .Select(s => Result(new ApplicationUninstallerEntry { DisplayName = s.ToString() }, s))
                 .ToList();
 
-            var result = JunkExecutor.UninstalledEntries(entries);
+            var result = JunkExecutor.UninstalledEntries(entries, Verifier(), out var notVerified);
 
             CollectionAssert.AreEqual(new[] { "Completed" }, result.Select(x => x.DisplayName).ToArray());
+            Assert.AreEqual(5, notVerified.Count);
+        }
+
+        [TestMethod]
+        public void UninstalledEntries_CompletedButUninstallKeyStillExists_IsNotOffered()
+        {
+            var entry = new ApplicationUninstallerEntry { DisplayName = "Kept", RegistryPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Fake\Kept" };
+
+            var result = JunkExecutor.UninstalledEntries(new[] { Result(entry) }, Verifier(keyExists: true), out var notVerified);
+
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notVerified.Single(), "uninstall key still exists");
+        }
+
+        [TestMethod]
+        public void UninstalledEntries_CompletedAndKeyGone_IsOffered()
+        {
+            var entry = new ApplicationUninstallerEntry { DisplayName = "Gone", RegistryPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Fake\Gone" };
+
+            var result = JunkExecutor.UninstalledEntries(new[] { Result(entry) }, Verifier(keyExists: false), out var notVerified);
+
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual(0, notVerified.Count);
+        }
+
+        [TestMethod]
+        public void UninstalledEntries_EntryWithoutRegistryKey_NeedsNoKeyCheck()
+        {
+            var entry = new ApplicationUninstallerEntry { DisplayName = "Portable" };
+
+            var result = JunkExecutor.UninstalledEntries(new[] { Result(entry) }, Verifier(keyExists: true), out _);
+
+            Assert.AreEqual(1, result.Count);
+        }
+
+        [TestMethod]
+        public void UninstalledEntries_MsiProductStillEnumerated_IsNotOffered()
+        {
+            var entry = new ApplicationUninstallerEntry { DisplayName = "Msi App", BundleProviderKey = Guid.NewGuid() };
+
+            var result = JunkExecutor.UninstalledEntries(new[] { Result(entry) }, Verifier(msiExists: true), out var notVerified);
+
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notVerified.Single(), "MSI product");
+            Assert.AreEqual(1, JunkExecutor.UninstalledEntries(new[] { Result(entry) }, Verifier(msiExists: false), out _).Count);
+        }
+
+        [TestMethod]
+        public void UninstalledEntries_UninstallerOrMainExeStillInInstallFolder_IsNotOffered()
+        {
+            var folder = Path.Combine(_dir, "AppFolder");
+            var uninstaller = Path.Combine(folder, "unins000.exe");
+            var main = Path.Combine(folder, "app.exe");
+
+            ApplicationUninstallerEntry Make() => new()
+            {
+                DisplayName = "Left", InstallLocation = folder, UninstallerFullFilename = uninstaller, SortedExecutables = new[] { main }
+            };
+
+            var withUninstaller = JunkExecutor.UninstalledEntries(new[] { Result(Make()) }, Verifier(false, false, uninstaller), out var n1);
+            var withMain = JunkExecutor.UninstalledEntries(new[] { Result(Make()) }, Verifier(false, false, main), out var n2);
+            var neither = JunkExecutor.UninstalledEntries(new[] { Result(Make()) }, Verifier(), out _);
+
+            Assert.AreEqual(0, withUninstaller.Count);
+            StringAssert.Contains(n1.Single(), "install folder");
+            Assert.AreEqual(0, withMain.Count);
+            StringAssert.Contains(n2.Single(), "install folder");
+            Assert.AreEqual(1, neither.Count);
         }
 
         // --- protected locations (the library checks, applied again before deleting)
@@ -454,19 +532,58 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void Parse_JunkRemove_RefusesSelectionAndListFile_ScanAllowsThem()
+        [DataRow("--app-name", "Brother")]
+        [DataRow("--app-name", "Patch My PC Home Updater")]
+        [DataRow("--app-publisher", "Brother")]
+        [DataRow("--app-location", @"C:\ProgramData\Brother")]
+        [DataRow("--name", "Obsidian")]
+        [DataRow("--publisher", "Contoso")]
+        [DataRow("--regex", "Obs.*")]
+        [DataRow("--guid", "{00000000-0000-0000-0000-000000000000}")]
+        [DataRow("--key", "Obsidian")]
+        [DataRow("--source", "Msiexec")]
+        [DataRow("--installed-after", "2020-01-01")]
+        [DataRow("--installed-before", "2020-01-01")]
+        [DataRow("--sources", "registry")]
+        public void Parse_JunkRemove_RefusesEveryRemovedOption(string option, string value)
         {
-            // Reproduction: junk remove --name Obsidian --exact --level=VeryGood
-            var selection = Error("junk", "remove", "--name", "Obsidian", "--exact", "--level=VeryGood", "--yes");
-            StringAssert.Contains(selection, "does not accept a selection");
-            StringAssert.Contains(Error("junk", "remove", "--name", "Obsidian", "--level=VeryGood", "--dry-run"), "does not accept a selection");
-            StringAssert.Contains(Error("junk", "remove", "list.bcul", "--level=Good", "--yes"), "does not accept a selection");
-            StringAssert.Contains(Error("junk", "remove", "--guid", "{00000000-0000-0000-0000-000000000000}", "--all", "--level=Good", "--yes"), "does not accept a selection");
+            // Reproduction: junk remove --app-name Brother listed HKLM\SOFTWARE\Brother and C:\ProgramData\Brother
+            foreach (var mode in new[] { "--yes", "--dry-run" })
+            {
+                var error = Error("junk", "remove", option, value, "--level=Good", mode);
+                StringAssert.Contains(error, "no longer accepts");
+                StringAssert.Contains(error, option);
+                StringAssert.Contains(error, "junk scan");
+            }
+            StringAssert.Contains(Error("junk", "remove", option + "=" + value, "--orphans", "--level=Good", "--dry-run"), "no longer accepts");
+        }
 
+        [TestMethod]
+        public void Parse_JunkRemove_RefusesExactAndListFileAndNothingAtAll()
+        {
+            StringAssert.Contains(Error("junk", "remove", "--name", "Obsidian", "--exact", "--level=VeryGood", "--yes"), "--exact");
+            StringAssert.Contains(Error("junk", "remove", "--orphans", "--exact", "--level=Good", "--dry-run"), "--exact");
+            StringAssert.Contains(Error("junk", "remove", "list.bcul", "--level=Good", "--yes"), "a list file");
+            StringAssert.Contains(Error("junk", "remove", "--level=Good", "--dry-run"), "--orphans");
+            StringAssert.Contains(Error("junk", "remove", "--orphans", "list.bcul", "--level=Good", "--dry-run"), "a list file");
+        }
+
+        [TestMethod]
+        public void Parse_JunkScan_KeepsEverySelectionOption()
+        {
             Assert.IsNull(Error("junk", "scan", "--name", "Obsidian", "--exact"));
+            Assert.IsNull(Error("junk", "scan", "--publisher", "Contoso", "--regex", "Obs.*"));
             Assert.IsNull(Error("junk", "scan", "list.bcul"));
-            Assert.IsNull(Error("junk", "remove", "--app-name", "zzz", "--level=Good", "--yes"));
+            Assert.IsNull(Error("junk", "scan", "--app-name", "Brother", "--app-publisher", "Brother", "--app-location", @"C:\ProgramData\Brother"));
+            Assert.IsNull(Error("junk", "scan", "--orphans", "--level=Good"));
+        }
+
+        [TestMethod]
+        public void Parse_JunkRemove_OrphansPath_NeedsGoodOrHigher()
+        {
             Assert.IsNull(Error("junk", "remove", "--orphans", "--level=Good", "--dry-run"));
+            Assert.IsNull(Error("junk", "remove", "--orphans", "--level=VeryGood", "--yes"));
+            StringAssert.Contains(Error("junk", "remove", "--orphans", "--level=Questionable", "--dry-run"), "Good");
         }
 
         // --- names, links and vendor keys of installed applications
@@ -802,10 +919,10 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void Parse_JunkRemove_NeedsLevelAndYesOrDryRun()
         {
-            StringAssert.Contains(Error("junk", "remove", "--app-name", "x", "--yes"), "--level");
-            StringAssert.Contains(Error("junk", "remove", "--app-name", "x", "--level=good"), "--yes");
-            Assert.IsNull(Error("junk", "remove", "--app-name", "x", "--level=good", "--yes"));
-            Assert.IsNull(Error("junk", "remove", "--app-name", "x", "--level", "Good", "--dry-run"));
+            StringAssert.Contains(Error("junk", "remove", "--orphans", "--yes"), "--level");
+            StringAssert.Contains(Error("junk", "remove", "--orphans", "--level=good"), "--yes");
+            Assert.IsNull(Error("junk", "remove", "--orphans", "--level=good", "--yes"));
+            Assert.IsNull(Error("junk", "remove", "--orphans", "--level", "Good", "--dry-run"));
         }
 
         [TestMethod]
@@ -1171,7 +1288,6 @@ namespace BulkCrapUninstallerTests
                 StringAssert.Contains(Error("junk", "remove", "--orphans", "--level=" + level, "--dry-run"), "needs --level=Good");
                 StringAssert.Contains(Error("junk", "remove", "--orphans", "--level=" + level, "--yes"), "needs --level=Good");
                 Assert.IsNull(Error("junk", "scan", "--orphans", "--level=" + level));
-                Assert.IsNull(Error("junk", "remove", "--app-name", "zzz", "--level=" + level, "--dry-run"));
             }
             Assert.IsNull(Error("junk", "remove", "--orphans", "--level=Good", "--dry-run"));
             Assert.IsNull(Error("junk", "remove", "--orphans", "--level=VeryGood", "--yes"));
@@ -1292,9 +1408,9 @@ namespace BulkCrapUninstallerTests
         {
             // Reproduction: junk remove --app-name Zzqxv --app-location C:\projects listed C:\projects
             StringAssert.Contains(Error("junk", "remove", "--app-name", "Zzqxv", "--app-location", @"C:\projects", "--level=Good", "--dry-run"),
-                "--app-location is valid for \"junk scan\" only");
+                "--app-location");
             StringAssert.Contains(Error("junk", "remove", "--app-name", "Zzqxv", "--app-location", @"C:\projects", "--level=Good", "--yes"),
-                "--app-location is valid for \"junk scan\" only");
+                "--app-location");
             Assert.IsNull(Error("junk", "scan", "--app-name", "Zzqxv", "--app-location", @"C:\projects"));
         }
 

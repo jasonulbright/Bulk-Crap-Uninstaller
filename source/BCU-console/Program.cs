@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -41,21 +41,27 @@ BCU-console uninstall <selection options> [/Q] [/U] [/V] [/N] [/J=<Level>] [--al
  nothing and exits with 4, unless --all is given. Use /N first to see exactly what would run.
 
 BCU-console junk scan <what> [--level=<Level>] - List leftover files and registry entries (""junk"")
- with the confidence of each item. Reads only. Without --level every item is listed. With
- ""--app-name"" a scan also accepts ""--app-location <path>"", the folder that the application was in.
-BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the leftovers at or above
- the level. Nothing is deleted without --yes. There is no default level. Registry items are exported
- to a backup folder first (--backup-dir <dir>, or --no-backup), files go to the Recycle Bin. An item
- that cannot be backed up is kept. System folders and drive roots are never deleted. A file or folder
- that does not fit into the Recycle Bin of its drive (or whose drive has no bin) is not deleted and is
- reported as Failed. Only applications that were uninstalled (status Completed) have their leftovers
- removed by /J.
- ""junk remove"" works only on leftovers that no installed application owns: ""--app-name <name>
- [--app-publisher <text>]"" for an application that is not installed (refused while it, or one with a
- similar name, publisher or install folder name, is installed), or ""--orphans"" for folders in the
- program folders that no installed application owns (needs --level=Good or VeryGood; without --level
- a scan lists Good and above). It does not accept a selection of installed applications, a list file
- or --app-location. To remove the leftovers of an installed application, uninstall it with /J=<level>.
+ with the confidence of each item. Reads only and deletes nothing. <what> is a selection of installed
+ applications (selection options, see below), a .bcul list file, ""--app-name <name> [--app-publisher
+ <text>] [--app-location <path>]"" for an application that is not installed, or ""--orphans"". Without
+ --level every item is listed. Items for a named application are for review only: removing them is
+ done with the BCU window (GUI), not with ""junk remove"".
+BCU-console junk remove --orphans --level=<Level> (--yes | --dry-run) - Delete the leftover folders in
+ the program folders that no installed application owns (needs --level=Good or VeryGood; without
+ --level a scan lists Good and above). Nothing is deleted without --yes. There is no default level.
+ Registry items are exported to a backup folder first (--backup-dir <dir>, or --no-backup), files go
+ to the Recycle Bin. An item that cannot be backed up is kept. System folders and drive roots are never
+ deleted. A file or folder that does not fit into the Recycle Bin of its drive (or whose drive has no
+ bin) is not deleted and is reported as Failed.
+ ""--orphans"" is the only thing ""junk remove"" accepts. --app-name, --app-publisher, --app-location,
+ --name, --publisher, --regex, --guid, --key, --source, --installed-after, --installed-before, --exact,
+ --sources and a list file are refused with exit code 87: a leftover that is found by name can still
+ belong to a program that is in use, and no check can know every live program.
+ The other way leftovers are removed is ""uninstall ... /J=<Level>"", and only for an application whose
+ uninstall is verified: its status is Completed, its uninstall key no longer exists, its MSI product
+ is no longer installed, and its install folder no longer holds its uninstaller or main executable.
+ An application that fails one of these stays in the list of installed applications and its leftovers
+ are not offered.
  An item is reported as Protected and is never deleted when any of these is true:
   - A file or folder is not below Program Files, Program Files (x86), ProgramData, %APPDATA% or
     %LOCALAPPDATA%, or is one of these folders. This covers drive roots, Windows, and every folder of a
@@ -73,7 +79,6 @@ BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the 
   - It is the data folder of a Store package (%LOCALAPPDATA%\Packages) that is installed, or the
     installed Store packages are not known.
  A registry value that is not text can not be exported, so it is kept (Failed) unless --no-backup is given.
- ""junk scan"" also accepts selection options and a .bcul list file, and only reads.
 
 BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export installed application data to a file.
  [drive:][path]	– Specifies drive and directory to where the export should be saved.
@@ -83,7 +88,11 @@ BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export 
 BCU-console list [selection options] [--fields=<f1,f2>] [--sort=<key[:desc]>] [/Q] [/U] [/V] [/F=<Format>]
  - Display a list of installed applications.
 
-Selection options (list and uninstall; all that are given must match; a value is written
+Helper programs: ScriptHelper.exe, StoreAppHelper.exe and the WingetHelper folder (WingetHelper.exe)
+ must sit beside BCU-console.exe. A missing ScriptHelper.exe or StoreAppHelper.exe is reported as a
+ failed source (exit code 6 for ""junk remove"" and for the leftover cleanup of ""uninstall"" with /J).
+
+Selection options (list, uninstall and junk scan; all that are given must match; a value is written
  --name=text or --name text):
  --name <text>            - Display name contains the text, not case sensitive.
  --publisher <text>       - Publisher contains the text.
@@ -150,7 +159,7 @@ Output:
  error. Redirected output is UTF-8 without a byte order mark.
 
 Administrator rights:
- help, --version, list, export, ""junk scan"", ""junk remove --dry-run"" and ""uninstall"" with /N work
+ help, --version, list, export, ""junk scan"", ""junk remove --orphans --dry-run"" and ""uninstall"" with /N work
  without elevation. Without
  elevation some applications and details cannot be read, so the list can be incomplete (a note is
  printed and the JSON field ""Elevated"" is false). ""uninstall"" (without /N) and ""junk remove""
@@ -167,7 +176,8 @@ Exit codes:
 	  with /J skips the leftover cleanup. Without elevation some sources can not be read at all, so
 	  this code can also mean that ""junk remove --dry-run"" needs an elevated prompt on this computer.
  13	- Unexpected error.
- 87	- Invalid command, option, option value or file (code 1 of earlier versions).
+ 87	- Invalid command, option, option value or file (code 1 of earlier versions). This includes the
+	  options that ""junk remove"" refuses (see above).
  740	- The command needs administrator rights and the program was not started elevated.
  1168	- No installed application matched the uninstall list or the selection.
  1223	- The operation was canceled by the user (answering no, or Ctrl+C).";
@@ -293,7 +303,7 @@ Exit codes:
 
             if (action == StartupAction.UnknownCommand)
                 return Fail(args[0], ExitCodes.InvalidSyntax,
-                    $"Invalid command \"{args[0]}\". Valid commands are list, export, uninstall and help.");
+                    $"Invalid command \"{args[0]}\". Valid commands are list, export, uninstall, junk and help.");
 
             if (!_args.IsValid)
                 return Fail(_args.Command, ExitCodes.InvalidSyntax, "Invalid command syntax. " + _args.Error);
@@ -659,10 +669,22 @@ Exit codes:
 
             if (args.JunkLevel is { } junkLevel)
             {
-                // Only applications that really were uninstalled have leftovers. A failed, skipped or
-                // protected one is still installed, so its files are live files.
-                var removed = JunkExecutor.UninstalledEntries(task.AllUninstallersList);
-                var cancelledDuringJunk = RunJunkCleanup(args, report, removed, installed, junkLevel, out junkFailures);
+                // Only applications whose uninstall is verified have leftovers that are offered. A failed, skipped or
+                // protected one, or one that still shows signs of being installed, stays in the live set.
+                // A dry run changes nothing, so there is nothing to verify and the preview lists the completed ones.
+                List<string> notVerified;
+                IList<ApplicationUninstallerEntry> removed;
+                if (isDryRun)
+                {
+                    removed = task.AllUninstallersList.Where(x => x.CurrentStatus == UninstallStatus.Completed)
+                        .Select(x => x.UninstallerEntry).ToList();
+                    notVerified = new List<string>();
+                }
+                else
+                {
+                    removed = JunkExecutor.UninstalledEntries(task.AllUninstallersList, null, out notVerified);
+                }
+                var cancelledDuringJunk = RunJunkCleanup(args, report, removed, notVerified, installed, junkLevel, out junkFailures);
                 if (cancelledDuringJunk)
                     return Finish(report, ExitCodes.Cancelled);
             }
@@ -673,8 +695,8 @@ Exit codes:
 
         /// <returns>True if the user cancelled.</returns>
         private static bool RunJunkCleanup(CliArguments args, UninstallEnvelope report,
-            IList<ApplicationUninstallerEntry> removed, IList<ApplicationUninstallerEntry> installed,
-            ConfidenceLevel junkLevel, out int failures)
+            IList<ApplicationUninstallerEntry> removed, IList<string> notVerified,
+            IList<ApplicationUninstallerEntry> installed, ConfidenceLevel junkLevel, out int failures)
         {
             failures = 0;
             var isDryRun = args.DryRun;
@@ -683,6 +705,9 @@ Exit codes:
             Console.WriteLine($"Starting junk cleanup with a minimum confidence level of {junkLevel}");
             if (isDryRun)
                 Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
+
+            foreach (var line in notVerified)
+                Console.WriteLine($"Leftovers not offered, the uninstall is not verified - {line}");
 
             if (removed.Count == 0)
             {

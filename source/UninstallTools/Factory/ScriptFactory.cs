@@ -40,7 +40,11 @@ namespace UninstallTools.Factory
             ListGenerationProgress.ListGenerationCallback progressCallback)
         {
             var results = new List<ApplicationUninstallerEntry>();
-            if (!IsHelperAvailable()) return results;
+            if (!IsHelperAvailable())
+            {
+                ApplicationUninstallerFactory.ReportSourceFailure(nameof(ScriptFactory), "ScriptHelper.exe is missing, predefined script entries are not listed");
+                return results;
+            }
 
             var result = FactoryTools.StartHelperAndReadOutput(HelperPath, "list");
 

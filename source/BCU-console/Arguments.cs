@@ -291,11 +291,18 @@ namespace BCU_console
 
             var hasList = a.Positionals.Count == 2;
 
-            // An installed application's files are live files. Removal is limited to leftovers that no
-            // installed application owns, and to the applications that "uninstall /J" has just uninstalled.
-            if (action == "remove" && (a.HasSelectors || hasList))
-                return "\"junk remove\" does not accept a selection of installed applications or a list file, because their files are in use. " +
-                       "Uninstall them with \"uninstall ... /J=<level>\", or use --app-name for an application that is not installed, or --orphans. \"junk scan\" accepts a selection";
+            // Name based removal can not know every live program, so removal is limited to --orphans
+            // (and to the cleanup after "uninstall /J"). "junk scan" keeps all selection options and only reads.
+            if (action == "remove")
+            {
+                var removed = RemovedOptionsGiven(a, hasList);
+                if (removed.Count > 0)
+                    return $"\"junk remove\" no longer accepts {string.Join(", ", removed)}: a leftover found by name can still belong to a program that is in use. " +
+                           "It supports --orphans only, and \"uninstall ... /J=<level>\" removes the leftovers of an application it has verifiably uninstalled. " +
+                           "Use \"junk scan\" to review the leftovers of a named application and remove them with the BCU window";
+                if (!a.Orphans)
+                    return "\"junk remove\" needs --orphans (folders in the program folders that no installed application owns). Use \"junk scan\" to review leftovers of a named application";
+            }
             var sources = (a.HasSelectors ? 1 : 0) + (hasList ? 1 : 0) + (a.AppName != null ? 1 : 0) + (a.Orphans ? 1 : 0);
             if (sources != 1)
                 return "Choose exactly one of: selection options (such as --name), an uninstall list file, --app-name for an application that is already uninstalled, or --orphans";
@@ -322,9 +329,6 @@ namespace BCU_console
                 return null;
             }
 
-            // A folder given by hand has no owner that can be checked, so it could be any folder with personal data
-            if (a.AppLocation != null)
-                return "--app-location is valid for \"junk scan\" only. \"junk remove\" finds the folders of the application by its name";
             if (a.Level == null)
                 return "\"junk remove\" needs --level=<level>, there is no default. Run \"junk scan\" first to see the confidence of each item";
             if (a.NoBackup && a.BackupDir != null)
@@ -335,6 +339,31 @@ namespace BCU_console
             if (!a.Yes && !a.DryRun)
                 return "\"junk remove\" deletes files and registry entries. Pass --yes to confirm, or --dry-run to preview";
             return null;
+        }
+
+        private static List<string> RemovedOptionsGiven(CliArguments a, bool hasList)
+        {
+            var given = new List<string>();
+            void Add(bool present, string name)
+            {
+                if (present)
+                    given.Add(name);
+            }
+            Add(a.AppName != null, "--app-name");
+            Add(a.AppPublisher != null, "--app-publisher");
+            Add(a.AppLocation != null, "--app-location");
+            Add(a.Name != null, "--name");
+            Add(a.Publisher != null, "--publisher");
+            Add(a.Regex != null, "--regex");
+            Add(a.Guid != null, "--guid");
+            Add(a.Key != null, "--key");
+            Add(a.Source != null, "--source");
+            Add(a.InstalledAfter != null, "--installed-after");
+            Add(a.InstalledBefore != null, "--installed-before");
+            Add(a.Exact, "--exact");
+            Add(a.Sources != null, "--sources");
+            Add(hasList, "a list file");
+            return given;
         }
 
         private static string NotEmpty(CliArguments result, string arg, string value)
