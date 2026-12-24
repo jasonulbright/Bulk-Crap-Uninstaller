@@ -16,7 +16,7 @@ set solutionDir=%CD%\source
 set publish=%CD%\bin\publish
 
 set netVer=net10.0
-set netVerFull=net10.0-windows10.0.18362.0
+set netVerFull=net10.0-windows10.0.19041.0
 
 if exist "%publish%" (
 	rmdir /q /s "%publish%"
