@@ -36,11 +36,16 @@ namespace UninstallTools.Junk.Containers
             FullRegKeyPath = fullRegKeyPath.TrimEnd('\\', '/', ' ');
         }
 
+        /// <summary>
+        /// The name of the .reg file that <see cref="Backup"/> writes. It differs for every key and value.
+        /// </summary>
+        internal virtual string GetBackupFileName() => RegistryBackupFile.CreateFileName(FullRegKeyPath);
+
         public override void Backup(string backupDirectory)
         {
-            var fileName = PathTools.SanitizeFileName(FullRegKeyPath.TrimStart('\\')) + ".reg";
-            var path = Path.Combine(CreateBackupDirectory(backupDirectory), fileName);
-            if (!RegistryTools.ExportRegistry(path, new[] { FullRegKeyPath }))
+            var path = RegistryBackupFile.Write(CreateBackupDirectory(backupDirectory), GetBackupFileName(),
+                file => RegistryTools.ExportRegistry(file, new[] { FullRegKeyPath }));
+            if (path == null)
                 throw new IOException($"Cannot create a backup of the registry key \"{FullRegKeyPath}\" because nothing could be exported.");
         }
 

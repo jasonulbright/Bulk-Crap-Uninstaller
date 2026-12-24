@@ -92,6 +92,8 @@ namespace UninstallTools.Uninstaller
         public void Dispose()
         {
             OnStatusChanged = null;
+            // The worker thread outlives this object unless it is told to stop starting entries
+            StopStarting = true;
             _finished = true;
         }
 
@@ -224,8 +226,17 @@ namespace UninstallTools.Uninstaller
 
                 if (AllUninstallersList.Any(x => x.CurrentStatus == UninstallStatus.Paused))
                 {
-                    Thread.Sleep(100);
-                    goto StartOfLoop;
+                    if (Aborted || StopStarting)
+                    {
+                        // Nobody can resume the entries any more, so they would keep this loop alive for good
+                        foreach (var entry in AllUninstallersList.Where(x => x.CurrentStatus == UninstallStatus.Paused).ToList())
+                            entry.SkipWaiting(false);
+                    }
+                    else
+                    {
+                        Thread.Sleep(100);
+                        goto StartOfLoop;
+                    }
                 }
             }
             finally

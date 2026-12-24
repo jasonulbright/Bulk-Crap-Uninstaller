@@ -199,7 +199,7 @@ namespace UninstallTools.Factory
             results.Add(scoopEntry);
 
             // Make uninstallers for apps installed by scoop
-            var result = RunScoopCommand("export");
+            var result = ReadExport(RunScoopCommand);
             if (string.IsNullOrEmpty(result)) return results;
 
             var exeSearcher = new AppExecutablesSearcher();
@@ -210,6 +210,12 @@ namespace UninstallTools.Factory
                 var export = JsonSerializer.Deserialize(ExtractJsonObject(result), _jsonContext.ExportInfo);
                 foreach (var app in export?.Apps ?? [])
                 {
+                    if (!IsSafeAppName(app.Name))
+                    {
+                        Trace.WriteLine("[Factory] Skipping Scoop app with an unsupported name: " + app.Name);
+                        continue;
+                    }
+
                     var entry = CreateUninstallerEntry(
                         app.Name, app.Version, app.IsPublic, exeSearcher);
 
@@ -253,6 +259,12 @@ namespace UninstallTools.Factory
                     if (string.Equals(name, "\"apps\":", StringComparison.Ordinal) ||
                         string.Equals(name, "\"buckets\":", StringComparison.Ordinal))
                         throw new InvalidDataException("Scoop export is in unkown or invalid format! Try updating Scoop and try again.\n\nContents:\n" + result, e);
+
+                    if (!IsSafeAppName(name))
+                    {
+                        Trace.WriteLine("[Factory] Skipping Scoop app with an unsupported name: " + name);
+                        continue;
+                    }
 
                     var entry = CreateUninstallerEntry(name, version, isGlobal, exeSearcher);
 
@@ -492,16 +504,43 @@ namespace UninstallTools.Factory
         public bool IsEnabled() => UninstallToolsGlobalConfig.ScanScoop;
         public string DisplayName => Localisation.Progress_AppStores_Scoop;
 
-        private static string RunScoopCommand(string scoopArgs)
+        /// <summary>
+        /// Read the list of the apps that Scoop installed. An export that timed out or failed is recorded as a
+        /// failure of this source. The plain text export of an old Scoop with no apps is empty, so no output is not a failure.
+        /// </summary>
+        /// <param name="run">Runs scoop with the given arguments.</param>
+        /// <returns>The output of the export, or null if the list could not be read.</returns>
+        internal static string ReadExport(Func<string, FactoryTools.HelperRunResult> run)
+        {
+            return FactoryTools.ReadRequiredOutput(nameof(ScoopFactory), "scoop export", run("export"),
+                FactoryTools.DefaultHelperTimeout, true);
+        }
+
+        private static FactoryTools.HelperRunResult RunScoopCommand(string scoopArgs)
         {
             var command = MakeScoopCommand(scoopArgs);
-            return FactoryTools.ReadOutputOrReportTimeout(command.FileName, command.Arguments,
+            return FactoryTools.RunHelper(command.FileName, command.Arguments,
                 FactoryTools.DefaultHelperTimeout, Encoding.Default);
         }
 
         private static ProcessStartCommand MakeScoopCommand(string scoopArgs)
         {
-            return new ProcessStartCommand(_powershellPath, $"-NoProfile -ex unrestricted \"{_scriptPath}\" {scoopArgs}");
+            return MakeScoopCommand(_powershellPath, _scriptPath, scoopArgs);
+        }
+
+        // Without -File a quoted script path is only a string expression, so the script never runs when the path has a space
+        internal static ProcessStartCommand MakeScoopCommand(string powershellPath, string scriptPath, string scoopArgs)
+        {
+            return new ProcessStartCommand(powershellPath, $"-NoProfile -ExecutionPolicy Unrestricted -File \"{scriptPath}\" {scoopArgs}");
+        }
+
+        /// <summary>
+        ///     Scoop app names are single words. Anything else would be split or interpreted
+        ///     when it is placed in the uninstall command line.
+        /// </summary>
+        internal static bool IsSafeAppName(string name)
+        {
+            return !string.IsNullOrEmpty(name) && System.Text.RegularExpressions.Regex.IsMatch(name, @"^[A-Za-z0-9][A-Za-z0-9._@+-]*$");
         }
 
 
