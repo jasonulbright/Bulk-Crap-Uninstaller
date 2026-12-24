@@ -185,7 +185,7 @@ Administrator rights:
  without it those sources fail and ""junk remove"" (also --dry-run) exits with 6. Without
  elevation some applications and details cannot be read, so the list can be incomplete (a note is
  printed and the JSON field ""Elevated"" is false). ""uninstall"" (without /N) and ""junk remove""
- (without --dry-run) need an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped, running ones finish.
+ (without --dry-run) need an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped and running ones get up to 60 seconds to finish. Those still running after that are left running (not stopped), listed as ""Uninstalling"" in the results and in ""StillRunning"" of the JSON result, and the exit code is 1223. A second Ctrl+C exits at once.
 
 Exit codes:
  0	- The operation completed successfully.
@@ -384,9 +384,9 @@ Exit codes:
             var task = _activeTask;
             if (task != null)
             {
-                task.Aborted = true;
+                task.StopStarting = true;
                 Console.Error.WriteLine();
-                Console.Error.WriteLine("Cancelling: waiting uninstallers are skipped, running ones are allowed to finish. Press Ctrl+C again to exit immediately.");
+                Console.Error.WriteLine($"Cancelling: waiting uninstallers are skipped, running ones are allowed to finish (for up to {UninstallWait.DefaultGrace.TotalSeconds:0} seconds, then they are left running and reported). Press Ctrl+C again to exit immediately.");
             }
             else if (_scanning || _prompting)
             {
@@ -677,18 +677,27 @@ Exit codes:
 
             _activeTask = task;
             task.Start();
-            done.Wait();
+            var stillRunning = UninstallWait.Run(task, done, () => _cancelRequested, UninstallWait.DefaultGrace, TimeSpan.FromMilliseconds(200));
             _activeTask = null;
 
-            report.Results = task.AllUninstallersList.Select(x => new UninstallResult
-            {
-                DisplayName = x.UninstallerEntry.DisplayName,
-                Status = x.CurrentStatus.ToString(),
-                Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry)
-            }).ToList();
+            report.Results = task.AllUninstallersList.Select(x => stillRunning.Contains(x)
+                ? new UninstallResult
+                {
+                    DisplayName = x.UninstallerEntry.DisplayName,
+                    Status = UninstallStatus.Uninstalling.ToString(),
+                    Error = UninstallWait.StillRunningNote(UninstallWait.DefaultGrace)
+                }
+                : new UninstallResult
+                {
+                    DisplayName = x.UninstallerEntry.DisplayName,
+                    Status = x.CurrentStatus.ToString(),
+                    Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry)
+                }).ToList();
+            report.StillRunning = stillRunning.Select(x => x.UninstallerEntry.DisplayName).ToList();
 
             if (_cancelRequested)
-                return Finish(report, ExitCodes.Cancelled);
+                return Finish(report, ExitCodes.Cancelled, stillRunning.Count == 0 ? null :
+                    $"{stillRunning.Count} uninstaller(s) still run and were not stopped: {string.Join("; ", report.StillRunning)}");
 
             var junkFailures = 0;
             var incomplete = args.JunkLevel == null ? null : JunkExecutor.IncompleteScanProblem(_sourceFailures);

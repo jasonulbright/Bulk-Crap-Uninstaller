@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -48,7 +48,23 @@ namespace UninstallTools.Uninstaller
             Aborted = false;
         }
 
+        /// <summary>
+        ///     Stop the task: waiting entries are skipped and the running ones are abandoned (their processes are
+        ///     left running and are no longer watched).
+        /// </summary>
         public bool Aborted { get; set; }
+
+        /// <summary>
+        ///     Skip the waiting entries and start no other. The running entries are not touched and the task
+        ///     finishes when they do.
+        /// </summary>
+        public bool StopStarting
+        {
+            get => _stopStarting;
+            set => _stopStarting = value;
+        }
+
+        private volatile bool _stopStarting;
         public BulkUninstallConfiguration Configuration { get; }
 
         public bool Finished
@@ -167,6 +183,12 @@ namespace UninstallTools.Uninstaller
                             AllUninstallersList.ForEach(x => x.SkipWaiting(false));
                             break;
                         }
+                        if (StopStarting)
+                        {
+                            // Only this thread starts uninstallers, so an entry that is not running now stays unstarted
+                            foreach (var entry in AllUninstallersList.Where(x => !x.IsRunning && x.CurrentStatus == UninstallStatus.Waiting).ToList())
+                                entry.SkipWaiting(false);
+                        }
                         // A simulation without a delay does not need to wait for a launch slot
                         Thread.Sleep(configuration.Simulate && UninstallToolsGlobalConfig.SimulationDelay < 500 ? 5 : 500);
                     } while (AllUninstallersList.Count(x => x.IsRunning) >= ConcurrentUninstallerCount);
@@ -178,7 +200,7 @@ namespace UninstallTools.Uninstaller
 
                     var result = AllUninstallersList.FirstOrDefault(x =>
                     {
-                        if (x.CurrentStatus != UninstallStatus.Waiting || (loudBlocked && !x.IsSilentPossible))
+                        if (StopStarting || x.CurrentStatus != UninstallStatus.Waiting || (loudBlocked && !x.IsSilentPossible))
                             return false;
 
                         if (CheckForTypeCollisions(WingetFallback.GetCollisionKind(x.UninstallerEntry), runningTypes))
