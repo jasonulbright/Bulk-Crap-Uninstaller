@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Fix three Greek strings that used `{0)` instead of `{0}` and threw a FormatException (system restore point name, hours ago, invalid path). A test now validates the format items of every localised resource value.
 - Treat an install location that is a junction or symbolic link as weak (#133).
 - Fix the registry path of the Store app key in RegisteredApplications and two malformed UserAssist GUIDs (#132).
 - Treat an install location as weak when another application has its install location or uninstaller inside of it (#131).

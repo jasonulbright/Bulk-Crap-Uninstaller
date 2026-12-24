@@ -313,7 +313,7 @@
     <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
-    <value>Το BCUninstaller απεγκαθιστά {0) εφαρμογή/ες</value>
+    <value>Το BCUninstaller απεγκαθιστά {0} εφαρμογή/ες</value>
     <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
