@@ -8,7 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
-- Do not trust a generic, publisher or vendor folder name (Tools, Games, Mozilla, Adobe) as the folder of one application (#PR).
+- Do not trust a generic, publisher or vendor folder name (Tools, Games, Mozilla, Adobe) as the folder of one application (#130).
 - Reject a drive root as install location and as Program Files folder (#3).
 - Open registry keys for writing in ScriptHelper tweaks (#2).
 - Fix parsing of winget uninstall strings (#1) and Chocolatey package lists (#11).
