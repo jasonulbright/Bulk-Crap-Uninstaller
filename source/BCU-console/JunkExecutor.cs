@@ -89,31 +89,8 @@ namespace BCU_console
             return false;
         }
 
-        private static string NormalizePath(string path)
-        {
-            if (string.IsNullOrWhiteSpace(path))
-                return null;
-            try
-            {
-                return Path.GetFullPath(path.Trim().Trim('"')).TrimEnd('\\');
-            }
-            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
-            {
-                return null;
-            }
-        }
-
-        private static bool IsSameOrInside(string path, string folder) =>
-            string.Equals(path, folder, StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase);
-
-        /// <summary>True when the two folders are the same, or one is inside the other.</summary>
-        public static bool Overlaps(string a, string b)
-        {
-            a = NormalizePath(a);
-            b = NormalizePath(b);
-            return a != null && b != null && (IsSameOrInside(a, b) || IsSameOrInside(b, a));
-        }
+        /// <summary>True when the two folders are the same, or one is inside the other, after resolving links.</summary>
+        public static bool Overlaps(string a, string b) => InstalledGuard.Overlaps(a, b);
 
         private static string NormalizeKey(string key) => key?.Trim().Trim('\\');
 
@@ -128,10 +105,27 @@ namespace BCU_console
             if (installed == null)
                 return false;
 
-            foreach (var app in installed)
+            var apps = installed as IList<ApplicationUninstallerEntry> ?? installed.ToList();
+
+            if (junk is FileSystemJunk named && named.Path != null &&
+                InstalledGuard.IsNamedLikeInstalledApplication(named.Path.FullName, apps, out var namedOwner))
+            {
+                reason = $"is named like the installed application \"{namedOwner}\" or its publisher";
+                return true;
+            }
+
+            if (junk is RegistryKeyJunk vendor &&
+                InstalledGuard.IsVendorOrProductKey(vendor.FullRegKeyPath, apps, out var keyOwner))
+            {
+                reason = $"is a vendor or product key of the installed application \"{keyOwner}\"";
+                return true;
+            }
+
+            foreach (var app in apps)
             {
                 if (junk is FileSystemJunk file && file.Path != null &&
-                    Overlaps(file.Path.FullName, app.InstallLocation))
+                    (Overlaps(file.Path.FullName, app.InstallLocation) ||
+                     Overlaps(file.Path.FullName, app.UninstallerLocation)))
                 {
                     reason = $"belongs to the installed application \"{app.DisplayName}\"";
                     return true;

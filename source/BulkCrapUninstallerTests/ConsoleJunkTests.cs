@@ -445,6 +445,224 @@ namespace BulkCrapUninstallerTests
             Assert.IsNull(Error("junk", "remove", "--orphans", "--level=Good", "--dry-run"));
         }
 
+        // --- names, links and vendor keys of installed applications
+
+        private static ApplicationUninstallerEntry Installed(string name, string publisher = null, string location = null) => new()
+        {
+            DisplayName = name,
+            Publisher = publisher,
+            InstallLocation = location
+        };
+
+        [TestMethod]
+        [DataRow("Obsidian ", "Obsidian", true)]
+        [DataRow("  OBSIDIAN", "obsidian", true)]
+        [DataRow("Beyond   Compare", "Beyond Compare 5", true)]
+        [DataRow("Beyond Compare 5 Pro", "Beyond Compare 5", true)]
+        [DataRow("Contoso", "Obsidian", false)]
+        [DataRow("", "Obsidian", false)]
+        [DataRow("ab", "abc", false)]
+        public void NamesOverlap_IgnoresCaseSpacingAndContainment(string given, string installed, bool expected)
+        {
+            Assert.AreEqual(expected, InstalledGuard.NamesOverlap(given, installed));
+        }
+
+        [TestMethod]
+        public void FindConflictingApplication_ChecksNameAndPublisherAgainstBoth()
+        {
+            // Reproductions: "Obsidian ", "Beyond Compare" and the publisher "Scooter Software"
+            var apps = new[]
+            {
+                Installed("Obsidian", "Dynalist Inc"),
+                Installed("Beyond Compare 5", "Scooter Software Inc."),
+                Installed("Other", "Contoso")
+            };
+
+            Assert.AreEqual("Obsidian", InstalledGuard.FindConflictingApplication("Obsidian ", null, apps)?.DisplayName);
+            Assert.AreEqual("Beyond Compare 5", InstalledGuard.FindConflictingApplication("Beyond Compare", null, apps)?.DisplayName);
+            Assert.AreEqual("Beyond Compare 5", InstalledGuard.FindConflictingApplication("Zz", "Scooter Software", apps)?.DisplayName);
+            Assert.AreEqual("Beyond Compare 5", InstalledGuard.FindConflictingApplication("Scooter Software", null, apps)?.DisplayName);
+            Assert.IsNull(InstalledGuard.FindConflictingApplication("Zz Gone Product", "Nobody", apps));
+        }
+
+        [TestMethod]
+        [DataRow(@"\\?\C:\Program Files\Obsidian", @"C:\Program Files\Obsidian")]
+        [DataRow(@"\\?\UNC\localhost\C$\Program Files\Obsidian", @"C:\Program Files\Obsidian")]
+        [DataRow(@"\\localhost\C$\Program Files\Obsidian", @"C:\Program Files\Obsidian")]
+        [DataRow(@"\\127.0.0.1\d$", @"d:\")]
+        public void StripPrefixes_MapsExtendedAndAdministrativeSharePaths(string path, string expected)
+        {
+            Assert.AreEqual(expected, InstalledGuard.StripPrefixes(path), true);
+        }
+
+        [TestMethod]
+        public void StripPrefixes_ThisMachineNameIsMapped_OtherHostsAreNot()
+        {
+            Assert.AreEqual(@"C:\x", InstalledGuard.StripPrefixes($@"\\{Environment.MachineName}\C$\x"), true);
+            Assert.AreEqual(@"\\otherhost\C$\x", InstalledGuard.StripPrefixes(@"\\otherhost\C$\x"));
+        }
+
+        [TestMethod]
+        public void Overlaps_ExtendedLengthAndAdminSharePaths_AreTheSameFolder()
+        {
+            var folder = Path.Combine(_dir, "Obsidian");
+            Directory.CreateDirectory(folder);
+            var drive = folder.Substring(0, 1);
+            var share = $@"\\localhost\{drive}$\{folder.Substring(3)}";
+
+            Assert.IsTrue(JunkExecutor.Overlaps(@"\\?\" + folder, folder));
+            Assert.IsTrue(JunkExecutor.Overlaps(share, folder));
+            Assert.IsTrue(JunkExecutor.Overlaps(@"\\?\UNC\localhost\" + drive + "$\\" + folder.Substring(3), folder));
+        }
+
+        [TestMethod]
+        public void Overlaps_JunctionToAFolder_IsTheTargetFolder()
+        {
+            var target = Path.Combine(_dir, "Real");
+            var link = Path.Combine(_dir, "Link");
+            Directory.CreateDirectory(Path.Combine(target, "sub"));
+            // A junction needs no privilege, unlike a symbolic link
+            using (var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+                   { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true }))
+            {
+                mklink.StandardOutput.ReadToEnd();
+                mklink.WaitForExit();
+            }
+            Assert.IsTrue(Directory.Exists(link), "the junction was not created");
+
+            try
+            {
+                Assert.IsTrue(JunkExecutor.Overlaps(link, target));
+                Assert.IsTrue(JunkExecutor.Overlaps(Path.Combine(link, "sub"), target));
+                Assert.IsFalse(JunkExecutor.Overlaps(Path.Combine(_dir, "Elsewhere"), target));
+            }
+            finally
+            {
+                // Removes the junction only, never the folder it points to
+                Directory.Delete(link, false);
+            }
+        }
+
+        [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Scooter Software", true)]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Scooter Software\Beyond Compare 5", true)]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Scooter Software\Beyond Compare 5\Settings", true)]
+        [DataRow(@"HKEY_CURRENT_USER\Software\Scooter Software", true)]
+        [DataRow(@"HKEY_CURRENT_USER\Software\Beyond Compare 5", true)]
+        [DataRow(@"HKEY_CURRENT_USER\Software\Contoso\Gone Product", false)]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SYSTEM\Scooter Software", false)]
+        public void IsVendorOrProductKey_ProtectsVendorAndProductKeysOfInstalledPrograms(string key, bool expected)
+        {
+            var apps = new[] { Installed("Beyond Compare 5", "Scooter Software Inc.") };
+
+            Assert.AreEqual(expected, InstalledGuard.IsVendorOrProductKey(key, apps, out _));
+        }
+
+        [TestMethod]
+        public void Run_VendorKeysOfAnInstalledProgram_AreProtected_InAnyHive()
+        {
+            var keys = new[]
+            {
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\Scooter Software\Beyond Compare 5",
+                @"HKEY_CURRENT_USER\Software\Scooter Software\Beyond Compare 5",
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Scooter Software",
+                @"HKEY_CURRENT_USER\Software\Contoso\Gone"
+            };
+            var items = keys.Select(k => { var j = new RegistryKeyJunk(k, null, null); j.Confidence.Add(new ConfidenceRecord(20)); return (IJunkResult)j; }).ToList();
+            var options = Options(ConfidenceLevel.Unknown, dryRun: true);
+            options.Installed = new[] { Installed("Beyond Compare 5", "Scooter Software Inc.") };
+
+            var report = JunkExecutor.Run(items, options, () => false, out _);
+
+            CollectionAssert.AreEqual(
+                new[] { JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.WouldDelete },
+                report.Select(x => x.Status).ToArray());
+        }
+
+        private IReadOnlyList<string> _savedRoots;
+
+        private void UseFixtureRoots(params string[] names)
+        {
+            _savedRoots = InstalledGuard.NameRoots;
+            InstalledGuard.NameRoots = names.Select(n => InstalledGuard.ResolvePath(Path.Combine(_dir, n))).ToList();
+        }
+
+        [TestMethod]
+        public void Run_AppDataFolderNamedLikeAnInstalledProgram_IsProtected()
+        {
+            // Reproduction: AppData\Roaming\obsidian of an installed Obsidian
+            UseFixtureRoots("Roaming", "ProgramData");
+            try
+            {
+                var named = Directory.CreateDirectory(Path.Combine(_dir, "Roaming", "obsidian", "Cache")).Parent;
+                var publisher = Directory.CreateDirectory(Path.Combine(_dir, "ProgramData", "Dynalist"));
+                var gone = Directory.CreateDirectory(Path.Combine(_dir, "Roaming", "GoneProduct"));
+                var items = new[] { named, publisher, gone }.Select(d =>
+                {
+                    var j = new FileSystemJunk(d, null, null);
+                    j.Confidence.Add(new ConfidenceRecord(20));
+                    return (IJunkResult)j;
+                }).ToList();
+                var options = Options(ConfidenceLevel.Unknown, dryRun: true);
+                options.Installed = new[] { Installed("Obsidian", "Dynalist Inc") };
+
+                var report = JunkExecutor.Run(items, options, () => false, out _);
+
+                CollectionAssert.AreEqual(
+                    new[] { JunkStatus.Protected, JunkStatus.Protected, JunkStatus.WouldDelete },
+                    report.Select(x => x.Status).ToArray());
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        public void Run_OrphanFoldersOfProgramsWithoutInstallLocation_AreProtected()
+        {
+            // Reproduction: Google\Update, Citrix\ICA Client and Microsoft SQL Server listed by --orphans
+            UseFixtureRoots("Program Files (x86)");
+            try
+            {
+                var folders = new[] { @"Google\Update", @"Citrix\ICA Client", "Microsoft SQL Server", "Gone Vendor" }
+                    .Select(p => Directory.CreateDirectory(Path.Combine(_dir, "Program Files (x86)", p))).ToList();
+                var items = folders.Select(d =>
+                {
+                    var j = new FileSystemJunk(d, null, null);
+                    j.Confidence.Add(new ConfidenceRecord(20));
+                    return (IJunkResult)j;
+                }).ToList();
+                var options = Options(ConfidenceLevel.Unknown, dryRun: true);
+                options.Installed = new[]
+                {
+                    Installed("Google Chrome", "Google LLC"),
+                    Installed("Citrix Workspace", "Citrix Systems, Inc."),
+                    Installed("Microsoft SQL Server 2019 Setup", "Microsoft Corporation")
+                };
+
+                var report = JunkExecutor.Run(items, options, () => false, out _);
+
+                CollectionAssert.AreEqual(
+                    new[] { JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.WouldDelete },
+                    report.Select(x => x.Status).ToArray());
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        public void Run_FolderWithTheUninstallerOfAnInstalledProgram_IsProtected()
+        {
+            var uninstallerFolder = Directory.CreateDirectory(Path.Combine(_dir, "SomeVendorDir"));
+            var junk = new FileSystemJunk(uninstallerFolder, null, null);
+            junk.Confidence.Add(new ConfidenceRecord(20));
+            var app = Installed("Tool");
+            app.UninstallerLocation = uninstallerFolder.FullName;
+            var options = Options(ConfidenceLevel.Unknown, dryRun: true);
+            options.Installed = new[] { app };
+
+            var report = JunkExecutor.Run(new[] { junk }, options, () => false, out _);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+        }
+
         // --- long paths and the Recycle Bin policy
 
         [TestMethod]

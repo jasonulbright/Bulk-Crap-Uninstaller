@@ -51,10 +51,13 @@ BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the 
  removed by /J.
  ""junk remove"" works only on leftovers that no installed application owns: ""--app-name <name>
  [--app-publisher <text>] [--app-location <path>]"" for an application that is not installed (refused
- while it is installed, or when --app-location is the folder of an installed application), or
- ""--orphans"" for folders in the program folders that no installed application owns. It does not
- accept a selection of installed applications or a list file. Items inside the folder of an installed
- application, or that are its uninstall key, are reported as Protected and never deleted. To remove the
+ while it, or one whose name or publisher contains or is contained by the given name or publisher,
+ is installed; or when --app-location is, holds or links to the folder of an installed application),
+ or ""--orphans"" for folders in the program folders that no installed application owns (without
+ --level a scan lists Good and above). It does not accept a selection of installed applications or a
+ list file. Items inside the folder of an installed application, its uninstaller folder, its uninstall
+ key, vendor or product registry key, or a folder in Program Files, AppData or ProgramData named like
+ an installed application or its publisher, are reported as Protected and never deleted. To remove the
  leftovers of an installed application, uninstall it with /J=<level>.
  ""junk scan"" also accepts selection options and a .bcul list file, and only reads.
 
@@ -747,7 +750,8 @@ Exit codes:
                 }
             }
 
-            var level = args.Level ?? ConfidenceLevel.Unknown;
+            // A folder scan has no application to tie an item to, so it starts at the safer levels unless asked
+            var level = args.Level ?? (args.Orphans ? ConfidenceLevel.Good : ConfidenceLevel.Unknown);
             var report = JsonOutput.Fill(new JunkEnvelope { Mode = mode, DryRun = args.DryRun, Level = level.ToString() },
                 "junk", ExitCodes.Success, _isElevated);
 
@@ -769,9 +773,10 @@ Exit codes:
                 {
                     // Leftovers of an application that is no longer installed. If it is still installed
                     // its files are live files, so the request is refused.
-                    if (installed.Any(x => string.Equals(x.DisplayName, args.AppName, StringComparison.OrdinalIgnoreCase)))
+                    var conflict = InstalledGuard.FindConflictingApplication(args.AppName, args.AppPublisher, installed);
+                    if (conflict != null)
                         return Fail("junk", ExitCodes.InvalidSyntax,
-                            $"\"{args.AppName}\" is still installed. Uninstall it first, then remove its leftovers.");
+                            $"\"{args.AppName}\" matches the installed application \"{conflict.DisplayName}\" (name or publisher, ignoring case and spacing, or one contains the other). Uninstall it first, then remove its leftovers.");
 
                     var live = args.AppLocation == null ? null
                         : installed.FirstOrDefault(x => JunkExecutor.Overlaps(args.AppLocation, x.InstallLocation));
