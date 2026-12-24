@@ -40,19 +40,50 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
-        public void IsStalled_IdleBeyondLimit_IsTrue()
+        public void NextIdleCount_OnlyWorkingResets()
         {
-            Assert.IsFalse(BulkUninstallEntry.IsStalled(BulkUninstallEntry.IdleSampleLimit, 0));
-            Assert.IsTrue(BulkUninstallEntry.IsStalled(BulkUninstallEntry.IdleSampleLimit + 1, 0));
+            Assert.AreEqual(0, BulkUninstallEntry.NextIdleCount(25, Activity.Working));
+            Assert.AreEqual(26, BulkUninstallEntry.NextIdleCount(25, Activity.Idle));
+            Assert.AreEqual(25, BulkUninstallEntry.NextIdleCount(25, Activity.CpuWithoutIo));
+            Assert.AreEqual(25, BulkUninstallEntry.NextIdleCount(25, Activity.Unknown));
         }
 
         [TestMethod]
-        public void IsStalled_CpuWithoutIoUsesLongerLimit()
+        public void NextIdleCount_FlickerBetweenIdleAndCpuWithoutIo_StillReachesLimit()
         {
-            Assert.IsFalse(BulkUninstallEntry.IsStalled(0, BulkUninstallEntry.IdleSampleLimit + 1));
-            Assert.IsFalse(BulkUninstallEntry.IsStalled(0, BulkUninstallEntry.CpuWithoutIoSampleLimit));
-            Assert.IsTrue(BulkUninstallEntry.IsStalled(0, BulkUninstallEntry.CpuWithoutIoSampleLimit + 1));
-            Assert.IsGreaterThan(BulkUninstallEntry.IdleSampleLimit, BulkUninstallEntry.CpuWithoutIoSampleLimit);
+            var count = 0;
+            for (var i = 0; i < 2 * BulkUninstallEntry.IdleSampleLimit + 2; i++)
+                count = BulkUninstallEntry.NextIdleCount(count, i % 2 == 0 ? Activity.Idle : Activity.CpuWithoutIo);
+
+            Assert.IsTrue(BulkUninstallEntry.IsStalled(count));
+        }
+
+        [TestMethod]
+        public void NextIdleCount_CpuWithoutIoAlone_IsNeverStalled()
+        {
+            var count = 0;
+            for (var i = 0; i < 10 * BulkUninstallEntry.IdleSampleLimit; i++)
+                count = BulkUninstallEntry.NextIdleCount(count, Activity.CpuWithoutIo);
+
+            Assert.IsFalse(BulkUninstallEntry.IsStalled(count));
+        }
+
+        [TestMethod]
+        public void NextIdleCount_WorkingSampleBreaksTheRun()
+        {
+            var count = 0;
+            for (var i = 0; i < BulkUninstallEntry.IdleSampleLimit; i++)
+                count = BulkUninstallEntry.NextIdleCount(count, Activity.Idle);
+            count = BulkUninstallEntry.NextIdleCount(count, Activity.Working);
+
+            Assert.IsFalse(BulkUninstallEntry.IsStalled(count));
+        }
+
+        [TestMethod]
+        public void IsStalled_IdleBeyondLimit_IsTrue()
+        {
+            Assert.IsFalse(BulkUninstallEntry.IsStalled(BulkUninstallEntry.IdleSampleLimit));
+            Assert.IsTrue(BulkUninstallEntry.IsStalled(BulkUninstallEntry.IdleSampleLimit + 1));
         }
     }
 }

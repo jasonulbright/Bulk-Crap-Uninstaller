@@ -211,13 +211,10 @@ namespace UninstallTools.Uninstaller
             Working
         }
 
-        /// <summary>Samples of idle state, about one second each, after which the uninstaller is considered stalled.</summary>
-        internal const int IdleSampleLimit = 30;
+        /// <summary>Idle samples, about one second each, after which the uninstaller is considered stalled.</summary>
+        internal const int IdleSampleLimit = 60;
 
-        /// <summary>Samples of CPU use with no I/O after which the uninstaller is considered stalled. Longer than the idle limit because real work can be CPU bound.</summary>
-        internal const int CpuWithoutIoSampleLimit = 120;
-
-        // Use 1% for CPU and 10KB for I/O
+        // Use 1% for CPU and 10KB for I/O. Disk I/O bytes do not count file deletes or registry work, so CPU use alone is never a kill reason.
         internal static UninstallerActivity ClassifyActivity(float cpuPercent, float ioBytesPerSecond)
         {
             if (ioBytesPerSecond > 10240)
@@ -242,9 +239,26 @@ namespace UninstallTools.Uninstaller
             return result;
         }
 
-        internal static bool IsStalled(int idleSamples, int cpuWithoutIoSamples)
+        /// <summary>
+        /// Counts consecutive samples without progress. Only real work resets the count. Idle samples add to it.
+        /// Samples with CPU use but no I/O leave it unchanged, so a process that flickers around the idle threshold is still caught.
+        /// </summary>
+        internal static int NextIdleCount(int currentCount, UninstallerActivity activity)
         {
-            return idleSamples > IdleSampleLimit || cpuWithoutIoSamples > CpuWithoutIoSampleLimit;
+            switch (activity)
+            {
+                case UninstallerActivity.Working:
+                    return 0;
+                case UninstallerActivity.Idle:
+                    return currentCount + 1;
+                default:
+                    return currentCount;
+            }
+        }
+
+        internal static bool IsStalled(int idleSamples)
+        {
+            return idleSamples > IdleSampleLimit;
         }
 
         /// <summary>
@@ -357,7 +371,6 @@ namespace UninstallTools.Uninstaller
                     int[] previousWatchedProcessIds = { };
 
                     var idleCounter = 0;
-                    var cpuWithoutIoCounter = 0;
 
                     while (true)
                     {
@@ -411,11 +424,10 @@ namespace UninstallTools.Uninstaller
                             var processNames = SafeGetProcessNames(watchedProcesses);
 
                             var activity = TestUninstallerForStalls(processNames);
-                            idleCounter = activity == UninstallerActivity.Idle ? idleCounter + 1 : 0;
-                            cpuWithoutIoCounter = activity == UninstallerActivity.CpuWithoutIo ? cpuWithoutIoCounter + 1 : 0;
+                            idleCounter = NextIdleCount(idleCounter, activity);
 
                             // Kill the uninstaller (and children) if they were idle/stalled for too long
-                            if (IsStalled(idleCounter, cpuWithoutIoCounter))
+                            if (IsStalled(idleCounter))
                             {
                                 KillProcesses(watchedProcesses);
                                 throw new IOException(Localisation.UninstallError_UninstallerTimedOut);
