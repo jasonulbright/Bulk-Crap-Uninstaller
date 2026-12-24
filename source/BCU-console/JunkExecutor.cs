@@ -6,6 +6,7 @@ using Klocman.Tools;
 using UninstallTools;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Uninstaller;
 
 namespace BCU_console
 {
@@ -162,6 +163,13 @@ namespace BCU_console
 
             return result;
         }
+
+        /// <summary>
+        ///     Applications whose leftovers may be removed after an uninstall: only those that were uninstalled.
+        ///     A failed, skipped, protected or invalid one is still installed, so its files are live files.
+        /// </summary>
+        public static List<ApplicationUninstallerEntry> UninstalledEntries(IEnumerable<BulkUninstallEntry> results) =>
+            results.Where(x => x.CurrentStatus == UninstallStatus.Completed).Select(x => x.UninstallerEntry).ToList();
 
         private static string EnsureDirectory(string directory)
         {

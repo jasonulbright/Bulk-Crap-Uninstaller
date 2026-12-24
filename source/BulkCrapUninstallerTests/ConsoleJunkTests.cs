@@ -9,6 +9,7 @@ using UninstallTools;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests
 {
@@ -199,6 +200,23 @@ namespace BulkCrapUninstallerTests
             Assert.IsFalse(items.Any(x => x.Deleted));
         }
 
+        [TestMethod]
+        public void UninstalledEntries_OnlyCompletedOnesHaveRemovableLeftovers()
+        {
+            var statuses = new[]
+            {
+                UninstallStatus.Completed, UninstallStatus.Failed, UninstallStatus.Skipped,
+                UninstallStatus.Protected, UninstallStatus.Invalid, UninstallStatus.Waiting
+            };
+            var entries = statuses
+                .Select(s => new BulkUninstallEntry(new ApplicationUninstallerEntry { DisplayName = s.ToString() }, false, s))
+                .ToList();
+
+            var result = JunkExecutor.UninstalledEntries(entries);
+
+            CollectionAssert.AreEqual(new[] { "Completed" }, result.Select(x => x.DisplayName).ToArray());
+        }
+
         // --- protected locations (the library checks, applied again before deleting)
 
         [TestMethod]
@@ -287,15 +305,29 @@ namespace BulkCrapUninstallerTests
             Assert.ThrowsExactly<IOException>(() => SilentRecycle.Delete(file, false));
         }
 
+        [TestMethod]
+        [DataRow(1L, 100L, false, true)]
+        [DataRow(100L, 100L, false, true)]
+        [DataRow(101L, 100L, false, false)]
+        [DataRow(1L, 100L, true, false)]
+        [DataRow(1L, 0L, false, false)]
+        public void CanRecycle_RefusesItemsTheBinWouldNotKeep(long size, long capacity, bool disabled, bool expected)
+        {
+            Assert.AreEqual(expected, SilentRecycle.CanRecycle(size, capacity, disabled));
+        }
+
         // --- exit codes and reports
 
         [TestMethod]
         public void ForJunk_MapsFailures()
         {
-            Assert.AreEqual(ExitCodes.Success, ExitCodes.ForJunk(3, 0));
-            Assert.AreEqual(ExitCodes.Success, ExitCodes.ForJunk(0, 0));
-            Assert.AreEqual(ExitCodes.SomeFailed, ExitCodes.ForJunk(2, 1));
-            Assert.AreEqual(ExitCodes.AllFailed, ExitCodes.ForJunk(0, 2));
+            Assert.AreEqual(ExitCodes.Success, ExitCodes.ForJunk(3, 0, 0));
+            Assert.AreEqual(ExitCodes.Success, ExitCodes.ForJunk(0, 0, 0));
+            Assert.AreEqual(ExitCodes.Success, ExitCodes.ForJunk(2, 0, 3));
+            Assert.AreEqual(ExitCodes.NothingRemoved, ExitCodes.ForJunk(0, 0, 3));
+            Assert.AreEqual(ExitCodes.SomeFailed, ExitCodes.ForJunk(2, 1, 0));
+            Assert.AreEqual(ExitCodes.AllFailed, ExitCodes.ForJunk(0, 2, 0));
+            Assert.AreEqual(ExitCodes.AllFailed, ExitCodes.ForJunk(0, 1, 4));
         }
 
         [TestMethod]
@@ -399,7 +431,10 @@ namespace BulkCrapUninstallerTests
         public void Parse_OrphansCanNotBeCombinedWithLimitedSources()
         {
             StringAssert.Contains(Error("junk", "scan", "--orphans", "--sources", "registry"), "--sources");
-            Assert.IsNull(Error("junk", "scan", "--app-name", "Old", "--sources", "registry"));
+            StringAssert.Contains(Error("junk", "remove", "--app-name", "Foo", "--sources", "store", "--level", "Good", "--yes"), "--sources");
+            StringAssert.Contains(Error("junk", "scan", "--name", "Foo", "--sources", "store"), "--sources");
+            StringAssert.Contains(Error("uninstall", "--name", "Foo", "/J", "--sources", "store"), "--sources");
+            Assert.IsNull(Error("uninstall", "--name", "Foo", "--sources", "store"));
         }
 
         [TestMethod]
