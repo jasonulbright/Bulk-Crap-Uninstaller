@@ -6,7 +6,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Threading;
 using Klocman.Extensions;
 using Klocman.Tools;
@@ -103,6 +106,7 @@ namespace UninstallTools.Uninstaller
             {
                 ProcessStartInfo startInfo = null;
                 string fallBack = null;
+                var runNsisFromCopy = false;
 
                 if (allowWinget && entry.UninstallerKind == UninstallerType.Winget && !string.IsNullOrEmpty(entry.WingetProductCode))
                 {
@@ -143,8 +147,7 @@ namespace UninstallTools.Uninstaller
                         startInfo = ProcessTools.SeparateArgsFromCommand(entry.UninstallString).ToProcessStartInfo();
                         Debug.Assert(!startInfo.FileName.Contains(' ') || File.Exists(startInfo.FileName));
 
-                        if (entry.UninstallerKind == UninstallerType.Nsis && !safeMode)
-                            UpdateNsisStartInfo(startInfo, entry.DisplayName);
+                        runNsisFromCopy = entry.UninstallerKind == UninstallerType.Nsis && !safeMode;
                     }
                     catch (FormatException)
                     {
@@ -174,7 +177,7 @@ namespace UninstallTools.Uninstaller
                 if (startInfo != null)
                 {
                     startInfo.UseShellExecute = true;
-                    return ProcessStarter(startInfo);
+                    return StartAndCleanUpCopy(startInfo, runNsisFromCopy ? UpdateNsisStartInfo(startInfo) : null);
                 }
 
                 // Cant do shit, capt'n
@@ -313,26 +316,125 @@ namespace UninstallTools.Uninstaller
         ///     Check if NSIS needs to be executed directly to get the return code. If yes, update the ProcessStartInfo
         ///     http://nsis.sourceforge.net/Docs/AppendixD.html#errorlevels
         /// </summary>
-        private static void UpdateNsisStartInfo(ProcessStartInfo startInfo, string entryName)
+        /// <returns>
+        ///     Folder that holds the copy of the uninstaller, to be deleted after the run. Null if the command was not changed.
+        /// </returns>
+        private static string UpdateNsisStartInfo(ProcessStartInfo startInfo)
         {
             var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));
             if (!string.IsNullOrEmpty(startInfo.Arguments) // Only works reliably if uninstaller doesn't use any Arguments already.
                                                            // Filter out non-standard uninstallers that might pose problems
                 || !Path.GetFileNameWithoutExtension(startInfo.FileName).Contains("uninst", StringComparison.InvariantCultureIgnoreCase)
                 || (dirName != null && dirName.Equals("uninstall", StringComparison.InvariantCultureIgnoreCase)))
-                return;
-
-            var newName = PathTools.SanitizeFileName(entryName);
-            if (newName.Length > 8) newName = newName.Substring(0, 8);
-            newName += "_" + Path.GetFileName(startInfo.FileName);
+                return null;
 
             var originalDirectory = Path.GetDirectoryName(startInfo.FileName)?.TrimEnd('\\');
             Debug.Assert(originalDirectory != null);
-            startInfo.Arguments = "_?=" + originalDirectory;
 
-            var tempPath = Path.Combine(Path.GetTempPath(), newName);
-            File.Copy(startInfo.FileName, tempPath, true);
+            // Every run gets its own folder, so that entries with similar names do not overwrite each other's copy
+            var copyFolder = Path.Combine(Path.GetTempPath(), NsisCopyFolderPrefix + Guid.NewGuid().ToString("N").Substring(0, 12));
+            var tempPath = Path.Combine(copyFolder, Path.GetFileName(startInfo.FileName));
+            try
+            {
+                Directory.CreateDirectory(copyFolder);
+                File.Copy(startInfo.FileName, tempPath, true);
+            }
+            catch
+            {
+                DeleteNsisCopyFolder(copyFolder);
+                throw;
+            }
+
+            startInfo.Arguments = "_?=" + originalDirectory;
             startInfo.FileName = tempPath;
+            return copyFolder;
+        }
+
+        private const string NsisCopyFolderPrefix = "BCU";
+
+        private static readonly Regex NsisCopyFolderName = new("^BCU[0-9a-f]{12}\\z", RegexOptions.CultureInvariant);
+
+        private static readonly ConditionalWeakTable<Process, string> CopyFolders = new();
+
+        /// <summary>
+        ///     Delete the copy of the NSIS uninstaller that the process runs from, if it has one. The exit event
+        ///     does not fire for a process object that was disposed before the process ended, for example after
+        ///     the process was stopped, so the caller that ends the run calls this as well.
+        /// </summary>
+        internal static void CleanUpNsisCopy(Process process)
+        {
+            if (process != null && CopyFolders.TryGetValue(process, out var folder))
+                DeleteNsisCopyFolder(folder);
+        }
+
+        private static Process StartAndCleanUpCopy(ProcessStartInfo startInfo, string copyFolder)
+        {
+            if (copyFolder == null)
+                return ProcessStarter(startInfo);
+
+            Process process = null;
+            try
+            {
+                process = ProcessStarter(startInfo);
+            }
+            finally
+            {
+                if (process == null)
+                    DeleteNsisCopyFolder(copyFolder);
+            }
+
+            if (process == null)
+                return null;
+
+            CopyFolders.AddOrUpdate(process, copyFolder);
+            try
+            {
+                process.Exited += (_, _) => DeleteNsisCopyFolder(copyFolder);
+                // Raises the event at once if the process has already exited
+                process.EnableRaisingEvents = true;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+            {
+                // Best effort, the copy stays in the temporary folder
+                Trace.WriteLine("Could not watch the NSIS uninstaller copy for cleanup: " + ex.Message);
+            }
+            return process;
+        }
+
+        /// <summary>
+        ///     Delete a folder made for a copy of an NSIS uninstaller. Only a folder of that kind directly in the temporary
+        ///     folder is deleted. A locked file gets a few more tries, for example while a virus scanner still holds it.
+        /// </summary>
+        /// <returns>True if the folder does not exist afterwards.</returns>
+        internal static bool DeleteNsisCopyFolder(string folder)
+        {
+            try
+            {
+                var full = Path.GetFullPath(folder).TrimEnd('\\', '/');
+                var parent = Path.GetDirectoryName(full);
+                if (parent == null || !NsisCopyFolderName.IsMatch(Path.GetFileName(full)) ||
+                    !PathTools.PathsEqual(parent, Path.GetTempPath().TrimEnd('\\', '/')))
+                    return false;
+
+                for (var attempt = 0; attempt < 10; attempt++)
+                {
+                    try
+                    {
+                        if (Directory.Exists(full))
+                            Directory.Delete(full, true);
+                        return true;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        Thread.Sleep(300);
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                Trace.WriteLine("Invalid NSIS copy folder: " + ex.Message);
+            }
+            return false;
         }
 
         /// <summary>
