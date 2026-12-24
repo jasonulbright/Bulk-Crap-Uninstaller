@@ -20,6 +20,7 @@ namespace UninstallTools.Factory
                 RemovalCodes.DependenciesUnknown => Localisation.StoreApps_ErrorDependenciesUnknown,
                 RemovalCodes.OtherUsersNotListed => Localisation.StoreApps_ErrorOtherUsersNotListed,
                 RemovalCodes.TimedOut => Localisation.StoreApps_ErrorTimedOut,
+                RemovalCodes.DeprovisionFailed => Localisation.StoreApps_ErrorDeprovisionFailed,
                 _ => null
             };
             return text != null;

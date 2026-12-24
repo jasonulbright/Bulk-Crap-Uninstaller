@@ -31,12 +31,16 @@ namespace UninstallTools.Factory
         /// the packages of other users, the current user is listed instead and a message says so.
         /// </summary>
         /// <param name="allUsers">List the packages of all users.</param>
+        /// <param name="includeComponents">Also list framework, resource and optional packages.</param>
         /// <param name="runHelper">Runs the helper with the given arguments. Never called for a missing helper.</param>
-        public static StoreAppScanResult Scan(bool allUsers, Func<string, FactoryTools.HelperRunResult> runHelper)
+        public static StoreAppScanResult Scan(bool allUsers, bool includeComponents, Func<string, FactoryTools.HelperRunResult> runHelper)
         {
             var result = new StoreAppScanResult();
 
-            string[] commands = allUsers ? ["query --scope all", "query", "/query"] : ["query", "/query"];
+            var suffix = includeComponents ? " --components" : "";
+            string[] commands = allUsers
+                ? ["query --scope all" + suffix, "query" + suffix, "/query"]
+                : ["query" + suffix, "/query"];
             var restrictedToCurrentUser = false;
             FactoryTools.HelperRunResult run = null;
 
@@ -48,7 +52,7 @@ namespace UninstallTools.Factory
                 if (run.Started && run.Finished && !isProtocol && run.ExitCode == BadArgumentsExitCode)
                     continue; // The helper does not know this command
 
-                if (run.Started && run.Finished && isProtocol && run.ExitCode != 0 && command.Contains("--scope all"))
+                if (run.Started && run.Finished && isProtocol && run.ExitCode != 0 && command.StartsWith("query --scope all", StringComparison.Ordinal))
                 {
                     var error = StoreAppProtocol.Read(run.Output).Error;
                     if (error?.Kind == "AccessDenied")

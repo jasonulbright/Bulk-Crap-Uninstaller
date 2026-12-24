@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace StoreApps
 {
@@ -19,8 +20,13 @@ namespace StoreApps
             return RemovalPlanner.Plan(fullName, scope, inventory.Packages, currentUserSid, inventory.Dropped, inventory.AllUsersListed);
         }
 
+        /// <param name="deprovision">
+        /// After a successful removal for all users, also stop Windows from installing the package family for new
+        /// users. Ignored if the package is not provisioned, or if another non-resource package of the family is still installed or
+        /// staged, because new users should keep getting that one. A removal that failed is never followed by this.
+        /// </param>
         public static RemovalOutcome Run(IPackageCatalog catalog, IPackageRemover remover, string fullName,
-            RemovalScope scope, string currentUserSid, TimeSpan timeout)
+            RemovalScope scope, string currentUserSid, TimeSpan timeout, bool deprovision = false)
         {
             var inventory = Inventory.Load(catalog);
             var plan = Plan(inventory, fullName, scope, currentUserSid);
@@ -29,7 +35,22 @@ namespace StoreApps
 
             try
             {
-                return remover.Remove(plan.FullName, scope, timeout);
+                var outcome = remover.Remove(plan.FullName, scope, timeout);
+                if (!outcome.IsSuccess || !deprovision || scope != RemovalScope.AllUsers || !plan.Package.IsProvisioned)
+                    return outcome;
+
+                var familyHasOtherPackages = inventory.Packages.Any(p =>
+                    p.Kind != PackageKind.Resource
+                    && !string.Equals(p.FullName, plan.FullName, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(p.FamilyName, plan.Package.FamilyName, StringComparison.OrdinalIgnoreCase));
+                if (familyHasOtherPackages)
+                    return outcome;
+
+                var deprovisioned = remover.Deprovision(plan.Package.FamilyName, timeout);
+                return deprovisioned.IsSuccess
+                    ? outcome
+                    : new RemovalOutcome(RemovalResult.Failed, RemovalCodes.DeprovisionFailed,
+                        $"{StoreAppProtocol.FormatHResult(deprovisioned.HResult)} {deprovisioned.ErrorText}".Trim());
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {

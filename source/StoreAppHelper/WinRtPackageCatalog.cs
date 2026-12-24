@@ -38,10 +38,12 @@ namespace StoreAppHelper
                 throw new UnauthorizedAccessException(ex.Message, ex);
             }
 
+            var provisioned = new HashSet<string>(ListProvisionedFamilies(), StringComparer.OrdinalIgnoreCase);
+
             var results = new List<PackageRecord>();
             foreach (var package in packages)
             {
-                var record = TryCreateRecord(package, packageManager, scope == QueryScope.AllUsers, lightweight);
+                var record = TryCreateRecord(package, packageManager, scope == QueryScope.AllUsers, lightweight, provisioned);
                 if (record != null)
                     results.Add(record);
                 else
@@ -50,9 +52,27 @@ namespace StoreAppHelper
             return results;
         }
 
-        public IReadOnlyList<string> ListProvisionedFamilies() => Array.Empty<string>();
+        /// <summary>
+        /// Needs Windows 10 2004 and administrator rights. An empty list is returned if the call is not possible.
+        /// </summary>
+        public IReadOnlyList<string> ListProvisionedFamilies()
+        {
+            try
+            {
+                return new PackageManager().FindProvisionedPackages()
+                    .Select(p => p.Id.FamilyName)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
+            catch (Exception ex) when (ex is SystemException or MissingMethodException)
+            {
+                Klocman.LogWriter.WriteExceptionToLog(ex);
+                return Array.Empty<string>();
+            }
+        }
 
-        private static PackageRecord TryCreateRecord(Package package, PackageManager packageManager, bool includeUsers, bool lightweight)
+        private static PackageRecord TryCreateRecord(Package package, PackageManager packageManager, bool includeUsers, bool lightweight,
+            ISet<string> provisioned)
         {
             try
             {
@@ -78,6 +98,7 @@ namespace StoreAppHelper
                     DependsOn = dependencies ?? Array.Empty<string>(),
                     DependenciesKnown = dependencies != null,
                     Users = includeUsers ? ListUsers(packageManager, id.FullName) : Array.Empty<PackageUser>(),
+                    IsProvisioned = provisioned.Contains(id.FamilyName),
                     IsDisabled = package.Status.Disabled,
                     IsNotAvailable = package.Status.NotAvailable
                 };
