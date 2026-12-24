@@ -1983,6 +1983,15 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Close this window when done.
+        /// </summary>
+        internal static string UninstallProgressWindow_AutoClose {
+            get {
+                return ResourceManager.GetString("UninstallProgressWindow_AutoClose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Putting PC to sleep in {0}s. Uncheck the sleep checkbox to cancel..
         /// </summary>
         internal static string UninstallProgressWindow_StatusPuttingToSleepInSeconds {
