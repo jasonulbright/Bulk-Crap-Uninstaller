@@ -320,6 +320,14 @@ namespace BCU_console
                    "No leftovers were removed, because files of an application that is missing from the list would look like leftovers.";
         }
 
+        /// <summary>
+        ///     The text for a scan that only lists items, from the text of <see cref="IncompleteScanProblem" />.
+        ///     The items are not removed, but they must not be removed by hand either.
+        /// </summary>
+        public static string ScanWarning(string incompleteScanProblem) =>
+            incompleteScanProblem?.Replace("No leftovers were removed, because",
+                "Do not remove the listed items, because");
+
         /// <summary>Items at or above the minimum level, described, with protected ones marked.</summary>
         public static List<JunkItemReport> Scan(IEnumerable<IJunkResult> found, ConfidenceLevel minimumLevel,
             IEnumerable<ApplicationUninstallerEntry> installed = null, bool checkRegistryReferences = false)

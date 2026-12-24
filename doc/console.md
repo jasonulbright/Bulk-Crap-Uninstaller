@@ -207,7 +207,7 @@ if ($result.ExitCode -eq 0) { $result.Matched | Format-Table DisplayName, Comman
 | 3 | AllFailed | Every selected uninstaller failed, or none was run. |
 | 4 | AmbiguousMatch | The selection matched more than one application and `--all` was not given. Nothing changed. |
 | 5 | NothingRemoved | `junk remove` found items, and every one that was not already removed is protected (system folders, drive roots, files of installed applications). Nothing was removed and protected items remain. |
-| 6 | IncompleteScan | A source of installed applications could not be read. It threw an error, or its helper program is missing, failed or timed out. A winget scan that was asked for could not finish. The list of installed applications is incomplete. `junk remove` stops before it looks for leftovers, also with `--dry-run`. `uninstall` with `/J` skips the leftover cleanup. Without elevation some sources cannot be read at all. So this code can mean that `junk remove --dry-run` needs an elevated prompt. |
+| 6 | IncompleteScan | A source of installed applications could not be read. It threw an error, or its helper program is missing, failed or timed out. A winget scan that was asked for could not finish. The list of installed applications is incomplete. `junk remove` stops before it looks for leftovers, also with `--dry-run`. `uninstall` with `/J` skips the leftover cleanup. `junk scan` still lists its items, for review, and exits with 6. Without elevation some sources cannot be read at all. So this code can mean that `junk scan` or `junk remove --dry-run` needs an elevated prompt. |
 | 13 | UnexpectedError | Unexpected error. |
 | 87 | InvalidSyntax | Invalid command, option, option value or file. Earlier versions used 1. |
 | 740 | NotElevated | The command needs administrator rights and the tool did not start elevated. |
@@ -227,7 +227,7 @@ The program does not ask for elevation when it starts. Each command checks what 
 |---|---|
 | `help`, `--version`, `list`, `export`, `uninstall` with `/N`, `junk scan`, `junk remove` with `--dry-run` (see below) | `uninstall` without `/N`, `junk remove` without `--dry-run` |
 
-A command that needs elevation and does not have it exits with 740 before it scans. `junk remove --dry-run` and `junk scan` start without elevation, but the helper programs `ScriptHelper.exe` and `StoreAppHelper.exe` ask for elevation. Without it those two sources fail, so an unelevated `junk remove --dry-run` exits with 6. Without elevation, some applications and details cannot be read. The tool prints a note, and the JSON field `Elevated` is `false`.
+A command that needs elevation and does not have it exits with 740 before it scans. The commands in the left column are not stopped for missing elevation, but the helper programs ask for elevation (see [Helper programs](#helper-programs)). Without it their sources fail. `junk scan` and `junk remove --dry-run` then exit with 6, so run them from an elevated prompt to get a complete result. The other commands in the left column print a warning, and `uninstall` with `/J` exits with 6. Without elevation, some applications and details cannot be read. The tool prints a note, and the JSON field `Elevated` is `false`.
 
 Store apps of other users are listed only when the tool is elevated. The console removes a Store app for the current user only. To remove it for all users, use the BCU window, see [package-managers.md](package-managers.md).
 
@@ -249,7 +249,7 @@ BCU-console junk remove --orphans --level=<Level> (--yes | --dry-run)
 The scan options (`--winget`, `--store-components`, `--exclude-dir`) are valid with `junk scan`. `--sources` is not valid with any `junk` command.
 
 ### junk scan
-It only reads and deletes nothing. It lists the leftover files and registry entries with their confidence, score and reasons. Without `--level` every item is listed. For `--orphans` the scan lists `Good` and above. Items that `junk remove` would refuse are listed with the status `Protected`. Items of a named application are for review: to remove them, use the BCU window, not `junk remove`.
+It only reads and deletes nothing. It lists the leftover files and registry entries with their confidence, score and reasons. If a source of installed applications failed, the items are still listed, but the exit code is 6 and the message says not to remove them: items of an application that is missing from the list can look like leftovers. Without `--level` every item is listed. For `--orphans` the scan lists `Good` and above. Items that `junk remove` would refuse are listed with the status `Protected`. Items of a named application are for review: to remove them, use the BCU window, not `junk remove`.
 
 ### junk remove
 `junk remove` deletes only one kind of leftover: folders in the program folders that no installed application owns. It needs `--orphans`.
@@ -299,7 +299,7 @@ BCU-console reads some sources through small helper programs. They must be in th
 | `UninstallerAutomatizer.exe` | Quiet automation of loud uninstallers |
 | `UniversalUninstaller.exe` | Entries that are removed by deleting a folder |
 
-A normal installation or the published folder holds all of them. Copy the whole folder, not only `BCU-console.exe`: it will not start without its libraries. If you copy the console without the helper programs, the scan does not fail. It lists fewer applications, because each missing helper silently removes its source.
+A normal installation or the published folder holds all of them. Copy the whole folder, not only `BCU-console.exe`: it will not start without its libraries. If you copy the console without the helper programs, `list` and `export` still run, but they list fewer applications. A missing `ScriptHelper.exe`, `StoreAppHelper.exe`, `SteamHelper.exe` or `OculusHelper.exe` is a failed source: a warning is printed and the junk commands exit with 6. A missing `WinUpdateHelper.exe` silently removes the Windows updates. Without `UninstallerAutomatizer.exe` the quiet automation does not work, and without `UniversalUninstaller.exe` the entries that are removed by deleting a folder do not work.
 
 For `junk remove` this is dangerous, because a missing source makes an installed application look uninstalled. The junk commands treat a missing helper as an incomplete scan and exit with 6 instead of removing anything.
 
