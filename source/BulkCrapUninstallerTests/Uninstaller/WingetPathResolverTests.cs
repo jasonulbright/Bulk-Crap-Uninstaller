@@ -40,13 +40,16 @@ namespace BulkCrapUninstallerTests.Uninstaller
         [DataRow(@"bin;tools\sub")]
         public void Resolve_CurrentDirectoryOrRelativePathEntry_IsNotSearched(string path)
         {
-            var planted = new[]
+            // Every way a relative entry could be read: as written, against the process directory,
+            // and against the injected current directory
+            var planted = new List<string> { Path.Combine(Work, "winget.exe"), "winget.exe", @".\winget.exe" };
+            foreach (var relative in new[] { "bin", @"tools\sub" })
             {
-                Path.Combine(Work, "winget.exe"),
-                Path.Combine(Work, "bin", "winget.exe"),
-                Path.Combine(Work, "tools", "sub", "winget.exe"),
-                @"winget.exe"
-            };
+                planted.Add(Path.Combine(relative, "winget.exe"));
+                planted.Add(Path.GetFullPath(Path.Combine(relative, "winget.exe")));
+                planted.Add(Path.Combine(Work, relative, "winget.exe"));
+            }
+            planted.Add(Path.GetFullPath("winget.exe"));
 
             Assert.IsNull(Resolve(path, planted));
         }
