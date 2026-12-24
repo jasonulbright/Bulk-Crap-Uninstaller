@@ -706,9 +706,8 @@ namespace BulkCrapUninstaller.Functions
                 try
                 {
                     var filename = ProcessTools.SeparateArgsFromCommand(line);
-                    filename.FileName = Path.GetFullPath(filename.FileName);
-                    if (!File.Exists(filename.FileName))
-                        throw new IOException(Localisable.Error_FileNotFound);
+                    filename.FileName = ResolveExternalCommandFile(filename.FileName)
+                                        ?? throw new IOException(Localisable.Error_FileNotFound);
                     filename.ToProcessStartInfo().StartAndWait();
                 }
                 catch (Exception ex)
@@ -719,6 +718,40 @@ namespace BulkCrapUninstaller.Functions
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+
+        /// <summary>
+        /// Get the full path of the program of an external command, or null if there is no such file.
+        /// A full path must exist. Any other name is looked up like the command prompt does:
+        /// in the current directory, in PATH and in App Paths, with the extensions from PATHEXT when the name has none.
+        /// </summary>
+        internal static string ResolveExternalCommandFile(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return null;
+
+            fileName = Environment.ExpandEnvironmentVariables(fileName.Trim().Trim('"').Trim());
+            if (fileName.Length == 0) return null;
+
+            if (Path.IsPathFullyQualified(fileName))
+                return File.Exists(fileName) ? Path.GetFullPath(fileName) : null;
+
+            var candidates = new List<string> { fileName };
+            if (!Path.HasExtension(fileName))
+            {
+                var extensions = Environment.GetEnvironmentVariable("PATHEXT");
+                if (string.IsNullOrWhiteSpace(extensions)) extensions = ".COM;.EXE;.BAT;.CMD";
+                candidates.AddRange(extensions.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(x => fileName + x));
+            }
+
+            foreach (var candidate in candidates)
+            {
+                var result = PathTools.GetFullPathOfExecutable(candidate);
+                if (!string.IsNullOrEmpty(result) && File.Exists(result))
+                    return Path.GetFullPath(result);
+            }
+
+            return null;
         }
 
         /// <summary>
