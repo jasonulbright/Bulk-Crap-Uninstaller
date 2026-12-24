@@ -379,15 +379,18 @@ namespace UninstallTools.Uninstaller
             var retry = false;
             var useOwnUninstaller = false;
             var startAgain = false;
+            var started = false;
             try
             {
                 var processSnapshot = Process.GetProcesses().Select(x => x.Id).ToArray();
 
+                // Only the retry runs the command unchanged (safe mode). The first run uses the changed command.
                 using (var uninstaller = UninstallManager.RunUninstaller(UninstallerEntry, options.PreferQuiet,
-                           options.Simulate, _canRetry, !_skipWinget, out var usedWinget, true))
+                           options.Simulate, !_canRetry, !_skipWinget, out var usedWinget, true))
                 {
                     // Can be null during simulation
                     if (uninstaller == null) return;
+                    started = true;
 
                     if (options.PreferQuiet && UninstallerEntry.QuietUninstallPossible)
                     {
@@ -579,6 +582,13 @@ namespace UninstallTools.Uninstaller
             {
                 error = ex;
                 Trace.WriteLine(@$"Exception when uninstalling {UninstallerEntry.DisplayName}: {ex}");
+
+                // The changed NSIS command needs a copy of the uninstaller and can fail to start for that
+                // reason alone. The registered command has not run yet, so it gets its turn.
+                if (!started && ex is not NoWayToUninstallException &&
+                    UninstallerEntry.UninstallerKind == UninstallerType.Nsis &&
+                    !(options.PreferQuiet && UninstallerEntry.QuietUninstallPossible))
+                    retry = true;
             }
             finally
             {
