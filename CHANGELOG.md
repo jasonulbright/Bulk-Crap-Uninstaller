@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Wrap the captions of the Store app and winget check boxes on the detection settings page instead of clipping them. The English caption of the winget source agreement option needed 428 pixels in a 397 pixel wide page, and 19 of 23 languages were clipped. A test measures every language.
 - Count the registry as using a folder when it appears in a service ImagePath, in the shell command of a file type or in an App Paths entry (default and Path values), so an orphan folder referenced there is protected. The console junk scan reads these places in the same cached pass.
 - Keep a running total of the size sent to the Recycle Bin per drive during one junk removal run (graphical and console) and refuse an item that would push the total over the capacity of the bin, so the shell does not purge items deleted earlier in the same run.
 - Pass the release tag name to the winget publish workflow through an environment variable instead of expanding it inside the script. A test rejects event expressions inside workflow script lines.
