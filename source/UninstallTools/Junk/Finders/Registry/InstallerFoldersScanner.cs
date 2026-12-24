@@ -16,26 +16,35 @@ namespace UninstallTools.Junk.Finders.Registry
     {
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            var installLocation = target.InstallLocation;
-            if (string.IsNullOrEmpty(installLocation)) yield break;
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong) yield break;
 
             using (var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
                 @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\Folders"))
             {
                 if (key == null) yield break;
 
-                foreach (var valueName in key.GetValueNames())
-                {
-                    if (!PathTools.SubPathIsInsideBasePath(installLocation, valueName, true, true)) continue;
-
-                    var node = new RegistryValueJunk(key.Name, valueName, target, this);
-                    node.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-
-                    if (GetOtherInstallLocations(target).Any(x => PathTools.SubPathIsInsideBasePath(x, valueName, true, true)))
-                        node.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
-
+                foreach (var node in FindMatchingValues(target, key.Name, key.GetValueNames()))
                     yield return node;
-                }
+            }
+        }
+
+        internal IEnumerable<IJunkResult> FindMatchingValues(ApplicationUninstallerEntry target, string keyName, IEnumerable<string> valueNames)
+        {
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong) yield break;
+
+            var installLocation = target.InstallLocation;
+
+            foreach (var valueName in valueNames)
+            {
+                if (!PathTools.SubPathIsInsideBasePath(installLocation, valueName, true, true)) continue;
+
+                var node = new RegistryValueJunk(keyName, valueName, target, this);
+                node.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+
+                if (GetOtherInstallLocations(target).Any(x => PathTools.SubPathIsInsideBasePath(x, valueName, true, true)))
+                    node.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
+
+                yield return node;
             }
         }
 

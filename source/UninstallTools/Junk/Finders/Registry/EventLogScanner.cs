@@ -18,7 +18,7 @@ namespace UninstallTools.Junk.Finders.Registry
     {
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            if (string.IsNullOrEmpty(target.InstallLocation)) yield break;
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong) yield break;
 
             var otherUninstallers = GetOtherUninstallers(target).ToList();
 
@@ -37,20 +37,34 @@ namespace UninstallTools.Junk.Finders.Registry
                 {
                     using (var subkey = key.OpenSubKey(result))
                     {
-                        var exePath = subkey?.GetStringSafe("EventMessageFile");
-                        if (string.IsNullOrEmpty(exePath) || !PathTools.SubPathIsInsideBasePath(target.InstallLocation, Path.GetDirectoryName(exePath), true, false)) continue;
+                        if (subkey == null) continue;
 
-                        var node = new RegistryKeyJunk(subkey.Name, target, this);
-                        // Already matched names above
-                        node.Confidence.Add(ConfidenceRecords.ProductNamePerfectMatch);
-
-                        if (otherUninstallers.Any(x => PathTools.SubPathIsInsideBasePath(x.InstallLocation, Path.GetDirectoryName(exePath), true, false)))
-                            node.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
-
-                        yield return node;
+                        var node = TryCreateNode(target, otherUninstallers, subkey.Name, subkey.GetStringSafe("EventMessageFile"));
+                        if (node != null)
+                            yield return node;
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// The event source key was already matched by name. It is offered if its message file is inside the install location.
+        /// </summary>
+        internal RegistryKeyJunk TryCreateNode(ApplicationUninstallerEntry target, IEnumerable<ApplicationUninstallerEntry> otherUninstallers,
+            string keyName, string eventMessageFile)
+        {
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong) return null;
+
+            if (string.IsNullOrEmpty(eventMessageFile) || !PathTools.SubPathIsInsideBasePath(target.InstallLocation, Path.GetDirectoryName(eventMessageFile), true, false))
+                return null;
+
+            var node = new RegistryKeyJunk(keyName, target, this);
+            node.Confidence.Add(ConfidenceRecords.ProductNamePerfectMatch);
+
+            if (otherUninstallers.Any(x => PathTools.SubPathIsInsideBasePath(x.InstallLocation, Path.GetDirectoryName(eventMessageFile), true, false)))
+                node.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
+
+            return node;
         }
 
         public override string CategoryName => Localisation.Junk_EventLog_GroupName;
