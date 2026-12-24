@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Klocman.Tools;
 using UninstallTools;
+using UninstallTools.Factory;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Uninstaller;
@@ -70,6 +71,12 @@ namespace BCU_console
                 return true;
             }
 
+            if (InstalledGuard.IsSharedSystemFolder(path, out var shared))
+            {
+                reason = $"is in the shared Windows or Microsoft folder \"{shared}\"";
+                return true;
+            }
+
             DirectoryInfo directory = fileJunk.Path as DirectoryInfo ?? (fileJunk.Path as FileInfo)?.Directory;
             if (directory == null)
                 return false;
@@ -95,17 +102,31 @@ namespace BCU_console
         private static string NormalizeKey(string key) => key?.Trim().Trim('\\');
 
         /// <summary>
-        ///     True when the item is a live file of an installed application: a path inside (or holding) its
-        ///     install folder, or its own uninstall key (or something inside that key).
+        ///     True when the item is, or could be, a live file of an installed application: a path inside (or
+        ///     holding) its install folder, its own uninstall key (or something inside that key), or an item with
+        ///     a folder, file, key or value name that the matcher of the junk scanners ties to the name, the publisher
+        ///     or the install folder name of any installed application.
         /// </summary>
         public static bool BelongsToInstalledApplication(IJunkResult junk,
             IEnumerable<ApplicationUninstallerEntry> installed, out string reason)
         {
             reason = null;
-            if (installed == null)
+            return installed != null && BelongsToInstalledApplication(junk, new InstalledIndex(installed), out reason);
+        }
+
+        internal static bool BelongsToInstalledApplication(IJunkResult junk, InstalledIndex index, out string reason)
+        {
+            reason = null;
+            if (index == null)
                 return false;
 
-            var apps = installed as IList<ApplicationUninstallerEntry> ?? installed.ToList();
+            var apps = index.Applications;
+
+            if (junk.Application != null && index.IsInstalled(junk.Application))
+            {
+                reason = $"is an item of the installed application \"{junk.Application.DisplayName}\"";
+                return true;
+            }
 
             if (junk is FileSystemJunk named && named.Path != null &&
                 InstalledGuard.IsNamedLikeInstalledApplication(named.Path.FullName, apps, out var namedOwner))
@@ -145,7 +166,89 @@ namespace BCU_console
                 }
             }
 
+            var names = OwnerNames(junk, apps, out var locationOwner);
+            foreach (var name in names)
+            {
+                var owner = index.FindOwner(name);
+                if (owner != null)
+                {
+                    reason = $"\"{name}\" could be the installed application \"{owner.DisplayName}\", its publisher or its folder";
+                    return true;
+                }
+            }
+
+            if (locationOwner != null)
+            {
+                reason = $"points into the folder of the installed application \"{locationOwner.DisplayName}\"";
+                return true;
+            }
+
             return false;
+        }
+
+        /// <summary>
+        ///     Every name in the item that can name its owner: folder and file names, key names, and for a
+        ///     registry value its name and the names in its data. Other kinds of items give the names in their description.
+        /// </summary>
+        private static List<string> OwnerNames(IJunkResult junk, IReadOnlyList<ApplicationUninstallerEntry> apps,
+            out ApplicationUninstallerEntry locationOwner)
+        {
+            locationOwner = null;
+            switch (junk)
+            {
+                case FileSystemJunk file when file.Path != null:
+                    return InstalledGuard.PathSegments(file.Path.FullName);
+
+                case RegistryValueJunk value:
+                    var names = InstalledGuard.KeySegments(value.FullRegKeyPath);
+                    names.AddRange(InstalledGuard.TextSegments(value.ValueName));
+                    names.AddRange(InstalledGuard.TextSegments(value.DisplayValueName));
+                    var data = InstalledGuard.ValueData(value);
+                    names.AddRange(InstalledGuard.TextSegments(data));
+                    locationOwner = OwnerOfLocationIn(data, apps);
+                    return names;
+
+                case RegistryKeyJunk key:
+                    var keyNames = InstalledGuard.KeySegments(key.FullRegKeyPath);
+                    var keyData = InstalledGuard.KeyData(key);
+                    keyNames.AddRange(InstalledGuard.TextSegments(keyData));
+                    locationOwner = OwnerOfLocationIn(keyData, apps);
+                    return keyNames;
+
+                default:
+                    var text = junk.GetDisplayName();
+                    locationOwner = OwnerOfLocationIn(text, apps);
+                    return InstalledGuard.TextSegments(text);
+            }
+        }
+
+        private static ApplicationUninstallerEntry OwnerOfLocationIn(string text, IReadOnlyList<ApplicationUninstallerEntry> apps)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return null;
+
+            foreach (var app in apps)
+            {
+                var location = app.InstallLocation?.Trim().Trim('"').TrimEnd('\\', '/');
+                if (!string.IsNullOrEmpty(location) && location.Length > 3 &&
+                    text.Contains(location, StringComparison.OrdinalIgnoreCase))
+                    return app;
+            }
+            return null;
+        }
+
+        /// <summary>
+        ///     Why leftovers can not be removed after the given failures of the scan for installed applications,
+        ///     or null when there were none. An application that the scan missed looks uninstalled, and its files look like leftovers.
+        /// </summary>
+        public static string IncompleteScanProblem(IReadOnlyCollection<FactoryFailure> failures)
+        {
+            if (failures == null || failures.Count == 0)
+                return null;
+
+            var sources = string.Join("; ", failures.Select(x => $"{x.Source} ({x.Error?.GetType().Name}: {x.Error?.Message})"));
+            return $"The list of installed applications is incomplete, because {failures.Count} source(s) could not be read: {sources}. " +
+                   "No leftovers were removed, because files of an application that is missing from the list would look like leftovers.";
         }
 
         /// <summary>Items at or above the minimum level, described, with protected ones marked.</summary>
@@ -153,10 +256,11 @@ namespace BCU_console
             IEnumerable<ApplicationUninstallerEntry> installed = null)
         {
             var result = new List<JunkItemReport>();
+            var index = installed == null ? null : new InstalledIndex(installed);
             foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= minimumLevel))
             {
                 var item = Describe(junk);
-                if (IsProtected(junk, out var reason) || BelongsToInstalledApplication(junk, installed, out reason))
+                if (IsProtected(junk, out var reason) || BelongsToInstalledApplication(junk, index, out reason))
                 {
                     item.Status = JunkStatus.Protected;
                     item.Error = "Protected: " + reason;
@@ -174,6 +278,7 @@ namespace BCU_console
             cancelled = false;
             var result = new List<JunkItemReport>();
             string backupDirectory = null;
+            var index = options.Installed == null ? null : new InstalledIndex(options.Installed);
 
             foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel))
             {
@@ -187,7 +292,7 @@ namespace BCU_console
                 result.Add(item);
 
                 if (IsProtected(junk, out var reason) ||
-                    BelongsToInstalledApplication(junk, options.Installed, out reason))
+                    BelongsToInstalledApplication(junk, index, out reason))
                 {
                     item.Status = JunkStatus.Protected;
                     item.Error = "Protected: " + reason;

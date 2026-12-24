@@ -26,6 +26,12 @@ namespace BCU_console
         /// <summary>A junk removal found items, and every one of them was protected, so nothing was removed.</summary>
         public const int NothingRemoved = 5;
 
+        /// <summary>
+        ///     A source of installed applications could not be read, so the list of installed applications is
+        ///     incomplete and no leftovers were removed.
+        /// </summary>
+        public const int IncompleteScan = 6;
+
         /// <summary>Unexpected error (ERROR_UNHANDLED_EXCEPTION is not used: 13 predates this table).</summary>
         public const int UnexpectedError = 13;
 
@@ -95,6 +101,7 @@ namespace BCU_console
                 case AllFailed: return "AllFailed";
                 case AmbiguousMatch: return "AmbiguousMatch";
                 case NothingRemoved: return "NothingRemoved";
+                case IncompleteScan: return "IncompleteScan";
                 case UnexpectedError: return "UnexpectedError";
                 case InvalidSyntax: return "InvalidSyntax";
                 case NotElevated: return "NotElevated";

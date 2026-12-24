@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Klocman.Tools;
+using UninstallTools;
+using UninstallTools.Junk.Confidence;
+
+namespace BCU_console
+{
+    /// <summary>
+    ///     Answers whether a name (of a folder, a file, a registry key or value) could be the name of an installed
+    ///     application, its publisher or its install folder. It asks the matcher of the junk scanners, so that
+    ///     whatever a scanner can tie to an application name is also recognised here, for every installed application.
+    /// </summary>
+    internal sealed class InstalledIndex
+    {
+        // The scanners do not match names of four characters or less
+        private const int MinimumContainedLength = 5;
+
+        private sealed class Probe
+        {
+            public string Text;
+            public string Lower;
+            public string Publisher;
+            public string Squashed;
+            public string Canonical;
+            public bool Generic;
+            public ApplicationUninstallerEntry App;
+        }
+
+        private readonly List<Probe> _probes = new();
+        private readonly Dictionary<string, ApplicationUninstallerEntry> _firstWords = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, ApplicationUninstallerEntry> _cache = new(StringComparer.OrdinalIgnoreCase);
+
+        public IReadOnlyList<ApplicationUninstallerEntry> Applications { get; }
+
+        public InstalledIndex(IEnumerable<ApplicationUninstallerEntry> installed)
+        {
+            Applications = installed.Where(x => x != null).ToList();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (var app in Applications)
+            {
+                var publisher = (app.PublisherTrimmed ?? string.Empty).ToLower();
+                Add(app, app.DisplayName, publisher, seen);
+                Add(app, app.DisplayNameTrimmed, publisher, seen);
+                Add(app, app.Publisher, string.Empty, seen);
+                Add(app, app.PublisherTrimmed, string.Empty, seen);
+
+                // "EA Games" next to "EA app": folders of one vendor start with the same word
+                foreach (var word in new[] { InstalledGuard.FirstWord(app.DisplayName), InstalledGuard.FirstWord(app.Publisher) })
+                {
+                    if (word != null && !ConfidenceGenerators.IsGenericName(word))
+                        _firstWords.TryAdd(word, app);
+                }
+
+                var folder = InstallFolderName(app);
+                if (folder != null)
+                    Add(app, folder, string.Empty, seen);
+            }
+        }
+
+        /// <summary>The name of the install folder, unless it says nothing about the application ("bin", "App", "1.2").</summary>
+        private static string InstallFolderName(ApplicationUninstallerEntry app)
+        {
+            if (string.IsNullOrWhiteSpace(app.InstallLocation))
+                return null;
+
+            string name;
+            try
+            {
+                var location = app.InstallLocation.Trim().Trim('"').TrimEnd('\\', '/');
+                if (PathTools.IsDriveRoot(location) || UninstallToolsGlobalConfig.IsKnownFolder(location))
+                    return null;
+                name = PathTools.GetName(location);
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or System.IO.IOException)
+            {
+                return null;
+            }
+
+            if (string.IsNullOrWhiteSpace(name) || ConfidenceGenerators.IsGenericName(name))
+                return null;
+            var canonical = InstalledGuard.Canonical(name);
+            return canonical.Length >= 4 && canonical.Any(char.IsLetter) ? name : null;
+        }
+
+        private void Add(ApplicationUninstallerEntry app, string text, string publisher, HashSet<string> seen)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return;
+
+            var lower = text.Replace('_', ' ').ToLowerInvariant().Trim();
+            var squashed = InstalledGuard.Squash(text);
+            if (squashed.Length < 3 || !seen.Add(lower + "\n" + publisher))
+                return;
+
+            _probes.Add(new Probe
+            {
+                Text = text,
+                Lower = lower,
+                Publisher = publisher,
+                Squashed = squashed,
+                Canonical = InstalledGuard.Canonical(text),
+                Generic = ConfidenceGenerators.IsGenericName(lower),
+                App = app
+            });
+        }
+
+        private HashSet<ApplicationUninstallerEntry> _set;
+
+        /// <summary>True when the entry is one of the installed applications of this index.</summary>
+        public bool IsInstalled(ApplicationUninstallerEntry app) =>
+            (_set ??= new HashSet<ApplicationUninstallerEntry>(Applications, ReferenceEqualityComparer.Instance)).Contains(app);
+
+        /// <summary>The installed application that the name could belong to, or null.</summary>
+        /// <param name="sameFirstWord">Also accept an application or publisher that only starts with the same word.</param>
+        public ApplicationUninstallerEntry FindOwner(string name, bool sameFirstWord = true)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return null;
+
+            name = name.Trim();
+            if (!sameFirstWord)
+                return FindOwnerUncached(name, false);
+
+            lock (_cache)
+            {
+                if (_cache.TryGetValue(name, out var known))
+                    return known;
+            }
+
+            var owner = FindOwnerUncached(name, true);
+            lock (_cache)
+                _cache[name] = owner;
+            return owner;
+        }
+
+        private ApplicationUninstallerEntry FindOwnerUncached(string name, bool sameFirstWord)
+        {
+            var squashed = InstalledGuard.Squash(name);
+            if (squashed.Length < 3 || !squashed.Any(char.IsLetter))
+                return null;
+
+            var canonical = InstalledGuard.Canonical(name);
+            var generic = ConfidenceGenerators.IsGenericName(name.Replace('_', ' '));
+
+            var first = InstalledGuard.FirstWord(name);
+            if (sameFirstWord && first != null && _firstWords.TryGetValue(first, out var sameVendor))
+                return sameVendor;
+
+            foreach (var probe in _probes)
+            {
+                if (InstalledGuard.NameLooksLike(name, probe.Text))
+                    return probe.App;
+
+                if (generic)
+                    continue;
+
+                if (ConfidenceGenerators.MatchStringToName(probe.Lower, probe.Publisher, name) >= 0)
+                    return probe.App;
+
+                if (!probe.Generic)
+                {
+                    // "com.spectrapdf.app" and "SpectraPDF.ExplorerCommands_x" hold the name of "Spectra PDF"
+                    if (probe.Canonical.Length >= MinimumContainedLength && squashed.Contains(probe.Canonical, StringComparison.Ordinal))
+                        return probe.App;
+                    if (canonical.Length >= MinimumContainedLength && probe.Squashed.Contains(canonical, StringComparison.Ordinal))
+                        return probe.App;
+
+                    if (ConfidenceGenerators.MatchStringToName(probe.Canonical, string.Empty, squashed) >= 0 ||
+                        ConfidenceGenerators.MatchStringToName(probe.Canonical, string.Empty, canonical) >= 0)
+                        return probe.App;
+                }
+            }
+            return null;
+        }
+    }
+}

@@ -326,6 +326,9 @@ namespace BCU_console
                 return "\"junk remove\" needs --level=<level>, there is no default. Run \"junk scan\" first to see the confidence of each item";
             if (a.NoBackup && a.BackupDir != null)
                 return "--no-backup and --backup-dir can not be combined";
+            // A folder that no uninstall entry names has no application to compare it with, so a low score is all there is
+            if (a.Orphans && a.Level < ConfidenceLevel.Good)
+                return "\"junk remove --orphans\" needs --level=Good or --level=VeryGood. Use \"junk scan --orphans --level=<level>\" to look at the items below Good";
             if (!a.Yes && !a.DryRun)
                 return "\"junk remove\" deletes files and registry entries. Pass --yes to confirm, or --dry-run to preview";
             return null;

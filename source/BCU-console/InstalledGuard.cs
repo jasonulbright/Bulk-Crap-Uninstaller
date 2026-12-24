@@ -27,45 +27,161 @@ namespace BCU_console
             return string.Join(" ", name.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
         }
 
-        /// <summary>True when the names are equal, or one contains the other.</summary>
-        public static bool NamesOverlap(string a, string b)
+        /// <summary>Lower case letters and digits only: "Spectra PDF", "spectra-pdf" and "SpectraPDF" are the same.</summary>
+        public static string Squash(string name)
         {
-            a = NormalizeName(a);
-            b = NormalizeName(b);
-            if (a.Length == 0 || b.Length == 0)
+            if (string.IsNullOrEmpty(name))
+                return string.Empty;
+            var builder = new StringBuilder(name.Length);
+            foreach (var c in name)
+            {
+                if (char.IsLetterOrDigit(c))
+                    builder.Append(char.ToLowerInvariant(c));
+            }
+            return builder.ToString();
+        }
+
+        private static readonly HashSet<string> TrailingTokens = new(StringComparer.Ordinal)
+        {
+            "x64", "x86", "x32", "amd64", "arm64", "arm", "ia64", "win32", "win64", "64bit", "32bit", "bit",
+            "ce", "community", "edition", "pro", "professional", "enterprise", "ultimate", "premium", "free", "lite",
+            "portable", "beta", "alpha", "preview", "rc", "lts", "home", "standard", "personal", "trial", "demo",
+            "release", "version", "ver", "build", "final", "user", "current", "machine", "en", "us",
+            "inc", "ltd", "llc", "gmbh", "corp", "corporation", "co", "company", "limited", "ag", "sa", "bv", "srl"
+        };
+
+        private static bool IsVersionToken(string token)
+        {
+            var i = token[0] == 'v' && token.Length > 1 ? 1 : 0;
+            if (!char.IsDigit(token[i]))
                 return false;
-            if (a == b)
-                return true;
-            return (b.Length >= MinimumNameLength && a.Contains(b, StringComparison.Ordinal)) ||
-                   (a.Length >= MinimumNameLength && b.Contains(a, StringComparison.Ordinal));
+            while (i < token.Length && char.IsDigit(token[i]))
+                i++;
+            // One trailing letter, as in "2024a"
+            return i >= token.Length - 1;
         }
 
         /// <summary>
-        ///     A folder or key name that is, or starts with, the whole name or publisher of an installed
-        ///     application ("Scooter Software" for "Scooter Software Inc.", "Beyond Compare 5" for "Beyond Compare 5").
+        ///     <see cref="Squash" /> without the version, architecture, edition and company words at the end:
+        ///     "DBeaver 26.3.1", "DBeaver CE" and "dbeaver (x64)" are all "dbeaver". The first word always stays.
+        /// </summary>
+        public static string Canonical(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return string.Empty;
+
+            var tokens = new List<string>();
+            var builder = new StringBuilder();
+            foreach (var c in name)
+            {
+                if (char.IsLetterOrDigit(c))
+                {
+                    builder.Append(char.ToLowerInvariant(c));
+                }
+                else if (builder.Length > 0)
+                {
+                    tokens.Add(builder.ToString());
+                    builder.Clear();
+                }
+            }
+            if (builder.Length > 0)
+                tokens.Add(builder.ToString());
+
+            var count = tokens.Count;
+            while (count > 1 && (TrailingTokens.Contains(tokens[count - 1]) || IsVersionToken(tokens[count - 1])))
+                count--;
+            return string.Concat(tokens.Take(count));
+        }
+
+        private static string[] Forms(string name)
+        {
+            var squashed = Squash(name);
+            var canonical = Canonical(name);
+            if (squashed.Length == 0)
+                return Array.Empty<string>();
+            return squashed == canonical ? new[] { squashed } : new[] { squashed, canonical };
+        }
+
+        /// <summary>
+        ///     True when the names are equal, or one contains the other. Case, spacing, punctuation and the
+        ///     version, architecture and edition words at the end of a name make no difference.
+        /// </summary>
+        public static bool NamesOverlap(string a, string b)
+        {
+            var left = NormalizeName(a);
+            var right = NormalizeName(b);
+            if (left.Length == 0 || right.Length == 0)
+                return false;
+            if (left == right)
+                return true;
+            if ((right.Length >= MinimumNameLength && left.Contains(right, StringComparison.Ordinal)) ||
+                (left.Length >= MinimumNameLength && right.Contains(left, StringComparison.Ordinal)))
+                return true;
+
+            foreach (var x in Forms(a))
+            {
+                foreach (var y in Forms(b))
+                {
+                    if (x == y ||
+                        (y.Length >= MinimumNameLength && x.Contains(y, StringComparison.Ordinal)) ||
+                        (x.Length >= MinimumNameLength && y.Contains(x, StringComparison.Ordinal)))
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        ///     A folder or key name that is, or starts with, the name or publisher of an installed application, or
+        ///     the other way round ("Scooter Software" for "Scooter Software Inc.", "DBeaverData" for "DBeaver 26.3.1",
+        ///     "spectrapdf" for "Spectra PDF").
         /// </summary>
         public static bool NameLooksLike(string segment, string installedName)
         {
-            segment = NormalizeName(segment);
-            installedName = NormalizeName(installedName);
-            if (segment.Length < MinimumNameLength || installedName.Length < MinimumNameLength)
+            var left = NormalizeName(segment);
+            var right = NormalizeName(installedName);
+            if (left.Length < MinimumNameLength || right.Length < MinimumNameLength)
                 return false;
-            return segment == installedName ||
-                   installedName.StartsWith(segment + " ", StringComparison.Ordinal) ||
-                   segment.StartsWith(installedName + " ", StringComparison.Ordinal);
+            if (left == right ||
+                right.StartsWith(left + " ", StringComparison.Ordinal) ||
+                left.StartsWith(right + " ", StringComparison.Ordinal))
+                return true;
+
+            foreach (var x in Forms(segment))
+            {
+                foreach (var y in Forms(installedName))
+                {
+                    if (x.Length >= MinimumNameLength && y.Length >= MinimumNameLength &&
+                        (x.StartsWith(y, StringComparison.Ordinal) || y.StartsWith(x, StringComparison.Ordinal)))
+                        return true;
+                }
+            }
+            return false;
         }
 
-        /// <summary>The installed application whose name or publisher overlaps the given name or publisher, if any.</summary>
+        /// <summary>
+        ///     The installed application whose name, publisher or install folder name overlaps the given name or
+        ///     publisher, or is tied to it by the matcher of the junk scanners. Null when there is none.
+        /// </summary>
         public static ApplicationUninstallerEntry FindConflictingApplication(string name, string publisher,
             IEnumerable<ApplicationUninstallerEntry> installed)
         {
-            foreach (var app in installed)
+            var apps = installed as IList<ApplicationUninstallerEntry> ?? installed.ToList();
+            foreach (var app in apps)
             {
                 foreach (var given in new[] { name, publisher })
                 {
                     if (NamesOverlap(given, app.DisplayName) || NamesOverlap(given, app.Publisher))
                         return app;
                 }
+            }
+
+            var index = new InstalledIndex(apps);
+            foreach (var given in new[] { name, publisher })
+            {
+                var owner = index.FindOwner(given, sameFirstWord: false);
+                if (owner != null)
+                    return owner;
             }
             return null;
         }
@@ -237,6 +353,231 @@ namespace BCU_console
                 }
             }
             return false;
+        }
+
+        private static readonly HashSet<string> SharedFolderNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Common Files", "dotnet", "NuGet", "MSBuild", "Reference Assemblies", "ModifiableWindowsApps", "WindowsApps",
+            "Internet Explorer", "Uninstall Information", "IIS", "IIS Express", "PowerShell", "Package Cache",
+            "Application Verifier", "InstallShield Installation Information", "MSECache", "PackageManagement"
+        };
+
+        /// <summary>
+        ///     True when the folder is, or is inside, a folder directly under a name root that Windows or a shared
+        ///     Microsoft component owns: every "Windows..." and "Microsoft..." folder and a fixed list (dotnet, NuGet,
+        ///     MSBuild, Reference Assemblies, ModifiableWindowsApps, ...). No uninstall entry names these folders.
+        /// </summary>
+        public static bool IsSharedSystemFolder(string path, out string folder)
+        {
+            folder = null;
+            var resolved = ResolvePath(path);
+            if (resolved == null)
+                return false;
+
+            // The deepest root decides: the Start Menu is inside AppData\Roaming\Microsoft and is not a Microsoft folder
+            var root = NameRoots.Where(r => resolved.StartsWith(r + "\\", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(r => r.Length).FirstOrDefault();
+            if (root == null)
+                return false;
+
+            var first = resolved.Substring(root.Length + 1).Split('\\')[0];
+            if (!first.StartsWith("Windows", StringComparison.OrdinalIgnoreCase) &&
+                !first.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase) &&
+                !SharedFolderNames.Contains(first))
+                return false;
+
+            folder = first;
+            return true;
+        }
+
+        // Names of folders and keys that say where an item is, not whose it is
+        private static readonly HashSet<string> StructuralNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Users", "Public", "Default", "Desktop", "Documents", "Program Files", "Program Files (x86)", "ProgramData",
+            "AppData", "Local", "LocalLow", "Roaming", "Temp", "Tmp", "Start Menu", "Programs", "Startup",
+            "HKEY_LOCAL_MACHINE", "HKEY_CURRENT_USER", "HKEY_USERS", "HKEY_CLASSES_ROOT", "HKEY_CURRENT_CONFIG",
+            "HKLM", "HKCU", "HKU", "HKCR", "SOFTWARE", "WOW6432Node", "Classes", "SYSTEM", "CurrentControlSet",
+            "ControlSet001", "ControlSet002", "Control", "Services", "CurrentVersion", "CLSID", "Interface", "TypeLib"
+        };
+
+        private static IReadOnlyList<string> _profileRoots;
+
+        private static IReadOnlyList<string> ProfileRoots => _profileRoots ??= new[]
+            {
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                Environment.GetEnvironmentVariable("PUBLIC"),
+                Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory)
+            }.Where(x => !string.IsNullOrEmpty(x)).Select(ResolvePath).Where(x => x != null)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        /// <summary>
+        ///     The folder and file names of a path that can name an owner: the part below the deepest name root or
+        ///     profile folder, without structural names such as AppData. The last name is also given without its extension.
+        /// </summary>
+        public static List<string> PathSegments(string path)
+        {
+            var result = new List<string>();
+            var resolved = ResolvePath(path);
+            if (resolved == null)
+                return result;
+
+            var root = NameRoots.Concat(ProfileRoots)
+                .Where(r => resolved.StartsWith(r + "\\", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(r => r.Length).FirstOrDefault();
+            var rest = root != null ? resolved.Substring(root.Length + 1) : resolved;
+
+            var parts = rest.Split('\\', StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i < parts.Length; i++)
+            {
+                var part = parts[i];
+                if ((root == null && i == 0 && part.EndsWith(":", StringComparison.Ordinal)) || StructuralNames.Contains(part))
+                    continue;
+                result.Add(part);
+            }
+
+            if (result.Count > 0)
+                AddWithoutExtension(result, result[result.Count - 1]);
+            return result;
+        }
+
+        private static void AddWithoutExtension(List<string> list, string name)
+        {
+            var dot = name.LastIndexOf('.');
+            if (dot > 0)
+                list.Add(name.Substring(0, dot));
+        }
+
+        /// <summary>The key names of a registry path that can name an owner: all but the hive and structural keys.</summary>
+        public static List<string> KeySegments(string keyPath)
+        {
+            if (string.IsNullOrWhiteSpace(keyPath))
+                return new List<string>();
+            return keyPath.Split('\\', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim())
+                .Where(x => x.Length > 0 && !StructuralNames.Contains(x)).ToList();
+        }
+
+        private static readonly char[] TextSeparators = { '\\', '/', '"', '\'', ',', ';', '|', '=', '<', '>', '(', ')', '[', ']', '\t', '\r', '\n', '\0' };
+
+        /// <summary>
+        ///     The names inside free text, such as the data of a registry value or a command line: the parts
+        ///     between path separators, quotes and brackets, each also without its extension.
+        /// </summary>
+        public static List<string> TextSegments(string text)
+        {
+            var result = new List<string>();
+            if (string.IsNullOrWhiteSpace(text))
+                return result;
+
+            foreach (var raw in text.Split(TextSeparators, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var part = raw.Trim();
+                if (part.Length == 0 || StructuralNames.Contains(part) || (part.Length == 2 && part[1] == ':'))
+                    continue;
+                result.Add(part);
+                AddWithoutExtension(result, part);
+            }
+            return result;
+        }
+
+        /// <summary>Reads the data of a registry value as text. Tests replace it. Null when the value can not be read.</summary>
+        public static Func<RegistryValueJunk, string> ValueData { get; set; } = ReadValueData;
+
+        /// <summary>
+        ///     Reads the text values of a registry key and of the keys below it (two levels) as text. Tests replace it.
+        ///     Null when the key can not be read. A COM class key is named by a GUID, only its data names the owner.
+        /// </summary>
+        public static Func<RegistryKeyJunk, string> KeyData { get; set; } = ReadKeyData;
+
+        private const int MaximumValuesRead = 300;
+
+        private static string ReadKeyData(RegistryKeyJunk junk)
+        {
+            try
+            {
+                using var key = junk.OpenRegKey();
+                if (key == null)
+                    return null;
+
+                var builder = new StringBuilder();
+                var remaining = MaximumValuesRead;
+                AppendValues(key, 2, builder, ref remaining);
+                return builder.ToString();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        private static void AppendValues(Microsoft.Win32.RegistryKey key, int depth, StringBuilder builder, ref int remaining)
+        {
+            foreach (var name in key.GetValueNames())
+            {
+                if (remaining-- <= 0)
+                    return;
+                var data = key.GetValue(name, null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames);
+                if (data is string text)
+                    builder.Append(text).Append('\n');
+                else if (data is string[] many)
+                    builder.Append(string.Join("\n", many)).Append('\n');
+            }
+
+            if (depth == 0)
+                return;
+
+            foreach (var name in key.GetSubKeyNames())
+            {
+                if (remaining <= 0)
+                    return;
+                try
+                {
+                    using var sub = key.OpenSubKey(name);
+                    if (sub != null)
+                        AppendValues(sub, depth - 1, builder, ref remaining);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+                {
+                    // A key that can not be opened adds no names
+                }
+            }
+        }
+
+        /// <summary>The first word of a name in lower case, or null when it is shorter than two characters or a number.</summary>
+        public static string FirstWord(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return null;
+
+            var start = 0;
+            while (start < name.Length && !char.IsLetterOrDigit(name[start]))
+                start++;
+            var end = start;
+            while (end < name.Length && char.IsLetterOrDigit(name[end]))
+                end++;
+
+            var word = name.Substring(start, end - start).ToLowerInvariant();
+            return word.Length >= 2 && word.Any(char.IsLetter) ? word : null;
+        }
+
+        private static string ReadValueData(RegistryValueJunk junk)
+        {
+            try
+            {
+                using var key = junk.OpenRegKey();
+                var data = key?.GetValue(junk.ValueName, null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames);
+                return data switch
+                {
+                    null => null,
+                    string[] many => string.Join("\n", many),
+                    byte[] => null,
+                    _ => data.ToString()
+                };
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException)
+            {
+                return null;
+            }
         }
 
         // --- registry

@@ -57,7 +57,15 @@ BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the 
  --level a scan lists Good and above). It does not accept a selection of installed applications or a
  list file. Items inside the folder of an installed application, its uninstaller folder, its uninstall
  key, vendor or product registry key, or a folder in Program Files, AppData or ProgramData named like
- an installed application or its publisher, are reported as Protected and never deleted. To remove the
+ an installed application or its publisher, are reported as Protected and never deleted. The same goes
+ for every item with a folder, file, key or value name (or, for a registry value, data) that could name
+ an installed application, its publisher or its install folder: names are compared without case,
+ spacing, punctuation and version, architecture or edition words, and with the comparison that the
+ leftover scan itself uses. A folder or key that starts with the first word of an installed application
+ or publisher, a key whose values point into the folder of an installed application, and every item
+ that a scan finds for an application that is installed, are Protected too. Folders of Windows and of shared Microsoft components (""Windows..."",
+ ""Microsoft..."", dotnet, NuGet, MSBuild, Reference Assemblies, ModifiableWindowsApps and similar) are
+ always Protected. ""junk remove --orphans"" needs --level=Good or VeryGood. To remove the
  leftovers of an installed application, uninstall it with /J=<level>.
  ""junk scan"" also accepts selection options and a .bcul list file, and only reads.
 
@@ -148,6 +156,10 @@ Exit codes:
  3	- All of the selected uninstallers failed.
  4	- The selection matched more than one application and --all was not given.
  5	- ""junk remove"" found items but every one of them is protected (system folders, drive roots), so nothing was removed.
+ 6	- A source of installed applications could not be read, so the list of installed applications is
+	  incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
+	  with /J skips the leftover cleanup. Without elevation some sources can not be read at all, so
+	  this code can also mean that ""junk remove --dry-run"" needs an elevated prompt on this computer.
  13	- Unexpected error.
  87	- Invalid command, option, option value or file (code 1 of earlier versions).
  740	- The command needs administrator rights and the program was not started elevated.
@@ -204,6 +216,9 @@ Exit codes:
         /// <summary>Scanners chosen with --sources, null for the default set.</summary>
         private static SourceSelection _sources;
         private static bool _isElevated;
+
+        /// <summary>Sources of installed applications that failed in the last scan.</summary>
+        private static readonly List<FactoryFailure> _sourceFailures = new();
 
         private static volatile bool _cancelRequested;
         private static volatile BulkUninstallTask _activeTask;
@@ -629,6 +644,13 @@ Exit codes:
                 return Finish(report, ExitCodes.Cancelled);
 
             var junkFailures = 0;
+            var incomplete = args.JunkLevel == null ? null : JunkExecutor.IncompleteScanProblem(_sourceFailures);
+            if (incomplete != null)
+            {
+                var uninstallCode = ExitCodes.ForUninstall(task.AllUninstallersList.Select(x => x.CurrentStatus).ToList(), false, 0);
+                return Finish(report, uninstallCode == ExitCodes.Success ? ExitCodes.IncompleteScan : uninstallCode, incomplete);
+            }
+
             if (args.JunkLevel is { } junkLevel)
             {
                 // Only applications that really were uninstalled have leftovers. A failed, skipped or
@@ -760,6 +782,16 @@ Exit codes:
             if (_cancelRequested)
                 return FinishJunk(report, ExitCodes.Cancelled);
 
+            var incomplete = JunkExecutor.IncompleteScanProblem(_sourceFailures);
+            if (incomplete != null)
+            {
+                if (!_isElevated)
+                    incomplete += " Some sources can only be read with administrator rights: start BCU-console from an elevated prompt.";
+                if (isRemove)
+                    return FinishJunk(report, ExitCodes.IncompleteScan, incomplete);
+                Console.Error.WriteLine("Warning: " + incomplete.Replace("No leftovers were removed, because", "Do not remove the listed items:"));
+            }
+
             List<IJunkResult> found;
             if (args.Orphans)
             {
@@ -776,7 +808,7 @@ Exit codes:
                     var conflict = InstalledGuard.FindConflictingApplication(args.AppName, args.AppPublisher, installed);
                     if (conflict != null)
                         return Fail("junk", ExitCodes.InvalidSyntax,
-                            $"\"{args.AppName}\" matches the installed application \"{conflict.DisplayName}\" (name or publisher, ignoring case and spacing, or one contains the other). Uninstall it first, then remove its leftovers.");
+                            $"\"{args.AppName}\" matches the installed application \"{conflict.DisplayName}\" (name, publisher or install folder name; case, spacing, punctuation and version, architecture or edition words are ignored, and a name that contains the other or is a close spelling of it also matches). Uninstall it first, then remove its leftovers.");
 
                     var live = args.AppLocation == null ? null
                         : installed.FirstOrDefault(x => JunkExecutor.Overlaps(args.AppLocation, x.InstallLocation));
@@ -910,12 +942,13 @@ Exit codes:
             string previousMain = null;
 
             _scanning = true;
+            _sourceFailures.Clear();
             try
             {
                 IList<ApplicationUninstallerEntry> result;
                 if (args.PreferQuietUninstallers || args.Unattended)
                 {
-                    result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { });
+                    result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, _sourceFailures);
                 }
                 else
                 {
@@ -934,7 +967,7 @@ Exit codes:
                                             Console.WriteLine(report.Inner.Message);
                                         }
                                     }
-                                });
+                                }, _sourceFailures);
                 }
 
                 Console.WriteLine("Found {0} applications.", result.Count);

@@ -6,6 +6,7 @@ using System.Text.Json;
 using BCU_console;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
+using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
@@ -60,11 +61,21 @@ namespace BulkCrapUninstallerTests
         {
             _dir = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "cli", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_dir);
+            // No test reads the data of a registry value from the registry of this computer
+            _savedValueData = InstalledGuard.ValueData;
+            InstalledGuard.ValueData = _ => null;
+            _savedKeyData = InstalledGuard.KeyData;
+            InstalledGuard.KeyData = _ => null;
         }
+
+        private Func<RegistryValueJunk, string> _savedValueData;
+        private Func<RegistryKeyJunk, string> _savedKeyData;
 
         [TestCleanup]
         public void RemoveFixtureDir()
         {
+            InstalledGuard.ValueData = _savedValueData;
+            InstalledGuard.KeyData = _savedKeyData;
             if (Directory.Exists(_dir))
                 Directory.Delete(_dir, true);
         }
@@ -394,7 +405,7 @@ namespace BulkCrapUninstallerTests
             own.Confidence.Add(new ConfidenceRecord(20));
             var inside = new RegistryValueJunk(key + @"\Sub", "Value", null, null);
             inside.Confidence.Add(new ConfidenceRecord(20));
-            var other = new RegistryKeyJunk(key + "2", null, null);
+            var other = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\BcuFixture\Uninstall\GoneProduct", null, null);
             other.Confidence.Add(new ConfidenceRecord(20));
             var options = Options(ConfidenceLevel.Unknown, dryRun: true);
             options.Installed = new[] { InstalledApp("Obsidian", null, key.ToLowerInvariant() + @"\") };
@@ -840,5 +851,422 @@ namespace BulkCrapUninstallerTests
 
             StringAssert.EndsWith(path, @"BCU-console\junk-backup\20261223-200509");
         }
-    }
+    
+
+        // --- spelling variants, names inside other names, value names and value data
+
+        private static readonly ApplicationUninstallerEntry[] VariantApps =
+        {
+            Installed("Spectra PDF", "Spectra Software GmbH"),
+            Installed("DBeaver 26.3.1", "DBeaver Corp"),
+            Installed("WinSCP 6.7.1", "Martin Prikryl", @"C:\BcuFixtureApps\WinSCP")
+        };
+
+        [TestMethod]
+        [DataRow("Spectra PDF", "spectrapdf")]
+        [DataRow("spectra-pdf", "spectrapdf")]
+        [DataRow("DBeaver 26.3.1", "dbeaver")]
+        [DataRow("DBeaver CE", "dbeaver")]
+        [DataRow("DBeaver Community Edition (x64)", "dbeaver")]
+        [DataRow("WinSCP 6.7.1", "winscp")]
+        [DataRow("7-Zip 24.08 (x64)", "7zip")]
+        [DataRow("Mozilla Firefox (x64 en-US)", "mozillafirefox")]
+        [DataRow("Pro Tools", "protools")]
+        [DataRow("Scooter Software Inc.", "scootersoftware")]
+        [DataRow("Contoso Ltd", "contoso")]
+        [DataRow("2024", "2024")]
+        [DataRow("", "")]
+        public void Canonical_DropsPunctuationAndTrailingVersionArchitectureAndEditionWords(string name, string expected)
+        {
+            Assert.AreEqual(expected, InstalledGuard.Canonical(name));
+        }
+
+        [TestMethod]
+        [DataRow("SpectraPDF", "Spectra PDF", true)]
+        [DataRow("spectra_pdf", "Spectra PDF", true)]
+        [DataRow("DBeaver 25", "DBeaver 26.3.1", true)]
+        [DataRow("DBeaver CE", "DBeaver 26.3.1", true)]
+        [DataRow("DBeaverData", "DBeaver 26.3.1", true)]
+        [DataRow("WinSCP 5", "WinSCP 6.7.1", true)]
+        [DataRow("Gone Product 5", "WinSCP 6.7.1", false)]
+        public void NamesOverlap_IgnoresPunctuationVersionAndEdition(string given, string installed, bool expected)
+        {
+            Assert.AreEqual(expected, InstalledGuard.NamesOverlap(given, installed));
+        }
+
+        [TestMethod]
+        [DataRow("spectrapdf", "Spectra PDF", true)]
+        [DataRow("DBeaverData", "DBeaver 26.3.1", true)]
+        [DataRow("WinSCP", "WinSCP 6.7.1", true)]
+        [DataRow("WinSCP 5", "WinSCP 6.7.1", true)]
+        [DataRow("GoneProduct", "WinSCP 6.7.1", false)]
+        public void NameLooksLike_IgnoresPunctuationVersionAndEdition(string segment, string installed, bool expected)
+        {
+            Assert.AreEqual(expected, InstalledGuard.NameLooksLike(segment, installed));
+        }
+
+        [TestMethod]
+        [DataRow("SpectraPDF", "Spectra PDF")]
+        [DataRow("DBeaver 25", "DBeaver 26.3.1")]
+        [DataRow("DBeaver CE", "DBeaver 26.3.1")]
+        [DataRow("DBeaverData", "DBeaver 26.3.1")]
+        [DataRow("WinSCP 5", "WinSCP 6.7.1")]
+        [DataRow("DBeever", "DBeaver 26.3.1")]
+        [DataRow("com.spectrapdf.app", "Spectra PDF")]
+        public void FindConflictingApplication_RefusesSpellingVariantsOfInstalledApplications(string appName, string expected)
+        {
+            // Reproductions: these --app-name values listed live data of the installed applications
+            Assert.AreEqual(expected, InstalledGuard.FindConflictingApplication(appName, null, VariantApps)?.DisplayName);
+        }
+
+        [TestMethod]
+        public void FindConflictingApplication_UnrelatedName_IsAccepted()
+        {
+            Assert.IsNull(InstalledGuard.FindConflictingApplication("Gone Product 5", "Nobody Ltd", VariantApps));
+        }
+
+        [TestMethod]
+        public void InstalledIndex_FindsOwnerByNamePublisherAndInstallFolderName()
+        {
+            var index = new InstalledIndex(new[] { Installed("Editor Suite 3", "Contoso Ltd", @"C:\BcuFixtureApps\EdSuiteBin") });
+
+            Assert.IsNotNull(index.FindOwner("editorsuite"));
+            Assert.IsNotNull(index.FindOwner("Contoso"));
+            Assert.IsNotNull(index.FindOwner("EdSuiteBin"));
+            Assert.IsNotNull(index.FindOwner("com.contoso.editor"));
+            Assert.IsNull(index.FindOwner("GoneProduct"));
+            Assert.IsNull(index.FindOwner("{00000000-0000-0000-0000-000000000000}"));
+            Assert.IsNull(index.FindOwner(""));
+        }
+
+        [TestMethod]
+        public void MatchStringToName_IsTheMatcherOfTheScanners()
+        {
+            var app = Installed("DBeaver 26.3.1", "DBeaver Corp");
+            foreach (var name in new[] { "DBeaverData", "dbeaver", "DBeever", "GoneProduct", "data" })
+            {
+                Assert.AreEqual(ConfidenceGenerators.MatchStringToProductName(app, name),
+                    ConfidenceGenerators.MatchStringToName(app.DisplayNameTrimmed.ToLowerInvariant(), app.PublisherTrimmed.ToLower(), name), name);
+            }
+            Assert.IsTrue(ConfidenceGenerators.MatchStringToProductName(Installed("DBeaver 26.3.1"), "DBeaverData") >= 0);
+        }
+
+        private static IJunkResult Scored(JunkResultBase junk)
+        {
+            junk.Confidence.Add(new ConfidenceRecord(20));
+            return junk;
+        }
+
+        private List<JunkItemReport> DryRun(IEnumerable<IJunkResult> items, params ApplicationUninstallerEntry[] installed)
+        {
+            var options = Options(ConfidenceLevel.Unknown, dryRun: true);
+            options.Installed = installed;
+            return JunkExecutor.Run(items, options, () => false, out _);
+        }
+
+        [TestMethod]
+        public void Run_FoldersNamedLikeASpellingVariantOfAnInstalledProgram_AreProtected()
+        {
+            // Reproductions: %APPDATA%\spectrapdf, com.spectrapdf.app, Packages\SpectraPDF.ExplorerCommands_* and %APPDATA%\DBeaverData
+            UseFixtureRoots("Roaming", "Local");
+            try
+            {
+                var paths = new[]
+                {
+                    @"Roaming\spectrapdf", @"Roaming\com.spectrapdf.app", @"Local\Packages\SpectraPDF.ExplorerCommands_8wekyb3d8bbwe",
+                    @"Roaming\DBeaverData", @"Local\Vendor\Deep\WinSCP", @"Roaming\GoneProduct", @"Local\Packages\Gone.Product_8wekyb3d8bbwe"
+                };
+                var items = paths.Select(p => Scored(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, p)), null, null))).ToList();
+                var file = Path.Combine(_dir, "Roaming", "WinSCP.ini");
+                File.WriteAllText(file, "x");
+                items.Add(Scored(new FileSystemJunk(new FileInfo(file), null, null)));
+
+                var report = DryRun(items, VariantApps);
+
+                CollectionAssert.AreEqual(
+                    new[]
+                    {
+                        JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected,
+                        JunkStatus.WouldDelete, JunkStatus.WouldDelete, JunkStatus.Protected
+                    },
+                    report.Select(x => x.Status).ToArray());
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        public void Run_KeysNamedLikeASpellingVariantOfAnInstalledProgram_AreProtected_AtAnyDepth()
+        {
+            // Reproduction: HKCU\SOFTWARE\spectrapdf
+            var keys = new[]
+            {
+                @"HKEY_CURRENT_USER\SOFTWARE\spectrapdf",
+                @"HKEY_CURRENT_USER\Software\Classes\Applications\WinSCP.exe",
+                @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\EventLog\Application\DBeaver",
+                @"HKEY_CURRENT_USER\Software\Classes\spectrapdf.Document.1",
+                @"HKEY_CURRENT_USER\Software\Classes\Applications\GoneProduct.exe"
+            };
+
+            var report = DryRun(keys.Select(k => Scored(new RegistryKeyJunk(k, null, null))), VariantApps);
+
+            CollectionAssert.AreEqual(
+                new[] { JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.WouldDelete },
+                report.Select(x => x.Status).ToArray());
+        }
+
+        [TestMethod]
+        public void Run_RegistryValue_IsCheckedByItsNameAndItsData()
+        {
+            // Reproduction: HKLM\Software\RegisteredApplications => WinSCP, where the key itself names no application
+            const string key = @"HKEY_LOCAL_MACHINE\Software\RegisteredApplications";
+            var data = new Dictionary<string, string>
+            {
+                ["WinSCP"] = null,
+                ["FileTransferTool"] = @"Software\Martin Prikryl\WinSCP 2\Capabilities",
+                ["Launcher1"] = "\"C:\\BcuFixtureApps\\WinSCP\\bin\\tool.exe\" /open",
+                ["GoneProduct"] = @"Software\Gone Vendor\GoneProduct\Capabilities"
+            };
+            InstalledGuard.ValueData = junk => data[junk.ValueName];
+
+            var report = DryRun(data.Keys.Select(name => Scored(new RegistryValueJunk(key, name, null, null))), VariantApps);
+
+            CollectionAssert.AreEqual(
+                new[] { JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.WouldDelete },
+                report.Select(x => x.Status).ToArray());
+            StringAssert.Contains(report[0].Error, "WinSCP 6.7.1");
+            StringAssert.Contains(report[2].Error, "WinSCP 6.7.1");
+        }
+
+        [TestMethod]
+        public void Run_ItemOfAnotherKind_IsCheckedByTheNamesInItsDescription()
+        {
+            var items = new[] { new FakeJunk(@"WinSCP (""C:\Tools\unregister.exe"" /s)", 20), new FakeJunk("GoneProduct (cleanup.exe)", 20) };
+
+            var report = DryRun(items, VariantApps);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            Assert.AreEqual(JunkStatus.WouldDelete, report[1].Status);
+        }
+
+        [TestMethod]
+        public void Run_KeyNamedByAGuid_IsCheckedByItsData()
+        {
+            // Reproduction: the COM class key of the shell extension of an installed WinSCP was offered
+            const string live = @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{E15E1D68-0D1C-49F7-BEB8-812B1E00FA60}";
+            const string gone = @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{00000000-0D1C-49F7-BEB8-812B1E00FA60}";
+            InstalledGuard.KeyData = junk => junk.FullRegKeyPath == live
+                ? "Drag extension\nC:\\BcuFixtureApps\\WinSCP\\DragExt64.dll\nApartment"
+                : "Gone extension\nC:\\BcuFixtureGone\\ext.dll";
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(live, null, null)), Scored(new RegistryKeyJunk(gone, null, null)) }, VariantApps);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            Assert.AreEqual(JunkStatus.WouldDelete, report[1].Status);
+        }
+
+        [TestMethod]
+        public void Run_ItemFoundForAnInstalledApplication_IsProtected()
+        {
+            var app = Installed("Zq Tool");
+            var junk = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Classes\CLSID\{11111111-0D1C-49F7-BEB8-812B1E00FA60}", app, null);
+            var same = new RegistryKeyJunk(junk.FullRegKeyPath, Installed("Zq Tool"), null);
+
+            var report = DryRun(new[] { Scored(junk), Scored(same) }, app);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            StringAssert.Contains(report[0].Error, "Zq Tool");
+            // An entry that is not in the installed list is an uninstalled application
+            Assert.AreEqual(JunkStatus.WouldDelete, report[1].Status);
+        }
+
+        [TestMethod]
+        public void Run_FolderThatStartsWithTheFirstWordOfAnInstalledProgram_IsProtected()
+        {
+            // Reproduction: C:\Program Files\EA Games was offered at VeryGood next to an installed "EA app"
+            UseFixtureRoots("Program Files");
+            try
+            {
+                var items = new[] { "EA Games", "PackageManagement", "Bitwarden" }
+                    .Select(p => Scored(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, "Program Files", p)), null, null))).ToList();
+
+                var report = DryRun(items, Installed("EA app", "Electronic Arts"));
+
+                CollectionAssert.AreEqual(new[] { JunkStatus.Protected, JunkStatus.Protected, JunkStatus.WouldDelete },
+                    report.Select(x => x.Status).ToArray());
+                // A request by name is not refused for a shared first word alone
+                Assert.IsNull(InstalledGuard.FindConflictingApplication("EA Sports Gone", null, new[] { Installed("EA app", "Electronic Arts") }));
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        public void TextSegments_SplitsPathsQuotesAndExtensions()
+        {
+            CollectionAssert.AreEqual(new[] { "Vendor", "Tool.exe", "Tool", "open" },
+                InstalledGuard.TextSegments("\"C:\\Program Files\\Vendor\\Tool.exe\" /open"));
+            Assert.AreEqual(0, InstalledGuard.TextSegments(null).Count);
+        }
+
+        // --- shared folders of Windows and Microsoft components
+
+        [TestMethod]
+        public void Run_SharedWindowsAndMicrosoftFolders_AreProtected_WithNoInstalledApplicationNamingThem()
+        {
+            // Reproductions: listed by "junk remove --orphans" at Unknown and, for ModifiableWindowsApps, at Good
+            UseFixtureRoots("Program Files (x86)", "Program Files");
+            try
+            {
+                var paths = new[]
+                {
+                    @"Program Files (x86)\Microsoft.NET", @"Program Files (x86)\WindowsPowerShell", @"Program Files (x86)\Windows Kits\NETFXSDK",
+                    @"Program Files (x86)\Nuget", @"Program Files\ModifiableWindowsApps", @"Program Files\dotnet\shared",
+                    @"Program Files\Reference Assemblies", @"Program Files\Gone Vendor"
+                };
+                var items = paths.Select(p => Scored(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, p)), null, null))).ToList();
+
+                var report = DryRun(items);
+
+                CollectionAssert.AreEqual(
+                    Enumerable.Repeat(JunkStatus.Protected, 7).Append(JunkStatus.WouldDelete).ToArray(),
+                    report.Select(x => x.Status).ToArray());
+                Assert.IsTrue(JunkExecutor.IsProtected(items[4], out var reason));
+                StringAssert.Contains(reason, "ModifiableWindowsApps");
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        public void IsSharedSystemFolder_TheDeepestRootDecides()
+        {
+            UseFixtureRoots("Roaming", @"Roaming\Microsoft\Windows\Start Menu\Programs");
+            try
+            {
+                var shortcutFolder = Directory.CreateDirectory(Path.Combine(_dir, @"Roaming\Microsoft\Windows\Start Menu\Programs\Gone Product"));
+                var microsoft = Directory.CreateDirectory(Path.Combine(_dir, @"Roaming\Microsoft\Crypto"));
+
+                Assert.IsFalse(InstalledGuard.IsSharedSystemFolder(shortcutFolder.FullName, out _));
+                Assert.IsTrue(InstalledGuard.IsSharedSystemFolder(microsoft.FullName, out _));
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        public void Parse_JunkRemoveOrphans_NeedsGoodOrVeryGood()
+        {
+            foreach (var level in new[] { "Unknown", "Bad", "Questionable" })
+            {
+                StringAssert.Contains(Error("junk", "remove", "--orphans", "--level=" + level, "--dry-run"), "needs --level=Good");
+                StringAssert.Contains(Error("junk", "remove", "--orphans", "--level=" + level, "--yes"), "needs --level=Good");
+                Assert.IsNull(Error("junk", "scan", "--orphans", "--level=" + level));
+                Assert.IsNull(Error("junk", "remove", "--app-name", "zzz", "--level=" + level, "--dry-run"));
+            }
+            Assert.IsNull(Error("junk", "remove", "--orphans", "--level=Good", "--dry-run"));
+            Assert.IsNull(Error("junk", "remove", "--orphans", "--level=VeryGood", "--yes"));
+        }
+
+        // --- sources of installed applications that fail
+
+        private abstract class FakeSource : IIndependantUninstallerFactory
+        {
+            // The scan for installed applications finds every factory type in the process, these too
+            public static bool Armed;
+
+            public bool IsEnabled() => Armed;
+            public string DisplayName => GetType().Name;
+            public abstract IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback);
+        }
+
+        private sealed class WorkingSource : FakeSource
+        {
+            public override IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback) =>
+                new List<ApplicationUninstallerEntry> { Installed("Fixture Application") };
+        }
+
+        private sealed class ThrowingSource : FakeSource
+        {
+            public override IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback) =>
+                Armed ? throw new IOException("the store is locked") : new List<ApplicationUninstallerEntry>();
+        }
+
+        private sealed class UnconstructibleSource : FakeSource
+        {
+            public UnconstructibleSource()
+            {
+                if (Armed)
+                    throw new InvalidOperationException("the helper is missing");
+            }
+
+            public override IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback) =>
+                new List<ApplicationUninstallerEntry>();
+        }
+
+        private sealed class RecordingReporter : IErrorReporter
+        {
+            public List<Exception> Errors { get; } = new();
+            public void Report(Exception ex) => Errors.Add(ex);
+        }
+
+        [TestMethod]
+        public void RunIndependentFactories_ReportsSourcesThatThrow_AndKeepsTheOthers()
+        {
+            var types = new[] { typeof(ThrowingSource), typeof(UnconstructibleSource), typeof(WorkingSource) };
+            var failures = new List<FactoryFailure>();
+            var reporter = new RecordingReporter();
+            var savedReporter = UninstallToolsGlobalConfig.ErrorReporter;
+            var dialogsBefore = ModalDialogGuard.Count;
+            UninstallToolsGlobalConfig.ErrorReporter = reporter;
+            FakeSource.Armed = true;
+            try
+            {
+                var entries = ApplicationUninstallerFactory.RunIndependentFactories(types, _ => { }, failures);
+
+                // The failure goes to the error reporter and never to a dialog
+                Assert.AreEqual(1, reporter.Errors.Count);
+                Assert.IsInstanceOfType(reporter.Errors[0], typeof(IOException));
+
+                CollectionAssert.AreEqual(new[] { "Fixture Application" }, entries.Select(x => x.DisplayName).ToArray());
+                CollectionAssert.AreEquivalent(new[] { nameof(ThrowingSource), nameof(UnconstructibleSource) },
+                    failures.Select(x => x.Source).ToArray());
+                Assert.IsInstanceOfType(failures.Single(x => x.Source == nameof(ThrowingSource)).Error, typeof(IOException));
+
+                // Without a collection the failures are skipped as before
+                Assert.AreEqual(1, ApplicationUninstallerFactory.RunIndependentFactories(types, _ => { }, null).Count);
+                Assert.AreEqual(2, reporter.Errors.Count);
+                Assert.AreEqual(dialogsBefore, ModalDialogGuard.Count);
+            }
+            finally
+            {
+                FakeSource.Armed = false;
+                UninstallToolsGlobalConfig.ErrorReporter = savedReporter;
+            }
+        }
+
+        [TestMethod]
+        public void RunIndependentFactories_NoFailure_ReportsNothing()
+        {
+            var failures = new List<FactoryFailure>();
+            FakeSource.Armed = true;
+            try
+            {
+                ApplicationUninstallerFactory.RunIndependentFactories(new[] { typeof(WorkingSource) }, _ => { }, failures);
+                Assert.AreEqual(0, failures.Count);
+            }
+            finally { FakeSource.Armed = false; }
+        }
+
+        [TestMethod]
+        public void IncompleteScanProblem_NamesTheFailedSources_AndIsNullWithoutFailures()
+        {
+            Assert.IsNull(JunkExecutor.IncompleteScanProblem(null));
+            Assert.IsNull(JunkExecutor.IncompleteScanProblem(new List<FactoryFailure>()));
+
+            var problem = JunkExecutor.IncompleteScanProblem(new[] { new FactoryFailure("SteamFactory", new IOException("the store is locked")) });
+
+            StringAssert.Contains(problem, "SteamFactory");
+            StringAssert.Contains(problem, "the store is locked");
+            StringAssert.Contains(problem, "incomplete");
+            Assert.AreEqual("IncompleteScan", ExitCodes.Describe(ExitCodes.IncompleteScan));
+            Assert.AreEqual(6, ExitCodes.IncompleteScan);
+        }
+}
 }
