@@ -80,7 +80,6 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
-        [Ignore("See pull request 1024: the Windows directory check is case-sensitive, so a lower or upper case path is offered")]
         public void GetJunkNodeFromLocation_WindowsDirectoryWithDifferentCase_IsNotOffered()
         {
             var windows = Environment.GetEnvironmentVariable("SystemRoot");
