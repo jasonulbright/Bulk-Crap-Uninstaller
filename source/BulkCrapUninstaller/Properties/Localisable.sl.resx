@@ -767,4 +767,119 @@ Lahko poskusite onemogočiti zaznavanje sporov v Nastavitvah, toda to ni priporo
   <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
     <value>Dobrodošli pri delu z BCU različice {0}!</value>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>Odstranjevanje z orodjem winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>Za odstranjevanje prenosnih paketov raje uporabi winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>Privzeto izklopljeno. Potrebuje pregled winget. Ko je vklopljeno, se aplikacija, ki jo winget pozna kot prenosni paket, odstrani z orodjem winget, tudi če ima aplikacija lasten odstranjevalec. Če winget zavrne, na primer ker je bil paket nameščen za enega uporabnika in BCU teče kot skrbnik, BCU uporabi odstranjevalec aplikacije. Če ga aplikacija nima, se odstranitev sporoči kot neuspela.</value>
+  </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (prikaže ID winget, vir in najnovejšo različico nameščenih aplikacij)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Vpraša Upravitelja paketov Windows, katere nameščene aplikacije pozna. Branje virov potrebuje internetno povezavo. Pregled ničesar ne namesti, posodobi ali odstrani. Stolpci so privzeto skriti; za prikaz kliknite z desno tipko glavo seznama.</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>Pri odstranjevanju z orodjem winget sprejmi pogodbe virov winget</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>Privzeto izklopljeno. Ko je vklopljeno, BCU orodju winget posreduje --accept-source-agreements, kar v vašem imenu sprejme pogoje virov winget (na primer vira Microsoft Store). Ko je izklopljeno, se odstranitev, ki potrebuje pogodbo, ustavi z napako; pogoje lahko nato sami preberete in sprejmete tako, da winget zaženete v terminalu.</value>
+  </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Naslov spletnega iskanja (%s = ime aplikacije, prazno = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>To ni spletni naslov (http ali https). V uporabi ostane prej shranjeni naslov.</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
+    <value>Želite zapreti okno, ne da bi kar koli odstranili?</value>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Details" xml:space="preserve">
+    <value>Seznam zaznanih ostankov bo izgubljen. Elementi ostanejo v računalniku in jih je mogoče znova najti samo z novim pregledom.</value>
+  </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>Po končanem opravilu zapri to okno</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
+  <data name="SettingsWindow_ExcludedFolders" xml:space="preserve">
+    <value>Mape, ki jih mora iskanje aplikacij preskočiti, ena v vsaki vrstici (npr. D:\Music). Preskočene so tudi njihove podmape.</value>
+  </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>Enako kot Windows</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>Svetlo</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>Temno</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>Barvni način</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Odstrani Windows Store aplikacije</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>Windows lahko aplikacijo iz trgovine Store odstrani za enega uporabnika ali za vse uporabnike tega računalnika. Izberite, kako naj se odstranijo naslednje aplikacije.</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>Samo za račun, s katerim teče BCU ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>Za vse uporabnike tega računalnika</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - nameščeno za: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>neznano</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>Odstrani</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>Prekliči</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>Aplikacije:</value>
+  </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Sistemu Windows tudi prepreči nameščanje teh aplikacij za nove uporabnike</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>Posodobitev sistema Windows lahko aplikacijo vrne. Za poznejšo vnovično namestitev je potrebna trgovina Store ali namestitveni medij sistema Windows. To velja samo za aplikacije, ki jih Windows namesti za vsakega novega uporabnika.</value>
+  </data>
+  <data name="Settings_ScanStoreAppsAllUsers" xml:space="preserve">
+    <value>Aplikacije iz trgovine Store vseh uporabnikov (potrebuje skrbniške pravice)</value>
+  </data>
+  <data name="Settings_ScanStoreAppComponents" xml:space="preserve">
+    <value>Komponente aplikacij iz trgovine Store (paketi ogrodja, virov in izbirni paketi)</value>
+  </data>
+  <data name="Settings_ScanStoreAppsInfo" xml:space="preserve">
+    <value>Ko so aplikacije vseh uporabnikov izklopljene, so navedene samo aplikacije računa, s katerim teče BCU. Komponente, ki jih potrebujejo druge aplikacije, so prikazane kot zaščitene.</value>
+  </data>
+  <data name="StoreScanNotice_One" xml:space="preserve">
+    <value>Obvestilo pregleda: {0}</value>
+  </data>
+  <data name="StoreScanNotice_Many" xml:space="preserve">
+    <value>Pregled: število obvestil: {0}</value>
+  </data>
+  <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
+    <value>Obvestila pregleda</value>
+  </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>Obvestila pregleda...</value>
+  </data>
 </root>

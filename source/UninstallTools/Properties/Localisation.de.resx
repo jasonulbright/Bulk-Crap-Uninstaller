@@ -584,4 +584,138 @@
     <value>Könnte zu einer anderen Anwendung mit einem ähnlichen Namen gehören</value>
     <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>Dieser Eintrag wird mit winget deinstalliert, aber winget.exe wurde für den aktuellen Benutzer nicht gefunden</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>Eine einzelne Suche ergab verdächtig viele Treffer, die Übereinstimmung ist vermutlich zu weit gefasst</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>Name stimmt mit dem Namen des Installationsordners überein</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Größer als</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Kleiner als</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>Dateizuordnungen</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Winget-Paket</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Winget-Produktcode</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Winget-ID</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Winget-Quelle</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Bei winget verfügbare Version</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Die Suche nach Windows Store Programmen dauerte zu lange und wurde abgebrochen. Die Liste der Store-Apps ist unvollständig.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>Der winget-Scan wurde übersprungen, weil das winget-Hilfsprogramm fehlt. Winget-Informationen werden nicht angezeigt.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>Der winget-Scan ist fehlgeschlagen oder dauerte zu lange. Winget-Informationen werden nicht angezeigt.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget konnte seine Paketquellen nicht lesen. Winget-Paket-IDs und verfügbare Versionen werden nicht angezeigt.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>Der winget-Scan ist fehlgeschlagen ({0}). Winget-Informationen werden nicht angezeigt.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Die Suche nach Windows Store Programmen ist fehlgeschlagen ({0}). Die Liste der Store-Apps ist unvollständig.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>Der Registry-Schlüssel {0} konnte nicht gelesen werden ({1}). Die dort registrierten Anwendungen werden nicht aufgelistet.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>{0} Deinstallationsschlüssel in der Registry konnte(n) nicht gelesen werden. Die zugehörigen Anwendungen werden nicht aufgelistet.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>Zum Auflisten der Store-Apps aller Benutzer werden Administratorrechte benötigt. Es werden nur die Store-Apps des aktuellen Benutzers angezeigt.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows schützt diese App und lässt ihre Entfernung nicht zu.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>Die App wird ausgeführt. Schließen Sie sie und versuchen Sie es erneut.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Andere installierte Apps benötigen dieses Paket, daher wurde es nicht entfernt.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>Die App ist für das Konto, unter dem BCU läuft, nicht installiert. Entfernen Sie sie stattdessen für alle Benutzer.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>Das Paket ist nicht mehr installiert. Aktualisieren Sie die Liste.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows hat die Entfernung der App nicht rechtzeitig abgeschlossen. Die Entfernung kann noch abgeschlossen werden. Aktualisieren Sie die Liste, um das Ergebnis zu sehen.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Windows konnte nicht ermitteln, welche Apps dieses Paket benötigen, daher wurde es nicht entfernt.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>Die Apps anderer Benutzer konnten nicht aufgelistet werden, daher wurde die Entfernung für alle Benutzer abgelehnt. Führen Sie BCU als Administrator aus.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>Die App wurde entfernt, aber Windows kann sie weiterhin für neue Benutzer installieren.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Geltungsbereich der Store-App</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Store-Pakettyp</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Store-Paketfamilie</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Datengröße der Store-App (dieser Benutzer)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>Dieser Benutzer</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>Dieser Benutzer und {0} weitere</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Andere Benutzer ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Für keinen Benutzer installiert (nur bereitgelegt)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0} und neue Benutzer</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Framework</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Ressourcenpaket</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>Optionales Paket</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Bundle</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (Entwicklungsmodus)</value>
+  </data>
 </root>

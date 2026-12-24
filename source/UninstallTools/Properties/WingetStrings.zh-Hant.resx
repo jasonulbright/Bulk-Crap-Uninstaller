@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>winget 找不到該包</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>winget 找到多個相符的包</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>winget 需要系統管理員權限</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>winget 沒有此包的移除資訊</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>winget 啟動的移除程式失敗</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>尚未接受 winget 來源合約</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>winget 無法移除免安裝包</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>winget 無法移除一個或多個包</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>對於為單一使用者安裝的包，winget 不允許從系統管理員帳戶執行此動作</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>應用程式正在執行。請將其關閉後再試一次</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>需要重新啟動才能完成移除</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>winget 傳回錯誤代碼 {0}</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>winget 未能及時完成</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>找不到目前使用者的 winget.exe</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}。BCU 沒有用於此項目的其他移除程式</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>若要將其移除，請在未以系統管理員身分啟動的終端機中執行此命令：{0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget 未移除該包（{0}）。已改用應用程式的移除程式</value>
+  </data>
+</root>

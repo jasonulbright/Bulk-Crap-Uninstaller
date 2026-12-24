@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>winget no encontró el paquete</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>winget encontró más de un paquete que coincide</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>winget necesita derechos de administrador</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>winget no tiene información de desinstalación para este paquete</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>El desinstalador que inició winget falló</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>No se han aceptado los acuerdos de origen de winget</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>winget no pudo quitar el paquete portable</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>winget no pudo desinstalar uno o más paquetes</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>winget no permite esta acción desde una cuenta de administrador para un paquete instalado para un solo usuario</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>La aplicación se está ejecutando. Ciérrela e inténtelo de nuevo</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>Es necesario reiniciar para terminar la desinstalación</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>winget devolvió el código de error {0}</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>winget no terminó a tiempo</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>No se encontró winget.exe para el usuario actual</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. BCU no tiene otro desinstalador para esta entrada</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>Para quitarlo, ejecute este comando en un terminal que no se haya iniciado como administrador: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget no desinstaló el paquete ({0}). En su lugar se usó el desinstalador de la aplicación</value>
+  </data>
+</root>

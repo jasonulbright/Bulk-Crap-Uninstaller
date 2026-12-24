@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>winget hittade inte paketet</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>winget hittade mer än ett paket som matchar</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>winget kräver administratörsrättigheter</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>winget har ingen avinstallationsinformation för det här paketet</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>Avinstallationsprogrammet som winget startade misslyckades</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>Winget-källavtalen har inte godkänts</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>winget kunde inte ta bort det portabla paketet</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>Ett eller flera paket kunde inte avinstalleras av winget</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>winget tillåter inte den här åtgärden från ett administratörskonto för ett paket som installerades för en enskild användare</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>Appen körs. Stäng den och försök igen</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>En omstart krävs för att slutföra avinstallationen</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>winget returnerade felkod {0}</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>winget blev inte klar i tid</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>winget.exe hittades inte för den aktuella användaren</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. BCU har inget annat avinstallationsprogram för den här posten</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>Ta bort det genom att köra det här kommandot i en terminal som inte är startad som administratör: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget avinstallerade inte paketet ({0}). Appens avinstallationsprogram användes i stället</value>
+  </data>
+</root>

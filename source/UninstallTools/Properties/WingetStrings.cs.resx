@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>winget balíček nenašel</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>winget našel více než jeden odpovídající balíček</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>winget vyžaduje oprávnění správce</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>winget nemá pro tento balíček žádné informace o odinstalaci</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>Odinstalátor spuštěný nástrojem winget selhal</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>Smlouvy zdrojů winget nebyly přijaty</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>winget nemohl přenosný balíček odebrat</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>Jeden nebo více balíčků se nepodařilo pomocí winget odinstalovat</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>winget nepovoluje tuto akci z účtu správce u balíčku, který byl nainstalován pro jednoho uživatele</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>Aplikace je spuštěná. Zavřete ji a zkuste to znovu</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>K dokončení odinstalace je nutný restart</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>winget vrátil kód chyby {0}</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>winget nedokončil práci včas</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>winget.exe nebyl pro aktuálního uživatele nalezen</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. BCU nemá pro tuto položku jiný odinstalátor</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>Chcete-li jej odebrat, spusťte tento příkaz v terminálu, který není spuštěn jako správce: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget balíček neodinstaloval ({0}). Místo něj byl použit odinstalátor aplikace</value>
+  </data>
+</root>

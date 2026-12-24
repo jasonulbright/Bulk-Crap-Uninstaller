@@ -787,4 +787,119 @@ Desmarque la casilla de reposo para cancelar.</value>
     <value>Desinstala</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>Desinstalación con winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>Preferir winget para desinstalar paquetes portables</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>Desactivado de forma predeterminada. Necesita el análisis de winget. Si está activado, una aplicación que winget conoce como paquete portable se desinstala con winget, aunque la aplicación tenga su propio desinstalador. Si winget se niega, por ejemplo porque el paquete se instaló para un solo usuario y BCU se ejecuta como administrador, BCU usa el desinstalador de la aplicación. Si la aplicación no tiene ninguno, la desinstalación se notifica como fallida.</value>
+  </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (muestra el ID de winget, el origen y la versión más reciente de las aplicaciones instaladas)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Pregunta al Administrador de paquetes de Windows qué aplicaciones instaladas conoce. La lectura de los orígenes necesita conexión a Internet. El análisis no instala, actualiza ni quita nada. Las columnas están ocultas de forma predeterminada; haga clic con el botón derecho en el encabezado de la lista para mostrarlas.</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>Aceptar los acuerdos de origen de winget al desinstalar con winget</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>Desactivado de forma predeterminada. Si está activado, BCU pasa --accept-source-agreements a winget, lo que acepta en su nombre los términos de los orígenes de winget (por ejemplo, el origen Microsoft Store). Si está desactivado, una desinstalación que necesita un acuerdo se detiene con un error; entonces puede leer y aceptar los términos usted mismo ejecutando winget en un terminal.</value>
+  </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Dirección de búsqueda web (%s = nombre de la aplicación, vacío = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>Esto no es una dirección web (http o https). Se sigue usando la dirección guardada anteriormente.</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
+    <value>¿Cerrar la ventana sin quitar nada?</value>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Details" xml:space="preserve">
+    <value>Se perderá la lista de restos detectados. Los elementos permanecen en su equipo y solo se pueden volver a encontrar ejecutando un nuevo análisis.</value>
+  </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>Cerrar esta ventana al terminar</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
+  <data name="SettingsWindow_ExcludedFolders" xml:space="preserve">
+    <value>Carpetas que el análisis de aplicaciones debe omitir, una por línea (p. ej. D:\Music). Sus subcarpetas también se omiten.</value>
+  </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>Igual que Windows</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>Claro</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>Oscuro</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>Modo de color</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Quitar apps de Windows Store</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>Windows puede quitar una app de Store para un usuario o para todos los usuarios de este PC. Elija cómo se quitan las siguientes apps.</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>Solo para la cuenta que ejecuta BCU ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>Para todos los usuarios de este PC</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - instalada para: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>desconocido</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>Apps:</value>
+  </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Impedir también que Windows instale estas apps para los usuarios nuevos</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>Una actualización de Windows puede restaurar una app. Para instalarla de nuevo más adelante se necesita Store o el medio de instalación de Windows. Esto solo se aplica a las apps que Windows instala para cada usuario nuevo.</value>
+  </data>
+  <data name="Settings_ScanStoreAppsAllUsers" xml:space="preserve">
+    <value>Apps de Store de todos los usuarios (necesita derechos de administrador)</value>
+  </data>
+  <data name="Settings_ScanStoreAppComponents" xml:space="preserve">
+    <value>Componentes de apps de Store (paquetes de marco, de recursos y opcionales)</value>
+  </data>
+  <data name="Settings_ScanStoreAppsInfo" xml:space="preserve">
+    <value>Si las apps de todos los usuarios están desactivadas, solo se muestran las apps de la cuenta que ejecuta BCU. Los componentes que otras apps necesitan se muestran como protegidos.</value>
+  </data>
+  <data name="StoreScanNotice_One" xml:space="preserve">
+    <value>Aviso del análisis: {0}</value>
+  </data>
+  <data name="StoreScanNotice_Many" xml:space="preserve">
+    <value>Análisis: {0} avisos</value>
+  </data>
+  <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
+    <value>Avisos del análisis</value>
+  </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>Avisos del análisis...</value>
+  </data>
 </root>

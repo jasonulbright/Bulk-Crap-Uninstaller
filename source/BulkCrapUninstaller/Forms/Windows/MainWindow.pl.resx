@@ -579,4 +579,7 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Utwórz nowy punkt przywracania</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Główne polecenia</value>
+  </data>
 </root>

@@ -588,4 +588,7 @@
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Hoofdopdrachten</value>
+  </data>
 </root>

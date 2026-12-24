@@ -591,4 +591,7 @@
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Redimensionar automáticamente todas las columnas</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Comandos principales</value>
+  </data>
 </root>

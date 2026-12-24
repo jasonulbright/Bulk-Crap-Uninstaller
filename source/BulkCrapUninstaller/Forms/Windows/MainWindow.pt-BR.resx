@@ -591,4 +591,7 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Criar um novo ponto de restauração</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Comandos principais</value>
+  </data>
 </root>

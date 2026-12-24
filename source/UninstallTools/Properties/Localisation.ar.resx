@@ -555,4 +555,138 @@
   <data name="UninstallerType_Oculus" xml:space="preserve">
     <value>Oculus</value>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>يُلغى تثبيت هذا الإدخال باستخدام winget، لكن تعذر العثور على winget.exe للمستخدم الحالي</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>طابق بحث واحد عددًا مريبًا من العناصر، والمطابقة على الأرجح واسعة جدًا</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>الاسم يطابق اسم مجلد التثبيت</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>أكبر من</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>أصغر من</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>اقترانات الملفات</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>حزمة winget</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>رمز منتج winget</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>معرّف winget</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>مصدر winget</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>الإصدار المتاح في winget</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>استغرق البحث عن تطبيقات متجر Windows وقتًا طويلًا جدًا وتم إيقافه. قائمة تطبيقات المتجر غير مكتملة.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>تم تخطي مسح winget لأن البرنامج المساعد لـ winget مفقود. معلومات winget غير معروضة.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>فشل مسح winget أو استغرق وقتًا طويلًا جدًا. معلومات winget غير معروضة.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>تعذر على winget قراءة مصادر الحزم الخاصة به. معرّفات حزم winget والإصدارات المتاحة غير معروضة.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>فشل مسح winget ({0}). معلومات winget غير معروضة.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>فشل البحث عن تطبيقات متجر Windows ({0}). قائمة تطبيقات المتجر غير مكتملة.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>تعذرت قراءة مفتاح مكتب التسجيل {0} ({1}). التطبيقات المسجلة فيه غير مدرجة.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>تعذرت قراءة {0} من مفاتيح إلغاء التثبيت في مكتب التسجيل. تطبيقاتها غير مدرجة.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>صلاحيات المسؤول مطلوبة لعرض تطبيقات المتجر لجميع المستخدمين. تُعرض فقط تطبيقات المتجر للمستخدم الحالي.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>يحمي Windows هذا التطبيق ولا يسمح بإزالته.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>التطبيق قيد التشغيل. أغلقه وحاول مجددًا.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>تطبيقات مثبتة أخرى تحتاج هذه الحزمة، لذلك لم تُزل.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>التطبيق غير مثبت للحساب الذي يشغّل BCU. أزله لجميع المستخدمين بدلًا من ذلك.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>الحزمة لم تعد مثبتة. حدّث القائمة.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>لم يُنهِ Windows إزالة التطبيق في الوقت المحدد. قد تكتمل الإزالة لاحقًا. حدّث القائمة لرؤية النتيجة.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>تعذر على Windows تحديد التطبيقات التي تحتاج هذه الحزمة، لذلك لم تُزل.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>تعذر عرض تطبيقات المستخدمين الآخرين، لذلك رُفضت الإزالة لجميع المستخدمين. شغّل BCU كمسؤول.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>أُزيل التطبيق، لكن Windows ما زال قادرًا على تثبيته للمستخدمين الجدد.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>نطاق تطبيق المتجر</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>نوع حزمة المتجر</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>عائلة حزم المتجر</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>حجم بيانات تطبيق المتجر (هذا المستخدم)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>هذا المستخدم</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>هذا المستخدم و {0} آخرون</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>مستخدمون آخرون ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>غير مثبت لأي مستخدم (مُجهَّز فقط)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0}، والمستخدمون الجدد</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>إطار عمل</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>حزمة موارد</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>حزمة اختيارية</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>مجموعة حزم</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (وضع التطوير)</value>
+  </data>
 </root>

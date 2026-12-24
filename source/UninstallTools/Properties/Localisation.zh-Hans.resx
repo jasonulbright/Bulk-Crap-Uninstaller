@@ -590,4 +590,138 @@
   <data name="CustomNote" xml:space="preserve">
     <value>自定义备注</value>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>此条目使用 winget 卸载，但找不到当前用户的 winget.exe</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>单次搜索匹配的项目多得可疑，匹配范围可能过宽</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>名称与安装文件夹名称匹配</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>大于</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>小于</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>文件关联</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Winget 包</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Winget 产品代码</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Winget ID</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Winget 源</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Winget 可用版本</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>搜索Windows商店应用耗时过长，已停止。商店应用列表不完整。</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>由于缺少 winget 帮助程序，已跳过 winget 扫描。不显示 Winget 信息。</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>winget 扫描失败或耗时过长。不显示 Winget 信息。</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget 无法读取其包源。不显示 Winget 包 ID 和可用版本。</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>winget 扫描失败（{0}）。不显示 Winget 信息。</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>搜索Windows商店应用失败（{0}）。商店应用列表不完整。</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>无法读取注册表项 {0}（{1}）。在其中注册的应用程序未列出。</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>无法读取注册表中的 {0} 个卸载项。其应用程序未列出。</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>列出所有用户的商店应用需要管理员权限。仅显示当前用户的商店应用。</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows 保护此应用，不允许将其删除。</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>应用正在运行。请将其关闭后重试。</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>其他已安装的应用需要此包，因此未将其删除。</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>未为运行 BCU 的帐户安装此应用。请改为针对所有用户删除。</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>此包已不再安装。请刷新列表。</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows 未能及时完成应用的删除。删除仍可能完成。请刷新列表查看结果。</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Windows 无法确定哪些应用需要此包，因此未将其删除。</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>无法列出其他用户的应用，因此已拒绝针对所有用户删除。请以管理员身份运行 BCU。</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>应用已删除，但 Windows 仍可为新用户安装它。</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>商店应用范围</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>商店包类型</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>商店包系列</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>商店应用数据大小（此用户）</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>此用户</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>此用户和另外 {0} 个用户</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>其他用户（{0}）</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>未为任何用户安装（已暂存）</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0}，以及新用户</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>框架</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>资源包</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>可选包</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>捆绑包</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0}（开发模式）</value>
+  </data>
 </root>

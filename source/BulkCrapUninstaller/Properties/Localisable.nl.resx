@@ -792,4 +792,119 @@ Het kan noodzakelijk zijn om te de-installeren en het dan opnieuw te installeren
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>PC in slaapstand zetten in {0}s. Verwijder het vinkje uit het slaapvakje om te annuleren.</value>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>De-installeren met winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>Voorkeur voor winget bij het de-installeren van portable pakketten</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>Standaard uit. Vereist de winget-scan. Indien ingeschakeld wordt een programma dat winget als portable pakket kent met winget gede-installeerd, ook als het programma een eigen de-installer heeft. Als winget weigert, bijvoorbeeld omdat het pakket voor één gebruiker is geïnstalleerd en BCU als administrator wordt uitgevoerd, gebruikt BCU de de-installer van het programma. Heeft het programma er geen, dan wordt de de-installatie als mislukt gemeld.</value>
+  </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (toont de winget-id, bron en nieuwste versie van geïnstalleerde programma's)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Vraagt Windows Pakketbeheer welke geïnstalleerde programma's het kent. Voor het lezen van de bronnen is een internetverbinding nodig. De scan installeert, werkt bij of verwijdert niets. De kolommen zijn standaard verborgen; klik met de rechtermuisknop op de lijstkop om ze te tonen.</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>Bronovereenkomsten van winget accepteren bij het de-installeren met winget</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>Standaard uit. Indien ingeschakeld geeft BCU --accept-source-agreements door aan winget, waarmee de voorwaarden van de winget-bronnen (bijvoorbeeld de Microsoft Store-bron) namens u worden geaccepteerd. Indien uitgeschakeld stopt een de-installatie die een overeenkomst vereist met een fout; u kunt de voorwaarden dan zelf lezen en accepteren door winget in een terminal uit te voeren.</value>
+  </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Adres voor zoeken op het web (%s = programmanaam, leeg = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>Dit is geen webadres (http of https). Het eerder opgeslagen adres blijft in gebruik.</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
+    <value>Het venster sluiten zonder iets te verwijderen?</value>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Details" xml:space="preserve">
+    <value>De lijst met gevonden restanten gaat verloren. De items blijven op uw computer staan en kunnen alleen met een nieuwe scan worden teruggevonden.</value>
+  </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>Dit venster sluiten wanneer klaar</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
+  <data name="SettingsWindow_ExcludedFolders" xml:space="preserve">
+    <value>Mappen die de scan naar programma's moet overslaan, één per regel (bijv. D:\Music). De submappen worden ook overgeslagen.</value>
+  </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>Zelfde als Windows</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>Licht</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>Donker</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>Kleurmodus</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Windows Store apps verwijderen</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>Windows kan een Store-app verwijderen voor één gebruiker of voor alle gebruikers van deze pc. Kies hoe de volgende apps worden verwijderd.</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>Alleen voor het account waaronder BCU wordt uitgevoerd ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>Voor alle gebruikers van deze pc</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - geïnstalleerd voor: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>onbekend</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>Apps:</value>
+  </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Ook voorkomen dat Windows deze apps voor nieuwe gebruikers installeert</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>Een Windows-update kan een app terugbrengen. Om de app later opnieuw te installeren is de Store of het Windows-installatiemedium nodig. Dit geldt alleen voor apps die Windows voor elke nieuwe gebruiker installeert.</value>
+  </data>
+  <data name="Settings_ScanStoreAppsAllUsers" xml:space="preserve">
+    <value>Store-apps van alle gebruikers (vereist administratorrechten)</value>
+  </data>
+  <data name="Settings_ScanStoreAppComponents" xml:space="preserve">
+    <value>Onderdelen van Store-apps (framework-, resource- en optionele pakketten)</value>
+  </data>
+  <data name="Settings_ScanStoreAppsInfo" xml:space="preserve">
+    <value>Als apps van alle gebruikers is uitgeschakeld, worden alleen de apps van het account waaronder BCU wordt uitgevoerd vermeld. Onderdelen die andere apps nodig hebben, worden als beveiligd getoond.</value>
+  </data>
+  <data name="StoreScanNotice_One" xml:space="preserve">
+    <value>Scanmelding: {0}</value>
+  </data>
+  <data name="StoreScanNotice_Many" xml:space="preserve">
+    <value>Scan: {0} meldingen</value>
+  </data>
+  <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
+    <value>Scanmeldingen</value>
+  </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>Scanmeldingen...</value>
+  </data>
 </root>

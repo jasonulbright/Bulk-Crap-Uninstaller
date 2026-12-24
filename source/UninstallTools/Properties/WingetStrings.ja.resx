@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>winget がパッケージを見つけられませんでした</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>winget で一致するパッケージが複数見つかりました</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>winget には管理者権限が必要です</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>winget にこのパッケージのアンインストール情報がありません</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>winget が開始したアンインストーラーが失敗しました</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>winget ソース契約に同意していません</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>winget がポータブル パッケージを削除できませんでした</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>1 つ以上のパッケージを winget でアンインストールできませんでした</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>1 人のユーザー用にインストールされたパッケージに対して、winget は管理者アカウントからのこの操作を許可していません</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>アプリケーションが実行中です。閉じてからもう一度お試しください</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>アンインストールを完了するには再起動が必要です</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>winget がエラーコード {0} を返しました</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>winget が時間内に完了しませんでした</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>現在のユーザーの winget.exe が見つかりませんでした</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}。BCU にはこの項目用の他のアンインストーラーがありません</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>削除するには、管理者として起動していないターミナルで次のコマンドを実行してください: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>winget はパッケージをアンインストールしませんでした ({0})。代わりにアプリケーションのアンインストーラーが使用されました</value>
+  </data>
+</root>

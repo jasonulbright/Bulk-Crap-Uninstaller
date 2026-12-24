@@ -587,4 +587,138 @@
   <data name="Confidence_DirectlyInsideKnownFolder" xml:space="preserve">
     <value>Εντοπίστηκε κατευθείαν μέσα σε Γνωστό Φάκελο</value>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>Αυτή η καταχώρηση απεγκαθίσταται με το winget, αλλά το winget.exe δεν βρέθηκε για τον τρέχοντα χρήστη</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>Μία μόνο αναζήτηση ταίριαξε με ύποπτα πολλά στοιχεία, η αντιστοίχιση είναι πιθανώς υπερβολικά ευρεία</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>Το όνομα ταιριάζει με το όνομα του φακέλου εγκατάστασης</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Μεγαλύτερο από</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Μικρότερο από</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>Συσχετίσεις αρχείων</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Πακέτο winget</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Κωδικός προϊόντος winget</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Αναγνωριστικό winget</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Πηγή winget</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Διαθέσιμη έκδοση στο winget</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Η αναζήτηση για εφαρμογές του Windows Store διήρκεσε πάρα πολύ και διακόπηκε. Η λίστα των εφαρμογών του Store είναι ελλιπής.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>Η σάρωση winget παραλείφθηκε επειδή λείπει το βοηθητικό πρόγραμμα του winget. Οι πληροφορίες winget δεν εμφανίζονται.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>Η σάρωση winget απέτυχε ή διήρκεσε πάρα πολύ. Οι πληροφορίες winget δεν εμφανίζονται.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Το winget δεν μπόρεσε να διαβάσει τις πηγές πακέτων του. Τα αναγνωριστικά πακέτων winget και οι διαθέσιμες εκδόσεις δεν εμφανίζονται.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>Η σάρωση winget απέτυχε ({0}). Οι πληροφορίες winget δεν εμφανίζονται.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Η αναζήτηση για εφαρμογές του Windows Store απέτυχε ({0}). Η λίστα των εφαρμογών του Store είναι ελλιπής.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση του κλειδιού μητρώου {0} ({1}). Οι εφαρμογές που είναι καταχωρημένες εκεί δεν εμφανίζονται στη λίστα.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση {0} κλειδιού/ών απεγκατάστασης στο μητρώο. Οι εφαρμογές τους δεν εμφανίζονται στη λίστα.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>Απαιτούνται δικαιώματα διαχειριστή για την εμφάνιση των εφαρμογών του Store όλων των χρηστών. Εμφανίζονται μόνο οι εφαρμογές του Store του τρέχοντος χρήστη.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Τα Windows προστατεύουν αυτή την εφαρμογή και δεν επιτρέπουν την κατάργησή της.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>Η εφαρμογή εκτελείται. Κλείστε την και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Άλλες εγκατεστημένες εφαρμογές χρειάζονται αυτό το πακέτο, γι' αυτό δεν καταργήθηκε.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>Η εφαρμογή δεν είναι εγκατεστημένη για τον λογαριασμό που εκτελεί το BCU. Καταργήστε την για όλους τους χρήστες.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>Το πακέτο δεν είναι πλέον εγκατεστημένο. Ανανεώστε τη λίστα.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Τα Windows δεν ολοκλήρωσαν εγκαίρως την κατάργηση της εφαρμογής. Η κατάργηση μπορεί ακόμη να ολοκληρωθεί. Ανανεώστε τη λίστα για να δείτε το αποτέλεσμα.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Τα Windows δεν μπόρεσαν να προσδιορίσουν ποιες εφαρμογές χρειάζονται αυτό το πακέτο, γι' αυτό δεν καταργήθηκε.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η εμφάνιση των εφαρμογών άλλων χρηστών, γι' αυτό η κατάργηση για όλους τους χρήστες απορρίφθηκε. Εκτελέστε το BCU ως διαχειριστής.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>Η εφαρμογή καταργήθηκε, αλλά τα Windows μπορούν ακόμη να την εγκαθιστούν για νέους χρήστες.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Εμβέλεια εφαρμογής του Store</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Τύπος πακέτου του Store</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Οικογένεια πακέτων του Store</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Μέγεθος δεδομένων εφαρμογής του Store (αυτός ο χρήστης)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>Αυτός ο χρήστης</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>Αυτός ο χρήστης και {0} ακόμη</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Άλλοι χρήστες ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Δεν είναι εγκατεστημένη για κανέναν χρήστη (προετοιμασμένη)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0}, και νέοι χρήστες</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>Εφαρμογή</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Πλαίσιο</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Πακέτο πόρων</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>Προαιρετικό πακέτο</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Δέσμη</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (λειτουργία ανάπτυξης)</value>
+  </data>
 </root>

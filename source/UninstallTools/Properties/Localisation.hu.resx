@@ -587,4 +587,138 @@
   <data name="Confidence_DirectlyInsideKnownFolder" xml:space="preserve">
     <value>Egy ismert mappában található</value>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>Ezt a bejegyzést a winget távolítja el, de a winget.exe nem található az aktuális felhasználónál</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>Egyetlen keresés gyanúsan sok elemet talált, az egyezés valószínűleg túl tág</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>A név egyezik a telepítési mappa nevével</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Nagyobb, mint</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Kisebb, mint</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>Fájltársítások</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Winget csomag</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Winget termékkód</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Winget azonosító</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Winget forrás</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>A wingetben elérhető verzió</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>A Windows áruházbeli alkalmazások keresése túl sokáig tartott, ezért leállt. A Store alkalmazások listája hiányos.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>A winget ellenőrzés kimaradt, mert hiányzik a winget segédprogram. A winget adatok nem jelennek meg.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>A winget ellenőrzés sikertelen volt, vagy túl sokáig tartott. A winget adatok nem jelennek meg.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>A winget nem tudta olvasni a csomagforrásait. A winget csomagazonosítók és az elérhető verziók nem jelennek meg.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>A winget ellenőrzés sikertelen volt ({0}). A winget adatok nem jelennek meg.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>A Windows áruházbeli alkalmazások keresése sikertelen volt ({0}). A Store alkalmazások listája hiányos.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>A beállításjegyzék {0} kulcsa nem olvasható ({1}). Az ott regisztrált alkalmazások nem jelennek meg a listában.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>{0} eltávolítási kulcs nem olvasható a beállításjegyzékben. Az alkalmazásaik nem jelennek meg a listában.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>Minden felhasználó Store alkalmazásainak listázásához rendszergazdai jog szükséges. Csak az aktuális felhasználó Store alkalmazásai jelennek meg.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>A Windows védi ezt az alkalmazást, és nem engedi eltávolítani.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>Az alkalmazás fut. Zárja be, és próbálja újra.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Más telepített alkalmazásoknak szükségük van erre a csomagra, ezért nem lett eltávolítva.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>Az alkalmazás nincs telepítve a BCU-t futtató fióknál. Távolítsa el inkább minden felhasználónál.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>A csomag már nincs telepítve. Frissítse a listát.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>A Windows nem fejezte be időben az alkalmazás eltávolítását. Az eltávolítás még befejeződhet. Az eredmény megtekintéséhez frissítse a listát.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>A Windows nem tudta megállapítani, mely alkalmazásoknak van szükségük erre a csomagra, ezért nem lett eltávolítva.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>A többi felhasználó alkalmazásait nem sikerült listázni, ezért a minden felhasználóra kiterjedő eltávolítás el lett utasítva. Futtassa a BCU-t rendszergazdaként.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>Az alkalmazás el lett távolítva, de a Windows továbbra is telepítheti új felhasználóknak.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Store alkalmazás hatóköre</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Store csomag típusa</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Store csomagcsalád</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Store alkalmazás adatmérete (ez a felhasználó)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>Ez a felhasználó</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>Ez a felhasználó és még {0}</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Más felhasználók ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Egyik felhasználónál sincs telepítve (előkészítve)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0} és az új felhasználók</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>Alkalmazás</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Keretrendszer</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Erőforráscsomag</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>Választható csomag</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Csomagköteg</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (fejlesztői mód)</value>
+  </data>
 </root>

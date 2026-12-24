@@ -584,4 +584,138 @@
     <value>Kanske tillhör en annan app med liknande namn</value>
     <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>Den här posten avinstalleras med winget, men winget.exe hittades inte för den aktuella användaren</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>En enda sökning matchade misstänkt många objekt, matchningen är troligen för bred</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>Namnet matchade installationsmappens namn</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Större än</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Mindre än</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>Filassociationer</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Winget-paket</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Winget-produktkod</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Winget-ID</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Winget-källa</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Tillgänglig version i winget</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Sökningen efter Windows Store Apps tog för lång tid och stoppades. Listan över Store-appar är ofullständig.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>Winget-skanningen hoppades över eftersom winget-hjälpprogrammet saknas. Winget-information visas inte.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>Winget-skanningen misslyckades eller tog för lång tid. Winget-information visas inte.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget kunde inte läsa sina paketkällor. Winget-paket-ID och tillgängliga versioner visas inte.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>Winget-skanningen misslyckades ({0}). Winget-information visas inte.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Sökningen efter Windows Store Apps misslyckades ({0}). Listan över Store-appar är ofullständig.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>Registernyckeln {0} kunde inte läsas ({1}). Apparna som är registrerade där visas inte.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>{0} avinstallationsnyckel/nycklar i registret kunde inte läsas. Deras appar visas inte.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>Administratörsrättigheter krävs för att visa Store-appar för alla användare. Bara den aktuella användarens Store-appar visas.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows skyddar den här appen och tillåter inte att den tas bort.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>Appen körs. Stäng den och försök igen.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Andra installerade appar behöver det här paketet, så det togs inte bort.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>Appen är inte installerad för kontot som kör BCU. Ta bort den för alla användare i stället.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>Paketet är inte längre installerat. Uppdatera listan.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows slutförde inte borttagningen av appen i tid. Borttagningen kan fortfarande slutföras. Uppdatera listan för att se resultatet.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Windows kunde inte avgöra vilka appar som behöver det här paketet, så det togs inte bort.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>Andra användares appar kunde inte listas, så borttagning för alla användare nekades. Kör BCU som administratör.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>Appen togs bort, men Windows kan fortfarande installera den för nya användare.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Omfattning för Store-app</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Typ av Store-paket</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Store-paketfamilj</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Datastorlek för Store-app (den här användaren)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>Den här användaren</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>Den här användaren och {0} till</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Andra användare ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Inte installerad för någon användare (förberedd)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0}, och nya användare</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Ramverk</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Resurspaket</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>Valfritt paket</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Paketsamling</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (utvecklingsläge)</value>
+  </data>
 </root>

@@ -538,4 +538,7 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Vytvořit nový bod obnovení</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Hlavní příkazy</value>
+  </data>
 </root>

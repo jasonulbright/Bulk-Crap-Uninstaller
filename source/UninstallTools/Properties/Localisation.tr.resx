@@ -584,4 +584,138 @@
     <value>Benzer isimli farklı bir uygulamaya ait olabilir</value>
     <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>Bu giriş winget ile kaldırılır, ancak geçerli kullanıcı için winget.exe bulunamadı</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>Tek bir arama şüpheli derecede çok öğeyle eşleşti, eşleşme büyük olasılıkla fazla geniş</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>Ad, kurulum klasörünün adıyla eşleşti</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Büyüktür</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Küçüktür</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>Dosya ilişkilendirmeleri</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Winget paketi</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Winget ürün kodu</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Winget kimliği</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Winget kaynağı</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Winget'teki kullanılabilir sürüm</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Windows Mağazası Uygulamalarının aranması çok uzun sürdü ve durduruldu. Mağaza uygulamaları listesi eksik.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>winget yardımcı programı eksik olduğu için winget taraması atlandı. Winget bilgileri gösterilmiyor.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>winget taraması başarısız oldu veya çok uzun sürdü. Winget bilgileri gösterilmiyor.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget paket kaynaklarını okuyamadı. Winget paket kimlikleri ve kullanılabilir sürümler gösterilmiyor.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>winget taraması başarısız oldu ({0}). Winget bilgileri gösterilmiyor.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Windows Mağazası Uygulamalarının aranması başarısız oldu ({0}). Mağaza uygulamaları listesi eksik.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>{0} kayıt defteri anahtarı okunamadı ({1}). Orada kayıtlı uygulamalar listelenmiyor.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>Kayıt defterindeki {0} kaldırma anahtarı okunamadı. Bunların uygulamaları listelenmiyor.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>Tüm kullanıcıların Mağaza uygulamalarını listelemek için yönetici hakları gerekir. Yalnızca geçerli kullanıcının Mağaza uygulamaları gösteriliyor.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows bu uygulamayı koruyor ve kaldırılmasına izin vermiyor.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>Uygulama çalışıyor. Kapatıp yeniden deneyin.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Kurulu başka uygulamalar bu pakete gereksinim duyuyor, bu yüzden kaldırılmadı.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>Uygulama, BCU'yu çalıştıran hesap için kurulu değil. Bunun yerine tüm kullanıcılar için kaldırın.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>Paket artık kurulu değil. Listeyi yenileyin.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows uygulamayı kaldırmayı zamanında bitirmedi. Kaldırma yine de tamamlanabilir. Sonucu görmek için listeyi yenileyin.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Windows hangi uygulamaların bu pakete gereksinim duyduğunu belirleyemedi, bu yüzden kaldırılmadı.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>Diğer kullanıcıların uygulamaları listelenemedi, bu yüzden tüm kullanıcılar için kaldırma reddedildi. BCU'yu yönetici olarak çalıştırın.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>Uygulama kaldırıldı, ancak Windows onu yeni kullanıcılar için hâlâ kurabilir.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Mağaza uygulaması kapsamı</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Mağaza paket türü</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Mağaza paket ailesi</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Mağaza uygulaması veri boyutu (bu kullanıcı)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>Bu kullanıcı</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>Bu kullanıcı ve {0} kullanıcı daha</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Diğer kullanıcılar ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Hiçbir kullanıcı için kurulu değil (hazırlanmış)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0} ve yeni kullanıcılar</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>Uygulama</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Çerçeve</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Kaynak paketi</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>İsteğe bağlı paket</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Paket grubu</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (geliştirme modu)</value>
+  </data>
 </root>
