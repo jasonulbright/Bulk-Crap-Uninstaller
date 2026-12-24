@@ -45,6 +45,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Show System for a color mode setting that is out of range (#88).
 - Let the Folders tab of the settings scroll (#82) and use a readable color for the Simulate option text (#90).
 - Replace `Debug.Assert` guards that Release builds skip with real checks: Oculus app names, NSIS uninstallers in a drive root, missing uninstall options and a failed Dism start (#107).
+- Make the installer's normal mode pack the x64 and ARM64 folders that `publish.bat` builds, with the `WingetHelper` subfolder, and remove old helper folders before an upgrade. Make `publish.bat` build the AnyCPU folder in a checkout with LF line endings (#114).
 
 ### Command line
 
