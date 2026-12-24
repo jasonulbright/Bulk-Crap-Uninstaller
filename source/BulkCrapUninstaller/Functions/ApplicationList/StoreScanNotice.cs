@@ -9,7 +9,7 @@ using BulkCrapUninstaller.Properties;
 namespace BulkCrapUninstaller.Functions.ApplicationList
 {
     /// <summary>
-    ///     Shows the problems of the last Store app scan in the status bar. The item is only visible while there
+    ///     Shows the problems of the last Store app and winget scans in the status bar. The item is only visible while there
     ///     is something to report, it never takes the focus and it does not stop the user from working.
     ///     A menu item and a click on the notice open a window with the full text.
     /// </summary>
@@ -84,7 +84,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _messages = list;
             if (_window is { IsDisposed: false })
             {
-                if (list.Count > 0) _window.Controls[0].Text = fullText;
+                if (list.Count > 0) _window.Controls[0].Text = FormatWindowText(list);
                 else _window.Close();
             }
         }
@@ -109,6 +109,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         }
 
         /// <summary>
+        ///     Text of the message window: one paragraph per message. Used when the window opens and when it refreshes.
+        /// </summary>
+        internal static string FormatWindowText(IEnumerable<string> messages) =>
+            string.Join(Environment.NewLine + Environment.NewLine, messages);
+
+        /// <summary>
         ///     Window with one read-only text box that holds every message. Escape closes it.
         /// </summary>
         internal static Form CreateMessageWindow(IReadOnlyList<string> messages)
@@ -120,7 +126,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
-                Text = string.Join(Environment.NewLine + Environment.NewLine, messages)
+                Text = FormatWindowText(messages)
             };
             textBox.Select(0, 0);
 

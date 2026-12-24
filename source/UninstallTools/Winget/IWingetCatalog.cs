@@ -11,5 +11,11 @@ namespace UninstallTools.Winget
         ///     Installed packages as winget sees them. Empty if winget is not available or fails.
         /// </summary>
         IReadOnlyList<WingetPackageInfo> GetInstalledPackages();
+
+        /// <summary>
+        ///     Problems of the last call to <see cref="GetInstalledPackages" /> that make the result incomplete or
+        ///     empty, as text for the user. Empty if the call went well.
+        /// </summary>
+        IReadOnlyList<string> LastMessages => System.Array.Empty<string>();
     }
 }
