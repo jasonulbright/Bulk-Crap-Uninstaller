@@ -157,7 +157,7 @@ namespace UninstallTools.Factory
                 ActiveRuntimeProtection.MarkProtectedEntries(mergedResults);
 
                 if (UninstallToolsGlobalConfig.ScanWinget)
-                    WingetScan.Apply(mergedResults, new WingetHelperCatalog());
+                    ApplyWinget(mergedResults, new WingetHelperCatalog(), failures);
 
                 // Cache missing information to speed up future scans
                 if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
@@ -321,6 +321,18 @@ namespace UninstallTools.Factory
             }
 
             return otherResults;
+        }
+
+        /// <summary>
+        /// Add the winget data to the entries. A winget scan that could not finish is added to <paramref name="failures" />
+        /// when that is not null, so that a caller that needs a complete scan can tell.
+        /// </summary>
+        internal static void ApplyWinget(IEnumerable<ApplicationUninstallerEntry> entries, IWingetCatalog catalog,
+            ICollection<FactoryFailure> failures)
+        {
+            var messages = WingetScan.Apply(entries, catalog);
+            if (messages.Count > 0)
+                AddFailure(failures, nameof(WingetScan), new System.IO.IOException(string.Join(" ", messages)));
         }
 
         private static volatile ICollection<FactoryFailure> _activeFailures;
