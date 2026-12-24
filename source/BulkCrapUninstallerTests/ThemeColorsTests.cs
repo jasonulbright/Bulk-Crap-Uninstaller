@@ -77,6 +77,16 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void WarningTextColor_IsReadableOnLightAndDarkBackgrounds()
+        {
+            // The defect: OrangeRed on the light window colors
+            Assert.IsLessThan(4.5, Contrast(Color.OrangeRed, Color.White));
+
+            foreach (var background in new[] { Color.White, Color.FromArgb(240, 240, 240), DarkWindow, DarkControl, DarkControlLightLight })
+                Assert.IsGreaterThanOrEqualTo(4.5, Contrast(ThemeColors.WarningTextColor(background), background), background.ToString());
+        }
+
+        [TestMethod]
         public void SeparatorColors_KeepTheFixedColorsOnLightBackground()
         {
             Assert.AreEqual(Color.DarkGray, ThemeColors.SeparatorShadowColor(Color.White));

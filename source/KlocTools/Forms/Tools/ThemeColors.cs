@@ -33,6 +33,17 @@ namespace Klocman.Forms.Tools
         }
 
         /// <summary>
+        /// Color of text that warns about a risky option. It has a contrast of at least 4.5:1 on white, on the
+        /// light control color and on the dark window colors.
+        /// </summary>
+        public static Color WarningTextColor(Color background)
+        {
+            return IsDark(background)
+                ? Color.FromArgb(255, 138, 101)
+                : Color.FromArgb(180, 40, 0);
+        }
+
+        /// <summary>
         /// Color of the upper line of an etched two pixel separator.
         /// </summary>
         public static Color SeparatorShadowColor(Color background)
