@@ -326,6 +326,14 @@ Opozorilo: Med posodabljanjem bo odstranjena mapa "Update" in datoteka "Update.z
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Niso bili najdeni ostanki namestitve. So pa še vedno prisotni nekateri drugi neuporabni ostanki. Zato lahko zaženete čistilec začasnih datotek kot je npr. BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Odstranitve ni bilo mogoče preveriti, zato za ta programa ostanki niso ponujeni.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU ni mogel potrditi, da so bili ti programi odstranjeni (na primer odstranjevalnik je bil preklican, a je sporočil uspeh). Njihove datoteke so ohranjene.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Ničesar ni za kopiranje v odložišče. Ali ni izbran odstranjevalec s tako malo informacijami ali pa niste nič izbrali.</value>
   </data>

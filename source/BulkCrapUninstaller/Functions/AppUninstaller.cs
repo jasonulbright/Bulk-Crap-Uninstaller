@@ -282,12 +282,10 @@ namespace BulkCrapUninstaller.Functions
 
                     UninstallProgressWindow.ShowUninstallDialog(status, entries => SearchForAndRemoveJunk(entries, allUninstallerList));
 
-                    var junkRemoveTargetsQuery = from bulkUninstallEntry in status.AllUninstallersList
-                                                 where bulkUninstallEntry.CurrentStatus == UninstallStatus.Completed
-                                                       || bulkUninstallEntry.CurrentStatus == UninstallStatus.Invalid
-                                                       || (bulkUninstallEntry.CurrentStatus == UninstallStatus.Skipped
-                                                           && !bulkUninstallEntry.UninstallerEntry.IsStillPresent())
-                                                 select bulkUninstallEntry.UninstallerEntry;
+                    var junkRemoveTargetsQuery = UninstallVerifier.LeftoverTargets(status.AllUninstallersList, null, out var notVerified);
+
+                    if (notVerified.Count > 0)
+                        MessageBoxes.UninstallNotVerifiedInfo(notVerified);
 
                     if (MessageBoxes.LookForJunkQuestion())
                         SearchForAndRemoveJunk(junkRemoveTargetsQuery, allUninstallerList);
