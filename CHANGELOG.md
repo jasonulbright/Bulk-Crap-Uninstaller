@@ -114,3 +114,4 @@ Changes since v6.3. No release or version number has been assigned.
 - Add tests for deletion safety paths (#24).
 - Lower the installer LZMA dictionary to 64 MB (#10).
 - Update the Visual Studio requirement and the repository links in the documentation (#67).
+- Run the WinGet publish workflow only in the upstream repository, so that it never runs in the fork (#109).
