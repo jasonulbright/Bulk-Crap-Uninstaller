@@ -18,6 +18,20 @@ namespace UninstallTools.Junk.Finders.Registry
 {
     public class DebugTracingScanner : IJunkCreator
     {
+        private const string TracingKeyPath = @"SOFTWARE\Microsoft\Tracing";
+
+        private readonly Func<bool, Microsoft.Win32.RegistryKey> _openTracingKey;
+
+        public DebugTracingScanner() : this(writable => Microsoft.Win32.Registry.LocalMachine.OpenSubKey(TracingKeyPath, writable))
+        {
+        }
+
+        /// <param name="openTracingKey">Opens the tracing key, with write access if the argument is true. Replaced by tests.</param>
+        internal DebugTracingScanner(Func<bool, Microsoft.Win32.RegistryKey> openTracingKey)
+        {
+            _openTracingKey = openTracingKey;
+        }
+
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
         }
@@ -35,26 +49,18 @@ namespace UninstallTools.Junk.Finders.Registry
 
             try
             {
-                using (var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Tracing", true))
+                // The key is only read here. Deleting a result opens its parent key for writing at that time.
+                using (var key = _openTracingKey(false))
                 {
                     if (key != null && target.SortedExecutables != null)
                     {
                         var exeNames = target.SortedExecutables.Select(Path.GetFileNameWithoutExtension).ToList();
 
-                        foreach (var keyGroup in key.GetSubKeyNames()
-                            .Where(x => x.EndsWith("_RASAPI32") || x.EndsWith("_RASMANCS"))
-                            .Select(name => new {name, trimmed = name.Substring(0, name.LastIndexOf('_'))})
-                            .GroupBy(x => x.trimmed))
+                        foreach (var keyName in SelectMatchingSubKeys(exeNames, key.GetSubKeyNames()))
                         {
-                            if (exeNames.Contains(keyGroup.Key, StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                foreach (var keyName in keyGroup)
-                                {
-                                    var junk = new RegistryKeyJunk(Path.Combine(key.Name, keyName.name), target, this);
-                                    junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-                                    returnList.Add(junk);
-                                }
-                            }
+                            var junk = new RegistryKeyJunk(Path.Combine(key.Name, keyName), target, this);
+                            junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                            returnList.Add(junk);
                         }
                     }
                 }
@@ -68,6 +74,18 @@ namespace UninstallTools.Junk.Finders.Registry
             }
 
             return returnList;
+        }
+
+        /// <summary>
+        /// Select the RASAPI32 and RASMANCS tracing keys named after one of the executables, by the whole name.
+        /// </summary>
+        internal static IEnumerable<string> SelectMatchingSubKeys(IEnumerable<string> executableNames, IEnumerable<string> subKeyNames)
+        {
+            var names = executableNames.Where(x => !string.IsNullOrEmpty(x)).ToList();
+            return subKeyNames
+                .Where(x => x.EndsWith("_RASAPI32") || x.EndsWith("_RASMANCS"))
+                .Where(x => names.Contains(x.Substring(0, x.LastIndexOf('_')), StringComparison.InvariantCultureIgnoreCase))
+                .ToList();
         }
 
         /// <summary>
