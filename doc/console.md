@@ -71,7 +71,7 @@ A word that is not a command exits with 87.
 | `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
 | `--installed-after <date>`, `--installed-before <date>` | Install date, `yyyy-MM-dd`, inclusive. An application with no install date never matches. |
 | `--all` | `uninstall` only. Allows a selection of more than one application. |
-| `--include-protected` | `uninstall` only. Also runs the uninstallers of protected applications, see below. |
+| `--include-protected` | `uninstall` only. Also runs the uninstallers of protected applications, see below. The .NET runtime that BCU-console runs on and the installation it runs from are never run, also with this option. |
 
 For `uninstall`:
 
@@ -127,13 +127,20 @@ A winget scan that could not finish (the helper program is missing or fails, or 
 
 Use `VeryGood` or `Good` unless you checked the result with `/N`. A lower level removes items that BCU is not sure about. How confidence is decided is described in [leftovers.md](leftovers.md).
 
-Only an application whose uninstall is verified has its leftovers offered: its status is `Completed`, its uninstall key no longer exists, its MSI product is no longer installed, and its install folder no longer holds its uninstaller or main executable. An application that fails one of these checks stays in the list of installed applications, and its files are treated as live files. Registry items are backed up before they are deleted, files go to the Recycle Bin, and the [protected locations](#protected-locations) are never deleted. `--backup-dir <dir>` and `--no-backup` work as for `junk remove`. `/J` cannot be combined with `--sources` or `--exclude-dir`. If a source of installed applications failed, the leftover cleanup is skipped and the exit code is 6.
+Only an application whose uninstall is verified has its leftovers offered. Its status must be `Completed`. Nothing may show that it is still installed: its uninstall key, its MSI product, its uninstaller and its main executable must be gone. At least one check must prove that it was removed. With no proof, nothing is cleaned.
+
+An application that fails these checks stays in the list of installed applications. Its files are treated as live files.
+
+Registry items are backed up before they are deleted. Files go to the Recycle Bin. The [protected locations](#protected-locations) are never deleted. `--backup-dir <dir>` and `--no-backup` work as for `junk remove`.
+
+`/J` cannot be combined with `--sources` or `--exclude-dir`. If a source of installed applications failed, the leftover cleanup is skipped and the exit code is 6.
 
 ### Protected and invalid applications
 The BCU window gives every selected application a starting status: `Invalid` when its uninstaller is not valid, `Protected` when the application is protected (a system component, an application that Windows or another application needs, a protected Windows update, or an entry that its installer marks as protected), and `Waiting` otherwise. Only a `Waiting` entry is run. The console does the same.
 
 - An application with an invalid uninstaller is never run.
 - A protected application is not run unless `--include-protected` is given. This is the same choice as the "Disable protection" setting of the window.
+- The .NET runtime that BCU-console runs on and the installation it runs from are never run, also with this option.
 - Both are printed before the confirmation question as `Will not run, <status>: <name>`, and listed in the results with the reason. In the JSON result `Matched` has `IsProtected` and `IsValid` for every application.
 - They count as not completed. A run in which nothing ran exits with 3, and a run in which only some ran exits with 2.
 
@@ -200,7 +207,7 @@ if ($result.ExitCode -eq 0) { $result.Matched | Format-Table DisplayName, Comman
 | 3 | AllFailed | Every selected uninstaller failed, or none was run. |
 | 4 | AmbiguousMatch | The selection matched more than one application and `--all` was not given. Nothing changed. |
 | 5 | NothingRemoved | `junk remove` found items, and every one that was not already removed is protected (system folders, drive roots, files of installed applications). Nothing was removed and protected items remain. |
-| 6 | IncompleteScan | A source of installed applications could not be read (it threw an error, or its helper program is missing, failed or timed out), or a winget scan that was asked for could not finish. The list of installed applications is incomplete. `junk remove`, also with `--dry-run`, stops before it looks for leftovers. `uninstall` with `/J` skips the leftover cleanup. Without elevation some sources cannot be read at all, so this code can mean that `junk remove --dry-run` needs an elevated prompt. |
+| 6 | IncompleteScan | A source of installed applications could not be read. It threw an error, or its helper program is missing, failed or timed out. A winget scan that was asked for could not finish. The list of installed applications is incomplete. `junk remove` stops before it looks for leftovers, also with `--dry-run`. `uninstall` with `/J` skips the leftover cleanup. Without elevation some sources cannot be read at all. So this code can mean that `junk remove --dry-run` needs an elevated prompt. |
 | 13 | UnexpectedError | Unexpected error. |
 | 87 | InvalidSyntax | Invalid command, option, option value or file. Earlier versions used 1. |
 | 740 | NotElevated | The command needs administrator rights and the tool did not start elevated. |
@@ -308,7 +315,7 @@ The old command line is the one of version 6.3. Scripts that parse its output or
 | Errors and the help text for an unknown command went to standard output. | Errors go to standard error as `Error: <text>`. With `--format=json` they are also a JSON document on standard output. |
 | An unknown command printed the help and exited with 1. | It exits with 87. |
 | A run finished with 0 even when uninstallers failed. A real run that matched nothing also returned 0. | Failures return 2 or 3. A selection that matches nothing returns 1168, also in a real run. A dry run that matches nothing returns 1168 (it returned 1). |
-| Only 0, 1, 13, 87 and 1223 were used. | 0, 2, 3, 4, 13, 87, 740, 1168 and 1223 are used. See [Exit codes](#exit-codes). |
+| Only 0, 1, 13, 87 and 1223 were used. | 0, 2, 3, 4, 5, 6, 13, 87, 740, 1168 and 1223 are used. See [Exit codes](#exit-codes). |
 | `list /F=json` printed a bare JSON array. | It prints a document with the common fields, `Count` and `Applications`. The array is the value of `Applications`. |
 | `export /F=json` printed nothing on standard output. | It writes the file as before and prints a result document with `File`, `FileFormat` and `Count`. The file still holds a bare array. |
 | `uninstall` printed text only. | `uninstall /F=json` prints the matched applications, the result of each one and the leftovers. |
@@ -318,5 +325,5 @@ The old command line is the one of version 6.3. Scripts that parse its output or
 | Every source except Windows updates was scanned. | The same is still the default. `--sources` limits it. |
 | An error dialog from the library could block a script. | Library errors go to standard error. No command opens a dialog. |
 | `uninstall` ran the uninstaller of a protected application when the selection matched it. | A protected application and an application with an invalid uninstaller are not run, unless `--include-protected` is given for the protected one. |
-| Ctrl+C said that running uninstallers are allowed to finish, but they were left running without notice. | They get up to 60 seconds. The ones that still run are reported and not stopped. |
+| Ctrl+C ended the program at once. Uninstallers that ran were left running without notice. | They get up to 60 seconds. The ones that still run are reported and not stopped. |
 | `/J` removed the leftovers of every matched application. | Only an application whose uninstall is verified has its leftovers offered. |

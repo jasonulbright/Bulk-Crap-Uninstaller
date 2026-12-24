@@ -104,7 +104,7 @@ The scan adds three columns: **Winget ID**, **Winget source** and **Winget avail
 A package is joined to a list entry only by an exact product code, or by an install location that exactly one entry and one package have. Names are never compared. A package with no match is not shown.
 
 #### Size of the helper
-`WingetHelper` needs its own copy of the .NET runtime and the Windows SDK projection, because the main program ships a different version of the same file. A self-contained x64 publish of the helper is about 103 MB, in its own `WingetHelper` folder. It adds about that much to the installed size (measured: 107,996,021 bytes for the self-contained x64 publish).
+`WingetHelper` needs its own copy of the .NET runtime and the Windows SDK projection, because the main program ships a different version of the same file. A self-contained x64 publish of the helper is about 108 MB (103 MiB), in its own `WingetHelper` folder. It adds about that much to the installed size (measured: 107,996,021 bytes for the self-contained x64 publish).
 
 ### Source agreements (opt-in)
 Some winget sources, for example the Microsoft Store source, need the user to accept terms.
