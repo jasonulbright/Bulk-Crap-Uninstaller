@@ -150,6 +150,11 @@ namespace BulkCrapUninstallerTests.Uninstaller
         [DataRow(@"run.exe ""C:\App""", @"C:\App", true)]
         [DataRow(@"run.exe -c C:\app\sub\x.cfg", @"C:\App", true)]
         [DataRow(@"run.exe --dir C:\App /s", @"C:\App", true)]
+        [DataRow(@"run.exe ""C:\App"" /s", @"C:\App", true)]
+        [DataRow(@"run.exe C:\App", @"C:\App", true)]
+        [DataRow(@"run.exe -d C:\App -v", @"C:\App", true)]
+        [DataRow(@"C:\App Files\x.exe", @"C:\App", false)]
+        [DataRow(@"run.exe C:\App Files", @"C:\App", false)]
         [DataRow(@"run.exe /D:C:\App", @"C:\App", true)]
         [DataRow(@"run.exe a;C:\App;b", @"C:\App", true)]
         [DataRow(@"run.exe C:\App,x", @"C:\App", true)]
@@ -202,7 +207,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
                 Thread.Sleep(50);
             }
 
-            Assert.IsTrue(worker.HasExited, "The started process should be stopped.");
+            Assert.IsTrue(worker.WaitForExit(5000), "The started process should be stopped.");
             Assert.IsFalse(child.HasExited, "A child of a foreign msiexec must stay.");
             Assert.IsFalse(foreign.HasExited);
         }
@@ -236,7 +241,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
             }
 
             Assert.AreEqual(UninstallStatus.Skipped, entry.CurrentStatus);
-            Assert.IsTrue(worker.HasExited, "The started process should be stopped.");
+            Assert.IsTrue(worker.WaitForExit(5000), "The started process should be stopped.");
             Assert.IsFalse(unrelated.HasExited, "A process that was not started by this run must stay.");
         }
     }

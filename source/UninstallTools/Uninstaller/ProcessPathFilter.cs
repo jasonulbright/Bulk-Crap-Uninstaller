@@ -54,6 +54,16 @@ namespace UninstallTools.Uninstaller
             return path.Length == filter.Length || path[filter.Length] == '\\' || path[filter.Length] == '/';
         }
 
+        // A space ends the path when an option follows or the text ends. Any other word can be the rest of a folder name.
+        private static bool NextTokenIsNotPathContinuation(string commandLine, int spaceIndex)
+        {
+            var next = spaceIndex;
+            while (next < commandLine.Length && char.IsWhiteSpace(commandLine[next]))
+                next++;
+
+            return next == commandLine.Length || commandLine[next] == '/' || commandLine[next] == '-';
+        }
+
         /// <summary>
         /// True if the command line holds a path that is the filter or is inside of it. The path must start at the
         /// beginning of the text or after a separator or a quote, and end at a path separator, a quote or the end of the text.
@@ -68,7 +78,8 @@ namespace UninstallTools.Uninstaller
             {
                 var end = index + filter.Length;
                 var startsOk = index == 0 || " \t\"'=,;(:".Contains(commandLine[index - 1]);
-                var endsOk = end == commandLine.Length || "\\/\"' \t;,)".Contains(commandLine[end]);
+                var endsOk = end == commandLine.Length || "\\/\"';,)".Contains(commandLine[end])
+                             || (char.IsWhiteSpace(commandLine[end]) && NextTokenIsNotPathContinuation(commandLine, end));
                 if (startsOk && endsOk)
                     return true;
                 index++;
