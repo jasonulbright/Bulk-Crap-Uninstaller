@@ -250,7 +250,7 @@ namespace UninstallTools.Junk.Finders.Registry
                 // The MRUList value holds the order of the other values, not a program name
                 if (valueName.Equals("MRUList", StringComparison.OrdinalIgnoreCase)) continue;
 
-                if (key.GetValue(valueName) is string valueData)
+                if (RegistryValueJunk.CanBackup(key.GetValueKind(valueName)) && key.GetValue(valueName) is string valueData)
                     results.Add(new AssociationValue(key.Name, valueName, valueData));
             }
         }
@@ -262,7 +262,8 @@ namespace UninstallTools.Junk.Finders.Registry
 
             foreach (var valueName in key.GetValueNames())
             {
-                if (!string.IsNullOrEmpty(valueName))
+                // A value of a type that has no backup is not offered
+                if (!string.IsNullOrEmpty(valueName) && RegistryValueJunk.CanBackup(key.GetValueKind(valueName)))
                     results.Add(new AssociationValue(key.Name, valueName, null));
             }
         }

@@ -189,6 +189,25 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        [DataRow(Microsoft.Win32.RegistryValueKind.None, true)]
+        [DataRow(Microsoft.Win32.RegistryValueKind.Binary, true)]
+        [DataRow(Microsoft.Win32.RegistryValueKind.String, true)]
+        [DataRow(Microsoft.Win32.RegistryValueKind.ExpandString, true)]
+        [DataRow(Microsoft.Win32.RegistryValueKind.DWord, false)]
+        [DataRow(Microsoft.Win32.RegistryValueKind.QWord, false)]
+        [DataRow(Microsoft.Win32.RegistryValueKind.MultiString, false)]
+        [DataRow(Microsoft.Win32.RegistryValueKind.Unknown, false)]
+        public void Backup_ValueTypeWithoutExport_FailsInsteadOfSkipping(Microsoft.Win32.RegistryValueKind kind, bool supported)
+        {
+            Assert.AreEqual(supported, RegistryValueJunk.CanBackup(kind));
+
+            if (supported)
+                RegistryValueJunk.EnsureCanBackup(kind, "value");
+            else
+                StringAssert.Contains(Assert.Throws<NotSupportedException>(() => RegistryValueJunk.EnsureCanBackup(kind, "value")).Message, kind.ToString());
+        }
+
+        [TestMethod]
         public void Backup_RegNoneAndBinaryValues_HaveARestorableExport()
         {
             var none = RegistryValueJunk.CreateBinaryValueExport(Classes + @"\.torrent\OpenWithProgids", "bittorrent", Microsoft.Win32.RegistryValueKind.None, null);

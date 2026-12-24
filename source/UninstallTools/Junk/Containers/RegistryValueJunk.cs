@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
@@ -55,14 +54,29 @@ namespace UninstallTools.Junk.Containers
                     File.WriteAllText(Path.Combine(binaryDir, binaryFileName),
                         CreateBinaryValueExport(FullRegKeyPath, ValueName, valueKind, data), System.Text.Encoding.Unicode);
                     break;
-                case RegistryValueKind.MultiString:
-                case RegistryValueKind.DWord:
-                case RegistryValueKind.QWord:
-                case RegistryValueKind.Unknown:
                 default:
-                    Debug.Fail($"Unsupported type {valueKind} of value {ValueName}");
+                    EnsureCanBackup(valueKind, ValueName);
                     break;
             }
+        }
+
+        /// <summary>
+        /// Check if <see cref="Backup"/> writes a file for a value of this type.
+        /// </summary>
+        internal static bool CanBackup(RegistryValueKind valueKind)
+        {
+            return valueKind is RegistryValueKind.String or RegistryValueKind.ExpandString
+                or RegistryValueKind.None or RegistryValueKind.Binary;
+        }
+
+        /// <summary>
+        /// A value that cannot be exported must not be removed as if a backup existed, so the backup fails.
+        /// </summary>
+        /// <exception cref="NotSupportedException">No backup can be written for a value of this type.</exception>
+        internal static void EnsureCanBackup(RegistryValueKind valueKind, string valueName)
+        {
+            if (!CanBackup(valueKind))
+                throw new NotSupportedException($"Cannot create a backup of the registry value \"{valueName}\" because its type {valueKind} is not supported.");
         }
 
         /// <summary>
