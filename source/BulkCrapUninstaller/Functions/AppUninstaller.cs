@@ -286,7 +286,7 @@ namespace BulkCrapUninstaller.Functions
                                                  where bulkUninstallEntry.CurrentStatus == UninstallStatus.Completed
                                                        || bulkUninstallEntry.CurrentStatus == UninstallStatus.Invalid
                                                        || (bulkUninstallEntry.CurrentStatus == UninstallStatus.Skipped
-                                                           && !bulkUninstallEntry.UninstallerEntry.RegKeyStillExists())
+                                                           && !bulkUninstallEntry.UninstallerEntry.IsStillPresent())
                                                  select bulkUninstallEntry.UninstallerEntry;
 
                     if (MessageBoxes.LookForJunkQuestion())
@@ -372,6 +372,18 @@ namespace BulkCrapUninstaller.Functions
         }
 
         /// <summary>
+        ///     The applications whose folders are kept out of the leftover results. Entries without a registry key that are
+        ///     being removed now cannot be told apart from installed ones, so they do not protect anything.
+        /// </summary>
+        internal static List<ApplicationUninstallerEntry> GetEntriesThatProtectFolders(
+            IEnumerable<ApplicationUninstallerEntry> allUninstallers, IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        {
+            var removedNow = new HashSet<ApplicationUninstallerEntry>(selectedUninstallers);
+            return allUninstallers.Where(y => y.IsStillPresent()
+                                              && !(string.IsNullOrEmpty(y.RegistryPath) && removedNow.Contains(y))).ToList();
+        }
+
+        /// <summary>
         ///     Returns true if things were actually removed, false if user cancelled the operation.
         /// </summary>
         private bool SearchForAndRemoveJunk(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
@@ -381,7 +393,7 @@ namespace BulkCrapUninstaller.Functions
             var error = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleLookingForJunk,
                 dialogInterface =>
                 {
-                    var allValidUninstallers = allUninstallers.Where(y => y.RegKeyStillExists());
+                    var allValidUninstallers = GetEntriesThatProtectFolders(allUninstallers, selectedUninstallers);
 
                     dialogInterface.SetSubProgressVisible(true);
                     junk.AddRange(JunkManager.FindJunk(selectedUninstallers, allValidUninstallers.ToList(), x =>
@@ -489,7 +501,7 @@ namespace BulkCrapUninstaller.Functions
 
                 var junk = new List<IJunkResult>();
                 var error = LoadingDialog.ShowDialog(null, Localisable.LoadingDialogTitleLookingForJunk,
-                    x => junk.AddRange(JunkManager.FindProgramFilesJunk(allUninstallers.Where(y => y.RegKeyStillExists()).ToList())));
+                    x => junk.AddRange(JunkManager.FindProgramFilesJunk(allUninstallers.Where(y => y.IsStillPresent()).ToList())));
 
                 if (error != null)
                     PremadeDialogs.GenericError(error);
