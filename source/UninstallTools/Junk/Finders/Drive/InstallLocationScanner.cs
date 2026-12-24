@@ -14,9 +14,13 @@ namespace UninstallTools.Junk.Finders.Drive
     {
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            if (!target.IsInstallLocationValid()) yield break;
+            if (!target.IsInstallLocationValid() || target.GetInstallLocationTrust() == InstallLocationTrust.None) yield break;
 
-            var resultNode = GetJunkNodeFromLocation(GetOtherInstallLocations(target), target.InstallLocation, target);
+            // A weak location is a plausible folder but nothing shows that it belongs to this application alone
+            var explicitConnection = target.GetInstallLocationTrust() == InstallLocationTrust.Strong
+                                     || InstallLocationTrustClassifier.LocationHasOwnershipEvidence(target);
+
+            var resultNode = GetJunkNodeFromLocation(GetOtherInstallLocations(target), target.InstallLocation, target, explicitConnection);
             if (resultNode != null)
             {
                 if (target.UninstallerKind == UninstallerType.StoreApp)

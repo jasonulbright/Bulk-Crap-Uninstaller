@@ -123,7 +123,8 @@ namespace UninstallTools.Junk.Confidence
         internal static bool MatchesInstallFolderName(ApplicationUninstallerEntry applicationUninstallerEntry, string str,
             IEnumerable<string> otherInstallLocations = null, IEnumerable<string> publishersWithoutLocation = null)
         {
-            if (string.IsNullOrWhiteSpace(str) || !applicationUninstallerEntry.IsInstallLocationValid())
+            if (string.IsNullOrWhiteSpace(str) || !applicationUninstallerEntry.IsInstallLocationValid()
+                || applicationUninstallerEntry.GetInstallLocationTrust() == InstallLocationTrust.None)
                 return false;
 
             var folderName = PathTools.GetName(applicationUninstallerEntry.InstallLocation.TrimEnd('\\', '/'))

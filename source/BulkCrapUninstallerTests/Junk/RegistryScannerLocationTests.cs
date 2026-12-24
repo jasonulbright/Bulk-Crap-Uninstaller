@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -15,7 +16,14 @@ namespace BulkCrapUninstallerTests.Junk
     [TestClass]
     public class RegistryScannerLocationTests
     {
-        private static ApplicationUninstallerEntry Target(string location) => new() { InstallLocation = location, DisplayName = "Test" };
+        private static readonly string ProgramFiles = System.Environment.GetFolderPath(System.Environment.SpecialFolder.ProgramFiles);
+
+        /// <summary>Test paths are written below C:\ and moved below Program Files so that the location is trusted.</summary>
+        private static string P(string path) =>
+            path != null && path.StartsWith(@"C:\", System.StringComparison.Ordinal) && path.Length > 3 ? ProgramFiles + @"\" + path.Substring(3) : path;
+
+        private static ApplicationUninstallerEntry Target(string location) =>
+            new() { InstallLocation = location, DisplayName = "Test", SortedExecutables = string.IsNullOrEmpty(location) ? null : [Path.Combine(location, "app.exe")] };
 
         private static void AssertExplicit(IEnumerable<IJunkResult> results, int expectedCount)
         {
@@ -28,12 +36,12 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void AppCompat_MatchesWholeSegmentsOnly()
         {
-            var values = new[] { @"C:\App\x.exe", @"C:\App2\x.exe", @"C:\Application", @"C:\Other\x.exe" };
+            var values = new[] { P(@"C:\App\x.exe"), P(@"C:\App2\x.exe"), P(@"C:\Application"), P(@"C:\Other\x.exe") };
 
-            var results = new AppCompatFlagScanner().FindMatchingValues(Target(@"C:\App"), "KEY", values).Cast<RegistryValueJunk>().ToList();
+            var results = new AppCompatFlagScanner().FindMatchingValues(Target(P(@"C:\App")), "KEY", values).Cast<RegistryValueJunk>().ToList();
 
             AssertExplicit(results, 1);
-            Assert.AreEqual(@"C:\App\x.exe", results[0].ValueName);
+            Assert.AreEqual(P(@"C:\App\x.exe"), results[0].ValueName);
         }
 
         [TestMethod]
@@ -43,7 +51,7 @@ namespace BulkCrapUninstallerTests.Junk
         [DataRow(@"")]
         public void AppCompat_RootLocationMatchesNothing(string location)
         {
-            var values = new[] { @"C:\App\x.exe", @"C:\x.exe", @"\\server\share\x.exe" };
+            var values = new[] { P(@"C:\App\x.exe"), P(@"C:\x.exe"), @"\\server\share\x.exe" };
 
             Assert.AreEqual(0, new AppCompatFlagScanner().FindMatchingValues(Target(location), "KEY", values).Count());
         }
@@ -51,19 +59,19 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void UserAssist_MatchesWholeSegmentsOnly()
         {
-            var values = new[] { @"C:\App\x.exe", @"C:\App2\x.exe", @"C:\Other\x.exe", "UEME_CTLSESSION" }
+            var values = new[] { P(@"C:\App\x.exe"), P(@"C:\App2\x.exe"), P(@"C:\Other\x.exe"), "UEME_CTLSESSION" }
                 .Select(UserAssistScanner.Rot13).ToList();
 
-            var results = new UserAssistScanner().FindMatchingValues(Target(@"C:\App"), "KEY", values).Cast<RegistryValueJunk>().ToList();
+            var results = new UserAssistScanner().FindMatchingValues(Target(P(@"C:\App")), "KEY", values).Cast<RegistryValueJunk>().ToList();
 
             AssertExplicit(results, 1);
-            Assert.AreEqual(@"C:\App\x.exe", results[0].DisplayValueName);
+            Assert.AreEqual(P(@"C:\App\x.exe"), results[0].DisplayValueName);
         }
 
         [TestMethod]
         public void UserAssist_RootLocationMatchesNothing()
         {
-            var values = new[] { @"C:\App\x.exe", @"C:\x.exe" }.Select(UserAssistScanner.Rot13).ToList();
+            var values = new[] { P(@"C:\App\x.exe"), P(@"C:\x.exe") }.Select(UserAssistScanner.Rot13).ToList();
 
             Assert.AreEqual(0, new UserAssistScanner().FindMatchingValues(Target(@"C:\"), "KEY", values).Count());
         }
@@ -76,11 +84,11 @@ namespace BulkCrapUninstallerTests.Junk
         {
             var rules = new[]
             {
-                Rule("a", @"C:\App\x.exe"), Rule("b", @"C:\App2\x.exe"), Rule("c", @"C:\Other\x.exe"),
+                Rule("a", P(@"C:\App\x.exe")), Rule("b", P(@"C:\App2\x.exe")), Rule("c", P(@"C:\Other\x.exe")),
                 new KeyValuePair<string, string>("d", "v2.30|Action=Allow|")
             };
 
-            var results = new FirewallRuleScanner().FindMatchingRules(Target(@"C:\App"), rules).Cast<RegistryValueJunk>().ToList();
+            var results = new FirewallRuleScanner().FindMatchingRules(Target(P(@"C:\App")), rules).Cast<RegistryValueJunk>().ToList();
 
             AssertExplicit(results, 1);
             Assert.AreEqual("a", results[0].ValueName);
@@ -89,7 +97,7 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void Firewall_RootLocationMatchesNothing()
         {
-            var rules = new[] { Rule("a", @"C:\App\x.exe"), Rule("b", @"C:\x.exe") };
+            var rules = new[] { Rule("a", P(@"C:\App\x.exe")), Rule("b", P(@"C:\x.exe")) };
 
             Assert.AreEqual(0, new FirewallRuleScanner().FindMatchingRules(Target(@"C:\"), rules).Count());
         }
@@ -97,16 +105,18 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void AudioPolicy_MatchesWholeSegmentsOnly()
         {
+            var unrootedProgramFiles = ProgramFiles.Substring(Path.GetPathRoot(ProgramFiles).Length);
             var keys = new[]
             {
-                new KeyValuePair<string, string>("k1", @"D:\Program Files\App\x.exe"),
-                new KeyValuePair<string, string>("k2", @"D:\Program Files\App2\x.exe"),
+                new KeyValuePair<string, string>("k1", Path.Combine(ProgramFiles, "App", "x.exe")),
+                new KeyValuePair<string, string>("k2", Path.Combine(ProgramFiles, "App2", "x.exe")),
                 // Volume relative path, has no drive letter
-                new KeyValuePair<string, string>("k3", @"\Device\HarddiskVolume3\Program Files\App\x.exe"),
-                new KeyValuePair<string, string>("k4", null)
+                new KeyValuePair<string, string>("k3", @"\Device\HarddiskVolume3\" + unrootedProgramFiles + @"\App\x.exe"),
+                new KeyValuePair<string, string>("k4", Path.Combine(ProgramFiles, "MyApp", "x.exe")),
+                new KeyValuePair<string, string>("k5", null)
             };
 
-            var results = new AudioPolicyConfigScanner().FindMatchingKeys(Target(@"D:\Program Files\App"), keys).Cast<RegistryKeyJunk>().ToList();
+            var results = new AudioPolicyConfigScanner().FindMatchingKeys(Target(Path.Combine(ProgramFiles, "App")), keys).Cast<RegistryKeyJunk>().ToList();
 
             AssertExplicit(results, 2);
             CollectionAssert.AreEquivalent(new[] { "k1", "k3" }, results.Select(x => x.FullRegKeyPath).ToList());
@@ -115,13 +125,15 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void AudioPolicy_PathOnAnotherDrive_DoesNotMatch()
         {
+            var otherDrive = ProgramFiles.StartsWith("E:", System.StringComparison.OrdinalIgnoreCase) ? "F:" : "E:";
+            var unrooted = ProgramFiles.Substring(2);
             var keys = new[]
             {
-                new KeyValuePair<string, string>("k1", @"E:\Program Files\App\x.exe"),
-                new KeyValuePair<string, string>("k2", @"\srv\share\Program Files\App\x.exe")
+                new KeyValuePair<string, string>("k1", otherDrive + unrooted + @"\App\x.exe"),
+                new KeyValuePair<string, string>("k2", @"\\srv\share" + unrooted + @"\App\x.exe")
             };
 
-            Assert.AreEqual(0, new AudioPolicyConfigScanner().FindMatchingKeys(Target(@"D:\Program Files\App"), keys).Count());
+            Assert.AreEqual(0, new AudioPolicyConfigScanner().FindMatchingKeys(Target(Path.Combine(ProgramFiles, "App")), keys).Count());
         }
 
         [TestMethod]
@@ -134,13 +146,15 @@ namespace BulkCrapUninstallerTests.Junk
                 new KeyValuePair<string, string>("k3", @"C:\My Program Files\x.exe")
             };
 
-            Assert.AreEqual(0, new AudioPolicyConfigScanner().FindMatchingKeys(Target(@"D:\Program Files"), keys).Count());
+            // The location itself has no trust, so nothing matches. The matcher alone also rejects all of these.
+            Assert.AreEqual(0, new AudioPolicyConfigScanner().FindMatchingKeys(Target(ProgramFiles), keys).Count());
+            Assert.IsFalse(keys.Any(x => Klocman.Tools.PathTools.ContainsPathSegments(x.Value, @"D:\Program Files")));
         }
 
         [TestMethod]
         public void AudioPolicy_RootLocationMatchesNothing()
         {
-            var keys = new[] { new KeyValuePair<string, string>("k1", @"C:\App\x.exe") };
+            var keys = new[] { new KeyValuePair<string, string>("k1", P(@"C:\App\x.exe")) };
 
             Assert.AreEqual(0, new AudioPolicyConfigScanner().FindMatchingKeys(Target(@"C:\"), keys).Count());
         }
@@ -152,7 +166,7 @@ namespace BulkCrapUninstallerTests.Junk
             Assert.IsFalse(DebugTracingScanner.HasUsableLocation(Target(@"C:")));
             Assert.IsFalse(DebugTracingScanner.HasUsableLocation(Target(@"")));
             Assert.IsFalse(DebugTracingScanner.HasUsableLocation(Target(@"App")));
-            Assert.IsTrue(DebugTracingScanner.HasUsableLocation(Target(@"C:\App")));
+            Assert.IsTrue(DebugTracingScanner.HasUsableLocation(Target(P(@"C:\App"))));
         }
     }
 }

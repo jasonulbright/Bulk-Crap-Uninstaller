@@ -48,7 +48,8 @@ namespace UninstallTools.Junk.Finders
         private static readonly string FullWindowsDirectoryName = PathTools.GetWindowsDirectory().FullName;
 
         // TODO overhaul
-        protected FileSystemJunk GetJunkNodeFromLocation(IEnumerable<string> otherInstallLocations, string directory, ApplicationUninstallerEntry app)
+        protected FileSystemJunk GetJunkNodeFromLocation(IEnumerable<string> otherInstallLocations, string directory, ApplicationUninstallerEntry app,
+            bool explicitConnection = true)
         {
             try
             {
@@ -58,7 +59,8 @@ namespace UninstallTools.Junk.Finders
                     return null;
 
                 var newNode = new FileSystemJunk(dirInfo, app, this);
-                newNode.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                if (explicitConnection)
+                    newNode.Confidence.Add(ConfidenceRecords.ExplicitConnection);
 
                 if (CheckIfDirIsStillUsed(dirInfo.FullName, otherInstallLocations))
                     newNode.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);

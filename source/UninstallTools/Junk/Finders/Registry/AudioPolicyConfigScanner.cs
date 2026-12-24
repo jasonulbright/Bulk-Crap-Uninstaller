@@ -27,7 +27,7 @@ namespace UninstallTools.Junk.Finders.Registry
         {
             var returnList = new List<IJunkResult>();
 
-            if (string.IsNullOrEmpty(target.InstallLocation))
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong)
                 return returnList;
 
             using (var key = RegistryTools.OpenRegistryKey(Path.Combine(SoftwareRegKeyScanner.KeyCu, AudioPolicyConfigSubkey)))
@@ -54,6 +54,9 @@ namespace UninstallTools.Junk.Finders.Registry
         /// <param name="keys">Full key names and the default values of the keys.</param>
         internal IEnumerable<IJunkResult> FindMatchingKeys(ApplicationUninstallerEntry target, IEnumerable<KeyValuePair<string, string>> keys)
         {
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong)
+                yield break;
+
             foreach (var key in keys)
             {
                 if (PathTools.ContainsPathSegments(key.Value, target.InstallLocation, true))

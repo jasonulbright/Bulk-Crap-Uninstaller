@@ -33,13 +33,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            if (string.IsNullOrEmpty(target.InstallLocation))
-                yield break;
-
-            if (UninstallToolsGlobalConfig.IsSystemDirectory(target.InstallLocation))
-                yield break;
-
-            foreach (var comEntry in _comEntries.Where(x => PathTools.SubPathIsInsideBasePath(target.InstallLocation, x.FullFilename, true, true)))
+            foreach (var comEntry in SelectEntries(target, _comEntries))
             {
                 foreach (var interfacePath in comEntry.InterfaceNames)
                 {
@@ -121,6 +115,22 @@ namespace UninstallTools.Junk.Finders.Registry
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Select the COM servers that live inside the install location of the target.
+        /// </summary>
+        /// <param name="isSystemDirectory">Replaces the file system based system directory check, for tests.</param>
+        internal static IEnumerable<ComEntry> SelectEntries(ApplicationUninstallerEntry target, IEnumerable<ComEntry> entries,
+            Func<string, bool> isSystemDirectory = null)
+        {
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong)
+                return [];
+
+            if ((isSystemDirectory ?? UninstallToolsGlobalConfig.IsSystemDirectory)(target.InstallLocation))
+                return [];
+
+            return entries.Where(x => PathTools.SubPathIsInsideBasePath(target.InstallLocation, x.FullFilename, true, true));
         }
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
@@ -304,7 +314,7 @@ namespace UninstallTools.Junk.Finders.Registry
             return result ?? Enumerable.Empty<string>();
         }
 
-        private sealed class ComEntry
+        internal sealed class ComEntry
         {
             public readonly string Guid;
             public readonly List<string> InterfaceNames = new();

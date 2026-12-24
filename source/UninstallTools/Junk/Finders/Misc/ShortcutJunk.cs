@@ -81,7 +81,7 @@ namespace UninstallTools.Junk.Finders.Misc
         {
             var results = new List<FileSystemJunk>();
 
-            if (!string.IsNullOrEmpty(target.InstallLocation))
+            if (target.GetInstallLocationTrust() == InstallLocationTrust.Strong)
             {
                 results.AddRange(GetLinksPointingToLocation(entry => entry.InstallLocation, target)
                     .DoForEach(x => x.Confidence.Add(ConfidenceRecords.ExplicitConnection)));
@@ -164,7 +164,7 @@ namespace UninstallTools.Junk.Finders.Misc
 
             foreach (var source in _links)
             {
-                if (source.LinkTarget.Contains(target, StringComparison.InvariantCultureIgnoreCase))
+                if (PathTools.ContainsPathSegments(source.LinkTarget, target))
                 {
                     var result = CreateJunkNode(source, entry);
                     if (!targetIsSafe)
@@ -172,6 +172,16 @@ namespace UninstallTools.Junk.Finders.Misc
                     yield return result;
                 }
             }
+        }
+
+        /// <summary>
+        /// Replace the shortcuts found on disk, so that the matching can be tested without them.
+        /// </summary>
+        internal void SetupWithShortcuts(ICollection<ApplicationUninstallerEntry> allUninstallers,
+            IEnumerable<KeyValuePair<string, string>> linkFilenamesAndTargets)
+        {
+            base.Setup(allUninstallers);
+            _links = linkFilenamesAndTargets.Select(x => new Shortcut(x.Key, x.Value)).ToList();
         }
 
         private sealed class Shortcut
