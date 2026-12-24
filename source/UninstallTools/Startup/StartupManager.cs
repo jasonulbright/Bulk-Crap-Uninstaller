@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Klocman.Tools;
 using Microsoft.Win32.TaskScheduler;
+using UninstallTools.Junk;
 using UninstallTools.Properties;
 using UninstallTools.Startup.Browser;
 using UninstallTools.Startup.Normal;
@@ -45,40 +46,46 @@ namespace UninstallTools.Startup
             if (startups.Count == 0)
                 return;
 
+            var env = InstallLocationTrustEnvironment.Current;
+
             foreach (var uninstaller in uninstallers)
             {
+                var instLoc = uninstaller.InstallLocation;
+                var uninLoc = uninstaller.UninstallerLocation;
+                bool? instLocTrusted = null;
+                bool? uninLocOwned = null;
+
                 var positives = startups.Where(startup =>
                 {
                     if (startup.ProgramNameTrimmed?.Equals(uninstaller.DisplayNameTrimmed, StringComparison.OrdinalIgnoreCase) == true)
                         return true;
 
-                    if (startup.CommandFilePath == null)
+                    var command = startup.CommandFilePath;
+                    if (command == null)
                         return false;
-                    
-                    var instLoc = uninstaller.InstallLocation;
-                    if (uninstaller.IsInstallLocationValid() && startup.CommandFilePath.StartsWith(instLoc, StringComparison.OrdinalIgnoreCase))
-                    {
-                        // Don't assign if there are any applications with more specific/deep install locations (same depth is fine)
-                        var instLocations = uninstallers
-                            .Where(e => e.IsInstallLocationValid())
-                            .Select(e => e.InstallLocation)
-                            .Where(i=>startup.CommandFilePath.StartsWith(i, StringComparison.OrdinalIgnoreCase));
 
-                        if (!instLocations.Any(i => i.Length > instLoc.Length))
+                    // The plain prefix test is cheap and rejects nearly all pairs, the segment test then rejects "App Pro" for "App"
+                    if (!string.IsNullOrEmpty(instLoc) && command.StartsWith(instLoc, StringComparison.OrdinalIgnoreCase)
+                        && PathTools.IsPathInsideInstallLocation(instLoc, command))
+                    {
+                        // A weak location (MSI or vendor layout like Google\Chrome) is accepted if it is below a program folder
+                        // and neither shared by nature nor used by another application
+                        instLocTrusted ??= uninstaller.IsInstallLocationValid() && IsLocationTrustedForStartup(uninstaller, instLoc, uninstallers, env);
+
+                        // Don't assign if any application has a more specific location that holds the command (same depth is fine)
+                        if (instLocTrusted.Value && !HasMoreSpecificLocation(uninstallers, uninstaller, instLoc, command))
                             return true;
                     }
 
-                    var uninLoc = uninstaller.UninstallerLocation;
-                    if (!string.IsNullOrEmpty(uninLoc) && startup.CommandFilePath.StartsWith(uninLoc, StringComparison.OrdinalIgnoreCase))
+                    // An uninstaller inside of the install location adds nothing: the trust of the location has decided
+                    if (!string.IsNullOrEmpty(uninLoc) && command.StartsWith(uninLoc, StringComparison.OrdinalIgnoreCase)
+                        && PathTools.IsPathInsideInstallLocation(uninLoc, command)
+                        && !(PathTools.IsPathInsideInstallLocation(instLoc, uninLoc) && uninstaller.IsInstallLocationValid()))
                     {
-                        // Don't assign if there are any applications with more specific/deep install locations (same depth is fine)
-                        var uninLocations = uninstallers
-                            .Where(e => !string.IsNullOrEmpty(e.UninstallerLocation))
-                            .Select(e => e.UninstallerLocation)
-                            .Where(i => startup.CommandFilePath.StartsWith(i, StringComparison.OrdinalIgnoreCase)); 
-
-                        if (!uninLocations.Any(i => i.Length > uninLoc.Length))
-                            return true;
+                        // A shared uninstaller (MsiExec.exe in System32, a setup in Common Files) says nothing about its neighbours
+                        uninLocOwned ??= !UninstallerFolderOwnership.IsSharedByNature(uninLoc, env)
+                                         && !UninstallerFolderOwnership.IsUsedByOtherEntry(uninstaller, uninLoc, uninstallers);
+                        return uninLocOwned.Value;
                     }
 
                     return false;
@@ -87,6 +94,35 @@ namespace UninstallTools.Startup
                 if (positives.Count > 0)
                     uninstaller.StartupEntries = positives;
             }
+        }
+
+        private static bool IsLocationTrustedForStartup(ApplicationUninstallerEntry entry, string location,
+            IEnumerable<ApplicationUninstallerEntry> all, InstallLocationTrustEnvironment env)
+        {
+            switch (entry.GetInstallLocationTrust())
+            {
+                case InstallLocationTrust.Strong:
+                    return true;
+                case InstallLocationTrust.Weak:
+                    return env.ProgramRoots.Any(x => PathTools.IsPathInsideInstallLocation(x, location))
+                           && !UninstallerFolderOwnership.IsSharedByNature(location, env)
+                           && !UninstallerFolderOwnership.IsUsedByOtherEntry(entry, location, all);
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// True if another application has its install location or its uninstaller inside of the location, and that folder holds the command.
+        /// </summary>
+        private static bool HasMoreSpecificLocation(IEnumerable<ApplicationUninstallerEntry> uninstallers, ApplicationUninstallerEntry owner,
+            string location, string command)
+        {
+            return uninstallers.Where(x => !ReferenceEquals(x, owner))
+                .SelectMany(x => new[] { x.InstallLocation, x.UninstallerLocation })
+                .Any(x => PathTools.IsPathInsideInstallLocation(x, command)
+                          && PathTools.IsPathInsideInstallLocation(location, x)
+                          && !PathTools.PathsEqual(location, x));
         }
 
         /// <summary>

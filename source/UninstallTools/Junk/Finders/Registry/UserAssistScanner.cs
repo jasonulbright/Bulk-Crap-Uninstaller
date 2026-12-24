@@ -17,14 +17,14 @@ namespace UninstallTools.Junk.Finders.Registry
     {
         public string CategoryName => Localisation.Junk_UserAssist_GroupName;
 
-        private static readonly IEnumerable<string> UserAssistGuids = new[]
+        internal static readonly IEnumerable<string> UserAssistGuids = new[]
         {
             //GUIDs for Windows XP
             "{75048700-EF1F-11D0-9888-006097DEACF9}",
-            "{5E6AB780-7743-11CF-A12B-00AA004AE837",
+            "{5E6AB780-7743-11CF-A12B-00AA004AE837}",
             //GUIDs for Windows 7
             "{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}",
-            "{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}}"
+            "{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}"
         };
 
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)

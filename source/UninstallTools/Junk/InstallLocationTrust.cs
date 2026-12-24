@@ -10,6 +10,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Klocman.Native;
 using Klocman.Tools;
+using UninstallTools.Junk.Confidence;
 
 namespace UninstallTools.Junk
 {
@@ -198,8 +199,9 @@ namespace UninstallTools.Junk
         internal static IReadOnlyList<(ApplicationUninstallerEntry Entry, string Location)> GetLocations(
             IEnumerable<ApplicationUninstallerEntry> entries)
         {
-            return entries?.Where(x => !string.IsNullOrWhiteSpace(x.InstallLocation))
-                       .Select(x => (x, x.InstallLocation)).ToList()
+            // Entries without a location stay in the list: their uninstaller can still be inside of another application's folder
+            return entries?.Where(x => !string.IsNullOrWhiteSpace(x.InstallLocation) || !string.IsNullOrWhiteSpace(x.UninstallerFullFilename))
+                       .Select(x => (x, x.InstallLocation ?? string.Empty)).ToList()
                    ?? [];
         }
 
@@ -225,7 +227,7 @@ namespace UninstallTools.Junk
                 return InstallLocationTrust.None;
 
             // Several entries at one folder (products of one suite) can't be told apart by it
-            if (otherEntries.Any(x => !ReferenceEquals(x.Entry, entry) && SameFolder(x.Location.Trim().Trim('"'), normalized)))
+            if (otherEntries.Any(x => !ReferenceEquals(x.Entry, entry) && !string.IsNullOrWhiteSpace(x.Location) && SameFolder(x.Location.Trim().Trim('"'), normalized)))
                 return InstallLocationTrust.Weak;
 
             var programRoot = env.ProgramRoots.FirstOrDefault(x => IsInsideOrSame(x, normalized) && !SameFolder(x, normalized));
@@ -237,7 +239,8 @@ namespace UninstallTools.Junk
                     return InstallLocationTrust.Weak;
 
                 // Listed executables are not evidence: they are found by scanning the install location itself
-                return HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized)
+                return (HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized))
+                       && !HoldsOtherEntry(entry, normalized, otherEntries)
                     ? InstallLocationTrust.Strong
                     : InstallLocationTrust.Weak;
             }
@@ -246,7 +249,8 @@ namespace UninstallTools.Junk
             // and either the uninstaller of the entry directly inside of it or a folder name that matches the product.
             // Listed executables are not evidence: they are found by scanning the install location itself.
             if (GetDepthBelowRoot(normalized) >= 2 && !HasForbiddenName(normalized, env)
-                && (HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized)))
+                && (HasUninstallerAsDirectChild(entry, normalized) || FolderNameMatchesEntry(entry, normalized))
+                && !HoldsOtherEntry(entry, normalized, otherEntries))
                 return InstallLocationTrust.Strong;
 
             return InstallLocationTrust.Weak;
@@ -311,6 +315,32 @@ namespace UninstallTools.Junk
         {
             return normalizedPath.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries)
                 .Any(segment => env.ForbiddenNames.Any(x => x.Equals(segment, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        /// <summary>
+        /// Another application has its install location or its uninstaller below the folder, so the folder is not one application's alone.
+        /// </summary>
+        private static bool HoldsOtherEntry(ApplicationUninstallerEntry entry, string normalizedLocation,
+            IReadOnlyList<(ApplicationUninstallerEntry Entry, string Location)> otherEntries)
+        {
+            var prefix = normalizedLocation + '\\';
+            foreach (var (other, otherLocation) in otherEntries)
+            {
+                if (ReferenceEquals(other, entry)) continue;
+
+                // The cheap prefix test rejects nearly all entries before a path is normalized
+                var location = otherLocation.Trim().Trim('"');
+                if (location.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    && IsInsideOrSame(normalizedLocation, Normalize(location)))
+                    return true;
+
+                var uninstaller = other.UninstallerFullFilename?.Trim().Trim('"');
+                if (!string.IsNullOrWhiteSpace(uninstaller) && uninstaller.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    && IsFullyQualified(uninstaller) && IsInsideOrSame(normalizedLocation, Normalize(uninstaller)))
+                    return true;
+            }
+
+            return false;
         }
 
         private static bool HasUninstallerAsDirectChild(ApplicationUninstallerEntry entry, string normalizedLocation)
@@ -378,7 +408,7 @@ namespace UninstallTools.Junk
             var children = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var (other, otherLocation) in otherEntries)
             {
-                if (ReferenceEquals(other, entry)) continue;
+                if (ReferenceEquals(other, entry) || string.IsNullOrWhiteSpace(otherLocation)) continue;
 
                 var otherNormalized = Normalize(otherLocation.Trim().Trim('"'));
                 var index = otherNormalized.LastIndexOfAny(['\\', '/']);
@@ -391,6 +421,17 @@ namespace UninstallTools.Junk
             return children.Count >= 2;
         }
 
+        private static readonly string[] EditionSuffixes = ["application", "app", "pro", "professional", "suite", "edition", "free", "bit", "x64", "x86", "arm64",
+        "desktop", "enterprise", "community", "standard", "lite", "home", "premium", "ultimate", "portable", "personal", "express", "plus",
+        "beta", "preview", "developer", "basic", "starter", "trial"];
+
+        /// <summary>
+        /// What follows the folder name in the product name is only a version, a platform or an edition. A product word
+        /// (Mozilla + Firefox) means that the folder is a vendor folder.
+        /// </summary>
+        private static bool IsVersionOrEditionSuffix(string rest) =>
+            rest.Any(char.IsDigit) || EditionSuffixes.Any(x => rest.Equals(x, StringComparison.Ordinal));
+
         private static string Simplify(string value) =>
             new(value?.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray() ?? []);
 
@@ -399,8 +440,9 @@ namespace UninstallTools.Junk
         /// </summary>
         private static bool FolderNameMatchesEntry(ApplicationUninstallerEntry entry, string normalizedLocation)
         {
-            var folder = Simplify(GetLastSegment(normalizedLocation));
-            if (folder.Length < 4 || string.IsNullOrEmpty(entry.DisplayName)) return false;
+            var lastSegment = GetLastSegment(normalizedLocation);
+            var folder = Simplify(lastSegment);
+            if (folder.Length < 4 || string.IsNullOrEmpty(entry.DisplayName) || ConfidenceGenerators.IsGenericName(lastSegment)) return false;
 
             var publisher = Simplify(string.IsNullOrEmpty(entry.Publisher) ? null : entry.PublisherTrimmed);
 
@@ -408,8 +450,14 @@ namespace UninstallTools.Junk
             foreach (var name in new[] { Simplify(entry.DisplayName), Simplify(entry.DisplayNameTrimmed) })
             {
                 if (name.Length < 4) continue;
-                if (publisher.Length > 0 && folder == publisher && name != publisher) continue;
-                if (folder == name || (folder.Length >= 5 && name.StartsWith(folder, StringComparison.Ordinal))) return true;
+
+                // A vendor folder (Adobe, Mozilla) holds several products and is not the folder of one of them
+                if (publisher.Length > 0 && name != folder && (folder == publisher || publisher.StartsWith(folder, StringComparison.Ordinal)))
+                    continue;
+
+                if (folder == name) return true;
+                if (folder.Length >= 5 && name.StartsWith(folder, StringComparison.Ordinal) && IsVersionOrEditionSuffix(name.Substring(folder.Length)))
+                    return true;
             }
 
             return false;

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -21,7 +22,7 @@ namespace BulkCrapUninstallerTests.Junk
         private static InstallLocationTrust Classify(ApplicationUninstallerEntry entry, params ApplicationUninstallerEntry[] others)
         {
             var list = new List<(ApplicationUninstallerEntry, string)>();
-            foreach (var other in others) list.Add((other, other.InstallLocation));
+            foreach (var other in others) list.Add((other, other.InstallLocation ?? string.Empty));
             return InstallLocationTrustClassifier.Classify(entry, list, Env);
         }
 
@@ -71,12 +72,12 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
-        public void Classify_ParentOfOneOtherEntry_IsNotNone()
+        public void Classify_ParentOfOneOtherEntry_IsWeak()
         {
             var parent = Entry(@"C:\Program Files\Vendor", "Vendor Suite", @"C:\Program Files\Vendor\Suite.exe");
             var a = Entry(@"C:\Program Files\Vendor\A", "A");
 
-            Assert.AreEqual(InstallLocationTrust.Strong, Classify(parent, a));
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(parent, a));
         }
 
         [TestMethod]
@@ -242,7 +243,7 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void Classify_EntriesSharingOneLocation_AreWeakEvenWithEvidence()
         {
-            var a = Entry(@"C:\Program Files\Suite", "Suite Word", @"C:\Program Files\Suite\word.exe");
+            var a = Entry(@"C:\Program Files\Suite", "Suite", @"C:\Program Files\Suite\word.exe");
             var b = Entry(@"C:\Program Files\Suite\", "Suite Excel", @"C:\Program Files\Suite\excel.exe");
 
             Assert.AreEqual(InstallLocationTrust.Weak, Classify(a, b));
@@ -400,6 +401,62 @@ namespace BulkCrapUninstallerTests.Junk
                 try { if (Directory.Exists(junction)) Directory.Delete(junction); } catch (IOException) { }
                 try { Directory.Delete(root, true); } catch (IOException) { }
             }
+        public void Classify_OtherApplicationInstalledInside_IsWeak()
+        {
+            var alpha = Entry(@"C:\Program Files\Alpha Suite", "Alpha Suite");
+            var beta = Entry(@"C:\Program Files\Alpha Suite\plugins\Beta Tool", "Beta Tool");
+
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(alpha));
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(alpha, beta));
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(beta, alpha));
+        }
+
+        [TestMethod]
+        public void Classify_OtherApplicationUninstallerInside_IsWeak()
+        {
+            var a = Entry(@"C:\Program Files\Tool A", "Tool A");
+            var b = Entry(null, "Tool B");
+            b.UninstallerFullFilename = @"C:\Program Files\Tool A\b\uninstall.exe";
+
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(a, b));
+        public void Classify_GenericOrVendorFolderName_IsNotStrong()
+        {
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Tools", "Tools for Widgets")));
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Games", "Games Collection")));
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Mozilla", "Mozilla Firefox")));
+
+            var adobe = Entry(@"C:\Program Files\Adobe", "Adobe Reader");
+            adobe.Publisher = "Adobe Systems Incorporated";
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(adobe));
+        }
+
+        [TestMethod]
+        public void Classify_FolderNameWithVersionOrEditionSuffix_IsStrong()
+        {
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Notepad++", "Notepad++ 8.5 (64-bit)")));
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Widget Studio", "Widget Studio Pro")));
+        }
+
+        [TestMethod]
+        [DataRow("Desktop")]
+        [DataRow("Enterprise")]
+        [DataRow("Community")]
+        [DataRow("Standard")]
+        [DataRow("Lite")]
+        [DataRow("Portable")]
+        [DataRow("Beta")]
+        public void Classify_FolderNameWithEditionWord_IsStrong(string edition)
+        {
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Widget Studio", "Widget Studio " + edition)));
+        }
+
+        [TestMethod]
+        [DataRow("Firefox")]
+        [DataRow("Reader")]
+        [DataRow("Client")]
+        public void Classify_FolderNameWithProductWord_IsNotStrong(string product)
+        {
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Widget Studio", "Widget Studio " + product)));
         }
 
         [TestMethod]
