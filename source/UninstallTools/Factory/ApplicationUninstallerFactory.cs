@@ -15,6 +15,7 @@ using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Properties;
 using UninstallTools.Startup;
+using UninstallTools.Winget;
 
 namespace UninstallTools.Factory
 {
@@ -133,6 +134,9 @@ namespace UninstallTools.Factory
                 if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
                     ApplyCache(mergedResults, UninstallToolsGlobalConfig.UninstallerFactoryCache, InfoAdder);
 
+                // Winget data is never taken from the cache
+                WingetPackageMatcher.Clear(mergedResults);
+
                 var infoAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GeneratingInfo);
                 callback(infoAddProgress);
                 FactoryThreadedHelpers.GenerateMissingInformation(mergedResults, InfoAdder, msiProducts, false, report =>
@@ -142,6 +146,18 @@ namespace UninstallTools.Factory
                 });
 
                 ActiveRuntimeProtection.MarkProtectedEntries(mergedResults);
+
+                if (UninstallToolsGlobalConfig.ScanWinget)
+                {
+                    try
+                    {
+                        WingetPackageMatcher.Apply(mergedResults, new WingetHelperCatalog().GetInstalledPackages());
+                    }
+                    catch (Exception ex)
+                    {
+                        Trace.WriteLine(@"Failed to read winget packages: " + ex);
+                    }
+                }
 
                 // Cache missing information to speed up future scans
                 if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)

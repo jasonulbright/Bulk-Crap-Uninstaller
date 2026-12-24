@@ -206,6 +206,12 @@ namespace UninstallTools
         public static bool WingetAcceptSourceAgreements { get; set; }
 
         /// <summary>
+        ///     Ask the Windows Package Manager which installed programs it manages, and add the package id, source
+        ///     and newest version to the matching entries. Needs the network for the source data.
+        /// </summary>
+        public static bool ScanWinget { get; set; }
+
+        /// <summary>
         ///     Built-in program files paths.
         /// </summary>
         internal static IEnumerable<string> StockProgramFiles { get; }
