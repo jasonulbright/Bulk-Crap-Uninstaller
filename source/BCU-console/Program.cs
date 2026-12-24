@@ -186,7 +186,11 @@ Exit codes:
  2	- Some of the selected uninstallers or junk items failed.
  3	- All of the selected uninstallers failed.
  4	- The selection matched more than one application and --all was not given.
- 5	- ""junk remove"" found items but every one of them is protected (system folders, drive roots), so nothing was removed.
+ 5	- ""junk remove"" found items but every one that was not already removed is protected (system folders,
+	  drive roots, files of installed applications), so nothing was removed and protected items remain.
+	  Items that were already gone count as ""already removed"" in the summary and do not change this.
+	  The summary line counts every item once: deleted, would be deleted (dry run), failed, protected,
+	  already removed and listed (scan).
  6	- A source of installed applications could not be read (it threw an error, or its helper program is
 	  missing, failed or timed out; also a winget scan that could not finish when ""winget"" was asked for), so the list of installed applications is incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
 	  with /J skips the leftover cleanup. Without elevation some sources can not be read at all, so
