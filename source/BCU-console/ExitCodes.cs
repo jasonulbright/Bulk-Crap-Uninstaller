@@ -20,6 +20,9 @@ namespace BCU_console
         /// <summary>Every selected uninstaller failed.</summary>
         public const int AllFailed = 3;
 
+        /// <summary>The selection matched more than one application and --all was not given.</summary>
+        public const int AmbiguousMatch = 4;
+
         /// <summary>Unexpected error (ERROR_UNHANDLED_EXCEPTION is not used: 13 predates this table).</summary>
         public const int UnexpectedError = 13;
 
@@ -29,7 +32,7 @@ namespace BCU_console
         /// <summary>The command needs administrator rights (ERROR_ELEVATION_REQUIRED).</summary>
         public const int NotElevated = 740;
 
-        /// <summary>No installed application matched the selection (ERROR_NOT_FOUND).</summary>
+        /// <summary>No installed application matched the selection or list (ERROR_NOT_FOUND).</summary>
         public const int NoMatch = 1168;
 
         /// <summary>Cancelled by the user, by answering no or by Ctrl+C (ERROR_CANCELLED).</summary>
@@ -55,6 +58,19 @@ namespace BCU_console
             return Success;
         }
 
+        /// <summary>
+        ///     Outcome of selecting applications, before anything runs. Null means the selection can proceed.
+        ///     A selection by name, GUID or similar refuses more than one match unless the user allowed it.
+        /// </summary>
+        public static int? ForSelection(int matchCount, bool refuseMany)
+        {
+            if (matchCount == 0)
+                return NoMatch;
+            if (matchCount > 1 && refuseMany)
+                return AmbiguousMatch;
+            return null;
+        }
+
         /// <summary>Short name of a code for messages and JSON.</summary>
         public static string Describe(int code)
         {
@@ -63,6 +79,7 @@ namespace BCU_console
                 case Success: return "Success";
                 case SomeFailed: return "SomeFailed";
                 case AllFailed: return "AllFailed";
+                case AmbiguousMatch: return "AmbiguousMatch";
                 case UnexpectedError: return "UnexpectedError";
                 case InvalidSyntax: return "InvalidSyntax";
                 case NotElevated: return "NotElevated";
