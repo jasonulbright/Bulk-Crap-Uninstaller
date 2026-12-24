@@ -40,6 +40,18 @@ BCU-console uninstall <selection options> [/Q] [/U] [/V] [/N] [/J=<Level>] [--al
  that matches nothing exits with 1168. A selection that matches more than one application changes
  nothing and exits with 4, unless --all is given. Use /N first to see exactly what would run.
 
+BCU-console junk scan <what> [--level=<Level>] - List leftover files and registry entries (""junk"")
+ with the confidence of each item. Reads only. Without --level every item is listed.
+BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the leftovers at or above
+ the level. Nothing is deleted without --yes. There is no default level. Registry items are exported
+ to a backup folder first (--backup-dir <dir>, or --no-backup), files go to the Recycle Bin. An item
+ that cannot be backed up is kept. System folders and drive roots are never deleted.
+ <what> is one of: selection options of installed applications (see below), a .bcul list file,
+ ""--app-name <name> [--app-publisher <text>] [--app-location <path>]"" for an application that is
+ already uninstalled (refused while it is still installed), or ""--orphans"" for folders in the
+ program folders that no installed application owns. ""junk remove"" with selection options refuses
+ a selection of more than one application (exit 4) unless --all is given.
+
 BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export installed application data to a file.
  [drive:][path]	– Specifies drive and directory to where the export should be saved.
  filename       – Specifies filename of the file to save the exported application information to
@@ -63,6 +75,11 @@ Selection options (list and uninstall; all that are given must match; a value is
                           - Install date (yyyy-MM-dd, inclusive). Applications with no install date
                             never match.
  --all                    - uninstall only: allow a selection of more than one application.
+
+Backup (uninstall with /J, junk remove):
+ --backup-dir <dir>       - Folder for the registry backups. Default is a time stamped folder under
+                            %LOCALAPPDATA%\BCU-console\junk-backup.
+ --no-backup              - Do not back up registry items before deleting them.
 
 List output:
  --fields <list>          - Comma separated fields instead of the default columns (tab separated in
@@ -108,10 +125,11 @@ Output:
  error. Redirected output is UTF-8 without a byte order mark.
 
 Administrator rights:
- help, --version, list, export and ""uninstall"" with /N work without elevation. Without
+ help, --version, list, export, ""junk scan"", ""junk remove --dry-run"" and ""uninstall"" with /N work
+ without elevation. Without
  elevation some applications and details cannot be read, so the list can be incomplete (a note is
- printed and the JSON field ""Elevated"" is false). ""uninstall"" (without /N) and junk removal need
- an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped, running ones finish.
+ printed and the JSON field ""Elevated"" is false). ""uninstall"" (without /N) and ""junk remove""
+ (without --dry-run) need an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped, running ones finish.
 
 Exit codes:
  0	- The operation completed successfully.
@@ -195,6 +213,7 @@ Exit codes:
             _format = ArgumentParser.PeekFormat(args);
             _isElevated = IsElevated();
             var action = CommandLine.Decide(_args, args.Length == 0, _isElevated);
+            UninstallToolsGlobalConfig.SuppressDialogs = true;
 
             try
             {
@@ -253,6 +272,8 @@ Exit codes:
                         return ProcessUninstallCommand(_args);
                     case "list":
                         return ProcessListCommand(_args);
+                    case "junk":
+                        return ProcessJunkCommand(_args);
                     default:
                         return ProcessExportCommand(_args);
                 }
@@ -618,11 +639,10 @@ Exit codes:
             if (isDryRun)
                 Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
 
-            var remainingJunk = JunkManager.FindJunk(apps, apps, _ => { })
-                .Where(j => j.Confidence.GetConfidence() >= junkLevel)
-                .ToList();
+            var remainingJunk = JunkManager.FindJunk(apps, apps, _ => { }).ToList();
+            var candidates = JunkExecutor.Scan(remainingJunk, junkLevel);
 
-            if (!remainingJunk.Any())
+            if (candidates.Count == 0)
             {
                 Console.WriteLine($"No remaining junk found for any target applications.");
                 return false;
@@ -631,8 +651,8 @@ Exit codes:
             Console.WriteLine(isDryRun
                 ? "The following junk items would be permanently deleted:"
                 : "The following junk items will be permanently deleted:");
-            foreach (var junk in remainingJunk)
-                Console.WriteLine(junk);
+            foreach (var junk in candidates)
+                Console.WriteLine(junk.Item);
 
             if (!args.Unattended && !isDryRun && !Confirm())
             {
@@ -640,37 +660,149 @@ Exit codes:
                 return true;
             }
 
-            foreach (var junk in remainingJunk)
+            var options = JunkOptions(args, junkLevel);
+            report.Junk.Items.AddRange(JunkExecutor.Run(remainingJunk, options, () => _cancelRequested, out var cancelled));
+            failures = report.Junk.Failed;
+            if (!isDryRun && !args.NoBackup && report.Junk.Items.Any(x => x.Status == JunkStatus.Deleted))
+                report.Junk.BackupDirectory = options.BackupDirectory;
+            return cancelled;
+        }
+
+        private static JunkRunOptions JunkOptions(CliArguments args, ConfidenceLevel level) => new()
+        {
+            MinimumLevel = level,
+            DryRun = args.DryRun,
+            Backup = !args.NoBackup,
+            BackupDirectory = args.BackupDir ?? JunkExecutor.DefaultBackupDirectory(DateTime.Now)
+        };
+
+        private static int ProcessJunkCommand(CliArguments args)
+        {
+            var isRemove = args.JunkAction == "remove";
+            var mode = args.JunkAction;
+
+            if (isRemove && !args.DryRun && !_isElevated)
+                return Fail("junk", ExitCodes.NotElevated,
+                    "\"junk remove\" needs administrator rights. Start BCU-console from an elevated prompt. \"junk scan\" and \"junk remove --dry-run\" work without elevation.");
+
+            UninstallList list = null;
+            AppFilter filter = null;
+            var problem = Prepare(args, out filter, out _);
+            if (problem != null)
+                return Fail("junk", ExitCodes.InvalidSyntax, "Invalid command syntax. " + problem);
+
+            if (args.Positionals.Count == 2)
             {
-                if (_cancelRequested)
-                    return true;
-
-                var item = new JunkItemReport
+                var path = args.Positionals[1];
+                if (!File.Exists(path))
+                    return Fail("junk", ExitCodes.InvalidSyntax, "Invalid command syntax. Invalid path or missing list file");
+                try
                 {
-                    Application = junk.Application?.DisplayName,
-                    Item = junk.GetDisplayName(),
-                    Type = junk.GetType().Name,
-                    Confidence = junk.Confidence.GetConfidence().ToString(),
-                    Status = isDryRun ? JunkStatus.WouldDelete : JunkStatus.Deleted
-                };
-
-                if (!isDryRun)
-                {
-                    try
-                    {
-                        junk.Delete();
-                    }
-                    catch (Exception ex)
-                    {
-                        item.Status = JunkStatus.Failed;
-                        item.Error = ex.Message;
-                        failures++;
-                    }
+                    list = UninstallList.ReadFromFile(path);
+                    if (list == null || list.Filters.Count == 0)
+                        throw new IOException("List is empty");
                 }
-                report.Junk.Items.Add(item);
+                catch (SystemException ex)
+                {
+                    return Fail("junk", ExitCodes.InvalidSyntax,
+                        $"Invalid command syntax. Invalid or damaged uninstall list file - \"{path}\" - {ex.Message}");
+                }
             }
 
-            return false;
+            var level = args.Level ?? ConfidenceLevel.Unknown;
+            var report = JsonOutput.Fill(new JunkEnvelope { Mode = mode, DryRun = args.DryRun, Level = level.ToString() },
+                "junk", ExitCodes.Success, _isElevated);
+
+            Console.WriteLine($"Starting junk {mode}...");
+            var installed = QueryApps(args);
+            if (_cancelRequested)
+                return FinishJunk(report, ExitCodes.Cancelled);
+
+            List<IJunkResult> found;
+            if (args.Orphans)
+            {
+                Console.WriteLine(@"Looking for folders that no installed application owns...");
+                found = JunkManager.FindProgramFilesJunk(installed).ToList();
+            }
+            else
+            {
+                List<ApplicationUninstallerEntry> targets;
+                if (args.AppName != null)
+                {
+                    // Leftovers of an application that is no longer installed. If it is still installed
+                    // its files are live files, so the request is refused.
+                    if (installed.Any(x => string.Equals(x.DisplayName, args.AppName, StringComparison.OrdinalIgnoreCase)))
+                        return Fail("junk", ExitCodes.InvalidSyntax,
+                            $"\"{args.AppName}\" is still installed. Select it with --name --exact, or uninstall it first.");
+
+                    targets = new List<ApplicationUninstallerEntry>
+                    {
+                        new ApplicationUninstallerEntry
+                        {
+                            DisplayName = args.AppName,
+                            Publisher = args.AppPublisher,
+                            InstallLocation = args.AppLocation,
+                            IsRegistered = false
+                        }
+                    };
+                }
+                else
+                {
+                    targets = (list != null ? installed.Where(a => list.TestEntry(a) == true) : filter.Apply(installed))
+                        .OrderBy(x => x.DisplayName).ToList();
+
+                    var selection = ExitCodes.ForSelection(targets.Count, isRemove && filter != null && !args.All);
+                    if (selection != null)
+                    {
+                        report.Targets = targets.Select(x => x.DisplayName).ToList();
+                        var message = selection == ExitCodes.NoMatch
+                            ? "No applications matched the selection."
+                            : $"The selection matched {targets.Count} applications, nothing was removed. Narrow it down with --exact, --guid or --key, or pass --all: {DescribeCandidates(targets)}";
+                        return FinishJunk(report, selection.Value, message);
+                    }
+                }
+
+                report.Targets = targets.Select(x => x.DisplayName).ToList();
+                Console.WriteLine($"Looking for leftovers of {targets.Count} application(s)...");
+                found = JunkManager.FindJunk(targets, installed, _ => { }).ToList();
+            }
+
+            if (_cancelRequested)
+                return FinishJunk(report, ExitCodes.Cancelled);
+
+            if (!isRemove)
+            {
+                report.Items = JunkExecutor.Scan(found, level);
+                return FinishJunk(report, ExitCodes.Success);
+            }
+
+            var options = JunkOptions(args, level);
+            report.Items = JunkExecutor.Run(found, options, () => _cancelRequested, out var cancelled);
+            if (!args.DryRun && !args.NoBackup && report.Items.Any(x => x.Status == JunkStatus.Deleted))
+                report.BackupDirectory = options.BackupDirectory;
+
+            if (cancelled)
+                return FinishJunk(report, ExitCodes.Cancelled);
+            return FinishJunk(report, args.DryRun ? ExitCodes.Success : ExitCodes.ForJunk(report.Deleted, report.Failed));
+        }
+
+        private static int FinishJunk(JunkEnvelope report, int exitCode, string error = null)
+        {
+            JsonOutput.Fill(report, "junk", exitCode, _isElevated, error);
+            report.Cancelled = exitCode == ExitCodes.Cancelled;
+
+            if (_format == OutputFormat.Json)
+            {
+                WriteJson(report);
+            }
+            else
+            {
+                foreach (var line in TextReport.Junk(report))
+                    _data.WriteLine(line);
+                if (error != null)
+                    Console.Error.WriteLine("Error: " + error);
+            }
+            return exitCode;
         }
 
         /// <summary>The first few matches for an error message. The JSON result lists all of them.</summary>

@@ -1,0 +1,177 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Klocman.Tools;
+using UninstallTools;
+using UninstallTools.Junk.Confidence;
+using UninstallTools.Junk.Containers;
+
+namespace BCU_console
+{
+    internal sealed class JunkRunOptions
+    {
+        /// <summary>Only items at or above this confidence are reported as candidates.</summary>
+        public ConfidenceLevel MinimumLevel { get; set; }
+
+        /// <summary>Report what would be deleted and delete nothing.</summary>
+        public bool DryRun { get; set; }
+
+        /// <summary>Export registry items to <see cref="BackupDirectory" /> before they are deleted.</summary>
+        public bool Backup { get; set; }
+
+        public string BackupDirectory { get; set; }
+    }
+
+    /// <summary>
+    ///     Reports, backs up and deletes junk items. Works on the <see cref="IJunkResult" /> interface only, so it
+    ///     is tested with in-memory items. It deletes nothing unless <see cref="JunkRunOptions.DryRun" /> is false.
+    /// </summary>
+    internal static class JunkExecutor
+    {
+        public static JunkItemReport Describe(IJunkResult junk)
+        {
+            var confidence = junk.Confidence;
+            return new JunkItemReport
+            {
+                Application = junk.Application?.DisplayName,
+                Item = junk.GetDisplayName(),
+                Type = junk.GetType().Name,
+                Confidence = confidence.GetConfidence().ToString(),
+                Score = confidence.GetRawConfidence(),
+                Reasons = confidence.ConfidenceParts
+                    .Select(x => string.IsNullOrEmpty(x.Reason) ? $"{x.Change:+0;-0;0}" : $"{x.Change:+0;-0;0} {x.Reason}")
+                    .ToList(),
+                Status = JunkStatus.Found
+            };
+        }
+
+        /// <summary>
+        ///     Last line of defence on top of the checks inside the junk scanners: never touch a drive root,
+        ///     a Windows or known system folder, or this program's own folder, whatever the scanner returned.
+        /// </summary>
+        public static bool IsProtected(IJunkResult junk, out string reason)
+        {
+            reason = null;
+            if (junk is not FileSystemJunk fileJunk || fileJunk.Path == null)
+                return false;
+
+            var path = fileJunk.Path.FullName;
+            if (PathTools.IsDriveRoot(path))
+            {
+                reason = "drive root";
+                return true;
+            }
+
+            DirectoryInfo directory = fileJunk.Path as DirectoryInfo ?? (fileJunk.Path as FileInfo)?.Directory;
+            if (directory == null)
+                return false;
+
+            if (fileJunk.Path is DirectoryInfo && (UninstallToolsGlobalConfig.IsKnownFolder(directory)))
+            {
+                reason = "known system folder";
+                return true;
+            }
+
+            if (UninstallToolsGlobalConfig.IsSystemDirectory(directory))
+            {
+                reason = "system directory";
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Items at or above the minimum level, described, with protected ones marked.</summary>
+        public static List<JunkItemReport> Scan(IEnumerable<IJunkResult> found, ConfidenceLevel minimumLevel)
+        {
+            var result = new List<JunkItemReport>();
+            foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= minimumLevel))
+            {
+                var item = Describe(junk);
+                if (IsProtected(junk, out var reason))
+                {
+                    item.Status = JunkStatus.Protected;
+                    item.Error = "Protected: " + reason;
+                }
+                result.Add(item);
+            }
+            return result;
+        }
+
+        /// <param name="isCancelled">Checked before every item. Items not reached are not reported.</param>
+        /// <param name="cancelled">True when the run stopped early.</param>
+        public static List<JunkItemReport> Run(IEnumerable<IJunkResult> found, JunkRunOptions options,
+            Func<bool> isCancelled, out bool cancelled)
+        {
+            cancelled = false;
+            var result = new List<JunkItemReport>();
+            string backupDirectory = null;
+
+            foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel))
+            {
+                if (isCancelled())
+                {
+                    cancelled = true;
+                    break;
+                }
+
+                var item = Describe(junk);
+                result.Add(item);
+
+                if (IsProtected(junk, out var reason))
+                {
+                    item.Status = JunkStatus.Protected;
+                    item.Error = "Protected: " + reason;
+                    continue;
+                }
+
+                if (options.DryRun)
+                {
+                    item.Status = JunkStatus.WouldDelete;
+                    continue;
+                }
+
+                try
+                {
+                    if (options.Backup)
+                    {
+                        backupDirectory ??= EnsureDirectory(options.BackupDirectory);
+                        junk.Backup(backupDirectory);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // An item that can't be backed up is not deleted
+                    item.Status = JunkStatus.Failed;
+                    item.Error = "Backup failed, item kept: " + ex.Message;
+                    continue;
+                }
+
+                try
+                {
+                    junk.Delete();
+                    item.Status = JunkStatus.Deleted;
+                }
+                catch (Exception ex)
+                {
+                    item.Status = JunkStatus.Failed;
+                    item.Error = ex.Message;
+                }
+            }
+
+            return result;
+        }
+
+        private static string EnsureDirectory(string directory)
+        {
+            Directory.CreateDirectory(directory);
+            return directory;
+        }
+
+        /// <summary>Default backup location: one time stamped folder per run.</summary>
+        public static string DefaultBackupDirectory(DateTime now) =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "BCU-console", "junk-backup", now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture));
+    }
+}

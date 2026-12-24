@@ -81,7 +81,13 @@ namespace BCU_console
         public string Type { get; set; }
         public string Confidence { get; set; }
 
-        /// <summary>Found, WouldDelete, Deleted or Failed.</summary>
+        /// <summary>Raw confidence number, 0 is the mid-point and higher is safer to delete.</summary>
+        public int Score { get; set; }
+
+        /// <summary>Why the confidence is what it is, one entry per scoring rule that applied.</summary>
+        public List<string> Reasons { get; set; } = new();
+
+        /// <summary>Found, WouldDelete, Deleted, Failed or Protected.</summary>
         public string Status { get; set; }
 
         public string Error { get; set; }
@@ -93,6 +99,10 @@ namespace BCU_console
         public List<JunkItemReport> Items { get; } = new();
         public int Deleted => Items.Count(x => x.Status == JunkStatus.Deleted);
         public int Failed => Items.Count(x => x.Status == JunkStatus.Failed);
+        public int Protected => Items.Count(x => x.Status == JunkStatus.Protected);
+
+        /// <summary>Folder that received the backups of deleted registry items, null when none was made.</summary>
+        public string BackupDirectory { get; set; }
     }
 
     internal static class JunkStatus
@@ -101,6 +111,7 @@ namespace BCU_console
         public const string WouldDelete = "WouldDelete";
         public const string Deleted = "Deleted";
         public const string Failed = "Failed";
+        public const string Protected = "Protected";
     }
 
     internal sealed class UninstallEnvelope : Envelope
@@ -112,6 +123,30 @@ namespace BCU_console
 
         /// <summary>Null when junk removal was not requested.</summary>
         public JunkReport Junk { get; set; }
+    }
+
+    /// <summary>Result of "junk scan" and "junk remove".</summary>
+    internal sealed class JunkEnvelope : Envelope
+    {
+        /// <summary>scan or remove.</summary>
+        public string Mode { get; set; }
+        public bool DryRun { get; set; }
+
+        /// <summary>Lowest confidence level that was considered.</summary>
+        public string Level { get; set; }
+
+        /// <summary>Applications that were searched for leftovers. Empty for an orphan scan.</summary>
+        public List<string> Targets { get; set; } = new();
+
+        public List<JunkItemReport> Items { get; set; } = new();
+        public int Found => Items.Count;
+        public int Deleted => Items.Count(x => x.Status == JunkStatus.Deleted);
+        public int Failed => Items.Count(x => x.Status == JunkStatus.Failed);
+        public int Protected => Items.Count(x => x.Status == JunkStatus.Protected);
+        public bool Cancelled { get; set; }
+
+        /// <summary>Folder that received the backups of deleted registry items, null when none was made.</summary>
+        public string BackupDirectory { get; set; }
     }
 
     internal static class JsonOutput
@@ -167,6 +202,24 @@ namespace BCU_console
 
             if (report.DryRun)
                 yield return "Dry run finished. No changes were made.";
+        }
+        public static IEnumerable<string> Junk(JunkEnvelope report)
+        {
+            if (report.Cancelled)
+                yield return "Cancelled: the junk removal was stopped before it finished.";
+
+            foreach (var item in report.Items)
+            {
+                var owner = item.Application == null ? string.Empty : item.Application + " - ";
+                var line = $"{item.Status} ({item.Confidence}): {owner}{item.Item}";
+                yield return item.Error == null ? line : line + " - " + item.Error;
+            }
+
+            yield return $"{report.Found} item(s): {report.Deleted} deleted, {report.Failed} failed, {report.Protected} protected.";
+            if (report.DryRun)
+                yield return "Dry run finished. No changes were made.";
+            if (report.BackupDirectory != null)
+                yield return "Backup: " + report.BackupDirectory;
         }
     }
 
