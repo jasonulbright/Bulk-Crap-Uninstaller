@@ -593,4 +593,10 @@
   <data name="CustomNote" xml:space="preserve">
     <value>Custom Note</value>
   </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Searching for Windows Store apps took too long and was stopped. The list of Store apps is incomplete.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Searching for Windows Store apps failed ({0}). The list of Store apps is incomplete.</value>
+  </data>
 </root>
