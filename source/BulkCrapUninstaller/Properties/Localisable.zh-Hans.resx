@@ -330,6 +330,14 @@
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>没有发现残余。可能还有一些残留，所以可以运行一个临时文件清理程序，如BleachBit。</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>无法验证卸载结果，因此不会为这些程序提供残留项。</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU 无法确认这些程序已被移除（例如卸载程序被取消但报告成功）。它们的文件将被保留。
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>没有可复制到剪贴板的内容。没有选定的卸载程序包含此信息，或者你没有选择任何内容。</value>
   </data>

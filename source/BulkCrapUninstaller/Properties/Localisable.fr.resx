@@ -326,6 +326,14 @@ Attention : pendant la mise à jour le dossier "Update" et le fichier "Update.zi
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Aucun élément n'a été trouvé. Il pourrait encore rester des résidus, de sorte que vous pouvez lancer un nettoyeur de fichiers temporaires comme BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>La désinstallation n'a pas pu être vérifiée ; aucun reste n'est donc proposé pour ces programmes.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU n'a pas pu confirmer que ces programmes ont été supprimés (par exemple, le programme de désinstallation a été annulé mais a signalé un succès). Leurs fichiers sont conservés.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Il n'y a rien à copier dans le presse-papiers. Soit aucun désinstalleur sélectionné n'a ce bout d'information, soit vous n'avez rien sélectionné.</value>
   </data>

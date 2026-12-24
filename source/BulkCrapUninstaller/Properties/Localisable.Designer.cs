@@ -981,6 +981,24 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to BCU could not confirm that these programs were removed (for example, the uninstaller was cancelled but reported success). Their files are kept..
+        /// </summary>
+        internal static string MessageBoxes_UninstallNotVerified_Details {
+            get {
+                return ResourceManager.GetString("MessageBoxes_UninstallNotVerified_Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall could not be verified, so leftovers are not offered for these programs.
+        /// </summary>
+        internal static string MessageBoxes_UninstallNotVerified_Message {
+            get {
+                return ResourceManager.GetString("MessageBoxes_UninstallNotVerified_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Make sure that your network cable is plugged in. If you are using Wi-Fi ensure that you have good signal strength..
         /// </summary>
         internal static string MessageBoxes_NoNetworkConnected_Details {
