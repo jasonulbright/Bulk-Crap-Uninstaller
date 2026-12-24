@@ -2062,5 +2062,23 @@ namespace BulkCrapUninstaller.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Also stop Windows from installing these apps for new users.
+        /// </summary>
+        internal static string StoreRemoval_Deprovision {
+            get {
+                return ResourceManager.GetString("StoreRemoval_Deprovision", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A Windows update can bring an app back. Installing it again later needs the Store or the Windows installation media. This applies only to apps that Windows installs for every new user..
+        /// </summary>
+        internal static string StoreRemoval_DeprovisionWarning {
+            get {
+                return ResourceManager.GetString("StoreRemoval_DeprovisionWarning", resourceCulture);
+            }
+        }
+        
     }
 }

@@ -21,6 +21,8 @@ namespace BulkCrapUninstaller.Forms
     {
         private readonly RadioButton _thisUser = new();
         private readonly RadioButton _allUsers = new();
+        private readonly CheckBox _deprovision = new();
+        private readonly Label _deprovisionWarning = new();
 
         internal StoreAppRemovalDialog(IReadOnlyCollection<ApplicationUninstallerEntry> storeEntries)
         {
@@ -72,6 +74,23 @@ namespace BulkCrapUninstaller.Forms
             _allUsers.Text = Localisable.StoreRemoval_AllUsers;
             _allUsers.AutoSize = true;
 
+            var anyProvisioned = storeEntries.Any(x => x.StorePackage?.IsProvisioned == true);
+            _deprovision.Text = Localisable.StoreRemoval_Deprovision;
+            _deprovision.AutoSize = true;
+            _deprovision.Enabled = false;
+            _deprovision.Visible = anyProvisioned;
+            _deprovision.Margin = new Padding(20, 3, 3, 0);
+            _deprovisionWarning.Text = Localisable.StoreRemoval_DeprovisionWarning;
+            _deprovisionWarning.AutoSize = true;
+            _deprovisionWarning.MaximumSize = new Size(460, 0);
+            _deprovisionWarning.Visible = anyProvisioned;
+            _deprovisionWarning.Margin = new Padding(36, 0, 3, 3);
+            _allUsers.CheckedChanged += (_, _) =>
+            {
+                _deprovision.Enabled = _allUsers.Checked;
+                if (!_allUsers.Checked) _deprovision.Checked = false;
+            };
+
             var ok = new Button { Text = Localisable.StoreRemoval_Remove, DialogResult = DialogResult.OK, AutoSize = true };
             var cancel = new Button { Text = Localisable.StoreRemoval_Cancel, DialogResult = DialogResult.Cancel, AutoSize = true };
             var buttons = new FlowLayoutPanel
@@ -92,6 +111,8 @@ namespace BulkCrapUninstaller.Forms
             layout.Controls.Add(apps);
             layout.Controls.Add(_thisUser);
             layout.Controls.Add(_allUsers);
+            layout.Controls.Add(_deprovision);
+            layout.Controls.Add(_deprovisionWarning);
             layout.Controls.Add(buttons);
             Controls.Add(layout);
 
@@ -100,6 +121,9 @@ namespace BulkCrapUninstaller.Forms
         }
 
         internal RemovalScope SelectedScope => _allUsers.Checked ? RemovalScope.AllUsers : RemovalScope.CurrentUser;
+
+        /// <summary>Deprovisioning is only ever chosen together with removal for all users.</summary>
+        internal bool Deprovision => _allUsers.Checked && _deprovision.Checked;
 
         internal string AppListText => Controls.Find("appList", true).OfType<TextBox>().Single().Text;
 
@@ -141,7 +165,7 @@ namespace BulkCrapUninstaller.Forms
 
             var scope = dialog.SelectedScope;
             foreach (var entry in storeEntries)
-                StoreAppFactory.SetRemovalScope(entry, scope);
+                StoreAppFactory.SetRemovalScope(entry, scope, dialog.Deprovision);
             return true;
         }
     }
