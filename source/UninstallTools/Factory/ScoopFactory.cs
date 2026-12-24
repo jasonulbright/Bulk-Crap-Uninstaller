@@ -199,7 +199,7 @@ namespace UninstallTools.Factory
             results.Add(scoopEntry);
 
             // Make uninstallers for apps installed by scoop
-            var result = RunScoopCommand("export");
+            var result = ReadExport(RunScoopCommand);
             if (string.IsNullOrEmpty(result)) return results;
 
             var exeSearcher = new AppExecutablesSearcher();
@@ -492,10 +492,22 @@ namespace UninstallTools.Factory
         public bool IsEnabled() => UninstallToolsGlobalConfig.ScanScoop;
         public string DisplayName => Localisation.Progress_AppStores_Scoop;
 
-        private static string RunScoopCommand(string scoopArgs)
+        /// <summary>
+        /// Read the list of the apps that Scoop installed. An export that timed out or failed is recorded as a
+        /// failure of this source. The plain text export of an old Scoop with no apps is empty, so no output is not a failure.
+        /// </summary>
+        /// <param name="run">Runs scoop with the given arguments.</param>
+        /// <returns>The output of the export, or null if the list could not be read.</returns>
+        internal static string ReadExport(Func<string, FactoryTools.HelperRunResult> run)
+        {
+            return FactoryTools.ReadRequiredOutput(nameof(ScoopFactory), "scoop export", run("export"),
+                FactoryTools.DefaultHelperTimeout, true);
+        }
+
+        private static FactoryTools.HelperRunResult RunScoopCommand(string scoopArgs)
         {
             var command = MakeScoopCommand(scoopArgs);
-            return FactoryTools.ReadOutputOrReportTimeout(command.FileName, command.Arguments,
+            return FactoryTools.RunHelper(command.FileName, command.Arguments,
                 FactoryTools.DefaultHelperTimeout, Encoding.Default);
         }
 
