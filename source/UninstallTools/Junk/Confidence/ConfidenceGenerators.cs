@@ -115,9 +115,11 @@ namespace UninstallTools.Junk.Confidence
 
         /// <summary>
         /// True if the name is the same as the name of the folder the application is installed in.
-        /// Short and generic names never match.
+        /// Short and generic names never match. Folders that are shared with other applications or are named after the publisher never match.
         /// </summary>
-        internal static bool MatchesInstallFolderName(ApplicationUninstallerEntry applicationUninstallerEntry, string str)
+        /// <param name="otherInstallLocations">Install locations of the other installed applications.</param>
+        internal static bool MatchesInstallFolderName(ApplicationUninstallerEntry applicationUninstallerEntry, string str,
+            IEnumerable<string> otherInstallLocations = null)
         {
             if (string.IsNullOrWhiteSpace(str) || !applicationUninstallerEntry.IsInstallLocationValid())
                 return false;
@@ -126,8 +128,25 @@ namespace UninstallTools.Junk.Confidence
                 ?.Replace('_', ' ').Trim();
             str = str.Replace('_', ' ').Trim();
 
-            return !string.IsNullOrEmpty(folderName) && folderName.Length > 4 && !GenericNames.Contains(folderName)
-                   && folderName.Equals(str, StringComparison.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(folderName) || folderName.Length <= 4 || GenericNames.Contains(folderName)
+                || !folderName.Equals(str, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            // A folder named after the publisher is a container for the data of all of its products
+            foreach (var publisher in new[] { applicationUninstallerEntry.Publisher, applicationUninstallerEntry.PublisherTrimmed })
+            {
+                if (!string.IsNullOrWhiteSpace(publisher) && publisher.Contains(folderName, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+
+            // Another application installed inside of, at or above this folder shares it
+            var installLocation = applicationUninstallerEntry.InstallLocation;
+            if (otherInstallLocations != null && otherInstallLocations.Any(other => !string.IsNullOrWhiteSpace(other)
+                && (PathTools.SubPathIsInsideBasePath(installLocation, other, true, true)
+                    || PathTools.SubPathIsInsideBasePath(other, installLocation, true, true))))
+                return false;
+
+            return true;
         }
 
         // Check if name is the same as publisher, could be "Adobe AIR" getting matched to a folder "Adobe"
