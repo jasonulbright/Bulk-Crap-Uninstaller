@@ -601,6 +601,16 @@ namespace UninstallTools
             }
         }
 
+        /// <summary>
+        ///     False only if the entry is registered by a registry key that no longer exists, which means that it was
+        ///     uninstalled. An entry without a registry key (Steam, Store, Scoop, Chocolatey, portable) cannot be checked
+        ///     that way, so it is assumed to be present and keeps protecting its folders.
+        /// </summary>
+        public bool IsStillPresent()
+        {
+            return string.IsNullOrEmpty(RegistryPath) || RegKeyStillExists();
+        }
+
         public string ToLongString()
         {
             var sb = new StringBuilder();
