@@ -1544,5 +1544,23 @@ namespace UninstallTools.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Windows could not tell which apps need this package, so it was not removed..
+        /// </summary>
+        internal static string StoreApps_ErrorDependenciesUnknown {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorDependenciesUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The apps of other users could not be listed, so removal for all users was refused. Run BCU as administrator..
+        /// </summary>
+        internal static string StoreApps_ErrorOtherUsersNotListed {
+            get {
+                return ResourceManager.GetString("StoreApps_ErrorOtherUsersNotListed", resourceCulture);
+            }
+        }
+        
     }
 }

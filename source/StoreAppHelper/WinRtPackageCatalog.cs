@@ -14,8 +14,11 @@ namespace StoreAppHelper
     /// </summary>
     internal sealed class WinRtPackageCatalog : IPackageCatalog
     {
-        public IReadOnlyList<PackageRecord> ListPackages(QueryScope scope, bool includeComponents)
+        public int DroppedPackages { get; private set; }
+
+        public IReadOnlyList<PackageRecord> ListPackages(QueryScope scope, bool includeComponents, bool lightweight = false)
         {
+            DroppedPackages = 0;
             var packageManager = new PackageManager();
             var types = includeComponents
                 ? PackageTypes.Main | PackageTypes.Framework | PackageTypes.Resource | PackageTypes.Optional
@@ -38,21 +41,24 @@ namespace StoreAppHelper
             var results = new List<PackageRecord>();
             foreach (var package in packages)
             {
-                var record = TryCreateRecord(package, packageManager, scope == QueryScope.AllUsers);
+                var record = TryCreateRecord(package, packageManager, scope == QueryScope.AllUsers, lightweight);
                 if (record != null)
                     results.Add(record);
+                else
+                    DroppedPackages++;
             }
             return results;
         }
 
         public IReadOnlyList<string> ListProvisionedFamilies() => Array.Empty<string>();
 
-        private static PackageRecord TryCreateRecord(Package package, PackageManager packageManager, bool includeUsers)
+        private static PackageRecord TryCreateRecord(Package package, PackageManager packageManager, bool includeUsers, bool lightweight)
         {
             try
             {
-                var manifest = ManifestReader.TryRead(package);
+                var manifest = lightweight ? null : ManifestReader.TryRead(package);
                 var id = package.Id;
+                var dependencies = TryGet(() => (IReadOnlyList<string>)package.Dependencies.Select(d => d.Id.FullName).ToList());
                 return new PackageRecord
                 {
                     FullName = id.FullName,
@@ -60,17 +66,17 @@ namespace StoreAppHelper
                     Name = id.Name,
                     Version = $"{id.Version.Major}.{id.Version.Minor}.{id.Version.Build}.{id.Version.Revision}",
                     Architecture = id.Architecture.ToString().ToLowerInvariant(),
-                    HasManifest = manifest != null,
-                    DisplayName = manifest?.DisplayName ?? TryGet(() => package.DisplayName),
-                    PublisherDisplayName = manifest?.PublisherDisplayName ?? TryGet(() => package.PublisherDisplayName),
+                    HasManifest = lightweight || manifest != null,
+                    DisplayName = manifest?.DisplayName ?? (lightweight ? null : TryGet(() => package.DisplayName)),
+                    PublisherDisplayName = manifest?.PublisherDisplayName ?? (lightweight ? null : TryGet(() => package.PublisherDisplayName)),
                     LogoPath = manifest?.Logo,
                     InstallPath = manifest?.InstallPath ?? TryGet(() => package.InstalledLocation.Path),
                     Kind = GetKind(package),
                     Signature = GetSignature(package),
                     IsDevelopmentMode = TryGet(() => package.IsDevelopmentMode),
                     InstalledDate = TryGet(() => (DateTimeOffset?)package.InstalledDate),
-                    DependsOn = TryGet(() => (IReadOnlyList<string>)package.Dependencies.Select(d => d.Id.FullName).ToList())
-                                ?? Array.Empty<string>(),
+                    DependsOn = dependencies ?? Array.Empty<string>(),
+                    DependenciesKnown = dependencies != null,
                     Users = includeUsers ? ListUsers(packageManager, id.FullName) : Array.Empty<PackageUser>(),
                     IsDisabled = package.Status.Disabled,
                     IsNotAvailable = package.Status.NotAvailable

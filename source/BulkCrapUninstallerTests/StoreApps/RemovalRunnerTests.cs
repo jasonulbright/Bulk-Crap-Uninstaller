@@ -142,6 +142,59 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
+        public void Run_RefusesAllUsersRemovalWhenOtherUsersCannotBeListed()
+        {
+            var catalog = Catalog();
+            catalog.ThrowForAllUsers = new UnauthorizedAccessException();
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(catalog, remover, Notes, RemovalScope.AllUsers, UserOne, Timeout);
+
+            Assert.AreEqual(RemovalResult.Blocked, outcome.Result);
+            Assert.AreEqual(RemovalCodes.OtherUsersNotListed, outcome.HResult);
+            Assert.AreEqual(0, remover.Removals.Count);
+        }
+
+        [TestMethod]
+        public void Run_RefusesAFrameworkWhenPackagesWereDropped()
+        {
+            var fixture = PackageFixture.Load();
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != Notes).ToList();
+            var catalog = new FakeCatalog(fixture) { DroppedPackages = 1 };
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(catalog, remover, Runtime, RemovalScope.AllUsers, UserOne, Timeout);
+
+            Assert.AreEqual(RemovalCodes.DependenciesUnknown, outcome.HResult);
+            Assert.AreEqual(0, remover.Removals.Count);
+        }
+
+        [TestMethod]
+        public void Run_RefusesAFrameworkWhenSomeDependenciesAreUnknown()
+        {
+            var fixture = PackageFixture.Load();
+            fixture.Packages = fixture.Packages
+                .Select(p => p.FullName == Notes ? p with { DependsOn = [], DependenciesKnown = false } : p).ToList();
+            var remover = new FakeRemover();
+
+            var outcome = RemovalRunner.Run(new FakeCatalog(fixture), remover, Runtime, RemovalScope.AllUsers, UserOne, Timeout);
+
+            Assert.AreEqual(RemovalCodes.DependenciesUnknown, outcome.HResult);
+            Assert.AreEqual(0, remover.Removals.Count);
+        }
+
+        [TestMethod]
+        public void Run_ReadsTheInventoryWithoutDisplayInformation()
+        {
+            var catalog = Catalog();
+
+            RemovalRunner.Run(catalog, new FakeRemover(), Notes, RemovalScope.AllUsers, UserOne, Timeout);
+
+            Assert.AreEqual(1, catalog.LightweightCalls.Count);
+            Assert.IsTrue(catalog.LightweightCalls.All(l => l));
+        }
+
+        [TestMethod]
         public void Plan_DoesNotRemoveAnything()
         {
             var plan = RemovalRunner.Plan(Catalog(), Notes, RemovalScope.AllUsers, UserOne);
