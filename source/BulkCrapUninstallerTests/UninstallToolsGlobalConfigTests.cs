@@ -75,6 +75,21 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void IsSystemDirectory_DriveRoot_ReturnsTrue()
+        {
+            Assert.IsTrue(UninstallToolsGlobalConfig.IsSystemDirectory(Path.GetPathRoot(_tempDir)));
+        }
+
+        [TestMethod]
+        [DataRow("C:")]
+        [DataRow(@"C:\")]
+        [DataRow(@"c:/")]
+        public void IsSystemDirectory_RawDriveRootString_ReturnsTrue(string root)
+        {
+            Assert.IsTrue(UninstallToolsGlobalConfig.IsSystemDirectory(root));
+        }
+
+        [TestMethod]
         public void IsSystemDirectory_NullOrEmpty_ReturnsFalse()
         {
             Assert.IsFalse(UninstallToolsGlobalConfig.IsSystemDirectory((string)null));

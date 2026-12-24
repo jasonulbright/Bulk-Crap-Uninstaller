@@ -267,7 +267,8 @@ namespace UninstallTools
         /// </summary>
         public static bool IsSystemDirectory(DirectoryInfo dir)
         {
-            return (dir.Attributes & FileAttributes.System) == FileAttributes.System
+            return PathTools.IsDriveRoot(dir.FullName)
+                   || (dir.Attributes & FileAttributes.System) == FileAttributes.System
                    || dir.FullName.StartsWith(WindowsDirectory, StringComparison.OrdinalIgnoreCase)
                    || _downloadsDir != null && dir.FullName.StartsWith(_downloadsDir, StringComparison.OrdinalIgnoreCase)
                    || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));
@@ -279,6 +280,9 @@ namespace UninstallTools
         public static bool IsSystemDirectory(string installLocation)
         {
             if (string.IsNullOrEmpty(installLocation)) return false;
+
+            // Must run on the raw string: a bare "C:" would otherwise resolve to the current directory of that drive
+            if (PathTools.IsDriveRoot(installLocation)) return true;
 
             try
             {

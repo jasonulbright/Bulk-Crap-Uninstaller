@@ -34,7 +34,6 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        [Ignore("A drive root passes as a valid install location and then matches every path on the drive")]
         public void IsInstallLocationValid_DriveRoot_ReturnsFalse()
         {
             var root = Path.GetPathRoot(Path.GetTempPath());

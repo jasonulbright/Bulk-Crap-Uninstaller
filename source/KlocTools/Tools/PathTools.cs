@@ -299,6 +299,29 @@ namespace Klocman.Tools
             return path1.SafeNormalize().Trim(PathTrimChars);
         }
 
+        /// <summary>
+        /// True if the path is the root of a drive or share, for example "C:\\" or "\\\\server\\share".
+        /// </summary>
+        public static bool IsDriveRoot(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return false;
+
+            try
+            {
+                var trimmed = path.Trim().Trim('"').Trim();
+                // A bare drive letter would otherwise resolve to the current directory of that drive
+                if (trimmed.Length == 2 && trimmed[1] == ':') return char.IsLetter(trimmed[0]);
+
+                var full = Path.GetFullPath(trimmed).TrimEnd('\\', '/');
+                var root = Path.GetPathRoot(full)?.TrimEnd('\\', '/');
+                return !string.IsNullOrEmpty(root) && full.Equals(root, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (SystemException)
+            {
+                return false;
+            }
+        }
+
         public static bool PathsEqual(FileSystemInfo path1, FileSystemInfo path2)
         {
             if (path1 == null || path2 == null)
