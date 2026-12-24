@@ -380,6 +380,7 @@ namespace UninstallTools.Uninstaller
             var useOwnUninstaller = false;
             var startAgain = false;
             var started = false;
+            Process runProcess = null;
             try
             {
                 var processSnapshot = Process.GetProcesses().Select(x => x.Id).ToArray();
@@ -391,6 +392,7 @@ namespace UninstallTools.Uninstaller
                     // Can be null during simulation
                     if (uninstaller == null) return;
                     started = true;
+                    runProcess = uninstaller;
 
                     if (options.PreferQuiet && UninstallerEntry.QuietUninstallPossible)
                     {
@@ -592,6 +594,9 @@ namespace UninstallTools.Uninstaller
             }
             finally
             {
+                // The process can end after being stopped, with nobody left to receive its exit event
+                UninstallManager.CleanUpNsisCopy(runProcess);
+
                 try
                 {
                     _perfCounterBuffer.ForEach(x => x.Value.Dispose());
