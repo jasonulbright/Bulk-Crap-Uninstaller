@@ -138,6 +138,12 @@ namespace UninstallTools
         public static IErrorReporter ErrorReporter { get; set; } = new DialogErrorReporter();
 
         /// <summary>
+        ///     Never show a dialog while deleting leftover files. Errors are thrown instead. Console
+        ///     programs and services set this, the graphical application leaves it off.
+        /// </summary>
+        public static bool SuppressDialogs { get; set; }
+
+        /// <summary>
         ///     Pass a caught exception to <see cref="ErrorReporter" />. A failing reporter never
         ///     breaks the operation that reported the error.
         /// </summary>

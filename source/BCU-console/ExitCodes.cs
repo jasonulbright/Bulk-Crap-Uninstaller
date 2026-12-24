@@ -71,6 +71,14 @@ namespace BCU_console
             return null;
         }
 
+        /// <summary>Exit code of a junk removal. Items that were protected or only found do not count as failures.</summary>
+        public static int ForJunk(int deleted, int failed)
+        {
+            if (failed == 0)
+                return Success;
+            return deleted == 0 ? AllFailed : SomeFailed;
+        }
+
         /// <summary>Short name of a code for messages and JSON.</summary>
         public static string Describe(int code)
         {
