@@ -366,9 +366,8 @@ namespace UninstallTools.Factory
                     || !Directory.Exists(persistDir))
                     return;
 
+                // Scoop keeps persisted data on purpose, so the folder is listed without any confidence and is not preselected
                 var junk = new FileSystemJunk(new DirectoryInfo(persistDir), entry, null);
-                junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-                junk.Confidence.Add(4);
                 entry.AdditionalJunk.Add(junk);
             }
             catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
