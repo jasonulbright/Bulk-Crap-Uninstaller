@@ -35,12 +35,47 @@ BCU-console uninstall [drive:][path]filename [/Q] [/U] [/V] [/N] [/J=<Level>] - 
  filename       – Specifies filename of the .bcul uninstall list that contains information about
                   what applications to uninstall.
 
+BCU-console uninstall <selection options> [/Q] [/U] [/V] [/N] [/J=<Level>] [--all] [--exact] - Uninstall
+ the applications that the selection options match (see below) instead of a list file. A selection
+ that matches nothing exits with 1168. A selection that matches more than one application changes
+ nothing and exits with 4, unless --all is given. Use /N first to see exactly what would run.
+
 BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export installed application data to a file.
  [drive:][path]	– Specifies drive and directory to where the export should be saved.
  filename       – Specifies filename of the file to save the exported application information to
                   (xml by default, json when /F=json is passed).
 
-BCU-console list [/Q] [/U] [/V] [/F=<Format>] - Display a list of installed applications.
+BCU-console list [selection options] [--fields=<f1,f2>] [--sort=<key[:desc]>] [/Q] [/U] [/V] [/F=<Format>]
+ - Display a list of installed applications.
+
+Selection options (list and uninstall; all that are given must match; a value is written
+ --name=text or --name text):
+ --name <text>            - Display name contains the text, not case sensitive.
+ --publisher <text>       - Publisher contains the text.
+ --exact                  - Name and publisher must equal the text instead of containing it.
+ --regex <pattern>        - Display name matches the regular expression.
+ --guid <guid>            - Registry key or bundle provider key equals the GUID (MSI product code).
+ --key <name-or-path>     - Registry key name or registry path equals the text.
+ --source <kind>          - Kind of uninstaller: Msiexec, InnoSetup, Steam, Nsis, InstallShield,
+                            SdbInst, WindowsFeature, WindowsUpdate, StoreApp, SimpleDelete,
+                            Chocolatey, Oculus, PowerShell, Unknown.
+ --installed-after <date>, --installed-before <date>
+                          - Install date (yyyy-MM-dd, inclusive). Applications with no install date
+                            never match.
+ --all                    - uninstall only: allow a selection of more than one application.
+
+List output:
+ --fields <list>          - Comma separated fields instead of the default columns (tab separated in
+                            text, only those properties in JSON). Names are the JSON property names
+                            (DisplayName, DisplayVersion, Publisher, InstallDate, RegistryKeyName, ...)
+                            or name, version, size, key, kind.
+ --sort <keys>            - name, version, publisher, installdate, size or kind. Add :desc to reverse,
+                            separate several keys with commas.
+
+Scan sources (list, export, uninstall):
+ --sources <list>         - Scan only the named sources: registry, drives, predefined, steam, store,
+                            oculus, features, updates, chocolatey, scoop. ""all"" adds Windows updates
+                            to the default set, ""default"" is every source except updates.
 
 Switches:
  /Q             - Use quiet uninstallers wherever possible (by default only use loud). In ""list"" and
@@ -82,10 +117,11 @@ Exit codes:
  0	- The operation completed successfully.
  2	- Some of the selected uninstallers or junk items failed.
  3	- All of the selected uninstallers failed.
+ 4	- The selection matched more than one application and --all was not given.
  13	- Unexpected error.
  87	- Invalid command, option, option value or file (code 1 of earlier versions).
  740	- The command needs administrator rights and the program was not started elevated.
- 1168	- No installed application matched the uninstall list.
+ 1168	- No installed application matched the uninstall list or the selection.
  1223	- The operation was canceled by the user (answering no, or Ctrl+C).";
 
         private static void ShowHelp(TextWriter writer) => writer.WriteLine(HelpText);
@@ -134,6 +170,9 @@ Exit codes:
 
         /// <summary>The format named on the command line, valid or not, so that errors use it too.</summary>
         private static OutputFormat _format;
+
+        /// <summary>Scanners chosen with --sources, null for the default set.</summary>
+        private static SourceSelection _sources;
         private static bool _isElevated;
 
         private static volatile bool _cancelRequested;
@@ -267,16 +306,47 @@ Exit codes:
             }
         }
 
+        /// <summary>Check every option value that does not need a scan, so that mistakes fail fast.</summary>
+        private static string Prepare(CliArguments args, out AppFilter filter, out List<string> fields)
+        {
+            filter = null;
+            fields = null;
+
+            if (!AppFilter.TryCreate(args, out filter, out var error))
+                return error;
+            if (!SortSpec.TryApply(new List<ApplicationUninstallerEntry>(), args.Sort, out _, out error))
+                return error;
+            if (args.Fields != null && !FieldSelection.TryResolve(args.Fields, out fields, out error))
+                return error;
+            if (args.Fields != null && args.Format == OutputFormat.Xml)
+                return "--fields can not be combined with --format=xml";
+            if (args.Sources != null)
+            {
+                if (!SourceSelection.TryParse(args.Sources, out var sources, out error))
+                    return error;
+                _sources = sources;
+            }
+            return null;
+        }
+
         private static int ProcessListCommand(CliArguments args)
         {
-            var apps = QueryApps(args);
+            var problem = Prepare(args, out var filter, out var fields);
+            if (problem != null)
+                return Fail("list", ExitCodes.InvalidSyntax, "Invalid command syntax. " + problem);
+
+            var apps = filter.Apply(QueryApps(args)).ToList();
+            SortSpec.TryApply(apps, args.Sort, out var sorted, out _);
+            apps = sorted.ToList();
 
             if (args.Format == OutputFormat.Json)
             {
                 WriteJson(JsonOutput.Fill(new ListEnvelope
                 {
                     Count = apps.Count,
-                    Applications = ApplicationEntrySerializer.ToJsonModel(apps)
+                    Applications = fields == null
+                        ? ApplicationEntrySerializer.ToJsonModel(apps)
+                        : FieldSelection.Project(apps, fields).Cast<object>().ToList()
                 }, "list", ExitCodes.Success, _isElevated));
                 return ExitCodes.Success;
             }
@@ -284,6 +354,13 @@ Exit codes:
             if (args.Format == OutputFormat.Xml)
             {
                 _data.WriteLine(ApplicationEntrySerializer.SerializeApplicationEntriesToXml(apps));
+                return ExitCodes.Success;
+            }
+
+            if (fields != null)
+            {
+                foreach (var line in FieldSelection.ToText(FieldSelection.Project(apps, fields), fields))
+                    _data.WriteLine(line);
                 return ExitCodes.Success;
             }
 
@@ -321,6 +398,12 @@ Exit codes:
         {
             if (args.Positionals.Count != 1)
                 return Fail("export", ExitCodes.InvalidSyntax, "Invalid command syntax. Missing export filename or invalid arguments");
+            if (args.Sources != null)
+            {
+                if (!SourceSelection.TryParse(args.Sources, out var sources, out var error))
+                    return Fail("export", ExitCodes.InvalidSyntax, "Invalid command syntax. " + error);
+                _sources = sources;
+            }
 
             var file = args.Positionals[0];
             Console.WriteLine($@"Starting export to {file}");
@@ -343,24 +426,47 @@ Exit codes:
 
         private static int ProcessUninstallCommand(CliArguments args)
         {
-            if (args.Positionals.Count != 1)
-                return Fail("uninstall", ExitCodes.InvalidSyntax, "Invalid command syntax. Missing path argument");
+            UninstallList list = null;
+            AppFilter filter = null;
 
-            var path = args.Positionals[0];
-            if (!File.Exists(path))
-                return Fail("uninstall", ExitCodes.InvalidSyntax, "Invalid command syntax. Invalid path or missing list file");
-
-            UninstallList list;
-            try
+            if (args.HasSelectors)
             {
-                list = UninstallList.ReadFromFile(path);
-                if (list == null || list.Filters.Count == 0)
-                    throw new IOException("List is empty");
+                if (args.Positionals.Count != 0)
+                    return Fail("uninstall", ExitCodes.InvalidSyntax,
+                        "Invalid command syntax. Use either an uninstall list file or selection options, not both");
+
+                var problem = Prepare(args, out filter, out _);
+                if (problem != null)
+                    return Fail("uninstall", ExitCodes.InvalidSyntax, "Invalid command syntax. " + problem);
             }
-            catch (SystemException ex)
+            else
             {
-                return Fail("uninstall", ExitCodes.InvalidSyntax,
-                    $"Invalid command syntax. Invalid or damaged uninstall list file - \"{path}\" - {ex.Message}");
+                if (args.Positionals.Count != 1)
+                    return Fail("uninstall", ExitCodes.InvalidSyntax,
+                        "Invalid command syntax. Missing path argument or selection option (for example --name)");
+
+                var path = args.Positionals[0];
+                if (!File.Exists(path))
+                    return Fail("uninstall", ExitCodes.InvalidSyntax, "Invalid command syntax. Invalid path or missing list file");
+
+                try
+                {
+                    list = UninstallList.ReadFromFile(path);
+                    if (list == null || list.Filters.Count == 0)
+                        throw new IOException("List is empty");
+                }
+                catch (SystemException ex)
+                {
+                    return Fail("uninstall", ExitCodes.InvalidSyntax,
+                        $"Invalid command syntax. Invalid or damaged uninstall list file - \"{path}\" - {ex.Message}");
+                }
+
+                if (args.Sources != null)
+                {
+                    if (!SourceSelection.TryParse(args.Sources, out var sources, out var error))
+                        return Fail("uninstall", ExitCodes.InvalidSyntax, "Invalid command syntax. " + error);
+                    _sources = sources;
+                }
             }
 
             if (!args.Unattended && !args.DryRun && Console.IsInputRedirected)
@@ -370,7 +476,7 @@ Exit codes:
             if (args.Unattended && !args.DryRun)
                 Console.WriteLine(@"WARNING: Running in unattended mode. To abort press Ctrl+C or close the window.");
 
-            return RunUninstall(args, list);
+            return RunUninstall(args, list, filter);
         }
 
         private static bool Confirm()
@@ -387,7 +493,7 @@ Exit codes:
             }
         }
 
-        private static int RunUninstall(CliArguments args, UninstallList list)
+        private static int RunUninstall(CliArguments args, UninstallList list, AppFilter filter)
         {
             var isDryRun = args.DryRun;
             var report = JsonOutput.Fill(new UninstallEnvelope { DryRun = isDryRun }, "uninstall", ExitCodes.Success, _isElevated);
@@ -400,12 +506,17 @@ Exit codes:
             if (_cancelRequested)
                 return Finish(report, ExitCodes.Cancelled);
 
-            apps = apps.Where(a => list.TestEntry(a) == true).OrderBy(x => x.DisplayName).ToList();
+            apps = (list != null ? apps.Where(a => list.TestEntry(a) == true) : filter.Apply(apps))
+                .OrderBy(x => x.DisplayName).ToList();
 
-            if (apps.Count == 0)
+            var selection = ExitCodes.ForSelection(apps.Count, filter != null && !args.All);
+            if (selection == ExitCodes.NoMatch)
             {
-                Console.WriteLine(@"No applications matched the supplied uninstall list.");
-                return Finish(report, ExitCodes.NoMatch, "No applications matched the supplied uninstall list.");
+                var none = list != null
+                    ? "No applications matched the supplied uninstall list."
+                    : $"No applications matched the selection ({filter.Description}).";
+                Console.WriteLine(none);
+                return Finish(report, ExitCodes.NoMatch, none);
             }
 
             report.Matched = apps.Select(a => new MatchedApplication
@@ -418,7 +529,16 @@ Exit codes:
                 Command = args.PreferQuietUninstallers && a.QuietUninstallPossible ? a.QuietUninstallString : a.UninstallString
             }).ToList();
 
-            Console.WriteLine(@"{0} application(s) were matched by the list: {1}", apps.Count,
+            if (selection == ExitCodes.AmbiguousMatch)
+            {
+                // A name that matches several applications is more likely a mistake than a request
+                return Finish(report, ExitCodes.AmbiguousMatch,
+                    $"The selection ({filter.Description}) matched {apps.Count} applications, nothing was uninstalled. " +
+                    "Narrow it down with --exact, --guid or --key, or pass --all to select all of them: " +
+                    DescribeCandidates(apps));
+            }
+
+            Console.WriteLine(@"{0} application(s) were matched: {1}", apps.Count,
                           string.Join("; ", apps.Select(x => x.DisplayName)));
 
             if (!isDryRun)
@@ -553,6 +673,15 @@ Exit codes:
             return false;
         }
 
+        /// <summary>The first few matches for an error message. The JSON result lists all of them.</summary>
+        private static string DescribeCandidates(IList<ApplicationUninstallerEntry> apps)
+        {
+            const int shown = 10;
+            var text = string.Join("; ", apps.Take(shown).Select(x =>
+                string.IsNullOrEmpty(x.DisplayVersion) ? x.DisplayName : $"{x.DisplayName} {x.DisplayVersion}"));
+            return apps.Count > shown ? $"{text}; and {apps.Count - shown} more" : text;
+        }
+
         /// <summary>Print the final result in the selected format and return the exit code.</summary>
         private static int Finish(UninstallEnvelope report, int exitCode, string error = null)
         {
@@ -639,7 +768,17 @@ Exit codes:
 
         private static void ConfigureUninstallTools()
         {
-            UninstallToolsGlobalConfig.ScanWinUpdates = false;
+            var sources = _sources ?? SourceSelection.Default();
+            UninstallToolsGlobalConfig.ScanRegistry = sources.Registry;
+            UninstallToolsGlobalConfig.ScanDrives = sources.Drives;
+            UninstallToolsGlobalConfig.ScanPreDefined = sources.Predefined;
+            UninstallToolsGlobalConfig.ScanSteam = sources.Steam;
+            UninstallToolsGlobalConfig.ScanStoreApps = sources.Store;
+            UninstallToolsGlobalConfig.ScanOculus = sources.Oculus;
+            UninstallToolsGlobalConfig.ScanWinFeatures = sources.Features;
+            UninstallToolsGlobalConfig.ScanWinUpdates = sources.Updates;
+            UninstallToolsGlobalConfig.ScanChocolatey = sources.Chocolatey;
+            UninstallToolsGlobalConfig.ScanScoop = sources.Scoop;
             UninstallToolsGlobalConfig.QuietAutomatizationKillStuck = true;
             UninstallToolsGlobalConfig.QuietAutomatization = true;
             UninstallToolsGlobalConfig.UseQuietUninstallDaemon = true;
