@@ -291,18 +291,24 @@ namespace UninstallTools
         ///     Id of the package in the winget source, for example Git.Git. Empty if winget has no matching package.
         /// </summary>
         [XmlIgnore]
+        [ComparisonTarget]
+        [LocalisedName(typeof(Localisation), nameof(Localisation.WingetId))]
         public string WingetId { get; set; }
 
         /// <summary>
         ///     Name of the winget source that has the package. Empty if winget has no matching package.
         /// </summary>
         [XmlIgnore]
+        [ComparisonTarget]
+        [LocalisedName(typeof(Localisation), nameof(Localisation.WingetSource))]
         public string WingetSource { get; set; }
 
         /// <summary>
         ///     Newest version of the package in the winget source. Empty if unknown.
         /// </summary>
         [XmlIgnore]
+        [ComparisonTarget]
+        [LocalisedName(typeof(Localisation), nameof(Localisation.WingetAvailableVersion))]
         public string WingetAvailableVersion { get; set; }
 
         [XmlIgnore]

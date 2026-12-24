@@ -5907,9 +5907,15 @@ namespace BrightIdeasSoftware
                 {
                     return false;
                 }
-                // The number of columns has changed. We have no way to match old
-                // columns to the new ones, so we just give up.
-                if (olvState == null || olvState.NumberOfColumns != AllColumns.Count)
+                // New columns are only ever appended, so a state with fewer columns still
+                // describes the first columns of this list. The remaining columns keep their
+                // defaults. A state with more columns can not be matched, so we just give up.
+                if (olvState == null || olvState.NumberOfColumns > AllColumns.Count
+                    || olvState.NumberOfColumns < 1
+                    || olvState.ColumnWidths.Count < olvState.NumberOfColumns
+                    || olvState.ColumnIsVisible.Count < olvState.NumberOfColumns
+                    || olvState.ColumnDisplayIndicies.Count < olvState.NumberOfColumns
+                    || olvState.SortColumn >= olvState.NumberOfColumns)
                     return false;
                 if (olvState.SortColumn == -1)
                 {

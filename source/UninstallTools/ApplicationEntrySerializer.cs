@@ -31,13 +31,34 @@ namespace UninstallTools
             .Where(x => x.FieldType == typeof(string) || x.FieldType == typeof(string[]))
             .ToArray();
 
+        /// <summary>
+        ///     Serializer for exported lists. It also writes the winget data of the entries. The default serializer
+        ///     leaves that data out, so that it never reaches the uninstaller cache.
+        /// </summary>
+        private static readonly Lazy<XmlSerializer> ExportSerializer = new(() =>
+        {
+            var overrides = new XmlAttributeOverrides();
+            foreach (var name in new[]
+                     {
+                         nameof(ApplicationUninstallerEntry.WingetId),
+                         nameof(ApplicationUninstallerEntry.WingetSource),
+                         nameof(ApplicationUninstallerEntry.WingetAvailableVersion)
+                     })
+                overrides.Add(typeof(ApplicationUninstallerEntry), name, new XmlAttributes { XmlIgnore = false });
+
+            return new XmlSerializer(typeof(ApplicationEntrySerializer), overrides);
+        });
+
         public static void SerializeApplicationEntries(string filename, IEnumerable<ApplicationUninstallerEntry> items)
         {
             var sanitizedItems = items?
                 .Select(CloneAndSanitizeForXmlExport)
                 .ToList() ?? new List<ApplicationUninstallerEntry>();
 
-            SerializationTools.SerializeToXml(filename, new ApplicationEntrySerializer(sanitizedItems));
+            using (var writer = new StreamWriter(filename))
+            {
+                ExportSerializer.Value.Serialize(writer.BaseStream, new ApplicationEntrySerializer(sanitizedItems));
+            }
         }
 
         public static string SerializeApplicationEntriesToXml(IEnumerable<ApplicationUninstallerEntry> items)
@@ -46,10 +67,9 @@ namespace UninstallTools
                 .Select(CloneAndSanitizeForXmlExport)
                 .ToList() ?? new List<ApplicationUninstallerEntry>();
 
-            var serializer = new XmlSerializer(typeof(ApplicationEntrySerializer));
             using (var writer = new Utf8StringWriter())
             {
-                serializer.Serialize(writer, new ApplicationEntrySerializer(sanitizedItems));
+                ExportSerializer.Value.Serialize(writer, new ApplicationEntrySerializer(sanitizedItems));
                 return writer.ToString();
             }
         }
@@ -107,6 +127,10 @@ namespace UninstallTools
                 BundleProviderKey = x.BundleProviderKey == Guid.Empty ? null : x.BundleProviderKey.ToString(),
                 x.QuietUninstallPossible,
                 x.UninstallPossible,
+                x.WingetProductCode,
+                x.WingetId,
+                x.WingetSource,
+                x.WingetAvailableVersion,
             }).ToList();
         }
 

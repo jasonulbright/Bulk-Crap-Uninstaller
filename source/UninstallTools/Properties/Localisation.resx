@@ -589,6 +589,15 @@
   <data name="WingetProductCode" xml:space="preserve">
     <value>Winget product code</value>
   </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>Winget ID</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Winget source</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Winget available version</value>
+  </data>
   <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
     <value>Debug Tracing/Logging Configuration</value>
   </data>
