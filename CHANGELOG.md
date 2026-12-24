@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Reset an enum setting that holds an undefined value (for example WindowColorMode 7 after a hand edit) to its default on load, so saving settings no longer throws. Recreate the settings document when the settings file has the wrong root element.
 - Treat an install location that is a junction or symbolic link as weak (#133).
 - Fix the registry path of the Store app key in RegisteredApplications and two malformed UserAssist GUIDs (#132).
 - Treat an install location as weak when another application has its install location or uninstaller inside of it (#131).

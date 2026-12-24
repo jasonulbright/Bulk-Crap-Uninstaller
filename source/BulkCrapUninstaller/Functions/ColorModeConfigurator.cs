@@ -34,6 +34,7 @@ namespace BulkCrapUninstaller.Functions
             var mode = SystemColorMode.System;
             try
             {
+                SettingsEnumGuard.ResetUndefinedValues(Settings.Default);
                 mode = ToSystemColorMode(Settings.Default.WindowColorMode);
             }
             catch (Exception ex)
