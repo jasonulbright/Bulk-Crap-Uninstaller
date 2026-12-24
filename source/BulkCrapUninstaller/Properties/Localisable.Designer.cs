@@ -1838,6 +1838,51 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Winget.
+        /// </summary>
+        internal static string Settings_WingetGroup {
+            get {
+                return ResourceManager.GetString("Settings_WingetGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Winget (shows the winget ID, source and newest version of installed applications).
+        /// </summary>
+        internal static string Settings_ScanWinget {
+            get {
+                return ResourceManager.GetString("Settings_ScanWinget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asks the Windows Package Manager which installed applications it knows. Reading the sources needs an internet connection. Nothing is installed, updated or removed by the scan. The columns are hidden b [rest of string was truncated]";.
+        /// </summary>
+        internal static string Settings_ScanWingetInfo {
+            get {
+                return ResourceManager.GetString("Settings_ScanWingetInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept winget source agreements when uninstalling with winget.
+        /// </summary>
+        internal static string Settings_WingetAcceptSourceAgreements {
+            get {
+                return ResourceManager.GetString("Settings_WingetAcceptSourceAgreements", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Off by default. When on, BCU passes --accept-source-agreements to winget, which accepts the terms of the winget sources (for example the Microsoft Store source) in your name. When off, an uninstall th [rest of string was truncated]";.
+        /// </summary>
+        internal static string Settings_WingetAcceptSourceAgreementsInfo {
+            get {
+                return ResourceManager.GetString("Settings_WingetAcceptSourceAgreementsInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to BCUninstaller export
         ///Publisher | Version | Date | Size | Registry | Uninstaller type | Uninstall string | Quiet uninstall string | Comments.
         /// </summary>

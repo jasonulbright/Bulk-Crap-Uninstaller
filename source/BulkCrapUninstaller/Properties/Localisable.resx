@@ -263,6 +263,21 @@ Warning: During update the folder "Update" and the file "Update.zip" inside of t
     <value>DEBUG</value>
     <comment>keep space in front</comment>
   </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (shows the winget ID, source and newest version of installed applications)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Asks the Windows Package Manager which installed applications it knows. Reading the sources needs an internet connection. Nothing is installed, updated or removed by the scan. The columns are hidden by default; right-click the list header to show them.</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>Accept winget source agreements when uninstalling with winget</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>Off by default. When on, BCU passes --accept-source-agreements to winget, which accepts the terms of the winget sources (for example the Microsoft Store source) in your name. When off, an uninstall that needs an agreement stops with an error; you can then read and accept the terms yourself by running winget in a terminal.</value>
+  </data>
   <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
     <value>Uninstall progress</value>
   </data>
