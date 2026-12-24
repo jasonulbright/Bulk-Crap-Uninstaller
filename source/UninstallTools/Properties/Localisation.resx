@@ -536,6 +536,9 @@
   <data name="Junk_AppCompat_GroupName" xml:space="preserve">
     <value>Application compatibility</value>
   </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>File associations</value>
+  </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID classes</value>
   </data>
