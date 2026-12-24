@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UninstallTools.Junk.Confidence;
 
@@ -76,6 +77,15 @@ namespace BCU_console
         /// <summary>--sources: which scanners run.</summary>
         public string Sources { get; set; }
 
+        /// <summary>--winget: add winget package data to the scan (the "Scan winget" setting).</summary>
+        public bool Winget { get; set; }
+
+        /// <summary>--store-components: also list framework, resource and optional Store packages.</summary>
+        public bool StoreComponents { get; set; }
+
+        /// <summary>--exclude-dir: folders that the drive scan must not read. Can be given more than once.</summary>
+        public List<string> ExcludeDirs { get; } = new();
+
         public bool HasSelectors => Name != null || Publisher != null || Regex != null || Guid != null ||
                                     Key != null || Source != null || InstalledAfter != null || InstalledBefore != null;
 
@@ -92,7 +102,7 @@ namespace BCU_console
         {
             "--name", "--publisher", "--regex", "--guid", "--key", "--source", "--installed-after",
             "--installed-before", "--fields", "--sort", "--sources", "--level", "--backup-dir", "--app-name",
-            "--app-publisher", "--app-location"
+            "--app-publisher", "--app-location", "--exclude-dir"
         };
 
         public static string ValidJunkLevels => string.Join(", ", Enum.GetNames<ConfidenceLevel>().Reverse());
@@ -189,6 +199,8 @@ namespace BCU_console
                     case "--yes": SetFlag(result, arg, value, v => result.Yes = v); break;
                     case "--no-backup": SetFlag(result, arg, value, v => result.NoBackup = v); break;
                     case "--orphans": SetFlag(result, arg, value, v => result.Orphans = v); break;
+                    case "--winget": SetFlag(result, arg, value, v => result.Winget = v); break;
+                    case "--store-components": SetFlag(result, arg, value, v => result.StoreComponents = v); break;
 
                     case "--level":
                         if (TryParseJunkLevel(value, out var scanLevel))
@@ -212,6 +224,11 @@ namespace BCU_console
                     case "--fields": result.Fields = NotEmpty(result, arg, value); break;
                     case "--sort": result.Sort = NotEmpty(result, arg, value); break;
                     case "--sources": result.Sources = NotEmpty(result, arg, value); break;
+                    case "--exclude-dir":
+                        var excluded = NotEmpty(result, arg, value);
+                        if (excluded != null)
+                            result.ExcludeDirs.Add(excluded);
+                        break;
 
                     case "/f":
                     case "--format":
@@ -254,6 +271,10 @@ namespace BCU_console
             if (isUninstall && a.JunkLevel != null && a.Sources != null)
                 return "--sources can not be combined with /J: the leftover scan needs the complete list of installed applications";
 
+            var scanOptions = ScanOptionsProblem(a);
+            if (scanOptions != null)
+                return scanOptions;
+
             if (isJunk)
                 return ValidateJunk(a);
             if (a.Level != null || a.Yes || a.Orphans || a.AppName != null || a.AppPublisher != null || a.AppLocation != null)
@@ -276,6 +297,32 @@ namespace BCU_console
                 return "--exact and --all need a selection option such as --name";
             if (!isUninstall && a.All)
                 return "--all is valid for uninstall only";
+            return null;
+        }
+
+        /// <summary>The options that change what the scan for installed applications reads.</summary>
+        private static string ScanOptionsProblem(CliArguments a)
+        {
+            var isScan = a.Command is "list" or "export" or "uninstall" or "junk";
+            var given = a.Winget || a.StoreComponents || a.ExcludeDirs.Count > 0;
+            if (!given)
+                return null;
+            if (!isScan)
+                return "--winget, --store-components and --exclude-dir are valid for list, export, uninstall and junk only";
+
+            foreach (var dir in a.ExcludeDirs)
+            {
+                // A relative folder would depend on the current directory, and the scan ignores it
+                if (!Path.IsPathFullyQualified(dir))
+                    return $"--exclude-dir needs a full path such as D:\\Music, not \"{dir}\" (a drive is written D:\\)";
+            }
+
+            var isRemove = a.Command == "junk" && a.JunkAction == "remove";
+            var cleansUp = a.Command == "uninstall" && a.JunkLevel != null;
+            if ((isRemove || cleansUp) && a.ExcludeDirs.Count > 0)
+                return "--exclude-dir can not be combined with \"junk remove\" or /J: an application in a folder that is not scanned would look uninstalled, and its files would look like leftovers";
+            if (isRemove && a.Winget)
+                return "--winget is not valid for \"junk remove\": it adds package data to the list and removes nothing";
             return null;
         }
 

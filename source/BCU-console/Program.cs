@@ -125,8 +125,23 @@ Scan sources (list, export, uninstall):
  --sources <list>         - Scan only the named sources: registry, drives, predefined, steam, store,
                             oculus, features, updates, chocolatey, scoop. ""all"" adds Windows updates
                             to the default set, ""default"" is every source except updates.
+                            ""winget"" is not a source of its own: it adds the winget package id, source
+                            and newest version to the applications the other sources find. It is off
+                            unless named, like ""Scan winget"" in the window, and alone it means the
+                            default sources and winget. It needs the network.
  --sources is not valid with ""junk"" or with /J, because the leftover scan needs the complete list of
  installed applications.
+
+Scan options (list, export, uninstall, junk scan; they use the defaults of the BCU window when absent):
+ --winget                 - Same as naming ""winget"" in --sources, and also valid with ""junk scan"" and /J.
+ --store-components       - Also list framework, resource and optional Store packages (""Scan Store app
+                            components""). Packages that other packages need, or that Windows protects, are
+                            listed as protected.
+ --exclude-dir <path>     - Do not read this folder (and the folders below it) when looking for applications
+                            on the drives (""Excluded folders""). Needs a full path. Can be given more than
+                            once. Not valid with ""junk remove"" or /J: an application in a folder that is
+                            not scanned would look uninstalled, and its files would look like leftovers.
+                            With ""junk scan"" the list is for review only.
 
 Switches:
  /Q             - Use quiet uninstallers wherever possible (by default only use loud). In ""list"" and
@@ -173,7 +188,7 @@ Exit codes:
  4	- The selection matched more than one application and --all was not given.
  5	- ""junk remove"" found items but every one of them is protected (system folders, drive roots), so nothing was removed.
  6	- A source of installed applications could not be read (it threw an error, or its helper program is
-	  missing, failed or timed out), so the list of installed applications is incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
+	  missing, failed or timed out; also a winget scan that could not finish when ""winget"" was asked for), so the list of installed applications is incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
 	  with /J skips the leftover cleanup. Without elevation some sources can not be read at all, so
 	  this code can also mean that ""junk remove --dry-run"" needs an elevated prompt on this computer.
  13	- Unexpected error.
@@ -814,6 +829,9 @@ Exit codes:
             if (_cancelRequested)
                 return FinishJunk(report, ExitCodes.Cancelled);
 
+            if (args.ExcludeDirs.Count > 0)
+                Console.Error.WriteLine("Warning: applications in the excluded folders are not in the list of installed applications, so their files can be listed as leftovers. Use this list for review only.");
+
             var incomplete = JunkExecutor.IncompleteScanProblem(_sourceFailures);
             if (incomplete != null)
             {
@@ -969,7 +987,7 @@ Exit codes:
 
         private static IList<ApplicationUninstallerEntry> QueryApps(CliArguments args)
         {
-            ConfigureUninstallTools();
+            ConfigureUninstallTools(args);
 
             Console.WriteLine(@"Looking for applications...");
             string previousMain = null;
@@ -1003,6 +1021,9 @@ Exit codes:
                                 }, _sourceFailures);
                 }
 
+                foreach (var failure in _sourceFailures.ToList())
+                    Console.Error.WriteLine($"Warning: {failure.Source} could not be read completely: {failure.Error?.Message}");
+
                 Console.WriteLine("Found {0} applications.", result.Count);
                 if (!_isElevated)
                     Console.WriteLine(@"Note: not running elevated. Some applications and details may be missing from this scan.");
@@ -1014,19 +1035,9 @@ Exit codes:
             }
         }
 
-        private static void ConfigureUninstallTools()
+        private static void ConfigureUninstallTools(CliArguments args)
         {
-            var sources = _sources ?? SourceSelection.Default();
-            UninstallToolsGlobalConfig.ScanRegistry = sources.Registry;
-            UninstallToolsGlobalConfig.ScanDrives = sources.Drives;
-            UninstallToolsGlobalConfig.ScanPreDefined = sources.Predefined;
-            UninstallToolsGlobalConfig.ScanSteam = sources.Steam;
-            UninstallToolsGlobalConfig.ScanStoreApps = sources.Store;
-            UninstallToolsGlobalConfig.ScanOculus = sources.Oculus;
-            UninstallToolsGlobalConfig.ScanWinFeatures = sources.Features;
-            UninstallToolsGlobalConfig.ScanWinUpdates = sources.Updates;
-            UninstallToolsGlobalConfig.ScanChocolatey = sources.Chocolatey;
-            UninstallToolsGlobalConfig.ScanScoop = sources.Scoop;
+            ScanConfiguration.Apply(_sources, args);
             UninstallToolsGlobalConfig.QuietAutomatizationKillStuck = true;
             UninstallToolsGlobalConfig.QuietAutomatization = true;
             UninstallToolsGlobalConfig.UseQuietUninstallDaemon = true;
