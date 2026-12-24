@@ -28,6 +28,8 @@ namespace UninstallTools.Junk.Containers
         /// </summary>
         public string DisplayValueName { get; set; }
 
+        internal override string GetBackupFileName() => RegistryBackupFile.CreateFileName(FullRegKeyPath, ValueName ?? string.Empty);
+
         public override void Backup(string backupDirectory)
         {
             using var key = OpenRegKey();
@@ -38,35 +40,35 @@ namespace UninstallTools.Junk.Containers
                 case RegistryValueKind.ExpandString:
                     // Reading the expanded text would lose the variables and write the value back as a plain string
                     var expandable = key.GetValue(ValueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
-                    var expandDir = CreateBackupDirectory(backupDirectory);
-                    var expandFileName = PathTools.SanitizeFileName(string.Concat(FullRegKeyPath, " - ", ValueName)
-                                                                    .TrimStart('\\').Replace('.', '_')) + ".reg";
-                    File.WriteAllText(Path.Combine(expandDir, expandFileName),
+                    WriteBackupFile(backupDirectory, file => File.WriteAllText(file,
                         CreateBinaryValueExport(FullRegKeyPath, ValueName, valueKind, CreateExpandStringBytes(expandable)),
-                        System.Text.Encoding.Unicode);
+                        System.Text.Encoding.Unicode));
                     break;
                 case RegistryValueKind.String:
                     var targetValue = key.GetStringSafe(ValueName);
-                    var dir = CreateBackupDirectory(backupDirectory);
-                    var fileName = PathTools.SanitizeFileName(string.Concat(FullRegKeyPath, " - ", ValueName)
-                                                                    .TrimStart('\\').Replace('.', '_')) + ".reg";
-                    RegistryTools.ExportRegistryStringValues(Path.Combine(dir, fileName), FullRegKeyPath,
-                                                             new KeyValuePair<string, string>(ValueName, targetValue));
+                    WriteBackupFile(backupDirectory, file => RegistryTools.ExportRegistryStringValues(file, FullRegKeyPath,
+                        new KeyValuePair<string, string>(ValueName, targetValue)));
                     break;
                 case RegistryValueKind.None:
                 case RegistryValueKind.Binary:
                     // "OpenWithProgids" values have the type REG_NONE and no data. Without a file they could not be restored.
                     var data = key.GetValue(ValueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as byte[];
-                    var binaryDir = CreateBackupDirectory(backupDirectory);
-                    var binaryFileName = PathTools.SanitizeFileName(string.Concat(FullRegKeyPath, " - ", ValueName)
-                                                                    .TrimStart('\\').Replace('.', '_')) + ".reg";
-                    File.WriteAllText(Path.Combine(binaryDir, binaryFileName),
-                        CreateBinaryValueExport(FullRegKeyPath, ValueName, valueKind, data), System.Text.Encoding.Unicode);
+                    WriteBackupFile(backupDirectory, file => File.WriteAllText(file,
+                        CreateBinaryValueExport(FullRegKeyPath, ValueName, valueKind, data), System.Text.Encoding.Unicode));
                     break;
                 default:
                     EnsureCanBackup(valueKind, ValueName);
                     break;
             }
+        }
+
+        private void WriteBackupFile(string backupDirectory, Action<string> write)
+        {
+            RegistryBackupFile.Write(CreateBackupDirectory(backupDirectory), GetBackupFileName(), file =>
+            {
+                write(file);
+                return true;
+            });
         }
 
         /// <summary>
