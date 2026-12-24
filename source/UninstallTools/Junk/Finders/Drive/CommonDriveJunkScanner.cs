@@ -57,7 +57,8 @@ namespace UninstallTools.Junk.Finders.Drive
                     FileSystemJunk newNode = null;
                     if (!UninstallToolsGlobalConfig.IsKnownFolder(dir))
                     {
-                        var generatedConfidence = GenerateConfidence(dir.GetNameWithoutExtension(), directory.FullName, uninstaller, level, GetOtherInstallLocations(uninstaller)).ToList();
+                        var generatedConfidence = GenerateConfidence(dir.GetNameWithoutExtension(), directory.FullName, uninstaller, level, GetOtherInstallLocations(uninstaller),
+                            GetOtherUninstallers(uninstaller).Where(x => string.IsNullOrWhiteSpace(x.InstallLocation)).Select(x => x.PublisherTrimmed)).ToList();
 
                         if (generatedConfidence.Any())
                         {
@@ -102,13 +103,14 @@ namespace UninstallTools.Junk.Finders.Drive
         }
 
         internal static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, string itemParentPath,
-            ApplicationUninstallerEntry uninstaller, int level, IEnumerable<string> otherInstallLocations = null)
+            ApplicationUninstallerEntry uninstaller, int level, IEnumerable<string> otherInstallLocations = null,
+            IEnumerable<string> publishersWithoutLocation = null)
         {
             var baseOutput = ConfidenceGenerators.GenerateConfidence(itemName, itemParentPath, level, uninstaller).ToList();
 
             // The data folder often carries the short name of the install folder instead of the product name
             // This evidence is weak on its own, so it is limited to the Questionable level. Other findings can raise it.
-            if (baseOutput.Count == 0 && ConfidenceGenerators.MatchesInstallFolderName(uninstaller, itemName, otherInstallLocations))
+            if (baseOutput.Count == 0 && ConfidenceGenerators.MatchesInstallFolderName(uninstaller, itemName, otherInstallLocations, publishersWithoutLocation))
             {
                 baseOutput.Add(ConfidenceRecords.InstallFolderNameMatch);
                 if (UninstallToolsGlobalConfig.IsKnownFolder(itemParentPath))
