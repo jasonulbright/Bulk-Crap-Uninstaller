@@ -2307,7 +2307,14 @@ namespace BrightIdeasSoftware
         {
             get
             {
-                return SelectedForeColor.IsEmpty ? SystemColors.HighlightText : SelectedForeColor;
+                if (!SelectedForeColor.IsEmpty)
+                    return SelectedForeColor;
+
+                // The dark system color set pairs black highlight text with a medium blue highlight
+                if (DarkModeColors.UsesDarkColors)
+                    return DarkModeColors.EnsureReadable(SystemColors.HighlightText, SelectedBackColorOrDefault);
+
+                return SystemColors.HighlightText;
             }
         }
 
@@ -9358,7 +9365,17 @@ namespace BrightIdeasSoftware
                     continue;
                 OLVColumn column = GetColumn(i);
                 if (column.Hyperlink && !String.IsNullOrEmpty(subItem.Url))
-                    ApplyCellStyle(olvi, i, IsUrlVisited(subItem.Url) ? HyperlinkStyle.Visited : HyperlinkStyle.Normal);
+                {
+                    bool visited = IsUrlVisited(subItem.Url);
+                    ApplyCellStyle(olvi, i, visited ? HyperlinkStyle.Visited : HyperlinkStyle.Normal);
+
+                    // The default link colors (blue and purple) are unreadable on a dark row
+                    if (DarkModeColors.UsesDarkColors)
+                    {
+                        Color background = subItem.BackColor.IsEmpty ? BackColor : subItem.BackColor;
+                        subItem.ForeColor = DarkModeColors.ReadableLinkColor(subItem.ForeColor, visited, background, olvi.ForeColor);
+                    }
+                }
             }
         }
 
