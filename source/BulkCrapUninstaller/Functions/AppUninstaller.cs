@@ -755,9 +755,7 @@ namespace BulkCrapUninstaller.Functions
             var infoAdder = new InfoAdderManager();
             foreach (var dir in processed)
             {
-                var items = exceptions.Where(
-                    x => x.InstallLocation.Contains(dir.FullName, StringComparison.InvariantCultureIgnoreCase))
-                    .ToList();
+                var items = FindEntriesForDirectory(exceptions, dir.FullName);
 
                 if (items.Count > 0)
                 {
@@ -783,6 +781,37 @@ namespace BulkCrapUninstaller.Functions
             }
 
             return output;
+        }
+
+        /// <summary>
+        /// Find the listed applications that a directory belongs to. Only whole path segments match.
+        /// Applications installed in the directory or below it are returned first. If there are none, the directory can be
+        /// a subfolder of an application (for example "bin\64bit"), and the application with the closest install location is returned.
+        /// A drive root matches nothing.
+        /// </summary>
+        internal static List<ApplicationUninstallerEntry> FindEntriesForDirectory(
+            IEnumerable<ApplicationUninstallerEntry> entries, string directory)
+        {
+            if (!PathTools.IsUsableInstallLocation(directory))
+                return new List<ApplicationUninstallerEntry>();
+
+            var candidates = entries.Where(x => PathTools.IsUsableInstallLocation(x.InstallLocation)).ToList();
+
+            var inside = candidates
+                .Where(x => PathTools.SubPathIsInsideBasePath(directory, x.InstallLocation, true, true))
+                .ToList();
+            if (inside.Count > 0)
+                return inside;
+
+            // A program files folder as install location says nothing about which application owns the directory
+            var containing = candidates
+                .Where(x => x.IsInstallLocationValid() && PathTools.IsPathInsideInstallLocation(x.InstallLocation, directory))
+                .ToList();
+            if (containing.Count <= 1)
+                return containing;
+
+            var closest = containing.Max(x => PathTools.NormalizePath(x.InstallLocation).Length);
+            return containing.Where(x => PathTools.NormalizePath(x.InstallLocation).Length == closest).ToList();
         }
 
         public void Modify(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
