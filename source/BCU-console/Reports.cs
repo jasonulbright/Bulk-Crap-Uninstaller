@@ -134,6 +134,9 @@ namespace BCU_console
     {
         public bool DryRun { get; set; }
         public bool Cancelled { get; set; }
+
+        /// <summary>Applications whose uninstaller still ran when a cancelled run stopped waiting. They are not stopped.</summary>
+        public List<string> StillRunning { get; set; } = new();
         public List<MatchedApplication> Matched { get; set; } = new();
         public List<UninstallResult> Results { get; set; } = new();
 
@@ -215,6 +218,9 @@ namespace BCU_console
                     ? $"{result.Status}: {result.DisplayName}"
                     : $"{result.Status}: {result.DisplayName} - {result.Error}";
             }
+
+            if (report.StillRunning.Count > 0)
+                yield return $"{report.StillRunning.Count} uninstaller(s) still run and were not stopped: {string.Join("; ", report.StillRunning)}";
 
             if (report.Junk != null)
             {
