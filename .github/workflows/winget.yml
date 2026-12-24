@@ -8,6 +8,8 @@ permissions:
 
 jobs:
   publish:
+    # Only the upstream repository may publish to WinGet. This line keeps the job from running in a fork.
+    if: github.repository == 'BCUninstaller/Bulk-Crap-Uninstaller'
     runs-on: ubuntu-latest
     steps:
       - name: Get version
