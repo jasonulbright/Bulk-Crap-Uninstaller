@@ -13,6 +13,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Fix parsing of winget uninstall strings (#1) and Chocolatey package lists (#11).
 - Fix Scoop detection and uninstall issues (#6).
 - Fix the install date of Steam entries (#17).
+- Pick the newest winget App Installer folder by version number instead of by text.
 - Stop the UninstallerAutomatizer daemon from spinning after a client disconnects (#14).
 - Add a timeout to helper program calls (#15).
 - Use a longer stall limit for uninstallers that use CPU without I/O (#22).

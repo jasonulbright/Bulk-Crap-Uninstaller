@@ -90,6 +90,28 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
+        public void Resolve_PerMachinePackages_AreOrderedByNumericVersion()
+        {
+            var higher = @"C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.27.350.0_x64__8wekyb3d8bbwe";
+            var lower = @"C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.9.25200.0_x64__8wekyb3d8bbwe";
+
+            var result = Resolve(@"C:\Windows", [Path.Combine(higher, "winget.exe"), Path.Combine(lower, "winget.exe")], [lower, higher]);
+
+            Assert.AreEqual(Path.Combine(higher, "winget.exe"), result);
+        }
+
+        [TestMethod]
+        public void Resolve_PerMachinePackageWithoutReadableVersion_IsUsedLast()
+        {
+            var odd = @"C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_zzz_x64__8wekyb3d8bbwe";
+            var real = @"C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.2.3.0_x64__8wekyb3d8bbwe";
+
+            var result = Resolve(@"C:\Windows", [Path.Combine(odd, "winget.exe"), Path.Combine(real, "winget.exe")], [odd, real]);
+
+            Assert.AreEqual(Path.Combine(real, "winget.exe"), result);
+        }
+
+        [TestMethod]
         public void Resolve_NothingInstalled_ReturnsNull()
         {
             Assert.IsNull(Resolve(@"C:\Windows", []));
