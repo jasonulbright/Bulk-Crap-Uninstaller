@@ -227,7 +227,14 @@ namespace BCU_console
                     case "--exclude-dir":
                         var excluded = NotEmpty(result, arg, value);
                         if (excluded != null)
-                            result.ExcludeDirs.Add(excluded);
+                        {
+                            // Quotes are trimmed here, as the scan does, so that the check sees the same path
+                            var trimmed = excluded.Trim().Trim('"').Trim();
+                            if (trimmed.Length == 0)
+                                Fail(result, $"The option \"{arg}\" needs a value");
+                            else
+                                result.ExcludeDirs.Add(trimmed);
+                        }
                         break;
 
                     case "/f":

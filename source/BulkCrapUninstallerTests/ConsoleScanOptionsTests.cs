@@ -70,6 +70,16 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void Parse_ExcludeDir_QuotedFullPath_IsValidAndStoredWithoutQuotes()
+        {
+            var a = Parse("list", "--exclude-dir", "\"" + FullPath("a b") + "\"");
+
+            Assert.IsTrue(a.IsValid, a.Error);
+            CollectionAssert.AreEqual(new[] { FullPath("a b") }, a.ExcludeDirs);
+            Assert.IsFalse(Parse("list", "--exclude-dir", "\"\"").IsValid);
+        }
+
+        [TestMethod]
         public void Parse_ExcludeDir_NeedsAValue()
         {
             Assert.IsFalse(Parse("list", "--exclude-dir").IsValid);
