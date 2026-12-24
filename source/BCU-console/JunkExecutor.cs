@@ -71,6 +71,9 @@ namespace BCU_console
                 return true;
             }
 
+            if (InstalledGuard.IsOutsideLeftoverPlaces(path, out reason))
+                return true;
+
             if (InstalledGuard.IsSharedSystemFolder(path, out var shared))
             {
                 reason = $"is in the shared Windows or Microsoft folder \"{shared}\"";
@@ -122,6 +125,18 @@ namespace BCU_console
 
             var apps = index.Applications;
 
+            if (junk is FileSystemJunk packaged && packaged.Path != null)
+            {
+                var family = InstalledGuard.PackageFamilyOf(packaged.Path.FullName);
+                if (family != null && (index.PackageFamilies.Count == 0 || index.PackageFamilies.Contains(family)))
+                {
+                    reason = index.PackageFamilies.Count == 0
+                        ? "is the data of a Store package, and the installed Store packages are not known"
+                        : $"is the data of the installed Store package \"{family}\"";
+                    return true;
+                }
+            }
+
             if (junk.Application != null && index.IsInstalled(junk.Application))
             {
                 reason = $"is an item of the installed application \"{junk.Application.DisplayName}\"";
@@ -166,7 +181,12 @@ namespace BCU_console
                 }
             }
 
-            var names = OwnerNames(junk, apps, out var locationOwner);
+            var names = OwnerNames(junk, apps, out var locationOwner, out var tooLarge);
+            if (tooLarge)
+            {
+                reason = "the key can not be read completely, so its owners are not known";
+                return true;
+            }
             foreach (var name in names)
             {
                 var owner = index.FindOwner(name);
@@ -191,9 +211,10 @@ namespace BCU_console
         ///     registry value its name and the names in its data. Other kinds of items give the names in their description.
         /// </summary>
         private static List<string> OwnerNames(IJunkResult junk, IReadOnlyList<ApplicationUninstallerEntry> apps,
-            out ApplicationUninstallerEntry locationOwner)
+            out ApplicationUninstallerEntry locationOwner, out bool tooLarge)
         {
             locationOwner = null;
+            tooLarge = false;
             switch (junk)
             {
                 case FileSystemJunk file when file.Path != null:
@@ -211,6 +232,11 @@ namespace BCU_console
                 case RegistryKeyJunk key:
                     var keyNames = InstalledGuard.KeySegments(key.FullRegKeyPath);
                     var keyData = InstalledGuard.KeyData(key);
+                    if (keyData == InstalledGuard.TooLarge)
+                    {
+                        tooLarge = true;
+                        return keyNames;
+                    }
                     keyNames.AddRange(InstalledGuard.TextSegments(keyData));
                     locationOwner = OwnerOfLocationIn(keyData, apps);
                     return keyNames;
@@ -302,6 +328,13 @@ namespace BCU_console
                 if (options.DryRun)
                 {
                     item.Status = JunkStatus.WouldDelete;
+                    continue;
+                }
+
+                if (options.Backup && junk is RegistryValueJunk valueJunk && !InstalledGuard.CanBackUpValue(valueJunk))
+                {
+                    item.Status = JunkStatus.Failed;
+                    item.Error = "Backup failed, item kept: only text values can be exported. Delete it by hand, or use --no-backup";
                     continue;
                 }
 

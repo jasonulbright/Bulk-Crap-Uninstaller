@@ -66,7 +66,17 @@ namespace BulkCrapUninstallerTests
             InstalledGuard.ValueData = _ => null;
             _savedKeyData = InstalledGuard.KeyData;
             InstalledGuard.KeyData = _ => null;
+            _savedCanBackUp = InstalledGuard.CanBackUpValue;
+            InstalledGuard.CanBackUpValue = _ => true;
+            // The fixture folder stands in for a program root, wherever the temporary folder of this computer is
+            _savedProgramRoots = InstalledGuard.ProgramRoots;
+            InstalledGuard.ProgramRoots = _savedProgramRoots.Append(InstalledGuard.ResolvePath(_dir)).ToList();
+            _savedPackageRoots = InstalledGuard.PackageRoots;
         }
+
+        private Func<RegistryValueJunk, bool> _savedCanBackUp;
+        private IReadOnlyList<string> _savedProgramRoots;
+        private IReadOnlyList<string> _savedPackageRoots;
 
         private Func<RegistryValueJunk, string> _savedValueData;
         private Func<RegistryKeyJunk, string> _savedKeyData;
@@ -76,6 +86,9 @@ namespace BulkCrapUninstallerTests
         {
             InstalledGuard.ValueData = _savedValueData;
             InstalledGuard.KeyData = _savedKeyData;
+            InstalledGuard.CanBackUpValue = _savedCanBackUp;
+            InstalledGuard.ProgramRoots = _savedProgramRoots;
+            InstalledGuard.PackageRoots = _savedPackageRoots;
             if (Directory.Exists(_dir))
                 Directory.Delete(_dir, true);
         }
@@ -256,7 +269,7 @@ namespace BulkCrapUninstallerTests
             if (_dir.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase))
                 Assert.Inconclusive("The temp folder is inside the Windows directory.");
 
-            Assert.IsFalse(JunkExecutor.IsProtected(new FileSystemJunk(new DirectoryInfo(_dir), null, null), out _));
+            Assert.IsFalse(JunkExecutor.IsProtected(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, "GoneProduct")), null, null), out _));
             Assert.IsFalse(JunkExecutor.IsProtected(new FakeJunk("registry", 10), out _));
         }
 
@@ -1267,6 +1280,204 @@ namespace BulkCrapUninstallerTests
             StringAssert.Contains(problem, "incomplete");
             Assert.AreEqual("IncompleteScan", ExitCodes.Describe(ExitCodes.IncompleteScan));
             Assert.AreEqual(6, ExitCodes.IncompleteScan);
+        }
+
+        // --- places that never hold leftovers
+
+        private void UseProgramRoots(params string[] names) =>
+            InstalledGuard.ProgramRoots = names.Select(n => InstalledGuard.ResolvePath(Directory.CreateDirectory(Path.Combine(_dir, n)).FullName)).ToList();
+
+        [TestMethod]
+        public void Parse_JunkRemove_RefusesAppLocation_ScanAcceptsIt()
+        {
+            // Reproduction: junk remove --app-name Zzqxv --app-location C:\projects listed C:\projects
+            StringAssert.Contains(Error("junk", "remove", "--app-name", "Zzqxv", "--app-location", @"C:\projects", "--level=Good", "--dry-run"),
+                "--app-location is valid for \"junk scan\" only");
+            StringAssert.Contains(Error("junk", "remove", "--app-name", "Zzqxv", "--app-location", @"C:\projects", "--level=Good", "--yes"),
+                "--app-location is valid for \"junk scan\" only");
+            Assert.IsNull(Error("junk", "scan", "--app-name", "Zzqxv", "--app-location", @"C:\projects"));
+        }
+
+        [TestMethod]
+        public void Run_FoldersOutsideTheProgramRoots_AreProtected()
+        {
+            // Reproductions: C:\projects, %USERPROFILE%\.ssh, \OneDrive and \Documents were listed as WouldDelete
+            UseProgramRoots(@"profile\AppData\Roaming", @"profile\AppData\Local", "Program Files");
+            var paths = new[]
+            {
+                "projects", @"profile\.ssh", @"profile\OneDrive", @"profile\Documents", @"profile\Desktop\Gone Product", @"profile\.aws",
+                @"profile\AppData\LocalLow\GoneProduct", @"profile\AppData\Local", "Program Files",
+                @"profile\AppData\Local\Temp", @"profile\AppData\Local\Packages", @"profile\AppData\Local\Programs",
+                @"profile\AppData\Local\Google\Chrome\User Data\Default", @"profile\AppData\Local\Google",
+                @"profile\AppData\Roaming\Mozilla\Firefox\Profiles", @"profile\AppData\Local\BraveSoftware",
+                @"profile\AppData\Local\GoneProduct", @"profile\AppData\Local\Programs\GoneProduct", @"Program Files\Gone Vendor\Gone Product"
+            };
+            var items = paths.Select(p => Scored(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, p)), null, null))).ToList();
+
+            var report = DryRun(items);
+
+            CollectionAssert.AreEqual(
+                Enumerable.Repeat(JunkStatus.Protected, 16).Concat(Enumerable.Repeat(JunkStatus.WouldDelete, 3)).ToArray(),
+                report.Select(x => x.Status).ToArray(), string.Join("; ", report.Select(x => x.Item + "=" + x.Status)));
+        }
+
+        [TestMethod]
+        public void IsProtected_RealPersonalFoldersAndDriveRoots()
+        {
+            InstalledGuard.ProgramRoots = _savedProgramRoots;
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            foreach (var path in new[] { @"C:\projects", Path.Combine(profile, ".ssh"), Path.Combine(profile, "OneDrive"), Path.Combine(profile, "Documents"), profile, @"D:\Games\Gone" })
+                Assert.IsTrue(JunkExecutor.IsProtected(new FileSystemJunk(new DirectoryInfo(path), null, null), out _), path);
+            foreach (var root in _savedProgramRoots)
+                Assert.IsTrue(JunkExecutor.IsProtected(new FileSystemJunk(new DirectoryInfo(root), null, null), out _), root);
+        }
+
+        // --- Store packages
+
+        private static ApplicationUninstallerEntry StoreApp(string name, string family) => new()
+        {
+            DisplayName = name,
+            UninstallerKind = UninstallerType.StoreApp,
+            StorePackage = new global::StoreApps.PackageRecord { FamilyName = family, Name = family.Split('_')[0] }
+        };
+
+        [TestMethod]
+        public void Run_StorePackageDataFolder_IsProtected_UnlessThePackageIsKnownToBeAbsent()
+        {
+            // Reproduction: %LOCALAPPDATA%\Packages\Clipchamp.Clipchamp_* of an installed package was listed
+            // when the Store packages had not been read
+            UseProgramRoots("Local");
+            InstalledGuard.PackageRoots = new[] { InstalledGuard.ResolvePath(Path.Combine(_dir, "Local", "Packages")) };
+            var installedFamily = Directory.CreateDirectory(Path.Combine(_dir, @"Local\Packages\Zqclip.Zqclip_yxz26nhyzhsrt\LocalState"));
+            var goneFamily = Directory.CreateDirectory(Path.Combine(_dir, @"Local\Packages\Zqgone.Editor_8wekyb3d8bbwe"));
+            var items = new[] { Scored(new FileSystemJunk(installedFamily, null, null)), Scored(new FileSystemJunk(goneFamily, null, null)) };
+
+            var known = DryRun(items, StoreApp("Video Maker", "Zqclip.Zqclip_yxz26nhyzhsrt"), Installed("Other Thing"));
+            var unknown = DryRun(items, Installed("Other Thing"));
+
+            CollectionAssert.AreEqual(new[] { JunkStatus.Protected, JunkStatus.WouldDelete }, known.Select(x => x.Status).ToArray());
+            CollectionAssert.AreEqual(new[] { JunkStatus.Protected, JunkStatus.Protected }, unknown.Select(x => x.Status).ToArray());
+            StringAssert.Contains(unknown[1].Error, "not known");
+        }
+
+        // --- content of registry keys
+
+        [TestMethod]
+        public void Run_KeyWithAValueOrSubkeyOfAnInstalledProgram_IsProtectedAsAWhole()
+        {
+            // Reproductions: HKLM\SOFTWARE\Khronos (value names are the Vulkan layers of installed programs),
+            // HKCU\SOFTWARE\JavaSoft (subkey Prefs\jetbrains) and IM Providers (subkey "Cisco Spark")
+            var content = new Dictionary<string, string>
+            {
+                [@"HKEY_LOCAL_MACHINE\SOFTWARE\Khronos"] = "Vulkan\nImplicitLayers\nC:\\BcuFixtureApps\\obs-studio\\data\\obs-plugins\\win-capture\\obs-vulkan64.json\n",
+                [@"HKEY_CURRENT_USER\SOFTWARE\JavaSoft"] = "Prefs\njetbrains\nprivacy_policy\n",
+                [@"HKEY_CURRENT_USER\SOFTWARE\IM Providers"] = "DefaultIMApp\nCisco Spark\nUpAndRunning\n",
+                [@"HKEY_CURRENT_USER\SOFTWARE\ZqHuge"] = InstalledGuard.TooLarge,
+                [@"HKEY_CURRENT_USER\SOFTWARE\ZqGone"] = "Settings\nLanguage\nen\n"
+            };
+            InstalledGuard.KeyData = junk => content[junk.FullRegKeyPath];
+            var apps = new[]
+            {
+                Installed("Screen Recorder Zq", "Zq Project", @"C:\BcuFixtureApps\obs-studio"),
+                Installed("JetBrains Rider 2024.1", "JetBrains s.r.o."),
+                Installed("Webex", "Cisco Systems, Inc")
+            };
+
+            var report = DryRun(content.Keys.Select(k => Scored(new RegistryKeyJunk(k, null, null))), apps);
+
+            CollectionAssert.AreEqual(
+                new[] { JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.WouldDelete },
+                report.Select(x => x.Status).ToArray(), string.Join("; ", report.Select(x => x.Item + "=" + x.Error)));
+        }
+
+        private sealed class RecordingValueJunk : RegistryValueJunk
+        {
+            public RecordingValueJunk(string key, string name) : base(key, name, null, null)
+            {
+                Confidence.Add(new ConfidenceRecord(20));
+            }
+
+            public bool BackedUp { get; private set; }
+            public bool Deleted { get; private set; }
+            public override void Backup(string backupDirectory) => BackedUp = true;
+            public override void Delete() => Deleted = true;
+        }
+
+        [TestMethod]
+        public void Run_ValueThatCanNotBeExported_IsKept_UnlessBackupIsOff()
+        {
+            // A DWORD, binary or multi-string value has no export, so with backup on it is not deleted
+            InstalledGuard.CanBackUpValue = junk => junk.ValueName == "Text";
+            var text = new RecordingValueJunk(@"HKEY_CURRENT_USER\Software\ZqGone", "Text");
+            var number = new RecordingValueJunk(@"HKEY_CURRENT_USER\Software\ZqGone", "Number");
+            var numberNoBackup = new RecordingValueJunk(@"HKEY_CURRENT_USER\Software\ZqGone", "Number");
+
+            var report = JunkExecutor.Run(new IJunkResult[] { text, number }, Options(ConfidenceLevel.Unknown), () => false, out _);
+            var noBackup = JunkExecutor.Run(new IJunkResult[] { numberNoBackup }, Options(ConfidenceLevel.Unknown, backup: false), () => false, out _);
+
+            Assert.AreEqual(JunkStatus.Deleted, report[0].Status);
+            Assert.IsTrue(text.BackedUp && text.Deleted);
+            Assert.AreEqual(JunkStatus.Failed, report[1].Status);
+            StringAssert.Contains(report[1].Error, "item kept");
+            Assert.IsFalse(number.BackedUp || number.Deleted);
+            Assert.AreEqual(JunkStatus.Deleted, noBackup[0].Status);
+            Assert.IsTrue(numberNoBackup.Deleted);
+        }
+
+        // --- helpers that are missing, fail or time out
+
+        [TestMethod]
+        [DataRow(false, false, false, false, true)]
+        [DataRow(false, false, false, true, true)]
+        [DataRow(true, false, false, false, false)]
+        [DataRow(true, false, false, true, true)]
+        [DataRow(true, true, false, true, true)]
+        [DataRow(true, true, true, true, false)]
+        public void HelperSourceCheck_MissingOrFailedHelperIsAProblem_AbsentStoreIsNot(bool helperExists, bool storeFound, bool listRead,
+            bool registered, bool isProblem)
+        {
+            Assert.AreEqual(isProblem, HelperSourceCheck.Problem("XHelper.exe", helperExists, storeFound, listRead, () => registered) != null);
+        }
+
+        [TestMethod]
+        public void StoreAppScan_NotStartedTimedOutOrFailedHelper_IsIncomplete()
+        {
+            string Incomplete(FactoryTools.HelperRunResult run) => StoreAppScan.Scan(false, false, _ => run).Incomplete;
+
+            Assert.IsNotNull(Incomplete(new FactoryTools.HelperRunResult(false, false, -1, null)));
+            StringAssert.Contains(Incomplete(new FactoryTools.HelperRunResult(true, false, -1, null)), "timed out");
+            StringAssert.Contains(Incomplete(new FactoryTools.HelperRunResult(true, true, 5, "")), "exit code 5");
+            Assert.IsNull(Incomplete(new FactoryTools.HelperRunResult(true, true, 0, "")));
+        }
+
+        private sealed class QuietlyIncompleteSource : FakeSource
+        {
+            public override IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            {
+                if (Armed)
+                    ApplicationUninstallerFactory.ReportSourceFailure(nameof(QuietlyIncompleteSource), "ZqHelper.exe is missing");
+                return new List<ApplicationUninstallerEntry>();
+            }
+        }
+
+        [TestMethod]
+        public void RunIndependentFactories_CollectsFailuresThatASourceReportsWithoutThrowing()
+        {
+            var failures = new List<FactoryFailure>();
+            FakeSource.Armed = true;
+            try
+            {
+                ApplicationUninstallerFactory.RunIndependentFactories(new[] { typeof(QuietlyIncompleteSource), typeof(WorkingSource) }, _ => { }, failures);
+
+                Assert.AreEqual(1, failures.Count);
+                Assert.AreEqual(nameof(QuietlyIncompleteSource), failures[0].Source);
+                StringAssert.Contains(JunkExecutor.IncompleteScanProblem(failures), "ZqHelper.exe is missing");
+
+                // Nobody collects: nothing is thrown and nothing is kept for a later scan
+                ApplicationUninstallerFactory.RunIndependentFactories(new[] { typeof(QuietlyIncompleteSource) }, _ => { }, null);
+                Assert.AreEqual(1, failures.Count);
+            }
+            finally { FakeSource.Armed = false; }
         }
 }
 }

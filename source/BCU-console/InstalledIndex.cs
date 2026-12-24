@@ -34,6 +34,12 @@ namespace BCU_console
 
         public IReadOnlyList<ApplicationUninstallerEntry> Applications { get; }
 
+        /// <summary>
+        ///     Family names of the installed Store packages. Empty when the scan returned no Store package at all,
+        ///     which on Windows 10 and later means that the packages were not read.
+        /// </summary>
+        public HashSet<string> PackageFamilies { get; } = new(StringComparer.OrdinalIgnoreCase);
+
         public InstalledIndex(IEnumerable<ApplicationUninstallerEntry> installed)
         {
             Applications = installed.Where(x => x != null).ToList();
@@ -41,6 +47,9 @@ namespace BCU_console
 
             foreach (var app in Applications)
             {
+                if (!string.IsNullOrEmpty(app.StorePackage?.FamilyName))
+                    PackageFamilies.Add(app.StorePackage.FamilyName);
+
                 var publisher = (app.PublisherTrimmed ?? string.Empty).ToLower();
                 Add(app, app.DisplayName, publisher, seen);
                 Add(app, app.DisplayNameTrimmed, publisher, seen);

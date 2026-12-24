@@ -41,7 +41,8 @@ BCU-console uninstall <selection options> [/Q] [/U] [/V] [/N] [/J=<Level>] [--al
  nothing and exits with 4, unless --all is given. Use /N first to see exactly what would run.
 
 BCU-console junk scan <what> [--level=<Level>] - List leftover files and registry entries (""junk"")
- with the confidence of each item. Reads only. Without --level every item is listed.
+ with the confidence of each item. Reads only. Without --level every item is listed. With
+ ""--app-name"" a scan also accepts ""--app-location <path>"", the folder that the application was in.
 BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the leftovers at or above
  the level. Nothing is deleted without --yes. There is no default level. Registry items are exported
  to a backup folder first (--backup-dir <dir>, or --no-backup), files go to the Recycle Bin. An item
@@ -50,23 +51,28 @@ BCU-console junk remove <what> --level=<Level> (--yes | --dry-run) - Delete the 
  reported as Failed. Only applications that were uninstalled (status Completed) have their leftovers
  removed by /J.
  ""junk remove"" works only on leftovers that no installed application owns: ""--app-name <name>
- [--app-publisher <text>] [--app-location <path>]"" for an application that is not installed (refused
- while it, or one whose name or publisher contains or is contained by the given name or publisher,
- is installed; or when --app-location is, holds or links to the folder of an installed application),
- or ""--orphans"" for folders in the program folders that no installed application owns (without
- --level a scan lists Good and above). It does not accept a selection of installed applications or a
- list file. Items inside the folder of an installed application, its uninstaller folder, its uninstall
- key, vendor or product registry key, or a folder in Program Files, AppData or ProgramData named like
- an installed application or its publisher, are reported as Protected and never deleted. The same goes
- for every item with a folder, file, key or value name (or, for a registry value, data) that could name
- an installed application, its publisher or its install folder: names are compared without case,
- spacing, punctuation and version, architecture or edition words, and with the comparison that the
- leftover scan itself uses. A folder or key that starts with the first word of an installed application
- or publisher, a key whose values point into the folder of an installed application, and every item
- that a scan finds for an application that is installed, are Protected too. Folders of Windows and of shared Microsoft components (""Windows..."",
- ""Microsoft..."", dotnet, NuGet, MSBuild, Reference Assemblies, ModifiableWindowsApps and similar) are
- always Protected. ""junk remove --orphans"" needs --level=Good or VeryGood. To remove the
- leftovers of an installed application, uninstall it with /J=<level>.
+ [--app-publisher <text>]"" for an application that is not installed (refused while it, or one with a
+ similar name, publisher or install folder name, is installed), or ""--orphans"" for folders in the
+ program folders that no installed application owns (needs --level=Good or VeryGood; without --level
+ a scan lists Good and above). It does not accept a selection of installed applications, a list file
+ or --app-location. To remove the leftovers of an installed application, uninstall it with /J=<level>.
+ An item is reported as Protected and is never deleted when any of these is true:
+  - A file or folder is not below Program Files, Program Files (x86), ProgramData, %APPDATA% or
+    %LOCALAPPDATA%, or is one of these folders. This covers drive roots, Windows, and every folder of a
+    user profile outside AppData (Desktop, Documents, Downloads, OneDrive, .ssh, .aws and so on).
+  - It is a folder that many applications share (Temp, Programs, Packages, Common Files), a profile
+    folder of a browser, or a folder of Windows or of a shared Microsoft component (""Windows..."",
+    ""Microsoft..."", dotnet, NuGet, MSBuild, Reference Assemblies, ModifiableWindowsApps and similar).
+  - It is inside the folder of an installed application, its uninstaller folder or its uninstall key,
+    or a scan found it for an application that is installed.
+  - A folder, file, key or value name in it could name an installed application, its publisher or its
+    install folder. Names are compared without case, spacing, punctuation and version, architecture,
+    edition or company words, with the comparison that the leftover scan itself uses, and by their
+    first word. For a registry key this includes the names of all its values and of the keys below it,
+    and their text data; for a registry value its name and data. A key that is too large to read is kept.
+  - It is the data folder of a Store package (%LOCALAPPDATA%\Packages) that is installed, or the
+    installed Store packages are not known.
+ A registry value that is not text can not be exported, so it is kept (Failed) unless --no-backup is given.
  ""junk scan"" also accepts selection options and a .bcul list file, and only reads.
 
 BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export installed application data to a file.
@@ -156,8 +162,8 @@ Exit codes:
  3	- All of the selected uninstallers failed.
  4	- The selection matched more than one application and --all was not given.
  5	- ""junk remove"" found items but every one of them is protected (system folders, drive roots), so nothing was removed.
- 6	- A source of installed applications could not be read, so the list of installed applications is
-	  incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
+ 6	- A source of installed applications could not be read (it threw an error, or its helper program is
+	  missing, failed or timed out), so the list of installed applications is incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
 	  with /J skips the leftover cleanup. Without elevation some sources can not be read at all, so
 	  this code can also mean that ""junk remove --dry-run"" needs an elevated prompt on this computer.
  13	- Unexpected error.

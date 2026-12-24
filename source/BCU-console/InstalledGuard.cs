@@ -483,13 +483,19 @@ namespace BCU_console
         /// <summary>Reads the data of a registry value as text. Tests replace it. Null when the value can not be read.</summary>
         public static Func<RegistryValueJunk, string> ValueData { get; set; } = ReadValueData;
 
+        /// <summary>Returned by <see cref="KeyData" /> for a key with more content than is read. Such a key is kept.</summary>
+        public const string TooLarge = "\0too large";
+
         /// <summary>
-        ///     Reads the text values of a registry key and of the keys below it (two levels) as text. Tests replace it.
-        ///     Null when the key can not be read. A COM class key is named by a GUID, only its data names the owner.
+        ///     Reads everything in a registry key that can name an owner, as lines of text: the names of its
+        ///     values, their text data, and the same for the keys below it with their names (four levels). Tests replace it.
+        ///     Null when the key can not be read. A key such as HKLM\SOFTWARE\Khronos belongs to every application
+        ///     that has a value or a key in it.
         /// </summary>
         public static Func<RegistryKeyJunk, string> KeyData { get; set; } = ReadKeyData;
 
-        private const int MaximumValuesRead = 300;
+        private const int MaximumEntriesRead = 3000;
+        private const int KeyDepthRead = 4;
 
         private static string ReadKeyData(RegistryKeyJunk junk)
         {
@@ -500,22 +506,23 @@ namespace BCU_console
                     return null;
 
                 var builder = new StringBuilder();
-                var remaining = MaximumValuesRead;
-                AppendValues(key, 2, builder, ref remaining);
-                return builder.ToString();
+                var remaining = MaximumEntriesRead;
+                return AppendContent(key, KeyDepthRead, builder, ref remaining) ? builder.ToString() : TooLarge;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException)
             {
-                return null;
+                return TooLarge;
             }
         }
 
-        private static void AppendValues(Microsoft.Win32.RegistryKey key, int depth, StringBuilder builder, ref int remaining)
+        /// <returns>False when the key has more content than is read.</returns>
+        private static bool AppendContent(Microsoft.Win32.RegistryKey key, int depth, StringBuilder builder, ref int remaining)
         {
             foreach (var name in key.GetValueNames())
             {
                 if (remaining-- <= 0)
-                    return;
+                    return false;
+                builder.Append(name).Append('\n');
                 var data = key.GetValue(name, null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames);
                 if (data is string text)
                     builder.Append(text).Append('\n');
@@ -523,24 +530,149 @@ namespace BCU_console
                     builder.Append(string.Join("\n", many)).Append('\n');
             }
 
-            if (depth == 0)
-                return;
+            var subKeys = key.GetSubKeyNames();
+            if (subKeys.Length > 0 && depth == 0)
+                return false;
 
-            foreach (var name in key.GetSubKeyNames())
+            foreach (var name in subKeys)
             {
-                if (remaining <= 0)
-                    return;
-                try
+                if (remaining-- <= 0)
+                    return false;
+                builder.Append(name).Append('\n');
+                using var sub = key.OpenSubKey(name);
+                if (sub == null || !AppendContent(sub, depth - 1, builder, ref remaining))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        ///     True when a registry value can be exported before it is deleted: text values only. Tests replace it.
+        ///     A value that does not exist needs no backup.
+        /// </summary>
+        public static Func<RegistryValueJunk, bool> CanBackUpValue { get; set; } = ValueIsText;
+
+        private static bool ValueIsText(RegistryValueJunk junk)
+        {
+            try
+            {
+                using var key = junk.OpenRegKey();
+                if (key == null || key.GetValue(junk.ValueName) == null)
+                    return true;
+                var kind = key.GetValueKind(junk.ValueName);
+                return kind is Microsoft.Win32.RegistryValueKind.String or Microsoft.Win32.RegistryValueKind.ExpandString;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException)
+            {
+                return false;
+            }
+        }
+
+        private static IReadOnlyList<string> _programRoots;
+
+        /// <summary>
+        ///     The only folders that hold leftovers: Program Files, Program Files (x86), ProgramData, and the
+        ///     roaming and local application data of the user. Tests replace the list.
+        /// </summary>
+        public static IReadOnlyList<string> ProgramRoots
+        {
+            get => _programRoots ??= new[]
                 {
-                    using var sub = key.OpenSubKey(name);
-                    if (sub != null)
-                        AppendValues(sub, depth - 1, builder, ref remaining);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+                }.Where(x => !string.IsNullOrEmpty(x)).Select(ResolvePath).Where(x => x != null)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            set => _programRoots = value;
+        }
+
+        // Folders directly under a program root that hold the data of many applications
+        private static readonly HashSet<string> ContainerNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Temp", "Tmp", "Programs", "Packages", "Common Files", "Start Menu", "Desktop", "Documents", "Application Data",
+            "Local", "LocalLow", "Roaming", "Default", "Public", "Users"
+        };
+
+        // Profile folders of browsers, below the local or roaming application data
+        private static readonly string[] BrowserProfileFolders =
+        {
+            @"Google\Chrome\User Data", @"Google\Chrome Beta\User Data", @"Google\Chrome SxS\User Data", @"Chromium\User Data",
+            @"Microsoft\Edge\User Data", @"BraveSoftware\Brave-Browser\User Data", @"Vivaldi\User Data",
+            @"Opera Software", @"Mozilla\Firefox", @"Mozilla\Thunderbird", @"Thunderbird", @"Waterfox", @"LibreWolf",
+            @"Yandex\YandexBrowser\User Data", @"Arc\User Data", @"zen"
+        };
+
+        /// <summary>
+        ///     True when the path is not a possible leftover by its place alone: not below a program root (a drive
+        ///     root, a folder of the user profile outside AppData such as Documents, Desktop, OneDrive or .ssh, any other
+        ///     folder), a program root itself, a folder directly under one that many applications share, or the
+        ///     profile folder of a browser (or a folder that holds it).
+        /// </summary>
+        public static bool IsOutsideLeftoverPlaces(string path, out string reason)
+        {
+            reason = null;
+            var resolved = ResolvePath(path);
+            if (resolved == null)
+            {
+                reason = "the path can not be resolved";
+                return true;
+            }
+
+            var root = ProgramRoots.Where(r => IsSameOrInside(resolved, r)).OrderByDescending(r => r.Length).FirstOrDefault();
+            if (root == null)
+            {
+                reason = "is not below Program Files, ProgramData or the application data folders";
+                return true;
+            }
+            if (resolved.Length == root.Length)
+            {
+                reason = "is a program root folder";
+                return true;
+            }
+
+            var relative = resolved.Substring(root.Length + 1);
+            if (!relative.Contains('\\') && ContainerNames.Contains(relative))
+            {
+                reason = $"\"{relative}\" holds the data of many applications";
+                return true;
+            }
+
+            foreach (var browser in BrowserProfileFolders)
+            {
+                if (IsSameOrInside(relative, browser) || IsSameOrInside(browser, relative))
                 {
-                    // A key that can not be opened adds no names
+                    reason = "is, holds or is inside the profile folder of a browser";
+                    return true;
                 }
             }
+            return false;
+        }
+
+        private static IReadOnlyList<string> _packageRoots;
+
+        /// <summary>Folders whose direct children are named after Store package families. Tests replace the list.</summary>
+        public static IReadOnlyList<string> PackageRoots
+        {
+            get => _packageRoots ??= new[] { Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) }
+                .Where(x => !string.IsNullOrEmpty(x)).Select(x => ResolvePath(Path.Combine(x, "Packages"))).Where(x => x != null).ToList();
+            set => _packageRoots = value;
+        }
+
+        /// <summary>The Store package family that the path is the data folder of (or is inside), or null.</summary>
+        public static string PackageFamilyOf(string path)
+        {
+            var resolved = ResolvePath(path);
+            if (resolved == null)
+                return null;
+
+            foreach (var root in PackageRoots)
+            {
+                if (resolved.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase))
+                    return resolved.Substring(root.Length + 1).Split('\\')[0];
+            }
+            return null;
         }
 
         /// <summary>The first word of a name in lower case, or null when it is shorter than two characters or a number.</summary>

@@ -322,6 +322,9 @@ namespace BCU_console
                 return null;
             }
 
+            // A folder given by hand has no owner that can be checked, so it could be any folder with personal data
+            if (a.AppLocation != null)
+                return "--app-location is valid for \"junk scan\" only. \"junk remove\" finds the folders of the application by its name";
             if (a.Level == null)
                 return "\"junk remove\" needs --level=<level>, there is no default. Run \"junk scan\" first to see the confidence of each item";
             if (a.NoBackup && a.BackupDir != null)

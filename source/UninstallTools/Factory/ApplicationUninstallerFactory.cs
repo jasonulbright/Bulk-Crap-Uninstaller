@@ -282,6 +282,7 @@ namespace UninstallTools.Factory
             ListGenerationProgress.ListGenerationCallback progressCallback, ICollection<FactoryFailure> failures)
         {
             var otherResults = new List<ApplicationUninstallerEntry>();
+            _activeFailures = failures;
 
             var miscFactories = new List<IIndependantUninstallerFactory>();
             foreach (var type in factoryTypes)
@@ -320,6 +321,18 @@ namespace UninstallTools.Factory
             }
 
             return otherResults;
+        }
+
+        private static volatile ICollection<FactoryFailure> _activeFailures;
+
+        /// <summary>
+        /// Called by a factory that returns an incomplete list without throwing: its helper is missing, timed out or
+        /// failed. Does nothing unless the caller of the scan asked for the failures.
+        /// </summary>
+        internal static void ReportSourceFailure(string source, string message)
+        {
+            Trace.TraceWarning($"{source}: {message}");
+            AddFailure(_activeFailures, source, new System.IO.IOException(message));
         }
 
         private static void AddFailure(ICollection<FactoryFailure> failures, string source, Exception error)
