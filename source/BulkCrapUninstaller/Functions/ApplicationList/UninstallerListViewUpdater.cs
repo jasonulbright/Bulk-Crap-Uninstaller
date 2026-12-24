@@ -97,8 +97,31 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             : _listView.SelectedObjects.Count;
 
         public IEnumerable<ApplicationUninstallerEntry> SelectedUninstallers => _listView.ListView.CheckBoxes
-            ? _listView.ListView.GetAllObjectsWithMappedCheckState(CheckState.Checked).Cast<ApplicationUninstallerEntry>().Where(e => e != null && AllUninstallers.Contains(e))
+            ? GetVisibleCheckedEntries(_listView.CheckedObjects, AllUninstallers)
             : _listView.SelectedObjects.Where(e => e != null);
+
+        /// <summary>
+        /// Get the entries that an action applies to in checkbox mode: the checked rows that the list shows now.
+        /// The list control also remembers the check state of entries that the current filter hides. Those are not
+        /// returned, because the user cannot see them and the selection count does not include them.
+        /// </summary>
+        /// <param name="checkedRows">Entries whose row is shown and checked.</param>
+        /// <param name="allEntries">Entries of the current list. A checked row of an older list is dropped.</param>
+        internal static List<ApplicationUninstallerEntry> GetVisibleCheckedEntries(
+            IEnumerable<ApplicationUninstallerEntry> checkedRows, IEnumerable<ApplicationUninstallerEntry> allEntries)
+        {
+            var current = new HashSet<ApplicationUninstallerEntry>(allEntries.Where(e => e != null));
+            var result = new List<ApplicationUninstallerEntry>();
+            var added = new HashSet<ApplicationUninstallerEntry>();
+
+            foreach (var entry in checkedRows)
+            {
+                if (entry != null && current.Contains(entry) && added.Add(entry))
+                    result.Add(entry);
+            }
+
+            return result;
+        }
 
         public void Dispose()
         {
