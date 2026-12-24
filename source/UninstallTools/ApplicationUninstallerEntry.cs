@@ -334,6 +334,8 @@ namespace UninstallTools
         {
             if (string.IsNullOrEmpty(InstallLocation?.Trim()))
                 return false;
+            if (PathTools.IsDriveRoot(InstallLocation))
+                return false;
             return !UninstallToolsGlobalConfig.GetAllProgramFiles().Any(x => PathTools.PathsEqual(x, InstallLocation));
         }
 

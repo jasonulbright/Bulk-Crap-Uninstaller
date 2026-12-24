@@ -267,7 +267,8 @@ namespace UninstallTools
         /// </summary>
         public static bool IsSystemDirectory(DirectoryInfo dir)
         {
-            return (dir.Attributes & FileAttributes.System) == FileAttributes.System
+            return PathTools.IsDriveRoot(dir.FullName)
+                   || (dir.Attributes & FileAttributes.System) == FileAttributes.System
                    || dir.FullName.StartsWith(WindowsDirectory, StringComparison.OrdinalIgnoreCase)
                    || _downloadsDir != null && dir.FullName.StartsWith(_downloadsDir, StringComparison.OrdinalIgnoreCase)
                    || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));
