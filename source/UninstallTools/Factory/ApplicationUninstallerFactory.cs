@@ -297,7 +297,7 @@ namespace UninstallTools.Factory
                 }
                 catch (Exception e)
                 {
-                    Console.Error.WriteLine("Attempt failed, skipping. Error: " + e);
+                    Trace.WriteLine("Attempt failed, skipping. Error: " + e);
                     AddFailure(failures, type.Name, e);
                     continue;
                 }
