@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework;OutputPath;PublishDir">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+
+		<AssemblyTitle>Utility for listing the packages that the Windows Package Manager (winget) knows about</AssemblyTitle>
+
+		<StartupObject>WingetHelper.Program</StartupObject>
+
+		<!-- The winget COM projection needs the 26100 Windows SDK projection and the WinRT runtime that comes with it.
+		     The main application ships a different Microsoft.Windows.SDK.NET.dll, so this program has its own folder, with its own runtime files when published. -->
+		<TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+		<SupportedOSPlatformVersion>10.0.18362.0</SupportedOSPlatformVersion>
+		<UseWindowsForms>false</UseWindowsForms>
+		<ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<OutputPath>..\..\bin\$(Configuration)\$(Platform)\WingetHelper\</OutputPath>
+		<PublishDir>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))WingetHelper\</PublishDir>
+
+		<!-- Out-of-process activation: no native Microsoft.Management.Deployment.dll is needed -->
+		<MicrosoftManagementDeployment-FactoryLinkage>none</MicrosoftManagementDeployment-FactoryLinkage>
+		<MicrosoftManagementDeployment-ErrorNoPlatform>false</MicrosoftManagementDeployment-ErrorNoPlatform>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Include="..\UninstallTools\Winget\WingetPackageInfo.cs" Link="WingetPackageInfo.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" Version="1.29.380" />
+	</ItemGroup>
+</Project>

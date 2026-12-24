@@ -6,3 +6,8 @@ If the issue presists, please post a bug report to https://github.com/Klocman/Bu
 
 If you wish to contribute, donate or otherwise help the project, please read the CONTRIBUTING file.
 https://github.com/Klocman/Bulk-Crap-Uninstaller/blob/master/CONTRIBUTING.md
+
+WingetHelper (the WingetHelper folder) lists installed packages through the Windows Package Manager COM API. It includes these third-party components:
+- Microsoft.WindowsPackageManager.ComInterop, MIT licence, https://github.com/microsoft/winget-cli
+- Microsoft.Windows.CsWinRT runtime (WinRT.Runtime.dll), MIT licence, https://github.com/microsoft/CsWinRT
+- Microsoft.Windows.SDK.NET.Ref (Microsoft.Windows.SDK.NET.dll), Windows SDK .NET projection. Licence terms: https://aka.ms/WinSDKLicenseURL (see also https://www.nuget.org/packages/Microsoft.Windows.SDK.NET.Ref)
