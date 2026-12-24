@@ -368,7 +368,9 @@ namespace UninstallTools.Junk
             return children.Count >= 2;
         }
 
-        private static readonly string[] EditionSuffixes = ["application", "app", "pro", "professional", "suite", "edition", "free", "bit", "x64", "x86", "arm64"];
+        private static readonly string[] EditionSuffixes = ["application", "app", "pro", "professional", "suite", "edition", "free", "bit", "x64", "x86", "arm64",
+        "desktop", "enterprise", "community", "standard", "lite", "home", "premium", "ultimate", "portable", "personal", "express", "plus",
+        "beta", "preview", "developer", "basic", "starter", "trial"];
 
         /// <summary>
         /// What follows the folder name in the product name is only a version, a platform or an edition. A product word

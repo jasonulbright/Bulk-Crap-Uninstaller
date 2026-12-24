@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -323,6 +323,28 @@ namespace BulkCrapUninstallerTests.Junk
         {
             Assert.AreEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Notepad++", "Notepad++ 8.5 (64-bit)")));
             Assert.AreEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Widget Studio", "Widget Studio Pro")));
+        }
+
+        [TestMethod]
+        [DataRow("Desktop")]
+        [DataRow("Enterprise")]
+        [DataRow("Community")]
+        [DataRow("Standard")]
+        [DataRow("Lite")]
+        [DataRow("Portable")]
+        [DataRow("Beta")]
+        public void Classify_FolderNameWithEditionWord_IsStrong(string edition)
+        {
+            Assert.AreEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Widget Studio", "Widget Studio " + edition)));
+        }
+
+        [TestMethod]
+        [DataRow("Firefox")]
+        [DataRow("Reader")]
+        [DataRow("Client")]
+        public void Classify_FolderNameWithProductWord_IsNotStrong(string product)
+        {
+            Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Widget Studio", "Widget Studio " + product)));
         }
 
         [TestMethod]
