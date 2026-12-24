@@ -97,33 +97,26 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             : _listView.SelectedObjects.Count;
 
         public IEnumerable<ApplicationUninstallerEntry> SelectedUninstallers => _listView.ListView.CheckBoxes
-            ? CombineCheckedEntries(
-                    _listView.ListView.GetAllObjectsWithMappedCheckState(CheckState.Checked).Cast<ApplicationUninstallerEntry>(),
-                    FilteredUninstallers,
-                    _listView.CheckedObjects)
-                .Where(e => AllUninstallers.Contains(e))
+            ? GetVisibleCheckedEntries(_listView.CheckedObjects, AllUninstallers)
             : _listView.SelectedObjects.Where(e => e != null);
 
         /// <summary>
-        /// Get the checked entries from the two places that hold check state.
-        /// The rows in the list say what the user sees, so they decide for every entry that is shown.
-        /// The remembered check state is used only for entries that the current filter hides.
+        /// Get the entries that an action applies to in checkbox mode: the checked rows that the list shows now.
+        /// The list control also remembers the check state of entries that the current filter hides. Those are not
+        /// returned, because the user cannot see them and the selection count does not include them.
         /// </summary>
-        /// <param name="rememberedChecked">Entries that the list remembers as checked, shown or hidden.</param>
-        /// <param name="shownEntries">Entries that have a row in the list now.</param>
-        /// <param name="shownChecked">Entries whose row is checked now.</param>
-        internal static List<ApplicationUninstallerEntry> CombineCheckedEntries(
-            IEnumerable<ApplicationUninstallerEntry> rememberedChecked,
-            IEnumerable<ApplicationUninstallerEntry> shownEntries,
-            IEnumerable<ApplicationUninstallerEntry> shownChecked)
+        /// <param name="checkedRows">Entries whose row is shown and checked.</param>
+        /// <param name="allEntries">Entries of the current list. A checked row of an older list is dropped.</param>
+        internal static List<ApplicationUninstallerEntry> GetVisibleCheckedEntries(
+            IEnumerable<ApplicationUninstallerEntry> checkedRows, IEnumerable<ApplicationUninstallerEntry> allEntries)
         {
-            var shown = new HashSet<ApplicationUninstallerEntry>(shownEntries.Where(e => e != null));
+            var current = new HashSet<ApplicationUninstallerEntry>(allEntries.Where(e => e != null));
             var result = new List<ApplicationUninstallerEntry>();
             var added = new HashSet<ApplicationUninstallerEntry>();
 
-            foreach (var entry in shownChecked.Concat(rememberedChecked.Where(e => !shown.Contains(e))))
+            foreach (var entry in checkedRows)
             {
-                if (entry != null && added.Add(entry))
+                if (entry != null && current.Contains(entry) && added.Add(entry))
                     result.Add(entry);
             }
 
