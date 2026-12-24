@@ -53,9 +53,6 @@ namespace BulkCrapUninstallerTests.Uninstaller
         {
             UninstallManager.ProcessStarter = _starter;
 
-            // The changed command runs a copy of the uninstaller from the temporary folder.
-            // Its name is the first 8 characters of the entry name and the file name.
-            File.Delete(Path.Combine(Path.GetTempPath(), "BcuNsisF_uninst.exe"));
             Directory.Delete(_root, true);
         }
 
@@ -91,7 +88,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
             var first = _started.Single();
             Assert.AreEqual("_?=" + _root, first.Arguments);
             Assert.AreNotEqual(_uninstaller, first.FileName, true);
-            StringAssert.EndsWith(first.FileName, "_uninst.exe");
+            StringAssert.EndsWith(first.FileName, "uninst.exe");
         }
 
         [TestMethod]
