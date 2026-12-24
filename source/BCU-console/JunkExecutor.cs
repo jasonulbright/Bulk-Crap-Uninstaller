@@ -22,6 +22,12 @@ namespace BCU_console
         public bool Backup { get; set; }
 
         public string BackupDirectory { get; set; }
+
+        /// <summary>
+        ///     Applications that are still installed. Their files and uninstall keys are never deleted.
+        ///     Null disables the check, which only the tests and the scan of a single application do.
+        /// </summary>
+        public IReadOnlyCollection<ApplicationUninstallerEntry> Installed { get; set; }
     }
 
     /// <summary>
@@ -83,14 +89,80 @@ namespace BCU_console
             return false;
         }
 
+        private static string NormalizePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return null;
+            try
+            {
+                return Path.GetFullPath(path.Trim().Trim('"')).TrimEnd('\\');
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                return null;
+            }
+        }
+
+        private static bool IsSameOrInside(string path, string folder) =>
+            string.Equals(path, folder, StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>True when the two folders are the same, or one is inside the other.</summary>
+        public static bool Overlaps(string a, string b)
+        {
+            a = NormalizePath(a);
+            b = NormalizePath(b);
+            return a != null && b != null && (IsSameOrInside(a, b) || IsSameOrInside(b, a));
+        }
+
+        private static string NormalizeKey(string key) => key?.Trim().Trim('\\');
+
+        /// <summary>
+        ///     True when the item is a live file of an installed application: a path inside (or holding) its
+        ///     install folder, or its own uninstall key (or something inside that key).
+        /// </summary>
+        public static bool BelongsToInstalledApplication(IJunkResult junk,
+            IEnumerable<ApplicationUninstallerEntry> installed, out string reason)
+        {
+            reason = null;
+            if (installed == null)
+                return false;
+
+            foreach (var app in installed)
+            {
+                if (junk is FileSystemJunk file && file.Path != null &&
+                    Overlaps(file.Path.FullName, app.InstallLocation))
+                {
+                    reason = $"belongs to the installed application \"{app.DisplayName}\"";
+                    return true;
+                }
+
+                if (junk is RegistryKeyJunk key)
+                {
+                    var own = NormalizeKey(app.RegistryPath);
+                    var path = NormalizeKey(key.FullRegKeyPath);
+                    if (!string.IsNullOrEmpty(own) && !string.IsNullOrEmpty(path) &&
+                        (string.Equals(path, own, StringComparison.OrdinalIgnoreCase) ||
+                         path.StartsWith(own + "\\", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        reason = $"is the uninstall key of the installed application \"{app.DisplayName}\"";
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Items at or above the minimum level, described, with protected ones marked.</summary>
-        public static List<JunkItemReport> Scan(IEnumerable<IJunkResult> found, ConfidenceLevel minimumLevel)
+        public static List<JunkItemReport> Scan(IEnumerable<IJunkResult> found, ConfidenceLevel minimumLevel,
+            IEnumerable<ApplicationUninstallerEntry> installed = null)
         {
             var result = new List<JunkItemReport>();
             foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= minimumLevel))
             {
                 var item = Describe(junk);
-                if (IsProtected(junk, out var reason))
+                if (IsProtected(junk, out var reason) || BelongsToInstalledApplication(junk, installed, out reason))
                 {
                     item.Status = JunkStatus.Protected;
                     item.Error = "Protected: " + reason;
@@ -120,7 +192,8 @@ namespace BCU_console
                 var item = Describe(junk);
                 result.Add(item);
 
-                if (IsProtected(junk, out var reason))
+                if (IsProtected(junk, out var reason) ||
+                    BelongsToInstalledApplication(junk, options.Installed, out reason))
                 {
                     item.Status = JunkStatus.Protected;
                     item.Error = "Protected: " + reason;

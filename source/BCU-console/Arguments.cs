@@ -290,6 +290,12 @@ namespace BCU_console
                 return $"Unexpected argument \"{a.Positionals[2]}\". Put a value that contains spaces in quotes";
 
             var hasList = a.Positionals.Count == 2;
+
+            // An installed application's files are live files. Removal is limited to leftovers that no
+            // installed application owns, and to the applications that "uninstall /J" has just uninstalled.
+            if (action == "remove" && (a.HasSelectors || hasList))
+                return "\"junk remove\" does not accept a selection of installed applications or a list file, because their files are in use. " +
+                       "Uninstall them with \"uninstall ... /J=<level>\", or use --app-name for an application that is not installed, or --orphans. \"junk scan\" accepts a selection";
             var sources = (a.HasSelectors ? 1 : 0) + (hasList ? 1 : 0) + (a.AppName != null ? 1 : 0) + (a.Orphans ? 1 : 0);
             if (sources != 1)
                 return "Choose exactly one of: selection options (such as --name), an uninstall list file, --app-name for an application that is already uninstalled, or --orphans";
