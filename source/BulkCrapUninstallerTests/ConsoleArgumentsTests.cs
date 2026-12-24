@@ -159,6 +159,7 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(0, ExitCodes.Success);
             Assert.AreEqual(2, ExitCodes.SomeFailed);
             Assert.AreEqual(3, ExitCodes.AllFailed);
+            Assert.AreEqual(4, ExitCodes.AmbiguousMatch);
             Assert.AreEqual(13, ExitCodes.UnexpectedError);
             Assert.AreEqual(87, ExitCodes.InvalidSyntax);
             Assert.AreEqual(740, ExitCodes.NotElevated);
@@ -171,7 +172,7 @@ namespace BulkCrapUninstallerTests
         {
             var codes = new[]
             {
-                ExitCodes.Success, ExitCodes.SomeFailed, ExitCodes.AllFailed, ExitCodes.UnexpectedError,
+                ExitCodes.Success, ExitCodes.SomeFailed, ExitCodes.AllFailed, ExitCodes.AmbiguousMatch, ExitCodes.UnexpectedError,
                 ExitCodes.InvalidSyntax, ExitCodes.NotElevated, ExitCodes.NoMatch, ExitCodes.Cancelled
             };
 
@@ -232,7 +233,7 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void Describe_NamesEveryCode()
         {
-            foreach (var code in new[] { 0, 2, 3, 13, 87, 740, 1168, 1223 })
+            foreach (var code in new[] { 0, 2, 3, 4, 13, 87, 740, 1168, 1223 })
                 Assert.AreNotEqual("Unknown", ExitCodes.Describe(code));
             Assert.AreEqual("Unknown", ExitCodes.Describe(99));
         }
