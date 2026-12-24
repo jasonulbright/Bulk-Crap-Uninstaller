@@ -130,7 +130,42 @@ namespace UninstallTools.Junk.Finders.Registry
             if ((isSystemDirectory ?? UninstallToolsGlobalConfig.IsSystemDirectory)(target.InstallLocation))
                 return [];
 
-            return entries.Where(x => PathTools.SubPathIsInsideBasePath(target.InstallLocation, x.FullFilename, true, true));
+            return entries.Where(x => PathTools.IsPathInsideInstallLocation(target.InstallLocation, x.FullFilename));
+        }
+
+        /// <summary>
+        /// Get the full path of the server file from the value of a COM registration.
+        /// Returns null for a value that must be skipped: a path that is not fully qualified (for example "mscoree.dll",
+        /// which Windows finds through the search path and which would otherwise be resolved against the current directory),
+        /// or a path in a system location.
+        /// </summary>
+        internal static string GetServerPath(string registryValue)
+        {
+            if (string.IsNullOrWhiteSpace(registryValue)) return null;
+
+            try
+            {
+                var path = Environment.ExpandEnvironmentVariables(registryValue).Trim();
+
+                // A quoted path can be followed by arguments
+                if (path.StartsWith('"'))
+                {
+                    var closingQuote = path.IndexOf('"', 1);
+                    if (closingQuote < 0) return null;
+                    path = path.Substring(1, closingQuote - 1);
+                }
+
+                path = PathTools.NormalizePath(path);
+                if (path.Length == 0 || path.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || path.Contains('"')
+                    || !Path.IsPathFullyQualified(path) || UninstallToolsGlobalConfig.IsSystemDirectory(path))
+                    return null;
+
+                return path;
+            }
+            catch (SystemException)
+            {
+                return null;
+            }
         }
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
@@ -206,13 +241,10 @@ namespace UninstallTools.Junk.Finders.Registry
 
                         using (var inprocKey = guidKey.OpenSubKey("InprocServer32"))
                         {
-                            var path = inprocKey?.GetValue(null, null) as string;
-                            if (string.IsNullOrEmpty(path)) continue;
+                            var path = GetServerPath(inprocKey?.GetValue(null, null) as string);
+                            if (path == null) continue;
 
-                            path = PathTools.NormalizePath(path);
-                            if (UninstallToolsGlobalConfig.IsSystemDirectory(path)) continue;
-
-                            result.FullFilename = PathTools.NormalizePath(Environment.ExpandEnvironmentVariables(path));
+                            result.FullFilename = path;
                         }
 
                         using (var progIdKey = guidKey.OpenSubKey("ProgID"))
@@ -262,13 +294,10 @@ namespace UninstallTools.Junk.Finders.Registry
                         {
                             using (var fileKey = guidKey.OpenSubKey(fileKeyPath))
                             {
-                                var path = fileKey?.GetValue(null, null) as string;
-                                if (string.IsNullOrEmpty(path)) continue;
+                                var path = GetServerPath(fileKey?.GetValue(null, null) as string);
+                                if (path == null) continue;
 
-                                path = PathTools.NormalizePath(path);
-                                if (UninstallToolsGlobalConfig.IsSystemDirectory(path)) continue;
-
-                                result.FullFilename = PathTools.NormalizePath(Environment.ExpandEnvironmentVariables(path));
+                                result.FullFilename = path;
                                 results.Add(result);
                                 break;
                             }

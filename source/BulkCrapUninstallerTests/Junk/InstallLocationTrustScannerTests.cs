@@ -109,6 +109,53 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        [DataRow("mscoree.dll")]
+        [DataRow(@"bin\server.dll")]
+        [DataRow(@".\server.dll")]
+        [DataRow(@"\Vendor\server.dll")]
+        [DataRow(@"C:server.dll")]
+        [DataRow(@"%SystemRoot%\System32\BcuTestMissing.dll")]
+        [DataRow(@"%windir%\BcuTestMissing\server.dll")]
+        [DataRow("\"Q:\\Vendor\\server.dll")]
+        [DataRow("")]
+        [DataRow("   ")]
+        [DataRow(null)]
+        public void Com_GetServerPath_SkipsRelativeAndSystemPaths(string value)
+        {
+            Assert.IsNull(ComScanner.GetServerPath(value));
+        }
+
+        [TestMethod]
+        [DataRow(@"Q:\Vendor\App\server.dll", @"Q:\Vendor\App\server.dll")]
+        [DataRow(@"  Q:\Vendor\App\server.dll  ", @"Q:\Vendor\App\server.dll")]
+        [DataRow("\"Q:\\Vendor\\My App\\server.dll\"", @"Q:\Vendor\My App\server.dll")]
+        [DataRow("\"Q:\\Vendor\\My App\\server.exe\" /automation -embedding", @"Q:\Vendor\My App\server.exe")]
+        public void Com_GetServerPath_ReturnsFullPathOfMissingServer(string value, string expected)
+        {
+            Assert.AreEqual(expected, ComScanner.GetServerPath(value));
+        }
+
+        [TestMethod]
+        public void Com_GetServerPath_ExpandsEnvironmentVariables()
+        {
+            var expected = Path.Combine(ProgramFiles, "BcuTestVendor", "server.dll");
+
+            Assert.AreEqual(expected, ComScanner.GetServerPath(@"%ProgramFiles%\BcuTestVendor\server.dll"));
+        }
+
+        [TestMethod]
+        [DataRow("mscoree.dll")]
+        [DataRow(@"bin\server.dll")]
+        [DataRow(@"..\Example Application\server.dll")]
+        public void Com_ServerWithoutFullPath_IsNeverInsideTheInstallLocation(string serverPath)
+        {
+            // Such a path must not be resolved against the current directory of the process
+            var selected = ComScanner.SelectEntries(Strong(), [new ComScanner.ComEntry("{1}") { FullFilename = serverPath }], _ => false);
+
+            Assert.AreEqual(0, selected.Count());
+        }
+
+        [TestMethod]
         public void Com_WideLocationWithManyServers_ReturnsNothing()
         {
             var entries = Enumerable.Range(0, 50)
