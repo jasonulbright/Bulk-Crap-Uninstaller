@@ -36,6 +36,15 @@ namespace UninstallTools.Junk.Containers
             switch (valueKind)
             {
                 case RegistryValueKind.ExpandString:
+                    // Reading the expanded text would lose the variables and write the value back as a plain string
+                    var expandable = key.GetValue(ValueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
+                    var expandDir = CreateBackupDirectory(backupDirectory);
+                    var expandFileName = PathTools.SanitizeFileName(string.Concat(FullRegKeyPath, " - ", ValueName)
+                                                                    .TrimStart('\\').Replace('.', '_')) + ".reg";
+                    File.WriteAllText(Path.Combine(expandDir, expandFileName),
+                        CreateBinaryValueExport(FullRegKeyPath, ValueName, valueKind, CreateExpandStringBytes(expandable)),
+                        System.Text.Encoding.Unicode);
+                    break;
                 case RegistryValueKind.String:
                     var targetValue = key.GetStringSafe(ValueName);
                     var dir = CreateBackupDirectory(backupDirectory);
@@ -80,19 +89,31 @@ namespace UninstallTools.Junk.Containers
         }
 
         /// <summary>
-        /// Create the text of a .reg file that restores a REG_NONE or REG_BINARY value.
+        /// The data of a REG_EXPAND_SZ value as stored: UTF-16LE text with a terminating NUL.
+        /// </summary>
+        internal static byte[] CreateExpandStringBytes(string value) =>
+            System.Text.Encoding.Unicode.GetBytes((value ?? string.Empty) + "\0");
+
+        /// <summary>
+        /// Create the text of a .reg file that restores a REG_NONE, REG_BINARY or REG_EXPAND_SZ value.
+        /// Pass the stored bytes for the last one, see <see cref="CreateExpandStringBytes"/>.
         /// </summary>
         internal static string CreateBinaryValueExport(string containingKeyPath, string valueName, RegistryValueKind valueKind, byte[] data)
         {
-            if (valueKind != RegistryValueKind.None && valueKind != RegistryValueKind.Binary)
-                throw new ArgumentOutOfRangeException(nameof(valueKind), valueKind, "Only REG_NONE and REG_BINARY values are supported");
+            if (valueKind != RegistryValueKind.None && valueKind != RegistryValueKind.Binary && valueKind != RegistryValueKind.ExpandString)
+                throw new ArgumentOutOfRangeException(nameof(valueKind), valueKind, "Only REG_NONE, REG_BINARY and REG_EXPAND_SZ values are supported");
 
             var builder = new System.Text.StringBuilder();
             builder.AppendLine("Windows Registry Editor Version 5.00");
             builder.AppendLine();
             builder.AppendLine($"[{containingKeyPath}]");
             builder.Append(RegistryTools.FormatRegValueName(valueName));
-            builder.Append(valueKind == RegistryValueKind.None ? "=hex(0):" : "=hex:");
+            builder.Append(valueKind switch
+            {
+                RegistryValueKind.None => "=hex(0):",
+                RegistryValueKind.ExpandString => "=hex(2):",
+                _ => "=hex:"
+            });
             builder.AppendLine(string.Join(",", (data ?? []).Select(x => x.ToString("x2"))));
             return builder.ToString();
         }

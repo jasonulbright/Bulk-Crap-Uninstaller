@@ -108,6 +108,33 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        [DataRow(@"%SystemRoot%\System32\app.dll")]
+        [DataRow(@"%ProgramFiles%\Contoso\a ""b"".exe,-100")]
+        [DataRow("")]
+        public void ExpandStringExport_KeepsVariablesAndWritesHex2WithTerminator(string value)
+        {
+            var text = RegistryValueJunk.CreateBinaryValueExport(@"HKEY_CURRENT_USER\Software\Contoso",
+                @"C:\Program Files\Contoso\app.exe", Microsoft.Win32.RegistryValueKind.ExpandString,
+                RegistryValueJunk.CreateExpandStringBytes(value));
+
+            var line = text.Split("\r\n").Single(x => x.Contains("=hex(2):"));
+            StringAssert.StartsWith(line, "\"C:\\\\Program Files\\\\Contoso\\\\app.exe\"=hex(2):");
+            var hex = line.Substring(line.IndexOf("hex(2):", StringComparison.Ordinal) + "hex(2):".Length);
+            var bytes = hex.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(h => Convert.ToByte(h, 16)).ToArray();
+
+            Assert.AreEqual(value.Length * 2 + 2, bytes.Length);
+            CollectionAssert.AreEqual(new byte[] { 0, 0 }, bytes[^2..]);
+            Assert.AreEqual(value, Encoding.Unicode.GetString(bytes, 0, bytes.Length - 2));
+        }
+
+        [TestMethod]
+        public void BinaryExport_StillRejectsOtherKinds()
+        {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => RegistryValueJunk.CreateBinaryValueExport(
+                @"HKEY_CURRENT_USER\Software\Contoso", "a", Microsoft.Win32.RegistryValueKind.String, [1]));
+        }
+
+        [TestMethod]
         public void RegistryKeyBackup_FailsWhenNothingIsExported()
         {
             var dir = Path.Combine(Path.GetTempPath(), "BcuTests-" + Guid.NewGuid().ToString("N"));
