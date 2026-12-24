@@ -44,6 +44,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Name the configured search engine in the menu, and flag an invalid stored address in the settings (#85).
 - Show System for a color mode setting that is out of range (#88).
 - Let the Folders tab of the settings scroll (#82) and use a readable color for the Simulate option text (#90).
+- Replace `Debug.Assert` guards that Release builds skip with real checks: Oculus app names, NSIS uninstallers in a drive root, missing uninstall options and a failed Dism start (#107).
 
 ### Command line
 
