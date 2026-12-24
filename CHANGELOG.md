@@ -103,7 +103,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Back up expand-string registry values with their variables and type (#98).
 - List the Scoop persist folder without checking it (#78).
 - Count Python, PowerShell module, shell, Perl, Ruby, PHP, Lua and Tcl scripts as runnable content in the Program Files orphan scan (#111).
-- Report a registry uninstall key that could not be read as a failed source: exit code 6 in the console, also for `list`, `export` and `uninstall`, and a scan notice in the window. An unreadable uninstall key of a single application is a warning only.
+- Report a registry uninstall key that could not be read as a failed source: exit code 6 in the console, also for `list`, `export` and `uninstall`, and a scan notice in the window. An unreadable uninstall key of a single application is a warning only (#113).
 
 ### Dark mode
 
