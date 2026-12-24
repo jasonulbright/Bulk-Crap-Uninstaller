@@ -26,9 +26,50 @@ namespace BulkCrapUninstaller.Forms
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int OpenedTab { get { return tabControl.SelectedIndex; } set { tabControl.SelectedIndex = value; } }
 
+        private readonly TextBox _textBoxExcludedFolders;
+
         public SettingsWindow()
         {
             InitializeComponent();
+
+            _textBoxExcludedFolders = AddExcludedFoldersBox();
+        }
+
+        /// <summary>
+        ///     Add the list of excluded folders below the list of program folders.
+        ///     The last added control is docked first, so the text box takes the bottom edge and the label sits above it.
+        /// </summary>
+        private TextBox AddExcludedFoldersBox()
+        {
+            var label = new Label
+            {
+                Name = "labelExcludedFolders",
+                Text = Localisable.SettingsWindow_ExcludedFolders,
+                AutoSize = true,
+                Dock = DockStyle.Bottom,
+                MaximumSize = labelProgramFolders.MaximumSize,
+                Padding = new Padding(0, 5, 0, 5)
+            };
+            var textBox = new TextBox
+            {
+                Name = "textBoxExcludedFolders",
+                AccessibleName = Localisable.SettingsWindow_ExcludedFolders,
+                Multiline = true,
+                AcceptsReturn = true,
+                WordWrap = false,
+                ScrollBars = ScrollBars.Vertical,
+                Dock = DockStyle.Bottom,
+                Height = textBoxProgramFolders.Font.Height * 4 + 8
+            };
+
+            groupBoxProgramFolders.SuspendLayout();
+            groupBoxProgramFolders.Controls.Add(label);
+            groupBoxProgramFolders.Controls.Add(textBox);
+            label.TabIndex = textBoxProgramFolders.TabIndex + 1;
+            textBox.TabIndex = textBoxProgramFolders.TabIndex + 2;
+            groupBoxProgramFolders.ResumeLayout(true);
+
+            return textBox;
         }
 
         protected override void OnLoad(EventArgs e)
@@ -54,6 +95,7 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(textBoxPostUninstall, x => x.ExternalPostCommands, this);
 
             _settings.BindControl(textBoxProgramFolders, x => x.FoldersCustomProgramDirs, this);
+            _settings.BindControl(_textBoxExcludedFolders, x => x.FoldersExcludedDirs, this);
             _settings.BindControl(checkBoxAutoInstallFolderDetect, x => x.FoldersAutoDetect, this);
             _settings.BindControl(checkBoxRemovable, x => x.FoldersScanRemovable, this);
             _settings.Subscribe((x, y) => checkBoxRemovable.Enabled = y.NewValue, x => x.FoldersAutoDetect, this);

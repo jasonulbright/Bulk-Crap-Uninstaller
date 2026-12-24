@@ -277,6 +277,9 @@ namespace BulkCrapUninstaller.Forms
                 UninstallToolsGlobalConfig.CustomProgramFiles = trimmed;
             }, x => x.FoldersCustomProgramDirs, this);
 
+            _setMan.Selected.Subscribe((x, y) => UninstallToolsGlobalConfig.ExcludedScanDirectories = SettingTools.ParseFolderList(y.NewValue),
+                x => x.FoldersExcludedDirs, this);
+
             _setMan.Selected.Subscribe((x, y) => _listView.RefreshList(), x => x.AdvancedHighlightSpecial, this);
 
             _setMan.Selected.Subscribe(OnApplicationListVisibleItemsChanged, x => x.AdvancedTestCertificates, this);

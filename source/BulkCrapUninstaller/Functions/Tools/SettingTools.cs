@@ -28,6 +28,19 @@ namespace BulkCrapUninstaller.Functions.Tools
 
         public SettingBinder<Settings> Selected { get; }
 
+        /// <summary>
+        ///     Read a setting that holds one folder path in each line. Quotes and blank lines are removed.
+        /// </summary>
+        internal static string[] ParseFolderList(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return [];
+
+            return value.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+                .Select(path => path.Trim().Trim('"').Trim())
+                .Where(path => path.Length > 0)
+                .ToArray();
+        }
+
         public void LoadSettings()
         {
 #if DEBUG
