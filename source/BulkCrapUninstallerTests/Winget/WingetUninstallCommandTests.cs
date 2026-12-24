@@ -203,12 +203,20 @@ namespace BulkCrapUninstallerTests.Winget
         }
 
         [TestMethod]
-        [DataRow(0)]
-        [DataRow(-1978334967)]
-        public void ThrowIfWingetFailed_SuccessAndRestartRequired_DoNotThrow(int exitCode)
+        public void ThrowIfWingetFailed_Success_HasNoNote()
         {
-            BulkUninstallEntry.ThrowIfWingetFailed(exitCode);
-            Assert.IsTrue(WingetExitCodes.IsSuccess(exitCode));
+            Assert.IsNull(BulkUninstallEntry.ThrowIfWingetFailed(0));
+        }
+
+        [TestMethod]
+        public void ThrowIfWingetFailed_RestartRequired_IsSuccessWithRestartNote()
+        {
+            // 0x8A150109: winget finished the uninstall but a restart is needed to complete it
+            var note = BulkUninstallEntry.ThrowIfWingetFailed(unchecked((int)0x8A150109u));
+
+            StringAssert.Contains(note, "restart", StringComparison.OrdinalIgnoreCase);
+            StringAssert.Contains(note, "0x8A150109");
+            Assert.IsTrue(WingetExitCodes.IsSuccess(-1978334967));
         }
 
         [TestMethod]

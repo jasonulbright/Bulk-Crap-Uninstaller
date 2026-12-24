@@ -60,6 +60,12 @@ namespace UninstallTools.Uninstaller
 
         public Exception CurrentError { get; private set; }
 
+        /// <summary>
+        ///     Message for a completed uninstall that needs the user to act, for example to restart the computer.
+        ///     Null if there is nothing to add.
+        /// </summary>
+        public string CompletionNote { get; private set; }
+
         public UninstallStatus CurrentStatus { get; private set; }
 
         public bool Finished { get; private set; }
@@ -100,6 +106,7 @@ namespace UninstallTools.Uninstaller
         {
             //bug handle already running
             CurrentError = null;
+            CompletionNote = null;
             CurrentStatus = UninstallStatus.Waiting;
             Finished = false;
         }
@@ -340,11 +347,16 @@ namespace UninstallTools.Uninstaller
         /// <summary>
         ///     Winget exit codes that only ask for a restart are not failures.
         /// </summary>
+        /// <returns>Note to show with the completed uninstall, for example that a restart is required. Null if none.</returns>
         /// <exception cref="IOException">winget reported a failure.</exception>
-        internal static void ThrowIfWingetFailed(int exitCode)
+        internal static string ThrowIfWingetFailed(int exitCode)
         {
             if (!WingetExitCodes.IsSuccess(exitCode))
                 throw new IOException(WingetExitCodes.GetMessageWithCode(exitCode));
+
+            return WingetExitCodes.Classify(exitCode) == WingetExitCode.RebootRequiredToFinish
+                ? WingetExitCodes.GetMessageWithCode(exitCode)
+                : null;
         }
 
         private void UninstallThread(object parameters)
@@ -502,7 +514,7 @@ namespace UninstallTools.Uninstaller
                             }
                             else if (UninstallerEntry.UninstallerKind == UninstallerType.Winget)
                             {
-                                ThrowIfWingetFailed(exitVar);
+                                CompletionNote = ThrowIfWingetFailed(exitVar);
                             }
                             else
                             {
