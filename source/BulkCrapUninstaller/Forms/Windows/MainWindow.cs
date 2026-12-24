@@ -124,7 +124,7 @@ namespace BulkCrapUninstaller.Forms
             _uninstallerListPostProcesser.UninstallerPostprocessingProgressUpdate += UpdateStatusbarOnPostprocessingUpdate;
             _uninstallerListPostProcesser.UninstallerFileLock = _appUninstaller.PublicUninstallLock;
             _listView.ListRefreshIsRunningChanged += listView_ListRefreshIsRunningChanged;
-            _storeScanNotice = new StoreScanNotice(statusStrip1);
+            _storeScanNotice = new StoreScanNotice(statusStrip1, viewToolStripMenuItem, this);
 
             // Filter changed events
             advancedFilters1.CurrentListChanged += RefreshSidebarVisibility;

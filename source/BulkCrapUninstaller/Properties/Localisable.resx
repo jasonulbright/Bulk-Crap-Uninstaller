@@ -914,4 +914,7 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
     <value>Store app scan notices</value>
   </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>Store app scan notices...</value>
+  </data>
 </root>

@@ -2251,5 +2251,14 @@ namespace BulkCrapUninstaller.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Store app scan notices....
+        /// </summary>
+        internal static string StoreScanNotice_MenuItem {
+            get {
+                return ResourceManager.GetString("StoreScanNotice_MenuItem", resourceCulture);
+            }
+        }
+        
     }
 }

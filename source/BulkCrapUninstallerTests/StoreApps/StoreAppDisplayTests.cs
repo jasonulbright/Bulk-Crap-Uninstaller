@@ -324,6 +324,62 @@ namespace BulkCrapUninstallerTests.StoreApps
         }
 
         [TestMethod]
+        public void ScanNotice_MenuItem_GivesKeyboardAccessToTheFullText()
+        {
+            using var strip = new StatusStrip();
+            using var menu = new ToolStripMenuItem("View");
+            menu.DropDownItems.Add(new ToolStripMenuItem("Existing"));
+
+            var notice = new StoreScanNotice(strip, menu);
+
+            Assert.AreSame(notice.MenuItem, menu.DropDownItems[menu.DropDownItems.Count - 1]);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(notice.MenuItem.Text));
+            Assert.IsFalse(notice.MenuItem.Available);
+
+            notice.Update(["First problem", "Second problem"]);
+            Assert.IsTrue(notice.MenuItem.Available);
+
+            notice.Update([]);
+            Assert.IsFalse(notice.MenuItem.Available);
+            // Nothing to show, so no window opens
+            notice.ShowMessages();
+            Assert.IsEmpty(Application.OpenForms.Cast<Form>().Where(x => x.Text == "Store app scan notices").ToList());
+        }
+
+        [TestMethod]
+        public void ScanNotice_MessageWindow_HoldsEveryMessageInAReadOnlyTextBox()
+        {
+            using var window = StoreScanNotice.CreateMessageWindow(["First problem", "Second problem"]);
+
+            var textBox = (TextBox)window.Controls.Cast<Control>().Single();
+            Assert.IsTrue(textBox.ReadOnly);
+            Assert.IsTrue(textBox.TabStop);
+            Assert.IsTrue(textBox.Multiline);
+            StringAssert.Contains(textBox.Text, "First problem");
+            StringAssert.Contains(textBox.Text, "Second problem");
+            Assert.IsFalse(string.IsNullOrWhiteSpace(textBox.AccessibleName));
+            Assert.AreEqual("Store app scan notices", window.Text);
+            Assert.IsFalse(window.Modal);
+        }
+
+        [TestMethod]
+        public void DataSize_IsNotWrittenToTheCache()
+        {
+            var entry = new ApplicationUninstallerEntry
+            {
+                RawDisplayName = "Contoso Notes",
+                UninstallerKind = UninstallerType.StoreApp,
+                StoreAppDataSize = FileSize.FromKilobytes(2048)
+            };
+
+            using var writer = new StringWriter();
+            new System.Xml.Serialization.XmlSerializer(typeof(ApplicationUninstallerEntry)).Serialize(writer, entry);
+
+            Assert.DoesNotContain("StoreAppDataSize", writer.ToString());
+            StringAssert.Contains(writer.ToString(), "Contoso Notes");
+        }
+
+        [TestMethod]
         public void ScanNotice_LongMessage_IsShortenedInTheBarOnly()
         {
             using var strip = new StatusStrip();

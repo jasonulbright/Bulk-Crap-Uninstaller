@@ -201,7 +201,10 @@ namespace UninstallTools
 
         /// <summary>
         ///     Size of the data that the Store app keeps for the current user. Empty if unknown or not a Store app.
+        ///     It is measured again in each scan and is not written to the cache: a cached size goes stale and
+        ///     can belong to another account.
         /// </summary>
+        [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppDataSize))]
         public FileSize StoreAppDataSize { get; set; }
 
