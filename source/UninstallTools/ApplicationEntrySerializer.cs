@@ -32,7 +32,7 @@ namespace UninstallTools
             .ToArray();
 
         /// <summary>
-        ///     Serializer for exported lists. It also writes the winget data of the entries. The default serializer
+        ///     Serializer for exported lists. It also writes the winget and Store app data of the entries. The default serializer
         ///     leaves that data out, so that it never reaches the uninstaller cache.
         /// </summary>
         private static readonly Lazy<XmlSerializer> ExportSerializer = new(() =>
@@ -42,7 +42,11 @@ namespace UninstallTools
                      {
                          nameof(ApplicationUninstallerEntry.WingetId),
                          nameof(ApplicationUninstallerEntry.WingetSource),
-                         nameof(ApplicationUninstallerEntry.WingetAvailableVersion)
+                         nameof(ApplicationUninstallerEntry.WingetAvailableVersion),
+                         nameof(ApplicationUninstallerEntry.StoreAppScope),
+                         nameof(ApplicationUninstallerEntry.StoreAppPackageType),
+                         nameof(ApplicationUninstallerEntry.StoreAppFamilyName),
+                         nameof(ApplicationUninstallerEntry.StoreAppDataSize)
                      })
                 overrides.Add(typeof(ApplicationUninstallerEntry), name, new XmlAttributes { XmlIgnore = false });
 
@@ -131,6 +135,10 @@ namespace UninstallTools
                 x.WingetId,
                 x.WingetSource,
                 x.WingetAvailableVersion,
+                x.StoreAppScope,
+                x.StoreAppPackageType,
+                x.StoreAppFamilyName,
+                StoreAppDataSizeKb = x.StoreAppDataSize.GetKbSize(),
             }).ToList();
         }
 
@@ -152,6 +160,10 @@ namespace UninstallTools
                 return null;
 
             var clone = (ApplicationUninstallerEntry)MemberwiseCloneMethod.Invoke(item, null);
+            // The Store values are computed from the package, which the XML does not carry. Pin them on the copy.
+            clone.StoreAppScope = item.StoreAppScope;
+            clone.StoreAppPackageType = item.StoreAppPackageType;
+            clone.StoreAppFamilyName = item.StoreAppFamilyName;
             SanitizeForXmlExport(clone);
             return clone;
         }

@@ -28,6 +28,7 @@ namespace UninstallTools.Factory.InfoAdders
             TargetProperties = typeof(ApplicationUninstallerEntry)
                 .GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
                 .Where(x => x.CanRead && x.CanWrite)
+                .Where(x => !ComputedProperties.Contains(x.Name))
                 .Where(x => IsTypeValid(x.PropertyType))
                  .ToDictionary(x => x.Name, x =>
                  {
@@ -47,6 +48,17 @@ namespace UninstallTools.Factory.InfoAdders
                     NonUninstallerProperties = group.Select(x => x.Value).ToList();
             }
         }
+
+        /// <summary>
+        ///     Properties that are computed from other data of the entry. Their setters exist for the list export only,
+        ///     so merging must not copy them from one entry to another.
+        /// </summary>
+        private static readonly HashSet<string> ComputedProperties =
+        [
+            nameof(ApplicationUninstallerEntry.StoreAppScope),
+            nameof(ApplicationUninstallerEntry.StoreAppPackageType),
+            nameof(ApplicationUninstallerEntry.StoreAppFamilyName)
+        ];
 
         private static readonly Type BoolType = typeof(bool);
 

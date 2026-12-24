@@ -181,23 +181,53 @@ namespace UninstallTools
         /// <summary>
         ///     Who has the Store app installed. Empty for other entries, or if the scan could not tell.
         /// </summary>
+        [XmlIgnore]
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppScope))]
-        public string StoreAppScope => StoreAppDisplay.GetScopeText(StorePackage, CurrentUserSid.Value);
+        public string StoreAppScope
+        {
+            get => _storeAppScopeText ?? StoreAppDisplay.GetScopeText(StorePackage, CurrentUserSid.Value);
+            set => _storeAppScopeText = value;
+        }
+
+        private string _storeAppScopeText;
+
+        /// <summary>
+        ///     Only the list export writes this value to XML, see <see cref="ApplicationEntrySerializer" />.
+        /// </summary>
+        public bool ShouldSerializeStoreAppScope() => !string.IsNullOrEmpty(StoreAppScope);
 
         /// <summary>
         ///     Role of the Store package, for example app or framework. Empty for other entries.
         /// </summary>
+        [XmlIgnore]
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppPackageType))]
-        public string StoreAppPackageType => StoreAppDisplay.GetPackageTypeText(StorePackage);
+        public string StoreAppPackageType
+        {
+            get => _storeAppPackageTypeText ?? StoreAppDisplay.GetPackageTypeText(StorePackage);
+            set => _storeAppPackageTypeText = value;
+        }
+
+        private string _storeAppPackageTypeText;
+
+        public bool ShouldSerializeStoreAppPackageType() => !string.IsNullOrEmpty(StoreAppPackageType);
 
         /// <summary>
         ///     Family name of the Store package. All versions of one app share it. Empty for other entries.
         /// </summary>
+        [XmlIgnore]
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppFamilyName))]
-        public string StoreAppFamilyName => StorePackage?.FamilyName ?? string.Empty;
+        public string StoreAppFamilyName
+        {
+            get => _storeAppFamilyName ?? StorePackage?.FamilyName ?? string.Empty;
+            set => _storeAppFamilyName = value;
+        }
+
+        private string _storeAppFamilyName;
+
+        public bool ShouldSerializeStoreAppFamilyName() => !string.IsNullOrEmpty(StoreAppFamilyName);
 
         /// <summary>
         ///     Size of the data that the Store app keeps for the current user. Empty if unknown or not a Store app.
@@ -207,6 +237,8 @@ namespace UninstallTools
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.StoreAppDataSize))]
         public FileSize StoreAppDataSize { get; set; }
+
+        public bool ShouldSerializeStoreAppDataSize() => StoreAppDataSize.GetKbSize() > 0;
 
         private static readonly Lazy<string> CurrentUserSid = new(() =>
         {
