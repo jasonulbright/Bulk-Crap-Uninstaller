@@ -94,6 +94,21 @@ namespace BulkCrapUninstallerTests.Junk
                 new ComScanner.ComEntry("{2}") { FullFilename = @"Q:\Unrelated\server.dll" }], _ => false).Count());
 
         [TestMethod]
+        public void Com_InstallFolderDoesNotExist_StillSelectsItsServers()
+        {
+            // After a normal uninstall the folder is gone. The real system directory check must not treat it as a system folder.
+            var target = Strong();
+            Assert.IsFalse(Directory.Exists(target.InstallLocation));
+
+            var selected = ComScanner.SelectEntries(target, [
+                new ComScanner.ComEntry("{1}") { FullFilename = Inside(target, "server.dll") },
+                new ComScanner.ComEntry("{2}") { FullFilename = @"Q:\Unrelated\server.dll" }]).ToList();
+
+            Assert.AreEqual(1, selected.Count);
+            Assert.AreEqual("{1}", selected[0].Guid);
+        }
+
+        [TestMethod]
         public void Com_WideLocationWithManyServers_ReturnsNothing()
         {
             var entries = Enumerable.Range(0, 50)
