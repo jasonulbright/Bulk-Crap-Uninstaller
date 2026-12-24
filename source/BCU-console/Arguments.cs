@@ -53,6 +53,26 @@ namespace BCU_console
         public string Fields { get; set; }
         public string Sort { get; set; }
 
+        // junk command
+        /// <summary>junk: scan or remove.</summary>
+        public string JunkAction => Command == "junk" && Positionals.Count > 0 ? Positionals[0].ToLowerInvariant() : null;
+
+        /// <summary>--level for the junk command (the uninstall command uses /J).</summary>
+        public ConfidenceLevel? Level { get; set; }
+
+        /// <summary>--yes: confirms deletion.</summary>
+        public bool Yes { get; set; }
+        public bool NoBackup { get; set; }
+        public string BackupDir { get; set; }
+
+        /// <summary>--orphans: look for folders in the program folders that no installed application owns.</summary>
+        public bool Orphans { get; set; }
+
+        /// <summary>--app-name, --app-publisher, --app-location: leftovers of an application that is already uninstalled.</summary>
+        public string AppName { get; set; }
+        public string AppPublisher { get; set; }
+        public string AppLocation { get; set; }
+
         /// <summary>--sources: which scanners run.</summary>
         public string Sources { get; set; }
 
@@ -71,7 +91,8 @@ namespace BCU_console
         private static readonly HashSet<string> ValueOptions = new(StringComparer.Ordinal)
         {
             "--name", "--publisher", "--regex", "--guid", "--key", "--source", "--installed-after",
-            "--installed-before", "--fields", "--sort", "--sources"
+            "--installed-before", "--fields", "--sort", "--sources", "--level", "--backup-dir", "--app-name",
+            "--app-publisher", "--app-location"
         };
 
         public static string ValidJunkLevels => string.Join(", ", Enum.GetNames<ConfidenceLevel>().Reverse());
@@ -165,6 +186,20 @@ namespace BCU_console
                     case "/?": SetFlag(result, arg, value, v => result.Help = v); break;
                     case "--exact": SetFlag(result, arg, value, v => result.Exact = v); break;
                     case "--all": SetFlag(result, arg, value, v => result.All = v); break;
+                    case "--yes": SetFlag(result, arg, value, v => result.Yes = v); break;
+                    case "--no-backup": SetFlag(result, arg, value, v => result.NoBackup = v); break;
+                    case "--orphans": SetFlag(result, arg, value, v => result.Orphans = v); break;
+
+                    case "--level":
+                        if (TryParseJunkLevel(value, out var scanLevel))
+                            result.Level = scanLevel;
+                        else
+                            Fail(result, $"An invalid junk confidence level was passed: \"{value}\". Valid levels are: {ValidJunkLevels}");
+                        break;
+                    case "--backup-dir": result.BackupDir = NotEmpty(result, arg, value); break;
+                    case "--app-name": result.AppName = NotEmpty(result, arg, value); break;
+                    case "--app-publisher": result.AppPublisher = NotEmpty(result, arg, value); break;
+                    case "--app-location": result.AppLocation = NotEmpty(result, arg, value); break;
 
                     case "--name": result.Name = NotEmpty(result, arg, value); break;
                     case "--publisher": result.Publisher = NotEmpty(result, arg, value); break;
@@ -214,6 +249,17 @@ namespace BCU_console
             var isList = a.Command == "list";
             var isUninstall = a.Command == "uninstall";
             var isExport = a.Command == "export";
+            var isJunk = a.Command == "junk";
+
+            if (isUninstall && a.JunkLevel != null && a.Sources != null)
+                return "--sources can not be combined with /J: the leftover scan needs the complete list of installed applications";
+
+            if (isJunk)
+                return ValidateJunk(a);
+            if (a.Level != null || a.Yes || a.Orphans || a.AppName != null || a.AppPublisher != null || a.AppLocation != null)
+                return "--level, --yes, --orphans and the --app-* options are valid for the junk command only (uninstall uses /J=<level>)";
+            if ((a.NoBackup || a.BackupDir != null) && !isUninstall)
+                return "--no-backup and --backup-dir are valid for uninstall and junk only";
 
             if (isList && a.Positionals.Count > 0)
                 return $"Unexpected argument \"{a.Positionals[0]}\". Put a value that contains spaces in quotes, for example --name \"Contoso Editor\"";
@@ -231,6 +277,93 @@ namespace BCU_console
             if (!isUninstall && a.All)
                 return "--all is valid for uninstall only";
             return null;
+        }
+
+        private static string ValidateJunk(CliArguments a)
+        {
+            var action = a.JunkAction;
+            if (action != "scan" && action != "remove")
+                return "The junk command needs an action: \"junk scan\" or \"junk remove\"";
+
+            // The list file, if any, is the second positional argument
+            if (a.Positionals.Count > 2)
+                return $"Unexpected argument \"{a.Positionals[2]}\". Put a value that contains spaces in quotes";
+
+            var hasList = a.Positionals.Count == 2;
+
+            // Name based removal can not know every live program, so removal is limited to --orphans
+            // (and to the cleanup after "uninstall /J"). "junk scan" keeps all selection options and only reads.
+            if (action == "remove")
+            {
+                var removed = RemovedOptionsGiven(a, hasList);
+                if (removed.Count > 0)
+                    return $"\"junk remove\" no longer accepts {string.Join(", ", removed)}: a leftover found by name can still belong to a program that is in use. " +
+                           "It supports --orphans only, and \"uninstall ... /J=<level>\" removes the leftovers of an application it has verifiably uninstalled. " +
+                           "Use \"junk scan\" to review the leftovers of a named application and remove them with the BCU window";
+                if (!a.Orphans)
+                    return "\"junk remove\" needs --orphans (folders in the program folders that no installed application owns). Use \"junk scan\" to review leftovers of a named application";
+            }
+            var sources = (a.HasSelectors ? 1 : 0) + (hasList ? 1 : 0) + (a.AppName != null ? 1 : 0) + (a.Orphans ? 1 : 0);
+            if (sources != 1)
+                return "Choose exactly one of: selection options (such as --name), an uninstall list file, --app-name for an application that is already uninstalled, or --orphans";
+
+            // Leftovers are told apart from the files of installed applications by the complete list of
+            // installed applications. A limited scan would unprotect the others and would hide that an application is installed.
+            if (a.Sources != null)
+                return "--sources is not valid for the junk command: the scan needs the complete list of installed applications";
+            if (a.JunkLevel != null)
+                return "Use --level=<level> with the junk command, /J is for uninstall";
+            if ((a.AppPublisher != null || a.AppLocation != null) && a.AppName == null)
+                return "--app-publisher and --app-location need --app-name";
+            if (a.Fields != null || a.Sort != null)
+                return "--fields and --sort are valid for list only";
+            if (a.All && !a.HasSelectors && !hasList)
+                return "--all needs a selection";
+            if (a.Exact && !a.HasSelectors)
+                return "--exact needs a selection option such as --name";
+
+            if (action == "scan")
+            {
+                if (a.Yes || a.NoBackup || a.BackupDir != null)
+                    return "--yes, --no-backup and --backup-dir are valid for \"junk remove\" only";
+                return null;
+            }
+
+            if (a.Level == null)
+                return "\"junk remove\" needs --level=<level>, there is no default. Run \"junk scan\" first to see the confidence of each item";
+            if (a.NoBackup && a.BackupDir != null)
+                return "--no-backup and --backup-dir can not be combined";
+            // A folder that no uninstall entry names has no application to compare it with, so a low score is all there is
+            if (a.Orphans && a.Level < ConfidenceLevel.Good)
+                return "\"junk remove --orphans\" needs --level=Good or --level=VeryGood. Use \"junk scan --orphans --level=<level>\" to look at the items below Good";
+            if (!a.Yes && !a.DryRun)
+                return "\"junk remove\" deletes files and registry entries. Pass --yes to confirm, or --dry-run to preview";
+            return null;
+        }
+
+        private static List<string> RemovedOptionsGiven(CliArguments a, bool hasList)
+        {
+            var given = new List<string>();
+            void Add(bool present, string name)
+            {
+                if (present)
+                    given.Add(name);
+            }
+            Add(a.AppName != null, "--app-name");
+            Add(a.AppPublisher != null, "--app-publisher");
+            Add(a.AppLocation != null, "--app-location");
+            Add(a.Name != null, "--name");
+            Add(a.Publisher != null, "--publisher");
+            Add(a.Regex != null, "--regex");
+            Add(a.Guid != null, "--guid");
+            Add(a.Key != null, "--key");
+            Add(a.Source != null, "--source");
+            Add(a.InstalledAfter != null, "--installed-after");
+            Add(a.InstalledBefore != null, "--installed-before");
+            Add(a.Exact, "--exact");
+            Add(a.Sources != null, "--sources");
+            Add(hasList, "a list file");
+            return given;
         }
 
         private static string NotEmpty(CliArguments result, string arg, string value)

@@ -26,6 +26,15 @@ namespace UninstallTools.Junk.Containers
 
         public override void Delete()
         {
+            if (UninstallToolsGlobalConfig.SuppressDialogs)
+            {
+                if (Path is not DirectoryInfo && Path is not FileInfo)
+                    throw new NotImplementedException("Unknown FileSystemInfo implementation");
+
+                SilentRecycle.Delete(Path.FullName, true);
+                return;
+            }
+
             if (Path is DirectoryInfo)
                 FileSystem.DeleteDirectory(Path.FullName, UIOption.OnlyErrorDialogs,
                     RecycleOption.SendToRecycleBin, UICancelOption.DoNothing);

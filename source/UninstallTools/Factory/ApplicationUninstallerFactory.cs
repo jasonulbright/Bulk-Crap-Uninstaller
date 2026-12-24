@@ -24,10 +24,20 @@ namespace UninstallTools.Factory
 
         public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback)
         {
+            return GetUninstallerEntries(callback, null);
+        }
+
+        /// <param name="failures">
+        /// Receives one item for every source of applications that could not be read. The applications of such a
+        /// source are missing from the result. Null to not collect them.
+        /// </param>
+        public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
+            ICollection<FactoryFailure> failures)
+        {
             const int totalStepCount = 8;
             var currentStep = 1;
 
-            var concurrentFactory = new ConcurrentApplicationFactory(GetMiscUninstallerEntries);
+            var concurrentFactory = new ConcurrentApplicationFactory(progress => GetMiscUninstallerEntries(progress, failures));
 
             try
             {
@@ -258,15 +268,40 @@ namespace UninstallTools.Factory
             Trace.WriteLine($@"Cache hits: {hits}/{baseEntries.Count}");
         }
 
-        private static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+        private static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            ICollection<FactoryFailure> failures)
+        {
+            return RunIndependentFactories(ReflectionTools.GetTypesImplementingBase<IIndependantUninstallerFactory>(), progressCallback, failures);
+        }
+
+        /// <summary>
+        /// Create and run the given factories. A factory that can not be created or that throws is skipped,
+        /// and is added to <paramref name="failures" /> when that is not null.
+        /// </summary>
+        internal static List<ApplicationUninstallerEntry> RunIndependentFactories(IEnumerable<Type> factoryTypes,
+            ListGenerationProgress.ListGenerationCallback progressCallback, ICollection<FactoryFailure> failures)
         {
             var otherResults = new List<ApplicationUninstallerEntry>();
+            _activeFailures = failures;
 
-            var miscFactories = ReflectionTools.GetTypesImplementingBase<IIndependantUninstallerFactory>()
-                .Attempt(Activator.CreateInstance)
-                .Cast<IIndependantUninstallerFactory>()
-                .Where(x => x.IsEnabled())
-                .ToList();
+            var miscFactories = new List<IIndependantUninstallerFactory>();
+            foreach (var type in factoryTypes)
+            {
+                IIndependantUninstallerFactory factory;
+                try
+                {
+                    factory = (IIndependantUninstallerFactory)Activator.CreateInstance(type);
+                }
+                catch (Exception e)
+                {
+                    Console.Error.WriteLine("Attempt failed, skipping. Error: " + e);
+                    AddFailure(failures, type.Name, e);
+                    continue;
+                }
+
+                if (factory.IsEnabled())
+                    miscFactories.Add(factory);
+            }
 
             var progress = 0;
             foreach (var kvp in miscFactories)
@@ -280,11 +315,33 @@ namespace UninstallTools.Factory
                 }
                 catch (Exception ex)
                 {
+                    AddFailure(failures, kvp.GetType().Name, ex);
                     UninstallToolsGlobalConfig.ReportError(ex);
                 }
             }
 
             return otherResults;
+        }
+
+        private static volatile ICollection<FactoryFailure> _activeFailures;
+
+        /// <summary>
+        /// Called by a factory that returns an incomplete list without throwing: its helper is missing, timed out or
+        /// failed. Does nothing unless the caller of the scan asked for the failures.
+        /// </summary>
+        internal static void ReportSourceFailure(string source, string message)
+        {
+            Trace.TraceWarning($"{source}: {message}");
+            AddFailure(_activeFailures, source, new System.IO.IOException(message));
+        }
+
+        private static void AddFailure(ICollection<FactoryFailure> failures, string source, Exception error)
+        {
+            if (failures == null)
+                return;
+
+            lock (failures)
+                failures.Add(new FactoryFailure(source, error));
         }
 
         /// <summary>
