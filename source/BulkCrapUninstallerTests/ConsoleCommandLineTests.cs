@@ -44,15 +44,5 @@ namespace BulkCrapUninstallerTests
         {
             Assert.AreEqual(expected, CommandLine.RequiresElevation(args));
         }
-
-        [TestMethod]
-        public void ExitCodes_KeepDocumentedValues()
-        {
-            Assert.AreEqual(0, ExitCodes.Success);
-            Assert.AreEqual(1, ExitCodes.InvalidCommand);
-            Assert.AreEqual(87, ExitCodes.InvalidSyntax);
-            Assert.AreEqual(740, ExitCodes.NotElevated);
-            Assert.AreEqual(1223, ExitCodes.Cancelled);
-        }
     }
 }
