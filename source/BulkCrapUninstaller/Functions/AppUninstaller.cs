@@ -474,6 +474,8 @@ namespace BulkCrapUninstaller.Functions
                                              item is StartupJunkNode descending
                                      select item;
 
+                    using var recycleBatch = RecycleBatch.Begin();
+
                     foreach (var junkNode in sortedJunk)
                     {
                         controller.SetProgress(itemsRemoved++);
