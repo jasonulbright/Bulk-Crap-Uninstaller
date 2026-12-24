@@ -129,6 +129,32 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
+        public void CleanUpNsisCopy_DeletesTheCopyAfterARunningProcessEnds()
+        {
+            // The process runs from its copy, so the copy cannot be deleted while it runs
+            string folder = null;
+            UninstallManager.ProcessStarter = startInfo =>
+            {
+                folder = Path.GetDirectoryName(startInfo.FileName);
+                File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), startInfo.FileName, true);
+                return Process.Start(new ProcessStartInfo(startInfo.FileName, "/c ping -n 6 127.0.0.1 >nul")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                });
+            };
+            var uninstaller = MakeUninstaller("a", "content");
+            var process = NsisEntry("Fixture", uninstaller).RunUninstaller(false, false);
+
+            // A skipped entry disposes its process object while the process runs
+            process.Dispose();
+            UninstallManager.CleanUpNsisCopy(process);
+
+            Assert.IsTrue(Directory.Exists(folder));
+            WaitUntilGone(folder);
+        }
+
+        [TestMethod]
         public void TerminatedRun_LeavesNoCopy()
         {
             var uninstaller = MakeUninstaller("a", "content");

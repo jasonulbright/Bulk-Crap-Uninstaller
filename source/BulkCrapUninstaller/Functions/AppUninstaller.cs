@@ -321,6 +321,14 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
+        /// <summary>
+        ///     Run the uninstaller and wait for it. A simulation starts no process, so there is nothing to wait for.
+        /// </summary>
+        internal static void RunAndWait(ApplicationUninstallerEntry entry, bool simulate)
+        {
+            entry.RunUninstaller(false, simulate)?.WaitForExit(60000);
+        }
+
         public static IEnumerable<T> SortIntelligently<T>(IEnumerable<T> entries, Func<T, BulkUninstallEntry> entryGetter)
         {
             var query = from x in entries
@@ -624,7 +632,7 @@ namespace BulkCrapUninstaller.Functions
                         if (item.UninstallPossible && item.UninstallerKind != UninstallerType.SimpleDelete &&
                             MessageBoxes.UninstallFromDirectoryUninstallerFound(item.DisplayName, item.UninstallString))
                         {
-                            try { item.RunUninstaller(false, Settings.Default.AdvancedSimulate).WaitForExit(60000); }
+                            try { RunAndWait(item, Settings.Default.AdvancedSimulate); }
                             catch (Exception ex) { PremadeDialogs.GenericError(ex); }
                             items.Remove(item);
                             listRefreshNeeded = true;
@@ -643,7 +651,7 @@ namespace BulkCrapUninstaller.Functions
                                 if (entry.UninstallPossible && entry.UninstallerKind != UninstallerType.SimpleDelete &&
                                     MessageBoxes.UninstallFromDirectoryUninstallerFound(entry.DisplayName, entry.UninstallString))
                                 {
-                                    try { entry.RunUninstaller(false, Settings.Default.AdvancedSimulate).WaitForExit(60000); }
+                                    try { RunAndWait(entry, Settings.Default.AdvancedSimulate); }
                                     catch (Exception ex) { PremadeDialogs.GenericError(ex); }
 
                                     listRefreshNeeded = true;
