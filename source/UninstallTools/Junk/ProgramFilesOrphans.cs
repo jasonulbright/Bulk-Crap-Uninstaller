@@ -23,17 +23,34 @@ namespace UninstallTools.Junk
         private string[] _otherPublishers;
         private List<DirectoryInfo> _programFilesDirectories;
 
+        /// <summary>
+        /// Folders of Windows itself that live in the program files folders. They are often empty or hold few files,
+        /// but they are never leftovers of an uninstalled application.
+        /// </summary>
+        internal static readonly string[] WindowsOwnedFolderNames =
+        [
+            "ModifiableWindowsApps", "WindowsApps", "WindowsPowerShell", "Windows Defender",
+            "Windows Defender Advanced Threat Protection", "Windows Mail", "Windows Media Player", "Windows NT",
+            "Windows Photo Viewer", "Windows Portable Devices", "Windows Sidebar", "Common Files", "Internet Explorer",
+            "Microsoft.NET", "dotnet", "Reference Assemblies", "MSBuild", "IIS", "Uninstall Information"
+        ];
+
+        internal static bool IsWindowsOwnedFolder(string folderName) =>
+            WindowsOwnedFolderNames.Contains(folderName?.Trim(), StringComparer.OrdinalIgnoreCase);
+
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
             // Do nothing when called by the manager
             yield break;
         }
 
-        public IEnumerable<IJunkResult> FindAllJunk()
+        public IEnumerable<IJunkResult> FindAllJunk() => FindAllJunk(_programFilesDirectories);
+
+        internal IEnumerable<IJunkResult> FindAllJunk(IEnumerable<DirectoryInfo> programFilesDirectories)
         {
             var output = new List<FileSystemJunk>();
 
-            foreach (var kvp in _programFilesDirectories)
+            foreach (var kvp in programFilesDirectories)
                 FindJunkRecursively(output, kvp, 0);
 
             return output;
@@ -50,7 +67,8 @@ namespace UninstallTools.Junk
 
                 foreach (var subDirectory in subDirectories)
                 {
-                    if (UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory) || UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
+                    if (UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory) || UninstallToolsGlobalConfig.IsKnownFolder(subDirectory)
+                        || IsWindowsOwnedFolder(subDirectory.Name))
                         continue;
 
                     if (_otherInstallLocations.Any(x => PathTools.IsPathAtOrInside(x, subDirectory.FullName)))
@@ -90,6 +108,8 @@ namespace UninstallTools.Junk
 
                     if (resultRecord == null) continue;
 
+                    var isEmpty = ReferenceEquals(resultRecord, ConfidenceRecords.IsEmptyFolder);
+
                     var newNode = new FileSystemJunk(subDirectory, null, this);
                     newNode.Confidence.Add(resultRecord);
 
@@ -108,7 +128,8 @@ namespace UninstallTools.Junk
                     // Remove 2 points for every sublevel
                     newNode.Confidence.Add(level * -2);
 
-                    if (!subDirectory.GetDirectories().Any())
+                    // An empty folder has no subdirectories by definition, so it is not counted twice
+                    if (!isEmpty && !subDirectory.GetDirectories().Any())
                         newNode.Confidence.Add(ConfidenceRecords.FolderHasNoSubdirectories);
 
                     returnList.Add(newNode);
