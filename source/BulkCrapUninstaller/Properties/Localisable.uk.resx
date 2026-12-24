@@ -328,6 +328,14 @@
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Залишків не знайдено. Втім, можуть залишатися деякі рештки, тож Ви можете запустити засіб очищення тимчасових файлів, наприклад, BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Видалення не вдалося перевірити, тому залишки цих програм не пропонуються.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU не зміг підтвердити, що ці програми видалено (наприклад, програму видалення скасовано, але вона повідомила про успіх). Їхні файли збережено.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Нічого копіювати в буфер обміну. Або жоден із вибраних деінсталяторів не має цієї інформації, або нічого не вибрано.</value>
   </data>

@@ -673,6 +673,14 @@
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>残留物は見つかりませんでした。まだいくらかの残留物が残っている可能性があるため、BleachBitのような一時ファイルクリーナーを実行できます。</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>アンインストールを確認できなかったため、これらのプログラムの残骸は表示されません。</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>これらのプログラムが削除されたことを BCU は確認できませんでした (たとえば、アンインストーラーが取り消されたにもかかわらず成功と報告した場合)。ファイルはそのまま保持されます。
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>クリップボードにコピーするものはありませんでした。選択したアンインストーラーにはこの情報が含まれていないか、何も選択されていません。</value>
   </data>

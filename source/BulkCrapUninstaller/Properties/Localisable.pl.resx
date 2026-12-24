@@ -327,6 +327,14 @@ Uwaga: Podczas aktualizacji folder "Update" i plik "Update.zip" w folderze BCU z
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Nie znaleziono żadnych pozostałości. Dla pewności można uruchomić inny program czyszczący śmieci, np. BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Nie udało się zweryfikować odinstalowania, więc pozostałości tych programów nie są proponowane.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU nie mógł potwierdzić, że te programy zostały usunięte (na przykład dezinstalator został anulowany, ale zgłosił powodzenie). Ich pliki zostają zachowane.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Nie znaleziono nic do skopiowania. Wybrane dezinstalatory nie posiadały tych informacji lub nie wybrałeś żadnego dezinstalatora.</value>
   </data>

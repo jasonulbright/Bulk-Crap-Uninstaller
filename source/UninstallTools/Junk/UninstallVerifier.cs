@@ -1,0 +1,145 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Klocman.IO;
+using UninstallTools.Uninstaller;
+
+namespace UninstallTools.Junk
+{
+    /// <summary>
+    ///     Tells whether an application that was uninstalled is really gone. The checks are properties so that
+    ///     tests replace them with fakes.
+    /// </summary>
+    public sealed class UninstallVerifier
+    {
+        /// <summary>Whether the uninstall key still exists. A key that can not be read counts as existing.</summary>
+        public Func<ApplicationUninstallerEntry, bool> RegKeyExists { get; set; } = entry =>
+        {
+            try
+            {
+                using var key = entry.OpenRegKey();
+                return key != null;
+            }
+            catch
+            {
+                return true;
+            }
+        };
+
+        /// <summary>Whether the MSI product is still enumerated.</summary>
+        public Func<Guid, bool> MsiProductExists { get; set; } = product => MsiTools.MsiEnumProducts().Any(x => x == product);
+
+        public Func<string, bool> FileExists { get; set; } = File.Exists;
+
+        public Func<string, bool> DirectoryExists { get; set; } = Directory.Exists;
+
+        /// <summary>
+        ///     Applications whose leftovers may be removed after an uninstall: only those whose uninstall is
+        ///     verified (see <see cref="VerifyUninstalled" />). Any other one is still installed as far as the
+        ///     guards are concerned, so its files are live files and its leftovers are not offered.
+        /// </summary>
+        /// <param name="notVerified">Each application that was not verified, with the reason.</param>
+        public static List<ApplicationUninstallerEntry> UninstalledEntries(IEnumerable<BulkUninstallEntry> results,
+            UninstallVerifier verifier, out List<string> notVerified)
+        {
+            verifier ??= new UninstallVerifier();
+            var verified = new List<ApplicationUninstallerEntry>();
+            notVerified = new List<string>();
+            foreach (var result in results)
+            {
+                var entry = result.UninstallerEntry;
+                if (result.CurrentStatus != UninstallStatus.Completed)
+                {
+                    notVerified.Add($"{entry.DisplayName}: the uninstall did not complete ({result.CurrentStatus})");
+                    continue;
+                }
+
+                var problem = VerifyUninstalled(entry, verifier);
+                if (problem == null)
+                    verified.Add(entry);
+                else
+                    notVerified.Add($"{entry.DisplayName}: {problem}");
+            }
+            return verified;
+        }
+
+        /// <summary>
+        ///     Applications whose leftovers the graphical interface offers after a bulk uninstall: a completed
+        ///     uninstall counts only when it is verified (see <see cref="VerifyUninstalled" />), so an uninstaller
+        ///     that exits successfully after the user cancelled it does not expose the folder of a live
+        ///     application. An invalid entry, or a skipped one whose uninstall key is gone, is kept as it is.
+        /// </summary>
+        /// <param name="notVerified">Each completed uninstall that could not be verified, with the reason.</param>
+        public static List<ApplicationUninstallerEntry> LeftoverTargets(IEnumerable<BulkUninstallEntry> results,
+            UninstallVerifier verifier, out List<string> notVerified)
+        {
+            verifier ??= new UninstallVerifier();
+            var targets = new List<ApplicationUninstallerEntry>();
+            notVerified = new List<string>();
+            foreach (var result in results)
+            {
+                var entry = result.UninstallerEntry;
+                switch (result.CurrentStatus)
+                {
+                    case UninstallStatus.Completed:
+                        var problem = VerifyUninstalled(entry, verifier);
+                        if (problem == null)
+                            targets.Add(entry);
+                        else
+                            notVerified.Add($"{entry.DisplayName}: {problem}");
+                        break;
+                    case UninstallStatus.Invalid:
+                        targets.Add(entry);
+                        break;
+                    case UninstallStatus.Skipped when !entry.IsStillPresent():
+                        targets.Add(entry);
+                        break;
+                }
+            }
+            return targets;
+        }
+
+        /// <summary>
+        ///     Null when the application is verifiably gone: nothing shows it is installed, and at least one
+        ///     positive signal shows it was there and is not any more (its uninstall key is gone, its MSI product is
+        ///     gone, or its install folder, uninstaller or main executable is gone). An application with no such
+        ///     proof is never verified. Otherwise the first thing that still shows it is installed, or that no proof exists.
+        /// </summary>
+        public static string VerifyUninstalled(ApplicationUninstallerEntry entry, UninstallVerifier verifier)
+        {
+            verifier ??= new UninstallVerifier();
+            var proof = false;
+            if (!string.IsNullOrEmpty(entry.RegistryPath))
+            {
+                if (verifier.RegKeyExists(entry))
+                    return "its uninstall key still exists";
+                proof = true;
+            }
+
+            if (entry.BundleProviderKey != Guid.Empty)
+            {
+                if (verifier.MsiProductExists(entry.BundleProviderKey))
+                    return "its MSI product is still installed";
+                proof = true;
+            }
+
+            var location = entry.InstallLocation;
+            if (!string.IsNullOrWhiteSpace(location))
+            {
+                foreach (var file in new[] { entry.UninstallerFullFilename, entry.GetSortedExecutables().FirstOrDefault() })
+                {
+                    if (string.IsNullOrWhiteSpace(file) || !PathResolver.Overlaps(file, location))
+                        continue;
+                    if (verifier.FileExists(file))
+                        return $"\"{file}\" is still in its install folder";
+                    proof = true;
+                }
+
+                if (!verifier.DirectoryExists(location))
+                    proof = true;
+            }
+            return proof ? null : "nothing proves that it is gone (no uninstall key, MSI product, install folder or tracked file)";
+        }
+    }
+}

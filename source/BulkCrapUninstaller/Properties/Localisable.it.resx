@@ -328,6 +328,14 @@ Attenzione: nel corso dell'aggiornamento la cartella "Update" e il file "Update.
   <data name="MessageBoxes_NoJunkFoundInfo_Details" xml:space="preserve">
     <value>Nessun elemento rimanente trovato. Ci potrebbero essere alcuni residui e file temporanei che puoi rimuovere con programmi tipo BleachBit.</value>
   </data>
+  <data name="MessageBoxes_UninstallNotVerified_Message" xml:space="preserve">
+    <value>Non è stato possibile verificare la disinstallazione, quindi per questi programmi non vengono proposti residui.</value>
+  </data>
+  <data name="MessageBoxes_UninstallNotVerified_Details" xml:space="preserve">
+    <value>BCU non ha potuto confermare che questi programmi siano stati rimossi (ad esempio, il programma di disinstallazione è stato annullato ma ha segnalato successo). I loro file vengono conservati.
+
+{0}</value>
+  </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Non c'è nulla da copiare negli Appunti. Nessun disinstallatore selezionato ha questo bit di informazione oppure non hai selezionato nulla.</value>
   </data>
