@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Winget_Error_NoApplicationsFound" xml:space="preserve">
+    <value>لم يعثر winget على الحزمة</value>
+  </data>
+  <data name="Winget_Error_MultipleApplicationsFound" xml:space="preserve">
+    <value>عثر winget على أكثر من حزمة مطابقة</value>
+  </data>
+  <data name="Winget_Error_CommandRequiresAdmin" xml:space="preserve">
+    <value>يحتاج winget إلى صلاحيات المسؤول</value>
+  </data>
+  <data name="Winget_Error_NoUninstallInfoFound" xml:space="preserve">
+    <value>لا يملك winget معلومات إلغاء تثبيت لهذه الحزمة</value>
+  </data>
+  <data name="Winget_Error_ExecUninstallCommandFailed" xml:space="preserve">
+    <value>فشل برنامج إلغاء التثبيت الذي شغّله winget</value>
+  </data>
+  <data name="Winget_Error_SourceAgreementsNotAccepted" xml:space="preserve">
+    <value>لم تُقبل اتفاقيات مصادر winget</value>
+  </data>
+  <data name="Winget_Error_PortableUninstallFailed" xml:space="preserve">
+    <value>تعذر على winget إزالة الحزمة المحمولة</value>
+  </data>
+  <data name="Winget_Error_MultipleUninstallFailed" xml:space="preserve">
+    <value>تعذر على winget إلغاء تثبيت حزمة واحدة أو أكثر</value>
+  </data>
+  <data name="Winget_Error_AdminContextActionProhibited" xml:space="preserve">
+    <value>لا يسمح winget بهذا الإجراء من حساب مسؤول لحزمة مثبتة لمستخدم واحد</value>
+  </data>
+  <data name="Winget_Error_PackageInUse" xml:space="preserve">
+    <value>التطبيق قيد التشغيل. أغلقه وحاول مجددًا</value>
+  </data>
+  <data name="Winget_Error_RebootRequired" xml:space="preserve">
+    <value>إعادة التشغيل مطلوبة لإكمال إلغاء التثبيت</value>
+  </data>
+  <data name="Winget_Error_Other" xml:space="preserve">
+    <value>أعاد winget رمز الخطأ {0}</value>
+  </data>
+  <data name="Winget_Error_TimedOut" xml:space="preserve">
+    <value>لم ينتهِ winget في الوقت المحدد</value>
+  </data>
+  <data name="Winget_Error_NotFound" xml:space="preserve">
+    <value>تعذر العثور على winget.exe للمستخدم الحالي</value>
+  </data>
+  <data name="Winget_Fallback_NoOtherUninstaller" xml:space="preserve">
+    <value>{0}. لا يملك BCU برنامج إلغاء تثبيت آخر لهذا الإدخال</value>
+  </data>
+  <data name="Winget_Fallback_RunAsUser" xml:space="preserve">
+    <value>لإزالته، شغّل هذا الأمر في نافذة طرفية غير مشغّلة كمسؤول: {0}</value>
+  </data>
+  <data name="Winget_Fallback_UsedOwnUninstaller" xml:space="preserve">
+    <value>لم يُلغِ winget تثبيت الحزمة ({0}). استُخدم برنامج إلغاء التثبيت الخاص بالتطبيق بدلًا منه</value>
+  </data>
+</root>

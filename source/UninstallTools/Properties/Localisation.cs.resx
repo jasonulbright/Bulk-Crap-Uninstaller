@@ -555,4 +555,138 @@
   <data name="UninstallerType_Oculus" xml:space="preserve">
     <value>Oculus</value>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>Tato položka se odinstalovává pomocí winget, ale winget.exe nebyl pro aktuálního uživatele nalezen</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>Jedno hledání našlo podezřele mnoho položek, shoda je pravděpodobně příliš široká</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>Název se shoduje s názvem instalační složky</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Větší než</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Menší než</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>Přidružení souborů</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Balíček winget</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Kód produktu winget</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>ID winget</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Zdroj winget</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Verze dostupná ve winget</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Vyhledávání aplikací Windows Store trvalo příliš dlouho a bylo zastaveno. Seznam aplikací ze Storu je neúplný.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>Skenování winget bylo přeskočeno, protože chybí pomocný program winget. Informace winget se nezobrazují.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>Skenování winget selhalo nebo trvalo příliš dlouho. Informace winget se nezobrazují.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget nemohl přečíst své zdroje balíčků. ID balíčků winget a dostupné verze se nezobrazují.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>Skenování winget selhalo ({0}). Informace winget se nezobrazují.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Vyhledávání aplikací Windows Store selhalo ({0}). Seznam aplikací ze Storu je neúplný.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>Klíč registru {0} se nepodařilo přečíst ({1}). Aplikace, které jsou v něm registrovány, nejsou uvedeny.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>Nepodařilo se přečíst odinstalační klíče v registru (počet: {0}). Jejich aplikace nejsou uvedeny.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>K zobrazení aplikací ze Storu všech uživatelů jsou potřeba oprávnění správce. Zobrazují se jen aplikace ze Storu aktuálního uživatele.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Systém Windows tuto aplikaci chrání a nedovoluje ji odebrat.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>Aplikace je spuštěná. Zavřete ji a zkuste to znovu.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Tento balíček potřebují jiné nainstalované aplikace, proto nebyl odebrán.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>Aplikace není nainstalována pro účet, pod kterým běží BCU. Odeberte ji místo toho pro všechny uživatele.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>Balíček už není nainstalován. Aktualizujte seznam.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Systém Windows nedokončil odebrání aplikace včas. Odebrání se ještě může dokončit. Výsledek zjistíte aktualizací seznamu.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Systém Windows nedokázal zjistit, které aplikace tento balíček potřebují, proto nebyl odebrán.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>Aplikace ostatních uživatelů se nepodařilo zjistit, proto bylo odebrání pro všechny uživatele odmítnuto. Spusťte BCU jako správce.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>Aplikace byla odebrána, ale systém Windows ji stále může instalovat novým uživatelům.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Rozsah aplikace ze Storu</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Typ balíčku ze Storu</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Rodina balíčků ze Storu</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Velikost dat aplikace ze Storu (tento uživatel)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>Tento uživatel</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>Tento uživatel a další ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Ostatní uživatelé ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Není nainstalováno pro žádného uživatele (připraveno)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0} a noví uživatelé</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>Aplikace</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Rozhraní</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Balíček prostředků</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>Volitelný balíček</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Sada</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (vývojářský režim)</value>
+  </data>
 </root>

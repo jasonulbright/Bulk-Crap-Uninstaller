@@ -795,4 +795,119 @@ The lists are separated by a single newline.</comment>
   <data name="IntegrityColumn_Good" xml:space="preserve">
     <value>Καλή</value>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>Απεγκατάσταση με το winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>Προτίμηση του winget για την απεγκατάσταση φορητών πακέτων</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>Ανενεργό από προεπιλογή. Απαιτεί τη σάρωση winget. Όταν είναι ενεργό, μια εφαρμογή που το winget γνωρίζει ως φορητό πακέτο απεγκαθίσταται με το winget, ακόμη και όταν η εφαρμογή έχει δικό της απεγκαταστάτη. Αν το winget αρνηθεί, για παράδειγμα επειδή το πακέτο εγκαταστάθηκε για έναν μόνο χρήστη και το BCU εκτελείται ως διαχειριστής, το BCU χρησιμοποιεί τον απεγκαταστάτη της εφαρμογής. Αν η εφαρμογή δεν έχει, η απεγκατάσταση αναφέρεται ως αποτυχημένη.</value>
+  </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (εμφανίζει το αναγνωριστικό winget, την πηγή και τη νεότερη έκδοση των εγκατεστημένων εφαρμογών)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Ρωτά τη Διαχείριση πακέτων των Windows ποιες εγκατεστημένες εφαρμογές γνωρίζει. Η ανάγνωση των πηγών απαιτεί σύνδεση στο Internet. Η σάρωση δεν εγκαθιστά, δεν ενημερώνει και δεν καταργεί τίποτα. Οι στήλες είναι κρυφές από προεπιλογή· κάντε δεξί κλικ στην κεφαλίδα της λίστας για να τις εμφανίσετε.</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>Αποδοχή των συμφωνιών πηγών του winget κατά την απεγκατάσταση με το winget</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>Ανενεργό από προεπιλογή. Όταν είναι ενεργό, το BCU περνά το --accept-source-agreements στο winget, το οποίο αποδέχεται εκ μέρους σας τους όρους των πηγών του winget (για παράδειγμα της πηγής Microsoft Store). Όταν είναι ανενεργό, μια απεγκατάσταση που απαιτεί συμφωνία σταματά με σφάλμα· μπορείτε τότε να διαβάσετε και να αποδεχτείτε τους όρους μόνοι σας, εκτελώντας το winget σε ένα τερματικό.</value>
+  </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Διεύθυνση αναζήτησης στο Web (%s = όνομα εφαρμογής, κενό = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>Αυτή δεν είναι διεύθυνση Web (http ή https). Παραμένει σε χρήση η διεύθυνση που είχε αποθηκευτεί προηγουμένως.</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
+    <value>Κλείσιμο του παραθύρου χωρίς να καταργηθεί τίποτα;</value>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Details" xml:space="preserve">
+    <value>Η λίστα με τα υπολείμματα που εντοπίστηκαν θα χαθεί. Τα στοιχεία παραμένουν στον υπολογιστή σας και μπορούν να βρεθούν ξανά μόνο με νέα σάρωση.</value>
+  </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>Κλείσιμο αυτού του παραθύρου όταν ολοκληρωθεί</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
+  <data name="SettingsWindow_ExcludedFolders" xml:space="preserve">
+    <value>Φάκελοι που η σάρωση για εφαρμογές πρέπει να παραλείπει, ένας σε κάθε γραμμή (π.χ. D:\Music). Παραλείπονται και οι υποφάκελοί τους.</value>
+  </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>Ίδια με τα Windows</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>Φωτεινή</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>Σκούρα</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>Λειτουργία χρωμάτων</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Κατάργηση εφαρμογών του Windows Store</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>Τα Windows μπορούν να καταργήσουν μια εφαρμογή του Store για έναν χρήστη ή για όλους τους χρήστες αυτού του υπολογιστή. Επιλέξτε πώς θα καταργηθούν οι παρακάτω εφαρμογές.</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>Μόνο για τον λογαριασμό που εκτελεί το BCU ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>Για όλους τους χρήστες αυτού του υπολογιστή</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - εγκατεστημένη για: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>άγνωστο</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>Κατάργηση</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>Άκυρο</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>Εφαρμογές:</value>
+  </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Να εμποδίζονται επίσης τα Windows να εγκαθιστούν αυτές τις εφαρμογές για νέους χρήστες</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>Μια ενημέρωση των Windows μπορεί να επαναφέρει μια εφαρμογή. Για να την εγκαταστήσετε ξανά αργότερα χρειάζεται το Store ή το μέσο εγκατάστασης των Windows. Αυτό ισχύει μόνο για εφαρμογές που τα Windows εγκαθιστούν για κάθε νέο χρήστη.</value>
+  </data>
+  <data name="Settings_ScanStoreAppsAllUsers" xml:space="preserve">
+    <value>Εφαρμογές του Store όλων των χρηστών (απαιτεί δικαιώματα διαχειριστή)</value>
+  </data>
+  <data name="Settings_ScanStoreAppComponents" xml:space="preserve">
+    <value>Στοιχεία εφαρμογών του Store (πακέτα πλαισίου, πόρων και προαιρετικά πακέτα)</value>
+  </data>
+  <data name="Settings_ScanStoreAppsInfo" xml:space="preserve">
+    <value>Όταν οι εφαρμογές όλων των χρηστών είναι ανενεργές, εμφανίζονται μόνο οι εφαρμογές του λογαριασμού που εκτελεί το BCU. Τα στοιχεία που χρειάζονται άλλες εφαρμογές εμφανίζονται ως προστατευμένα.</value>
+  </data>
+  <data name="StoreScanNotice_One" xml:space="preserve">
+    <value>Ειδοποίηση σάρωσης: {0}</value>
+  </data>
+  <data name="StoreScanNotice_Many" xml:space="preserve">
+    <value>Σάρωση: {0} ειδοποιήσεις</value>
+  </data>
+  <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
+    <value>Ειδοποιήσεις σάρωσης</value>
+  </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>Ειδοποιήσεις σάρωσης...</value>
+  </data>
 </root>

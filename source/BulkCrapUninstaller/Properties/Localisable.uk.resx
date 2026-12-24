@@ -798,4 +798,119 @@ The lists are separated by a single newline.</comment>
   <data name="IntegrityColumn_Good" xml:space="preserve">
     <value>Добре</value>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>Видалення за допомогою winget</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>Надавати перевагу winget для видалення портативних пакетів</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>Типово вимкнено. Потрібне сканування winget. Якщо ввімкнено, програма, яку winget знає як портативний пакет, видаляється за допомогою winget, навіть якщо програма має власний деінсталятор. Якщо winget відмовляє, наприклад тому, що пакет установлено для одного користувача, а BCU запущено від імені адміністратора, BCU використовує деінсталятор програми. Якщо програма його не має, видалення вважається невдалим.</value>
+  </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (показує ідентифікатор winget, джерело та найновішу версію встановлених програм)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Запитує в Диспетчера пакетів Windows, які встановлені програми йому відомі. Для читання джерел потрібне підключення до інтернету. Сканування нічого не встановлює, не оновлює і не видаляє. Стовпці типово приховані; щоб показати їх, клацніть правою кнопкою миші заголовок списку.</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>Приймати угоди джерел winget під час видалення за допомогою winget</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>Типово вимкнено. Якщо ввімкнено, BCU передає winget параметр --accept-source-agreements, який від вашого імені приймає умови джерел winget (наприклад, джерела Microsoft Store). Якщо вимкнено, видалення, для якого потрібна угода, зупиняється з помилкою; тоді ви можете самі прочитати й прийняти умови, запустивши winget у терміналі.</value>
+  </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Адреса вебпошуку (%s = назва програми, порожньо = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>Це не вебадреса (http або https). Надалі використовується раніше збережена адреса.</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
+    <value>Закрити вікно, нічого не видаляючи?</value>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Details" xml:space="preserve">
+    <value>Список знайдених залишків буде втрачено. Елементи залишаться на комп'ютері, і знайти їх знову можна лише новим скануванням.</value>
+  </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>Закрити це вікно після завершення</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
+  <data name="SettingsWindow_ExcludedFolders" xml:space="preserve">
+    <value>Теки, які пошук програм має пропускати, по одній у рядку (наприклад, D:\Music). Їхні підтеки теж пропускаються.</value>
+  </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>Як у Windows</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>Світлий</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>Темний</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>Колірний режим</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Видалення програм Windows Store</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>Windows може видалити програму Store для одного користувача або для всіх користувачів цього комп'ютера. Виберіть, як видаляти наведені програми.</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>Лише для облікового запису, від імені якого запущено BCU ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>Для всіх користувачів цього комп'ютера</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - установлено для: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>невідомо</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>Програми:</value>
+  </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Також заборонити Windows установлювати ці програми для нових користувачів</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>Оновлення Windows може повернути програму. Щоб установити її знову пізніше, потрібен Store або інсталяційний носій Windows. Це стосується лише програм, які Windows установлює для кожного нового користувача.</value>
+  </data>
+  <data name="Settings_ScanStoreAppsAllUsers" xml:space="preserve">
+    <value>Програми Store усіх користувачів (потрібні права адміністратора)</value>
+  </data>
+  <data name="Settings_ScanStoreAppComponents" xml:space="preserve">
+    <value>Компоненти програм Store (пакети платформи, ресурсів і додаткові пакети)</value>
+  </data>
+  <data name="Settings_ScanStoreAppsInfo" xml:space="preserve">
+    <value>Якщо програми всіх користувачів вимкнено, у списку показано лише програми облікового запису, від імені якого запущено BCU. Компоненти, потрібні іншим програмам, показано як захищені.</value>
+  </data>
+  <data name="StoreScanNotice_One" xml:space="preserve">
+    <value>Зауваження сканування: {0}</value>
+  </data>
+  <data name="StoreScanNotice_Many" xml:space="preserve">
+    <value>Сканування: зауважень: {0}</value>
+  </data>
+  <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
+    <value>Зауваження сканування</value>
+  </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>Зауваження сканування...</value>
+  </data>
 </root>

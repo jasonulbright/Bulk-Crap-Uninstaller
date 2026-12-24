@@ -607,4 +607,7 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Ustvari novo obnovitveno točko</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>Glavni ukazi</value>
+  </data>
 </root>

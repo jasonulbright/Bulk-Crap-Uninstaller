@@ -783,4 +783,119 @@ A beállításoknál megpróbálhatja letiltani az összeütközések észlelés
     <value>Eltávolít</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>Eltávolítás a wingettel</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>Hordozható csomagok eltávolítása lehetőleg a wingettel</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>Alapértelmezés szerint kikapcsolva. A winget ellenőrzés szükséges hozzá. Bekapcsolva azt az alkalmazást, amelyet a winget hordozható csomagként ismer, a winget távolítja el, akkor is, ha az alkalmazásnak van saját eltávolítója. Ha a winget elutasítja, például mert a csomagot egyetlen felhasználónak telepítették, a BCU pedig rendszergazdaként fut, a BCU az alkalmazás eltávolítóját használja. Ha az alkalmazásnak nincs eltávolítója, az eltávolítás sikertelenként jelenik meg.</value>
+  </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (megjeleníti a telepített alkalmazások winget azonosítóját, forrását és legújabb verzióját)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Megkérdezi a Windows csomagkezelőt, hogy mely telepített alkalmazásokat ismeri. A források olvasásához internetkapcsolat szükséges. Az ellenőrzés semmit sem telepít, frissít vagy távolít el. Az oszlopok alapértelmezés szerint rejtettek; megjelenítésükhöz kattintson a jobb gombbal a lista fejlécére.</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>A winget forrásszerződéseinek elfogadása a wingettel végzett eltávolításkor</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>Alapértelmezés szerint kikapcsolva. Bekapcsolva a BCU átadja a --accept-source-agreements kapcsolót a wingetnek, amely az Ön nevében elfogadja a winget források (például a Microsoft Store forrás) feltételeit. Kikapcsolva a szerződést igénylő eltávolítás hibával leáll; ekkor a feltételeket saját maga olvashatja el és fogadhatja el, ha a wingetet terminálban futtatja.</value>
+  </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Webes keresés címe (%s = alkalmazás neve, üres = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>Ez nem webcím (http vagy https). A korábban mentett cím marad használatban.</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
+    <value>Bezárja az ablakot anélkül, hogy bármit eltávolítana?</value>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Details" xml:space="preserve">
+    <value>A talált maradványok listája elvész. Az elemek a számítógépen maradnak, és csak új ellenőrzéssel találhatók meg újra.</value>
+  </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>Ablak bezárása, ha kész</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
+  <data name="SettingsWindow_ExcludedFolders" xml:space="preserve">
+    <value>Mappák, amelyeket az alkalmazások keresése kihagy, soronként egy (pl. D:\Music). Az almappáik is kimaradnak.</value>
+  </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>A Windows beállítása szerint</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>Világos</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>Sötét</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>Színmód</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Microsoft Store alkalmazások eltávolítása</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>A Windows egy Store alkalmazást egy felhasználónál vagy a számítógép minden felhasználójánál tud eltávolítani. Válassza ki, hogyan történjen a következő alkalmazások eltávolítása.</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>Csak a BCU-t futtató fióknál ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>A számítógép minden felhasználójánál</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - telepítve a következőnek: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>ismeretlen</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>Mégse</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>Alkalmazások:</value>
+  </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Annak megakadályozása is, hogy a Windows új felhasználóknak telepítse ezeket az alkalmazásokat</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>Egy Windows-frissítés visszahozhat egy alkalmazást. A későbbi újratelepítéshez a Store vagy a Windows telepítési adathordozója szükséges. Ez csak azokra az alkalmazásokra vonatkozik, amelyeket a Windows minden új felhasználónak telepít.</value>
+  </data>
+  <data name="Settings_ScanStoreAppsAllUsers" xml:space="preserve">
+    <value>Minden felhasználó Store alkalmazásai (rendszergazdai jog szükséges)</value>
+  </data>
+  <data name="Settings_ScanStoreAppComponents" xml:space="preserve">
+    <value>Store alkalmazások összetevői (keretrendszer-, erőforrás- és választható csomagok)</value>
+  </data>
+  <data name="Settings_ScanStoreAppsInfo" xml:space="preserve">
+    <value>Ha a minden felhasználó alkalmazásai beállítás ki van kapcsolva, csak a BCU-t futtató fiók alkalmazásai jelennek meg. A más alkalmazások által igényelt összetevők védettként jelennek meg.</value>
+  </data>
+  <data name="StoreScanNotice_One" xml:space="preserve">
+    <value>Ellenőrzési megjegyzés: {0}</value>
+  </data>
+  <data name="StoreScanNotice_Many" xml:space="preserve">
+    <value>Ellenőrzés: {0} megjegyzés</value>
+  </data>
+  <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
+    <value>Ellenőrzési megjegyzések</value>
+  </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>Ellenőrzési megjegyzések...</value>
+  </data>
 </root>

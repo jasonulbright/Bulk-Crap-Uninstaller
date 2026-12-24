@@ -574,4 +574,138 @@
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell skripta</value>
   </data>
+  <data name="UninstallError_WingetNotFound" xml:space="preserve">
+    <value>Ta vnos se odstrani z orodjem winget, vendar winget.exe za trenutnega uporabnika ni bil najden</value>
+  </data>
+  <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
+    <value>Eno iskanje je našlo sumljivo veliko elementov, ujemanje je verjetno preširoko</value>
+  </data>
+  <data name="ConfidencePart_InstallFolderNameMatch" xml:space="preserve">
+    <value>Ime se ujema z imenom namestitvene mape</value>
+  </data>
+  <data name="FilterComparisonMethod_GreaterThan" xml:space="preserve">
+    <value>Večje od</value>
+    <comment>Numbers, versions, sizes and dates. For a date: later than</comment>
+  </data>
+  <data name="FilterComparisonMethod_LessThan" xml:space="preserve">
+    <value>Manjše od</value>
+    <comment>Numbers, versions, sizes and dates. For a date: earlier than</comment>
+  </data>
+  <data name="Junk_FileAssociation_GroupName" xml:space="preserve">
+    <value>Povezave datotek</value>
+  </data>
+  <data name="UninstallerType_Winget" xml:space="preserve">
+    <value>Paket winget</value>
+  </data>
+  <data name="WingetProductCode" xml:space="preserve">
+    <value>Koda izdelka winget</value>
+  </data>
+  <data name="WingetId" xml:space="preserve">
+    <value>ID winget</value>
+  </data>
+  <data name="WingetSource" xml:space="preserve">
+    <value>Vir winget</value>
+  </data>
+  <data name="WingetAvailableVersion" xml:space="preserve">
+    <value>Različica, ki je na voljo v winget</value>
+  </data>
+  <data name="StoreApps_ScanTimedOut" xml:space="preserve">
+    <value>Iskanje Windows Store aplikacij je trajalo predolgo in je bilo ustavljeno. Seznam aplikacij iz trgovine Store je nepopoln.</value>
+  </data>
+  <data name="Winget_Scan_HelperMissing" xml:space="preserve">
+    <value>Pregled winget je bil preskočen, ker manjka pomožni program winget. Podatki winget niso prikazani.</value>
+  </data>
+  <data name="Winget_Scan_QueryFailed" xml:space="preserve">
+    <value>Pregled winget ni uspel ali je trajal predolgo. Podatki winget niso prikazani.</value>
+  </data>
+  <data name="Winget_Scan_SourcesFailed" xml:space="preserve">
+    <value>Winget ni mogel prebrati svojih virov paketov. ID-ji paketov winget in razpoložljive različice niso prikazani.</value>
+  </data>
+  <data name="Winget_Scan_Failed" xml:space="preserve">
+    <value>Pregled winget ni uspel ({0}). Podatki winget niso prikazani.</value>
+  </data>
+  <data name="StoreApps_ScanFailed" xml:space="preserve">
+    <value>Iskanje Windows Store aplikacij ni uspelo ({0}). Seznam aplikacij iz trgovine Store je nepopoln.</value>
+  </data>
+  <data name="Registry_Scan_KeyFailed" xml:space="preserve">
+    <value>Ključa registra {0} ni bilo mogoče prebrati ({1}). Aplikacije, ki so tam registrirane, niso navedene.</value>
+  </data>
+  <data name="Registry_Scan_EntriesUnreadable" xml:space="preserve">
+    <value>Ključev za odstranitev v registru ni bilo mogoče prebrati (število: {0}). Njihove aplikacije niso navedene.</value>
+  </data>
+  <data name="StoreApps_ScanCurrentUserOnly" xml:space="preserve">
+    <value>Za seznam aplikacij iz trgovine Store vseh uporabnikov so potrebne skrbniške pravice. Prikazane so samo aplikacije iz trgovine Store trenutnega uporabnika.</value>
+  </data>
+  <data name="StoreApps_ErrorProtected" xml:space="preserve">
+    <value>Windows to aplikacijo ščiti in ne dovoli njene odstranitve.</value>
+  </data>
+  <data name="StoreApps_ErrorInUse" xml:space="preserve">
+    <value>Aplikacija se izvaja. Zaprite jo in poskusite znova.</value>
+  </data>
+  <data name="StoreApps_ErrorHasDependents" xml:space="preserve">
+    <value>Ta paket potrebujejo druge nameščene aplikacije, zato ni bil odstranjen.</value>
+  </data>
+  <data name="StoreApps_ErrorNotInstalledForUser" xml:space="preserve">
+    <value>Aplikacija ni nameščena za račun, s katerim teče BCU. Namesto tega jo odstranite za vse uporabnike.</value>
+  </data>
+  <data name="StoreApps_ErrorNotFound" xml:space="preserve">
+    <value>Paket ni več nameščen. Osvežite seznam.</value>
+  </data>
+  <data name="StoreApps_ErrorTimedOut" xml:space="preserve">
+    <value>Windows odstranitve aplikacije ni dokončal pravočasno. Odstranitev se lahko še dokonča. Osvežite seznam, da vidite rezultat.</value>
+  </data>
+  <data name="StoreApps_ErrorDependenciesUnknown" xml:space="preserve">
+    <value>Windows ni mogel ugotoviti, katere aplikacije potrebujejo ta paket, zato ni bil odstranjen.</value>
+  </data>
+  <data name="StoreApps_ErrorOtherUsersNotListed" xml:space="preserve">
+    <value>Aplikacij drugih uporabnikov ni bilo mogoče našteti, zato je bila odstranitev za vse uporabnike zavrnjena. Zaženite BCU kot skrbnik.</value>
+  </data>
+  <data name="StoreApps_ErrorDeprovisionFailed" xml:space="preserve">
+    <value>Aplikacija je bila odstranjena, vendar jo Windows še vedno lahko namesti za nove uporabnike.</value>
+  </data>
+  <data name="StoreAppScope" xml:space="preserve">
+    <value>Obseg aplikacije iz trgovine Store</value>
+  </data>
+  <data name="StoreAppPackageType" xml:space="preserve">
+    <value>Vrsta paketa iz trgovine Store</value>
+  </data>
+  <data name="StoreAppFamilyName" xml:space="preserve">
+    <value>Družina paketov iz trgovine Store</value>
+  </data>
+  <data name="StoreAppDataSize" xml:space="preserve">
+    <value>Velikost podatkov aplikacije iz trgovine Store (ta uporabnik)</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUser" xml:space="preserve">
+    <value>Ta uporabnik</value>
+  </data>
+  <data name="StoreApps_Scope_ThisUserAndOthers" xml:space="preserve">
+    <value>Ta uporabnik in drugi ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_OtherUsers" xml:space="preserve">
+    <value>Drugi uporabniki ({0})</value>
+  </data>
+  <data name="StoreApps_Scope_NotInstalled" xml:space="preserve">
+    <value>Ni nameščeno za nobenega uporabnika (pripravljeno)</value>
+  </data>
+  <data name="StoreApps_Scope_Provisioned" xml:space="preserve">
+    <value>{0} in novi uporabniki</value>
+  </data>
+  <data name="StoreApps_Type_Main" xml:space="preserve">
+    <value>Aplikacija</value>
+  </data>
+  <data name="StoreApps_Type_Framework" xml:space="preserve">
+    <value>Ogrodje</value>
+  </data>
+  <data name="StoreApps_Type_Resource" xml:space="preserve">
+    <value>Paket virov</value>
+  </data>
+  <data name="StoreApps_Type_Optional" xml:space="preserve">
+    <value>Izbirni paket</value>
+  </data>
+  <data name="StoreApps_Type_Bundle" xml:space="preserve">
+    <value>Sveženj</value>
+  </data>
+  <data name="StoreApps_Type_DevelopmentMode" xml:space="preserve">
+    <value>{0} (razvojni način)</value>
+  </data>
 </root>

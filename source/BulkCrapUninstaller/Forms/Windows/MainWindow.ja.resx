@@ -588,4 +588,7 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>新しい復元ポイントを作成</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>メイン コマンド</value>
+  </data>
 </root>

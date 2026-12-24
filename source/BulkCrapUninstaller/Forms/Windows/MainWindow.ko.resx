@@ -541,4 +541,7 @@
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>잘못된 것을 보기</value>
   </data>
+  <data name="toolStrip.AccessibleName" xml:space="preserve">
+    <value>주 명령</value>
+  </data>
 </root>

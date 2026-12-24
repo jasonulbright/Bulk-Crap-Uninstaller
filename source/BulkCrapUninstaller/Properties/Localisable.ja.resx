@@ -788,4 +788,119 @@
 {2} - List of strings of negative parts of the rating
 The lists are separated by a single newline.</comment>
   </data>
+  <data name="Settings_WingetUninstallGroup" xml:space="preserve">
+    <value>winget でのアンインストール</value>
+  </data>
+  <data name="Settings_WingetPreferForPortable" xml:space="preserve">
+    <value>ポータブル パッケージのアンインストールに winget を優先する</value>
+  </data>
+  <data name="Settings_WingetPreferForPortableInfo" xml:space="preserve">
+    <value>既定ではオフです。winget スキャンが必要です。オンの場合、winget がポータブル パッケージとして認識しているアプリケーションは、独自のアンインストーラーがあっても winget でアンインストールされます。パッケージが 1 人のユーザー用にインストールされていて BCU が管理者として実行されている場合などに winget が拒否したときは、BCU はアプリケーションのアンインストーラーを使用します。アプリケーションにアンインストーラーがない場合、アンインストールは失敗として報告されます。</value>
+  </data>
+  <data name="Settings_WingetGroup" xml:space="preserve">
+    <value>Winget</value>
+  </data>
+  <data name="Settings_ScanWinget" xml:space="preserve">
+    <value>Winget (インストール済みアプリケーションの winget ID、ソース、最新バージョンを表示)</value>
+  </data>
+  <data name="Settings_ScanWingetInfo" xml:space="preserve">
+    <value>Windows パッケージ マネージャーに、認識しているインストール済みアプリケーションを問い合わせます。ソースの読み取りにはインターネット接続が必要です。スキャンでは何もインストール、更新、削除されません。列は既定では非表示です。表示するには一覧のヘッダーを右クリックしてください。</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreements" xml:space="preserve">
+    <value>winget でアンインストールするときに winget ソース契約に同意する</value>
+  </data>
+  <data name="Settings_WingetAcceptSourceAgreementsInfo" xml:space="preserve">
+    <value>既定ではオフです。オンの場合、BCU は winget に --accept-source-agreements を渡し、winget ソース (Microsoft Store ソースなど) の条項にあなたの名前で同意します。オフの場合、契約への同意が必要なアンインストールはエラーで停止します。その場合は、ターミナルで winget を実行して、自分で条項を読んで同意できます。</value>
+  </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Web 検索のアドレス (%s = アプリケーション名、空 = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
+  <data name="SettingsWindow_SearchUrlInvalid" xml:space="preserve">
+    <value>これは Web アドレス (http または https) ではありません。以前に保存されたアドレスが引き続き使用されます。</value>
+    <comment>Hint below the box with the custom address for the online search</comment>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
+    <value>何も削除せずにウィンドウを閉じますか？</value>
+  </data>
+  <data name="MessageBoxes_ConfirmCloseJunkWindow_Details" xml:space="preserve">
+    <value>検出された残留物の一覧は失われます。項目はコンピューターに残り、新しいスキャンを実行しないと再び見つけることはできません。</value>
+  </data>
+  <data name="UninstallProgressWindow_AutoClose" xml:space="preserve">
+    <value>完了したらこのウィンドウを閉じる</value>
+    <comment>Check box in the uninstall progress window. The window stays open if an uninstaller fails</comment>
+  </data>
+  <data name="SettingsWindow_ExcludedFolders" xml:space="preserve">
+    <value>アプリケーションのスキャンでスキップするフォルダー。1 行に 1 つ (例: D:\Music)。サブフォルダーもスキップされます。</value>
+  </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>Windows と同じ</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>ライト</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>ダーク</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>カラー モード</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
+  <data name="StoreRemoval_Title" xml:space="preserve">
+    <value>Windows ストアアプリの削除</value>
+  </data>
+  <data name="StoreRemoval_Intro" xml:space="preserve">
+    <value>Windows は、ストアアプリを 1 人のユーザーまたはこの PC のすべてのユーザーから削除できます。次のアプリの削除方法を選択してください。</value>
+  </data>
+  <data name="StoreRemoval_ThisUser" xml:space="preserve">
+    <value>BCU を実行しているアカウントのみ ({0})</value>
+  </data>
+  <data name="StoreRemoval_AllUsers" xml:space="preserve">
+    <value>この PC のすべてのユーザー</value>
+  </data>
+  <data name="StoreRemoval_AppLine" xml:space="preserve">
+    <value>{0} {1} - インストール先ユーザー: {2}</value>
+  </data>
+  <data name="StoreRemoval_NoUsers" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="StoreRemoval_Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="StoreRemoval_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="StoreRemoval_AppsLabel" xml:space="preserve">
+    <value>アプリ:</value>
+  </data>
+  <data name="StoreRemoval_Deprovision" xml:space="preserve">
+    <value>Windows が新しいユーザーにこれらのアプリをインストールしないようにもする</value>
+  </data>
+  <data name="StoreRemoval_DeprovisionWarning" xml:space="preserve">
+    <value>Windows の更新によってアプリが元に戻ることがあります。後で再インストールするには、ストアまたは Windows インストール メディアが必要です。これは、Windows が新しいユーザーごとにインストールするアプリにのみ適用されます。</value>
+  </data>
+  <data name="Settings_ScanStoreAppsAllUsers" xml:space="preserve">
+    <value>すべてのユーザーのストアアプリ (管理者権限が必要)</value>
+  </data>
+  <data name="Settings_ScanStoreAppComponents" xml:space="preserve">
+    <value>ストアアプリのコンポーネント (フレームワーク、リソース、オプションのパッケージ)</value>
+  </data>
+  <data name="Settings_ScanStoreAppsInfo" xml:space="preserve">
+    <value>すべてのユーザーのアプリがオフの場合、BCU を実行しているアカウントのアプリのみが一覧に表示されます。他のアプリが必要とするコンポーネントは、保護されているものとして表示されます。</value>
+  </data>
+  <data name="StoreScanNotice_One" xml:space="preserve">
+    <value>スキャンの通知: {0}</value>
+  </data>
+  <data name="StoreScanNotice_Many" xml:space="preserve">
+    <value>スキャン: {0} 件の通知</value>
+  </data>
+  <data name="StoreScanNotice_AccessibleName" xml:space="preserve">
+    <value>スキャンの通知</value>
+  </data>
+  <data name="StoreScanNotice_MenuItem" xml:space="preserve">
+    <value>スキャンの通知...</value>
+  </data>
 </root>
