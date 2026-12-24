@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Web;
+using BulkCrapUninstaller.Properties;
 using Klocman.Tools;
 using UninstallTools;
 
@@ -15,9 +16,69 @@ namespace BulkCrapUninstaller.Functions.Tools
 {
     public static class OnlineSearchTools
     {
+        internal const string DefaultSearchUrl = @"https://www.google.com/search?q=";
+
+        /// <summary>
+        ///     Search with the address from the settings. Without a valid address the search uses Google.
+        /// </summary>
         public static void SearchGoogle(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://www.google.com/search?q=", GetFullName, SearchSeparatorType.Plus);
+            var customUrl = Settings.Default.MiscSearchEngineUrl;
+            SearchOnline(selectedUninstallers, x => BuildSearchUrl(customUrl, x), GetFullName);
+        }
+
+        /// <summary>
+        ///     Check if the text is a web address that the search can open. Other schemes are refused,
+        ///     because the address is started through the shell and could start a program or open a file.
+        /// </summary>
+        internal static bool IsValidSearchUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return false;
+
+            url = url.Trim();
+            if (url.Any(x => char.IsControl(x) || x == '"')) return false;
+
+            return TryGetWebAddress(url.Replace(SearchTermPlaceholder, "x", StringComparison.Ordinal), out _);
+        }
+
+        /// <summary>
+        ///     Parse the text and return the escaped form of the address if it is an absolute http or https address.
+        /// </summary>
+        private static bool TryGetWebAddress(string text, out string address)
+        {
+            address = null;
+            if (!Uri.TryCreate(text, UriKind.Absolute, out var uri)
+                || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
+                || string.IsNullOrEmpty(uri.Host))
+                return false;
+
+            address = uri.AbsoluteUri;
+            return true;
+        }
+
+        internal const string SearchTermPlaceholder = "%s";
+
+        /// <summary>
+        ///     Build the address of a search for the term. The encoded term replaces every %s in the custom address.
+        ///     Without %s the term is added at the end. An invalid custom address gives the default search address.
+        ///     The result is parsed again and returned in its escaped form, so that no raw text from the setting reaches the shell.
+        /// </summary>
+        internal static string BuildSearchUrl(string customUrl, string searchTerm)
+        {
+            var encoded = HttpUtility.UrlEncode(searchTerm ?? string.Empty);
+
+            if (IsValidSearchUrl(customUrl))
+            {
+                customUrl = customUrl.Trim();
+                var custom = customUrl.Contains(SearchTermPlaceholder, StringComparison.Ordinal)
+                    ? customUrl.Replace(SearchTermPlaceholder, encoded, StringComparison.Ordinal)
+                    : customUrl + encoded;
+
+                if (TryGetWebAddress(custom, out var customAddress))
+                    return customAddress;
+            }
+
+            return new Uri(DefaultSearchUrl + encoded).AbsoluteUri;
         }
         public static void SearchFilehippo(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
@@ -61,24 +122,28 @@ namespace BulkCrapUninstaller.Functions.Tools
 
         public static void SearchOnline(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers, string searchString, Func<ApplicationUninstallerEntry, string> searchStringGetter, SearchSeparatorType spaceReplacement)
         {
+            SearchOnline(selectedUninstallers, str =>
+            {
+                switch (spaceReplacement)
+                {
+                    case SearchSeparatorType.Plus:
+                        return string.Concat(searchString, HttpUtility.UrlEncode(str));
+                    case SearchSeparatorType.Escaped:
+                        return string.Concat(searchString, HttpUtility.UrlEncode(str).Replace("+", "%20"));
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(spaceReplacement), spaceReplacement, null);
+                }
+            }, searchStringGetter);
+        }
+
+        private static void SearchOnline(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers, Func<string, string> urlBuilder, Func<ApplicationUninstallerEntry, string> searchStringGetter)
+        {
             if (WindowsTools.IsNetworkAvailable())
             {
                 var items = selectedUninstallers
                     .Select(searchStringGetter)
                     .Where(x => !string.IsNullOrEmpty(x))
-                    .Select(str =>
-                    {
-                        switch (spaceReplacement)
-                        {
-                            case SearchSeparatorType.Plus:
-                                return HttpUtility.UrlEncode(str);
-                                //return str.Replace(' ', '+');
-                            case SearchSeparatorType.Escaped:
-                                return HttpUtility.UrlEncode(str).Replace("+", "%20");
-                            default:
-                                throw new ArgumentOutOfRangeException(nameof(spaceReplacement), spaceReplacement, null);
-                        }
-                    }).Select(y => string.Concat(searchString, y)).ToList();
+                    .Select(urlBuilder).ToList();
 
                 if (MessageBoxes.SearchOnlineMessageBox(items.Count) == MessageBoxes.PressedButton.Yes)
                 {
