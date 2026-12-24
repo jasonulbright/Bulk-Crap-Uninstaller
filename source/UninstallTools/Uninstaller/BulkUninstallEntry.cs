@@ -15,6 +15,7 @@ using Klocman.IO;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Properties;
+using UninstallTools.Winget;
 
 namespace UninstallTools.Uninstaller
 {
@@ -336,6 +337,16 @@ namespace UninstallTools.Uninstaller
             return CombineActivity(activities);
         }
 
+        /// <summary>
+        ///     Winget exit codes that only ask for a restart are not failures.
+        /// </summary>
+        /// <exception cref="IOException">winget reported a failure.</exception>
+        internal static void ThrowIfWingetFailed(int exitCode)
+        {
+            if (!WingetExitCodes.IsSuccess(exitCode))
+                throw new IOException(WingetExitCodes.GetMessageWithCode(exitCode));
+        }
+
         private void UninstallThread(object parameters)
         {
             var options = parameters as RunUninstallerOptions;
@@ -488,6 +499,10 @@ namespace UninstallTools.Uninstaller
                                     Indicates that the application has been terminated either by user's 
                                     keyboard input CTRL+C or CTRL+Break or closing command prompt window. */
                                 _skipLevel = SkipCurrentLevel.Terminate;
+                            }
+                            else if (UninstallerEntry.UninstallerKind == UninstallerType.Winget)
+                            {
+                                ThrowIfWingetFailed(exitVar);
                             }
                             else
                             {

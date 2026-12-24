@@ -200,6 +200,12 @@ namespace UninstallTools
         public static bool ScanScoop { get; set; } = true;
 
         /// <summary>
+        ///     Pass --accept-source-agreements to winget. Off by default, because it accepts the terms of the
+        ///     winget sources on behalf of the user.
+        /// </summary>
+        public static bool WingetAcceptSourceAgreements { get; set; }
+
+        /// <summary>
         ///     Built-in program files paths.
         /// </summary>
         internal static IEnumerable<string> StockProgramFiles { get; }
