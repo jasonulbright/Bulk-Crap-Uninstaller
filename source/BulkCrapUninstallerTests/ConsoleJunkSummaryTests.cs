@@ -68,6 +68,44 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void ExitCode_DryRunWithOnlyProtectedItems_IsFive_LikeTheRealRun()
+        {
+            var report = Report(Item("a", JunkStatus.Protected), Item("b", JunkStatus.Protected));
+            report.DryRun = true;
+
+            Assert.AreEqual(ExitCodes.NothingRemoved, ExitCodes.ForJunkRun(report));
+        }
+
+        [TestMethod]
+        public void ExitCode_DryRunWithItemsThatWouldBeDeleted_IsSuccess()
+        {
+            var report = Report(Item("a", JunkStatus.WouldDelete), Item("b", JunkStatus.Protected));
+            report.DryRun = true;
+
+            Assert.AreEqual(ExitCodes.Success, ExitCodes.ForJunkRun(report));
+        }
+
+        [TestMethod]
+        public void ExitCode_DryRunWithFailedItems_IsTwoOrThree()
+        {
+            var some = Report(Item("a", JunkStatus.WouldDelete), Item("b", JunkStatus.Failed));
+            var all = Report(Item("a", JunkStatus.Protected), Item("b", JunkStatus.Failed));
+            some.DryRun = all.DryRun = true;
+
+            Assert.AreEqual(ExitCodes.SomeFailed, ExitCodes.ForJunkRun(some));
+            Assert.AreEqual(ExitCodes.AllFailed, ExitCodes.ForJunkRun(all));
+        }
+
+        [TestMethod]
+        public void ExitCode_DryRunWithNothingFound_IsSuccess()
+        {
+            var report = Report();
+            report.DryRun = true;
+
+            Assert.AreEqual(ExitCodes.Success, ExitCodes.ForJunkRun(report));
+        }
+
+        [TestMethod]
         public void ExitCode_OnlySkipped_IsSuccess()
         {
             var report = Report(Item("a", JunkStatus.Skipped), Item("b", JunkStatus.Skipped));
