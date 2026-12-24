@@ -154,6 +154,7 @@ Notes:
 - The applications are still installed during a dry run. The leftovers it finds can differ from the leftovers found after a real uninstall.
 - In JSON the result has `"DryRun": true`. The status of a leftover item is `WouldDelete` instead of `Deleted`.
 - Without elevation some applications and details cannot be read, so a dry run can list fewer applications than a real run.
+- `junk remove --dry-run` exits with the code the real run would give for the items it found: items that would be deleted count as deleted, so a dry run in which every item is protected exits with 5, like the real run.
 
 ## Output
 - Results are written to standard output.
@@ -208,7 +209,7 @@ if ($result.ExitCode -eq 0) { $result.Matched | Format-Table DisplayName, Comman
 | 2 | SomeFailed | Some of the selected uninstallers or leftover items failed. |
 | 3 | AllFailed | Every selected uninstaller failed, or none was run. |
 | 4 | AmbiguousMatch | The selection matched more than one application and `--all` was not given. Nothing changed. |
-| 5 | NothingRemoved | `junk remove` found items, and every one that was not already removed is protected (system folders, drive roots, files of installed applications). Nothing was removed and protected items remain. |
+| 5 | NothingRemoved | `junk remove` found items, and every one that was not already removed is protected (system folders, drive roots, files of installed applications). Nothing was removed and protected items remain. `junk remove --dry-run` gives 5 in the same case. |
 | 6 | IncompleteScan | A source of installed applications could not be read. It threw an error, or its helper program is missing, failed or timed out. A Chocolatey or Scoop command that timed out or failed is such a source too. A winget scan that was asked for could not finish. The list of installed applications is incomplete. `junk remove` stops before it looks for leftovers, also with `--dry-run`. `uninstall` with `/J` skips the leftover cleanup. `junk scan` still lists its items, for review, and exits with 6. Without elevation some sources cannot be read at all. So this code can mean that `junk scan` or `junk remove --dry-run` needs an elevated prompt. A registry key that holds the uninstall keys (in `HKLM` or `HKCU`) and could not be read is also a failed source. For this source `list`, `export` and `uninstall` without `/J` exit with 6 too: the applications that were found are still listed or uninstalled, and 6 replaces 0 and 1168. |
 | 13 | UnexpectedError | Unexpected error. |
 | 87 | InvalidSyntax | Invalid command, option, option value or file. Earlier versions used 1. |
