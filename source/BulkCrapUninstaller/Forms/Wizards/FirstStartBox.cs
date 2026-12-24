@@ -17,7 +17,6 @@ namespace BulkCrapUninstaller.Forms
     public partial class FirstStartBox : Form
     {
         private readonly Panel[] _pages;
-        private readonly int _pageWidth;
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
         private int _pageNumber;
         private int _targetXPos;
@@ -41,7 +40,6 @@ namespace BulkCrapUninstaller.Forms
             p5LinkContact.TabStop = false;
 
             _pages = new[] { page1, page2, page3, pageCorrupted, pageNetwork, page5 };
-            _pageWidth = page1.Width + spacer4.Width;
             
             // List view
             _settings.BindControl(checkBoxCheckboxes, x => x.UninstallerListUseCheckboxes, this);
@@ -184,11 +182,20 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
+        /// <summary>
+        /// Scroll offset of a page. Control sizes change when the form is scaled for the monitor DPI,
+        /// so the page width is read on each call instead of being cached.
+        /// </summary>
+        internal static int GetPageScrollOffset(int pageNumber, Control page, Control spacer)
+        {
+            return pageNumber * (page.Width + spacer.Width);
+        }
+
         private void UpdateScrollPosition()
         {
             labelProgress.Text = $"{_pageNumber + 1} / {_pages.Length + 1}";
 
-            _targetXPos = _pageNumber * _pageWidth;
+            _targetXPos = GetPageScrollOffset(_pageNumber, page1, spacer4);
 
             timer1.Enabled = false; // Not actually needed
             var currentValue = scrollPanel.HorizontalScroll.Value;

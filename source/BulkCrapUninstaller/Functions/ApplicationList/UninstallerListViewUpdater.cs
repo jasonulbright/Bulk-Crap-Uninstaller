@@ -263,6 +263,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             dialogInterface.SetSubProgress(1, Localisable.Progress_Finishing_Icons);
             try
             {
+                _iconGetter.Dpi = _reference.DeviceDpi;
                 _iconGetter.UpdateIconList(AllUninstallers);
             }
             catch (Exception ex)
