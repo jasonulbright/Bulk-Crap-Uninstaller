@@ -143,12 +143,19 @@ namespace BulkCrapUninstaller.Functions
                 if (string.IsNullOrWhiteSpace(raw)) continue;
 
                 var filter = raw.Trim().Trim('"').Trim().TrimEnd('\\', '/');
-                if (filter.Length == 0 || PathTools.IsDriveRoot(filter) || UninstallToolsGlobalConfig.IsKnownFolder(filter))
+                if (filter.Length == 0 || IsServerOnlyPath(filter) || PathTools.IsDriveRoot(filter)
+                    || UninstallToolsGlobalConfig.IsKnownFolder(filter))
                     continue;
 
                 result.Add(filter);
             }
             return result.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+
+        // A UNC path with a server name but no share is not a valid path and would otherwise be kept as a filter
+        private static bool IsServerOnlyPath(string path)
+        {
+            return path.StartsWith(@"\\", StringComparison.Ordinal) && path.IndexOf('\\', 2) < 0;
         }
 
         /// <summary>
