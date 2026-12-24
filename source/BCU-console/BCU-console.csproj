@@ -8,7 +8,14 @@
 		
 		<ApplicationIcon>..\BulkCrapUninstaller\Resources\logo.ico</ApplicationIcon>
 		<StartupObject>BCU_console.Program</StartupObject>
+
+		<!-- Runs without elevation so that help, version, list and export work from a normal shell. Commands that change the machine check elevation at run time. -->
+		<ApplicationManifest>app.manifest</ApplicationManifest>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
