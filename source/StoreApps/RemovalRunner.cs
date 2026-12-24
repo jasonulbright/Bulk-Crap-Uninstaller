@@ -22,7 +22,7 @@ namespace StoreApps
 
         /// <param name="deprovision">
         /// After a successful removal for all users, also stop Windows from installing the package family for new
-        /// users. Ignored if the package is not provisioned, or if another package of the family is still installed or
+        /// users. Ignored if the package is not provisioned, or if another non-resource package of the family is still installed or
         /// staged, because new users should keep getting that one. A removal that failed is never followed by this.
         /// </param>
         public static RemovalOutcome Run(IPackageCatalog catalog, IPackageRemover remover, string fullName,
@@ -40,7 +40,8 @@ namespace StoreApps
                     return outcome;
 
                 var familyHasOtherPackages = inventory.Packages.Any(p =>
-                    !string.Equals(p.FullName, plan.FullName, StringComparison.OrdinalIgnoreCase)
+                    p.Kind != PackageKind.Resource
+                    && !string.Equals(p.FullName, plan.FullName, StringComparison.OrdinalIgnoreCase)
                     && string.Equals(p.FamilyName, plan.Package.FamilyName, StringComparison.OrdinalIgnoreCase));
                 if (familyHasOtherPackages)
                     return outcome;
