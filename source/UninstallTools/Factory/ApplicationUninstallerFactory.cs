@@ -9,7 +9,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Klocman.Extensions;
-using Klocman.Forms.Tools;
 using Klocman.IO;
 using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
@@ -190,7 +189,7 @@ namespace UninstallTools.Factory
                     }
                     catch (Exception ex)
                     {
-                        PremadeDialogs.GenericError(ex);
+                        UninstallToolsGlobalConfig.ReportError(ex);
                     }
                 }
 
@@ -202,7 +201,7 @@ namespace UninstallTools.Factory
                 }
                 catch (Exception ex)
                 {
-                    PremadeDialogs.GenericError(ex);
+                    UninstallToolsGlobalConfig.ReportError(ex);
                 }
 
                 return mergedResults;
@@ -290,7 +289,7 @@ namespace UninstallTools.Factory
                 }
                 catch (Exception ex)
                 {
-                    PremadeDialogs.GenericError(ex);
+                    UninstallToolsGlobalConfig.ReportError(ex);
                 }
             }
 
