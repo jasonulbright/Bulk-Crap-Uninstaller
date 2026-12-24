@@ -331,6 +331,15 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Name matched the installation folder name.
+        /// </summary>
+        internal static string ConfidencePart_InstallFolderNameMatch {
+            get {
+                return ResourceManager.GetString("ConfidencePart_InstallFolderNameMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Product name matched perfectly.
         /// </summary>
         internal static string ConfidencePart_ProductNamePerfectMatch {
