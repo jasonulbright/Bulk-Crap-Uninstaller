@@ -43,63 +43,61 @@ namespace WingetHelper
             return fromAbi(instance);
         }
 
-        /// <param name="includeAvailable">Also match the packages with the winget sources. Needs the network.</param>
-        /// <param name="reportError">Called for problems that still allow a partial result.</param>
-        public static List<WingetPackageInfo> Read(bool includeAvailable, Action<string, string> reportError)
+        private static PackageManager CreateManager() => Create(PackageManagerClsid, "IPackageManager", PackageManager.FromAbi);
+
+        private static FindPackagesOptions CreateOptions() => Create(FindPackagesOptionsClsid, "IFindPackagesOptions", FindPackagesOptions.FromAbi);
+
+        /// <summary>
+        ///     The installed packages. Reads only the local data, so it does not need the network.
+        /// </summary>
+        public static List<WingetPackageInfo> ReadInstalled()
         {
-            var manager = Create(PackageManagerClsid, "IPackageManager", PackageManager.FromAbi);
-            var options = Create(FindPackagesOptionsClsid, "IFindPackagesOptions", FindPackagesOptions.FromAbi);
-
-            var results = new List<WingetPackageInfo>();
-            var byLocalId = new Dictionary<string, WingetPackageInfo>(StringComparer.OrdinalIgnoreCase);
-
+            var manager = CreateManager();
             var local = manager.GetLocalPackageCatalog(LocalPackageCatalog.InstalledPackages).Connect();
             if (local.Status != ConnectResultStatus.Ok)
                 throw new COMException("The list of installed packages could not be opened: " + local.Status, unchecked((int)0x80004005));
 
-            foreach (var package in Matches(local.PackageCatalog.FindPackages(options)))
+            var results = new List<WingetPackageInfo>();
+            foreach (var package in Matches(local.PackageCatalog.FindPackages(CreateOptions())))
             {
                 var info = ToInfo(package.InstalledVersion);
-                if (info == null) continue;
-                results.Add(info);
-                if (!string.IsNullOrEmpty(info.LocalId)) byLocalId[info.LocalId] = info;
+                if (info != null) results.Add(info);
             }
+            return results;
+        }
 
-            if (!includeAvailable) return results;
+        /// <summary>
+        ///     The winget package id, source and newest version of the installed packages that a source has.
+        ///     Needs the network and can be slow.
+        /// </summary>
+        public static List<WingetSourceInfo> ReadSources()
+        {
+            var manager = CreateManager();
+            var compositeOptions = Create(CreateCompositeOptionsClsid, "ICreateCompositePackageCatalogOptions",
+                CreateCompositePackageCatalogOptions.FromAbi);
+            compositeOptions.Catalogs.Add(manager.GetPredefinedPackageCatalog(PredefinedPackageCatalog.OpenWindowsCatalog));
+            compositeOptions.CompositeSearchBehavior = CompositeSearchBehavior.LocalCatalogs;
 
-            try
+            var composite = manager.CreateCompositePackageCatalog(compositeOptions).Connect();
+            if (composite.Status != ConnectResultStatus.Ok)
+                throw new COMException("The winget sources could not be opened: " + composite.Status, unchecked((int)0x80004005));
+
+            var results = new List<WingetSourceInfo>();
+            foreach (var package in Matches(composite.PackageCatalog.FindPackages(CreateOptions())))
             {
-                var compositeOptions = Create(CreateCompositeOptionsClsid, "ICreateCompositePackageCatalogOptions",
-                    CreateCompositePackageCatalogOptions.FromAbi);
-                compositeOptions.Catalogs.Add(manager.GetPredefinedPackageCatalog(PredefinedPackageCatalog.OpenWindowsCatalog));
-                compositeOptions.CompositeSearchBehavior = CompositeSearchBehavior.LocalCatalogs;
+                var installed = package.InstalledVersion;
+                var available = package.DefaultInstallVersion;
+                if (installed == null || available == null || string.IsNullOrEmpty(installed.Id)) continue;
 
-                var composite = manager.CreateCompositePackageCatalog(compositeOptions).Connect();
-                if (composite.Status != ConnectResultStatus.Ok)
+                results.Add(new WingetSourceInfo
                 {
-                    reportError("0x80004005", "The winget sources could not be opened: " + composite.Status);
-                    return results;
-                }
-
-                foreach (var package in Matches(composite.PackageCatalog.FindPackages(options)))
-                {
-                    var installed = package.InstalledVersion;
-                    var available = package.DefaultInstallVersion;
-                    if (installed == null || available == null) continue;
-                    if (!byLocalId.TryGetValue(installed.Id ?? "", out var info)) continue;
-
-                    info.Id = package.Id;
-                    info.Source = available.PackageCatalog?.Info?.Name;
-                    info.AvailableVersion = available.Version;
-                    info.UpdateAvailable = package.IsUpdateAvailable;
-                }
+                    LocalId = installed.Id,
+                    Id = package.Id,
+                    Source = available.PackageCatalog?.Info?.Name,
+                    AvailableVersion = available.Version,
+                    UpdateAvailable = package.IsUpdateAvailable
+                });
             }
-            catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidOperationException)
-            {
-                // The installed list is still correct without the source data
-                reportError("0x" + ex.HResult.ToString("X8"), ex.Message);
-            }
-
             return results;
         }
 

@@ -11,6 +11,21 @@ namespace UninstallTools.Winget
     /// </summary>
     public static class WingetPackageMatcher
     {
+        /// <summary>
+        ///     Remove the winget data from the entries. The data comes from the current scan only, so values that
+        ///     were restored from an earlier scan must not survive.
+        /// </summary>
+        public static void Clear(IEnumerable<ApplicationUninstallerEntry> entries)
+        {
+            if (entries == null) throw new ArgumentNullException(nameof(entries));
+            foreach (var entry in entries)
+            {
+                entry.WingetId = null;
+                entry.WingetSource = null;
+                entry.WingetAvailableVersion = null;
+            }
+        }
+
         /// <returns>Number of entries that were matched.</returns>
         public static int Apply(IEnumerable<ApplicationUninstallerEntry> entries, IEnumerable<WingetPackageInfo> packages)
         {

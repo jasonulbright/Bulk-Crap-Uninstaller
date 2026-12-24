@@ -94,6 +94,52 @@ namespace BulkCrapUninstallerTests.Winget
         }
 
         [TestMethod]
+        public void ParseSources_ReadsOnlySourceLines()
+        {
+            var output = HelperOutput + "\r\n{\"type\":\"source\",\"source\":{\"localId\":\"L\",\"id\":\"A.B\",\"source\":\"winget\",\"availableVersion\":\"3\"}}\r\n"
+                         + "{\"type\":\"source\",\"source\":{\"id\":\"no local id\"}}";
+
+            var sources = WingetHelperProtocol.ParseSources(output, out var errors);
+
+            Assert.HasCount(1, sources);
+            Assert.AreEqual("A.B", sources[0].Id);
+            Assert.AreEqual("3", sources[0].AvailableVersion);
+            Assert.HasCount(1, errors);
+        }
+
+        [TestMethod]
+        public void WingetData_IsNotWrittenToTheCache()
+        {
+            var entry = Entry("x", "key");
+            entry.WingetId = "A.B";
+            entry.WingetSource = "winget";
+            entry.WingetAvailableVersion = "9.9";
+
+            using var writer = new StringWriter();
+            new System.Xml.Serialization.XmlSerializer(typeof(ApplicationUninstallerEntry)).Serialize(writer, entry);
+            var xml = writer.ToString();
+
+            Assert.DoesNotContain("A.B", xml);
+            Assert.DoesNotContain("9.9", xml);
+            Assert.DoesNotContain("Winget", xml);
+        }
+
+        [TestMethod]
+        public void Clear_RemovesValuesLeftOverFromAnEarlierScan()
+        {
+            var entry = Entry("x", "key");
+            entry.WingetId = "Old.Id";
+            entry.WingetSource = "winget";
+            entry.WingetAvailableVersion = "1";
+
+            WingetPackageMatcher.Clear([entry]);
+
+            Assert.IsNull(entry.WingetId);
+            Assert.IsNull(entry.WingetSource);
+            Assert.IsNull(entry.WingetAvailableVersion);
+        }
+
+        [TestMethod]
         public void Apply_MatchesProductCodeIgnoringCase()
         {
             var entry = Entry("Example Editor", "Example.Editor_is1");

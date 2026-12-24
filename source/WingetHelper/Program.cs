@@ -10,28 +10,32 @@ namespace WingetHelper
     internal static class Program
     {
         /// <summary>
-        ///     WingetHelper.exe /query [/available]
-        ///     Writes one JSON line per installed package. /available also looks in the winget sources, which needs
-        ///     the network, to add the package id, the source and the newest version.
+        ///     WingetHelper.exe /query    Writes one JSON line per installed package. Needs no network.
+        ///     WingetHelper.exe /sources  Writes one JSON line per installed package that a winget source has,
+        ///                                with the package id, the source and the newest version. Needs the network.
+        ///     The two are separate so that a slow source cannot lose the installed list.
         /// </summary>
         private static int Main(string[] args)
         {
             HelperTools.SetupEncoding();
 
-            if (args.Length == 0 || !string.Equals(args[0], "/query", StringComparison.OrdinalIgnoreCase)
-                || args.Length > 2 || (args.Length == 2 && !string.Equals(args[1], "/available", StringComparison.OrdinalIgnoreCase)))
+            var query = args.Length == 1 && string.Equals(args[0], "/query", StringComparison.OrdinalIgnoreCase);
+            var sources = args.Length == 1 && string.Equals(args[0], "/sources", StringComparison.OrdinalIgnoreCase);
+            if (!query && !sources)
                 return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
 
-            var includeAvailable = args.Length == 2;
             try
             {
-                var errors = new System.Collections.Generic.List<(string Code, string Message)>();
-                var packages = PackageReader.Read(includeAvailable, (code, message) => errors.Add((code, message)));
-
-                foreach (var package in packages)
-                    WingetHelperProtocol.WritePackage(Console.Out, package);
-                foreach (var (code, message) in errors)
-                    WingetHelperProtocol.WriteError(Console.Out, code, message);
+                if (query)
+                {
+                    foreach (var package in PackageReader.ReadInstalled())
+                        WingetHelperProtocol.WritePackage(Console.Out, package);
+                }
+                else
+                {
+                    foreach (var source in PackageReader.ReadSources())
+                        WingetHelperProtocol.WriteSource(Console.Out, source);
+                }
 
                 return (int)ResultWin32.ERROR_SUCCESS;
             }

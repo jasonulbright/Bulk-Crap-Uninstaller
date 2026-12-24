@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools.Winget;
 
@@ -36,25 +38,64 @@ namespace BulkCrapUninstallerTests.Winget
             Assert.IsFalse(called);
         }
 
+        private const string PackageLines = """
+            {"type":"package","package":{"localId":"ARP\\Machine\\X64\\A_is1","name":"A","version":"1","productCodes":["a_is1"]}}
+            {"type":"package","package":{"localId":"ARP\\Machine\\X64\\No Source","name":"B","version":"1","productCodes":["no source"]}}
+            """;
+
+        private const string SourceLines = """
+            {"type":"source","source":{"localId":"arp\\machine\\x64\\a_is1","id":"A.B","source":"winget","availableVersion":"2","updateAvailable":true}}
+            {"type":"error","code":"0x1","message":"partial"}
+            """;
+
         [TestMethod]
-        public void GetInstalledPackages_ParsesHelperOutputAndAsksForSourceData()
+        public void GetInstalledPackages_QueriesInstalledFirstThenSources_AndMergesById()
         {
             File.WriteAllBytes(_helper, []);
-            string seenArgs = null;
-            TimeSpan seenTimeout = default;
+            var calls = new List<(string Args, TimeSpan Timeout)>();
             var catalog = new WingetHelperCatalog(_helper, (_, args, timeout) =>
             {
-                seenArgs = args;
-                seenTimeout = timeout;
-                return "{\"type\":\"package\",\"package\":{\"id\":\"A.B\",\"productCodes\":[\"x\"]}}\r\n";
+                calls.Add((args, timeout));
+                return args == "/query" ? PackageLines : SourceLines;
             });
 
             var packages = catalog.GetInstalledPackages();
 
-            Assert.HasCount(1, packages);
+            CollectionAssert.AreEqual(new[] { "/query", "/sources" }, calls.Select(x => x.Args).ToArray());
+            Assert.IsTrue(calls.All(x => x.Timeout > TimeSpan.Zero));
+            Assert.HasCount(2, packages);
             Assert.AreEqual("A.B", packages[0].Id);
-            Assert.AreEqual("/query /available", seenArgs);
-            Assert.IsGreaterThan(TimeSpan.Zero, seenTimeout);
+            Assert.AreEqual("winget", packages[0].Source);
+            Assert.AreEqual("2", packages[0].AvailableVersion);
+            Assert.IsTrue(packages[0].UpdateAvailable);
+            Assert.IsNull(packages[1].Id);
+        }
+
+        [TestMethod]
+        public void GetInstalledPackages_SourcesSlowOrFailing_KeepsTheInstalledList()
+        {
+            File.WriteAllBytes(_helper, []);
+
+            foreach (var sourceResult in new Func<string>[] { () => null, () => throw new IOException("gone"), () => "garbage" })
+            {
+                var catalog = new WingetHelperCatalog(_helper, (_, args, _) => args == "/query" ? PackageLines : sourceResult());
+
+                var packages = catalog.GetInstalledPackages();
+
+                Assert.HasCount(2, packages);
+                Assert.IsTrue(packages.All(x => x.Id == null));
+            }
+        }
+
+        [TestMethod]
+        public void GetInstalledPackages_NoInstalledList_DoesNotAskForSources()
+        {
+            File.WriteAllBytes(_helper, []);
+            var calls = new List<string>();
+            var catalog = new WingetHelperCatalog(_helper, (_, args, _) => { calls.Add(args); return null; });
+
+            Assert.IsEmpty(catalog.GetInstalledPackages());
+            CollectionAssert.AreEqual(new[] { "/query" }, calls);
         }
 
         [TestMethod]
