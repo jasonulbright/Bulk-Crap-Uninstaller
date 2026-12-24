@@ -28,7 +28,13 @@ namespace BulkCrapUninstallerTests.Junk
         private static readonly string OtherExe = Path.Combine(ProgramFiles, "BcuTestOther", "other.exe");
 
         private static ApplicationUninstallerEntry Target(string location) =>
-            new() { InstallLocation = location, DisplayName = "Test", SortedExecutables = string.IsNullOrEmpty(location) ? null : [Path.Combine(location, "torrent.exe")] };
+            new()
+            {
+                InstallLocation = location, DisplayName = "Test",
+                SortedExecutables = string.IsNullOrEmpty(location) ? null : [Path.Combine(location, "torrent.exe")],
+                // The uninstaller inside the folder is what makes the location trusted
+                UninstallString = string.IsNullOrEmpty(location) ? null : "\"" + Path.Combine(location, "unins000.exe") + "\""
+            };
 
         private static AssociationClass ProgId(string name, params string[] commandPaths) =>
             new(Classes + "\\" + name, name, false, commandPaths, false);
