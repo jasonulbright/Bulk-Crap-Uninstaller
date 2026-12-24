@@ -35,14 +35,20 @@ Visual Studio 2026 (version 18.0 or later) is necessary to edit and compile the 
 
 The source should compile from within VS without any extra work. If the compile fails the first time, try to Rebuild Solution.
 
-The managed projects also build with the .NET 10 SDK: `dotnet build source\BulkCrapUninstaller.sln` (add `-p:Platform=x64` or `-p:Platform=ARM64` for those platforms), and `dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj` runs the tests. The C++ launcher is not part of the solution build because the .NET CLI cannot load C++ projects. Build it with Visual Studio MSBuild: `msbuild source\BCU-launcher\BCU-launcher.vcxproj /p:Configuration=Release /p:Platform=Win32`. It is a single 32-bit executable that starts the x86, x64 or ARM64 build.
+The managed projects also build with the .NET 10 SDK (`global.json` pins SDK 10): `dotnet build source\BulkCrapUninstaller.sln` (add `-p:Platform=x64` or `-p:Platform=ARM64` for those platforms), and `dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj` runs the tests. The first build restores NuGet packages, including the ones of the winget helper, so it needs network access or a filled package cache. The C++ launcher is not part of the solution build because the .NET CLI cannot load C++ projects. Build it with Visual Studio MSBuild: `msbuild source\BCU-launcher\BCU-launcher.vcxproj /p:Configuration=Release /p:Platform=Win32`. It is a single 32-bit executable that starts the x86, x64 or ARM64 build.
 
 Some of the tests require running as 64bit to pass, or some specific applications to be installed.
 
+Continuous integration (`.github/workflows/ci.yaml`) builds the solution for Any CPU, x64 and ARM64, builds the launcher, and runs the tests on `windows-2022`. A pull request should pass the same build and test commands locally. Add or update a test for every behavior change.
+
+Tests and checks must never run uninstallers or delete files on the machine that runs them. Use temporary folders and fixtures.
+
 ### Overview of the codebase
-The codebase is split into the user interfaces (BCU-Console and BulkCrapUninstaller), libraries that do the actual work (UninstallTools), and small helper applications (SteamHelper, WinUpdateHelper).
+The codebase is split into the user interfaces (BCU-console and BulkCrapUninstaller), libraries that do the actual work (UninstallTools, StoreApps), and small helper applications (StoreAppHelper, WingetHelper, SteamHelper, OculusHelper, ScriptHelper, WinUpdateHelper, UninstallerAutomatizer, UniversalUninstaller).
 
 The helpers adapt different kinds of applications into something that BCUninstaller can easily digest, and decouple highly specialized code from the main application. All of the helpers use CLI to talk with the UninstallTools library, and can be freely used by themselves in batch scripts and such.
+
+User documentation for the command line, package managers, leftover detection and newer settings is in the `doc` folder (`console.md`, `package-managers.md`, `leftovers.md`, `settings.md`). Update those pages when a change affects what they describe. Add a line to `CHANGELOG.md` for every change that users can see.
 
 Here's a simplified class diagram of UninstallTools, the place where most of the magic happens:
 ![preview](./doc/SimplifiedClassDiagram.png)
