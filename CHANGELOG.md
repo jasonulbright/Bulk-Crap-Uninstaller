@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Count the registry as using a folder when it appears in a service ImagePath, in the shell command of a file type or in an App Paths entry (default and Path values), so an orphan folder referenced there is protected. The console junk scan reads these places in the same cached pass.
 - Treat an install location that is a junction or symbolic link as weak (#133).
 - Fix the registry path of the Store app key in RegisteredApplications and two malformed UserAssist GUIDs (#132).
 - Treat an install location as weak when another application has its install location or uninstaller inside of it (#131).
