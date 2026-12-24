@@ -5,7 +5,6 @@
 
 using System;
 using System.IO;
-using Klocman.Forms.Tools;
 using Microsoft.Win32.TaskScheduler;
 using UninstallTools.Properties;
 
@@ -47,7 +46,7 @@ namespace UninstallTools.Startup.Task
                 }
                 catch (Exception e)
                 {
-                    PremadeDialogs.GenericError(e);
+                    UninstallToolsGlobalConfig.ReportError(e);
                 }
             }
         }

@@ -10,7 +10,6 @@ using System.IO;
 using System.Linq;
 using System.Security;
 using Klocman.Extensions;
-using Klocman.Forms.Tools;
 using Klocman.Native;
 using Klocman.Tools;
 
@@ -78,7 +77,7 @@ namespace UninstallTools.Startup.Normal
                 }
                 catch (Exception ex)
                 {
-                    PremadeDialogs.GenericError(ex);
+                    UninstallToolsGlobalConfig.ReportError(ex);
                     continue;
                 }
                 yield return result;
@@ -109,7 +108,7 @@ namespace UninstallTools.Startup.Normal
                             }
                             catch (Exception ex)
                             {
-                                PremadeDialogs.GenericError(ex);
+                                UninstallToolsGlobalConfig.ReportError(ex);
                             }
                         }
                     }

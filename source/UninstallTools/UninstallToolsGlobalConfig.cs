@@ -130,6 +130,32 @@ namespace UninstallTools
 
         public static string AppInfoCachePath { get; }
 
+        /// <summary>
+        ///     Receives every non-fatal error that the library catches while scanning or cleaning up.
+        ///     The default shows a dialog (graphical applications). Console programs and services must
+        ///     replace it with a reporter that never blocks, for example <see cref="TextWriterErrorReporter" />.
+        /// </summary>
+        public static IErrorReporter ErrorReporter { get; set; } = new DialogErrorReporter();
+
+        /// <summary>
+        ///     Pass a caught exception to <see cref="ErrorReporter" />. A failing reporter never
+        ///     breaks the operation that reported the error.
+        /// </summary>
+        internal static void ReportError(Exception ex)
+        {
+            if (ex == null)
+                return;
+
+            try
+            {
+                ErrorReporter?.Report(ex);
+            }
+            catch (Exception reporterFailure)
+            {
+                Trace.WriteLine("Error reporter failed: " + reporterFailure);
+            }
+        }
+
         internal static ApplicationUninstallerFactoryCache UninstallerFactoryCache { get; private set; }
 
         /// <summary>
