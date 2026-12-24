@@ -155,10 +155,7 @@ Exit codes:
             _args = ArgumentParser.Parse(args);
             _format = ArgumentParser.PeekFormat(args);
             _isElevated = IsElevated();
-            var action = CommandLine.Decide(args, _isElevated);
-
-            // Library errors must never open a dialog: they go to standard error instead.
-            UninstallToolsGlobalConfig.ErrorReporter = new TextWriterErrorReporter(Console.Error, _args.Verbose);
+            var action = CommandLine.Decide(_args, args.Length == 0, _isElevated);
 
             try
             {
@@ -166,6 +163,10 @@ Exit codes:
                     Console.IsErrorRedirected, _format != OutputFormat.None);
             }
             catch (SystemException) { }
+
+            // Setting the encoding replaces the console writers, so the reporter takes standard error afterwards.
+            // Library errors must never open a dialog: they go to standard error instead.
+            UninstallToolsGlobalConfig.ErrorReporter = new TextWriterErrorReporter(Console.Error, _args.Verbose);
 
             // Standard output carries results only. Everything written with Console.WriteLine is
             // progress and goes to standard error, or nowhere with --quiet.
