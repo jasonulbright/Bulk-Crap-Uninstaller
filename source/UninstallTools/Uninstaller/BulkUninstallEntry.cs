@@ -380,6 +380,18 @@ namespace UninstallTools.Uninstaller
         }
 
         /// <summary>
+        ///     3010 ERROR_SUCCESS_REBOOT_REQUIRED and 1641 ERROR_SUCCESS_REBOOT_INITIATED are used by MSI, Inno Setup,
+        ///     Chocolatey and others to report a finished uninstall that needs a restart.
+        /// </summary>
+        /// <returns>Note to show with the completed uninstall. Null if the exit code is not one of these.</returns>
+        internal static string GetRestartNote(int exitCode)
+        {
+            return exitCode == 3010 || exitCode == 1641
+                ? WingetStrings.Winget_Error_RebootRequired + " (" + exitCode + ")"
+                : null;
+        }
+
+        /// <summary>
         ///     0xC000013A, the process ended because of CTRL+C, CTRL+Break or a closed console window.
         /// </summary>
         private const int TerminatedByUser = -1073741510;
@@ -536,6 +548,11 @@ namespace UninstallTools.Uninstaller
                                     throw new IOException(WingetFallback.DescribeFailureWithoutFallback(UninstallerEntry, exitVar));
                                 }
                             }
+                            else if (GetRestartNote(exitVar) is { } restartNote)
+                            {
+                                // The uninstall worked, Windows only needs a restart to finish it
+                                CompletionNote = restartNote;
+                            }
                             else if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
                                 exitVar == 1602)
                             {
@@ -548,11 +565,6 @@ namespace UninstallTools.Uninstaller
                                 // 1 - Installation aborted by user (cancel button)
                                 // 2 - Installation aborted by script (often after user clicks cancel)
                                 _skipLevel = SkipCurrentLevel.Skip;
-                            }
-                            else if (UninstallerEntry.UninstallerKind == UninstallerType.Nsis &&
-                                     exitVar == 1627)
-                            {
-                                // Nsis OK return code
                             }
                             else if (UninstallerEntry.UninstallerKind == UninstallerType.SimpleDelete &&
                                      exitVar == 1)
