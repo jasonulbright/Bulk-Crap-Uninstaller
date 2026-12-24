@@ -7,4 +7,9 @@ namespace UninstallTools.Uninstaller;
 /// Thrown when there are no usable ways of uninstalling an application entry.
 /// </summary>
 /// <inheritdoc />
-public sealed class NoWayToUninstallException() : PremadeDialogs.NotSendableException(Localisation.UninstallError_Nowaytouninstall);
+public sealed class NoWayToUninstallException(string message) : PremadeDialogs.NotSendableException(message)
+{
+    public NoWayToUninstallException() : this(Localisation.UninstallError_Nowaytouninstall)
+    {
+    }
+}
