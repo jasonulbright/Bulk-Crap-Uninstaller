@@ -96,6 +96,24 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        [DataRow("0x00000BC2", 3010)]
+        [DataRow("0x00000641", 1641)]
+        [DataRow("0x00000000", 0)]
+        public void OculusHelper_FileErrorWithASuccessCodeInItsTextExitsWithInternalError(string codeText, int code)
+        {
+            // A code that the helper does not know is replaced by the error code of the exception
+            var exitCode = RunOculusUninstall(_ => throw new System.IO.IOException("The removal failed: " + codeText));
+            Assert.IsFalse(exitCode == 0 || exitCode == 1641 || exitCode == 3010, exitCode.ToString());
+            Assert.IsNull(BulkUninstallEntry.GetRestartNote(exitCode));
+
+            var toFailureCode = typeof(OculusManager).Assembly.GetType("OculusHelper.Program")
+                .GetMethod("ToFailureCode", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.AreEqual(1359, (int)toFailureCode.Invoke(null, new object[] { code }));
+            Assert.AreEqual(5, (int)toFailureCode.Invoke(null, new object[] { 5 }));
+            Assert.IsNull(BulkUninstallEntry.GetRestartNote(1359));
+        }
+
+        [TestMethod]
         public void OculusHelper_BadAppNameFromTheRemovalExitsWithBadArguments()
         {
             Assert.AreEqual(160, RunOculusUninstall(_ => throw new ArgumentException("bad name")));

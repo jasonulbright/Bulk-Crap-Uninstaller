@@ -58,8 +58,7 @@ namespace OculusHelper
             catch (IOException ex)
             {
                 LogWriter.WriteExceptionToLog(ex);
-                var code = (int)HelperTools.ExtractHrefCode(ex);
-                return code != 0 ? code : (int)ResultWin32.ERROR_INTERNAL_ERROR;
+                return ToFailureCode((int)HelperTools.ExtractHrefCode(ex));
             }
             catch (ArgumentException ex)
             {
@@ -70,6 +69,23 @@ namespace OculusHelper
             {
                 LogWriter.WriteExceptionToLog(ex);
                 return (int)ResultWin32.ERROR_INTERNAL_ERROR;
+            }
+        }
+
+        /// <summary>
+        ///     The code comes from the text of an error message, so it can be a code that the caller reads as a
+        ///     finished uninstall: 0, or 1641 and 3010, which mean that only a restart is missing.
+        /// </summary>
+        internal static int ToFailureCode(int code)
+        {
+            switch (code)
+            {
+                case (int)ResultWin32.ERROR_SUCCESS:
+                case 1641: // ERROR_SUCCESS_REBOOT_INITIATED
+                case 3010: // ERROR_SUCCESS_REBOOT_REQUIRED
+                    return (int)ResultWin32.ERROR_INTERNAL_ERROR;
+                default:
+                    return code;
             }
         }
     }
