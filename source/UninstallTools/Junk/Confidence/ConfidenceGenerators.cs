@@ -13,6 +13,17 @@ namespace UninstallTools.Junk.Confidence
 {
     public static class ConfidenceGenerators
     {
+        /// <summary>
+        /// Names that describe a kind of file or component instead of a product. Matching these by name connects unrelated applications.
+        /// </summary>
+        private static readonly HashSet<string> GenericNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "update", "updates", "updater", "setup", "install", "installer", "installation", "uninstall", "uninstaller",
+            "launcher", "service", "services", "client", "server", "helper", "agent", "application", "applications",
+            "program", "programs", "software", "tools", "runtime", "runtimes", "driver", "drivers", "config", "configuration",
+            "settings", "plugin", "plugins", "player", "manager", "browser", "common", "shared", "support", "framework"
+        };
+
         public static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, ApplicationUninstallerEntry applicationUninstallerEntry)
         {
             return GenerateConfidence(itemName, null, 0, applicationUninstallerEntry);
@@ -63,6 +74,10 @@ namespace UninstallTools.Junk.Confidence
 
             // Don't match short strings
             if (lowestLength <= 4)
+                return -1;
+
+            // Don't match generic names, they appear in unrelated applications
+            if (GenericNames.Contains(productName) || GenericNames.Contains(str))
                 return -1;
 
             var result = Sift4.SimplestDistance(productName, str, 1);

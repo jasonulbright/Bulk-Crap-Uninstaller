@@ -55,13 +55,33 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
-        [Ignore("#520: a generic product name such as \"Update\" matches as strongly as a specific name")]
         public void MatchStringToProductName_GenericProductName_ScoresLowerThanSpecificName()
         {
             var generic = ConfidenceGenerators.MatchStringToProductName(CreateEntry("Update"), "Update");
             var specific = ConfidenceGenerators.MatchStringToProductName(CreateEntry("Contoso Editor"), "Contoso Editor");
 
             Assert.IsTrue(generic < specific);
+        }
+
+        [TestMethod]
+        [DataRow("Update", "Update")]
+        [DataRow("Updater", "updater")]
+        [DataRow("Setup", "Setup")]
+        public void MatchStringToProductName_GenericProductName_DoesNotMatch(string productName, string folderName)
+        {
+            Assert.AreEqual(-1, ConfidenceGenerators.MatchStringToProductName(CreateEntry(productName), folderName));
+        }
+
+        [TestMethod]
+        public void MatchStringToProductName_GenericFolderNameInsideLongerProductName_DoesNotMatch()
+        {
+            Assert.AreEqual(-1, ConfidenceGenerators.MatchStringToProductName(CreateEntry("Contoso Update Tools"), "Update"));
+        }
+
+        [TestMethod]
+        public void MatchStringToProductName_GenericWordInsideSpecificName_StillMatches()
+        {
+            Assert.AreEqual(0, ConfidenceGenerators.MatchStringToProductName(CreateEntry("Contoso Update Tools"), "Contoso Update Tools"));
         }
     }
 }
