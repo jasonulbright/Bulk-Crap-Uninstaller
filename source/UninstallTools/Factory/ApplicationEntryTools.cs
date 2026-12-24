@@ -183,10 +183,7 @@ namespace UninstallTools.Factory
                 {
                     var fileName = ProcessTools.SeparateArgsFromCommand(uninstallString).FileName;
 
-                    Debug.Assert(!string.IsNullOrEmpty(fileName?.Trim()),
-                        $@"SeparateArgsFromCommand failed for {fileName}");
-
-                    return fileName;
+                    return string.IsNullOrWhiteSpace(fileName) ? null : fileName;
                 }
                 catch (ArgumentException) { }
                 catch (FormatException) { }

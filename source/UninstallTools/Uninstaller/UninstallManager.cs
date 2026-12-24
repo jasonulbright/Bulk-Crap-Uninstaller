@@ -125,7 +125,6 @@ namespace UninstallTools.Uninstaller
                     try
                     {
                         startInfo = ProcessTools.SeparateArgsFromCommand(entry.QuietUninstallString).ToProcessStartInfo();
-                        Debug.Assert(!startInfo.FileName.Contains(' ') || File.Exists(startInfo.FileName));
                         if (QuietUninstallerIsCLI(entry))
                         {
                             // Safe to minimize quiet command windows
@@ -144,7 +143,6 @@ namespace UninstallTools.Uninstaller
                     try
                     {
                         startInfo = ProcessTools.SeparateArgsFromCommand(entry.UninstallString).ToProcessStartInfo();
-                        Debug.Assert(!startInfo.FileName.Contains(' ') || File.Exists(startInfo.FileName));
 
                         runNsisFromCopy = entry.UninstallerKind == UninstallerType.Nsis && !safeMode;
                     }
@@ -318,7 +316,7 @@ namespace UninstallTools.Uninstaller
         /// <returns>
         ///     Folder that holds the copy of the uninstaller, to be deleted after the run. Null if the command was not changed.
         /// </returns>
-        private static string UpdateNsisStartInfo(ProcessStartInfo startInfo)
+        internal static string UpdateNsisStartInfo(ProcessStartInfo startInfo)
         {
             var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));
             if (!string.IsNullOrEmpty(startInfo.Arguments) // Only works reliably if uninstaller doesn't use any Arguments already.
@@ -327,8 +325,13 @@ namespace UninstallTools.Uninstaller
                 || (dirName != null && dirName.Equals("uninstall", StringComparison.InvariantCultureIgnoreCase)))
                 return null;
 
-            var originalDirectory = Path.GetDirectoryName(startInfo.FileName)?.TrimEnd('\\');
-            Debug.Assert(originalDirectory != null);
+            // A drive root cannot be passed as the uninstaller's own folder ("C:" would mean the current folder of
+            // that drive), so such an uninstaller runs in place
+            var parentDirectory = Path.GetDirectoryName(startInfo.FileName);
+            if (string.IsNullOrEmpty(parentDirectory) || string.Equals(parentDirectory, Path.GetPathRoot(parentDirectory), StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            var originalDirectory = parentDirectory.TrimEnd('\\');
 
             // Every run gets its own folder, so that entries with similar names do not overwrite each other's copy
             var copyFolder = Path.Combine(Path.GetTempPath(), NsisCopyFolderPrefix + Guid.NewGuid().ToString("N").Substring(0, 12));
