@@ -16,6 +16,13 @@ namespace BulkCrapUninstallerTests.StoreApps
 
         private static FakeCatalog Catalog() => new(PackageFixture.Load());
 
+        private static FakeCatalog CatalogWithoutOldNotes()
+        {
+            var fixture = PackageFixture.Load();
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != "Contoso.Notes_2.0.0.0_x64__8wekyb3d8bbwe").ToList();
+            return new FakeCatalog(fixture);
+        }
+
         [TestMethod]
         public void Run_RemovesAnAllowedPackageWithTheRequestedScope()
         {
@@ -148,9 +155,37 @@ namespace BulkCrapUninstallerTests.StoreApps
         {
             var remover = new FakeRemover();
 
-            var outcome = RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+            var outcome = RemovalRunner.Run(CatalogWithoutOldNotes(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
 
             Assert.IsTrue(outcome.IsSuccess);
+            CollectionAssert.AreEqual(new[] { NotesFamily }, remover.Deprovisions);
+        }
+
+        private const string OldNotes = "Contoso.Notes_2.0.0.0_x64__8wekyb3d8bbwe";
+
+        [TestMethod]
+        public void Run_DoesNotDeprovisionWhileAnotherVersionOfTheFamilyRemains()
+        {
+            var remover = new FakeRemover();
+
+            // The newer version 2.1 and the staged 2.0 share a family; removing the old row keeps the new one
+            var outcome = RemovalRunner.Run(Catalog(), remover, OldNotes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
+            Assert.IsTrue(outcome.IsSuccess);
+            Assert.AreEqual(1, remover.Removals.Count);
+            Assert.AreEqual(0, remover.Deprovisions.Count);
+        }
+
+        [TestMethod]
+        public void Run_DeprovisionsWhenTheLastPackageOfTheFamilyIsRemoved()
+        {
+            var fixture = PackageFixture.Load();
+            fixture.Packages = fixture.Packages.Where(p => p.FullName != OldNotes)
+                .Select(p => p.FullName == Notes ? p with { IsProvisioned = true } : p).ToList();
+            var remover = new FakeRemover();
+
+            RemovalRunner.Run(new FakeCatalog(fixture), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+
             CollectionAssert.AreEqual(new[] { NotesFamily }, remover.Deprovisions);
         }
 
@@ -218,7 +253,7 @@ namespace BulkCrapUninstallerTests.StoreApps
                 DeprovisionOutcome = new RemovalOutcome(RemovalResult.Failed, unchecked((int)0x80070005), "denied")
             };
 
-            var outcome = RemovalRunner.Run(Catalog(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
+            var outcome = RemovalRunner.Run(CatalogWithoutOldNotes(), remover, Notes, RemovalScope.AllUsers, UserOne, Timeout, deprovision: true);
 
             Assert.AreEqual(1, remover.Removals.Count);
             Assert.AreEqual(RemovalCodes.DeprovisionFailed, outcome.HResult);
