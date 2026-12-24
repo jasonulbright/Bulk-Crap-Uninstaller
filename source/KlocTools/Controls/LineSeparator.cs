@@ -5,6 +5,7 @@
 
 using System.Drawing;
 using System.Windows.Forms;
+using Klocman.Forms.Tools;
 
 namespace Klocman.Controls
 {
@@ -33,9 +34,11 @@ namespace Klocman.Controls
         {
             var g = e.Graphics;
 
-            g.DrawLine(Pens.DarkGray, new Point(0, 0), new Point(Width, 0));
+            using (var shadow = new Pen(ThemeColors.SeparatorShadowColor(SystemColors.Control)))
+                g.DrawLine(shadow, new Point(0, 0), new Point(Width, 0));
 
-            g.DrawLine(Pens.White, new Point(0, 1), new Point(Width, 1));
+            using (var highlight = new Pen(ThemeColors.SeparatorHighlightColor(SystemColors.Control)))
+                g.DrawLine(highlight, new Point(0, 1), new Point(Width, 1));
         }
 
         #endregion Methods

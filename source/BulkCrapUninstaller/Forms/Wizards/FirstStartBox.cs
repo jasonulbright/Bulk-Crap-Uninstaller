@@ -27,6 +27,8 @@ namespace BulkCrapUninstaller.Forms
 
             if (DesignMode) return;
 
+            label2.ForeColor = ThemeColors.SecondaryTextColor(label2.ForeColor, BackColor);
+
             if (!canExit)
             {
                 buttonExit.Enabled = false;
