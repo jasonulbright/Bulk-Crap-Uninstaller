@@ -66,6 +66,26 @@ namespace Klocman.Forms.Tools
         }
 
         /// <summary>
+        /// Color of a link while it is pressed. In light colors this is the default red of a link label.
+        /// </summary>
+        public static Color ActiveLinkColor(Color background)
+        {
+            return IsDark(background)
+                ? Color.FromArgb(255, 150, 150)
+                : Color.FromArgb(255, 0, 0);
+        }
+
+        /// <summary>
+        /// Color of a disabled link. Only used on dark colors, where the default gray is too dark to read.
+        /// </summary>
+        public static Color DisabledLinkColor(Color background)
+        {
+            return IsDark(background)
+                ? Color.FromArgb(150, 150, 150)
+                : SystemColors.GrayText;
+        }
+
+        /// <summary>
         /// Set the link colors of every <see cref="LinkLabel"/> in the control tree for the background of
         /// the label.
         /// </summary>
@@ -77,9 +97,14 @@ namespace Klocman.Forms.Tools
                 if (child is LinkLabel link)
                 {
                     var background = EffectiveBackColor(link);
-                    link.LinkColor = LinkColor(background);
-                    link.ActiveLinkColor = LinkColor(background);
-                    link.VisitedLinkColor = VisitedLinkColor(background);
+                    // Light colors keep the defaults of the control
+                    if (IsDark(background))
+                    {
+                        link.LinkColor = LinkColor(background);
+                        link.ActiveLinkColor = ActiveLinkColor(background);
+                        link.VisitedLinkColor = VisitedLinkColor(background);
+                        link.DisabledLinkColor = DisabledLinkColor(background);
+                    }
                 }
                 ApplyLinkColors(child);
             }
