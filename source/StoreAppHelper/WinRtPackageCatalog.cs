@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -46,18 +46,23 @@ namespace StoreAppHelper
             try
             {
                 var manifest = ManifestReader.TryRead(package);
+                var id = package.Id;
                 return new PackageRecord
                 {
-                    FullName = package.Id.FullName,
-                    FamilyName = package.Id.FamilyName,
-                    Name = package.Id.Name,
+                    FullName = id.FullName,
+                    FamilyName = id.FamilyName,
+                    Name = id.Name,
+                    Version = $"{id.Version.Major}.{id.Version.Minor}.{id.Version.Build}.{id.Version.Revision}",
+                    Architecture = id.Architecture.ToString().ToLowerInvariant(),
                     HasManifest = manifest != null,
-                    DisplayName = manifest?.DisplayName,
-                    PublisherDisplayName = manifest?.PublisherDisplayName,
+                    DisplayName = manifest?.DisplayName ?? TryGet(() => package.DisplayName),
+                    PublisherDisplayName = manifest?.PublisherDisplayName ?? TryGet(() => package.PublisherDisplayName),
                     LogoPath = manifest?.Logo,
-                    InstallPath = manifest?.InstallPath,
+                    InstallPath = manifest?.InstallPath ?? TryGet(() => package.InstalledLocation.Path),
                     Kind = GetKind(package),
                     Signature = GetSignature(package),
+                    IsDevelopmentMode = TryGet(() => package.IsDevelopmentMode),
+                    InstalledDate = TryGet(() => (DateTimeOffset?)package.InstalledDate),
                     IsDisabled = package.Status.Disabled,
                     IsNotAvailable = package.Status.NotAvailable
                 };
@@ -66,6 +71,22 @@ namespace StoreAppHelper
             {
                 Klocman.LogWriter.WriteExceptionToLog(exception);
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// Some properties throw for packages that are partly installed or removed. Missing data is not an error.
+        /// </summary>
+        private static T TryGet<T>(Func<T> getter)
+        {
+            try
+            {
+                return getter();
+            }
+            catch (SystemException ex)
+            {
+                Klocman.LogWriter.WriteExceptionToLog(ex);
+                return default;
             }
         }
 
