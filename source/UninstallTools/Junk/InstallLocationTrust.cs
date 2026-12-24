@@ -244,6 +244,24 @@ namespace UninstallTools.Junk
             return FolderNameMatchesEntry(entry, normalized);
         }
 
+        /// <summary>
+        /// True if the path is a drive or share root, one of the folders that hold applications or never belong to one
+        /// application (Program Files, ProgramData, profile roots), or a folder that contains any of them.
+        /// </summary>
+        internal static bool IsProtectedFolder(string path, InstallLocationTrustEnvironment env)
+        {
+            var trimmed = path?.Trim().Trim('"').Trim();
+            if (string.IsNullOrEmpty(trimmed) || !IsFullyQualified(trimmed))
+                return false;
+
+            if (IsDriveOrShareRoot(trimmed))
+                return true;
+
+            var normalized = Normalize(trimmed);
+            return env.ProgramRoots.Concat(env.ForbiddenFolders).Concat(env.ForbiddenTrees)
+                .Any(x => !string.IsNullOrWhiteSpace(x) && IsInsideOrSame(normalized, Normalize(x)));
+        }
+
         private static int GetDepthBelowRoot(string normalizedPath)
         {
             var root = Path.GetPathRoot(normalizedPath) ?? string.Empty;
