@@ -13,6 +13,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Forms;
+using BulkCrapUninstaller.Functions;
 using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
@@ -59,6 +60,8 @@ namespace BulkCrapUninstaller
                     }
 
                     SetupDependancies();
+
+                    ColorModeConfigurator.ApplySavedColorMode();
 
                     if(Properties.Settings.Default.WindowDpiAware)
                         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);

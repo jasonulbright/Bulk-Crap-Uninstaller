@@ -781,6 +781,22 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Putting PC to sleep in {0}s. Uncheck the sleep checkbox to cancel.</value>
   </data>
+  <data name="AppColorMode_System" xml:space="preserve">
+    <value>Same as Windows</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Light" xml:space="preserve">
+    <value>Light</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="AppColorMode_Dark" xml:space="preserve">
+    <value>Dark</value>
+    <comment>Option for "Color mode"</comment>
+  </data>
+  <data name="SettingsWindow_ColorModeLabel" xml:space="preserve">
+    <value>Color mode</value>
+    <comment>Label of the Light / Dark / Same as Windows selection in the settings window</comment>
+  </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Does nothing</value>
     <comment>Option for "Double clicking in application list..."</comment>
