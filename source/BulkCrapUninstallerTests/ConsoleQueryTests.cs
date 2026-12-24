@@ -343,8 +343,11 @@ namespace BulkCrapUninstallerTests
 
             Assert.IsFalse(normal.Updates);
             Assert.IsTrue(all.Updates);
-            Assert.AreEqual(SourceSelection.Names.Length, all.Enabled().Count);
-            Assert.AreEqual(SourceSelection.Names.Length - 1, normal.Enabled().Count);
+            // winget only adds package data, so neither set includes it
+            Assert.IsFalse(all.Winget);
+            Assert.IsFalse(normal.Winget);
+            Assert.AreEqual(SourceSelection.Names.Length - 1, all.Enabled().Count);
+            Assert.AreEqual(SourceSelection.Names.Length - 2, normal.Enabled().Count);
         }
 
         [TestMethod]
