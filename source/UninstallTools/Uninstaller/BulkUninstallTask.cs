@@ -198,30 +198,56 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        private void StopAutomationDaemon()
+        /// <summary>
+        ///     Replace the daemon process. Tests use this to avoid starting the daemon.
+        /// </summary>
+        internal void AttachDaemonProcess(Process process)
         {
+            lock (_daemonLock)
+                _quietUninstallDaemonProcess = process;
+        }
+
+        internal void StopAutomationDaemon()
+        {
+            NamedPipeClientStream client;
+            TextWriter writer;
+            Process daemon;
+
+            // Only take the fields under the lock. Waiting for the daemon must not block the senders.
+            lock (_daemonLock)
+            {
+                client = _client;
+                writer = _writer;
+                daemon = _quietUninstallDaemonProcess;
+                _client = null;
+                _writer = null;
+                _quietUninstallDaemonProcess = null;
+            }
+
             try
             {
-                using (_client)
-                using (_writer)
+                using (client)
+                using (writer)
                 {
-                    _writer?.WriteLine(@"stop");
-                    _client = null;
-                    _writer = null;
+                    writer?.WriteLine(@"stop");
                 }
 
-                if (_quietUninstallDaemonProcess != null && !_quietUninstallDaemonProcess.HasExited)
-                    _quietUninstallDaemonProcess.WaitForExit(7000);
+                if (daemon != null && !daemon.HasExited)
+                {
+                    // Without a connection the daemon can not be told to stop, so waiting would only delay the end
+                    if (writer == null)
+                        daemon.Kill();
+                    else
+                        daemon.WaitForExit(7000);
+                }
             }
             catch (SystemException ex)
             {
                 Trace.WriteLine(@"Failed to peacefully close automatizer daemon: " + ex);
 
-                try { _quietUninstallDaemonProcess?.Kill(); }
+                try { daemon?.Kill(); }
                 catch (SystemException) { }
             }
-
-            _quietUninstallDaemonProcess = null;
         }
 
         Process _quietUninstallDaemonProcess;
@@ -238,11 +264,16 @@ namespace UninstallTools.Uninstaller
 
                     try
                     {
-                        _client = new NamedPipeClientStream(".", "UninstallAutomatizerDaemon", PipeDirection.Out);
-                        _writer = new StreamWriter(_client);
+                        var client = new NamedPipeClientStream(".", "UninstallAutomatizerDaemon", PipeDirection.Out);
+                        var writer = new StreamWriter(client);
+                        lock (_daemonLock)
+                        {
+                            _client = client;
+                            _writer = writer;
+                        }
 
-                        _client.Connect(7000);
-                        _writer.AutoFlush = true;
+                        client.Connect(7000);
+                        writer.AutoFlush = true;
                     }
                     catch (SystemException ex)
                     {
@@ -262,20 +293,60 @@ namespace UninstallTools.Uninstaller
             }
         }
 
+        private readonly object _daemonLock = new();
         private NamedPipeClientStream _client;
-        private StreamWriter _writer;
+        private TextWriter _writer;
 
+        /// <summary>
+        ///     Replace the connection to the daemon. Tests use this to avoid starting the daemon.
+        /// </summary>
+        internal void AttachDaemonWriter(TextWriter writer)
+        {
+            lock (_daemonLock)
+                _writer = writer;
+        }
+
+        /// <summary>
+        ///     Entries run on separate threads, so the writes are serialized. A failed write means the daemon is gone.
+        ///     The uninstallers keep running without it, the failure must not reach the entry that sent the ids.
+        /// </summary>
         internal void SendProcessesToWatchToDeamon(IEnumerable<int> processIdsToAutomate)
         {
-            if (_writer == null || _client == null || !_client.IsConnected) return;
-
             var pidList = processIdsToAutomate.ToList();
 
-            foreach (var pid in pidList)
+            lock (_daemonLock)
             {
-                Debug.WriteLine("Sending pid: " + pid + " to automatizer daemon");
-                _writer.WriteLine(pid.ToString(CultureInfo.InvariantCulture));
+                if (_writer == null || (_client != null && !_client.IsConnected)) return;
+
+                try
+                {
+                    foreach (var pid in pidList)
+                    {
+                        Debug.WriteLine("Sending pid: " + pid + " to automatizer daemon");
+                        _writer.WriteLine(pid.ToString(CultureInfo.InvariantCulture));
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+                {
+                    Trace.WriteLine(@"Lost the connection to the automatizer daemon, continuing without it: " + ex);
+                    DropDaemonConnection();
+                }
             }
+        }
+
+        private void DropDaemonConnection()
+        {
+            // The connection is broken, so there is nothing to say goodbye to. Closing can fail for the same reason.
+            var client = _client;
+            var writer = _writer;
+            _client = null;
+            _writer = null;
+
+            try { writer?.Dispose(); }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
+
+            try { client?.Dispose(); }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
         }
 
         private static bool CheckForAdvancedCollisions(ApplicationUninstallerEntry target,
