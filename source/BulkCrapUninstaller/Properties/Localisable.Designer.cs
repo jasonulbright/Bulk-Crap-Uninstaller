@@ -1902,6 +1902,42 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Same as Windows.
+        /// </summary>
+        internal static string AppColorMode_System {
+            get {
+                return ResourceManager.GetString("AppColorMode_System", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        internal static string AppColorMode_Light {
+            get {
+                return ResourceManager.GetString("AppColorMode_Light", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        internal static string AppColorMode_Dark {
+            get {
+                return ResourceManager.GetString("AppColorMode_Dark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Color mode.
+        /// </summary>
+        internal static string SettingsWindow_ColorModeLabel {
+            get {
+                return ResourceManager.GetString("SettingsWindow_ColorModeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Does nothing.
         /// </summary>
         internal static string UninstallerListDoubleClickAction_DoNothing {
