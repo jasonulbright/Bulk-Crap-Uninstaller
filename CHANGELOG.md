@@ -39,6 +39,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Match the processes of an uninstall by whole install folder segments, and limit what the MSI terminate stops (#83).
 - Write the pipe replies of the UninstallerAutomatizer daemon one at a time, and survive a broken pipe (#86).
 - Stop Chocolatey and Scoop commands that do not finish, and report them (#89).
+- Close only the regedit window that BCU opened, and no longer stop other regedit processes when exporting or importing registry files (#108).
 - Write the Store app fields in the list export (#76).
 - Name the configured search engine in the menu, and flag an invalid stored address in the settings (#85).
 - Show System for a color mode setting that is out of range (#88).

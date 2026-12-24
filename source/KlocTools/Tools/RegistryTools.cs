@@ -407,18 +407,42 @@ namespace Klocman.Tools
             }
         }
 
+        /// <summary>
+        ///     Starts regedit with command line arguments. Replaceable so that tests do not touch the registry.
+        /// </summary>
+        internal static Func<string, Process> RegeditCommandStarter { get; set; } = command =>
+            new ProcessStartInfo("regedit.exe", command) { UseShellExecute = false }.Start();
+
+        /// <summary>
+        ///     Starts a regedit window. Replaceable so that tests do not open a real one.
+        /// </summary>
+        internal static Func<Process> RegeditWindowStarter { get; set; } = () => Process.Start("regedit.exe");
+
+        /// <summary>
+        ///     Remembers the last key that the regedit window opens at. Replaceable so that tests do not change the registry.
+        /// </summary>
+        internal static Action<string> RegeditLastKeyWriter { get; set; } = registryPath =>
+        {
+            using var regeditSettings =
+                Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit",
+                    RegistryKeyPermissionCheck.ReadWriteSubTree);
+
+            if (regeditSettings == null)
+                throw new IOException("Failed to set the last user registry key");
+
+            regeditSettings.SetValue("LastKey", registryPath, RegistryValueKind.String);
+        };
+
+        private static readonly object RegeditWindowLock = new();
+
+        // The only regedit window that this process may close, because other regedit windows belong to the user
+        private static Process _regeditWindow;
+
         private static void RunRegeditCommand(string command)
         {
-            foreach (var process in Process.GetProcessesByName("regedit"))
-            {
-                try { process.Kill(); }
-                catch (InvalidOperationException) { }
-                catch (Win32Exception) { }
-            }
-
-            var startInfo = new ProcessStartInfo("regedit.exe", command)
-            { UseShellExecute = false };
-            var pr = startInfo.Start();
+            var pr = RegeditCommandStarter(command);
+            if (pr == null)
+                throw new IOException("regedit.exe failed to start");
 
             if (!pr.WaitForExit(50000))
             {
@@ -458,23 +482,43 @@ namespace Klocman.Tools
             }
         }
 
+        private static void CloseOwnRegeditWindow()
+        {
+            var window = _regeditWindow;
+            _regeditWindow = null;
+            if (window == null) return;
+
+            try
+            {
+                if (!window.HasExited)
+                {
+                    window.Kill();
+                    window.WaitForExit(5000);
+                }
+            }
+            catch (InvalidOperationException) { }
+            catch (Win32Exception) { }
+            finally
+            {
+                window.Dispose();
+            }
+        }
+
         /// <exception cref="IOException">Could not complete this operation. </exception>
         public static void OpenRegKeyInRegedit(string registryPath)
         {
             try
             {
-                if (!ProcessTools.SafeKillProcess("regedit"))
-                    throw new IOException("Could not close running instance of Regedit");
+                lock (RegeditWindowLock)
+                {
+                    // Regedit reads the last key only when it starts, so the window that this process opened
+                    // earlier is replaced. A window that someone else opened is left alone, and the new one
+                    // may then just bring that window forward.
+                    CloseOwnRegeditWindow();
 
-                var regeditSettings =
-                    Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit",
-                        RegistryKeyPermissionCheck.ReadWriteSubTree);
-
-                if (regeditSettings == null)
-                    throw new IOException("Failed to set the last user registry key");
-
-                regeditSettings.SetValue("LastKey", registryPath, RegistryValueKind.String);
-                Process.Start("regedit.exe");
+                    RegeditLastKeyWriter(registryPath);
+                    _regeditWindow = RegeditWindowStarter();
+                }
             }
             catch (Exception ex)
             {
