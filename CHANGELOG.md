@@ -101,6 +101,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Escape registry value names in exports, and fail the key backup when nothing is exported (#81).
 - Back up expand-string registry values with their variables and type (#98).
 - List the Scoop persist folder without checking it (#78).
+- Count Python, PowerShell module, shell, Perl, Ruby, PHP, Lua and Tcl scripts as runnable content in the Program Files orphan scan.
 
 ### Dark mode
 
