@@ -251,7 +251,7 @@ namespace UninstallTools.Factory
                 baseEntries.Add(newEntry);
         }
 
-        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, ApplicationUninstallerFactoryCache cache, InfoAdderManager infoAdder)
+        internal static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, ApplicationUninstallerFactoryCache cache, InfoAdderManager infoAdder)
         {
             var hits = 0;
             foreach (var entry in baseEntries)
@@ -259,7 +259,8 @@ namespace UninstallTools.Factory
                 var matchedEntry = cache.TryGetCachedItem(entry);
                 if (matchedEntry != null)
                 {
-                    infoAdder.CopyMissingInformation(entry, matchedEntry);
+                    // A cached entry can be older than the scanned one, so it only fills in what the scan did not find
+                    infoAdder.CopyMissingInformation(entry, matchedEntry, true);
                     hits++;
                 }
                 else

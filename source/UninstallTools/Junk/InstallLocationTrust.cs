@@ -10,6 +10,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Klocman.Native;
 using Klocman.Tools;
+using UninstallTools.Junk.Confidence;
 
 namespace UninstallTools.Junk
 {
@@ -396,6 +397,17 @@ namespace UninstallTools.Junk
             return children.Count >= 2;
         }
 
+        private static readonly string[] EditionSuffixes = ["application", "app", "pro", "professional", "suite", "edition", "free", "bit", "x64", "x86", "arm64",
+        "desktop", "enterprise", "community", "standard", "lite", "home", "premium", "ultimate", "portable", "personal", "express", "plus",
+        "beta", "preview", "developer", "basic", "starter", "trial"];
+
+        /// <summary>
+        /// What follows the folder name in the product name is only a version, a platform or an edition. A product word
+        /// (Mozilla + Firefox) means that the folder is a vendor folder.
+        /// </summary>
+        private static bool IsVersionOrEditionSuffix(string rest) =>
+            rest.Any(char.IsDigit) || EditionSuffixes.Any(x => rest.Equals(x, StringComparison.Ordinal));
+
         private static string Simplify(string value) =>
             new(value?.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray() ?? []);
 
@@ -404,8 +416,9 @@ namespace UninstallTools.Junk
         /// </summary>
         private static bool FolderNameMatchesEntry(ApplicationUninstallerEntry entry, string normalizedLocation)
         {
-            var folder = Simplify(GetLastSegment(normalizedLocation));
-            if (folder.Length < 4 || string.IsNullOrEmpty(entry.DisplayName)) return false;
+            var lastSegment = GetLastSegment(normalizedLocation);
+            var folder = Simplify(lastSegment);
+            if (folder.Length < 4 || string.IsNullOrEmpty(entry.DisplayName) || ConfidenceGenerators.IsGenericName(lastSegment)) return false;
 
             var publisher = Simplify(string.IsNullOrEmpty(entry.Publisher) ? null : entry.PublisherTrimmed);
 
@@ -413,8 +426,14 @@ namespace UninstallTools.Junk
             foreach (var name in new[] { Simplify(entry.DisplayName), Simplify(entry.DisplayNameTrimmed) })
             {
                 if (name.Length < 4) continue;
-                if (publisher.Length > 0 && folder == publisher && name != publisher) continue;
-                if (folder == name || (folder.Length >= 5 && name.StartsWith(folder, StringComparison.Ordinal))) return true;
+
+                // A vendor folder (Adobe, Mozilla) holds several products and is not the folder of one of them
+                if (publisher.Length > 0 && name != folder && (folder == publisher || publisher.StartsWith(folder, StringComparison.Ordinal)))
+                    continue;
+
+                if (folder == name) return true;
+                if (folder.Length >= 5 && name.StartsWith(folder, StringComparison.Ordinal) && IsVersionOrEditionSuffix(name.Substring(folder.Length)))
+                    return true;
             }
 
             return false;

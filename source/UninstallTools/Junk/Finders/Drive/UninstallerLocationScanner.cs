@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
+using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
@@ -30,12 +31,22 @@ namespace UninstallTools.Junk.Finders.Drive
             var uninLoc = target.UninstallerLocation;
             if (string.IsNullOrEmpty(uninLoc)) yield break;
             
-            if (_allProgramFiles.Any(x => uninLoc.StartsWith(x, StringComparison.InvariantCultureIgnoreCase))
+            if (_allProgramFiles.Any(x => PathTools.IsPathInsideInstallLocation(x, uninLoc))
                 && !CheckIfDirIsStillUsed(uninLoc, GetOtherInstallLocations(target)))
             {
-                var resultNode = GetJunkNodeFromLocation(Enumerable.Empty<string>(), uninLoc, target);
+                // A system folder or a folder with a shared name (Common Files) holds the uninstallers of many applications
+                if (UninstallerFolderOwnership.IsSharedByNature(uninLoc, InstallLocationTrustEnvironment.Current))
+                    yield break;
+
+                // The folder is only connected to the application if no other application uses it
+                var usedByOther = UninstallerFolderOwnership.IsUsedByOtherEntry(target, uninLoc, AllUninstallers);
+                var resultNode = GetJunkNodeFromLocation(Enumerable.Empty<string>(), uninLoc, target, !usedByOther);
                 if (resultNode != null)
+                {
+                    if (usedByOther)
+                        resultNode.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
                     yield return resultNode;
+                }
             }
             else if (target.UninstallerKind == UninstallerType.Msiexec && !target.BundleProviderKey.IsEmpty())
             {
