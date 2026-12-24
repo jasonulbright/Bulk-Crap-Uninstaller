@@ -401,6 +401,9 @@ namespace BulkCrapUninstallerTests.Junk
                 try { if (Directory.Exists(junction)) Directory.Delete(junction); } catch (IOException) { }
                 try { Directory.Delete(root, true); } catch (IOException) { }
             }
+        }
+
+        [TestMethod]
         public void Classify_OtherApplicationInstalledInside_IsWeak()
         {
             var alpha = Entry(@"C:\Program Files\Alpha Suite", "Alpha Suite");
@@ -419,6 +422,9 @@ namespace BulkCrapUninstallerTests.Junk
             b.UninstallerFullFilename = @"C:\Program Files\Tool A\b\uninstall.exe";
 
             Assert.AreEqual(InstallLocationTrust.Weak, Classify(a, b));
+        }
+
+        [TestMethod]
         public void Classify_GenericOrVendorFolderName_IsNotStrong()
         {
             Assert.AreNotEqual(InstallLocationTrust.Strong, Classify(Entry(@"C:\Program Files\Tools", "Tools for Widgets")));
