@@ -7,6 +7,10 @@
 	</PropertyGroup>
 	
 	<ItemGroup>
+		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <Compile Remove="Sorters\ColumnSorter.cs" />
 	</ItemGroup>
 
