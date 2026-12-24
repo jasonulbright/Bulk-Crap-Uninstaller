@@ -37,6 +37,31 @@ namespace Klocman.IO
             }
         }
 
+        private const int ErrorNoMoreItems = 259;
+
+        /// <summary>
+        ///     Lists the installed products and reports whether the list is complete.
+        /// </summary>
+        /// <returns>
+        ///     False if Windows Installer stopped with an error before the end of the list. The products
+        ///     read until then are still returned, but a product that is missing from them can be installed.
+        /// </returns>
+        public static bool TryMsiEnumProducts(out List<Guid> products)
+        {
+            products = new List<Guid>();
+            var sbProductCode = new StringBuilder(39);
+            var iIdx = 0;
+            int result;
+
+            while ((result = MsiWrapper.MsiEnumProducts(iIdx++, sbProductCode)) == 0)
+            {
+                if (GuidTools.GuidTryParse(sbProductCode.ToString(), out var guid))
+                    products.Add(guid);
+            }
+
+            return result == ErrorNoMoreItems;
+        }
+
         public static string MsiGetProductInfo(Guid productCode, MsiWrapper.INSTALLPROPERTY property)
         {
             var propertyLen = 512;

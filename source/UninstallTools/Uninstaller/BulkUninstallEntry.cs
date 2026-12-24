@@ -48,6 +48,24 @@ namespace UninstallTools.Uninstaller
         /// </summary>
         internal static Func<Process[]> MsiexecProcessLister { get; set; } = () => Process.GetProcessesByName("msiexec");
 
+        /// <summary>
+        ///     Lists the products that Windows Installer knows. Null if the list could not be read to its end.
+        ///     Replaceable so that tests do not depend on the machine.
+        /// </summary>
+        internal static Func<IReadOnlyCollection<Guid>> MsiProductLister { get; set; } =
+            () => MsiTools.TryMsiEnumProducts(out var products) ? products : null;
+
+        /// <summary>
+        ///     An entry counts as already uninstalled only if it has a product code and a complete product list
+        ///     does not hold that code. An entry without a product code, for example one that names an .msi file,
+        ///     is in no product list, and a failed or empty list says nothing about any product.
+        /// </summary>
+        internal static bool IsMsiProductKnownAbsent(Guid productCode, IReadOnlyCollection<Guid> installedProducts)
+        {
+            return productCode != Guid.Empty && installedProducts != null && installedProducts.Count > 0 &&
+                   !installedProducts.Contains(productCode);
+        }
+
         private readonly object _operationLock = new();
 
         private readonly Dictionary<string, PerfCounterEntry> _perfCounterBuffer = new();
@@ -149,7 +167,7 @@ namespace UninstallTools.Uninstaller
 
                     // Always reenumerate products in case any were uninstalled
                     if (ApplicationEntryTools.PathPointsToMsiExec(uninstallString) &&
-                        MsiTools.MsiEnumProducts().All(g => !g.Equals(UninstallerEntry.BundleProviderKey)))
+                        IsMsiProductKnownAbsent(UninstallerEntry.BundleProviderKey, MsiProductLister()))
                     {
                         CurrentStatus = UninstallStatus.Completed;
                         Finished = true;
@@ -576,6 +594,15 @@ namespace UninstallTools.Uninstaller
                                 _skipLevel = SkipCurrentLevel.Skip;
                             }
                             else if (UninstallerEntry.UninstallerKind == UninstallerType.Nsis &&
+                                     (exitVar == 1 || exitVar == 2) &&
+                                     options.PreferQuiet && UninstallerEntry.QuietUninstallPossible)
+                            {
+                                // A quiet run has no cancel button, so these codes are failures of the run
+                                if (options.RetryFailedQuiet)
+                                    retry = true;
+                                throw new IOException(Localisation.UninstallError_UninstallerReturnedCode + exitVar);
+                            }
+                            else if (UninstallerEntry.UninstallerKind == UninstallerType.Nsis &&
                                      (exitVar == 1 || exitVar == 2))
                             {
                                 // 1 - Installation aborted by user (cancel button)
@@ -670,10 +697,18 @@ namespace UninstallTools.Uninstaller
                 }
                 else if (useOwnUninstaller)
                 {
-                    // Not finished: the task starts this entry again, then without winget
-                    _skipWinget = true;
-                    startAgain = true;
-                    CurrentStatus = UninstallStatus.Waiting;
+                    // Not finished: the task starts this entry again, then without winget.
+                    // An entry that was finished from outside meanwhile stays finished.
+                    if (Finished)
+                    {
+                        CurrentStatus = UninstallStatus.Completed;
+                    }
+                    else
+                    {
+                        _skipWinget = true;
+                        startAgain = true;
+                        CurrentStatus = UninstallStatus.Waiting;
+                    }
                 }
                 else
                 {
@@ -681,9 +716,11 @@ namespace UninstallTools.Uninstaller
                         CompletionNote = string.Format(WingetStrings.Winget_Fallback_UsedOwnUninstaller, _wingetRefusal);
 
                     CurrentStatus = UninstallStatus.Completed;
+                    // An error of an earlier run does not apply to the run that worked
+                    CurrentError = null;
                 }
 
-                if (retry && _canRetry)
+                if (retry && _canRetry && !Finished)
                 {
                     CurrentStatus = UninstallStatus.Waiting;
                     _canRetry = false;
