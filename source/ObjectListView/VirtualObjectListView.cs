@@ -394,8 +394,14 @@ namespace BrightIdeasSoftware
 
                 // Get around the 'private' marker on 'virtualListSize' field using reflection
                 if (virtualListSizeFieldInfo == null) {
-                    virtualListSizeFieldInfo = typeof(ListView).GetField("virtualListSize", BindingFlags.NonPublic | BindingFlags.Instance);
+                    virtualListSizeFieldInfo = FindVirtualListSizeField();
                     Debug.Assert(virtualListSizeFieldInfo != null);
+                }
+
+                // Without the field the base class can only be told through its property, which also sets the item count
+                if (virtualListSizeFieldInfo == null) {
+                    base.VirtualListSize = value;
+                    return;
                 }
 
                 // Set the base class private field so that it keeps on working
@@ -407,6 +413,16 @@ namespace BrightIdeasSoftware
             }
         }
         static private FieldInfo virtualListSizeFieldInfo;
+
+        /// <summary>
+        /// Find the private field of ListView that holds the virtual list size.
+        /// .NET Framework names it "virtualListSize", .NET names it "_virtualListSize".
+        /// </summary>
+        private static FieldInfo FindVirtualListSizeField() {
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            return typeof(ListView).GetField("_virtualListSize", flags)
+                   ?? typeof(ListView).GetField("virtualListSize", flags);
+        }
 
         #endregion
 
