@@ -365,14 +365,22 @@ namespace UninstallTools
         public static bool IsSystemDirectory(DirectoryInfo dir)
         {
             return PathTools.IsDriveRoot(dir.FullName)
-                   || (dir.Attributes & FileAttributes.System) == FileAttributes.System
+                   || HasSystemAttribute(dir)
                    || dir.FullName.StartsWith(WindowsDirectory, StringComparison.OrdinalIgnoreCase)
                    || _downloadsDir != null && dir.FullName.StartsWith(_downloadsDir, StringComparison.OrdinalIgnoreCase)
                    || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));
         }
 
+        // The attributes of a path that does not exist are -1, which has every bit set. Such a path is judged by its text only.
+        private static bool HasSystemAttribute(DirectoryInfo dir)
+        {
+            var attributes = dir.Attributes;
+            return (int)attributes != -1 && (attributes & FileAttributes.System) == FileAttributes.System;
+        }
+
         /// <summary>
         ///     Check if dir is a system directory and should be left alone.
+        ///     A folder that does not exist is checked by its path only: the Windows directory, the downloads folder and reserved folder names.
         /// </summary>
         public static bool IsSystemDirectory(string installLocation)
         {
