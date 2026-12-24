@@ -181,6 +181,12 @@ namespace UninstallTools
 
         public static bool ScanSteam { get; set; } = true;
         public static bool ScanStoreApps { get; set; } = true;
+
+        /// <summary>
+        /// List Store apps of all users, not only of the account that runs BCU. Needs administrator rights,
+        /// without them the scan falls back to the current user and says so.
+        /// </summary>
+        public static bool ScanStoreAppsAllUsers { get; set; } = true;
         public static bool ScanOculus { get; set; } = true;
         public static bool ScanWinFeatures { get; set; } = true;
         public static bool ScanWinUpdates { get; set; } = true;
