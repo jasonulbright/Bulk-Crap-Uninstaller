@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Pass the release tag name to the winget publish workflow through an environment variable instead of expanding it inside the script. A test rejects event expressions inside workflow script lines.
 - Treat an install location that is a junction or symbolic link as weak (#133).
 - Fix the registry path of the Store app key in RegisteredApplications and two malformed UserAssist GUIDs (#132).
 - Treat an install location as weak when another application has its install location or uninstaller inside of it (#131).
