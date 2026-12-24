@@ -10,6 +10,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Klocman.Extensions;
 using Klocman.Tools;
+using UninstallTools.Winget;
 
 namespace UninstallTools.Factory.InfoAdders
 {
@@ -54,6 +55,10 @@ namespace UninstallTools.Factory.InfoAdders
 
         public static UninstallerType GetUninstallerType(string uninstallString)
         {
+            // Detect the command that winget registers for portable packages
+            if (WingetUninstallString.TryGetProductCode(uninstallString, out _))
+                return UninstallerType.Winget;
+
             // Detect MSI / Windows installer based on the uninstall string
             // e.g. "C:\ProgramData\Package Cache\{33d1fd90-4274-48a1-9bc1-97e33d9c2d6f}\vcredist_x86.exe"  /uninstall
             if (ApplicationEntryTools.PathPointsToMsiExec(uninstallString) || uninstallString.ContainsAll(
