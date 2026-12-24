@@ -60,6 +60,27 @@ namespace BulkCrapUninstaller.Forms
 
         public IEnumerable<IJunkResult> SelectedJunk => _listViewWrapper.CheckedObjects;
 
+        /// <summary>
+        /// Esc closes the window like the Cancel button and discards the scan results.
+        /// It is also the natural key for dropping a row selection, so ask first if rows are selected.
+        /// An open drop-down handles Esc itself, so it is left alone.
+        /// </summary>
+        internal static bool ShouldConfirmEscape(int selectedRowCount, bool dropDownOpen = false)
+        {
+            return selectedRowCount > 0 && !dropDownOpen;
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Escape && ShouldConfirmEscape(objectListViewMain.SelectedObjects.Count, comboBoxChecker.DroppedDown)
+                && !MessageBoxes.ConfirmCloseJunkWindow(this))
+            {
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private void buttonAccept_Click(object sender, EventArgs e)
         {
             Enabled = false;
