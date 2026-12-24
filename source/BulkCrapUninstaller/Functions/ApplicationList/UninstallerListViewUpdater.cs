@@ -97,8 +97,38 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             : _listView.SelectedObjects.Count;
 
         public IEnumerable<ApplicationUninstallerEntry> SelectedUninstallers => _listView.ListView.CheckBoxes
-            ? _listView.ListView.GetAllObjectsWithMappedCheckState(CheckState.Checked).Cast<ApplicationUninstallerEntry>().Where(e => e != null && AllUninstallers.Contains(e))
+            ? CombineCheckedEntries(
+                    _listView.ListView.GetAllObjectsWithMappedCheckState(CheckState.Checked).Cast<ApplicationUninstallerEntry>(),
+                    FilteredUninstallers,
+                    _listView.CheckedObjects)
+                .Where(e => AllUninstallers.Contains(e))
             : _listView.SelectedObjects.Where(e => e != null);
+
+        /// <summary>
+        /// Get the checked entries from the two places that hold check state.
+        /// The rows in the list say what the user sees, so they decide for every entry that is shown.
+        /// The remembered check state is used only for entries that the current filter hides.
+        /// </summary>
+        /// <param name="rememberedChecked">Entries that the list remembers as checked, shown or hidden.</param>
+        /// <param name="shownEntries">Entries that have a row in the list now.</param>
+        /// <param name="shownChecked">Entries whose row is checked now.</param>
+        internal static List<ApplicationUninstallerEntry> CombineCheckedEntries(
+            IEnumerable<ApplicationUninstallerEntry> rememberedChecked,
+            IEnumerable<ApplicationUninstallerEntry> shownEntries,
+            IEnumerable<ApplicationUninstallerEntry> shownChecked)
+        {
+            var shown = new HashSet<ApplicationUninstallerEntry>(shownEntries.Where(e => e != null));
+            var result = new List<ApplicationUninstallerEntry>();
+            var added = new HashSet<ApplicationUninstallerEntry>();
+
+            foreach (var entry in shownChecked.Concat(rememberedChecked.Where(e => !shown.Contains(e))))
+            {
+                if (entry != null && added.Add(entry))
+                    result.Add(entry);
+            }
+
+            return result;
+        }
 
         public void Dispose()
         {
