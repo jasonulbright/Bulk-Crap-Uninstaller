@@ -142,6 +142,14 @@ namespace Klocman.Tools
         public static void ExportRegistryStringValues(string outputFileName, string containingKeyPath,
             params KeyValuePair<string, string>[] values)
         {
+            File.WriteAllText(outputFileName, CreateStringValuesExport(containingKeyPath, values), Encoding.Unicode);
+        }
+
+        /// <summary>
+        /// Create the text of a .reg file with the specified unescaped string values.
+        /// </summary>
+        public static string CreateStringValuesExport(string containingKeyPath, params KeyValuePair<string, string>[] values)
+        {
             var builder = new StringBuilder();
             builder.AppendLine(@"Windows Registry Editor Version 5.00");
             foreach (var value in values)
@@ -149,11 +157,26 @@ namespace Klocman.Tools
                 builder.AppendLine();
                 builder.AppendFormat(@"[{0}]", containingKeyPath);
                 builder.AppendLine();
-                builder.AppendFormat("\"{0}\"=\"{1}\"", value.Key, 
-                    (value.Value ?? string.Empty).Replace(@"\", @"\\").Replace("\"", "\\\""));
+                builder.AppendFormat("{0}=\"{1}\"", FormatRegValueName(value.Key), EscapeRegString(value.Value));
                 builder.AppendLine();
             }
-            File.WriteAllText(outputFileName, builder.ToString());
+            return builder.ToString();
+        }
+
+        /// <summary>
+        /// Escape a string for use between quotes in a .reg file.
+        /// </summary>
+        public static string EscapeRegString(string value)
+        {
+            return (value ?? string.Empty).Replace(@"\", @"\\").Replace("\"", "\\\"");
+        }
+
+        /// <summary>
+        /// Format a value name for a .reg file. The default value is written as @, any other name is quoted and escaped.
+        /// </summary>
+        public static string FormatRegValueName(string valueName)
+        {
+            return string.IsNullOrEmpty(valueName) ? "@" : "\"" + EscapeRegString(valueName) + "\"";
         }
 
         /// <exception cref="IOException">Registry export failed because of filesystem or permission error. </exception>
