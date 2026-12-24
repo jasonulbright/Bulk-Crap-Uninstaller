@@ -220,6 +220,27 @@ namespace BulkCrapUninstallerTests.Winget
         }
 
         [TestMethod]
+        public void StatusAspectGetter_ShowsTheRestartNoteOfACompletedUninstall()
+        {
+            var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry(), true, UninstallStatus.Completed)
+            {
+                CompletionNote = BulkUninstallEntry.ThrowIfWingetFailed(unchecked((int)0x8A150109u))
+            };
+
+            var text = (string)BulkUninstallTask.StatusAspectGetter(entry);
+
+            StringAssert.Contains(text, "restart", StringComparison.OrdinalIgnoreCase);
+        }
+
+        [TestMethod]
+        public void StatusAspectGetter_NoNote_ShowsOnlyTheStatus()
+        {
+            var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry(), true, UninstallStatus.Completed);
+
+            Assert.DoesNotContain(" - ", (string)BulkUninstallTask.StatusAspectGetter(entry));
+        }
+
+        [TestMethod]
         public void ThrowIfWingetFailed_UserScopePackageFromAdminProcess_ExplainsTheCause()
         {
             var ex = Assert.ThrowsExactly<IOException>(() => BulkUninstallEntry.ThrowIfWingetFailed(-1978335107));

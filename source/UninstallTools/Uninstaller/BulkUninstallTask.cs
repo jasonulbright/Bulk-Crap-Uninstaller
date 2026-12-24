@@ -99,6 +99,8 @@ namespace UninstallTools.Uninstaller
             var name = temp.CurrentStatus.GetLocalisedName();
             if (temp.CurrentError != null)
                 name = string.Concat(name, " - ", temp.CurrentError.Message);
+            else if (!string.IsNullOrEmpty(temp.CompletionNote))
+                name = string.Concat(name, " - ", temp.CompletionNote);
             return name;
         }
 
