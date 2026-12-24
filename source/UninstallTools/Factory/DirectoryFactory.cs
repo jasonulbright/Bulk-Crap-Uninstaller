@@ -170,6 +170,8 @@ namespace UninstallTools.Factory
                         return null;
                     }
                 }).Where(x => x != null)
+                // A drive root holding several applications is not a program files folder
+                .Where(x => !PathTools.IsDriveRoot(x))
                 .GroupBy(x => x.ToLowerInvariant())
                 // Select only groups with 2 or more hits
                 .Where(g => g.Take(2).Count() == 2)

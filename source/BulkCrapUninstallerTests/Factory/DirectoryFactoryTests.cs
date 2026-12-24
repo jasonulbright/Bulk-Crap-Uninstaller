@@ -69,7 +69,6 @@ namespace BulkCrapUninstallerTests.Factory
         }
 
         [TestMethod]
-        [Ignore("A drive root that holds two install locations is treated as a Program Files folder")]
         public void FindExtraPfDirectories_ApplicationsDirectlyOnDriveRoot_ReturnsNothing()
         {
             var root = Path.GetPathRoot(_tempDir);
