@@ -26,9 +26,49 @@ namespace BulkCrapUninstaller.Forms
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int OpenedTab { get { return tabControl.SelectedIndex; } set { tabControl.SelectedIndex = value; } }
 
+        private readonly TextBox _textBoxSearchUrl;
+
         public SettingsWindow()
         {
             InitializeComponent();
+
+            _textBoxSearchUrl = AddSearchUrlBox();
+        }
+
+        /// <summary>
+        ///     Add the box with the custom search address below the other boxes of the last tab.
+        ///     The control at the front is docked last, so it takes the place below the others.
+        /// </summary>
+        private TextBox AddSearchUrlBox()
+        {
+            var textBox = new TextBox
+            {
+                Name = "textBoxSearchUrl",
+                AccessibleName = Localisable.SettingsWindow_SearchUrl,
+                Dock = DockStyle.Top,
+                MaxLength = 2000
+            };
+            var groupBox = new GroupBox
+            {
+                Name = "groupBoxSearchUrl",
+                Text = Localisable.SettingsWindow_SearchUrl,
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = groupBox3.Margin,
+                Padding = groupBox3.Padding
+            };
+            groupBox.Controls.Add(textBox);
+
+            tabPageMisc.SuspendLayout();
+            tabPageMisc.Controls.Add(groupBox);
+            groupBox.BringToFront();
+            groupBox.TabIndex = tabPageMisc.Controls.Cast<Control>().Max(x => x.TabIndex) + 1;
+            // A larger font or a longer translation can make the boxes higher than the page
+            tabPageMisc.AutoScroll = true;
+            tabPageMisc.ResumeLayout(true);
+
+            return textBox;
         }
 
         protected override void OnLoad(EventArgs e)
@@ -54,6 +94,7 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(textBoxPostUninstall, x => x.ExternalPostCommands, this);
 
             _settings.BindControl(textBoxProgramFolders, x => x.FoldersCustomProgramDirs, this);
+            _settings.BindControl(_textBoxSearchUrl, x => x.MiscSearchEngineUrl, this);
             _settings.BindControl(checkBoxAutoInstallFolderDetect, x => x.FoldersAutoDetect, this);
             _settings.BindControl(checkBoxRemovable, x => x.FoldersScanRemovable, this);
             _settings.Subscribe((x, y) => checkBoxRemovable.Enabled = y.NewValue, x => x.FoldersAutoDetect, this);

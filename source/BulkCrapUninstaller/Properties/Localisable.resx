@@ -281,6 +281,10 @@ Warning: During update the folder "Update" and the file "Update.zip" inside of t
   <data name="MessageBoxes_ConfirmLowConfidenceQuestion_Details" xml:space="preserve">
     <value>Removing items marked with confidence lower than Good can be very dangerous! It is recommended that you verify that every single item is safe to delete.</value>
   </data>
+  <data name="SettingsWindow_SearchUrl" xml:space="preserve">
+    <value>Web search address (%s = application name, empty = Google)</value>
+    <comment>Title of the box with the custom address for the online search. Do not translate %s</comment>
+  </data>
   <data name="MessageBoxes_ConfirmCloseJunkWindow_Message" xml:space="preserve">
     <value>Close the window without removing anything?</value>
   </data>

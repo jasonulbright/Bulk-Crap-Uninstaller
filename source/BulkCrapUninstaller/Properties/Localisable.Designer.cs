@@ -1820,6 +1820,15 @@ namespace BulkCrapUninstaller.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Web search address (%s = application name, empty = Google).
+        /// </summary>
+        internal static string SettingsWindow_SearchUrl {
+            get {
+                return ResourceManager.GetString("SettingsWindow_SearchUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to x64.
         /// </summary>
         internal static string Str64Bit {
