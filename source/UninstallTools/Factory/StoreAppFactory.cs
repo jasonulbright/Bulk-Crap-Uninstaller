@@ -6,10 +6,10 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using Klocman.Native;
+using StoreApps;
 using Klocman.Tools;
 using UninstallTools.Properties;
 
@@ -35,48 +35,35 @@ namespace UninstallTools.Factory
                 .ToArray();
         }
 
+        /// <summary>
+        /// Problems found during the last scan, for example a timeout. Empty if the last scan was complete.
+        /// </summary>
+        public static IReadOnlyList<string> LastScanMessages { get; private set; } = Array.Empty<string>();
+
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
         {
             var results = new List<ApplicationUninstallerEntry>();
             if (!IsHelperAvailable()) return results;
 
-            var output = FactoryTools.StartHelperAndReadOutput(HelperPath, "/query");
-            if (string.IsNullOrEmpty(output)) return results;
+            var scan = StoreAppScan.Scan(args => FactoryTools.RunHelper(HelperPath, args, FactoryTools.DefaultHelperTimeout));
+            LastScanMessages = scan.Messages;
 
             var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
 
-            foreach (var data in FactoryTools.ExtractAppDataSetsFromHelperOutput(output))
+            foreach (var package in scan.Packages)
             {
-                if (!data.ContainsKey("InstalledLocation") || !Directory.Exists(data["InstalledLocation"])) continue;
+                if (string.IsNullOrEmpty(package.InstallPath) || !Directory.Exists(package.InstallPath)) continue;
 
-                var fullName = data["FullName"];
-                var separatorIndex = fullName.IndexOf("_", StringComparison.Ordinal);
-                var uninstallStr = $"\"{HelperPath}\" /uninstall \"{fullName}\"";
-                var isProtected = data.ContainsKey("IsProtected") && Convert.ToBoolean(data["IsProtected"], CultureInfo.InvariantCulture);
-                var result = new ApplicationUninstallerEntry
-                {
-                    Comment = fullName,
-                    CacheIdOverride = fullName,
-                    RatingId = separatorIndex >= 0 ? fullName.Substring(0, separatorIndex) : fullName,
-                    UninstallString = uninstallStr,
-                    QuietUninstallString = uninstallStr,
-                    RawDisplayName = string.IsNullOrEmpty(data["DisplayName"]) ? fullName : data["DisplayName"],
-                    Publisher = data["PublisherDisplayName"],
-                    IsValid = true,
-                    UninstallerKind = UninstallerType.StoreApp,
-                    InstallLocation = data["InstalledLocation"],
-                    InstallDate = Directory.GetCreationTime(data["InstalledLocation"]),
-                    IsProtected = isProtected,
-                    SystemComponent = isProtected
-                };
+                var result = CreateEntry(package, HelperPath, windowsPath);
+                result.InstallDate = Directory.GetCreationTime(package.InstallPath);
 
-                if (File.Exists(data["Logo"]))
+                if (File.Exists(package.LogoPath))
                 {
                     try
                     {
-                        result.DisplayIcon = data["Logo"];
-                        result.IconBitmap = DrawingTools.IconFromImage(new Bitmap(data["Logo"]));
+                        result.DisplayIcon = package.LogoPath;
+                        result.IconBitmap = DrawingTools.IconFromImage(new Bitmap(package.LogoPath));
                     }
                     catch
                     {
@@ -85,16 +72,41 @@ namespace UninstallTools.Factory
                     }
                 }
 
-                if (result.InstallLocation.StartsWith(windowsPath, StringComparison.InvariantCultureIgnoreCase))
-                {
-                    result.SystemComponent = true;
-                    //result.IsProtected = true;
-                }
-
                 results.Add(result);
             }
 
             return results;
+        }
+
+        /// <summary>
+        /// Create an entry from package data without reading the disk.
+        /// </summary>
+        internal static ApplicationUninstallerEntry CreateEntry(PackageRecord package, string helperPath, string windowsPath)
+        {
+            var fullName = package.FullName;
+            var separatorIndex = fullName.IndexOf("_", StringComparison.Ordinal);
+            var uninstallStr = $"\"{helperPath}\" /uninstall \"{fullName}\"";
+            var isProtected = package.Signature == PackageSignature.System;
+            var result = new ApplicationUninstallerEntry
+            {
+                Comment = fullName,
+                CacheIdOverride = fullName,
+                RatingId = separatorIndex >= 0 ? fullName.Substring(0, separatorIndex) : fullName,
+                UninstallString = uninstallStr,
+                QuietUninstallString = uninstallStr,
+                RawDisplayName = string.IsNullOrEmpty(package.DisplayName) ? fullName : package.DisplayName,
+                Publisher = package.PublisherDisplayName,
+                IsValid = true,
+                UninstallerKind = UninstallerType.StoreApp,
+                InstallLocation = package.InstallPath,
+                IsProtected = isProtected,
+                SystemComponent = isProtected
+            };
+
+            if (result.InstallLocation.StartsWith(windowsPath, StringComparison.InvariantCultureIgnoreCase))
+                result.SystemComponent = true;
+
+            return result;
         }
 
         public bool IsEnabled() => UninstallToolsGlobalConfig.ScanStoreApps;
