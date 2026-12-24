@@ -27,7 +27,24 @@ namespace UninstallTools.Controls
             Disposed += DisposeHandler;
         }
 
+        private const int BaseIconSize = 16;
+        private const int BaseDpi = 96;
+
         public ImageList IconList { get; private set; }
+
+        /// <summary>
+        /// DPI of the window that displays the icons. The icon list is created with a size scaled to this value.
+        /// </summary>
+        public int Dpi { get; set; } = BaseDpi;
+
+        /// <summary>
+        /// Size of a list icon at the given DPI. ImageList defaults to 16x16 regardless of DPI.
+        /// </summary>
+        public static Size GetIconSize(int dpi)
+        {
+            var side = (int)Math.Round(BaseIconSize * (double)Math.Max(dpi, BaseDpi) / BaseDpi);
+            return new Size(side, side);
+        }
 
         public object ColumnImageGetter(object rowObj)
         {
@@ -61,7 +78,7 @@ namespace UninstallTools.Controls
         /// <exception cref="PlatformNotSupportedException">The current platform is not supported.</exception>
         public void UpdateIconList(IEnumerable<ApplicationUninstallerEntry> objList)
         {
-            IconList = new ImageList();
+            IconList = new ImageList { ImageSize = GetIconSize(Dpi) };
             var windowsPath = Environment.GetFolderPath(Environment.SpecialFolder.System);
             IconList.Images.Add(ApplicationIconKey, SystemIcons.Application);
             IconList.Images.Add(InvalidIconKey, SystemIcons.Exclamation);
@@ -110,4 +127,4 @@ namespace UninstallTools.Controls
             return IconList.Images.Keys.Cast<string>().Any(x => x.Equals(key));
         }
     }
-}
+}
