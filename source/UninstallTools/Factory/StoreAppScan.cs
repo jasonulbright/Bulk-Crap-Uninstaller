@@ -26,17 +26,44 @@ namespace UninstallTools.Factory
         private const int BadArgumentsExitCode = 160;
 
         /// <summary>
-        /// Ask the helper for packages. The new JSON command is tried first, the original line based command is
-        /// used if the helper does not know it.
+        /// Ask the helper for packages. The newest command is tried first. An older helper that does not know
+        /// the command line is asked again with the commands it does know. If the helper is refused access to
+        /// the packages of other users, the current user is listed instead and a message says so.
         /// </summary>
+        /// <param name="allUsers">List the packages of all users.</param>
         /// <param name="runHelper">Runs the helper with the given arguments. Never called for a missing helper.</param>
-        public static StoreAppScanResult Scan(Func<string, FactoryTools.HelperRunResult> runHelper)
+        public static StoreAppScanResult Scan(bool allUsers, Func<string, FactoryTools.HelperRunResult> runHelper)
         {
             var result = new StoreAppScanResult();
 
-            var run = runHelper("query");
-            if (run.Started && run.Finished && run.ExitCode == BadArgumentsExitCode && !StoreAppProtocol.IsProtocolOutput(run.Output))
-                run = runHelper("/query");
+            string[] commands = allUsers ? ["query --scope all", "query", "/query"] : ["query", "/query"];
+            var restrictedToCurrentUser = false;
+            FactoryTools.HelperRunResult run = null;
+
+            foreach (var command in commands)
+            {
+                run = runHelper(command);
+
+                var isProtocol = StoreAppProtocol.IsProtocolOutput(run.Output);
+                if (run.Started && run.Finished && !isProtocol && run.ExitCode == BadArgumentsExitCode)
+                    continue; // The helper does not know this command
+
+                if (run.Started && run.Finished && isProtocol && run.ExitCode != 0 && command.Contains("--scope all"))
+                {
+                    var error = StoreAppProtocol.Read(run.Output).Error;
+                    if (error?.Kind == "AccessDenied")
+                    {
+                        restrictedToCurrentUser = true;
+                        Trace.TraceWarning("Store app helper was denied access to the packages of other users");
+                        continue;
+                    }
+                }
+
+                break;
+            }
+
+            if (restrictedToCurrentUser && run.Started && run.Finished && run.ExitCode == 0)
+                result.Messages.Add(Localisation.StoreApps_ScanCurrentUserOnly);
 
             if (!run.Started)
                 return result;
