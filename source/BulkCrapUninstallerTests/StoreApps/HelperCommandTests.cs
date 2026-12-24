@@ -1,3 +1,4 @@
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using StoreApps;
 
@@ -51,6 +52,50 @@ namespace BulkCrapUninstallerTests.StoreApps
 
             Assert.AreEqual(HelperVerb.Invalid, command.Verb);
             Assert.IsFalse(string.IsNullOrEmpty(command.Problem));
+        }
+
+        [TestMethod]
+        public void Parse_RemoveReadsNameScopeAndTimeout()
+        {
+            var command = HelperCommand.Parse(["remove", "--full-name", "A_1.0.0.0_x64__b", "--scope", "all", "--timeout-seconds", "90"]);
+
+            Assert.AreEqual(HelperVerb.Remove, command.Verb);
+            Assert.AreEqual("A_1.0.0.0_x64__b", command.FullName);
+            Assert.AreEqual(RemovalScope.AllUsers, command.RemovalScope);
+            Assert.AreEqual(TimeSpan.FromSeconds(90), command.Timeout);
+        }
+
+        [TestMethod]
+        public void Parse_RemoveDefaultsToTheCurrentUserAndTheDefaultTimeout()
+        {
+            var command = HelperCommand.Parse(["remove", "--full-name", "A_1.0.0.0_x64__b"]);
+
+            Assert.AreEqual(RemovalScope.CurrentUser, command.RemovalScope);
+            Assert.AreEqual(HelperCommand.DefaultRemovalTimeout, command.Timeout);
+        }
+
+        [TestMethod]
+        public void Parse_PlanUsesTheSameOptions()
+        {
+            var command = HelperCommand.Parse(["plan", "--full-name", "A_1.0.0.0_x64__b", "--scope", "user"]);
+
+            Assert.AreEqual(HelperVerb.Plan, command.Verb);
+            Assert.AreEqual(RemovalScope.CurrentUser, command.RemovalScope);
+        }
+
+        [TestMethod]
+        [DataRow(new[] { "remove" })]
+        [DataRow(new[] { "remove", "--scope", "all" })]
+        [DataRow(new[] { "remove", "--full-name" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--scope", "everyone" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "0" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "abc" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--timeout-seconds", "-5" })]
+        [DataRow(new[] { "remove", "--full-name", "A", "--deprovision-everything" })]
+        [DataRow(new[] { "plan" })]
+        public void Parse_RejectsInvalidRemoveCommandLines(string[] args)
+        {
+            Assert.AreEqual(HelperVerb.Invalid, HelperCommand.Parse(args).Verb);
         }
 
         [TestMethod]
