@@ -23,7 +23,13 @@ namespace BulkCrapUninstallerTests.Junk
             path != null && path.StartsWith(@"C:\", System.StringComparison.Ordinal) && path.Length > 3 ? ProgramFiles + @"\" + path.Substring(3) : path;
 
         private static ApplicationUninstallerEntry Target(string location) =>
-            new() { InstallLocation = location, DisplayName = "Test", SortedExecutables = string.IsNullOrEmpty(location) ? null : [Path.Combine(location, "app.exe")] };
+            new()
+            {
+                InstallLocation = location, DisplayName = "Test",
+                SortedExecutables = string.IsNullOrEmpty(location) ? null : [Path.Combine(location, "app.exe")],
+                // The uninstaller inside the folder is what makes the location trusted
+                UninstallString = string.IsNullOrEmpty(location) ? null : "\"" + Path.Combine(location, "unins000.exe") + "\""
+            };
 
         private static void AssertExplicit(IEnumerable<IJunkResult> results, int expectedCount)
         {

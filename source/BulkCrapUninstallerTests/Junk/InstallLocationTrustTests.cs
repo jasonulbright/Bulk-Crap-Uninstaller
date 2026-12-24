@@ -91,7 +91,8 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void Classify_SiblingFolders_AreNotContainers()
         {
-            var entry = Entry(@"C:\Program Files\Vendor\App", "App Name", @"C:\Program Files\Vendor\App\app.exe");
+            var entry = Entry(@"C:\Program Files\Vendor\App", "App Name");
+            entry.UninstallString = @"""C:\Program Files\Vendor\App\unins000.exe""";
             var other1 = Entry(@"C:\Program Files\Vendor\App2", "App2");
             var other2 = Entry(@"C:\Program Files\Vendor\App3", "App3");
 
@@ -99,11 +100,52 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
-        public void Classify_ProgramFilesFolderWithListedExecutable_IsStrong()
+        public void Classify_ProgramFilesFolderWithListedExecutable_IsWeak()
         {
+            // Executables are listed by scanning the install location, so they prove nothing about who owns it
             var entry = Entry(@"C:\Program Files\Some Folder", "Totally Different Name", @"C:\Program Files\Some Folder\bin\run.exe");
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(entry));
 
-            Assert.AreEqual(InstallLocationTrust.Strong, Classify(entry));
+            var contoso = Entry(@"C:\Program Files\Contoso", "Unrelated Name", @"C:\Program Files\Contoso\sub\a.exe");
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(contoso));
+        }
+
+        [TestMethod]
+        public void Classify_ProgramFilesFolderWithUninstallerInSubfolder_IsWeak()
+        {
+            var entry = Entry(@"C:\Program Files\Some Folder", "Totally Different Name");
+            entry.UninstallString = @"""C:\Program Files\Some Folder\bin\unins000.exe""";
+
+            Assert.AreEqual(InstallLocationTrust.Weak, Classify(entry));
+        }
+
+        [TestMethod]
+        [DataRow(@"D:\Stuff")]
+        [DataRow(@"D:\Stuff\")]
+        [DataRow(@"C:\Program Files")]
+        [DataRow(@"C:\Users\Test\Desktop")]
+        [DataRow(@"C:\Windows\Example")]
+        [DataRow(@"D:\Microsoft\Whatever")]
+        [DataRow(@"C:\Program Files\Common Files\Foo")]
+        [DataRow(@"C:\")]
+        [DataRow(@"\\server\share")]
+        public void LocationHasOwnershipEvidence_NotForShallowOrSharedLocations(string location)
+        {
+            var entry = Entry(location, "Stuff");
+            entry.UninstallString = "\"" + System.IO.Path.Combine(location, "unins000.exe") + "\"";
+
+            Assert.IsFalse(InstallLocationTrustClassifier.LocationHasOwnershipEvidence(entry, Env), location);
+        }
+
+        [TestMethod]
+        public void LocationHasOwnershipEvidence_DeepLocationWithUninstallerOrNameHasIt()
+        {
+            var withUninstaller = Entry(@"D:\Games\Whatever", "Something Else");
+            withUninstaller.UninstallString = @"""D:\Games\Whatever\bin\unins000.exe""";
+            Assert.IsTrue(InstallLocationTrustClassifier.LocationHasOwnershipEvidence(withUninstaller, Env));
+
+            Assert.IsTrue(InstallLocationTrustClassifier.LocationHasOwnershipEvidence(Entry(@"D:\Games\Whatever", "Whatever"), Env));
+            Assert.IsFalse(InstallLocationTrustClassifier.LocationHasOwnershipEvidence(Entry(@"D:\Games\Whatever", "Other"), Env));
         }
 
         [TestMethod]
@@ -212,13 +254,12 @@ namespace BulkCrapUninstallerTests.Junk
             var original = UninstallToolsGlobalConfig.CustomProgramFiles;
             try
             {
-                var entry = Entry(@"F:\MyApps\Foo", "Unrelated Thing", @"F:\MyApps\Foo\foo.exe");
+                var entry = Entry(@"F:\MyApps", "Unrelated Thing");
                 UninstallToolsGlobalConfig.CustomProgramFiles = null;
                 Assert.AreEqual(InstallLocationTrust.Weak, entry.GetInstallLocationTrust());
 
                 UninstallToolsGlobalConfig.CustomProgramFiles = [@"F:\MyApps"];
-                Assert.AreEqual(InstallLocationTrust.Strong, entry.GetInstallLocationTrust());
-                Assert.AreEqual(InstallLocationTrust.None, Entry(@"F:\MyApps").GetInstallLocationTrust());
+                Assert.AreEqual(InstallLocationTrust.None, entry.GetInstallLocationTrust());
 
                 // Prepared results are recomputed when the folders change
                 var all = new List<ApplicationUninstallerEntry> { entry };
