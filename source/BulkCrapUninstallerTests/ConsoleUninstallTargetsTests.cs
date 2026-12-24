@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using BCU_console;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -48,10 +51,80 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void NotRunReason_ExistsForProtectedAndInvalidOnly()
         {
-            StringAssert.Contains(UninstallTargets.NotRunReason(UninstallStatus.Protected), "--include-protected");
+            StringAssert.Contains(UninstallTargets.NotRunReason(UninstallStatus.Protected, null), "--include-protected");
             Assert.IsNotNull(UninstallTargets.NotRunReason(UninstallStatus.Invalid));
             Assert.IsNull(UninstallTargets.NotRunReason(UninstallStatus.Completed));
             Assert.IsNull(UninstallTargets.NotRunReason(UninstallStatus.Failed));
+        }
+
+        private static ApplicationUninstallerEntry ActiveRuntime()
+        {
+            if (!UninstallTools.Factory.ActiveRuntimeProtection.IsFrameworkDependent(RuntimeEnvironment.GetRuntimeDirectory()))
+                Assert.Inconclusive("The test host does not run on a shared .NET runtime.");
+
+            var version = Environment.Version;
+            var arch = RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+            var app = App($".NET runtime");
+            app.RawDisplayName = $"Microsoft .NET Runtime - {version.Major}.{version.Minor}.{version.Build} ({arch})";
+            return app;
+        }
+
+        [TestMethod]
+        public void OwnRuntime_IsNeverRun_EvenWithIncludeProtected()
+        {
+            var runtime = ActiveRuntime();
+
+            Assert.AreEqual(UninstallStatus.Protected, UninstallTargets.InitialStatus(runtime, true));
+            Assert.AreEqual(UninstallStatus.Protected, UninstallTargets.InitialStatus(runtime, false));
+            StringAssert.Contains(UninstallTargets.NotRunReason(UninstallStatus.Protected, runtime), ".NET runtime");
+            Assert.IsFalse(UninstallTargets.NotRunReason(UninstallStatus.Protected, runtime).Contains("Pass --include-protected"));
+        }
+
+        [TestMethod]
+        public void OwnInstallation_IsNeverRun_EvenWithIncludeProtected()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "own-installation", "BCU");
+            var app = App("Bulk Crap Uninstaller");
+            app.InstallLocation = root;
+            var folder = Path.Combine(root, "win-x64");
+
+            Assert.IsNotNull(UninstallTargets.OwnProcessReason(app, folder));
+            Assert.IsNotNull(UninstallTargets.OwnProcessReason(app, root));
+            Assert.IsNull(UninstallTargets.OwnProcessReason(app, Path.Combine(Path.GetTempPath(), "bcu-fixtures", "other")));
+            Assert.IsNull(UninstallTargets.OwnProcessReason(app, root + "2"));
+        }
+
+        [TestMethod]
+        public void OwnInstallation_DriveRootAndProgramFilesFolder_AreNotTakenForTheInstallation()
+        {
+            var app = App("Something");
+            var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+
+            app.InstallLocation = Path.GetPathRoot(programFiles);
+            Assert.IsNull(UninstallTargets.OwnProcessReason(app, Path.Combine(programFiles, "BCU")));
+            app.InstallLocation = programFiles;
+            Assert.IsNull(UninstallTargets.OwnProcessReason(app, Path.Combine(programFiles, "BCU")));
+        }
+
+        [TestMethod]
+        public void PreRunLines_NameWhatWillNotRun_AndTheProtectedOnesThatWill()
+        {
+            var apps = new[]
+            {
+                App("plain"), App("guarded", isProtected: true), App("broken", isValid: false), App("pinned", isProtected: true)
+            };
+
+            var withFlag = UninstallTargets.PreRunLines(UninstallTargets.Create(apps, true)).ToArray();
+            var withoutFlag = UninstallTargets.PreRunLines(UninstallTargets.Create(apps, false)).ToArray();
+
+            CollectionAssert.AreEqual(new[]
+            {
+                "Protected, will run: guarded", "Will not run, Invalid: broken", "Protected, will run: pinned"
+            }, withFlag);
+            CollectionAssert.AreEqual(new[]
+            {
+                "Will not run, Protected: guarded", "Will not run, Invalid: broken", "Will not run, Protected: pinned"
+            }, withoutFlag);
         }
 
         [TestMethod]

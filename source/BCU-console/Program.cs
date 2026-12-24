@@ -111,7 +111,7 @@ Selection options (list, uninstall and junk scan; all that are given must match;
                             components, applications that Windows or another application needs, and entries
                             that their installer marks as protected). The BCU window skips these unless
                             ""Disable protection"" is on, and so does the console unless this option is given.
-                            An application with an invalid uninstaller is never run. Both are listed as
+                            An application with an invalid uninstaller is never run, and neither is the .NET runtime that the console runs on or the installation it runs from, also with this option. Both are listed as
                             Protected or Invalid, with the reason, in the output and count as not completed.
 
 Backup (uninstall with /J, junk remove):
@@ -636,8 +636,8 @@ Exit codes:
                           string.Join("; ", apps.Select(x => x.DisplayName)));
 
             var targets = UninstallTargets.Create(apps, args.IncludeProtected);
-            foreach (var skipped in targets.Where(x => x.CurrentStatus != UninstallStatus.Waiting))
-                Console.WriteLine($"Will not run, {skipped.CurrentStatus}: {skipped.UninstallerEntry.DisplayName}");
+            foreach (var line in UninstallTargets.PreRunLines(targets))
+                Console.WriteLine(line);
 
             if (!isDryRun)
                 Console.WriteLine(@"These applications will now be uninstalled PERMANENTLY, except the ones listed above as ""Will not run"".");
@@ -684,7 +684,7 @@ Exit codes:
             {
                 DisplayName = x.UninstallerEntry.DisplayName,
                 Status = x.CurrentStatus.ToString(),
-                Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus)
+                Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry)
             }).ToList();
 
             if (_cancelRequested)
