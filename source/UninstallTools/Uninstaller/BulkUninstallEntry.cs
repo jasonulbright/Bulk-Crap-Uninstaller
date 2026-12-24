@@ -64,7 +64,7 @@ namespace UninstallTools.Uninstaller
         ///     Message for a completed uninstall that needs the user to act, for example to restart the computer.
         ///     Null if there is nothing to add.
         /// </summary>
-        public string CompletionNote { get; private set; }
+        public string CompletionNote { get; internal set; }
 
         public UninstallStatus CurrentStatus { get; private set; }
 
