@@ -159,8 +159,9 @@ Output:
  error. Redirected output is UTF-8 without a byte order mark.
 
 Administrator rights:
- help, --version, list, export, ""junk scan"", ""junk remove --orphans --dry-run"" and ""uninstall"" with /N work
- without elevation. Without
+ help, --version, list, export, ""junk scan"", ""junk remove --orphans --dry-run"" and ""uninstall"" with /N start
+ without elevation, but the helper programs ScriptHelper.exe and StoreAppHelper.exe request elevation, so
+ without it those sources fail and ""junk remove"" (also --dry-run) exits with 6. Without
  elevation some applications and details cannot be read, so the list can be incomplete (a note is
  printed and the JSON field ""Elevated"" is false). ""uninstall"" (without /N) and ""junk remove""
  (without --dry-run) need an elevated prompt. Ctrl+C cancels: waiting uninstallers are skipped, running ones finish.
@@ -777,7 +778,7 @@ Exit codes:
 
             if (isRemove && !args.DryRun && !_isElevated)
                 return Fail("junk", ExitCodes.NotElevated,
-                    "\"junk remove\" needs administrator rights. Start BCU-console from an elevated prompt. \"junk scan\" and \"junk remove --dry-run\" work without elevation.");
+                    "\"junk remove\" needs administrator rights. Start BCU-console from an elevated prompt. \"junk scan\" and \"junk remove --dry-run\" also need an elevated prompt when a helper program (ScriptHelper.exe, StoreAppHelper.exe) can not start without it (exit code 6).");
 
             UninstallList list = null;
             AppFilter filter = null;
@@ -884,12 +885,13 @@ Exit codes:
 
             if (!isRemove)
             {
-                report.Items = JunkExecutor.Scan(found, level, installed);
+                report.Items = JunkExecutor.Scan(found, level, installed, args.Orphans);
                 return FinishJunk(report, ExitCodes.Success);
             }
 
             var options = JunkOptions(args, level);
             options.Installed = installed.ToList();
+            options.CheckRegistryReferences = args.Orphans;
             report.Items = JunkExecutor.Run(found, options, () => _cancelRequested, out var cancelled);
             if (!args.DryRun && !args.NoBackup && report.Items.Any(x => x.Status == JunkStatus.Deleted))
                 report.BackupDirectory = options.BackupDirectory;

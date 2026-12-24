@@ -66,6 +66,9 @@ namespace BulkCrapUninstallerTests
             InstalledGuard.ValueData = _ => null;
             _savedKeyData = InstalledGuard.KeyData;
             InstalledGuard.KeyData = _ => null;
+            _savedValueSource = RegistryReferences.ValueSource;
+            RegistryReferences.ValueSource = () => Array.Empty<string>();
+            RegistryReferences.ResetCache();
             _savedCanBackUp = InstalledGuard.CanBackUpValue;
             InstalledGuard.CanBackUpValue = _ => true;
             // The fixture folder stands in for a program root, wherever the temporary folder of this computer is
@@ -75,6 +78,7 @@ namespace BulkCrapUninstallerTests
         }
 
         private Func<RegistryValueJunk, bool> _savedCanBackUp;
+        private Func<IEnumerable<string>> _savedValueSource;
         private IReadOnlyList<string> _savedProgramRoots;
         private IReadOnlyList<string> _savedPackageRoots;
 
@@ -87,6 +91,8 @@ namespace BulkCrapUninstallerTests
             InstalledGuard.ValueData = _savedValueData;
             InstalledGuard.KeyData = _savedKeyData;
             InstalledGuard.CanBackUpValue = _savedCanBackUp;
+            RegistryReferences.ValueSource = _savedValueSource;
+            RegistryReferences.ResetCache();
             InstalledGuard.ProgramRoots = _savedProgramRoots;
             InstalledGuard.PackageRoots = _savedPackageRoots;
             if (Directory.Exists(_dir))
@@ -243,7 +249,7 @@ namespace BulkCrapUninstallerTests
                 UninstallStatus.Protected, UninstallStatus.Invalid, UninstallStatus.Waiting
             };
             var entries = statuses
-                .Select(s => Result(new ApplicationUninstallerEntry { DisplayName = s.ToString() }, s))
+                .Select(s => Result(new ApplicationUninstallerEntry { DisplayName = s.ToString(), RegistryPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Fake\" + s }, s))
                 .ToList();
 
             var result = JunkExecutor.UninstalledEntries(entries, Verifier(), out var notVerified);
@@ -275,13 +281,27 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void UninstalledEntries_EntryWithoutRegistryKey_NeedsNoKeyCheck()
+        public void UninstalledEntries_EntryWithNoProofAtAll_IsNeverOffered()
         {
             var entry = new ApplicationUninstallerEntry { DisplayName = "Portable" };
 
-            var result = JunkExecutor.UninstalledEntries(new[] { Result(entry) }, Verifier(keyExists: true), out _);
+            var result = JunkExecutor.UninstalledEntries(new[] { Result(entry) }, Verifier(keyExists: false), out var notVerified);
 
-            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notVerified.Single(), "nothing proves");
+        }
+
+        [TestMethod]
+        public void UninstalledEntries_InstallFolderGone_IsAPositiveSignal()
+        {
+            var entry = new ApplicationUninstallerEntry { DisplayName = "Portable", InstallLocation = Path.Combine(_dir, "Gone") };
+            var verifier = Verifier();
+            verifier.DirectoryExists = _ => false;
+
+            Assert.AreEqual(1, JunkExecutor.UninstalledEntries(new[] { Result(entry) }, verifier, out _).Count);
+
+            verifier.DirectoryExists = _ => true;
+            Assert.AreEqual(0, JunkExecutor.UninstalledEntries(new[] { Result(entry) }, verifier, out _).Count);
         }
 
         [TestMethod]
@@ -1435,6 +1455,75 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(
                 Enumerable.Repeat(JunkStatus.Protected, 16).Concat(Enumerable.Repeat(JunkStatus.WouldDelete, 3)).ToArray(),
                 report.Select(x => x.Status).ToArray(), string.Join("; ", report.Select(x => x.Item + "=" + x.Status)));
+        }
+
+        [TestMethod]
+        public void IsReferenced_FolderNamedOrHoldingANamedPath_WholeSegmentsOnly()
+        {
+            Environment.SetEnvironmentVariable("BCU_TEST_ROOT", @"C:\Program Files\Expanded");
+            try
+            {
+                var index = new RegistryReferences(new[]
+                {
+                    @"C:\Program Files\Tableau\Drivers\", @"""C:\Program Files\Quoted App\app.exe"" /run",
+                    @"%BCU_TEST_ROOT%\bin", "not a path", ""
+                });
+
+                Assert.IsTrue(index.IsReferenced(@"C:\Program Files\Tableau"));
+                Assert.IsTrue(index.IsReferenced(@"c:\program files\TABLEAU\drivers"));
+                Assert.IsTrue(index.IsReferenced(@"C:\Program Files\Quoted App"));
+                Assert.IsTrue(index.IsReferenced(@"C:\Program Files\Expanded"));
+                Assert.IsFalse(index.IsReferenced(@"C:\Program Files\Tab"));
+                Assert.IsFalse(index.IsReferenced(@"C:\Program Files\Tableau Other"));
+                Assert.IsFalse(index.IsReferenced(@"C:\Program Files\Tableau\Drivers\Sub"));
+            }
+            finally { Environment.SetEnvironmentVariable("BCU_TEST_ROOT", null); }
+        }
+
+        [TestMethod]
+        public void Run_OrphanFolderThatARegistryValuePointsInto_IsProtected_OnlyWhenChecked()
+        {
+            // Reproduction: HKLM\SOFTWARE\Tableau\Directories names Program Files\Tableau\Drivers, yet Tableau was listed
+            UseProgramRoots("Program Files");
+            var referenced = Directory.CreateDirectory(Path.Combine(_dir, @"Program Files\Tableau"));
+            var free = Directory.CreateDirectory(Path.Combine(_dir, @"Program Files\Gone Vendor"));
+            RegistryReferences.ValueSource = () => new[] { Path.Combine(referenced.FullName, @"Drivers\") };
+            RegistryReferences.ResetCache();
+            var items = new IJunkResult[] { Scored(new FileSystemJunk(referenced, null, null)), Scored(new FileSystemJunk(free, null, null)) };
+
+            var options = Options(ConfidenceLevel.Unknown, dryRun: true);
+            options.CheckRegistryReferences = true;
+            var checkedRun = JunkExecutor.Run(items, options, () => false, out _);
+            var scan = JunkExecutor.Scan(items, ConfidenceLevel.Unknown, null, true);
+            var unchecked_ = JunkExecutor.Run(items, Options(ConfidenceLevel.Unknown, dryRun: true), () => false, out _);
+
+            CollectionAssert.AreEqual(new[] { JunkStatus.Protected, JunkStatus.WouldDelete }, checkedRun.Select(x => x.Status).ToArray());
+            StringAssert.Contains(checkedRun[0].Error, "referenced by registry");
+            Assert.AreEqual(JunkStatus.Protected, scan[0].Status);
+            Assert.AreEqual(JunkStatus.WouldDelete, unchecked_[0].Status);
+        }
+
+        private sealed class PermanentFolderJunk : FileSystemJunk
+        {
+            public PermanentFolderJunk(DirectoryInfo path) : base(path, null, null) { }
+            public override void Delete() => ((DirectoryInfo)Path).Delete(true);
+        }
+
+        [TestMethod]
+        public void Run_ChildOfADeletedFolderAndAnItemAlreadyGone_AreSkipped_NotFailed()
+        {
+            UseProgramRoots("Program Files");
+            var parent = Directory.CreateDirectory(Path.Combine(_dir, @"Program Files\Gone Vendor"));
+            var child = Directory.CreateDirectory(Path.Combine(parent.FullName, "Cache"));
+            var missing = new DirectoryInfo(Path.Combine(_dir, @"Program Files\Never Existed"));
+            var items = new IJunkResult[]
+            {
+                Scored(new PermanentFolderJunk(parent)), Scored(new PermanentFolderJunk(child)), Scored(new PermanentFolderJunk(missing))
+            };
+
+            var report = JunkExecutor.Run(items, Options(ConfidenceLevel.Unknown, backup: false), () => false, out _);
+
+            CollectionAssert.AreEqual(new[] { JunkStatus.Deleted, JunkStatus.Skipped, JunkStatus.Skipped }, report.Select(x => x.Status).ToArray());
         }
 
         [TestMethod]

@@ -87,7 +87,7 @@ namespace BCU_console
         /// <summary>Why the confidence is what it is, one entry per scoring rule that applied.</summary>
         public List<string> Reasons { get; set; } = new();
 
-        /// <summary>Found, WouldDelete, Deleted, Failed or Protected.</summary>
+        /// <summary>Found, WouldDelete, Deleted, Failed, Protected or Skipped (already removed).</summary>
         public string Status { get; set; }
 
         public string Error { get; set; }
@@ -112,6 +112,7 @@ namespace BCU_console
         public const string Deleted = "Deleted";
         public const string Failed = "Failed";
         public const string Protected = "Protected";
+        public const string Skipped = "Skipped";
     }
 
     internal sealed class UninstallEnvelope : Envelope

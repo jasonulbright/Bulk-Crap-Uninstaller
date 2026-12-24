@@ -30,6 +30,13 @@ namespace BCU_console
         ///     Null disables the check, which only the tests and the scan of a single application do.
         /// </summary>
         public IReadOnlyCollection<ApplicationUninstallerEntry> Installed { get; set; }
+
+        /// <summary>
+        ///     Keep a folder that a registry value points into. Set for the orphan scan, where no uninstall
+        ///     entry ties a folder to an application. Not set for the cleanup of an application that was just
+        ///     uninstalled, because its own leftover keys point into its folder.
+        /// </summary>
+        public bool CheckRegistryReferences { get; set; }
     }
 
     /// <summary>The checks that tell whether an uninstalled application is really gone. Replaced by fakes in tests.</summary>
@@ -53,6 +60,8 @@ namespace BCU_console
         public Func<Guid, bool> MsiProductExists { get; set; } = product => MsiTools.MsiEnumProducts().Any(x => x == product);
 
         public Func<string, bool> FileExists { get; set; } = File.Exists;
+
+        public Func<string, bool> DirectoryExists { get; set; } = Directory.Exists;
     }
 
     /// <summary>
@@ -121,6 +130,16 @@ namespace BCU_console
             }
 
             return false;
+        }
+
+        /// <summary>True when a registry value points to the folder, or to something below it.</summary>
+        public static bool IsReferencedByRegistry(IJunkResult junk, out string reason)
+        {
+            reason = null;
+            if (junk is not FileSystemJunk file || file.Path == null || !RegistryReferences.Current.IsReferenced(file.Path.FullName))
+                return false;
+            reason = "referenced by registry";
+            return true;
         }
 
         /// <summary>True when the two folders are the same, or one is inside the other, after resolving links.</summary>
@@ -303,14 +322,15 @@ namespace BCU_console
 
         /// <summary>Items at or above the minimum level, described, with protected ones marked.</summary>
         public static List<JunkItemReport> Scan(IEnumerable<IJunkResult> found, ConfidenceLevel minimumLevel,
-            IEnumerable<ApplicationUninstallerEntry> installed = null)
+            IEnumerable<ApplicationUninstallerEntry> installed = null, bool checkRegistryReferences = false)
         {
             var result = new List<JunkItemReport>();
             var index = installed == null ? null : new InstalledIndex(installed);
             foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= minimumLevel))
             {
                 var item = Describe(junk);
-                if (IsProtected(junk, out var reason) || BelongsToInstalledApplication(junk, index, out reason))
+                if (IsProtected(junk, out var reason) || BelongsToInstalledApplication(junk, index, out reason) ||
+                    (checkRegistryReferences && IsReferencedByRegistry(junk, out reason)))
                 {
                     item.Status = JunkStatus.Protected;
                     item.Error = "Protected: " + reason;
@@ -329,6 +349,7 @@ namespace BCU_console
             var result = new List<JunkItemReport>();
             string backupDirectory = null;
             var index = options.Installed == null ? null : new InstalledIndex(options.Installed);
+            var deletedPaths = new List<string>();
 
             foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel))
             {
@@ -342,7 +363,8 @@ namespace BCU_console
                 result.Add(item);
 
                 if (IsProtected(junk, out var reason) ||
-                    BelongsToInstalledApplication(junk, index, out reason))
+                    BelongsToInstalledApplication(junk, index, out reason) ||
+                    (options.CheckRegistryReferences && IsReferencedByRegistry(junk, out reason)))
                 {
                     item.Status = JunkStatus.Protected;
                     item.Error = "Protected: " + reason;
@@ -353,6 +375,19 @@ namespace BCU_console
                 {
                     item.Status = JunkStatus.WouldDelete;
                     continue;
+                }
+
+                // A child of a folder that was just recycled, or an item that is already gone, is not a failure
+                if (junk is FileSystemJunk gone && gone.Path != null)
+                {
+                    var full = gone.Path.FullName;
+                    if (deletedPaths.Any(d => full.StartsWith(d.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) ||
+                        (!Directory.Exists(full) && !File.Exists(full)))
+                    {
+                        item.Status = JunkStatus.Skipped;
+                        item.Error = "Already removed";
+                        continue;
+                    }
                 }
 
                 if (options.Backup && junk is RegistryValueJunk valueJunk && !InstalledGuard.CanBackUpValue(valueJunk))
@@ -382,6 +417,8 @@ namespace BCU_console
                 {
                     junk.Delete();
                     item.Status = JunkStatus.Deleted;
+                    if (junk is FileSystemJunk done && done.Path != null)
+                        deletedPaths.Add(done.Path.FullName);
                 }
                 catch (Exception ex)
                 {
@@ -424,28 +461,44 @@ namespace BCU_console
         }
 
         /// <summary>
-        ///     Null when the application is verifiably gone: its uninstall key does not exist, its MSI product is
-        ///     not enumerated, and its install folder no longer holds its uninstaller or main executable.
-        ///     Otherwise the first thing that still shows it is installed.
+        ///     Null when the application is verifiably gone: nothing shows it is installed, and at least one
+        ///     positive signal shows it was there and is not any more (its uninstall key is gone, its MSI product is
+        ///     gone, or its install folder, uninstaller or main executable is gone). An application with no such
+        ///     proof is never verified. Otherwise the first thing that still shows it is installed, or that no proof exists.
         /// </summary>
         public static string VerifyUninstalled(ApplicationUninstallerEntry entry, UninstallVerifier verifier)
         {
-            if (!string.IsNullOrEmpty(entry.RegistryPath) && verifier.RegKeyExists(entry))
-                return "its uninstall key still exists";
+            var proof = false;
+            if (!string.IsNullOrEmpty(entry.RegistryPath))
+            {
+                if (verifier.RegKeyExists(entry))
+                    return "its uninstall key still exists";
+                proof = true;
+            }
 
-            if (entry.BundleProviderKey != Guid.Empty && verifier.MsiProductExists(entry.BundleProviderKey))
-                return "its MSI product is still installed";
+            if (entry.BundleProviderKey != Guid.Empty)
+            {
+                if (verifier.MsiProductExists(entry.BundleProviderKey))
+                    return "its MSI product is still installed";
+                proof = true;
+            }
 
             var location = entry.InstallLocation;
             if (!string.IsNullOrWhiteSpace(location))
             {
                 foreach (var file in new[] { entry.UninstallerFullFilename, entry.GetSortedExecutables().FirstOrDefault() })
                 {
-                    if (!string.IsNullOrWhiteSpace(file) && Overlaps(file, location) && verifier.FileExists(file))
+                    if (string.IsNullOrWhiteSpace(file) || !Overlaps(file, location))
+                        continue;
+                    if (verifier.FileExists(file))
                         return $"\"{file}\" is still in its install folder";
+                    proof = true;
                 }
+
+                if (!verifier.DirectoryExists(location))
+                    proof = true;
             }
-            return null;
+            return proof ? null : "nothing proves that it is gone (no uninstall key, MSI product, install folder or tracked file)";
         }
 
         private static string EnsureDirectory(string directory)
