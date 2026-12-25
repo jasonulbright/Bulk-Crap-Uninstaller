@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using BCU_console;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -202,22 +204,168 @@ namespace BulkCrapUninstallerTests.Uninstaller
             }
         }
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        private static extern uint GetShortPathName(string lpszLongPath, StringBuilder lpszShortPath, uint cchBuffer);
+
+        private static void MakeJunction(string link, string target)
+        {
+            // A junction needs no privilege. The command only makes the link in the fixture folder.
+            using var mklink = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+                "/c mklink /J \"" + link + "\" \"" + target + "\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            });
+            mklink.WaitForExit();
+            Assert.AreEqual(0, mklink.ExitCode);
+        }
+
+        private static IEnumerable<string> OtherFormsOf(string folder)
+        {
+            var name = Path.GetFileName(folder);
+            yield return folder + "\\.";
+            yield return folder + "\\..\\" + name;
+            yield return folder + "\\.\\..\\" + name + "\\";
+            yield return folder.Replace('\\', '/');
+            yield return folder.Replace('\\', '/') + "/";
+            yield return "\\\\?\\" + folder;
+            yield return "\\\\.\\" + folder;
+            yield return folder + ".";
+            yield return folder + " ";
+            yield return folder + ". .\\";
+            yield return folder.ToUpperInvariant();
+            yield return "\"" + folder + "\\.\"";
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_OtherFormsOfAFolderOfWindowsOrOfTheUser_AreRefused()
+        {
+            foreach (var special in new[]
+                     {
+                         Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.ProgramFiles,
+                         Environment.SpecialFolder.Windows, Environment.SpecialFolder.LocalApplicationData
+                     })
+            {
+                var folder = Environment.GetFolderPath(special);
+                foreach (var form in OtherFormsOf(folder))
+                    Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.GetRefusalReason(form), form);
+            }
+
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            foreach (var form in new[]
+                     {
+                         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\..",
+                         Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) + "\\..",
+                         profile + "\\..",
+                         profile + "\\AppData\\Local\\Temp\\..\\.."
+                     })
+                Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.GetRefusalReason(form), form);
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_OtherFormsOfADriveRoot_AreRefused()
+        {
+            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            foreach (var form in new[] { windows + "\\..", windows + "\\..\\.", "C:/", "\\\\?\\C:\\", "\\\\?\\C:", "C:\\." })
+                Assert.AreEqual(SimpleDeleteGuard.DriveRootReason, SimpleDeleteGuard.GetRefusalReason(form), form);
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_ShortNameOfAFolderOfWindows_IsRefused()
+        {
+            var folder = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            var buffer = new StringBuilder(1024);
+            var length = GetShortPathName(folder, buffer, (uint)buffer.Capacity);
+            var shortName = buffer.ToString();
+            if (length == 0 || string.Equals(shortName, folder, StringComparison.OrdinalIgnoreCase))
+                Assert.Inconclusive("This volume has no short name for " + folder);
+
+            Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.GetRefusalReason(shortName), shortName);
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_OtherFormsOfAFolderOfApplications_AreRefused()
+        {
+            var container = CreatePortableApps();
+
+            foreach (var form in OtherFormsOf(container))
+                StringAssert.Contains(SimpleDeleteGuard.GetRefusalReason(form), "7-ZipPortable", form);
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_OtherFormsOfASingleApplicationFolder_AreNotRefused()
+        {
+            var application = CreateSingleApplication();
+
+            foreach (var form in OtherFormsOf(application))
+                Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(form), form);
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_PathThroughAJunctionToAFolderOfTheUser_IsRefused()
+        {
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var link = Path.Combine(_tempDir, "Users");
+            MakeJunction(link, Path.GetDirectoryName(profile));
+            try
+            {
+                var throughLink = Path.Combine(link, Path.GetFileName(profile));
+                Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.GetRefusalReason(throughLink));
+                Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.GetRefusalReason(throughLink + "\\Desktop\\.."));
+            }
+            finally
+            {
+                // Deletes the link only, not the folder that it points to
+                Directory.Delete(link);
+            }
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_SingleApplicationBelowAJunction_IsNotRefused()
+        {
+            var application = CreateSingleApplication();
+            var link = Path.Combine(_tempDir, "Link");
+            MakeJunction(link, _tempDir);
+            try
+            {
+                Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(Path.Combine(link, Path.GetFileName(application))));
+            }
+            finally
+            {
+                Directory.Delete(link);
+            }
+        }
+
+        [TestMethod]
+        [DataRow("Editor32", "Editor64")]
+        [DataRow("Editor.Updater", "Editor.Service")]
+        [DataRow("Editor x86", "Editor-x64")]
+        [DataRow("Editor_Helper", "Editor Tools")]
+        public void GetRefusalReason_PartsNamedAfterTheApplication_AreNotCounted(string first, string second)
+        {
+            var application = CreateFolderWithExecutable(_tempDir, "Editor", "editor.exe");
+            CreateFolderWithExecutable(application, first, "a.exe");
+            CreateFolderWithExecutable(application, second, "b.exe");
+
+            Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(application));
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_ApplicationsNamedAfterThePublisherFolder_AreCounted()
+        {
+            var publisher = Path.Combine(_tempDir, "Contoso");
+            CreateFolderWithExecutable(publisher, "Contoso Editor", "editor.exe");
+            CreateFolderWithExecutable(publisher, "Contoso Viewer", "viewer.exe");
+
+            Assert.IsNotNull(SimpleDeleteGuard.GetRefusalReason(publisher));
+        }
+
         [TestMethod]
         public void GetRefusalReason_Junction_IsRefused()
         {
             var target = CreateSingleApplication();
             var link = Path.Combine(_tempDir, "Link");
-            // A junction needs no privilege. The command only makes the link in the fixture folder.
-            using (var mklink = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
-                       "/c mklink /J \"" + link + "\" \"" + target + "\"")
-                   {
-                       UseShellExecute = false,
-                       CreateNoWindow = true
-                   }))
-            {
-                mklink.WaitForExit();
-                Assert.AreEqual(0, mklink.ExitCode);
-            }
+            MakeJunction(link, target);
 
             try
             {

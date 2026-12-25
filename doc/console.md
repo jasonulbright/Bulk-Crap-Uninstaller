@@ -167,7 +167,9 @@ An application that has no uninstaller (uninstaller type `SimpleDelete`) is remo
 - the root of a drive or of a share, or a path that is not a full path
 - a folder of Windows or of the user, for example Program Files or the user profile
 - a junction, a symbolic link or another reparse point
-- a folder that holds the folders of other applications: two or more subfolders with their own executable, or one more application beside the `App` and `Data` folders of a portable application. Subfolders with the names of application parts, for example `bin`, `x64`, `Tools` or `Updater`, are not counted.
+- a folder that holds the folders of other applications: two or more subfolders with their own executable, or one more application beside the `App` and `Data` folders of a portable application. Subfolders with the names of application parts, for example `bin`, `x64`, `Tools`, `Updater` or the application name with such a word (`Editor64`, `Editor.Updater`), are not counted.
+
+The path is resolved before the check: `.` and `..`, `/`, the `\\?\` prefix, dots and spaces at the end of a name, 8.3 short names and junctions on the way. The folder that holds a folder of the user, for example `Users` or `AppData`, is refused too.
 
 Such an application is printed before the run as `Will not run, Skipped: <name> (<reason>)`, also with `--include-protected`. In the results its status is `Skipped`, and `Error` holds the reason. It counts as not completed, as the other entries that do not run. Delete the folder of the single application by hand.
 
