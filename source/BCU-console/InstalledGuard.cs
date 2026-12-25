@@ -379,7 +379,7 @@ namespace BCU_console
             var belowSharedClass = false;
             // "Microsoft", "Windows" and "Windows NT" at the top of the software hive hold the items of every
             // application, so they name no owner
-            IEnumerable<string> parts = WindowsKeyParts(keyPath, out _)
+            IEnumerable<string> parts = ApplicationListEntry(keyPath) ?? WindowsKeyParts(keyPath, out _)
                                         ?? keyPath.Split('\\', StringSplitOptions.RemoveEmptyEntries);
             foreach (var part in parts.Select(x => x.Trim()))
             {
@@ -707,14 +707,65 @@ namespace BCU_console
         }
 
         /// <summary>
-        ///     True for a key that Windows shares between all applications, and for a key directly below one:
-        ///     "SOFTWARE\Microsoft", "SOFTWARE\Microsoft\Windows\CurrentVersion", and below them the lists of
-        ///     Windows ("App Paths", "Run", "Image File Execution Options") and the keys of Microsoft products
-        ///     ("Tracing", "Office"). Such a key is never the leftover of one application. A key deeper down, for
-        ///     example "App Paths\program.exe", can be one.
+        ///     The keys below "SOFTWARE\Microsoft" in which Windows records data of other applications. An item
+        ///     below one of them can be the leftover of an application of any publisher. Every other key below
+        ///     "SOFTWARE\Microsoft" belongs to Windows or to a Microsoft product.
         /// </summary>
-        public static bool IsSharedWindowsKey(string keyPath) =>
-            WindowsKeyParts(keyPath, out _) is { Length: <= 1 };
+        private static readonly string[][] ApplicationLists = new[]
+        {
+            @"Tracing",
+            @"RADAR\HeapLeakDetection\DiagnosedApplications",
+            @"Shared Tools\MSConfig\startupreg",
+            @"Shared Tools\MSConfig\startupfolder",
+            @"Internet Explorer\LowRegistry\Audio\PolicyConfig\PropertyStore",
+            @"Windows\Windows Error Reporting\LocalDumps",
+            @"Windows\CurrentVersion\App Paths",
+            @"Windows\CurrentVersion\Uninstall",
+            @"Windows\CurrentVersion\Run",
+            @"Windows\CurrentVersion\RunOnce",
+            @"Windows\CurrentVersion\Installer\Folders",
+            @"Windows\CurrentVersion\Installer\UserData",
+            @"Windows\CurrentVersion\Explorer\StartupApproved",
+            @"Windows\CurrentVersion\Explorer\UserAssist",
+            @"Windows\CurrentVersion\Explorer\FileExts",
+            @"Windows\CurrentVersion\Explorer\Browser Helper Objects",
+            @"Windows NT\CurrentVersion\Image File Execution Options",
+            @"Windows NT\CurrentVersion\AppCompatFlags"
+        }.Select(x => x.Split('\\')).ToArray();
+
+        /// <summary>
+        ///     For a key at or below one of the <see cref="ApplicationLists" />: the keys below the list. An empty
+        ///     array for the list itself. Null for every other key.
+        /// </summary>
+        internal static string[] ApplicationListEntry(string keyPath)
+        {
+            var segments = SoftwareSegments(keyPath);
+            if (segments == null || segments.Length < 2 || !segments[0].Trim().Equals("Microsoft", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            foreach (var list in ApplicationLists)
+            {
+                if (segments.Length > list.Length &&
+                    !list.Where((name, i) => !name.Equals(segments[i + 1].Trim(), StringComparison.OrdinalIgnoreCase)).Any())
+                    return segments.Skip(list.Length + 1).ToArray();
+            }
+            return null;
+        }
+
+        /// <summary>
+        ///     True for an item at or below "SOFTWARE\Microsoft" that is not an entry of one of the
+        ///     <see cref="ApplicationLists" />. Such an item belongs to Windows or to a Microsoft product
+        ///     ("SMS\Mobile Client", "Office\16.0", "Windows NT\CurrentVersion\Winlogon") and is never the leftover
+        ///     of another application. A list itself is such an item. A key below a list, and a value in or below
+        ///     a list, is not.
+        /// </summary>
+        public static bool IsSharedWindowsKey(string keyPath, bool isValue = false)
+        {
+            if (WindowsKeyParts(keyPath, out _) == null)
+                return false;
+            var entry = ApplicationListEntry(keyPath);
+            return entry == null || (entry.Length == 0 && !isValue);
+        }
 
         /// <summary>
         ///     The part of a registry path below HKLM\SOFTWARE or HKCU\SOFTWARE (and Wow6432Node), split in keys.
@@ -745,6 +796,10 @@ namespace BCU_console
             owner = null;
             var segments = SoftwareSegments(keyPath);
             if (segments == null || segments.Length == 0)
+                return false;
+
+            // The names of an entry of a list of Windows decide, not a vendor and product layout
+            if (ApplicationListEntry(keyPath) != null)
                 return false;
 
             var windowsParts = WindowsKeyParts(keyPath, out var isMicrosoftProductKey);

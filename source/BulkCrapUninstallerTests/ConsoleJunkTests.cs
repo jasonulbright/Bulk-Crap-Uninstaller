@@ -1370,6 +1370,27 @@ namespace BulkCrapUninstallerTests
         [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run")]
         [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options")]
         [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting")]
+        // Keys of Windows and of Microsoft products at any depth, with a name that is not the name of the application
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SMS\Mobile Client")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SMS\Mobile Client\Software Distribution")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\CCM\CcmExec")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\ConfigMgr10\AdminUI")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot")]
+        [DataRow(@"HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Outlook\Profiles")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\ClickToRun\Configuration")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\Zq")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\S-1-5-21-1")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages\Zq")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\Zq\Deep")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Zq Gone\Deep\Deeper")]
+        // The lists themselves
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\UserData")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\RADAR\HeapLeakDetection")]
         // Keys of installed Microsoft products
         [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Edge\Extensions")]
         [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Edge\Zq\Deep")]
@@ -1378,9 +1399,43 @@ namespace BulkCrapUninstallerTests
         [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Scooter Software\Beyond Compare 5")]
         public void Run_KeyOfWindowsOrOfAnInstalledMicrosoftProduct_IsProtected(string key)
         {
-            var report = DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }, MicrosoftApps);
+            var apps = MicrosoftApps.Concat(new[]
+            {
+                Installed("Configuration Manager Client", "Microsoft Corporation"),
+                Installed("Microsoft 365 Apps for enterprise - en-us", "Microsoft Corporation")
+            }).ToArray();
 
-            Assert.AreEqual(JunkStatus.Protected, report.Single().Status);
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)), Scored(new RegistryValueJunk(key, "ZqGone", null, null)) }, apps);
+
+            // A value in such a key is protected with the key, except in a list of Windows
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            if (InstalledGuard.ApplicationListEntry(key) == null)
+                Assert.AreEqual(JunkStatus.Protected, report[1].Status);
+        }
+
+        [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SMS\Mobile Client")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\Zq")]
+        public void Run_DeepKeyOfWindowsOrOfAMicrosoftProduct_IsProtected_WithAnyListOfApplications(string key)
+        {
+            Assert.AreEqual(JunkStatus.Protected, DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }).Single().Status);
+            Assert.AreEqual(JunkStatus.Protected,
+                DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }, Installed("Beyond Compare 5", "Scooter Software Inc.")).Single().Status);
+        }
+
+        [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\ZqGone Vendor\ZqGone Tool")]
+        [DataRow(@"HKEY_CURRENT_USER\Software\ZqGone Vendor\ZqGone Tool\Settings")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\ZqGone Vendor")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ZqGone Tool_is1")]
+        public void Run_KeyOfAnUninstalledThirdPartyApplication_IsNotProtected(string key)
+        {
+            var apps = MicrosoftApps.Append(Installed("Configuration Manager Client", "Microsoft Corporation")).ToArray();
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }, apps);
+
+            Assert.AreEqual(JunkStatus.WouldDelete, report.Single().Status, report.Single().Error);
         }
 
         [TestMethod]
@@ -1421,11 +1476,11 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void KeySegments_BelowTheMicrosoftKey_TheContainerNamesAreNoOwner()
         {
-            CollectionAssert.AreEqual(new[] { "Tracing", "ZqGone_RASAPI32" },
+            CollectionAssert.AreEqual(new[] { "ZqGone_RASAPI32" },
                 InstalledGuard.KeySegments(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Tracing\ZqGone_RASAPI32"));
-            CollectionAssert.AreEqual(new[] { "App Paths", "zqgone.exe" },
+            CollectionAssert.AreEqual(new[] { "zqgone.exe" },
                 InstalledGuard.KeySegments(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\zqgone.exe"));
-            CollectionAssert.AreEqual(new[] { "Image File Execution Options", "zqgone.exe" },
+            CollectionAssert.AreEqual(new[] { "zqgone.exe" },
                 InstalledGuard.KeySegments(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\zqgone.exe"));
             // Outside the software hive, and a vendor whose name only starts with Microsoft, nothing changes
             CollectionAssert.AreEqual(new[] { "Microsoft", "Office", "Updater" }, InstalledGuard.KeySegments(@"\Microsoft\Office\Updater"));
