@@ -13,7 +13,7 @@
 		<AssemblyTitle>Avalonia user interface for Bulk Crap Uninstaller</AssemblyTitle>
 		<ApplicationIcon>..\BulkCrapUninstaller\Resources\logo.ico</ApplicationIcon>
 
-		<!-- Runs without elevation. This build only reads the list of applications. -->
+		<!-- Runs without elevation. The list is read without it. An uninstall checks for administrator rights when it starts. -->
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 
 		<Nullable>enable</Nullable>
@@ -34,6 +34,8 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+		<!-- The uninstall service uses the target, wait and leftover guard code of the console program. -->
+		<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

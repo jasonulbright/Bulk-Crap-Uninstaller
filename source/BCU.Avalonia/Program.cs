@@ -19,6 +19,8 @@ namespace BCU.AvaloniaUI
 
             // The engine runs a scan on foreground threads and takes no cancellation token. Such a thread keeps
             // the process alive after the window closes. The scan only reads, so the process can end at once.
+            // The window does not close while an uninstall or a removal of leftovers runs. An uninstaller that
+            // was left running after a cancel is a process of its own and goes on.
             Environment.Exit(exitCode);
             return exitCode;
         }

@@ -797,5 +797,779 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Value_Empty", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall the selected applications. A confirmation shows first..
+        /// </summary>
+        public static string Command_UninstallTooltip {
+            get {
+                return ResourceManager.GetString("Command_UninstallTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall the selected applications with their quiet uninstallers where they exist. A confirmation shows first..
+        /// </summary>
+        public static string Command_UninstallQuietlyTooltip {
+            get {
+                return ResourceManager.GetString("Command_UninstallQuietlyTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select one or more applications first.
+        /// </summary>
+        public static string Command_SelectFirstTooltip {
+            get {
+                return ResourceManager.GetString("Command_SelectFirstTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An uninstall needs administrator rights. Start the program as administrator..
+        /// </summary>
+        public static string Uninstall_NeedsAdministrator {
+            get {
+                return ResourceManager.GetString("Uninstall_NeedsAdministrator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall.
+        /// </summary>
+        public static string Flow_AccessibleName {
+            get {
+                return ResourceManager.GetString("Flow_AccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall applications.
+        /// </summary>
+        public static string Flow_ConfirmTitle {
+            get {
+                return ResourceManager.GetString("Flow_ConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstalling.
+        /// </summary>
+        public static string Flow_RunningTitle {
+            get {
+                return ResourceManager.GetString("Flow_RunningTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall results.
+        /// </summary>
+        public static string Flow_ResultsTitle {
+            get {
+                return ResourceManager.GetString("Flow_ResultsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for leftovers.
+        /// </summary>
+        public static string Flow_LeftoverScanTitle {
+            get {
+                return ResourceManager.GetString("Flow_LeftoverScanTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leftovers.
+        /// </summary>
+        public static string Flow_LeftoversTitle {
+            get {
+                return ResourceManager.GetString("Flow_LeftoversTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Removing leftovers.
+        /// </summary>
+        public static string Flow_LeftoverRemovalTitle {
+            get {
+                return ResourceManager.GetString("Flow_LeftoverRemovalTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leftover results.
+        /// </summary>
+        public static string Flow_LeftoverResultsTitle {
+            get {
+                return ResourceManager.GetString("Flow_LeftoverResultsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Flow_Cancel {
+            get {
+                return ResourceManager.GetString("Flow_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Flow_Close {
+            get {
+                return ResourceManager.GetString("Flow_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the list before you continue. Only an application with the state "Will run" is uninstalled. A skipped application is never run..
+        /// </summary>
+        public static string Confirm_Intro {
+            get {
+                return ResourceManager.GetString("Confirm_Intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Selected applications.
+        /// </summary>
+        public static string Confirm_List {
+            get {
+                return ResourceManager.GetString("Confirm_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use quiet uninstallers where they exist.
+        /// </summary>
+        public static string Confirm_QuietChoice {
+            get {
+                return ResourceManager.GetString("Confirm_QuietChoice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A quiet uninstaller shows no dialogs. An application without one runs its own uninstaller with its dialogs..
+        /// </summary>
+        public static string Confirm_QuietHint {
+            get {
+                return ResourceManager.GetString("Confirm_QuietHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} will run, {1} skipped.
+        /// </summary>
+        public static string Confirm_Summary {
+            get {
+                return ResourceManager.GetString("Confirm_Summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall {0}.
+        /// </summary>
+        public static string Confirm_Start {
+            get {
+                return ResourceManager.GetString("Confirm_Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No selected application can be uninstalled..
+        /// </summary>
+        public static string Confirm_NothingToRun {
+            get {
+                return ResourceManager.GetString("Confirm_NothingToRun", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Will run.
+        /// </summary>
+        public static string Plan_WillRun {
+            get {
+                return ResourceManager.GetString("Plan_WillRun", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quiet.
+        /// </summary>
+        public static string Method_Quiet {
+            get {
+                return ResourceManager.GetString("Method_Quiet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loud.
+        /// </summary>
+        public static string Method_Loud {
+            get {
+                return ResourceManager.GetString("Method_Loud", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to winget.
+        /// </summary>
+        public static string Method_Winget {
+            get {
+                return ResourceManager.GetString("Method_Winget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Store removal.
+        /// </summary>
+        public static string Method_Store {
+            get {
+                return ResourceManager.GetString("Method_Store", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Folder delete.
+        /// </summary>
+        public static string Method_FolderDelete {
+            get {
+                return ResourceManager.GetString("Method_FolderDelete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string Reason_WithState {
+            get {
+                return ResourceManager.GetString("Reason_WithState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application is a system component, or Windows or another application needs it, or its installer marks it as protected..
+        /// </summary>
+        public static string Reason_Protected {
+            get {
+                return ResourceManager.GetString("Reason_Protected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This program runs on it or from it. A removal would stop the program..
+        /// </summary>
+        public static string Reason_OwnProgram {
+            get {
+                return ResourceManager.GetString("Reason_OwnProgram", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstaller is not valid. Its file or its registration is missing..
+        /// </summary>
+        public static string Reason_Invalid {
+            get {
+                return ResourceManager.GetString("Reason_Invalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no quiet uninstaller..
+        /// </summary>
+        public static string Reason_NoQuietUninstaller {
+            get {
+                return ResourceManager.GetString("Reason_NoQuietUninstaller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application is not in the current list. Reload the list and select it again..
+        /// </summary>
+        public static string Reason_NotInList {
+            get {
+                return ResourceManager.GetString("Reason_NotInList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting.
+        /// </summary>
+        public static string Outcome_Waiting {
+            get {
+                return ResourceManager.GetString("Outcome_Waiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstalling.
+        /// </summary>
+        public static string Outcome_Running {
+            get {
+                return ResourceManager.GetString("Outcome_Running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Completed.
+        /// </summary>
+        public static string Outcome_Completed {
+            get {
+                return ResourceManager.GetString("Outcome_Completed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed.
+        /// </summary>
+        public static string Outcome_Failed {
+            get {
+                return ResourceManager.GetString("Outcome_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped.
+        /// </summary>
+        public static string Outcome_Skipped {
+            get {
+                return ResourceManager.GetString("Outcome_Skipped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protected.
+        /// </summary>
+        public static string Outcome_Protected {
+            get {
+                return ResourceManager.GetString("Outcome_Protected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid.
+        /// </summary>
+        public static string Outcome_Invalid {
+            get {
+                return ResourceManager.GetString("Outcome_Invalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Still running.
+        /// </summary>
+        public static string Outcome_StillRunning {
+            get {
+                return ResourceManager.GetString("Outcome_StillRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} finished.
+        /// </summary>
+        public static string Run_Progress {
+            get {
+                return ResourceManager.GetString("Run_Progress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel uninstall.
+        /// </summary>
+        public static string Run_Cancel {
+            get {
+                return ResourceManager.GetString("Run_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A cancel was requested. The waiting applications are skipped. A running uninstaller is not stopped: the run ends when it finishes or when the wait time ends..
+        /// </summary>
+        public static string Run_CancelRequested {
+            get {
+                return ResourceManager.GetString("Run_CancelRequested", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall did not run: {0}.
+        /// </summary>
+        public static string Run_Failed {
+            get {
+                return ResourceManager.GetString("Run_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstaller still ran when the wait ended. It was not stopped and can still finish or fail..
+        /// </summary>
+        public static string Result_StillRunningNote {
+            get {
+                return ResourceManager.GetString("Result_StillRunningNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Status of each application.
+        /// </summary>
+        public static string Results_List {
+            get {
+                return ResourceManager.GetString("Results_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Completed {0}, Failed {1}, Skipped {2}, Protected {3}, Invalid {4}.
+        /// </summary>
+        public static string Results_Summary {
+            get {
+                return ResourceManager.GetString("Results_Summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Still running {0}.
+        /// </summary>
+        public static string Results_StillRunning {
+            get {
+                return ResourceManager.GetString("Results_StillRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall was cancelled..
+        /// </summary>
+        public static string Results_Cancelled {
+            get {
+                return ResourceManager.GetString("Results_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Items that were not deleted.
+        /// </summary>
+        public static string Results_FailedItems {
+            get {
+                return ResourceManager.GetString("Results_FailedItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Look for leftovers.
+        /// </summary>
+        public static string Results_FindLeftovers {
+            get {
+                return ResourceManager.GetString("Results_FindLeftovers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leftovers are offered only for an application whose uninstall completed.
+        /// </summary>
+        public static string Results_FindLeftoversTooltip {
+            get {
+                return ResourceManager.GetString("Results_FindLeftoversTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These items stayed after the uninstall. Check each item before you delete it. The items with the confidence Good and Very good are selected. A protected item is never deleted..
+        /// </summary>
+        public static string Leftovers_Intro {
+            get {
+                return ResourceManager.GetString("Leftovers_Intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leftover items by confidence.
+        /// </summary>
+        public static string Leftovers_List {
+            get {
+                return ResourceManager.GetString("Leftovers_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No leftovers were found..
+        /// </summary>
+        public static string Leftovers_None {
+            get {
+                return ResourceManager.GetString("Leftovers_None", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leftovers not offered.
+        /// </summary>
+        public static string Leftovers_Notes {
+            get {
+                return ResourceManager.GetString("Leftovers_Notes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1}).
+        /// </summary>
+        public static string Leftovers_GroupTitle {
+            get {
+                return ResourceManager.GetString("Leftovers_GroupTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} items selected.
+        /// </summary>
+        public static string Leftovers_Selection {
+            get {
+                return ResourceManager.GetString("Leftovers_Selection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select Good and Very good.
+        /// </summary>
+        public static string Leftovers_SelectGood {
+            get {
+                return ResourceManager.GetString("Leftovers_SelectGood", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select Very good only.
+        /// </summary>
+        public static string Leftovers_SelectVeryGood {
+            get {
+                return ResourceManager.GetString("Leftovers_SelectVeryGood", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select none.
+        /// </summary>
+        public static string Leftovers_SelectNone {
+            get {
+                return ResourceManager.GetString("Leftovers_SelectNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete {0} selected.
+        /// </summary>
+        public static string Leftovers_Delete {
+            get {
+                return ResourceManager.GetString("Leftovers_Delete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keep all and close.
+        /// </summary>
+        public static string Leftovers_KeepAll {
+            get {
+                return ResourceManager.GetString("Leftovers_KeepAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protected, never deleted: {0}.
+        /// </summary>
+        public static string Leftovers_ProtectedReason {
+            get {
+                return ResourceManager.GetString("Leftovers_ProtectedReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confidence too low, never deleted.
+        /// </summary>
+        public static string Leftovers_TooUncertain {
+            get {
+                return ResourceManager.GetString("Leftovers_TooUncertain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I examined the {0} selected items with a confidence below Good. Delete them also..
+        /// </summary>
+        public static string Leftovers_ConfirmLow {
+            get {
+                return ResourceManager.GetString("Leftovers_ConfirmLow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protected, never deleted.
+        /// </summary>
+        public static string Leftovers_ProtectedNoReason {
+            get {
+                return ResourceManager.GetString("Leftovers_ProtectedNoReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for leftovers of the applications that were uninstalled.
+        /// </summary>
+        public static string Leftovers_Scanning {
+            get {
+                return ResourceManager.GetString("Leftovers_Scanning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search for leftovers was cancelled..
+        /// </summary>
+        public static string Leftovers_ScanCancelled {
+            get {
+                return ResourceManager.GetString("Leftovers_ScanCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search for leftovers failed: {0}.
+        /// </summary>
+        public static string Leftovers_ScanFailed {
+            get {
+                return ResourceManager.GetString("Leftovers_ScanFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leftovers are not offered, because the list of installed applications is incomplete. Files of an application that is missing from the list would look like leftovers. Sources that could not be read: {0}.
+        /// </summary>
+        public static string Leftovers_IncompleteScan {
+            get {
+                return ResourceManager.GetString("Leftovers_IncompleteScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deleting {0} items.
+        /// </summary>
+        public static string Leftovers_Removing {
+            get {
+                return ResourceManager.GetString("Leftovers_Removing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The removal of leftovers failed: {0}.
+        /// </summary>
+        public static string Leftovers_RemovalFailed {
+            get {
+                return ResourceManager.GetString("Leftovers_RemovalFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Very good.
+        /// </summary>
+        public static string Confidence_VeryGood {
+            get {
+                return ResourceManager.GetString("Confidence_VeryGood", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Good.
+        /// </summary>
+        public static string Confidence_Good {
+            get {
+                return ResourceManager.GetString("Confidence_Good", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Questionable.
+        /// </summary>
+        public static string Confidence_Questionable {
+            get {
+                return ResourceManager.GetString("Confidence_Questionable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bad.
+        /// </summary>
+        public static string Confidence_Bad {
+            get {
+                return ResourceManager.GetString("Confidence_Bad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown.
+        /// </summary>
+        public static string Confidence_Unknown {
+            get {
+                return ResourceManager.GetString("Confidence_Unknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deleted.
+        /// </summary>
+        public static string LeftoverOutcome_Deleted {
+            get {
+                return ResourceManager.GetString("LeftoverOutcome_Deleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Already removed.
+        /// </summary>
+        public static string LeftoverOutcome_AlreadyRemoved {
+            get {
+                return ResourceManager.GetString("LeftoverOutcome_AlreadyRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not reached.
+        /// </summary>
+        public static string LeftoverOutcome_NotReached {
+            get {
+                return ResourceManager.GetString("LeftoverOutcome_NotReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Result of each leftover item.
+        /// </summary>
+        public static string LeftoverResults_List {
+            get {
+                return ResourceManager.GetString("LeftoverResults_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deleted {0}, Failed {1}, Protected {2}, Already removed {3}, Not reached {4}.
+        /// </summary>
+        public static string LeftoverResults_Summary {
+            get {
+                return ResourceManager.GetString("LeftoverResults_Summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The removal was cancelled. The items that were not reached are still there..
+        /// </summary>
+        public static string LeftoverResults_Cancelled {
+            get {
+                return ResourceManager.GetString("LeftoverResults_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backup of the deleted registry items: {0}.
+        /// </summary>
+        public static string LeftoverResults_Backup {
+            get {
+                return ResourceManager.GetString("LeftoverResults_Backup", resourceCulture);
+            }
+        }
     }
 }

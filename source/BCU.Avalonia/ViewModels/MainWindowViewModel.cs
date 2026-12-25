@@ -37,6 +37,9 @@ namespace BCU.AvaloniaUI.ViewModels
         private static readonly char[] SearchSeparators = { ' ', '\t' };
 
         private readonly IApplicationSource _source;
+        private readonly IUninstallService? _uninstallService;
+        private readonly RelayCommand _uninstallCommand;
+        private readonly RelayCommand _uninstallQuietlyCommand;
         private readonly RelayCommand _reloadCommand;
         private readonly RelayCommand _selectAllCommand;
         private readonly RelayCommand _selectNoneCommand;
@@ -67,9 +70,14 @@ namespace BCU.AvaloniaUI.ViewModels
         private ThemeOption _selectedTheme;
         private bool _useMica = true;
 
-        public MainWindowViewModel(IApplicationSource source)
+        /// <param name="uninstallService">Null for a window that only shows the list. The uninstall commands are then disabled.</param>
+        public MainWindowViewModel(IApplicationSource source, IUninstallService? uninstallService = null)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
+            _uninstallService = uninstallService;
+            Flow = new UninstallFlowViewModel(uninstallService);
+            Flow.StateChanged += OnFlowStateChanged;
+            Flow.Closed += OnFlowClosed;
 
             Chips = new[]
             {
@@ -92,14 +100,13 @@ namespace BCU.AvaloniaUI.ViewModels
             };
             _selectedTheme = ThemeOptions[0];
 
-            _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading);
+            _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading && !Flow.IsOpen);
             _selectAllCommand = new RelayCommand(() => SetChecks(_ => true), () => _visibleRows.Count > 0);
             _selectNoneCommand = new RelayCommand(() => SetChecks(_ => false), () => _visibleRows.Count > 0);
             _invertSelectionCommand = new RelayCommand(() => SetChecks(row => !row.IsChecked), () => _visibleRows.Count > 0);
 
-            // Uninstall actions are not implemented in this user interface yet. The commands never run.
-            UninstallCommand = new RelayCommand(() => { }, () => false);
-            UninstallQuietlyCommand = new RelayCommand(() => { }, () => false);
+            _uninstallCommand = new RelayCommand(() => BeginUninstall(false), CanBeginUninstall);
+            _uninstallQuietlyCommand = new RelayCommand(() => BeginUninstall(true), CanBeginUninstall);
 
             UpdateTexts();
         }
@@ -111,8 +118,15 @@ namespace BCU.AvaloniaUI.ViewModels
         public ICommand SelectAllCommand => _selectAllCommand;
         public ICommand SelectNoneCommand => _selectNoneCommand;
         public ICommand InvertSelectionCommand => _invertSelectionCommand;
-        public ICommand UninstallCommand { get; }
-        public ICommand UninstallQuietlyCommand { get; }
+
+        /// <summary>Opens the confirmation for the checked applications. Nothing is uninstalled before the user confirms.</summary>
+        public ICommand UninstallCommand => _uninstallCommand;
+
+        /// <summary>The same as <see cref="UninstallCommand" />, with the quiet uninstallers chosen in the confirmation.</summary>
+        public ICommand UninstallQuietlyCommand => _uninstallQuietlyCommand;
+
+        /// <summary>The confirmation, the progress, the results and the leftovers of an uninstall.</summary>
+        public UninstallFlowViewModel Flow { get; }
 
         /// <summary>The lines of the program list in display order: group headers and applications.</summary>
         public IReadOnlyList<ListEntryViewModel> Entries
@@ -216,6 +230,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 if (!SetProperty(ref _isLoading, value)) return;
                 OnPropertyChanged(nameof(IsListEmpty));
                 _reloadCommand.RaiseCanExecuteChanged();
+                RaiseUninstallCommands();
             }
         }
 
@@ -245,6 +260,59 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public int CheckedCount => _allRows.Count(x => x.IsChecked);
 
+        /// <summary>Tooltip of the uninstall buttons. It says why a disabled button is disabled.</summary>
+        public string UninstallTooltip => UninstallHint(Strings.Command_UninstallTooltip);
+
+        public string UninstallQuietlyTooltip => UninstallHint(Strings.Command_UninstallQuietlyTooltip);
+
+        private string UninstallHint(string enabledText)
+        {
+            if (_uninstallService == null) return Strings.Command_NotAvailableTooltip;
+            return CheckedCount == 0 ? Strings.Command_SelectFirstTooltip : enabledText;
+        }
+
+        private bool CanBeginUninstall()
+        {
+            return _uninstallService != null && !IsLoading && !Flow.IsOpen && _allRows.Any(x => x.IsChecked);
+        }
+
+        private void BeginUninstall(bool preferQuiet)
+        {
+            if (!CanBeginUninstall()) return;
+
+            var reason = _uninstallService!.GetUnavailableReason();
+            if (reason != null)
+            {
+                StatusText = reason;
+                return;
+            }
+
+            // Every checked application is listed in the confirmation, also one that a filter hides.
+            var applications = _allRows.Where(x => x.IsChecked)
+                .OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(x => x.Info)
+                .ToList();
+            Flow.Open(applications, preferQuiet);
+        }
+
+        private void OnFlowStateChanged()
+        {
+            _reloadCommand.RaiseCanExecuteChanged();
+            RaiseUninstallCommands();
+        }
+
+        private void OnFlowClosed(bool machineChanged)
+        {
+            // An uninstall changes the list of installed applications, so the list is read again.
+            if (machineChanged) _ = ReloadAsync();
+        }
+
+        private void RaiseUninstallCommands()
+        {
+            _uninstallCommand.RaiseCanExecuteChanged();
+            _uninstallQuietlyCommand.RaiseCanExecuteChanged();
+        }
+
         public ThemeOption SelectedTheme
         {
             get => _selectedTheme;
@@ -264,6 +332,9 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public async Task ReloadAsync()
         {
+            // A scan replaces the applications that an open uninstall works on.
+            if (Flow.IsOpen) return;
+
             CancelLoad();
             var cancellation = new CancellationTokenSource();
             _loadCancellation = cancellation;
@@ -442,6 +513,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 ? Strings.Details_UninstallSelected
                 : string.Format(culture, Strings.Details_UninstallCount, checkedRows.Count);
             OnPropertyChanged(nameof(CheckedCount));
+            OnPropertyChanged(nameof(UninstallTooltip));
+            OnPropertyChanged(nameof(UninstallQuietlyTooltip));
+            RaiseUninstallCommands();
         }
     }
 }

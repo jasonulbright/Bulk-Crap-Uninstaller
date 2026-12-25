@@ -8,6 +8,7 @@ using Avalonia.Headless;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Properties;
 using BCU.AvaloniaUI.Services;
 using BCU.AvaloniaUI.ViewModels;
@@ -199,8 +200,264 @@ namespace BCU.AvaloniaUI.Tests
             }, CancellationToken.None);
         }
 
+        private static Task RunWithService(FakeUninstallService service, Action<MainWindow, MainWindowViewModel> test)
+        {
+            return _session!.Dispatch(() =>
+            {
+                var viewModel = new MainWindowViewModel(new FakeApplicationSource(), service);
+                viewModel.ReloadAsync().GetAwaiter().GetResult();
+                var window = new MainWindow { DataContext = viewModel };
+                window.Show();
+                try
+                {
+                    Dispatcher.UIThread.RunJobs();
+                    test(window, viewModel);
+                }
+                finally
+                {
+                    window.Close();
+                    Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
+                }
+            }, CancellationToken.None);
+        }
+
+        private static void WaitFor(Task task)
+        {
+            // The continuation of a step can be queued on the dispatcher, so the jobs run until the step ends.
+            for (var i = 0; i < 200 && !task.IsCompleted; i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                if (!task.IsCompleted) Thread.Sleep(10);
+            }
+            Assert.IsTrue(task.IsCompleted, "the step did not end");
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void AssertEnclosedRows(Control list, int expectedCount)
+        {
+            var rows = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("flowRow")).ToList();
+            Assert.AreEqual(expectedCount, rows.Count);
+            foreach (var row in rows)
+            {
+                // A row is a closed outline: the same border on all four sides and rounded corners.
+                Assert.AreEqual(new Thickness(1), row.BorderThickness);
+                Assert.IsTrue(row.CornerRadius.TopLeft > 0 && row.CornerRadius.IsUniform);
+                Assert.IsNotNull(row.BorderBrush);
+            }
+        }
+
         [TestMethod]
-        public Task Uninstall_buttons_are_disabled_and_explain_why()
+        public Task Uninstall_buttons_are_enabled_with_a_service_and_a_selection()
+        {
+            return RunWithService(new FakeUninstallService(), (window, viewModel) =>
+            {
+                var uninstall = window.FindControl<Button>("UninstallButton")!;
+                var quiet = window.FindControl<Button>("UninstallQuietlyButton")!;
+                Assert.IsFalse(uninstall.IsEffectivelyEnabled);
+                Assert.AreEqual(Strings.Command_SelectFirstTooltip, ToolTip.GetTip(uninstall));
+
+                viewModel.SelectAllCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(uninstall.IsEffectivelyEnabled);
+                Assert.IsTrue(quiet.IsEffectivelyEnabled);
+                Assert.IsTrue(window.FindControl<Button>("UninstallSelectedButton")!.IsEffectivelyEnabled);
+                Assert.AreEqual(Strings.Command_UninstallTooltip, ToolTip.GetTip(uninstall));
+                Assert.AreEqual(Strings.Command_UninstallQuietlyTooltip, ToolTip.GetTip(quiet));
+                Assert.AreEqual(viewModel.SelectionText, window.FindControl<TextBlock>("SelectedCount")!.Text);
+                Assert.IsFalse(window.FindControl<Panel>("FlowOverlay")!.IsVisible);
+            });
+        }
+
+        [TestMethod]
+        public Task Confirmation_opens_over_the_disabled_window_and_lists_enclosed_rows()
+        {
+            var service = new FakeUninstallService();
+            return RunWithService(service, (window, viewModel) =>
+            {
+                viewModel.ShowProtected = true;
+                viewModel.SelectAllCommand.Execute(null);
+                var count = viewModel.CheckedCount;
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(window.FindControl<Panel>("FlowOverlay")!.IsVisible);
+                Assert.IsFalse(window.FindControl<Grid>("MainContent")!.IsEffectivelyEnabled);
+                Assert.AreEqual(Strings.Flow_ConfirmTitle, window.FindControl<TextBlock>("FlowTitle")!.Text);
+                Assert.AreEqual(viewModel.Flow.ConfirmSummary, window.FindControl<TextBlock>("ConfirmSummary")!.Text);
+
+                var list = window.FindControl<ItemsControl>("PlanList")!;
+                Assert.IsTrue(list.IsEffectivelyVisible);
+                AssertEnclosedRows(list, count);
+
+                // The state and the method are texts in the row.
+                var texts = list.GetVisualDescendants().OfType<TextBlock>().Select(x => x.Text).ToList();
+                Assert.IsTrue(texts.Contains(Strings.Plan_WillRun));
+                Assert.IsTrue(texts.Contains(Strings.Outcome_Skipped), "the protected sample application is shown as skipped");
+                Assert.IsTrue(texts.Contains(Strings.Method_Loud));
+                Assert.IsTrue(texts.Contains(Strings.Method_Store));
+
+                var start = window.FindControl<Button>("FlowStartButton")!;
+                Assert.IsTrue(start.IsEffectivelyVisible && start.IsEffectivelyEnabled);
+                Assert.AreEqual(viewModel.Flow.StartText, start.Content);
+                Assert.IsTrue(window.FindControl<Button>("FlowCancelButton")!.IsEffectivelyVisible);
+                Assert.IsFalse(window.FindControl<Button>("FlowCloseButton")!.IsEffectivelyVisible);
+                Assert.AreEqual(0, service.Runs.Count);
+            });
+        }
+
+        [TestMethod]
+        public Task Quiet_switch_of_the_confirmation_changes_the_methods()
+        {
+            return RunWithService(new FakeUninstallService(), (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+                var list = window.FindControl<ItemsControl>("PlanList")!;
+                Assert.IsTrue(list.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text == Strings.Method_Loud));
+
+                window.FindControl<ToggleSwitch>("QuietSwitch")!.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(viewModel.Flow.PreferQuiet);
+                Assert.IsTrue(list.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text == Strings.Method_Quiet));
+            });
+        }
+
+        [TestMethod]
+        public Task Results_and_leftovers_show_states_and_confidence_as_text()
+        {
+            var service = new FakeUninstallService();
+            service.Outcomes["Git"] = new UninstallItemStatus
+            {
+                Outcome = UninstallOutcome.Failed,
+                Message = "1 item was not deleted",
+                FailedItems = new[] { new FailedItemInfo(@"C:\Program Files\Git\git.exe", "In use", "The file is open.") }
+            };
+            return RunWithService(service, (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.VisibleRows.Single(x => x.Name == "HashTools").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+
+                WaitFor(viewModel.Flow.StartAsync());
+
+                Assert.AreEqual(FlowStep.Results, viewModel.Flow.Step);
+                Assert.AreEqual(Strings.Flow_ResultsTitle, window.FindControl<TextBlock>("FlowTitle")!.Text);
+                var status = window.FindControl<ItemsControl>("StatusList")!;
+                Assert.IsTrue(status.IsEffectivelyVisible);
+                AssertEnclosedRows(status, 2);
+                var statusTexts = status.GetVisualDescendants().OfType<TextBlock>().Select(x => x.Text).ToList();
+                Assert.IsTrue(statusTexts.Contains(Strings.Outcome_Completed));
+                Assert.IsTrue(statusTexts.Contains(Strings.Outcome_Failed));
+                Assert.IsTrue(statusTexts.Contains(Strings.Results_FailedItems));
+                Assert.IsTrue(statusTexts.Contains(@"C:\Program Files\Git\git.exe"));
+                Assert.AreEqual(viewModel.Flow.ProgressText, window.FindControl<TextBlock>("FlowProgressText")!.Text);
+                Assert.IsTrue(window.FindControl<Button>("FlowCloseButton")!.IsEffectivelyVisible);
+                Assert.IsFalse(window.FindControl<Button>("FlowCancelButton")!.IsEffectivelyVisible);
+
+                WaitFor(viewModel.Flow.FindLeftoversAsync());
+
+                Assert.AreEqual(FlowStep.Leftovers, viewModel.Flow.Step);
+                var leftovers = window.FindControl<ItemsControl>("LeftoverList")!;
+                Assert.IsTrue(leftovers.IsEffectivelyVisible);
+                AssertEnclosedRows(leftovers, viewModel.Flow.LeftoverItems.Count);
+                var leftoverTexts = leftovers.GetVisualDescendants().OfType<TextBlock>().Select(x => x.Text).ToList();
+                Assert.IsTrue(leftoverTexts.Contains(Strings.Confidence_VeryGood));
+                Assert.IsTrue(leftoverTexts.Contains(Strings.Confidence_Questionable));
+                Assert.IsTrue(leftoverTexts.Contains(@"C:\Program Files\HashTools"));
+
+                var boxes = leftovers.GetVisualDescendants().OfType<CheckBox>().ToList();
+                Assert.AreEqual(viewModel.Flow.LeftoverItems.Count, boxes.Count);
+                foreach (var box in boxes)
+                {
+                    var item = (LeftoverItemViewModel)box.DataContext!;
+                    Assert.AreEqual(item.IsChecked, box.IsChecked);
+                    Assert.AreEqual(item.CanSelect, box.IsEffectivelyEnabled);
+                    Assert.AreEqual(item.AccessibleName, Avalonia.Automation.AutomationProperties.GetName(box));
+                    Assert.AreEqual(item.Confidence >= LeftoverConfidence.Good && item.CanSelect, box.IsChecked == true);
+                }
+                Assert.AreEqual(viewModel.Flow.LeftoverSelectionText, window.FindControl<TextBlock>("LeftoverSelectionText")!.Text);
+                Assert.AreEqual(viewModel.Flow.RemoveLeftoversText, window.FindControl<Button>("FlowRemoveLeftoversButton")!.Content);
+
+                WaitFor(viewModel.Flow.RemoveLeftoversAsync());
+
+                Assert.AreEqual(FlowStep.LeftoverResults, viewModel.Flow.Step);
+                var results = window.FindControl<ItemsControl>("LeftoverResultList")!;
+                AssertEnclosedRows(results, service.Removals.Single().Count);
+                Assert.IsTrue(results.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text == Strings.LeftoverOutcome_Deleted));
+
+                viewModel.Flow.Close();
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsFalse(window.FindControl<Panel>("FlowOverlay")!.IsVisible);
+                Assert.IsTrue(window.FindControl<Grid>("MainContent")!.IsEffectivelyEnabled);
+            });
+        }
+
+        [TestMethod]
+        public Task A_selected_Questionable_leftover_shows_a_confirmation_line_that_gates_the_removal()
+        {
+            return RunWithService(new FakeUninstallService(), (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                WaitFor(viewModel.Flow.StartAsync());
+                WaitFor(viewModel.Flow.FindLeftoversAsync());
+
+                var confirm = window.FindControl<CheckBox>("LowConfidenceConfirm")!;
+                var remove = window.FindControl<Button>("FlowRemoveLeftoversButton")!;
+                Assert.IsFalse(confirm.IsEffectivelyVisible);
+                Assert.IsTrue(remove.IsEffectivelyEnabled);
+
+                viewModel.Flow.LeftoverItems.First(x => x.Confidence == LeftoverConfidence.Questionable).IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(confirm.IsEffectivelyVisible);
+                Assert.AreEqual(string.Format(Strings.Leftovers_ConfirmLow, 1), confirm.Content);
+                Assert.AreEqual(confirm.Content, Avalonia.Automation.AutomationProperties.GetName(confirm));
+                Assert.AreNotEqual(true, confirm.IsChecked);
+                Assert.IsFalse(remove.IsEffectivelyEnabled);
+
+                confirm.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(viewModel.Flow.LowConfidenceConfirmed);
+                Assert.IsTrue(remove.IsEffectivelyEnabled);
+
+                // An item below the floor shows the reason as text and has a disabled check box.
+                var list = window.FindControl<ItemsControl>("LeftoverList")!;
+                Assert.IsTrue(list.GetVisualDescendants().OfType<TextBlock>()
+                    .Any(x => x.Text == Strings.Leftovers_TooUncertain && x.IsEffectivelyVisible));
+            });
+        }
+
+        [TestMethod]
+        public Task Window_stays_open_and_asks_for_a_cancel_while_an_uninstall_runs()
+        {
+            var service = new FakeUninstallService { RunGate = new TaskCompletionSource<bool>() };
+            return RunWithService(service, (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                var run = viewModel.Flow.StartAsync();
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(FlowStep.Running, viewModel.Flow.Step);
+                Assert.AreEqual(Strings.Run_Cancel, window.FindControl<Button>("FlowCancelButton")!.Content);
+
+                window.Close();
+                WaitFor(run);
+
+                Assert.IsTrue(window.IsVisible, "the window closed while an uninstall ran");
+                Assert.AreEqual(FlowStep.Results, viewModel.Flow.Step);
+                Assert.AreEqual(Strings.Results_Cancelled, viewModel.Flow.Message);
+            });
+        }
+
+        [TestMethod]
+        public Task Uninstall_buttons_are_disabled_and_explain_why_without_an_uninstall_service()
         {
             return Run((window, viewModel) =>
             {

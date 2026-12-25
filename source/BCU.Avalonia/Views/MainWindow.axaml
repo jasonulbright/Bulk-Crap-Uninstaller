@@ -4,6 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:p="using:BCU.AvaloniaUI.Properties"
         xmlns:vm="using:BCU.AvaloniaUI.ViewModels"
+        xmlns:m="using:BCU.AvaloniaUI.Models"
         xmlns:v="using:BCU.AvaloniaUI.Views"
         mc:Ignorable="d"
         d:DesignWidth="1440" d:DesignHeight="900"
@@ -232,6 +233,31 @@
     <Style Selector="ListBox.programs ListBoxItem Border.row.checked">
       <Setter Property="Background" Value="{DynamicResource BcuSelectedBrush}" />
     </Style>
+    <!--
+      Uninstall flow. The dialog and each of its rows are closed rounded outlines on all four sides. A state
+      is a text badge. The color of a badge only supports its text.
+    -->
+    <Style Selector="Border.dialog">
+      <Setter Property="MaxWidth" Value="900" />
+      <Setter Property="Margin" Value="40,24,40,40" />
+      <Setter Property="Padding" Value="24" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BcuStrokeBrush}" />
+      <Setter Property="Background" Value="{DynamicResource BcuRootSolidBrush}" />
+    </Style>
+    <Style Selector="Border.flowRow">
+      <Setter Property="Margin" Value="0,2" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BcuStrokeBrush}" />
+      <Setter Property="Background" Value="{DynamicResource BcuSurfaceBrush}" />
+    </Style>
+    <Style Selector="Border.flowRow.checked">
+      <Setter Property="Background" Value="{DynamicResource BcuSelectedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BcuAccentBrush}" />
+    </Style>
     <Style Selector="ListBox.programs ListBoxItem:selected Border.row">
       <Setter Property="Background" Value="{DynamicResource BcuSelectedBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BcuAccentBrush}" />
@@ -242,7 +268,7 @@
     <!-- Backgrounds in the title bar area take no pointer input, so that the window can be moved there. -->
     <Border Classes="root" IsHitTestVisible="False" />
 
-    <Grid RowDefinitions="44,56,*,30">
+    <Grid Name="MainContent" RowDefinitions="44,56,*,30" IsEnabled="{Binding !Flow.IsOpen}">
 
       <!-- Title bar with the search box -->
       <Border Grid.Row="0" Classes="bar" BorderThickness="0" IsHitTestVisible="False" />
@@ -291,14 +317,16 @@
           <Path Classes="icon" Data="M3 5h9l-2-2M13 11H4l2 2" />
         </Button>
         <Rectangle Classes="separator" />
-        <Button Classes="command accent" Command="{Binding UninstallCommand}"
+        <Button Name="UninstallButton" Classes="command accent" Command="{Binding UninstallCommand}"
                 Content="{x:Static p:Strings.Command_Uninstall}"
-                ToolTip.Tip="{x:Static p:Strings.Command_NotAvailableTooltip}"
+                ToolTip.Tip="{Binding UninstallTooltip}"
                 ToolTip.ShowOnDisabled="True" />
-        <Button Classes="command" Command="{Binding UninstallQuietlyCommand}"
+        <Button Name="UninstallQuietlyButton" Classes="command" Command="{Binding UninstallQuietlyCommand}"
                 Content="{x:Static p:Strings.Command_UninstallQuietly}"
-                ToolTip.Tip="{x:Static p:Strings.Command_NotAvailableTooltip}"
+                ToolTip.Tip="{Binding UninstallQuietlyTooltip}"
                 ToolTip.ShowOnDisabled="True" />
+        <TextBlock Name="SelectedCount" Classes="secondary" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0"
+                   Text="{Binding SelectionText}" />
       </StackPanel>
 
       <!-- Body -->
@@ -539,7 +567,7 @@
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Command="{Binding UninstallCommand}"
                     Content="{Binding UninstallButtonText}"
-                    ToolTip.Tip="{x:Static p:Strings.Command_NotAvailableTooltip}"
+                    ToolTip.Tip="{Binding UninstallTooltip}"
                     ToolTip.ShowOnDisabled="True" />
           </Grid>
         </Border>
@@ -556,5 +584,230 @@
                    Text="{Binding TotalText}" />
       </Grid>
     </Grid>
+
+    <!--
+      Uninstall flow: confirmation, progress, results and leftovers. It covers the window below the title bar,
+      so the window can still be moved. The content behind it is disabled while it is open.
+    -->
+    <Panel Name="FlowOverlay" IsVisible="{Binding Flow.IsOpen}" Margin="0,44,0,0">
+      <Border Background="{DynamicResource BcuScrimBrush}" />
+      <Border Name="FlowDialog" Classes="dialog" DataContext="{Binding Flow}"
+              AutomationProperties.Name="{x:Static p:Strings.Flow_AccessibleName}">
+        <Grid x:DataType="vm:UninstallFlowViewModel" RowDefinitions="Auto,Auto,*,Auto">
+
+          <TextBlock Grid.Row="0" Name="FlowTitle" Text="{Binding Title}" FontSize="20" FontWeight="SemiBold"
+                     AutomationProperties.HeadingLevel="1" />
+
+          <!-- What the step is about, its progress and its notes -->
+          <StackPanel Grid.Row="1" Spacing="8" Margin="0,10,0,12">
+            <StackPanel Spacing="8" IsVisible="{Binding IsConfirm}">
+              <TextBlock Text="{x:Static p:Strings.Confirm_Intro}" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static p:Strings.Confirm_QuietChoice}" TextWrapping="Wrap" />
+                  <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Confirm_QuietHint}" TextWrapping="Wrap" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" Name="QuietSwitch" OnContent="{x:Null}" OffContent="{x:Null}"
+                              IsChecked="{Binding PreferQuiet, Mode=TwoWay}"
+                              AutomationProperties.Name="{x:Static p:Strings.Confirm_QuietChoice}" />
+              </Grid>
+              <TextBlock Name="ConfirmSummary" FontWeight="SemiBold" Text="{Binding ConfirmSummary}" />
+              <TextBlock Text="{x:Static p:Strings.Confirm_NothingToRun}" TextWrapping="Wrap"
+                         IsVisible="{Binding HasNothingToRun}" />
+            </StackPanel>
+
+            <TextBlock Text="{x:Static p:Strings.Leftovers_Intro}" TextWrapping="Wrap" IsVisible="{Binding IsLeftovers}" />
+
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding ShowsProgress}"
+                         AutomationProperties.Name="{Binding Title}" />
+            <TextBlock Name="FlowProgressText" Text="{Binding ProgressText}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Name="FlowMessage" Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold"
+                       IsVisible="{Binding HasMessage}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="{Binding BackupText}" TextWrapping="Wrap"
+                       IsVisible="{Binding IsLeftoverResults}" />
+          </StackPanel>
+
+          <!-- Confirmation: each application with its method and its state -->
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsConfirm}">
+            <ItemsControl Name="PlanList" ItemsSource="{Binding PlanRows}"
+                          AutomationProperties.Name="{x:Static p:Strings.Confirm_List}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlanRowViewModel">
+                  <Border Classes="flowRow" AutomationProperties.Name="{Binding AccessibleName}">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Border Grid.Column="1" Classes="outlineBadge" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Classes="secondary" Text="{Binding MethodText}" FontSize="11" FontWeight="SemiBold"
+                                     VerticalAlignment="Center" />
+                        </Border>
+                        <Border Grid.Column="2" Classes="badge" Classes.verified="{Binding WillRun}" Margin="10,0,0,0">
+                          <TextBlock Text="{Binding StateText}" />
+                        </Border>
+                      </Grid>
+                      <TextBlock Classes="secondary" FontSize="12" Text="{Binding ReasonText}" TextWrapping="Wrap"
+                                 IsVisible="{Binding HasReason}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- Progress and results: the status of each application -->
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowsStatusRows}">
+            <ItemsControl Name="StatusList" ItemsSource="{Binding StatusRows}"
+                          AutomationProperties.Name="{x:Static p:Strings.Results_List}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StatusRowViewModel">
+                  <Border Classes="flowRow" AutomationProperties.Name="{Binding AccessibleName}">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Border Grid.Column="1" Classes="badge" Margin="10,0,0,0"
+                                Classes.verified="{Binding IsCompleted}"
+                                Classes.unverified="{Binding IsRunning}"
+                                Classes.unregistered="{Binding IsFailed}">
+                          <TextBlock Text="{Binding StatusText}" />
+                        </Border>
+                      </Grid>
+                      <TextBlock Classes="secondary" FontSize="12" Text="{Binding Message}" TextWrapping="Wrap"
+                                 IsVisible="{Binding HasMessage}" />
+                      <StackPanel Spacing="2" IsVisible="{Binding HasFailedItems}">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Text="{x:Static p:Strings.Results_FailedItems}" />
+                        <ItemsControl ItemsSource="{Binding FailedItems}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:FailedItemInfo">
+                              <StackPanel Margin="0,2">
+                                <TextBlock FontSize="12" Text="{Binding Path}" TextWrapping="Wrap" />
+                                <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap">
+                                  <Run Text="{Binding Reason}" /><Run Text=" - " /><Run Text="{Binding Message}" />
+                                </TextBlock>
+                              </StackPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- Leftovers: the items of each confidence level -->
+          <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" IsVisible="{Binding IsLeftovers}">
+            <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,10" IsVisible="{Binding HasLeftoverNotes}">
+              <TextBlock FontSize="12" FontWeight="SemiBold" Text="{x:Static p:Strings.Leftovers_Notes}" />
+              <ItemsControl ItemsSource="{Binding LeftoverNotes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Classes="secondary" FontSize="12" Text="{Binding}" TextWrapping="Wrap" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <WrapPanel Grid.Row="1" Margin="0,0,0,8" IsVisible="{Binding !HasNoLeftovers}">
+              <Button Classes="command" Margin="0,0,8,4" Command="{Binding SelectGoodCommand}"
+                      Content="{x:Static p:Strings.Leftovers_SelectGood}" />
+              <Button Classes="command" Margin="0,0,8,4" Command="{Binding SelectVeryGoodCommand}"
+                      Content="{x:Static p:Strings.Leftovers_SelectVeryGood}" />
+              <Button Classes="command" Margin="0,0,12,4" Command="{Binding SelectNoneCommand}"
+                      Content="{x:Static p:Strings.Leftovers_SelectNone}" />
+              <TextBlock Name="LeftoverSelectionText" Text="{Binding LeftoverSelectionText}" VerticalAlignment="Center"
+                         FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+              <CheckBox Name="LowConfidenceConfirm" Margin="12,0,0,4" MinWidth="0"
+                        IsVisible="{Binding NeedsLowConfidenceConfirmation}"
+                        IsChecked="{Binding LowConfidenceConfirmed, Mode=TwoWay}"
+                        Content="{Binding LowConfidenceConfirmText}"
+                        AutomationProperties.Name="{Binding LowConfidenceConfirmText}" />
+            </WrapPanel>
+            <TextBlock Grid.Row="2" Classes="secondary" Text="{x:Static p:Strings.Leftovers_None}" TextWrapping="Wrap"
+                       IsVisible="{Binding HasNoLeftovers}" />
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !HasNoLeftovers}">
+              <ItemsControl Name="LeftoverList" ItemsSource="{Binding LeftoverGroups}"
+                            AutomationProperties.Name="{x:Static p:Strings.Leftovers_List}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LeftoverGroupViewModel">
+                    <StackPanel Margin="0,0,0,10">
+                      <TextBlock Classes="section" Text="{Binding Title}" AutomationProperties.HeadingLevel="2" />
+                      <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:LeftoverItemViewModel">
+                            <Border Classes="flowRow" Classes.checked="{Binding IsChecked}">
+                              <Grid ColumnDefinitions="Auto,*,Auto">
+                                <CheckBox Grid.Column="0" VerticalAlignment="Top" MinWidth="0" Margin="0,0,10,0"
+                                          IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                          IsEnabled="{Binding CanSelect}"
+                                          AutomationProperties.Name="{Binding AccessibleName}" />
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
+                                  <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap">
+                                    <Run Text="{Binding Kind}" /><Run Text=" - " /><Run Text="{Binding Application}" />
+                                  </TextBlock>
+                                  <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding ProtectedText}" TextWrapping="Wrap"
+                                             IsVisible="{Binding IsBlocked}" />
+                                </StackPanel>
+                                <Border Grid.Column="2" Classes="outlineBadge" Margin="10,0,0,0" VerticalAlignment="Top">
+                                  <TextBlock Text="{Binding ConfidenceText}" FontSize="11" FontWeight="SemiBold"
+                                             VerticalAlignment="Center" />
+                                </Border>
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- Leftover results -->
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsLeftoverResults}">
+            <ItemsControl Name="LeftoverResultList" ItemsSource="{Binding LeftoverResults}"
+                          AutomationProperties.Name="{x:Static p:Strings.LeftoverResults_List}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LeftoverResultRowViewModel">
+                  <Border Classes="flowRow" AutomationProperties.Name="{Binding AccessibleName}">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Path}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Border Grid.Column="1" Classes="badge" Margin="10,0,0,0"
+                                Classes.verified="{Binding IsDeleted}"
+                                Classes.unregistered="{Binding IsFailed}">
+                          <TextBlock Text="{Binding StatusText}" />
+                        </Border>
+                      </Grid>
+                      <TextBlock Classes="secondary" FontSize="12" Text="{Binding Message}" TextWrapping="Wrap"
+                                 IsVisible="{Binding HasMessage}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- Actions. The button that changes nothing comes last and takes the focus when a step opens. -->
+          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Name="FlowStartButton" Classes="command accent" IsVisible="{Binding IsConfirm}"
+                    Command="{Binding StartCommand}" Content="{Binding StartText}" />
+            <Button Name="FlowFindLeftoversButton" Classes="command accent" IsVisible="{Binding IsResults}"
+                    Command="{Binding FindLeftoversCommand}"
+                    Content="{x:Static p:Strings.Results_FindLeftovers}"
+                    ToolTip.Tip="{x:Static p:Strings.Results_FindLeftoversTooltip}"
+                    ToolTip.ShowOnDisabled="True" />
+            <Button Name="FlowRemoveLeftoversButton" Classes="command accent" IsVisible="{Binding IsLeftovers}"
+                    Command="{Binding RemoveLeftoversCommand}" Content="{Binding RemoveLeftoversText}" />
+            <Button Name="FlowCancelButton" Classes="command" IsVisible="{Binding !CanClose}"
+                    Command="{Binding CancelCommand}" Content="{Binding CancelText}" />
+            <Button Name="FlowCloseButton" Classes="command" IsVisible="{Binding CanClose}"
+                    Command="{Binding CloseCommand}" Content="{x:Static p:Strings.Flow_Close}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Panel>
   </Panel>
 </Window>

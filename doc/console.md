@@ -62,10 +62,10 @@ A word that is not a command exits with 87.
 
 | Option | Meaning |
 |---|---|
-| `--name <text>` | The display name contains the text. Case is ignored. |
+| `--name <text>` | The display name contains the text. Case is ignored. The name that `list` prints is compared. When no application matches, the `DisplayName` value of the uninstall key is compared instead, see [Two names of one application](#two-names-of-one-application). |
 | `--publisher <text>` | The publisher contains the text. |
 | `--exact` | `--name` and `--publisher` must equal the text instead of containing it. |
-| `--regex <pattern>` | The display name matches the regular expression. Case is ignored. A pattern that takes more than 2 seconds on one name does not match that name. |
+| `--regex <pattern>` | The display name matches the regular expression. Case is ignored. Only the name that `list` prints is compared. A pattern that takes more than 2 seconds on one name does not match that name. |
 | `--guid <guid>` | The registry key name or the bundle provider key equals the GUID (an MSI product code). |
 | `--key <name-or-path>` | The registry key name or the registry path equals the text. |
 | `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Squirrel`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
@@ -82,6 +82,14 @@ For `uninstall`:
 - In an unattended run with `/Q`, an application that has no quiet uninstaller is not run. See [Applications with no quiet uninstaller](#applications-with-no-quiet-uninstaller).
 
 `list` with no selection option prints every application.
+
+### Two names of one application
+The name that `list` prints is not always the name in the uninstall key. The scan also reads the program files of an application, and a longer name from the version data of its main program replaces the registry name. Example: a browser whose uninstall key has the `DisplayName` value `Contoso` and whose main program has the product name `Contoso Browser` is listed as `Contoso Browser`.
+
+`--name` compares the name that `list` prints. Only when no application at all has a listed name that matches (whatever the other options are), the text is compared with the `DisplayName` value of the uninstall key instead, with the same rule (contains, or equals with `--exact`) and the same other options. So `--name Contoso --exact` and `--name "Contoso Browser" --exact` both select this application. The registry name is a fallback and never adds an application to a selection that can find one by its listed name: if another application is listed as `Contoso`, `--name Contoso --exact` selects only that one, with and without `--all`. `--regex` compares only the listed name, so a pattern that excludes names (for example `^(?!.*Browser)`) is not widened. The exit codes do not change: no match by either name is 1168, and more than one match for `uninstall` is 4, also when the matches come from the registry name. The output always shows the listed name. The registry name is the JSON property `RegistryDisplayName` (`list --fields name,RegistryDisplayName`). It is null for an entry that has no uninstall key, such as a Store app or a folder with no uninstaller, and for a key with no `DisplayName` value.
+
+### Updater folders
+Some vendors install one updater for all of their products in `Program Files (x86)\<Vendor>\Update` (also `Updater`, `<Vendor>Update` or `<Vendor>Updater`), with no uninstall key. The scan lists this folder as an application with no uninstaller (`SimpleDelete`), which is removed by deleting the folder. While an application with an uninstall key is installed in a folder of the same vendor (`<Vendor>\<Product>`) in one of the program folders, the updater entry is protected (`IsProtected` is true): `uninstall` does not delete the folder unless `--include-protected` is given, and the BCU window hides it by default, like the other protected entries. The entry stays in the list, because the leftover checks read the list to know which folders and names are in use. When no registered application of the vendor is left, the entry is not protected.
 
 ### List output
 - `--fields <list>`: comma separated fields instead of the default columns. Text output is tab separated. JSON output holds only those properties. Use the JSON property names (`DisplayName`, `DisplayVersion`, `Publisher`, `InstallDate`, `RegistryKeyName` and so on) or the short names `name`, `version`, `size`, `key`, `kind`. Not valid with `--format=xml`.

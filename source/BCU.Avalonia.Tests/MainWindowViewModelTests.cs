@@ -400,7 +400,7 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public void Uninstall_commands_are_disabled()
+        public void Uninstall_commands_are_disabled_without_an_uninstall_service()
         {
             var viewModel = TestData.Loaded(TestData.App("Git"));
             viewModel.SelectAllCommand.Execute(null);

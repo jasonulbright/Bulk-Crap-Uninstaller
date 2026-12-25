@@ -60,6 +60,8 @@
       </ResourceDictionary.ThemeDictionaries>
 
       <!-- The dots on the quick filters. The label next to each dot names the state, so color is not the only signal. -->
+      <!-- Dims the window behind the uninstall flow. -->
+      <SolidColorBrush x:Key="BcuScrimBrush" Color="#66000000" />
       <SolidColorBrush x:Key="BcuDotVerifiedBrush" Color="#2E9E5B" />
       <SolidColorBrush x:Key="BcuDotUnverifiedBrush" Color="#3B82F6" />
       <SolidColorBrush x:Key="BcuDotUnregisteredBrush" Color="#E8803A" />

@@ -78,6 +78,7 @@ namespace BCU.AvaloniaUI.Services
         {
             return new ApplicationInfo
             {
+                Id = name,
                 Name = name,
                 Publisher = publisher,
                 Version = version,

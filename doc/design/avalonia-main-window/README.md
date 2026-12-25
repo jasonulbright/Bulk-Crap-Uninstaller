@@ -25,7 +25,9 @@ The project skeleton exists: `source/BCU.Avalonia` (the application) and `source
 
 Built from this mockup: the search box in the title bar, the quick filter chips, the program list with enclosed rounded rows and slim letter headers, the certificate badge, the "Show in list" switches, the details pane, the status bar, light and dark themes, Mica and solid backgrounds.
 
-Not built yet: the uninstall and quiet uninstall actions (the buttons are disabled), the search options, the size map, the "After uninstall" settings, and the Properties, Custom note, Settings and About commands.
+Built after the skeleton: the uninstall and quiet uninstall actions. They open a flow over the window: confirmation, progress, results and leftovers. Each row of the flow is an enclosed rounded rectangle, and each state and each confidence level is a text. See `source/BCU.Avalonia/README.md`.
+
+Not built yet: the search options, the size map, the "After uninstall" settings, and the Properties, Custom note, Settings and About commands.
 
 Differences from the mockup:
 

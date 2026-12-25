@@ -8,6 +8,12 @@ namespace BCU.AvaloniaUI.Models
     /// </summary>
     public sealed record ApplicationInfo
     {
+        /// <summary>
+        ///     Key of the application in the scan that found it. The uninstall service uses it to find the
+        ///     application again. A key of an earlier scan matches nothing.
+        /// </summary>
+        public string Id { get; init; } = string.Empty;
+
         public string Name { get; init; } = string.Empty;
         public string Publisher { get; init; } = string.Empty;
         public string Version { get; init; } = string.Empty;
@@ -22,6 +28,9 @@ namespace BCU.AvaloniaUI.Models
         public bool IsSystemComponent { get; init; }
         public bool IsProtected { get; init; }
         public bool IsTweak { get; init; }
+
+        /// <summary>False when the uninstaller of the application is not valid. Such an application is never run.</summary>
+        public bool HasValidUninstaller { get; init; } = true;
 
         public string InstallLocation { get; init; } = string.Empty;
         public string InstallSource { get; init; } = string.Empty;
