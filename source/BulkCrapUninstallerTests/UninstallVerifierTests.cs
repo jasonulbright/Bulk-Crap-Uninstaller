@@ -116,14 +116,45 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void SquirrelUninstallerThatStaysNextToTheDeadMarker_IsVerified()
         {
-            // "Update.exe --uninstall" keeps Update.exe, the marker file and one program of the version folder
+            // Only Update.exe and the marker file are left, the main program is gone
+            var entry = SquirrelEntry(out var folder, out var updateExe, out var marker);
+            entry.SortedExecutables = new[] { Path.Combine(folder, "app-1.0.0", "ContosoChat.exe") };
+
+            var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(false, false, updateExe, marker), out var notVerified);
+
+            Assert.AreEqual(1, result.Count, string.Join("; ", notVerified));
+            Assert.AreEqual(0, notVerified.Count);
+        }
+
+        [TestMethod]
+        public void SquirrelCopyOfUpdateExeInAVersionFolder_DoesNotBlockTheVerification()
+        {
+            // An uninstall of GitHub Desktop 4.0.1 left Update.exe, .dead and app-4.0.1\squirrel.exe
             var entry = SquirrelEntry(out _, out var updateExe, out var marker);
             var left = entry.SortedExecutables.Single();
 
             var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(false, false, updateExe, marker, left), out var notVerified);
 
             Assert.AreEqual(1, result.Count, string.Join("; ", notVerified));
-            Assert.AreEqual(0, notVerified.Count);
+        }
+
+        [TestMethod]
+        [DataRow(@"app-1.0.0\ContosoChat.exe")]
+        [DataRow(@"ContosoChat.exe")]
+        [DataRow(@"tools\squirrel.exe")]
+        [DataRow(@"app-1.0.0\resources\squirrel.exe")]
+        [DataRow(@"squirrel.exe")]
+        public void ProgramThatIsStillInTheSquirrelFolder_IsNotVerified(string program)
+        {
+            // The marker file alone is no proof: the main program of the application is still there
+            var entry = SquirrelEntry(out var folder, out var updateExe, out var marker);
+            var main = Path.Combine(folder, program);
+            entry.SortedExecutables = new[] { main };
+
+            var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(false, false, updateExe, marker, main), out var notVerified);
+
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notVerified.Single(), Path.GetFileName(program) + "\" is still in its install folder");
         }
 
         [TestMethod]

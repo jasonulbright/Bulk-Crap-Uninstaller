@@ -134,8 +134,8 @@ namespace UninstallTools.Junk
                 {
                     if (string.IsNullOrWhiteSpace(file) || !PathResolver.Overlaps(file, location))
                         continue;
-                    // Files that Squirrel keeps in the folder of an application that it removed do not show that it is installed
-                    if (deadSquirrelFolder != null && PathResolver.Overlaps(file, deadSquirrelFolder))
+                    // The files that Squirrel keeps after it removed an application do not show that it is installed
+                    if (deadSquirrelFolder != null && IsKeptBySquirrel(file, deadSquirrelFolder))
                         continue;
                     if (verifier.FileExists(file))
                         return $"\"{file}\" is still in its install folder";
@@ -152,11 +152,46 @@ namespace UninstallTools.Junk
         internal const string SquirrelDeadMarker = ".dead";
 
         /// <summary>
+        ///     True for the files that "Update.exe --uninstall" does not delete: Update.exe and the marker file in the
+        ///     folder of the application, and "squirrel.exe" (a copy of Update.exe) in a version folder ("app-1.2.3")
+        ///     directly below it. These three stayed after an uninstall of GitHub Desktop 4.0.1.
+        /// </summary>
+        internal static bool IsKeptBySquirrel(string file, string squirrelFolder)
+        {
+            try
+            {
+                var name = Path.GetFileName(file);
+                var parent = Path.GetDirectoryName(file);
+                if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(parent))
+                    return false;
+
+                if (IsSameFolder(parent, squirrelFolder))
+                    return name.Equals(Factory.SquirrelUninstaller.UpdateExeName, StringComparison.OrdinalIgnoreCase)
+                           || name.Equals(SquirrelDeadMarker, StringComparison.OrdinalIgnoreCase);
+
+                return name.Equals("squirrel.exe", StringComparison.OrdinalIgnoreCase)
+                       && Path.GetFileName(parent).StartsWith("app-", StringComparison.OrdinalIgnoreCase)
+                       && IsSameFolder(Path.GetDirectoryName(parent), squirrelFolder);
+            }
+            catch (SystemException)
+            {
+                return false;
+            }
+        }
+
+        private static bool IsSameFolder(string first, string second)
+        {
+            return !string.IsNullOrEmpty(first) && !string.IsNullOrEmpty(second)
+                   && string.Equals(first.TrimEnd('\\', '/'), second.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
         ///     The folder of a Squirrel application that Squirrel has uninstalled, or null. "Update.exe --uninstall"
         ///     removes the uninstall key and the application files, but keeps Update.exe itself and writes the
         ///     marker file next to it. Without this rule the uninstaller that stays would always show the
         ///     application as installed.
         /// </summary>
+        /// <remarks>Every other file in the folder, such as the main program in a version folder, still shows the application as installed.</remarks>
         private static string GetDeadSquirrelFolder(ApplicationUninstallerEntry entry, UninstallVerifier verifier)
         {
             if (entry.UninstallerKind != UninstallerType.Squirrel)
