@@ -161,6 +161,8 @@ Switches:
                   uninstaller is not run: its own dialogs would wait for answers that nobody gives. It
                   is listed as ""Will not run, Skipped"" with the reason and counts as not completed
                   (exit code 2 or 3). Run it without /Q to use its own dialogs.
+                  /U without /Q still starts the own dialogs of an uninstaller. They can wait without end
+                  when nobody can answer them (for example in session 0). Use /Q for unattended runs.
  /U             - Unattended mode (do not ask user for confirmation). WARNING: ONLY USE AFTER
                   THOROUGH TESTING. UNINSTALL LISTS SHOULD BE AS SPECIFIC AS POSSIBLE TO AVOID
                   FALSE POSITIVES. THERE ARE NO WARRANTIES, USE WITH CAUTION. ""--unattended"" is
@@ -653,6 +655,7 @@ Exit codes:
                     registryProblem == null ? none : none + " " + registryProblem);
             }
 
+            var quietOnly = UninstallTargets.IsQuietOnly(args.PreferQuietUninstallers, args.Unattended, Console.IsInputRedirected);
             report.Matched = apps.Select(a => new MatchedApplication
             {
                 DisplayName = a.DisplayName,
@@ -662,7 +665,7 @@ Exit codes:
                 UninstallerKind = a.UninstallerKind.ToString(),
                 IsProtected = a.IsProtected,
                 IsValid = a.IsValid,
-                Command = args.PreferQuietUninstallers && a.QuietUninstallPossible ? a.QuietUninstallString : a.UninstallString
+                Command = UninstallTargets.CommandToRun(a, args.PreferQuietUninstallers, quietOnly)
             }).ToList();
 
             if (selection == ExitCodes.AmbiguousMatch)
@@ -677,7 +680,6 @@ Exit codes:
             Console.WriteLine(@"{0} application(s) were matched: {1}", apps.Count,
                           string.Join("; ", apps.Select(x => x.DisplayName)));
 
-            var quietOnly = UninstallTargets.IsQuietOnly(args.PreferQuietUninstallers, args.Unattended, Console.IsInputRedirected);
             var targets = UninstallTargets.Create(apps, args.IncludeProtected, quietOnly);
             foreach (var line in UninstallTargets.PreRunLines(targets, quietOnly))
                 Console.WriteLine(line);

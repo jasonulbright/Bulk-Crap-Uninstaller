@@ -39,6 +39,17 @@ namespace BCU_console
         public static bool IsQuietOnly(bool preferQuiet, bool unattended, bool inputRedirected) =>
             preferQuiet && (unattended || inputRedirected);
 
+        /// <summary>
+        ///     The command that the run starts for the application. Null in a quiet-only run for an application that
+        ///     has no quiet uninstaller, because nothing is started for it.
+        /// </summary>
+        public static string CommandToRun(ApplicationUninstallerEntry app, bool preferQuiet, bool quietOnly)
+        {
+            if (HasNoQuietUninstaller(app, quietOnly))
+                return null;
+            return preferQuiet && app.QuietUninstallPossible ? app.QuietUninstallString : app.UninstallString;
+        }
+
         private static bool HasNoQuietUninstaller(ApplicationUninstallerEntry app, bool quietOnly) =>
             quietOnly && app != null && !UninstallManager.HasQuietUninstaller(app);
 

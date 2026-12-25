@@ -127,6 +127,42 @@ namespace BulkCrapUninstallerTests.Winget
         }
 
         [TestMethod]
+        [DataRow(true, 1)]
+        [DataRow(false, 2)]
+        public void WingetRefusal_OnlyALoudOwnUninstallerLeft_QuietOnlyRunKeepsTheWingetErrorAndDoesNotStartIt(
+            bool quietOnly, int expectedStarts)
+        {
+            _wingetExitCode = NoApplicationsFound;
+            var entry = RegisteredByWinget();
+            entry.UninstallString = OwnUninstaller + " /remove";
+            var bulkEntry = new BulkUninstallEntry(entry, false, UninstallStatus.Waiting);
+            var options = new BulkUninstallEntry.RunUninstallerOptions(false, false, true, false, null) { QuietOnly = quietOnly };
+
+            var limit = Stopwatch.StartNew();
+            while (!bulkEntry.Finished)
+            {
+                Assert.IsLessThan(60, limit.Elapsed.TotalSeconds, "The uninstall did not finish.");
+                if (!bulkEntry.IsRunning && bulkEntry.CurrentStatus == UninstallStatus.Waiting)
+                    bulkEntry.RunUninstaller(options);
+                Thread.Sleep(50);
+            }
+
+            Assert.HasCount(expectedStarts, _started);
+            Assert.AreEqual(FakeWinget, _started[0].FileName);
+            if (quietOnly)
+            {
+                Assert.AreEqual(UninstallStatus.Failed, bulkEntry.CurrentStatus);
+                StringAssert.Contains(bulkEntry.CurrentError.Message, "0x8A150014");
+                StringAssert.Contains(bulkEntry.CurrentError.Message, UninstallManager.NoQuietUninstallerMessage);
+            }
+            else
+            {
+                Assert.AreEqual(UninstallStatus.Completed, bulkEntry.CurrentStatus);
+                Assert.AreEqual(OwnUninstaller, _started[1].FileName);
+            }
+        }
+
+        [TestMethod]
         public void PackageNotFound_WithoutOwnUninstaller_FailsAndDoesNotSuggestACommand()
         {
             _wingetExitCode = NoApplicationsFound;

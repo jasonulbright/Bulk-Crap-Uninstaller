@@ -571,6 +571,14 @@ namespace UninstallTools.Uninstaller
                                 {
                                     ThrowIfWingetFailed(exitVar);
                                 }
+                                else if (options.PreferQuiet && options.QuietOnly &&
+                                         !WingetFallback.HasOwnQuietUninstallCommand(UninstallerEntry) &&
+                                         WingetFallback.GetOwnUninstallCommand(UninstallerEntry, false) != null)
+                                {
+                                    // Only the non-quiet uninstaller of the entry is left, and this run does not start it
+                                    throw new IOException(WingetExitCodes.GetMessageWithCode(exitVar) + " " +
+                                                          UninstallManager.NoQuietUninstallerMessage);
+                                }
                                 else if (WingetFallback.GetOwnUninstallCommand(UninstallerEntry, options.PreferQuiet) != null)
                                 {
                                     // winget started nothing, so the entry is not uninstalled yet

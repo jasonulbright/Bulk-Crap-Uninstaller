@@ -160,6 +160,8 @@ In a run with `/Q` that nobody attends (`/U` is given, or standard input is redi
 
 A run without `/Q`, and a run with `/Q` that asks for confirmation, are not changed: they start the loud uninstaller.
 
+`/U` without `/Q` still starts the own dialogs of an uninstaller. They can wait without end when nobody can answer them, for example in session 0. Use `/Q` for unattended runs.
+
 ## Dry run
 `/N` or `--dry-run` runs the whole command in simulation. It scans, selects and prints which applications would be uninstalled and the command each one would run. With `/J` it also lists the leftovers that would be removed. Nothing is uninstalled and nothing is deleted. It needs no administrator rights.
 
@@ -205,7 +207,7 @@ An error document has only the common fields.
 | `DryRun` | `true` for a dry run. |
 | `Cancelled` | `true` when the run was cancelled. |
 | `StillRunning` | The names of the applications whose uninstaller still ran when a cancelled run stopped waiting. The tool does not stop them. Empty otherwise. |
-| `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `IsProtected`, `IsValid`, `Command`. |
+| `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `IsProtected`, `IsValid`, `Command`. `Command` is null for an application that is skipped because it has no quiet uninstaller. |
 | `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`, and so has an application that was skipped because it has no quiet uninstaller. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. |
 | `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed` and `BackupDirectory`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Score`, `Reasons`, `Status` and `Error`. The status is `WouldDelete`, `Deleted`, `Failed`, `Protected` or `Skipped` (already removed). |
 
