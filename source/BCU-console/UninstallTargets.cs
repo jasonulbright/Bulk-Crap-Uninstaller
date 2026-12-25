@@ -16,7 +16,11 @@ namespace BCU_console
     /// </summary>
     internal static class UninstallTargets
     {
-        public static UninstallStatus InitialStatus(ApplicationUninstallerEntry app, bool includeProtected)
+        /// <param name="quietOnly">
+        ///     The run is quiet and unattended, see <see cref="IsQuietOnly" />. An application that has no quiet
+        ///     uninstaller is then Skipped, because its own dialogs would wait for answers that nobody gives.
+        /// </param>
+        public static UninstallStatus InitialStatus(ApplicationUninstallerEntry app, bool includeProtected, bool quietOnly = false)
         {
             if (!app.IsValid)
                 return UninstallStatus.Invalid;
@@ -24,8 +28,19 @@ namespace BCU_console
                 return UninstallStatus.Protected;
             if (!includeProtected && app.IsProtected)
                 return UninstallStatus.Protected;
+            if (HasNoQuietUninstaller(app, quietOnly))
+                return UninstallStatus.Skipped;
             return UninstallStatus.Waiting;
         }
+
+        /// <summary>
+        ///     A run with /Q that nobody attends (/U, or standard input is redirected) starts quiet uninstallers only.
+        /// </summary>
+        public static bool IsQuietOnly(bool preferQuiet, bool unattended, bool inputRedirected) =>
+            preferQuiet && (unattended || inputRedirected);
+
+        private static bool HasNoQuietUninstaller(ApplicationUninstallerEntry app, bool quietOnly) =>
+            quietOnly && app != null && !UninstallManager.HasQuietUninstaller(app);
 
         /// <summary>
         ///     Why the entry is never run, even with --include-protected: it is what this program runs on, so
@@ -56,24 +71,31 @@ namespace BCU_console
             }.Any(x => !string.IsNullOrEmpty(x) && PathTools.PathsEqual(x, path));
 
         /// <summary>The lines printed before the confirmation: what will not run, and which protected applications will.</summary>
-        public static IEnumerable<string> PreRunLines(IEnumerable<BulkUninstallEntry> targets)
+        public static IEnumerable<string> PreRunLines(IEnumerable<BulkUninstallEntry> targets, bool quietOnly = false)
         {
             foreach (var target in targets)
             {
-                if (target.CurrentStatus != UninstallStatus.Waiting)
+                if (target.CurrentStatus == UninstallStatus.Skipped && HasNoQuietUninstaller(target.UninstallerEntry, quietOnly))
+                    yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName} ({NoQuietUninstallerNote})";
+                else if (target.CurrentStatus != UninstallStatus.Waiting)
                     yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName}";
                 else if (target.UninstallerEntry.IsProtected)
                     yield return $"Protected, will run: {target.UninstallerEntry.DisplayName}";
             }
         }
 
-        public static List<BulkUninstallEntry> Create(IEnumerable<ApplicationUninstallerEntry> apps, bool includeProtected) =>
-            apps.Select(a => new BulkUninstallEntry(a, a.QuietUninstallPossible, InitialStatus(a, includeProtected))).ToList();
+        /// <summary>Short form of the reason, for the line that is printed before the run.</summary>
+        public const string NoQuietUninstallerNote = "no quiet uninstaller; run without /Q to use its own dialogs";
+
+        public static List<BulkUninstallEntry> Create(IEnumerable<ApplicationUninstallerEntry> apps, bool includeProtected,
+            bool quietOnly = false) =>
+            apps.Select(a => new BulkUninstallEntry(a, a.QuietUninstallPossible, InitialStatus(a, includeProtected, quietOnly))).ToList();
 
         /// <summary>Why an entry was not run, or null for any other status.</summary>
-        public static string NotRunReason(UninstallStatus status, ApplicationUninstallerEntry app = null) =>
+        public static string NotRunReason(UninstallStatus status, ApplicationUninstallerEntry app = null, bool quietOnly = false) =>
             status switch
             {
+                UninstallStatus.Skipped when HasNoQuietUninstaller(app, quietOnly) => UninstallManager.NoQuietUninstallerMessage,
                 UninstallStatus.Protected when app != null && OwnProcessReason(app) is { } own => own,
                 UninstallStatus.Protected =>
                     "The application is protected (a system component, in use by Windows or by another application, or marked as protected by its installer), so its uninstaller was not run. Pass --include-protected to run it anyway.",

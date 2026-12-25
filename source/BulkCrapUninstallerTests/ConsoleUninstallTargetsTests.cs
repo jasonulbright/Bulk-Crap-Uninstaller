@@ -188,5 +188,111 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(new[] { UninstallStatus.Protected }, statuses);
             Assert.AreEqual(ExitCodes.AllFailed, ExitCodes.ForUninstall(statuses, false, 0));
         }
+
+        private static ApplicationUninstallerEntry QuietApp(string name)
+        {
+            var app = App(name);
+            app.QuietUninstallString = "cmd /c exit 0";
+            return app;
+        }
+
+        [TestMethod]
+        [DataRow(true, true, false, true)]
+        [DataRow(true, false, true, true)]
+        [DataRow(true, false, false, false)]
+        [DataRow(false, true, true, false)]
+        public void IsQuietOnly_NeedsQuietAndNobodyToAnswer(bool preferQuiet, bool unattended, bool inputRedirected, bool expected)
+        {
+            Assert.AreEqual(expected, UninstallTargets.IsQuietOnly(preferQuiet, unattended, inputRedirected));
+        }
+
+        [TestMethod]
+        public void InitialStatus_QuietOnly_SkipsAnApplicationWithoutAQuietUninstaller()
+        {
+            Assert.AreEqual(UninstallStatus.Skipped, UninstallTargets.InitialStatus(App("loud"), false, true));
+            Assert.AreEqual(UninstallStatus.Waiting, UninstallTargets.InitialStatus(QuietApp("quiet"), false, true));
+            Assert.AreEqual(UninstallStatus.Waiting, UninstallTargets.InitialStatus(App("loud"), false, false));
+            // The earlier reasons keep their own status
+            Assert.AreEqual(UninstallStatus.Invalid, UninstallTargets.InitialStatus(App("broken", isValid: false), false, true));
+            Assert.AreEqual(UninstallStatus.Protected, UninstallTargets.InitialStatus(App("guarded", isProtected: true), false, true));
+        }
+
+        [TestMethod]
+        public void PreRunLines_QuietOnly_NameTheApplicationWithoutAQuietUninstaller_WithTheReason()
+        {
+            var apps = new[] { App("loud"), QuietApp("quiet") };
+
+            var quietOnly = UninstallTargets.PreRunLines(UninstallTargets.Create(apps, false, true), true).ToArray();
+            var attended = UninstallTargets.PreRunLines(UninstallTargets.Create(apps, false)).ToArray();
+
+            CollectionAssert.AreEqual(new[]
+            {
+                "Will not run, Skipped: loud (no quiet uninstaller; run without /Q to use its own dialogs)"
+            }, quietOnly);
+            Assert.IsEmpty(attended);
+        }
+
+        [TestMethod]
+        public void NotRunReason_Skipped_HasAReasonOnlyForTheMissingQuietUninstaller()
+        {
+            Assert.AreEqual(UninstallManager.NoQuietUninstallerMessage,
+                UninstallTargets.NotRunReason(UninstallStatus.Skipped, App("loud"), true));
+            StringAssert.Contains(UninstallManager.NoQuietUninstallerMessage, "Run without /Q");
+            // Skipped by Ctrl+C
+            Assert.IsNull(UninstallTargets.NotRunReason(UninstallStatus.Skipped, QuietApp("quiet"), true));
+            Assert.IsNull(UninstallTargets.NotRunReason(UninstallStatus.Skipped, App("loud"), false));
+            Assert.IsNull(UninstallTargets.NotRunReason(UninstallStatus.Skipped));
+        }
+
+        [TestMethod]
+        public void QuietOnlyRun_DoesNotStartTheLoudUninstaller_AndReportsTheReason()
+        {
+            var started = new List<string>();
+            var starter = UninstallManager.ProcessStarter;
+            UninstallManager.ProcessStarter = info =>
+            {
+                lock (started)
+                    started.Add(info.FileName + " " + info.Arguments);
+                return null;
+            };
+            try
+            {
+                var targets = UninstallTargets.Create(new[] { App("loud"), App("other") }, false, true);
+                var task = UninstallManager.CreateBulkUninstallTask(targets,
+                    new BulkUninstallConfiguration(false, true, false, true, true) { QuietOnly = true });
+
+                task.Start();
+                var limit = System.Diagnostics.Stopwatch.StartNew();
+                while (!task.Finished)
+                {
+                    Assert.IsLessThan(60, limit.Elapsed.TotalSeconds, "The task did not finish.");
+                    Thread.Sleep(20);
+                }
+
+                Assert.IsEmpty(started);
+                var statuses = task.AllUninstallersList.Select(x => x.CurrentStatus).ToList();
+                CollectionAssert.AreEqual(new[] { UninstallStatus.Skipped, UninstallStatus.Skipped }, statuses);
+                Assert.AreEqual(ExitCodes.AllFailed, ExitCodes.ForUninstall(statuses, false, 0));
+                Assert.AreEqual(ExitCodes.SomeFailed,
+                    ExitCodes.ForUninstall(statuses.Append(UninstallStatus.Completed).ToList(), false, 0));
+
+                var report = JsonOutput.Fill(new UninstallEnvelope(), "uninstall", ExitCodes.AllFailed, true);
+                report.Results = Program.BuildResults(task, Array.Empty<BulkUninstallEntry>(), true);
+
+                using var json = System.Text.Json.JsonDocument.Parse(JsonOutput.Serialize(report));
+                var result = json.RootElement.GetProperty("Results")[0];
+                Assert.AreEqual("loud", result.GetProperty("DisplayName").GetString());
+                Assert.AreEqual("Skipped", result.GetProperty("Status").GetString());
+                Assert.AreEqual(UninstallManager.NoQuietUninstallerMessage, result.GetProperty("Error").GetString());
+                Assert.AreEqual("AllFailed", json.RootElement.GetProperty("ExitCodeName").GetString());
+
+                CollectionAssert.Contains(TextReport.Uninstall(report).ToList(),
+                    "Skipped: loud - " + UninstallManager.NoQuietUninstallerMessage);
+            }
+            finally
+            {
+                UninstallManager.ProcessStarter = starter;
+            }
+        }
     }
 }

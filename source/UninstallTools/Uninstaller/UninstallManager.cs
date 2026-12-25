@@ -63,6 +63,25 @@ namespace UninstallTools.Uninstaller
         }
 
         /// <summary>
+        ///     Error of an entry that a quiet-only run does not start, because it has no quiet uninstaller.
+        /// </summary>
+        public const string NoQuietUninstallerMessage =
+            "The application has no quiet uninstaller, so its uninstaller was not started: it shows its own dialogs and waits for answers that an unattended run can not give. Run without /Q to use its own dialogs.";
+
+        /// <summary>
+        ///     True if a quiet run of the entry starts a quiet command: its quiet uninstall command, or winget.
+        ///     False if the quiet run would fall back to the non-quiet uninstaller, which shows its own dialogs.
+        /// </summary>
+        public static bool HasQuietUninstaller(ApplicationUninstallerEntry entry)
+        {
+            if (entry == null) throw new ArgumentNullException(nameof(entry));
+
+            return entry.QuietUninstallPossible ||
+                   (entry.UninstallerKind == UninstallerType.Winget && !string.IsNullOrEmpty(entry.WingetProductCode)) ||
+                   WingetFallback.IsPreferredPortable(entry);
+        }
+
+        /// <summary>
         ///     Start selected uninstaller type. If selected type is not available, fall back to the default.
         /// </summary>
         /// <param name="entry">Application to uninstall</param>
@@ -98,8 +117,12 @@ namespace UninstallTools.Uninstaller
         /// <exception cref="IOException">Uninstaller returned error code.</exception>
         /// <exception cref="NoWayToUninstallException">There are no usable ways of uninstalling this entry </exception>
         /// <exception cref="FormatException">Exception while decoding or attempting to run the uninstaller command. </exception>
+        /// <param name="quietOnly">
+        ///     If true and a quiet run is asked for, the non-quiet uninstaller is not used as a fallback.
+        ///     An entry that only has a non-quiet uninstaller then throws <see cref="NoWayToUninstallException" />.
+        /// </param>
         internal static Process RunUninstaller(ApplicationUninstallerEntry entry, bool silentIfAvailable, bool simulate,
-            bool safeMode, bool allowWinget, out bool usedWinget, bool allowPreferredWinget = false)
+            bool safeMode, bool allowWinget, out bool usedWinget, bool allowPreferredWinget = false, bool quietOnly = false)
         {
             if (entry == null) throw new ArgumentNullException(nameof(entry));
             usedWinget = false;
@@ -149,6 +172,10 @@ namespace UninstallTools.Uninstaller
                 else if (entry.UninstallPossible &&
                          (allowWinget || !WingetFallback.IsWingetCommand(entry.UninstallString)))
                 {
+                    // The non-quiet uninstaller waits for answers in its own windows. Nobody gives them in an unattended run
+                    if (quietOnly && silentIfAvailable)
+                        throw new NoWayToUninstallException(NoQuietUninstallerMessage);
+
                     // Fall back to the non-quiet uninstaller
                     try
                     {

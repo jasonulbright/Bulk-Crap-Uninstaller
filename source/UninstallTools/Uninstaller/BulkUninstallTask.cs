@@ -218,7 +218,10 @@ namespace UninstallTools.Uninstaller
                     {
                         result.RunUninstaller(
                             new BulkUninstallEntry.RunUninstallerOptions(configuration.AutoKillStuckQuiet,
-                                configuration.RetryFailedQuiet, configuration.PreferQuiet, configuration.Simulate, this));
+                                configuration.RetryFailedQuiet, configuration.PreferQuiet, configuration.Simulate, this)
+                            {
+                                QuietOnly = configuration.QuietOnly
+                            });
                         // Fire the event now so the interface can be updated
                         OnStatusChanged?.Invoke(this, EventArgs.Empty);
                     }
