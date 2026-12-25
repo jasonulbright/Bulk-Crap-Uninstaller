@@ -49,6 +49,55 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void InitialStatus_SystemComponent_IsProtected_UnlessIncludeProtected()
+        {
+            // Reproduction: an MSI package of a bundle (SystemComponent 1) was run without --include-protected
+            var component = App("Zq Runtime Host - 8.0 (x64)");
+            component.SystemComponent = true;
+            component.UninstallerKind = UninstallerType.Msiexec;
+
+            Assert.IsFalse(component.IsProtected);
+            Assert.IsTrue(UninstallTargets.IsProtected(component));
+            Assert.AreEqual(UninstallStatus.Protected, UninstallTargets.InitialStatus(component, false));
+            Assert.AreEqual(UninstallStatus.Protected, UninstallTargets.InitialStatus(component, false, quietOnly: true));
+            Assert.AreEqual(UninstallStatus.Waiting, UninstallTargets.InitialStatus(component, true));
+            StringAssert.Contains(UninstallTargets.NotRunReason(UninstallStatus.Protected, component), "a system component");
+        }
+
+        [TestMethod]
+        public void PreRunLines_SystemComponent_IsNamedAsProtected()
+        {
+            var component = App("Zq Runtime Host - 8.0 (x64)");
+            component.SystemComponent = true;
+
+            var notRun = UninstallTargets.PreRunLines(UninstallTargets.Create([component], false)).Single();
+            var run = UninstallTargets.PreRunLines(UninstallTargets.Create([component], true)).Single();
+
+            Assert.AreEqual("Will not run, Protected: Zq Runtime Host - 8.0 (x64)", notRun);
+            Assert.AreEqual("Protected, will run: Zq Runtime Host - 8.0 (x64)", run);
+        }
+
+        [TestMethod]
+        public void IsProtected_OrdinaryApplication_IsNot()
+        {
+            Assert.IsFalse(UninstallTargets.IsProtected(App("a")));
+            Assert.IsFalse(UninstallTargets.IsProtected(null));
+            Assert.IsTrue(UninstallTargets.IsProtected(App("a", isProtected: true)));
+        }
+
+        [TestMethod]
+        public void CreateUninstalledTarget_HasNoRegistryKey()
+        {
+            var target = JunkExecutor.CreateUninstalledTarget("Zq Gone", "Zq Vendor", @"C:\Program Files\Zq Gone");
+
+            Assert.AreEqual("Zq Gone", target.DisplayName);
+            Assert.AreEqual("Zq Vendor", target.Publisher);
+            Assert.AreEqual(@"C:\Program Files\Zq Gone", target.InstallLocation);
+            Assert.IsFalse(target.IsRegistered);
+            Assert.IsTrue(string.IsNullOrEmpty(target.RegistryPath));
+        }
+
+        [TestMethod]
         public void NotRunReason_ExistsForProtectedAndInvalidOnly()
         {
             StringAssert.Contains(UninstallTargets.NotRunReason(UninstallStatus.Protected, null), "--include-protected");

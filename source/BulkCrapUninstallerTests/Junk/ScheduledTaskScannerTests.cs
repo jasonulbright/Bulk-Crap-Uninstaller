@@ -64,7 +64,26 @@ namespace BulkCrapUninstallerTests.Junk
             "<RegistrationInfo><Author>Test</Author></RegistrationInfo><Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>" +
             "<Actions Context=\"Author\">" + string.Concat(actions) + "</Actions></Task>";
 
+        internal const string ScanningUserSid = "S-1-5-21-1111111111-2222222222-3333333333-1001";
+        internal const string ScanningUserName = @"BCUTEST\scanner";
+        internal const string OtherUserSid = "S-1-5-21-1111111111-2222222222-3333333333-1002";
+        internal const string SystemSid = "S-1-5-18";
+
+        /// <summary>The user that runs the scan in these tests. "scanner" is another spelling of its account name.</summary>
+        internal static readonly TaskUserIdentity ScanningUser = new(ScanningUserSid, ScanningUserName,
+            name => name.Equals("scanner", StringComparison.OrdinalIgnoreCase) ? ScanningUserSid : null);
+
+        /// <summary>A task with one principal, as the Task Scheduler returns it.</summary>
+        /// <param name="principal">The content of the Principal element, for example a UserId element.</param>
+        internal static string TaskXmlWithPrincipal(string principal, params string[] actions) =>
+            TaskXml(actions).Replace("<Actions ", "<Principals><Principal id=\"Author\">" + principal + "</Principal></Principals><Actions ");
+
+        internal static string UserId(string userId) => "<UserId>" + SecurityElement.Escape(userId) + "</UserId><LogonType>InteractiveToken</LogonType>";
+
         private static ScheduledTaskData Task(string path, params string[] actions) => new(path, TaskXml(actions));
+
+        private static ScheduledTaskData TaskAs(string path, string principal, params string[] actions) =>
+            new(path, TaskXmlWithPrincipal(principal, actions));
 
         /// <summary>An application with a trusted install location and an uninstall key.</summary>
         private static ApplicationUninstallerEntry App(string location, string name = "BcuTestSchedApp") => new()
@@ -83,10 +102,15 @@ namespace BulkCrapUninstallerTests.Junk
             /// <summary>The applications whose uninstall key exists.</summary>
             public HashSet<ApplicationUninstallerEntry> Present { get; } = [];
             public FakeScheduler Scheduler { get; } = new();
+            public bool TargetsAreNotInstalled { get; set; }
 
             public List<ScheduledTaskJunk> Find(params ScheduledTaskData[] tasks)
             {
-                var scanner = new ScheduledTaskScanner { Scheduler = Scheduler, IsStillPresent = x => Present.Contains(x) };
+                var scanner = new ScheduledTaskScanner
+                {
+                    Scheduler = Scheduler, IsStillPresent = x => Present.Contains(x), ScanningUser = ScanningUser,
+                    TargetsAreNotInstalled = TargetsAreNotInstalled
+                };
                 scanner.Setup(Others.Append(Target).ToList());
                 return scanner.FindMatches(Target, tasks).Cast<ScheduledTaskJunk>().ToList();
             }
@@ -453,6 +477,154 @@ namespace BulkCrapUninstallerTests.Junk
             });
 
             Assert.AreEqual(0, scan.Find(Task(@"\A", Exec(Path.Combine(UninstallerDir, "helper.exe")))).Count);
+        }
+
+        // --- the account that runs the task
+
+        private static readonly string LocalAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        private static readonly string UserAppDir = Path.Combine(LocalAppData, "BcuTestSchedUserApp");
+        private const string UserAppCommand = @"%LOCALAPPDATA%\BcuTestSchedUserApp\app.exe";
+
+        private static Scan UserAppScan() => new() { Target = App(UserAppDir, "BcuTestSchedUserApp") };
+
+        [TestMethod]
+        [DataRow(ScanningUserSid)]
+        [DataRow(ScanningUserName)]
+        [DataRow(@"bcutest\SCANNER")]
+        [DataRow("scanner")]
+        public void PerUserVariable_TaskOfTheScanningUserInASubfolder_IsOffered(string userId)
+        {
+            // Reproduction: \Folder\Task with %LOCALAPPDATA%\app\app.exe was not offered, the same task with the full path was
+            var found = UserAppScan().Find(TaskAs(@"\BcuTestVendor\Check", UserId(userId), Exec(UserAppCommand, "--update")));
+
+            var junk = found.Single();
+            Assert.AreEqual(Path.Combine(UserAppDir, "app.exe"), junk.Actions.Single().ProgramPath);
+            Assert.AreEqual(ConfidenceLevel.VeryGood, junk.Confidence.GetConfidence());
+        }
+
+        [TestMethod]
+        public void PerUserVariable_QuotedCommandAndWorkingDirectory_AreExpandedForTheScanningUser()
+        {
+            var found = UserAppScan().Find(TaskAs(@"\BcuTestVendor\Check", UserId(ScanningUserSid),
+                Exec("\"" + UserAppCommand + "\"", null, @"%LOCALAPPDATA%\BcuTestSchedUserApp")));
+
+            Assert.AreEqual(UserAppDir, found.Single().Actions.Single().WorkingDirectory);
+        }
+
+        [TestMethod]
+        [DataRow("<UserId>" + SystemSid + "</UserId>")]
+        [DataRow("<UserId>SYSTEM</UserId>")]
+        [DataRow(@"<UserId>NT AUTHORITY\SYSTEM</UserId>")]
+        [DataRow("<UserId>S-1-5-19</UserId>")]
+        [DataRow("<UserId>" + OtherUserSid + "</UserId>")]
+        [DataRow(@"<UserId>BCUTEST\other</UserId>")]
+        [DataRow("<GroupId>S-1-5-32-545</GroupId>")]
+        [DataRow("<GroupId>" + ScanningUserSid + "</GroupId>")]
+        [DataRow("<UserId></UserId>")]
+        [DataRow("")]
+        public void PerUserVariable_TaskOfAnotherAccount_IsNotOffered(string principal)
+        {
+            // Reproduction: a task of SYSTEM with %LOCALAPPDATA%\app\app.exe was deleted as a leftover of the
+            // application of the scanning user. For SYSTEM the variable names the system profile
+            var found = UserAppScan().Find(
+                TaskAs(@"\BcuTest System", principal, Exec(UserAppCommand)),
+                TaskAs(@"\BcuTestVendor\System", principal, Exec(UserAppCommand)));
+
+            Assert.AreEqual(0, found.Count);
+        }
+
+        [TestMethod]
+        public void PerUserVariable_TaskWithoutAPrincipal_IsNotOffered()
+        {
+            Assert.AreEqual(0, UserAppScan().Find(Task(@"\BcuTestVendor\Check", Exec(UserAppCommand))).Count);
+        }
+
+        [TestMethod]
+        public void PerUserVariable_FolderOfAnotherApplicationOfTheUser_IsNotOffered()
+        {
+            var found = UserAppScan().Find(TaskAs(@"\BcuTestVendor\Check", UserId(ScanningUserSid),
+                Exec(@"%LOCALAPPDATA%\BcuTestSchedDecoy\other.exe")));
+
+            Assert.AreEqual(0, found.Count);
+        }
+
+        [TestMethod]
+        public void FullPath_TaskOfSystem_IsStillOffered()
+        {
+            // A full path names the same file for every account
+            var found = Find(TaskAs(@"\BcuTestVendor\Check", UserId(SystemSid), Exec(AppExe)));
+
+            Assert.AreEqual(1, found.Count);
+        }
+
+        [TestMethod]
+        public void RunsAsUser_TwoPrincipals_TheOneOfTheActionsDecides()
+        {
+            const string principals = "<Principals><Principal id=\"Other\"><UserId>" + SystemSid + "</UserId></Principal>" +
+                                      "<Principal id=\"Author\"><UserId>" + ScanningUserSid + "</UserId></Principal></Principals>";
+            var ofUser = TaskXml(Exec(UserAppCommand)).Replace("<Actions ", principals + "<Actions ");
+            var ofSystem = ofUser.Replace("Context=\"Author\"", "Context=\"Other\"");
+            var noContext = ofUser.Replace(" Context=\"Author\"", string.Empty);
+
+            Assert.IsTrue(ScheduledTaskRules.RunsAsUser(ofUser, ScanningUser));
+            Assert.IsFalse(ScheduledTaskRules.RunsAsUser(ofSystem, ScanningUser));
+            Assert.IsFalse(ScheduledTaskRules.RunsAsUser(noContext, ScanningUser));
+            Assert.IsFalse(ScheduledTaskRules.RunsAsUser("not xml", ScanningUser));
+            Assert.IsFalse(ScheduledTaskRules.RunsAsUser(ofUser, new TaskUserIdentity(null, null)));
+        }
+
+        // --- a target that the caller made from a name and a folder
+
+        [TestMethod]
+        public void TargetWithoutRegistryKey_CountsAsInstalled_UnlessTheCallerStatesThatItIsNot()
+        {
+            // Reproduction: "junk scan --app-name X --app-location <folder>" listed no task that starts a program in the folder
+            var gone = Path.Combine(ProgramFiles, "BcuTestSchedGone");
+            var target = new ApplicationUninstallerEntry { DisplayName = "BcuTestSchedGone", InstallLocation = gone, IsRegistered = false };
+            var tasks = new[]
+            {
+                Task(@"\BcuTestGone Root", Exec(Path.Combine(gone, "app.exe"))),
+                Task(@"\BcuTestVendor\Gone", Exec(Path.Combine(gone, @"bin\helper.exe"), "/run")),
+                Task(@"\BcuTestVendor\Elsewhere", Exec(OtherExe)),
+                Task(@"\BcuTestVendor\Mixed", Exec(Path.Combine(gone, "app.exe")), Exec(Path.Combine(System32, "cmd.exe"), "/c ver"))
+            };
+
+            // The registry is not asked for a target without a key: it counts as present
+            var asInstalled = new Scan { Target = target };
+            asInstalled.Present.Add(target);
+            Assert.AreEqual(0, asInstalled.Find(tasks).Count);
+
+            var stated = new Scan { Target = target, TargetsAreNotInstalled = true };
+            stated.Present.Add(target);
+            var found = stated.Find(tasks);
+
+            CollectionAssert.AreEquivalent(new[] { @"\BcuTestGone Root", @"\BcuTestVendor\Gone" }, found.Select(x => x.TaskPath).ToArray());
+        }
+
+        [TestMethod]
+        public void TargetsAreNotInstalled_FolderOfAnInstalledApplication_IsStillNotOffered()
+        {
+            var gone = Path.Combine(ProgramFiles, "BcuTestSchedGone");
+            var target = new ApplicationUninstallerEntry { DisplayName = "BcuTestSchedGone", InstallLocation = gone, IsRegistered = false };
+            var scan = new Scan { Target = target, TargetsAreNotInstalled = true };
+            scan.Present.Add(target);
+            var other = App(Path.Combine(gone, "Plugin"), "BcuTestSchedPlugin");
+            scan.Others.Add(other);
+            scan.Present.Add(other);
+
+            Assert.AreEqual(0, scan.Find(Task(@"\A", Exec(Path.Combine(gone, @"Plugin\plugin.exe")))).Count);
+        }
+
+        [TestMethod]
+        public void MarkTargetsAsNotInstalled_SetsTheScheduledTaskScanner()
+        {
+            var scanner = new ScheduledTaskScanner();
+
+            JunkManager.MarkTargetsAsNotInstalled([scanner], true);
+            Assert.IsTrue(scanner.TargetsAreNotInstalled);
+
+            JunkManager.MarkTargetsAsNotInstalled([scanner], false);
+            Assert.IsFalse(scanner.TargetsAreNotInstalled);
         }
     }
 }

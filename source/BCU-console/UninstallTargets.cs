@@ -27,7 +27,7 @@ namespace BCU_console
                 return UninstallStatus.Invalid;
             if (OwnProcessReason(app) != null)
                 return UninstallStatus.Protected;
-            if (!includeProtected && app.IsProtected)
+            if (!includeProtected && IsProtected(app))
                 return UninstallStatus.Protected;
             if (HasNoQuietUninstaller(app, quietOnly))
                 return UninstallStatus.Skipped;
@@ -35,6 +35,13 @@ namespace BCU_console
                 return UninstallStatus.Skipped;
             return UninstallStatus.Waiting;
         }
+
+        /// <summary>
+        ///     True for an application that is not run without --include-protected: an entry that the scan marks
+        ///     as protected, and a system component (SystemComponent is set in its uninstall key). The installer
+        ///     of a suite or a bundle hides its packages that way, and the suite still needs them.
+        /// </summary>
+        public static bool IsProtected(ApplicationUninstallerEntry app) => app != null && (app.IsProtected || app.SystemComponent);
 
         /// <summary>
         ///     A run with /Q that nobody attends (/U, or standard input is redirected) starts quiet uninstallers only.
@@ -102,7 +109,7 @@ namespace BCU_console
                     yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName} ({refusal})";
                 else if (target.CurrentStatus != UninstallStatus.Waiting)
                     yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName}";
-                else if (target.UninstallerEntry.IsProtected)
+                else if (IsProtected(target.UninstallerEntry))
                     yield return $"Protected, will run: {target.UninstallerEntry.DisplayName}";
             }
         }

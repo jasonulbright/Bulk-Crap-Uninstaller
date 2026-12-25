@@ -341,7 +341,7 @@
       "publisherPattern": "Microsoft Corporation*",
       "expectInList": true,
       "expectUninstallExit": null,
-      "notes": "Use a self-contained BCU build: a framework-dependent build can lose its own runtime in this case. The script refuses names that match 'Microsoft .NET*', so run by hand. The bundle entry is 'Microsoft .NET Runtime - 8.0.x (x64)'. 'Microsoft .NET Host - 8.0.x (x64)' is an MSI package of the bundle and is a system component. Verify: both are listed (with system components shown), uninstall /Q /U of the bundle entry exits with 0 and removes the package entries, and record the exit code and the message when only the Host entry is uninstalled."
+      "notes": "Use a self-contained BCU build: a framework-dependent build can lose its own runtime in this case. The script refuses names that match 'Microsoft .NET*', so run by hand. The bundle entry is 'Microsoft .NET Runtime - 8.0.x (x64)'. 'Microsoft .NET Host - 8.0.x (x64)' is an MSI package of the bundle and is a system component. Verify: both are listed (with system components shown), uninstall /Q /U of the bundle entry exits with 0 and removes the package entries, and the Host entry alone is not run: uninstall --name of the Host entry with /Q /U gives the status Protected and exit code 3, msiexec is not started, and Matched has IsProtected true. With --include-protected and the bundle installed, record the status and the exit code: the Host entry must not be Completed while its uninstall key is still there."
     },
     {
       "id": "bonjour",

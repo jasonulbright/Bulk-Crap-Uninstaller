@@ -117,6 +117,19 @@ namespace BCU_console
             return false;
         }
 
+        /// <summary>
+        ///     The target of a leftover search for an application that is not installed any more, made from what
+        ///     the caller knows about it. It has no registry key.
+        /// </summary>
+        public static ApplicationUninstallerEntry CreateUninstalledTarget(string name, string publisher, string location) =>
+            new()
+            {
+                DisplayName = name,
+                Publisher = publisher,
+                InstallLocation = location,
+                IsRegistered = false
+            };
+
         /// <summary>True when a registry value points to the folder, or to something below it.</summary>
         public static bool IsReferencedByRegistry(IJunkResult junk, out string reason)
         {

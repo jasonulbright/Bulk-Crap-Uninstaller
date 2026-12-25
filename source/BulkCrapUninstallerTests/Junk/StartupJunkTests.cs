@@ -185,9 +185,16 @@ namespace BulkCrapUninstallerTests.Junk
 
         private const string PerUserCommand = @"%LOCALAPPDATA%\ZqStartup\app.exe";
 
+        /// <summary>The user of the test process, as the Task Scheduler writes it for a task of that user.</summary>
+        private static readonly string CurrentUser = System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value;
+
+        /// <summary>The XML of a task that runs as the user of the test process.</summary>
+        private static string XmlOfCurrentUser(params string[] actions) =>
+            ScheduledTaskScannerTests.TaskXmlWithPrincipal(ScheduledTaskScannerTests.UserId(CurrentUser), actions);
+
         /// <summary>An entry as the scan makes it: the variables of the command are expanded for the current user.</summary>
         private static FakeTaskEntry PerUserEntry() =>
-            new(@"\ZqStartup Updater", 1, Environment.ExpandEnvironmentVariables(PerUserCommand)) { CurrentXml = Xml(Exec(PerUserCommand)) };
+            new(@"\ZqStartup Updater", 1, Environment.ExpandEnvironmentVariables(PerUserCommand)) { CurrentXml = XmlOfCurrentUser(Exec(PerUserCommand)) };
 
         [TestMethod]
         [DataRow(PerUserCommand)]
@@ -197,11 +204,64 @@ namespace BulkCrapUninstallerTests.Junk
         {
             // Reproduction: the task of an application in the user profile was refused at the delete
             var entry = PerUserEntry();
-            entry.CurrentXml = Xml(Exec(registeredCommand, "--update"));
+            entry.CurrentXml = XmlOfCurrentUser(Exec(registeredCommand, "--update"));
 
             Scan(entry).Single().Delete();
 
             Assert.AreEqual(1, entry.Deleted);
+        }
+
+        [TestMethod]
+        [DataRow("<UserId>S-1-5-18</UserId>")]
+        [DataRow("<GroupId>S-1-5-32-545</GroupId>")]
+        [DataRow("")]
+        public void Delete_TaskWithAPerUserVariableThatNowRunsAsAnotherAccount_KeepsTheTask(string principal)
+        {
+            // For another account the variable names another folder than the one that the scan matched
+            var entry = PerUserEntry();
+            var node = Scan(entry).Single();
+            entry.CurrentXml = ScheduledTaskScannerTests.TaskXmlWithPrincipal(principal, Exec(PerUserCommand));
+
+            var error = Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+
+            StringAssert.Contains(error.Message, "which the scan did not match to the application");
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void ReadStartupActions_PerUserVariable_IsExpandedOnlyForATaskOfTheCurrentUser()
+        {
+            // Reproduction: a root-folder task of SYSTEM with %LOCALAPPDATA%\app\app.exe was attached to the
+            // application in the local application data of the scanning user, and deleted with it
+            var user = ScheduledTaskScannerTests.ScanningUser;
+            var expanded = Environment.ExpandEnvironmentVariables(PerUserCommand);
+
+            var ofUser = TaskEntryFactory.ReadStartupActions(
+                ScheduledTaskScannerTests.TaskXmlWithPrincipal(ScheduledTaskScannerTests.UserId(ScheduledTaskScannerTests.ScanningUserSid),
+                    Exec(PerUserCommand, "--update")), user).Single();
+            Assert.AreEqual(expanded, ofUser.CommandFile);
+            Assert.AreEqual(1, ofUser.TaskActionCount);
+
+            foreach (var principal in new[] { "<UserId>S-1-5-18</UserId>", "<UserId>SYSTEM</UserId>", "<GroupId>S-1-5-32-545</GroupId>", "" })
+            {
+                var ofOther = TaskEntryFactory.ReadStartupActions(
+                    ScheduledTaskScannerTests.TaskXmlWithPrincipal(principal, Exec("\"" + PerUserCommand + "\"", "--update")), user).Single();
+
+                Assert.AreEqual(PerUserCommand, ofOther.CommandFile, principal);
+                Assert.IsFalse(ofOther.CommandFile.StartsWith(Path.GetDirectoryName(expanded)!, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        [TestMethod]
+        public void ReadStartupActions_FullPath_IsTheSameForEveryAccount()
+        {
+            var xml = ScheduledTaskScannerTests.TaskXmlWithPrincipal("<UserId>S-1-5-18</UserId>", Exec(AppExe, "/update"), ComAction);
+
+            var action = TaskEntryFactory.ReadStartupActions(xml, ScheduledTaskScannerTests.ScanningUser).Single();
+
+            Assert.AreEqual(AppExe, action.CommandFile);
+            Assert.AreEqual(2, action.TaskActionCount);
+            Assert.AreEqual(0, TaskEntryFactory.ReadStartupActions("not xml", ScheduledTaskScannerTests.ScanningUser).Count);
         }
 
         [TestMethod]
@@ -212,7 +272,7 @@ namespace BulkCrapUninstallerTests.Junk
         {
             var entry = PerUserEntry();
             var node = Scan(entry).Single();
-            entry.CurrentXml = Xml(Exec(registeredCommand));
+            entry.CurrentXml = XmlOfCurrentUser(Exec(registeredCommand));
 
             var error = Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
 
