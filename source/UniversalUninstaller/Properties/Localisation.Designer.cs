@@ -104,5 +104,23 @@ namespace UniversalUninstaller.Properties {
                 return ResourceManager.GetString("UninstallSelection_Title", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The other items were deleted. Close the programs that use the items in the list, or delete the items by hand, then try again..
+        /// </summary>
+        internal static string UninstallSelection_DeleteFailed_Details {
+            get {
+                return ResourceManager.GetString("UninstallSelection_DeleteFailed_Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The delete stopped because of an unexpected error: {0}.
+        /// </summary>
+        internal static string UninstallSelection_DeleteFailed_Unexpected {
+            get {
+                return ResourceManager.GetString("UninstallSelection_DeleteFailed_Unexpected", resourceCulture);
+            }
+        }
     }
 }

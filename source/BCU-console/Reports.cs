@@ -102,6 +102,23 @@ namespace BCU_console
         public string Status { get; set; }
 
         public string Error { get; set; }
+
+        /// <summary>
+        ///     The files and folders that the delete of the application folder left behind. Empty for every other
+        ///     result.
+        /// </summary>
+        public List<FailedItemReport> FailedItems { get; set; } = new();
+    }
+
+    internal sealed class FailedItemReport
+    {
+        public string Path { get; set; }
+
+        /// <summary>AccessDenied, InUse, NotFound, ReadOnly or Other.</summary>
+        public string Reason { get; set; }
+
+        /// <summary>The error text of the system.</summary>
+        public string Error { get; set; }
     }
 
     internal sealed class JunkItemReport
@@ -241,6 +258,10 @@ namespace BCU_console
                 yield return result.Error == null
                     ? $"{result.Status}: {result.DisplayName}"
                     : $"{result.Status}: {result.DisplayName} - {result.Error}";
+
+                // The error text holds the first items only
+                foreach (var item in result.FailedItems)
+                    yield return $"  Not deleted ({item.Reason}): {item.Path} - {item.Error}";
             }
 
             if (report.StillRunning.Count > 0)

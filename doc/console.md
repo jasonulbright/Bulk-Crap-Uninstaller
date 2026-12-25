@@ -173,6 +173,26 @@ The path is resolved before the check: `.` and `..`, `/`, the `\\?\` prefix, dot
 
 Such an application is printed before the run as `Will not run, Skipped: <name> (<reason>)`, also with `--include-protected`. In the results its status is `Skipped`, and `Error` holds the reason. It counts as not completed, as the other entries that do not run. Delete the folder of the single application by hand.
 
+A file or folder that cannot be deleted does not stop the delete. The other items are deleted, and the folder that holds the item stays. The application is then `Failed`. `Error` holds the number of items and the first five with the reason, for example `2 item(s) could not be deleted: C:\Tools\Editor\editor.dll (in use by another program); C:\Tools\Editor\data.db (access denied)`. Every item is printed on its own line below the result:
+
+```
+Failed: Contoso Editor - 2 item(s) could not be deleted: C:\Tools\Editor\editor.dll (in use by another program); C:\Tools\Editor\data.db (access denied)
+  Not deleted (InUse): C:\Tools\Editor\editor.dll - The process cannot access the file because it is being used by another process.
+  Not deleted (AccessDenied): C:\Tools\Editor\data.db - Access to the path is denied.
+```
+
+In the JSON result the items are in `FailedItems`. The reasons are:
+
+| Reason | Meaning |
+|---|---|
+| `AccessDenied` | Windows refused the delete. A program file of a running program is reported like this too. |
+| `InUse` | Another program holds the item open, or a folder still has content that is held open. |
+| `NotFound` | Windows reports the item as missing, but its folder still lists it. A name that ends with a dot or a space does this. |
+| `ReadOnly` | The item or its drive is read-only, and the read-only state could not be removed. |
+| `Other` | Any other error. The text of Windows is in `Error`. |
+
+An item that is gone when its turn comes is not a failure, and a link to a folder (a junction or a symbolic link) inside the application folder is removed without the content of its target. Close the programs that use the items, then run the uninstall again, or delete the items by hand. The exit code is 2 or 3, as for every failed uninstaller. If the list of items cannot be passed on, `Error` holds `Uninstaller returned error code: 161` and `FailedItems` is empty.
+
 `/U` without `/Q` still starts the own dialogs of an uninstaller. They can wait without end when nobody can answer them, for example in session 0. Use `/Q` for unattended runs.
 
 ## Dry run
@@ -221,7 +241,7 @@ An error document has only the common fields.
 | `Cancelled` | `true` when the run was cancelled. |
 | `StillRunning` | The names of the applications whose uninstaller still ran when a cancelled run stopped waiting. The tool does not stop them. Empty otherwise. |
 | `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `IsProtected`, `IsValid`, `Command`. `Command` is null for an application that is skipped because it has no quiet uninstaller. |
-| `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`, and so has an application that was skipped because it has no quiet uninstaller. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. |
+| `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`, `FailedItems`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`, and so has an application that was skipped because it has no quiet uninstaller. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. `FailedItems` is an empty list, except for an application that is removed by deleting its folder when items could not be deleted. Each item has `Path`, `Reason` (`AccessDenied`, `InUse`, `NotFound`, `ReadOnly` or `Other`) and `Error` (the error text of Windows). See [Applications that are removed by deleting their folder](#applications-that-are-removed-by-deleting-their-folder). |
 | `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed` and `BackupDirectory`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Score`, `Reasons`, `Status` and `Error`. The status is `WouldDelete`, `Deleted`, `Failed`, `Protected` or `Skipped` (already removed). |
 
 Example of a script that reads the result:

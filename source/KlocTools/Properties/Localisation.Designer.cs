@@ -585,5 +585,77 @@ namespace Klocman.Properties {
                 return ResourceManager.GetString("Yes", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1}).
+        /// </summary>
+        public static string DeleteFailure_ItemFormat {
+            get {
+                return ResourceManager.GetString("DeleteFailure_ItemFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to and {0} more.
+        /// </summary>
+        public static string DeleteFailure_More {
+            get {
+                return ResourceManager.GetString("DeleteFailure_More", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} item(s) could not be deleted:.
+        /// </summary>
+        public static string DeleteFailure_Summary {
+            get {
+                return ResourceManager.GetString("DeleteFailure_Summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to access denied.
+        /// </summary>
+        public static string DeleteFailure_Reason_AccessDenied {
+            get {
+                return ResourceManager.GetString("DeleteFailure_Reason_AccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to in use by another program.
+        /// </summary>
+        public static string DeleteFailure_Reason_InUse {
+            get {
+                return ResourceManager.GetString("DeleteFailure_Reason_InUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to not found.
+        /// </summary>
+        public static string DeleteFailure_Reason_NotFound {
+            get {
+                return ResourceManager.GetString("DeleteFailure_Reason_NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to read-only.
+        /// </summary>
+        public static string DeleteFailure_Reason_ReadOnly {
+            get {
+                return ResourceManager.GetString("DeleteFailure_Reason_ReadOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to error.
+        /// </summary>
+        public static string DeleteFailure_Reason_Other {
+            get {
+                return ResourceManager.GetString("DeleteFailure_Reason_Other", resourceCulture);
+            }
+        }
     }
 }

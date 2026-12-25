@@ -1060,7 +1060,13 @@ Exit codes:
                 {
                     DisplayName = x.UninstallerEntry.DisplayName,
                     Status = x.CurrentStatus.ToString(),
-                    Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry, quietOnly)
+                    Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry, quietOnly),
+                    FailedItems = x.FailedItems.Select(item => new FailedItemReport
+                    {
+                        Path = item.Path,
+                        Reason = item.Reason.ToString(),
+                        Error = item.Message
+                    }).ToList()
                 }).ToList();
 
         private static string StillRunningMessage(IReadOnlyCollection<string> names) => names.Count == 0 ? null :
