@@ -82,6 +82,7 @@ namespace BulkCrapUninstaller.Forms
 
             _settings.SendUpdates(this);
 
+            labelProgress.Text = GetProgressText(_pageNumber, _pages.Length);
             UpdatePageEnabledState();
         }
 
@@ -194,9 +195,20 @@ namespace BulkCrapUninstaller.Forms
             return pageNumber * (page.Width + spacer.Width);
         }
 
+        /// <summary>
+        /// Text of the page counter. The total is the number of pages the wizard shows,
+        /// so the counter of the last page reads "n / n".
+        /// </summary>
+        internal static string GetProgressText(int pageIndex, int pageCount)
+        {
+            pageCount = Math.Max(1, pageCount);
+            var current = Math.Clamp(pageIndex + 1, 1, pageCount);
+            return string.Format(CultureInfo.CurrentCulture, "{0} / {1}", current, pageCount);
+        }
+
         private void UpdateScrollPosition()
         {
-            labelProgress.Text = $"{_pageNumber + 1} / {_pages.Length + 1}";
+            labelProgress.Text = GetProgressText(_pageNumber, _pages.Length);
 
             _targetXPos = GetPageScrollOffset(_pageNumber, page1, spacer4);
 

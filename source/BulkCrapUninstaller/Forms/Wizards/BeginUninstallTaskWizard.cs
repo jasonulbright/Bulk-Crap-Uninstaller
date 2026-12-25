@@ -27,7 +27,7 @@ namespace BulkCrapUninstaller.Forms
         {
             InitializeComponent();
 
-            Icon = MessageBoxes.DefaultOwner.Icon;
+            Icon = MessageBoxes.DefaultOwner?.Icon;
             DialogResult = DialogResult.Cancel;
 
             tabControl1.TabIndex = 0;
@@ -44,6 +44,11 @@ namespace BulkCrapUninstaller.Forms
         }
 
         public IReadOnlyList<BulkUninstallEntry> Results { get; private set; }
+
+        /// <summary>
+        /// Table of the final page. Its rows grow with wrapped label text.
+        /// </summary>
+        internal TableLayoutPanel SummaryTable => tableLayoutPanel1;
 
         private void button2_Click(object sender, EventArgs e)
         {
