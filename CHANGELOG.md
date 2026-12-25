@@ -139,7 +139,7 @@ Changes since v6.3. No release or version number has been assigned.
 - List the Scoop persist folder without checking it (#78).
 - Count Python, PowerShell module, shell, Perl, Ruby, PHP, Lua and Tcl scripts as runnable content in the Program Files orphan scan (#111).
 - Report a registry uninstall key that could not be read as a failed source: exit code 6 in the console, also for `list`, `export` and `uninstall`, and a scan notice in the window. An unreadable uninstall key of a single application is a warning only (#113).
-- Offer the context menu commands of an uninstalled application as leftovers: a verb below `shell` of a shared class (`*`, `Directory`, `Directory\Background`, `Drive`, `Folder` and others) when every command of the verb starts a program inside the trusted install location. Only the verb key is offered, and verbs that Windows defines are skipped (#157).
+- Offer the context menu commands of an uninstalled application as leftovers: a verb below `shell` of a shared class (`*`, `Directory`, `Directory\Background`, `Drive`, `Folder` and others) when every command of the verb starts a program inside the trusted install location. Only the verb key is offered, and verbs that Windows defines are skipped (#158).
 
 ### Dark mode
 
