@@ -110,11 +110,13 @@ namespace UninstallTools.Junk
         {
             verifier ??= new UninstallVerifier();
             var proof = false;
+            var keyIsGone = false;
             if (!string.IsNullOrEmpty(entry.RegistryPath))
             {
                 if (verifier.RegKeyExists(entry))
                     return "its uninstall key still exists";
                 proof = true;
+                keyIsGone = true;
             }
 
             if (entry.BundleProviderKey != Guid.Empty)
@@ -127,9 +129,13 @@ namespace UninstallTools.Junk
             var location = entry.InstallLocation;
             if (!string.IsNullOrWhiteSpace(location))
             {
+                var deadSquirrelFolder = keyIsGone ? GetDeadSquirrelFolder(entry, verifier) : null;
                 foreach (var file in new[] { entry.UninstallerFullFilename, entry.GetSortedExecutables().FirstOrDefault() })
                 {
                     if (string.IsNullOrWhiteSpace(file) || !PathResolver.Overlaps(file, location))
+                        continue;
+                    // Files that Squirrel keeps in the folder of an application that it removed do not show that it is installed
+                    if (deadSquirrelFolder != null && PathResolver.Overlaps(file, deadSquirrelFolder))
                         continue;
                     if (verifier.FileExists(file))
                         return $"\"{file}\" is still in its install folder";
@@ -140,6 +146,36 @@ namespace UninstallTools.Junk
                     proof = true;
             }
             return proof ? null : "nothing proves that it is gone (no uninstall key, MSI product, install folder or tracked file)";
+        }
+
+        /// <summary>The marker file that Squirrel writes into the folder of an application when it uninstalls it.</summary>
+        internal const string SquirrelDeadMarker = ".dead";
+
+        /// <summary>
+        ///     The folder of a Squirrel application that Squirrel has uninstalled, or null. "Update.exe --uninstall"
+        ///     removes the uninstall key and the application files, but keeps Update.exe itself and writes the
+        ///     marker file next to it. Without this rule the uninstaller that stays would always show the
+        ///     application as installed.
+        /// </summary>
+        private static string GetDeadSquirrelFolder(ApplicationUninstallerEntry entry, UninstallVerifier verifier)
+        {
+            if (entry.UninstallerKind != UninstallerType.Squirrel)
+                return null;
+
+            try
+            {
+                var uninstaller = entry.UninstallerFullFilename;
+                if (string.IsNullOrWhiteSpace(uninstaller)
+                    || !string.Equals(Path.GetFileName(uninstaller), Factory.SquirrelUninstaller.UpdateExeName, StringComparison.OrdinalIgnoreCase))
+                    return null;
+
+                var folder = Path.GetDirectoryName(uninstaller);
+                return !string.IsNullOrEmpty(folder) && verifier.FileExists(Path.Combine(folder, SquirrelDeadMarker)) ? folder : null;
+            }
+            catch (SystemException)
+            {
+                return null;
+            }
         }
     }
 }

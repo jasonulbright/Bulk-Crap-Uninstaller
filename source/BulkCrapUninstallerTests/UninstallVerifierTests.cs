@@ -100,6 +100,89 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(1, UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(msiExists: false), out _).Count);
         }
 
+        private ApplicationUninstallerEntry SquirrelEntry(out string folder, out string updateExe, out string marker,
+            UninstallerType kind = UninstallerType.Squirrel, string registryPath = @"HKEY_CURRENT_USER\SOFTWARE\Fake\ContosoChat")
+        {
+            folder = Path.Combine(_dir, "ContosoChat");
+            updateExe = Path.Combine(folder, "Update.exe");
+            marker = Path.Combine(folder, ".dead");
+            return new ApplicationUninstallerEntry
+            {
+                DisplayName = "Contoso Chat", RegistryPath = registryPath, InstallLocation = folder, UninstallerKind = kind,
+                UninstallerFullFilename = updateExe, SortedExecutables = new[] { Path.Combine(folder, "app-1.0.0", "squirrel.exe") }
+            };
+        }
+
+        [TestMethod]
+        public void SquirrelUninstallerThatStaysNextToTheDeadMarker_IsVerified()
+        {
+            // "Update.exe --uninstall" keeps Update.exe, the marker file and one program of the version folder
+            var entry = SquirrelEntry(out _, out var updateExe, out var marker);
+            var left = entry.SortedExecutables.Single();
+
+            var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(false, false, updateExe, marker, left), out var notVerified);
+
+            Assert.AreEqual(1, result.Count, string.Join("; ", notVerified));
+            Assert.AreEqual(0, notVerified.Count);
+        }
+
+        [TestMethod]
+        public void SquirrelUninstallerWithoutTheDeadMarker_IsNotVerified()
+        {
+            var entry = SquirrelEntry(out _, out var updateExe, out _);
+
+            var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(false, false, updateExe), out var notVerified);
+
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notVerified.Single(), "is still in its install folder");
+        }
+
+        [TestMethod]
+        public void SquirrelDeadMarker_DoesNotVerifyWhileTheUninstallKeyExists()
+        {
+            var entry = SquirrelEntry(out _, out var updateExe, out var marker);
+
+            var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(true, false, updateExe, marker), out var notVerified);
+
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notVerified.Single(), "uninstall key still exists");
+        }
+
+        [TestMethod]
+        public void SquirrelDeadMarker_DoesNotVerifyAnEntryWithoutAnUninstallKey()
+        {
+            var entry = SquirrelEntry(out _, out var updateExe, out var marker, registryPath: null);
+
+            var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(false, false, updateExe, marker), out _);
+
+            Assert.AreEqual(0, result.Count);
+        }
+
+        [TestMethod]
+        public void DeadMarkerInTheFolderOfAnotherKindOfUninstaller_DoesNotVerify()
+        {
+            var entry = SquirrelEntry(out _, out var updateExe, out var marker, UninstallerType.Nsis);
+
+            var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(false, false, updateExe, marker), out var notVerified);
+
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notVerified.Single(), "is still in its install folder");
+        }
+
+        [TestMethod]
+        public void SquirrelDeadMarker_DoesNotHideAProgramOutsideOfTheSquirrelFolder()
+        {
+            var entry = SquirrelEntry(out _, out var updateExe, out var marker);
+            var outside = Path.Combine(_dir, "Other", "main.exe");
+            entry.InstallLocation = _dir;
+            entry.SortedExecutables = new[] { outside };
+
+            var result = UninstallVerifier.UninstalledEntries(new[] { Result(entry) }, Verifier(false, false, updateExe, marker, outside), out var notVerified);
+
+            Assert.AreEqual(0, result.Count);
+            StringAssert.Contains(notVerified.Single(), "main.exe");
+        }
+
         [TestMethod]
         public void UninstalledEntries_UninstallerOrMainExeStillInInstallFolder_IsNotOffered()
         {
