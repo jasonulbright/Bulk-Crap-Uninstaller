@@ -109,20 +109,33 @@ namespace UninstallTools.Junk.Finders.Registry
 
         private static List<ShellVerb> ReadVerbs()
         {
+            return ReadVerbs(path =>
+            {
+                var key = RegistryTools.OpenRegistryKey(path, false, true);
+                return key == null ? null : new RegistryShellKeyNode(key);
+            });
+        }
+
+        /// <param name="openClassesKey">Opens a classes key by its full path. Returns null when the key does not exist.</param>
+        internal static List<ShellVerb> ReadVerbs(Func<string, IShellKeyNode> openClassesKey)
+        {
             var verbs = new List<ShellVerb>();
 
             try
             {
                 foreach (var classesKeyPath in ClassesKeys)
                 {
-                    using var classesKey = RegistryTools.OpenRegistryKey(classesKeyPath, false, true);
+                    using var classesKey = openClassesKey(classesKeyPath);
                     if (classesKey == null) continue;
 
                     foreach (var parentName in SharedShellParents)
                     {
                         try
                         {
-                            ReadShellKey(classesKey, parentName + @"\shell", verbs);
+                            using var shellKey = classesKey.OpenSubKey(parentName + @"\shell");
+                            if (shellKey == null) continue;
+
+                            verbs.AddRange(ReadItems(shellKey, 0).Select(ToVerb));
                         }
                         catch (SystemException ex)
                         {
@@ -140,49 +153,123 @@ namespace UninstallTools.Junk.Finders.Registry
             return verbs;
         }
 
-        private static void ReadShellKey(RegistryKey classesKey, string shellKeyPath, ICollection<ShellVerb> results)
+        /// <summary>
+        /// Read the keys below a "shell" key with their commands and the items of their cascading menus.
+        /// </summary>
+        private static List<ShellVerbNode> ReadItems(IShellKeyNode shellKey, int depth)
         {
-            using var shellKey = classesKey.OpenSubKey(shellKeyPath);
-            if (shellKey == null) return;
+            var items = new List<ShellVerbNode>();
 
-            foreach (var verbName in shellKey.GetSubKeyNames())
+            foreach (var itemName in shellKey.GetSubKeyNames())
             {
-                using var verbKey = shellKey.OpenSubKey(verbName);
-                if (verbKey == null) continue;
+                using var itemKey = shellKey.OpenSubKey(itemName);
+                if (itemKey == null) continue;
 
-                var commands = new List<string>();
-                AddCommand(verbKey, commands);
+                string command;
+                using (var commandKey = itemKey.OpenSubKey("command"))
+                    command = commandKey?.GetDefaultString();
 
-                // A cascading menu keeps the commands of its items one level down
-                using (var subShellKey = verbKey.OpenSubKey("shell"))
+                List<ShellVerbNode> children = [];
+                var isComplete = true;
+                using (var subShellKey = itemKey.OpenSubKey("shell"))
                 {
-                    foreach (var itemName in subShellKey?.GetSubKeyNames() ?? [])
+                    if (subShellKey != null)
                     {
-                        using var itemKey = subShellKey.OpenSubKey(itemName);
-                        if (itemKey == null) continue;
-
-                        var before = commands.Count;
-                        AddCommand(itemKey, commands);
-                        // An item that starts nothing by a command line is run by a handler that is not checked
-                        // here, so the text of its key stands in and the verb never counts as owned
-                        if (commands.Count == before)
-                            commands.Add(itemKey.Name);
+                        if (depth < MaxCascadeDepth)
+                            children = ReadItems(subShellKey, depth + 1);
+                        else
+                            isComplete = false;
                     }
                 }
 
-                results.Add(new ShellVerb(verbKey.Name, verbName, commands));
+                items.Add(new ShellVerbNode(itemKey.Name, itemName, command, children, isComplete));
+            }
+
+            return items;
+        }
+
+        /// <summary>Cascading menus below this number of levels are not read, and their verb is never offered.</summary>
+        internal const int MaxCascadeDepth = 4;
+
+        /// <summary>
+        /// Collect the commands of a verb and of every item of its cascading menus, at all levels.
+        /// </summary>
+        internal static ShellVerb ToVerb(ShellVerbNode verb)
+        {
+            var commands = new List<string>();
+            CollectCommands(verb, commands);
+            return new ShellVerb(verb.KeyPath, verb.Name, commands);
+        }
+
+        private static void CollectCommands(ShellVerbNode node, ICollection<string> commands)
+        {
+            AddCommand(node, commands);
+
+            // The text of the key stands in for a menu that was not read, so that the verb never counts as owned
+            if (!node.IsComplete)
+                commands.Add(node.KeyPath);
+
+            foreach (var item in node.Items)
+            {
+                var before = commands.Count;
+                CollectCommands(item, commands);
+                // An item that starts nothing by a command line is run by a handler that is not checked
+                // here, so the text of its key stands in and the verb never counts as owned
+                if (commands.Count == before)
+                    commands.Add(item.KeyPath);
             }
         }
 
-        private static void AddCommand(RegistryKey verbKey, ICollection<string> commands)
+        private static void AddCommand(ShellVerbNode node, ICollection<string> commands)
         {
-            using var commandKey = verbKey.OpenSubKey("command");
-            var command = commandKey?.GetStringSafe(null);
-            if (string.IsNullOrWhiteSpace(command)) return;
+            if (string.IsNullOrWhiteSpace(node.Command)) return;
 
             // A command without a full path keeps its text, so that it never counts as a program of the target
-            commands.Add(FileAssociationScanner.GetCommandPath(command) ?? command);
+            commands.Add(FileAssociationScanner.GetCommandPath(node.Command) ?? node.Command);
         }
+
+        /// <summary>The part of a registry key that the scanner reads. Tests supply keys built in code.</summary>
+        internal interface IShellKeyNode : IDisposable
+        {
+            /// <summary>Full path of the key.</summary>
+            string Name { get; }
+
+            IEnumerable<string> GetSubKeyNames();
+
+            /// <summary>Returns null when the subkey does not exist.</summary>
+            IShellKeyNode OpenSubKey(string path);
+
+            /// <summary>Text of the default value, or null.</summary>
+            string GetDefaultString();
+        }
+
+        private sealed class RegistryShellKeyNode : IShellKeyNode
+        {
+            private readonly RegistryKey _key;
+
+            public RegistryShellKeyNode(RegistryKey key) => _key = key;
+
+            public string Name => _key.Name;
+
+            public IEnumerable<string> GetSubKeyNames() => _key.GetSubKeyNames();
+
+            public IShellKeyNode OpenSubKey(string path)
+            {
+                var subKey = _key.OpenSubKey(path);
+                return subKey == null ? null : new RegistryShellKeyNode(subKey);
+            }
+
+            public string GetDefaultString() => _key.GetStringSafe(null);
+
+            public void Dispose() => _key.Dispose();
+        }
+
+        /// <param name="KeyPath">Full path of the key.</param>
+        /// <param name="Name">Name of the key.</param>
+        /// <param name="Command">Default value of the "command" subkey, or null.</param>
+        /// <param name="Items">Keys below the "shell" subkey: the items of a cascading menu.</param>
+        /// <param name="IsComplete">False when the key has a cascading menu that was not read.</param>
+        internal sealed record ShellVerbNode(string KeyPath, string Name, string Command, IReadOnlyList<ShellVerbNode> Items, bool IsComplete);
 
         /// <param name="KeyPath">Full path of the verb key, for example "HKEY_CURRENT_USER\SOFTWARE\Classes\*\shell\Example".</param>
         /// <param name="Name">Name of the verb key.</param>
