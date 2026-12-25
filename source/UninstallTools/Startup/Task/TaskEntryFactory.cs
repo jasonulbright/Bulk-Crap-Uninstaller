@@ -13,6 +13,18 @@ namespace UninstallTools.Startup.Task
 {
     public static class TaskEntryFactory
     {
+        /// <summary>
+        /// The program of an action as a startup entry holds it: the registered command with the variables
+        /// expanded for the current user. The scan and the check before a delete both use it.
+        /// </summary>
+        internal static string ExpandCommand(string registeredCommand)
+        {
+            if (string.IsNullOrEmpty(registeredCommand))
+                return string.Empty;
+
+            return System.Environment.ExpandEnvironmentVariables(new ProcessStartCommand(registeredCommand, string.Empty).FileName ?? string.Empty);
+        }
+
         public static IEnumerable<TaskEntry> GetTaskStartupEntries()
         {
             TaskCollection tasks;
@@ -46,8 +58,9 @@ namespace UninstallTools.Startup.Task
 
                     var arguments = actionElement.Element(xmlNamespace + "Arguments");
                     var cmdCommand = new ProcessStartCommand(command.Value, arguments?.Value ?? string.Empty);
+                    var commandFile = ExpandCommand(command.Value);
 
-                    yield return new TaskEntry(task.Name, cmdCommand.ToCommandLine(), cmdCommand.FileName, task, actionElements.Count);
+                    yield return new TaskEntry(task.Name, cmdCommand.ToCommandLine(), commandFile, task, actionElements.Count);
                 }
             }
         }

@@ -30,7 +30,7 @@ namespace UninstallTools.Startup.Task
             TaskActionCount = taskActionCount;
             ProgramName = name;
             Command = command;
-            CommandFilePath = Environment.ExpandEnvironmentVariables(commandFilename);
+            CommandFilePath = commandFilename;
             SourceTask = task;
 
             ParentLongName = Localisation.Startup_ShortName_Task + task.Path;

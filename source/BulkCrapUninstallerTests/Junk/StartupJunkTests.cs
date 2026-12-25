@@ -183,6 +183,64 @@ namespace BulkCrapUninstallerTests.Junk
             Assert.AreEqual(0, entry.Deleted);
         }
 
+        private const string PerUserCommand = @"%LOCALAPPDATA%\ZqStartup\app.exe";
+
+        /// <summary>An entry as the scan makes it: the variables of the command are expanded for the current user.</summary>
+        private static FakeTaskEntry PerUserEntry() =>
+            new(@"\ZqStartup Updater", 1, Environment.ExpandEnvironmentVariables(PerUserCommand)) { CurrentXml = Xml(Exec(PerUserCommand)) };
+
+        [TestMethod]
+        [DataRow(PerUserCommand)]
+        [DataRow("\"" + PerUserCommand + "\"")]
+        [DataRow(@"%localappdata%\ZqStartup\APP.exe")]
+        public void Delete_TaskWithAPerUserVariableThatDidNotChange_IsDeleted(string registeredCommand)
+        {
+            // Reproduction: the task of an application in the user profile was refused at the delete
+            var entry = PerUserEntry();
+            entry.CurrentXml = Xml(Exec(registeredCommand, "--update"));
+
+            Scan(entry).Single().Delete();
+
+            Assert.AreEqual(1, entry.Deleted);
+        }
+
+        [TestMethod]
+        [DataRow(@"%LOCALAPPDATA%\ZqStartup\other.exe")]
+        [DataRow(@"%APPDATA%\ZqStartup\app.exe")]
+        [DataRow(@"%ZQ_NOT_DEFINED%\ZqStartup\app.exe")]
+        public void Delete_TaskWithAPerUserVariableThatChanged_KeepsTheTask(string registeredCommand)
+        {
+            var entry = PerUserEntry();
+            var node = Scan(entry).Single();
+            entry.CurrentXml = Xml(Exec(registeredCommand));
+
+            var error = Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+
+            StringAssert.Contains(error.Message, "which the scan did not match to the application");
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void Delete_PerUserTaskThatGotASharedProgram_KeepsTheTask()
+        {
+            var entry = PerUserEntry();
+            var node = Scan(entry).Single();
+            entry.CurrentXml = Xml(Exec(@"%SystemRoot%\System32\cmd.exe", "/c ver"));
+
+            Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void Delete_TaskWithARelativeCommandThatDidNotChange_IsDeleted()
+        {
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1, "zqstartup.exe") { CurrentXml = Xml(Exec("zqstartup.exe")) };
+
+            Scan(entry).Single().Delete();
+
+            Assert.AreEqual(1, entry.Deleted);
+        }
+
         [TestMethod]
         public void Delete_TaskThatIsGone_DoesNothing()
         {

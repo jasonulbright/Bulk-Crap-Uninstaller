@@ -48,6 +48,10 @@ namespace UninstallTools.Junk.Containers
         /// program by a command line or starts a shared program of Windows, and when an action starts a program
         /// that is not a startup entry of the application for this task.
         /// </summary>
+        /// <remarks>
+        /// The check and the delete are two calls to the Task Scheduler. A change of the task between them is not
+        /// seen: the Task Scheduler has no call that deletes a task only when it is unchanged.
+        /// </remarks>
         private bool IsTaskStillOfApplication(ITaskStartupEntry task)
         {
             var path = task.TaskPath;
@@ -80,17 +84,24 @@ namespace UninstallTools.Junk.Containers
             var programsOfApplication = (Application?.StartupEntries ?? Enumerable.Empty<StartupEntryBase>())
                 .Append(Entry)
                 .Where(x => x is ITaskStartupEntry other && string.Equals(other.TaskPath, path, StringComparison.OrdinalIgnoreCase))
-                .Select(x => ScheduledTaskRules.ResolveFullPath(x.CommandFilePath))
-                .Where(x => x != null).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                .Select(x => NormalizeProgram(x.CommandFilePath))
+                .Where(x => x.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             foreach (var action in actions)
             {
-                if (action.ProgramPath == null || !programsOfApplication.Contains(action.ProgramPath))
+                // The same text as the scan made: TaskEntryFactory expands the variables for the current user
+                var program = NormalizeProgram(TaskEntryFactory.ExpandCommand(action.Command));
+                if (program.Length == 0 || !programsOfApplication.Contains(program))
                     return $"the task now starts \"{action.Command}\", which the scan did not match to the application";
+
+                if (ScheduledTaskRules.IsSharedSystemProgram(program))
+                    return $"the task starts the shared program \"{action.Command}\"";
             }
 
             return null;
         }
+
+        private static string NormalizeProgram(string program) => program?.Trim().Trim('"').Trim() ?? string.Empty;
 
         public override void Open()
         {
