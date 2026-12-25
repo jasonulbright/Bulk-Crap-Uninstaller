@@ -597,9 +597,6 @@
   <data name="olvColumnIntegrity.Text" xml:space="preserve">
     <value>完整性</value>
   </data>
-  <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
-    <value>自动调整所有列宽</value>
-  </data>
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>查看无效项</value>
   </data>

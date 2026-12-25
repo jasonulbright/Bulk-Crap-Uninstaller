@@ -61,6 +61,57 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(0, errors.Count, string.Join(Environment.NewLine, errors));
         }
 
+        [TestMethod]
+        public void NoResxFile_RepeatsAResourceName()
+        {
+            var errors = new List<string>();
+
+            foreach (var file in EnumerateResxFiles(FindSourceDirectory()))
+            {
+                var repeated = XDocument.Load(file).Root!.Elements("data")
+                    .Select(d => d.Attribute("name")?.Value)
+                    .Where(n => n != null)
+                    .GroupBy(n => n)
+                    .Where(g => g.Count() > 1)
+                    .Select(g => g.Key);
+
+                // The build keeps the first entry and drops the others with warning MSB3568, so a repeated name hides a translation.
+                errors.AddRange(repeated.Select(n => $"{Path.GetFileName(file)}: '{n}' is defined more than once"));
+            }
+
+            Assert.AreEqual(0, errors.Count, string.Join(Environment.NewLine, errors));
+        }
+
+        [TestMethod]
+        public void EveryMainWindowLanguage_TranslatesTheMainMenuHeadings()
+        {
+            var windowsDir = Path.Combine(FindSourceDirectory(), "BulkCrapUninstaller", "Forms", "Windows");
+            var headings = new[]
+            {
+                "fileToolStripMenuItem.Text", "viewToolStripMenuItem.Text", "basicOperationsToolStripMenuItem.Text",
+                "advancedOperationsToolStripMenuItem.Text", "toolsToolStripMenuItem.Text", "helpToolStripMenuItem.Text"
+            };
+            var files = Directory.GetFiles(windowsDir, "MainWindow.*.resx");
+            Assert.IsTrue(files.Length > 20, "Language files of the main window were not found");
+
+            var errors = new List<string>();
+            foreach (var file in files)
+            {
+                var strings = ReadStrings(file);
+                errors.AddRange(headings.Where(h => !strings.TryGetValue(h, out var text) || string.IsNullOrWhiteSpace(text))
+                    .Select(h => $"{Path.GetFileName(file)}: '{h}' is missing, so the menu heading is shown in English"));
+            }
+
+            Assert.AreEqual(0, errors.Count, string.Join(Environment.NewLine, errors));
+        }
+
+        private static IEnumerable<string> EnumerateResxFiles(string sourceDir)
+        {
+            return Directory.EnumerateFiles(sourceDir, "*.resx", SearchOption.AllDirectories)
+                .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
+                            && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar));
+        }
+
         private static Dictionary<string, string> ReadStrings(string path)
         {
             return XDocument.Load(path).Root!.Elements("data")

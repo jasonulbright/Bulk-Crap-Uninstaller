@@ -149,6 +149,7 @@ Changes since v6.3. No release or version number has been assigned.
 ### Translations
 
 - Add machine translations of the strings added since v6.3 to all 22 language files. Native review is welcome (#117).
+- Add an Indonesian translation (by barkahss), update the Japanese translation (by koacjp) and the Simplified Chinese translation (by wcxu21), and translate the main menus in Greek (by tiidall; they were shown in English). The texts come from pull requests 1030, 1044, 1046 and 1079 of the upstream repository. Strings added after v6.3 are shown in English in Indonesian until they are translated. Native review is welcome.
 
 ### Build
 
