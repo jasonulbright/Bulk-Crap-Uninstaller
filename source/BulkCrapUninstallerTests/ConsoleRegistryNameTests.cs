@@ -57,6 +57,28 @@ namespace BulkCrapUninstallerTests
             return filter;
         }
 
+        private static string[] Selected(AppFilter filter, params ApplicationUninstallerEntry[] apps) =>
+            filter.Apply(apps).Select(x => x.RegistryKeyName).ToArray();
+
+        // Listed as "Contoso", like its uninstall key
+        private static ApplicationUninstallerEntry ListedContoso()
+        {
+            var entry = Registered("Contoso");
+            entry.RegistryKeyName = "Contoso";
+            entry.UninstallString = null;
+            return entry;
+        }
+
+        // Listed under another name than the "Contoso" of its uninstall key
+        private static ApplicationUninstallerEntry RenamedContoso(string listedName, string keyName)
+        {
+            var entry = Registered("Contoso");
+            entry.DisplayName = listedName;
+            entry.RegistryKeyName = keyName;
+            entry.UninstallString = null;
+            return entry;
+        }
+
         [TestMethod]
         public void SetDisplayName_KeepsTheRegistryName()
         {
@@ -100,20 +122,23 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void NameExact_RegistryName_SelectsTheMergedEntry()
         {
-            Assert.IsTrue(Filter("--name", "Contoso", "--exact").Matches(Merged()));
+            var matched = Filter("--name", "Contoso", "--exact").Apply(new[] { Merged() }).ToList();
+
+            Assert.HasCount(1, matched);
+            Assert.IsNull(ExitCodes.ForSelection(matched.Count, true));
         }
 
         [TestMethod]
         public void NameExact_ListedName_SelectsTheMergedEntry()
         {
-            Assert.IsTrue(Filter("--name", "contoso browser", "--exact").Matches(Merged()));
+            Assert.HasCount(1, Filter("--name", "contoso browser", "--exact").Apply(new[] { Merged() }).ToList());
         }
 
         [TestMethod]
         public void NameExact_OtherText_DoesNotSelect()
         {
-            Assert.IsFalse(Filter("--name", "Contoso B", "--exact").Matches(Merged()));
-            Assert.IsFalse(Filter("--name", "Browser", "--exact").Matches(Merged()));
+            Assert.IsEmpty(Filter("--name", "Contoso B", "--exact").Apply(new[] { Merged() }).ToList());
+            Assert.IsEmpty(Filter("--name", "Browser", "--exact").Apply(new[] { Merged() }).ToList());
         }
 
         [TestMethod]
@@ -122,27 +147,109 @@ namespace BulkCrapUninstallerTests
             var entry = Registered("Contoso (system)");
             entry.DisplayName = "Contoso Browser";
 
-            Assert.IsTrue(Filter("--name", "(SYSTEM)").Matches(entry));
-            Assert.IsFalse(Filter("--name", "Fabrikam").Matches(entry));
+            Assert.HasCount(1, Filter("--name", "(SYSTEM)").Apply(new[] { entry }).ToList());
+            Assert.IsEmpty(Filter("--name", "Fabrikam").Apply(new[] { entry }).ToList());
         }
 
         [TestMethod]
-        public void Regex_RegistryName_Selects()
+        public void Regex_ComparesTheListedNameOnly()
         {
-            var merged = Merged();
+            var apps = new[] { Merged() };
 
-            Assert.IsTrue(Filter("--regex", "^Contoso$").Matches(merged));
-            Assert.IsTrue(Filter("--regex", "^Contoso Browser$").Matches(merged));
-            Assert.IsFalse(Filter("--regex", "^Browser").Matches(merged));
+            Assert.IsEmpty(Filter("--regex", "^Contoso$").Apply(apps).ToList());
+            Assert.HasCount(1, Filter("--regex", "^Contoso Browser$").Apply(apps).ToList());
+            Assert.IsEmpty(Filter("--regex", "^Browser").Apply(apps).ToList());
         }
 
         [TestMethod]
-        public void Regex_EntryWithoutRegistryName_IsComparedWithTheListedNameOnly()
+        public void Regex_NegativePattern_IsNotWidenedByTheRegistryName()
         {
-            var entry = FromFolder();
+            // The registry name "Contoso" has no "Browser" in it, the listed name has
+            Assert.IsEmpty(Filter("--regex", "^(?!.*Browser)").Apply(new[] { Merged() }).ToList());
+        }
 
-            Assert.IsFalse(Filter("--regex", "^$").Matches(entry));
-            Assert.IsTrue(Filter("--regex", "Browser$").Matches(entry));
+        [TestMethod]
+        public void Regex_WithName_RegistryNameIsUsedForTheNameOnly()
+        {
+            var apps = new[] { Merged() };
+
+            Assert.HasCount(1, Filter("--name", "Contoso", "--exact", "--regex", "Browser$").Apply(apps).ToList());
+            Assert.IsEmpty(Filter("--name", "Contoso", "--exact", "--regex", "^Contoso$").Apply(apps).ToList());
+        }
+
+        [TestMethod]
+        public void NameExact_ListedNameOfAnotherEntryMatches_RegistryNameIsNotUsed()
+        {
+            var matched = Selected(Filter("--name", "Contoso", "--exact"), Merged(), ListedContoso());
+
+            CollectionAssert.AreEqual(new[] { "Contoso" }, matched);
+        }
+
+        [TestMethod]
+        public void NameContains_ListedNameOfAnotherEntryMatches_RegistryNameIsNotUsed()
+        {
+            var matched = Selected(Filter("--name", "contoso"), RenamedContoso("Fabrikam Navigator", "Renamed"), ListedContoso());
+
+            CollectionAssert.AreEqual(new[] { "Contoso" }, matched);
+        }
+
+        [TestMethod]
+        public void Name_ListedNameMatchesAnEntryThatAnotherOptionExcludes_RegistryNameIsNotUsed()
+        {
+            var listed = ListedContoso();
+            listed.Publisher = "Fabrikam";
+            var renamed = RenamedContoso("Fabrikam Navigator", "Renamed");
+
+            // The listed name finds an entry, the publisher excludes it: nothing is selected, as before
+            Assert.IsEmpty(Selected(Filter("--name", "Contoso", "--exact", "--publisher", "Contoso Software Inc"), renamed, listed));
+            CollectionAssert.AreEqual(new[] { "Contoso" },
+                Selected(Filter("--name", "Contoso", "--exact", "--publisher", "Fabrikam"), renamed, listed));
+        }
+
+        [TestMethod]
+        public void Name_RegistryName_OtherOptionsStillApply()
+        {
+            var renamed = RenamedContoso("Fabrikam Navigator", "Renamed");
+
+            CollectionAssert.AreEqual(new[] { "Renamed" },
+                Selected(Filter("--name", "Contoso", "--exact", "--publisher", "Contoso Software Inc"), renamed));
+            Assert.IsEmpty(Selected(Filter("--name", "Contoso", "--exact", "--publisher", "Fabrikam"), renamed));
+        }
+
+        [TestMethod]
+        public void Name_NoEntryMatchesByEitherName_SelectsNothing()
+        {
+            var matched = Filter("--name", "Northwind", "--exact").Apply(new[] { Merged(), ListedContoso() }).ToList();
+
+            Assert.IsEmpty(matched);
+            Assert.AreEqual(ExitCodes.NoMatch, ExitCodes.ForSelection(matched.Count, true));
+        }
+
+        [TestMethod]
+        public void Name_TwoEntriesMatchByRegistryNameOnly_IsAmbiguous()
+        {
+            var matched = Selected(Filter("--name", "Contoso", "--exact"),
+                RenamedContoso("Fabrikam Navigator", "One"), RenamedContoso("Fabrikam Reader", "Two"));
+
+            CollectionAssert.AreEqual(new[] { "One", "Two" }, matched);
+            Assert.AreEqual(ExitCodes.AmbiguousMatch, ExitCodes.ForSelection(matched.Length, true));
+            Assert.IsNull(ExitCodes.ForSelection(matched.Length, false));
+        }
+
+        [TestMethod]
+        public void Name_TwoEntriesMatchByListedName_IsAmbiguousAsBefore()
+        {
+            var matched = Selected(Filter("--name", "Contoso"), Merged(), ListedContoso(), RenamedContoso("Fabrikam Navigator", "Renamed"));
+
+            CollectionAssert.AreEqual(new[] { "ContosoSoft Contoso-Browser", "Contoso" }, matched);
+            Assert.AreEqual(ExitCodes.AmbiguousMatch, ExitCodes.ForSelection(matched.Length, true));
+        }
+
+        [TestMethod]
+        public void Matches_SingleEntry_ComparesTheListedNameOnly()
+        {
+            Assert.IsFalse(Filter("--name", "Contoso", "--exact").Matches(Merged()));
+            Assert.IsTrue(Filter("--name", "Contoso Browser", "--exact").Matches(Merged()));
         }
 
         [TestMethod]

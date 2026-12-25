@@ -108,21 +108,23 @@ namespace BCU_console
             return true;
         }
 
-        /// <remarks>
-        ///     A name is compared with the listed name and with the DisplayName value of the uninstall key.
-        ///     The two differ when the scan replaced the registry name with a longer name of the same application.
-        /// </remarks>
-        public bool Matches(ApplicationUninstallerEntry entry)
+        /// <summary>True when the entry meets every criterion. The name is compared with the listed name.</summary>
+        public bool Matches(ApplicationUninstallerEntry entry) => Matches(entry, false);
+
+        /// <param name="byRegistryName">
+        ///     Compare --name with the DisplayName value of the uninstall key instead of the listed name.
+        ///     Every other criterion, --regex included, is not changed.
+        /// </param>
+        private bool Matches(ApplicationUninstallerEntry entry, bool byRegistryName)
         {
             if (entry == null)
                 return false;
 
-            if (_name != null && !TextMatches(entry.DisplayName, _name) && !TextMatches(entry.RegistryDisplayName, _name))
+            if (_name != null && !TextMatches(byRegistryName ? entry.RegistryDisplayName : entry.DisplayName, _name))
                 return false;
             if (_publisher != null && !TextMatches(entry.Publisher, _publisher))
                 return false;
-            if (_regex != null && !SafeIsMatch(entry.DisplayName) &&
-                (string.IsNullOrEmpty(entry.RegistryDisplayName) || !SafeIsMatch(entry.RegistryDisplayName)))
+            if (_regex != null && !SafeIsMatch(entry.DisplayName))
                 return false;
             if (_key != null && !KeyMatches(entry))
                 return false;
@@ -179,8 +181,22 @@ namespace BCU_console
                    (Guid.TryParse(entry.RegistryKeyName, out var fromKey) && fromKey == wanted);
         }
 
-        public IEnumerable<ApplicationUninstallerEntry> Apply(IEnumerable<ApplicationUninstallerEntry> entries) =>
-            entries.Where(Matches);
+        /// <summary>
+        ///     The entries that meet every criterion. The scan can replace the name of the uninstall key with a
+        ///     longer name of the same application, so that name is no longer the listed name. Only when
+        ///     --name finds no entry at all by its listed name, whatever the other criteria say, the name is
+        ///     compared with the DisplayName value of the uninstall key instead. A selection that could find
+        ///     an entry by its listed name is never widened.
+        /// </summary>
+        public IEnumerable<ApplicationUninstallerEntry> Apply(IEnumerable<ApplicationUninstallerEntry> entries)
+        {
+            var all = entries.ToList();
+            var matched = all.Where(Matches).ToList();
+            if (matched.Count > 0 || _name == null || all.Any(x => x != null && TextMatches(x.DisplayName, _name)))
+                return matched;
+
+            return all.Where(x => Matches(x, true)).ToList();
+        }
     }
 
     /// <summary>
