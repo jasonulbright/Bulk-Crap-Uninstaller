@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -26,16 +28,21 @@ namespace BulkCrapUninstallerTests.Junk
                 CommandFilePath = program;
             }
 
+            public int Deleted { get; private set; }
+            public int BackedUp { get; private set; }
+
             public override bool Disabled { get; set; }
 
             public override void Delete()
             {
+                Deleted++;
             }
 
             public override bool StillExists() => true;
 
             public override void CreateBackup(string backupPath)
             {
+                BackedUp++;
             }
         }
 
@@ -49,6 +56,167 @@ namespace BulkCrapUninstallerTests.Junk
 
             public string TaskPath { get; }
             public int TaskActionCount { get; }
+
+            /// <summary>The XML that the Task Scheduler returns now. A test changes it after the scan.</summary>
+            public string CurrentXml { get; set; }
+
+            public string ReadCurrentTaskXml() => CurrentXml;
+        }
+
+        private const string HelperExe = @"C:\BcuFixtureApps\ZqStartup\helper.exe";
+        private const string ComAction = "<ComHandler><ClassId>{11111111-2222-3333-4444-555555555555}</ClassId></ComHandler>";
+
+        private static string Xml(params string[] actions) => ScheduledTaskScannerTests.TaskXml(actions);
+        private static string Exec(string program, string arguments = null) => ScheduledTaskScannerTests.Exec(program, arguments);
+
+        /// <summary>The leftover items of a scan, one for each entry.</summary>
+        private static List<StartupJunkNode> Scan(params StartupEntryBase[] entries)
+        {
+            var target = new ApplicationUninstallerEntry { DisplayName = "Zq Startup", StartupEntries = entries };
+            return new StartupJunk().FindJunk(target).Cast<StartupJunkNode>().ToList();
+        }
+
+        private static string NewBackupFolder() => Path.Combine(Path.GetTempPath(), "BcuStartupJunkTests-" + Guid.NewGuid().ToString("N"));
+
+        [TestMethod]
+        public void Delete_TaskThatDidNotChange_IsDeleted()
+        {
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1) { CurrentXml = Xml(Exec(AppExe, "/update")) };
+
+            Scan(entry).Single().Delete();
+
+            Assert.AreEqual(1, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void Delete_TaskWithTwoActionsOfTheApplication_IsDeleted()
+        {
+            var first = new FakeTaskEntry(@"\ZqStartup Two", 2) { CurrentXml = Xml(Exec(AppExe), Exec(HelperExe)) };
+            var second = new FakeTaskEntry(@"\ZqStartup Two", 2, HelperExe) { CurrentXml = first.CurrentXml };
+
+            Scan(first, second)[0].Delete();
+
+            Assert.AreEqual(1, first.Deleted);
+        }
+
+        [TestMethod]
+        public void Delete_ActionAddedAfterTheScan_KeepsTheTask()
+        {
+            // The uninstaller runs between the scan and the delete, and the task is deleted as a whole
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1) { CurrentXml = Xml(Exec(AppExe)) };
+            var node = Scan(entry).Single();
+            entry.CurrentXml = Xml(Exec(AppExe), Exec(@"C:\Windows\System32\cmd.exe", "/c ver"));
+
+            var error = Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+
+            StringAssert.Contains(error.Message, @"""\ZqStartup Updater"" is not removed");
+            StringAssert.Contains(error.Message, "had 1 action(s) at the scan and has 2 now");
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void Delete_ActionRemovedAfterTheScan_KeepsTheTask()
+        {
+            var first = new FakeTaskEntry(@"\ZqStartup Two", 2) { CurrentXml = Xml(Exec(AppExe), Exec(HelperExe)) };
+            var second = new FakeTaskEntry(@"\ZqStartup Two", 2, HelperExe) { CurrentXml = first.CurrentXml };
+            var node = Scan(first, second)[0];
+            first.CurrentXml = Xml(Exec(AppExe));
+
+            Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+            Assert.AreEqual(0, first.Deleted);
+        }
+
+        [TestMethod]
+        [DataRow("", "no action that can be checked")]
+        [DataRow("not xml", "no action that can be checked")]
+        public void Delete_TaskWithoutAnActionThatCanBeRead_KeepsTheTask(string actionsOrText, string expected)
+        {
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1) { CurrentXml = Xml(Exec(AppExe)) };
+            var node = Scan(entry).Single();
+            entry.CurrentXml = actionsOrText.Length == 0 ? Xml() : actionsOrText;
+
+            var error = Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+
+            StringAssert.Contains(error.Message, expected);
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void Delete_ActionReplacedByASharedProgram_KeepsTheTask()
+        {
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1) { CurrentXml = Xml(Exec(AppExe)) };
+            var node = Scan(entry).Single();
+            entry.CurrentXml = Xml(Exec(@"C:\Windows\System32\cmd.exe", "/c \"" + AppExe + "\""));
+
+            var error = Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+
+            StringAssert.Contains(error.Message, "shared program");
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void Delete_ActionReplacedByAComHandler_KeepsTheTask()
+        {
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1) { CurrentXml = Xml(Exec(AppExe)) };
+            var node = Scan(entry).Single();
+            entry.CurrentXml = Xml(ComAction);
+
+            var error = Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+
+            StringAssert.Contains(error.Message, "starts no program by a command line");
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        [DataRow(@"C:\BcuFixtureOther\other.exe")]
+        [DataRow(@"C:\BcuFixtureApps\ZqStartup\helper.exe")]
+        [DataRow(@"zqstartup.exe")]
+        public void Delete_ActionReplacedByAProgramThatTheScanDidNotMatch_KeepsTheTask(string program)
+        {
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1) { CurrentXml = Xml(Exec(AppExe)) };
+            var node = Scan(entry).Single();
+            entry.CurrentXml = Xml(Exec(program));
+
+            var error = Assert.ThrowsExactly<InvalidOperationException>(node.Delete);
+
+            StringAssert.Contains(error.Message, "which the scan did not match to the application");
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void Delete_TaskThatIsGone_DoesNothing()
+        {
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1) { CurrentXml = Xml(Exec(AppExe)) };
+            var node = Scan(entry).Single();
+            entry.CurrentXml = null;
+
+            node.Delete();
+
+            Assert.AreEqual(0, entry.Deleted);
+        }
+
+        [TestMethod]
+        public void Backup_TaskThatChangedAfterTheScan_WritesNothing()
+        {
+            var entry = new FakeTaskEntry(@"\ZqStartup Updater", 1) { CurrentXml = Xml(Exec(AppExe)) };
+            var node = Scan(entry).Single();
+            entry.CurrentXml = Xml(Exec(AppExe), Exec(@"C:\Windows\System32\cmd.exe", "/c ver"));
+            var folder = NewBackupFolder();
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => node.Backup(folder));
+
+            Assert.AreEqual(0, entry.BackedUp);
+            Assert.IsFalse(Directory.Exists(folder));
+        }
+
+        [TestMethod]
+        public void Delete_EntryThatIsNotATask_IsDeletedWithoutACheck()
+        {
+            var entry = new FakeEntry(AppExe);
+
+            Scan(entry).Single().Delete();
+
+            Assert.AreEqual(1, entry.Deleted);
         }
 
         private static List<StartupEntryBase> Offered(params StartupEntryBase[] entries)

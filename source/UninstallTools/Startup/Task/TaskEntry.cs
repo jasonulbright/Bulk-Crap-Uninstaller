@@ -18,6 +18,9 @@ namespace UninstallTools.Startup.Task
 
         /// <summary>The number of actions of the task, with the actions that start no program by a command line.</summary>
         int TaskActionCount { get; }
+
+        /// <summary>The registration XML of the task as it is now, read again from the Task Scheduler. Null when the task is gone.</summary>
+        string ReadCurrentTaskXml();
     }
 
     public sealed class TaskEntry : StartupEntryBase, ITaskStartupEntry
@@ -49,6 +52,12 @@ namespace UninstallTools.Startup.Task
                 try { return SourceTask.Path; }
                 catch (SystemException) { return null; }
             }
+        }
+
+        string ITaskStartupEntry.ReadCurrentTaskXml()
+        {
+            var path = TaskPath;
+            return string.IsNullOrEmpty(path) ? null : new Junk.TaskSchedulerSource().ReadTaskXml(path);
         }
 
         public override bool Disabled
