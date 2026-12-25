@@ -186,14 +186,23 @@ namespace UninstallTools.Factory
                 .FirstOrDefault(tempSource => !string.IsNullOrEmpty(tempSource) && tempSource.Contains('.'));
         }
 
+        /// <summary>
+        /// Set the name of the entry from the DisplayName value of its uninstall key. The value is also kept
+        /// apart, because a merge with other scan results can replace the name of the entry.
+        /// </summary>
+        internal static void SetDisplayName(ApplicationUninstallerEntry entry, string registryDisplayName)
+        {
+            entry.RawDisplayName = registryDisplayName;
+            entry.RegistryDisplayName = string.IsNullOrWhiteSpace(registryDisplayName) ? null : registryDisplayName;
+        }
+
         private static ApplicationUninstallerEntry GetBasicInformation(RegistryKey uninstallerKey)
         {
-            return new ApplicationUninstallerEntry
+            var entry = new ApplicationUninstallerEntry
             {
                 RegistryPath = uninstallerKey.Name,
                 RegistryKeyName = uninstallerKey.GetKeyName(),
                 Comment = uninstallerKey.GetStringSafe(RegistryNameComment),
-                RawDisplayName = uninstallerKey.GetStringSafe(RegistryNameDisplayName),
                 DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(uninstallerKey.GetStringSafe(RegistryNameDisplayVersion)),
                 ParentKeyName = uninstallerKey.GetStringSafe(RegistryNameParentKeyName),
                 Publisher = uninstallerKey.GetStringSafe(RegistryNamePublisher),
@@ -205,6 +214,8 @@ namespace UninstallTools.Factory
                 SystemComponent = Convert.ToInt32(uninstallerKey.GetValue(RegistryNameSystemComponent, 0)) != 0,
                 DisplayIcon = uninstallerKey.GetStringSafe(RegistryNameDisplayIcon)
             };
+            SetDisplayName(entry, uninstallerKey.GetStringSafe(RegistryNameDisplayName));
+            return entry;
         }
 
         private static FileSize GetEstimatedSize(RegistryKey uninstallerKey)
