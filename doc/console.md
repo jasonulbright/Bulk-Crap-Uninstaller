@@ -86,6 +86,7 @@ For `uninstall`:
 ### List output
 - `--fields <list>`: comma separated fields instead of the default columns. Text output is tab separated. JSON output holds only those properties. Use the JSON property names (`DisplayName`, `DisplayVersion`, `Publisher`, `InstallDate`, `RegistryKeyName` and so on) or the short names `name`, `version`, `size`, `key`, `kind`. Not valid with `--format=xml`.
 - `--sort <keys>`: `name`, `version`, `publisher`, `installdate`, `size` or `kind`. Add `:desc` to reverse. Separate several keys with commas, for example `--sort publisher,installdate:desc`.
+- `--duplicates`: show only the applications that have the same name as another listed application after the version number is removed from the name, for example several installed versions of one program. The selection options apply first, so `list --publisher Contoso --duplicates` compares only the applications of that publisher. Applications with the same name are listed together, in name order, unless `--sort` is given. The option is valid for `list` only. It does not select applications for `uninstall`: review the list, then uninstall each unwanted version with `--exact`, `--guid` or `--key`.
 
 ## Scan sources
 `--sources <list>` limits which scanners run. It is valid for `list`, `export` and `uninstall`. It is not valid with `junk` or with `/J`, because the leftover scan needs the complete list of installed applications.

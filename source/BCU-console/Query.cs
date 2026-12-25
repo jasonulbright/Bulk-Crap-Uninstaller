@@ -178,6 +178,37 @@ namespace BCU_console
             entries.Where(Matches);
     }
 
+    /// <summary>
+    ///     "list --duplicates": keeps the applications that have the same name as another application in
+    ///     the list after the version number is removed from the name, for example several installed
+    ///     versions of one program. Pure: it only reads the entries it is given.
+    /// </summary>
+    internal static class DuplicateFinder
+    {
+        /// <summary>Name without the version number, or null when the entry has no usable name.</summary>
+        public static string GroupKey(ApplicationUninstallerEntry entry)
+        {
+            var name = entry?.DisplayNameTrimmed;
+            return string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+        }
+
+        /// <summary>
+        ///     The entries of every group of two or more, with the members of a group next to each other.
+        ///     Groups are in name order and the members of a group keep the order of the input.
+        /// </summary>
+        public static IList<ApplicationUninstallerEntry> Apply(IEnumerable<ApplicationUninstallerEntry> entries)
+        {
+            return entries
+                .Select(entry => new { entry, key = GroupKey(entry) })
+                .Where(x => x.key != null)
+                .GroupBy(x => x.key, StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() > 1)
+                .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+                .SelectMany(group => group.Select(x => x.entry))
+                .ToList();
+        }
+    }
+
     /// <summary>Sort order of the list: "name", "installdate:desc", or several keys separated by commas.</summary>
     internal static class SortSpec
     {

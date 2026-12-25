@@ -86,7 +86,7 @@ BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export 
  filename       – Specifies filename of the file to save the exported application information to
                   (xml by default, json when /F=json is passed).
 
-BCU-console list [selection options] [--fields=<f1,f2>] [--sort=<key[:desc]>] [/Q] [/U] [/V] [/F=<Format>]
+BCU-console list [selection options] [--duplicates] [--fields=<f1,f2>] [--sort=<key[:desc]>] [/Q] [/U] [/V] [/F=<Format>]
  - Display a list of installed applications.
 
 Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHelper.exe,
@@ -131,6 +131,10 @@ List output:
                             or name, version, size, key, kind.
  --sort <keys>            - name, version, publisher, installdate, size or kind. Add :desc to reverse,
                             separate several keys with commas.
+ --duplicates             - list only: show only the applications that have the same name as another
+                            listed application after the version number is removed from the name (for
+                            example several installed versions of one program). The selection options
+                            apply first. Applications with the same name are listed together.
 
 Scan sources (list, export, uninstall):
  --sources <list>         - Scan only the named sources: registry, drives, predefined, steam, store,
@@ -458,6 +462,8 @@ Exit codes:
                 return Fail("list", ExitCodes.InvalidSyntax, "Invalid command syntax. " + problem);
 
             var apps = filter.Apply(QueryApps(args)).ToList();
+            if (args.Duplicates)
+                apps = DuplicateFinder.Apply(apps).ToList();
             var registryProblem = JunkExecutor.RegistryScanProblem(_sourceFailures);
             var exitCode = ExitCodes.ForList(registryProblem);
             SortSpec.TryApply(apps, args.Sort, out var sorted, out _);
