@@ -899,7 +899,7 @@
     <value>154, 250</value>
   </data>
   <data name="labelOther.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="labelOther.Size" type="System.Drawing.Size, System.Drawing">
     <value>10, 23</value>
@@ -938,7 +938,7 @@
     <value>72, 250</value>
   </data>
   <data name="label19.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="label19.Size" type="System.Drawing.Size, System.Drawing">
     <value>73, 23</value>
@@ -977,7 +977,7 @@
     <value>154, 226</value>
   </data>
   <data name="labelConcurrentEnabled.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="labelConcurrentEnabled.Size" type="System.Drawing.Size, System.Drawing">
     <value>10, 23</value>
@@ -1016,7 +1016,7 @@
     <value>10, 226</value>
   </data>
   <data name="label17.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="label17.Size" type="System.Drawing.Size, System.Drawing">
     <value>135, 23</value>
@@ -1055,7 +1055,7 @@
     <value>154, 202</value>
   </data>
   <data name="labelWillBeSilent.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="labelWillBeSilent.Size" type="System.Drawing.Size, System.Drawing">
     <value>10, 23</value>
@@ -1094,7 +1094,7 @@
     <value>28, 202</value>
   </data>
   <data name="label15.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="label15.Size" type="System.Drawing.Size, System.Drawing">
     <value>117, 23</value>
@@ -1133,7 +1133,7 @@
     <value>154, 178</value>
   </data>
   <data name="labelRestorePointCreated.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="labelRestorePointCreated.Size" type="System.Drawing.Size, System.Drawing">
     <value>10, 23</value>
@@ -1172,7 +1172,7 @@
     <value>31, 178</value>
   </data>
   <data name="label13.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="label13.Size" type="System.Drawing.Size, System.Drawing">
     <value>114, 23</value>
@@ -1211,7 +1211,7 @@
     <value>154, 154</value>
   </data>
   <data name="labelFilesStillUsed.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="labelFilesStillUsed.Size" type="System.Drawing.Size, System.Drawing">
     <value>10, 23</value>
@@ -1250,7 +1250,7 @@
     <value>31, 154</value>
   </data>
   <data name="label11.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="label11.Size" type="System.Drawing.Size, System.Drawing">
     <value>114, 23</value>
@@ -1289,7 +1289,7 @@
     <value>154, 130</value>
   </data>
   <data name="labelTotalSize.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="labelTotalSize.Size" type="System.Drawing.Size, System.Drawing">
     <value>10, 23</value>
@@ -1328,7 +1328,7 @@
     <value>36, 130</value>
   </data>
   <data name="label9.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
+    <value>4, 1, 4, 1</value>
   </data>
   <data name="label9.Size" type="System.Drawing.Size, System.Drawing">
     <value>109, 23</value>
@@ -1466,7 +1466,7 @@
     <value>0</value>
   </data>
   <data name="tableLayoutPanel1.LayoutSettings" type="System.Windows.Forms.TableLayoutSettings, System.Windows.Forms">
-    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="labelOther" Row="6" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label19" Row="6" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelConcurrentEnabled" Row="5" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label17" Row="5" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelWillBeSilent" Row="4" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label15" Row="4" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelRestorePointCreated" Row="3" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label13" Row="3" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelFilesStillUsed" Row="2" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label11" Row="2" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelTotalSize" Row="1" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label9" Row="1" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelApps" Row="0" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label7" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;/Controls&gt;&lt;Columns Styles="Percent,49.83923,Percent,50.16077" /&gt;&lt;Rows Styles="Absolute,115,Absolute,23,Absolute,23,Absolute,23,Absolute,23,Absolute,23,Absolute,23" /&gt;&lt;/TableLayoutSettings&gt;</value>
+    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="labelOther" Row="6" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label19" Row="6" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelConcurrentEnabled" Row="5" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label17" Row="5" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelWillBeSilent" Row="4" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label15" Row="4" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelRestorePointCreated" Row="3" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label13" Row="3" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelFilesStillUsed" Row="2" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label11" Row="2" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelTotalSize" Row="1" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label9" Row="1" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="labelApps" Row="0" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="label7" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;/Controls&gt;&lt;Columns Styles="Percent,49.83923,Percent,50.16077" /&gt;&lt;Rows Styles="Percent,100,AutoSize,0,AutoSize,0,AutoSize,0,AutoSize,0,AutoSize,0,AutoSize,0" /&gt;&lt;/TableLayoutSettings&gt;</value>
   </data>
   <data name="button2.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Bottom</value>
