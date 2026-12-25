@@ -22,3 +22,5 @@ The 76 rows come from `BCU-console list /F=json --quiet` on a Windows 11 test ma
 ## Status
 
 Design only. No Avalonia project exists yet. See `doc/roadmap.md`.
+
+Both themes are approved: light with Mica (default) and dark with Mica. The dark view is the same file with the theme set to dark.
