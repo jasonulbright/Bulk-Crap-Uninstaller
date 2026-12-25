@@ -106,7 +106,7 @@ input::placeholder{color:var(--text2)}
 <div style="flex:1;min-height:0;overflow:hidden;padding:0 16px">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
 <sc-if value="{{r.isHeader}}" hint-placeholder-val="{{ false }}">
-<div style="height:30px;display:flex;align-items:flex-end;padding-bottom:3px;color:var(--accent);font-weight:700;font-size:12px;border-bottom:1px solid var(--stroke)">{{r.letter}}</div>
+<div style="height:20px;display:flex;align-items:center;padding:0 10px;color:var(--text2);font-weight:600;font-size:11px">{{r.letter}}</div>
 </sc-if>
 <sc-if value="{{r.isItem}}" hint-placeholder-val="{{ true }}">
 <div class="row" onClick="{{r.pick}}" style="display:grid;grid-template-columns:36px minmax(0,2.5fr) minmax(0,1.6fr) 108px 96px 92px 80px;align-items:center;height:40px;box-sizing:border-box;margin:2px 0;cursor:pointer;border-radius:6px;border:1px solid {{r.border}};background:{{r.bg}}">
