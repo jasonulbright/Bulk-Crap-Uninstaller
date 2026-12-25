@@ -1052,8 +1052,20 @@ namespace BulkCrapUninstaller.Forms
 
         private void RefreshStatusbarTotalLabel(object sender, EventArgs e)
         {
-            toolStripLabelTotal.Text = string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_Total,
+            toolStripLabelTotal.Text = StatusBarText.GetTotalText(
                 _listView.FilteredUninstallers.Count(), _listView.GetFilteredSize());
+
+            // The list control raises no selection event when the selected rows leave the list
+            RefreshStatusbarSelectionLabels();
+        }
+
+        private void RefreshStatusbarSelectionLabels()
+        {
+            if (_listView.CheckIsAppDisposed()) return;
+
+            var selectedCount = _listView.SelectedUninstallerCount;
+            toolStripLabelStatus.Text = StatusBarText.GetSelectionText(selectedCount);
+            toolStripLabelSize.Text = StatusBarText.GetSelectedSizeText(selectedCount, _listView.GetSelectedSize());
         }
 
         private void ReloadUninstallers(object sender, EventArgs e)
@@ -1303,11 +1315,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void uninstallerObjectListView_SelectedChanged(object sender, EventArgs e)
         {
-            toolStripLabelStatus.Text = _listView.SelectedUninstallerCount > 0
-                ? string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_StatusSelection, _listView.SelectedUninstallerCount)
-                : string.Empty;
-
-            toolStripLabelSize.Text = _listView.GetSelectedSize().ToString();
+            RefreshStatusbarSelectionLabels();
 
             // Disable/enable edit menus
             var anySelected = _listView.SelectedUninstallerCount > 0;
