@@ -157,6 +157,12 @@ Scan options (list, export, uninstall, junk scan; they use the defaults of the B
 Switches:
  /Q             - Use quiet uninstallers wherever possible (by default only use loud). In ""list"" and
                   ""export"" it hides scan progress. ""--prefer-quiet"" is also accepted.
+                  With /U, or when standard input is redirected, an application that has no quiet
+                  uninstaller is not run: its own dialogs would wait for answers that nobody gives. It
+                  is listed as ""Will not run, Skipped"" with the reason and counts as not completed
+                  (exit code 2 or 3). Run it without /Q to use its own dialogs.
+                  /U without /Q still starts the own dialogs of an uninstaller. They can wait without end
+                  when nobody can answer them (for example in session 0). Use /Q for unattended runs.
  /U             - Unattended mode (do not ask user for confirmation). WARNING: ONLY USE AFTER
                   THOROUGH TESTING. UNINSTALL LISTS SHOULD BE AS SPECIFIC AS POSSIBLE TO AVOID
                   FALSE POSITIVES. THERE ARE NO WARRANTIES, USE WITH CAUTION. ""--unattended"" is
@@ -197,7 +203,8 @@ Administrator rights:
 Exit codes:
  0	- The operation completed successfully.
  2	- Some of the selected uninstallers or junk items failed. An application that was not run because it
-	  is protected or invalid counts as not completed.
+	  is protected or invalid, or because it has no quiet uninstaller in an unattended run with /Q, counts
+	  as not completed.
  3	- All of the selected uninstallers failed (or were not run, see 2).
  4	- The selection matched more than one application and --all was not given.
  5	- ""junk remove"" found items but every one that was not already removed is protected (system folders,
@@ -285,6 +292,7 @@ Exit codes:
         private static volatile bool _cancelRequested;
         private static volatile BulkUninstallTask _activeTask;
         private static volatile UninstallEnvelope _activeReport;
+        private static volatile bool _activeQuietOnly;
         private static volatile bool _scanning;
         private static volatile bool _prompting;
 
@@ -647,6 +655,7 @@ Exit codes:
                     registryProblem == null ? none : none + " " + registryProblem);
             }
 
+            var quietOnly = UninstallTargets.IsQuietOnly(args.PreferQuietUninstallers, args.Unattended, Console.IsInputRedirected);
             report.Matched = apps.Select(a => new MatchedApplication
             {
                 DisplayName = a.DisplayName,
@@ -656,7 +665,7 @@ Exit codes:
                 UninstallerKind = a.UninstallerKind.ToString(),
                 IsProtected = a.IsProtected,
                 IsValid = a.IsValid,
-                Command = args.PreferQuietUninstallers && a.QuietUninstallPossible ? a.QuietUninstallString : a.UninstallString
+                Command = UninstallTargets.CommandToRun(a, args.PreferQuietUninstallers, quietOnly)
             }).ToList();
 
             if (selection == ExitCodes.AmbiguousMatch)
@@ -671,8 +680,8 @@ Exit codes:
             Console.WriteLine(@"{0} application(s) were matched: {1}", apps.Count,
                           string.Join("; ", apps.Select(x => x.DisplayName)));
 
-            var targets = UninstallTargets.Create(apps, args.IncludeProtected);
-            foreach (var line in UninstallTargets.PreRunLines(targets))
+            var targets = UninstallTargets.Create(apps, args.IncludeProtected, quietOnly);
+            foreach (var line in UninstallTargets.PreRunLines(targets, quietOnly))
                 Console.WriteLine(line);
 
             if (!isDryRun)
@@ -686,7 +695,10 @@ Exit codes:
 
             Console.WriteLine(@"Setting-up for the uninstall task...");
             var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(args.IncludeProtected, args.PreferQuietUninstallers, isDryRun, true, true));
+                new BulkUninstallConfiguration(args.IncludeProtected, args.PreferQuietUninstallers, isDryRun, true, true)
+                {
+                    QuietOnly = quietOnly
+                });
 
             using var done = new ManualResetEventSlim(false);
             var progressLock = new object();
@@ -712,12 +724,13 @@ Exit codes:
             };
 
             _activeReport = report;
+            _activeQuietOnly = quietOnly;
             _activeTask = task;
             task.Start();
             var stillRunning = UninstallWait.Run(task, done, () => _cancelRequested, UninstallWait.DefaultGrace, TimeSpan.FromMilliseconds(200));
             _activeTask = null;
 
-            report.Results = BuildResults(task, stillRunning);
+            report.Results = BuildResults(task, stillRunning, quietOnly);
             report.StillRunning = stillRunning.Select(x => x.UninstallerEntry.DisplayName).ToList();
 
             if (_cancelRequested)
@@ -1002,7 +1015,8 @@ Exit codes:
             return apps.Count > shown ? $"{text}; and {apps.Count - shown} more" : text;
         }
 
-        private static List<UninstallResult> BuildResults(BulkUninstallTask task, IReadOnlyCollection<BulkUninstallEntry> stillRunning) =>
+        internal static List<UninstallResult> BuildResults(BulkUninstallTask task, IReadOnlyCollection<BulkUninstallEntry> stillRunning,
+            bool quietOnly = false) =>
             task.AllUninstallersList.Select(x => stillRunning.Contains(x)
                 ? new UninstallResult
                 {
@@ -1014,7 +1028,7 @@ Exit codes:
                 {
                     DisplayName = x.UninstallerEntry.DisplayName,
                     Status = x.CurrentStatus.ToString(),
-                    Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry)
+                    Error = x.CurrentError?.Message ?? UninstallTargets.NotRunReason(x.CurrentStatus, x.UninstallerEntry, quietOnly)
                 }).ToList();
 
         private static string StillRunningMessage(IReadOnlyCollection<string> names) => names.Count == 0 ? null :
@@ -1040,7 +1054,7 @@ Exit codes:
             if (report != null && task != null)
             {
                 var running = task.AllUninstallersList.Where(x => x.IsRunning).ToList();
-                report.Results = BuildResults(task, running);
+                report.Results = BuildResults(task, running, _activeQuietOnly);
                 report.StillRunning = running.Select(x => x.UninstallerEntry.DisplayName).ToList();
                 Finish(report, ExitCodes.Cancelled, StillRunningMessage(report.StillRunning));
                 FlushOutput();

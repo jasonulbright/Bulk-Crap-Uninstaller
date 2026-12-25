@@ -31,5 +31,11 @@ namespace UninstallTools.Uninstaller
         public bool IgnoreProtection { get; set; }
         public bool PreferQuiet { get; set; }
         public bool Simulate { get; set; }
+
+        /// <summary>
+        ///     With <see cref="PreferQuiet" />: an entry that has no quiet uninstaller fails instead of starting its
+        ///     non-quiet uninstaller. For runs with nobody to answer the dialogs of an uninstaller.
+        /// </summary>
+        public bool QuietOnly { get; set; }
     }
 }

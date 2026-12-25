@@ -89,6 +89,16 @@ namespace UninstallTools.Winget
         }
 
         /// <summary>
+        ///     True if the entry registered a quiet uninstall command that does not start winget.
+        /// </summary>
+        public static bool HasOwnQuietUninstallCommand(ApplicationUninstallerEntry entry)
+        {
+            if (entry == null) throw new ArgumentNullException(nameof(entry));
+
+            return entry.QuietUninstallPossible && !IsWingetCommand(entry.QuietUninstallString);
+        }
+
+        /// <summary>
         ///     True if winget did not start any uninstaller, so that running the entry's own uninstaller
         ///     can not collide with work that winget already did.
         /// </summary>

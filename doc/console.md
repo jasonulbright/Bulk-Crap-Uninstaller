@@ -79,6 +79,7 @@ For `uninstall`:
 - A selection that matches more than one application changes nothing and exits with 4. The message and the JSON result list the matches. Narrow the selection with `--exact`, `--guid` or `--key`, or pass `--all`.
 - A list file selects as many applications as it matches. `--all` is not needed.
 - A protected application and an application with an invalid uninstaller are not run, as in the BCU window. See [Protected and invalid applications](#protected-and-invalid-applications).
+- In an unattended run with `/Q`, an application that has no quiet uninstaller is not run. See [Applications with no quiet uninstaller](#applications-with-no-quiet-uninstaller).
 
 `list` with no selection option prints every application.
 
@@ -114,7 +115,7 @@ The registry scan reads the uninstall keys in `HKLM` and `HKCU`. If one of these
 ## Switches
 | Switch | Long form | Meaning |
 |---|---|---|
-| `/Q` | `--prefer-quiet` | Use quiet uninstallers wherever possible. By default only loud ones run. With `list` and `export` it hides the scan progress. |
+| `/Q` | `--prefer-quiet` | Use quiet uninstallers wherever possible. By default only loud ones run. With `list` and `export` it hides the scan progress. In an unattended run an application that has no quiet uninstaller is not run, see [Applications with no quiet uninstaller](#applications-with-no-quiet-uninstaller). |
 | `/U` | `--unattended` | Do not ask for confirmation. Without `/U` the tool asks, and it refuses to run when standard input is redirected. |
 | `/J[=<Level>]` | `--junk` | Remove leftovers after the uninstall. See below. |
 | `/V` | `--verbose` | Show more detail, and full error text. |
@@ -145,6 +146,21 @@ The BCU window gives every selected application a starting status: `Invalid` whe
 - The .NET runtime that BCU-console runs on and the installation it runs from are never run, also with this option.
 - Both are printed before the confirmation question as `Will not run, <status>: <name>`, and listed in the results with the reason. In the JSON result `Matched` has `IsProtected` and `IsValid` for every application.
 - They count as not completed. A run in which nothing ran exits with 3, and a run in which only some ran exits with 2.
+
+### Applications with no quiet uninstaller
+Some applications have no quiet uninstall command, for example an InstallShield InstallScript setup or a custom uninstaller program. With `/Q` the console then falls back to the loud uninstaller, which shows its own dialogs and waits for answers.
+
+In a run with `/Q` that nobody attends (`/U` is given, or standard input is redirected), nobody can answer these dialogs. A service or a remote session does not show them at all, and the run would wait without end. The console does not start such an uninstaller:
+
+- The application is printed before the run as `Will not run, Skipped: <name> (no quiet uninstaller; run without /Q to use its own dialogs)`. A dry run prints the same line.
+- In the results its status is `Skipped`, and `Error` holds the reason.
+- It counts as not completed. A run in which nothing ran exits with 3, and a run in which only some ran exits with 2.
+- An application that has a quiet uninstaller, or that is uninstalled with winget, runs as before.
+- To uninstall the application, run the command without `/Q` in a session where a person can answer the dialogs.
+
+A run without `/Q`, and a run with `/Q` that asks for confirmation, are not changed: they start the loud uninstaller.
+
+`/U` without `/Q` still starts the own dialogs of an uninstaller. They can wait without end when nobody can answer them, for example in session 0. Use `/Q` for unattended runs.
 
 ## Dry run
 `/N` or `--dry-run` runs the whole command in simulation. It scans, selects and prints which applications would be uninstalled and the command each one would run. With `/J` it also lists the leftovers that would be removed. Nothing is uninstalled and nothing is deleted. It needs no administrator rights.
@@ -191,8 +207,8 @@ An error document has only the common fields.
 | `DryRun` | `true` for a dry run. |
 | `Cancelled` | `true` when the run was cancelled. |
 | `StillRunning` | The names of the applications whose uninstaller still ran when a cancelled run stopped waiting. The tool does not stop them. Empty otherwise. |
-| `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `IsProtected`, `IsValid`, `Command`. |
-| `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. |
+| `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `IsProtected`, `IsValid`, `Command`. `Command` is null for an application that is skipped because it has no quiet uninstaller. |
+| `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`, and so has an application that was skipped because it has no quiet uninstaller. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. |
 | `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed` and `BackupDirectory`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Score`, `Reasons`, `Status` and `Error`. The status is `WouldDelete`, `Deleted`, `Failed`, `Protected` or `Skipped` (already removed). |
 
 Example of a script that reads the result:

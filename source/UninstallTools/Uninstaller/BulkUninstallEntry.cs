@@ -443,7 +443,7 @@ namespace UninstallTools.Uninstaller
 
                 // Only the retry runs the command unchanged (safe mode). The first run uses the changed command.
                 using (var uninstaller = UninstallManager.RunUninstaller(UninstallerEntry, options.PreferQuiet,
-                           options.Simulate, !_canRetry, !_skipWinget, out var usedWinget, true))
+                           options.Simulate, !_canRetry, !_skipWinget, out var usedWinget, true, options.QuietOnly))
                 {
                     if (uninstaller == null)
                     {
@@ -570,6 +570,14 @@ namespace UninstallTools.Uninstaller
                                 else if (!WingetFallback.CanUseOwnUninstallerAfter(exitVar))
                                 {
                                     ThrowIfWingetFailed(exitVar);
+                                }
+                                else if (options.PreferQuiet && options.QuietOnly &&
+                                         !WingetFallback.HasOwnQuietUninstallCommand(UninstallerEntry) &&
+                                         WingetFallback.GetOwnUninstallCommand(UninstallerEntry, false) != null)
+                                {
+                                    // Only the non-quiet uninstaller of the entry is left, and this run does not start it
+                                    throw new IOException(WingetExitCodes.GetMessageWithCode(exitVar) + " " +
+                                                          UninstallManager.NoQuietUninstallerMessage);
                                 }
                                 else if (WingetFallback.GetOwnUninstallCommand(UninstallerEntry, options.PreferQuiet) != null)
                                 {
@@ -884,6 +892,9 @@ namespace UninstallTools.Uninstaller
             public bool RetryFailedQuiet { get; }
 
             public bool Simulate { get; }
+
+            /// <summary>With <see cref="PreferQuiet" />: never start the non-quiet uninstaller of the entry.</summary>
+            public bool QuietOnly { get; init; }
 
             public BulkUninstallTask Owner { get; }
         }
