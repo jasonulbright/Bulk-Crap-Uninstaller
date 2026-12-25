@@ -256,8 +256,47 @@ namespace UninstallTools.Factory
         }
 
 
+        /// <summary>
+        /// True if the folder holds several applications in subfolders instead of being one application.
+        /// A subfolder whose name only starts like a folder for binaries, like "WinMergePortable" in a folder of
+        /// portable applications, would otherwise turn the whole folder into one application. Removing that
+        /// application removes every application in the folder.
+        /// </summary>
+        private static bool IsApplicationContainer(DirectoryInfo directory, AppExecutablesSearcher.ScanDirectoryResult scan)
+        {
+            bool HoldsScannedExecutable(DirectoryInfo dir) =>
+                scan.ExecutableFiles.Any(x => PathTools.PathsEqual(x.DirectoryName, dir.FullName));
+
+            // An executable in the folder itself, or in a real folder for binaries, makes it one application
+            if (HoldsScannedExecutable(directory))
+                return false;
+
+            var binSubdirs = scan.BinSubdirs.Where(HoldsScannedExecutable).ToList();
+            if (binSubdirs.Count == 0 || !binSubdirs.All(x => AppExecutablesSearcher.IsSeparateApplicationName(x.Name)))
+                return false;
+
+            if (binSubdirs.Count >= 2)
+                return true;
+
+            return scan.OtherSubdirs.Any(x =>
+            {
+                try
+                {
+                    return x.EnumerateFiles("*.exe", SearchOption.TopDirectoryOnly).Any();
+                }
+                catch (IOException)
+                {
+                    return false;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    return false;
+                }
+            });
+        }
+
         private static void CreateFromDirectoryHelper(ICollection<ApplicationUninstallerEntry> results,
-            DirectoryInfo directory, int level, ICollection<string> dirsToSkip)
+            DirectoryInfo directory, int level, ICollection<string> dirsToSkip, bool isSeparateApplication = false)
         {
             // Level 0 is for the pf folder itself. First subfolder is level 1.
             if (level > 2 || dirsToSkip.Any(x => directory.FullName.Contains(x, StringComparison.InvariantCultureIgnoreCase)))
@@ -288,7 +327,14 @@ namespace UninstallTools.Factory
                 return;
 
             var anyFiles = result.ExecutableFiles.Any();
-            if (UninstallToolsGlobalConfig.IsKnownFolder(directory) || !anyFiles && !result.BinSubdirs.Any())
+            if (anyFiles && IsApplicationContainer(directory, result))
+            {
+                foreach (var dir in result.BinSubdirs)
+                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip, true);
+                foreach (var dir in result.OtherSubdirs)
+                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip);
+            }
+            else if (UninstallToolsGlobalConfig.IsKnownFolder(directory) || !anyFiles && !result.BinSubdirs.Any())
             {
                 foreach (var dir in result.OtherSubdirs)
                     CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip);
@@ -298,7 +344,7 @@ namespace UninstallTools.Factory
                 var entry = new ApplicationUninstallerEntry();
 
                 // Parse directories into useful information
-                if (level > 0 && directory.Name.StartsWithAny(AppExecutablesSearcher.BinaryDirectoryNames, StringComparison.OrdinalIgnoreCase))
+                if (level > 0 && !isSeparateApplication && directory.Name.StartsWithAny(AppExecutablesSearcher.BinaryDirectoryNames, StringComparison.OrdinalIgnoreCase))
                 {
                     entry.InstallLocation = directory.Parent?.FullName;
                     entry.RawDisplayName = directory.Parent?.Name;
