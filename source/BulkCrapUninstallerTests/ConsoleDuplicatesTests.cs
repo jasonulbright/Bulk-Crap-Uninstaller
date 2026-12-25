@@ -75,6 +75,54 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void SequelWithANumberThatEqualsItsMajorVersion_IsNotGroupedWithTheFirstProduct()
+        {
+            AssertNoGroup(App("Left 4 Dead 2", "2.0.1"), App("Left 4 Dead", "1.0"));
+            AssertNoGroup(App("Contoso Racing", "1.4"), App("Contoso Racing 2", "2"));
+        }
+
+        [TestMethod]
+        public void SequelNextToTwoVersionsOfTheFirstProduct_StaysOutOfTheirGroup()
+        {
+            var groups = DuplicateFinder.FindGroups(new[]
+            {
+                App("Left 4 Dead", "1.0"), App("Left 4 Dead 2", "2.0.1"), App("Left 4 Dead", "1.1")
+            });
+
+            Assert.AreEqual(1, groups.Count);
+            CollectionAssert.AreEqual(new[] { "Left 4 Dead", "Left 4 Dead" }, Names(groups[0].Entries));
+        }
+
+        [TestMethod]
+        public void TwoEntriesOfANumberedProduct_AreOneGroupThatKeepsTheNumber()
+        {
+            var group = DuplicateFinder.FindGroups(new[]
+            {
+                App("Contoso Modeler 4", "4.1.2"), App("Contoso Modeler 4", "4.0.0"), App("Contoso Modeler", "1.0")
+            }).Single();
+
+            Assert.AreEqual("Contoso Modeler 4", group.Key.Name);
+            Assert.AreEqual(2, group.Entries.Count);
+        }
+
+        [TestMethod]
+        public void TwoCopiesOfASequel_AreNotGroupedWithTheFirstProduct()
+        {
+            var group = DuplicateFinder.FindGroups(new[]
+            {
+                App("Left 4 Dead 2", "2.0.1"), App("Left 4 Dead 2", "2.0.1"), App("Left 4 Dead", "1.0")
+            }).Single();
+
+            CollectionAssert.AreEqual(new[] { "Left 4 Dead 2", "Left 4 Dead 2" }, Names(group.Entries));
+        }
+
+        [TestMethod]
+        public void GetKey_KeepsTheNumberOfASingleEntry()
+        {
+            Assert.AreEqual("Left 4 Dead 2", DuplicateFinder.GetKey(App("Left 4 Dead 2", "2.0.1")).Name);
+        }
+
+        [TestMethod]
         public void NumberAtTheEndOfTheName_StaysWhenItIsNotTheVersion()
         {
             AssertNoGroup(App("Contoso Racing 2", "1.0.5"), App("Contoso Racing 3", "1.0.2"));

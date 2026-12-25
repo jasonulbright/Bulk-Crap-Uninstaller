@@ -227,13 +227,23 @@ namespace BCU_console
 
         private static readonly char[] Separators = { ' ', '\t', '-', '\u2013', '\u2014', ',', ':', '_' };
 
-        /// <summary>The key of the entry, or null when the entry has no usable name.</summary>
-        public static DuplicateKey GetKey(ApplicationUninstallerEntry entry)
+        /// <summary>
+        ///     The key of the entry, or null when the entry has no usable name. A single number at the end
+        ///     of the name stays in the name: see <see cref="FindGroups" />.
+        /// </summary>
+        public static DuplicateKey GetKey(ApplicationUninstallerEntry entry) => GetKey(entry, out _);
+
+        /// <param name="withoutMajorVersion">
+        ///     The same key with the single number at the end of the name removed, when that number can be
+        ///     the major version of the entry. Otherwise null.
+        /// </param>
+        private static DuplicateKey GetKey(ApplicationUninstallerEntry entry, out DuplicateKey withoutMajorVersion)
         {
+            withoutMajorVersion = null;
             if (entry == null || string.IsNullOrWhiteSpace(entry.DisplayName))
                 return null;
 
-            var name = ProductName(entry.DisplayName, entry.DisplayVersion, out var architecture);
+            var name = ProductName(entry.DisplayName, entry.DisplayVersion, out var architecture, out var shortName);
             if (name.Length == 0)
                 return null;
 
@@ -246,8 +256,11 @@ namespace BCU_console
                 _ => string.Empty
             };
 
-            return new DuplicateKey(name, (entry.Publisher ?? string.Empty).Trim(), architecture,
+            var key = new DuplicateKey(name, (entry.Publisher ?? string.Empty).Trim(), architecture,
                 entry.UninstallerKind == UninstallerType.StoreApp ? DuplicateKey.StoreKind : DuplicateKey.DesktopKind);
+            if (shortName != null)
+                withoutMajorVersion = key with { Name = shortName };
+            return key;
         }
 
         /// <summary>
@@ -255,9 +268,19 @@ namespace BCU_console
         ///     words and numbers stay: "Contoso Office 2019" and "Contoso Office 2022" are different products.
         /// </summary>
         /// <param name="architecture">x64, x86 or arm64 when the name states it, otherwise null.</param>
-        public static string ProductName(string displayName, string displayVersion, out string architecture)
+        public static string ProductName(string displayName, string displayVersion, out string architecture) =>
+            ProductName(displayName, displayVersion, out architecture, out _);
+
+        /// <param name="withoutMajorVersion">
+        ///     The name without the single number at its end, when the version of the entry starts with that
+        ///     number and it is not a year ("Contoso Modeler 4" with version 4.1.2). Otherwise null. The number
+        ///     can also be part of the name of a different product ("Contoso Racing 2"), so the caller decides.
+        /// </param>
+        public static string ProductName(string displayName, string displayVersion, out string architecture,
+            out string withoutMajorVersion)
         {
             architecture = null;
+            withoutMajorVersion = null;
             var name = (displayName ?? string.Empty).Trim();
             var original = name;
 
@@ -278,10 +301,13 @@ namespace BCU_console
                     name = name.TrimEnd(Separators);
                     name = TrailingVersionInBrackets.Replace(name, string.Empty);
                     name = TrailingVersion.Replace(name, string.Empty);
-                    name = RemoveTrailingMajorVersion(name, version);
                 } while (name.Length != previousLength);
 
                 name = Regex.Replace(name, @"\s+", " ", RegexOptions.None, RegexTimeout).Trim();
+
+                var shortName = RemoveTrailingMajorVersion(name, version).TrimEnd(Separators);
+                if (shortName.Length > 0 && shortName.Length != name.Length)
+                    withoutMajorVersion = shortName;
             }
             catch (RegexMatchTimeoutException)
             {
@@ -293,8 +319,8 @@ namespace BCU_console
         }
 
         /// <summary>
-        ///     Removes a single number at the end of the name only when the version of the entry starts with
-        ///     it and it is not a year: "Contoso Modeler 4" with version 4.1.2.
+        ///     Removes a single number at the end of the name when the version of the entry starts with it
+        ///     and it is not a year: "Contoso Modeler 4" with version 4.1.2.
         /// </summary>
         private static string RemoveTrailingMajorVersion(string name, string version)
         {
@@ -325,12 +351,27 @@ namespace BCU_console
         /// <summary>
         ///     The groups of two or more entries with the same key, in name order. The entries of a group
         ///     keep the order of the input.
+        ///     A single number at the end of a name counts as a version only when a second entry ends with a
+        ///     different number that is its own major version, and has the same name without it ("Contoso
+        ///     Modeler 3" with version 3.6 and "Contoso Modeler 4" with version 4.1). Otherwise the number is
+        ///     part of the name: "Contoso Racing 2" with version 2.0 is not a duplicate of "Contoso Racing".
         /// </summary>
         public static IList<DuplicateGroup> FindGroups(IEnumerable<ApplicationUninstallerEntry> entries)
         {
-            return entries
-                .Select(entry => new { entry, key = GetKey(entry) })
-                .Where(x => x.key != null)
+            var keyed = entries.Select(entry =>
+            {
+                var key = GetKey(entry, out var shortKey);
+                return new { entry, key, shortKey };
+            }).Where(x => x.key != null).ToList();
+
+            var numberedNames = keyed.Where(x => x.shortKey != null)
+                .GroupBy(x => x.shortKey.CompareText, StringComparer.Ordinal)
+                .Where(group => group.Select(x => x.key.CompareText).Distinct(StringComparer.Ordinal).Count() > 1)
+                .Select(group => group.Key)
+                .ToHashSet(StringComparer.Ordinal);
+
+            return keyed
+                .Select(x => new { x.entry, key = x.shortKey != null && numberedNames.Contains(x.shortKey.CompareText) ? x.shortKey : x.key })
                 .GroupBy(x => x.key.CompareText, StringComparer.Ordinal)
                 .Where(group => group.Count() > 1)
                 .Select(group => new DuplicateGroup { Key = group.First().key, Entries = group.Select(x => x.entry).ToList() })
