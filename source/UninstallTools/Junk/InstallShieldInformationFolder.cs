@@ -12,7 +12,7 @@ namespace UninstallTools.Junk
     /// <summary>
     /// The setup files that InstallShield keeps for one product, in a folder that is named after the uninstall key of
     /// that product: Program Files\InstallShield Installation Information\{product GUID}. The container folder is
-    /// shared by all InstallShield products. Pure string rules, no file system access.
+    /// shared by all InstallShield products.
     /// </summary>
     public static class InstallShieldInformationFolder
     {
@@ -22,16 +22,60 @@ namespace UninstallTools.Junk
         /// True if the path is the setup information folder of this application, and not the container, another
         /// product's folder or something inside of one.
         /// </summary>
-        public static bool IsOwnedFolder(ApplicationUninstallerEntry entry, string path)
+        public static bool IsOwnedFolder(ApplicationUninstallerEntry entry, string path) =>
+            IsOwnedFolder(entry, path, InstallLocationTrustEnvironment.Current);
+
+        internal static bool IsOwnedFolder(ApplicationUninstallerEntry entry, string path, InstallLocationTrustEnvironment env)
         {
-            var owned = GetOwnedFolder(entry, InstallLocationTrustEnvironment.Current);
-            return owned != null && PathTools.PathsEqual(owned, path);
+            var owned = GetOwnedFolder(entry, env);
+            return owned != null && PathTools.PathsEqual(owned, path) && IsRealFolder(owned);
+        }
+
+        /// <summary>
+        /// False if the folder or its container is a junction or symbolic link, or the path leads to another place
+        /// when links are followed. Such a folder holds the files of something else. Reads the file system.
+        /// </summary>
+        internal static bool IsRealFolder(string ownedFolder)
+        {
+            try
+            {
+                var container = Path.GetDirectoryName(ownedFolder);
+                var programRoot = Path.GetDirectoryName(container);
+                if (container == null || programRoot == null)
+                    return false;
+
+                if (IsLink(ownedFolder) || IsLink(container))
+                    return false;
+
+                var resolved = PathResolver.ResolvePath(ownedFolder);
+                var resolvedRoot = PathResolver.ResolvePath(programRoot);
+                return resolved != null && resolvedRoot != null
+                       && string.Equals(resolved, Path.Combine(resolvedRoot, Path.GetFileName(container), Path.GetFileName(ownedFolder)),
+                           StringComparison.OrdinalIgnoreCase);
+            }
+            catch (SystemException)
+            {
+                return false;
+            }
+        }
+
+        private static bool IsLink(string path)
+        {
+            try
+            {
+                return File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                return false;
+            }
         }
 
         /// <summary>
         /// The setup information folder of the application, or null. The folder is the application's own only if
         /// the uninstaller is directly inside of it, its name is a GUID that equals the name of the uninstall key,
         /// and its parent is the InstallShield container directly below a program folder.
+        /// Pure string rules, no file system access: links are checked by <see cref="IsRealFolder" />.
         /// </summary>
         internal static string GetOwnedFolder(ApplicationUninstallerEntry entry, InstallLocationTrustEnvironment env)
         {

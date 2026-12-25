@@ -62,7 +62,16 @@ namespace BulkCrapUninstallerTests.Junk
         [TestCleanup]
         public void DeleteFolders()
         {
-            if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
+            if (!Directory.Exists(_dir)) return;
+
+            // A junction is removed as a link first, so that the folder behind it is not entered
+            foreach (var link in new[] { _productFolder, _container })
+            {
+                if (Directory.Exists(link) && File.GetAttributes(link).HasFlag(FileAttributes.ReparsePoint))
+                    Directory.Delete(link);
+            }
+
+            Directory.Delete(_dir, true);
         }
 
         private static string UninstallStringOf(string folder) =>
@@ -192,6 +201,57 @@ namespace BulkCrapUninstallerTests.Junk
             Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(runtime, _env));
 
             Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(null, _env));
+        }
+
+        private static void CreateJunction(string link, string target)
+        {
+            var startInfo = new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using var mklink = System.Diagnostics.Process.Start(startInfo);
+            mklink.StandardOutput.ReadToEnd();
+            mklink.WaitForExit();
+            if (mklink.ExitCode != 0 || !Directory.Exists(link))
+                Assert.Inconclusive("A junction can not be created in the temporary folder.");
+        }
+
+        [TestMethod]
+        public void ProductFolderThatIsAJunction_IsNeitherOfferedNorExcepted()
+        {
+            Directory.Delete(_productFolder, true);
+            CreateJunction(_productFolder, _runtimeFolder);
+            var target = Product();
+
+            Assert.AreEqual(_productFolder, InstallShieldInformationFolder.GetOwnedFolder(target, _env));
+            Assert.IsFalse(InstallShieldInformationFolder.IsRealFolder(_productFolder));
+            Assert.IsFalse(InstallShieldInformationFolder.IsOwnedFolder(target, _productFolder, _env));
+            Assert.AreEqual(0, Scan(target).Count);
+            Assert.IsTrue(File.Exists(Path.Combine(_runtimeFolder, "runtime.dll")));
+        }
+
+        [TestMethod]
+        public void ContainerThatIsAJunction_IsNeitherOfferedNorExcepted()
+        {
+            var realContainer = Path.Combine(_dir, "Elsewhere");
+            Directory.CreateDirectory(Path.Combine(realContainer, ProductKey));
+            Directory.Delete(_container, true);
+            CreateJunction(_container, realContainer);
+            var target = Product();
+
+            Assert.IsFalse(InstallShieldInformationFolder.IsOwnedFolder(target, _productFolder, _env));
+            Assert.AreEqual(0, Scan(target).Count);
+        }
+
+        [TestMethod]
+        public void PlainProductFolder_IsExcepted()
+        {
+            Assert.IsTrue(InstallShieldInformationFolder.IsOwnedFolder(Product(), _productFolder, _env));
+            Assert.IsFalse(InstallShieldInformationFolder.IsOwnedFolder(Product(), _otherFolder, _env));
+            Assert.IsFalse(InstallShieldInformationFolder.IsOwnedFolder(Product(), _container, _env));
         }
 
         [TestMethod]

@@ -32,6 +32,10 @@ namespace UninstallTools.Junk.Finders.Drive
                 if (target.IsStillPresent() || UninstallerFolderOwnership.IsUsedByOtherEntry(target, informationFolder, AllUninstallers))
                     yield break;
 
+                // A junction or symbolic link leads to the files of something else
+                if (!InstallShieldInformationFolder.IsRealFolder(informationFolder))
+                    yield break;
+
                 var informationJunk = GetJunkNodeFromLocation(GetOtherInstallLocations(target), informationFolder, target);
                 if (informationJunk == null) yield break;
 
