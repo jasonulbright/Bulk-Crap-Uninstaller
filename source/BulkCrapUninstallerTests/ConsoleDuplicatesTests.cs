@@ -110,7 +110,7 @@ namespace BulkCrapUninstallerTests
             Assert.IsFalse(ArgumentParser.Parse(new[] { "list" }).Duplicates);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("uninstall", "--name", "Contoso", "--duplicates")]
         [DataRow("export", "out.xml", "--duplicates")]
         [DataRow("junk", "scan", "--orphans", "--duplicates")]
