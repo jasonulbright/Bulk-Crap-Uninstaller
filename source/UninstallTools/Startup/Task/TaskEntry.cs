@@ -10,10 +10,21 @@ using UninstallTools.Properties;
 
 namespace UninstallTools.Startup.Task
 {
-    public sealed class TaskEntry : StartupEntryBase
+    /// <summary>A startup entry that is one action of a scheduled task.</summary>
+    internal interface ITaskStartupEntry
     {
-        internal TaskEntry(string name, string command, string commandFilename, Microsoft.Win32.TaskScheduler.Task task)
+        /// <summary>Full path of the task in the library, or null when it cannot be read.</summary>
+        string TaskPath { get; }
+
+        /// <summary>The number of actions of the task, with the actions that start no program by a command line.</summary>
+        int TaskActionCount { get; }
+    }
+
+    public sealed class TaskEntry : StartupEntryBase, ITaskStartupEntry
+    {
+        internal TaskEntry(string name, string command, string commandFilename, Microsoft.Win32.TaskScheduler.Task task, int taskActionCount)
         {
+            TaskActionCount = taskActionCount;
             ProgramName = name;
             Command = command;
             CommandFilePath = Environment.ExpandEnvironmentVariables(commandFilename);
@@ -27,8 +38,11 @@ namespace UninstallTools.Startup.Task
 
         private Microsoft.Win32.TaskScheduler.Task SourceTask { get; }
 
+        /// <inheritdoc cref="ITaskStartupEntry.TaskActionCount" />
+        public int TaskActionCount { get; }
+
         /// <summary>Full path of the task in the library, or null when it cannot be read.</summary>
-        internal string TaskPath
+        public string TaskPath
         {
             get
             {
