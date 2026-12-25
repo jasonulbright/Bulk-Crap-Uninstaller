@@ -202,6 +202,73 @@ namespace BulkCrapUninstallerTests
             AssertOneGroup(App("Contoso Notes", kind: UninstallerType.Msiexec), App("Contoso Notes", kind: UninstallerType.InnoSetup));
         }
 
+        private static ApplicationUninstallerEntry StoreApp(string name, string version, string family)
+        {
+            var entry = App(name, version, "Contoso Ltd", UninstallerType.StoreApp, MachineType.X64);
+            entry.StoreAppFamilyName = family;
+            return entry;
+        }
+
+        [TestMethod]
+        public void StorePackagesOfDifferentFamiliesWithOneName_AreNotGrouped()
+        {
+            // Windows gives one display name to several of its packages
+            AssertNoGroup(
+                StoreApp("Contoso Experience Pack", "1000.1.385.0", "Contoso.Client.Shell_abcdefgh12345"),
+                StoreApp("Contoso Experience Pack", "1000.1.134.0", "Contoso.Client.Core_abcdefgh12345"),
+                StoreApp("Contoso Experience Pack", "1000.1.134.0", "Contoso.Client.Setup_abcdefgh12345"));
+        }
+
+        [TestMethod]
+        public void TwoVersionsOfOneStorePackage_AreOneGroup()
+        {
+            AssertOneGroup(
+                StoreApp("Contoso Notes", "1.0.0.0", "Contoso.Notes_abcdefgh12345"),
+                StoreApp("Contoso Notes", "2.0.0.0", "CONTOSO.Notes_abcdefgh12345"));
+        }
+
+        [TestMethod]
+        public void StorePackageFamily_SeparatesOnlyTheOtherFamily()
+        {
+            var groups = DuplicateFinder.FindGroups(new[]
+            {
+                StoreApp("Contoso Notes", "1.0.0.0", "Contoso.Notes_abcdefgh12345"),
+                StoreApp("Contoso Notes", "2.0.0.0", "Contoso.Notes_abcdefgh12345"),
+                StoreApp("Contoso Notes", "2.0.0.0", "Contoso.NotesHelper_abcdefgh12345")
+            });
+
+            Assert.AreEqual(1, groups.Count);
+            Assert.AreEqual(2, groups[0].Entries.Count);
+            Assert.IsTrue(groups[0].Entries.All(x => x.StoreAppFamilyName == "Contoso.Notes_abcdefgh12345"));
+            StringAssert.Contains(DuplicateFinder.Describe(groups[0]), "| kind: Store app | package family: Contoso.Notes_abcdefgh12345 | entries: 2 |");
+            Assert.AreEqual("Contoso.Notes_abcdefgh12345", DuplicateGroupModel.From(groups[0]).PackageFamily);
+        }
+
+        [TestMethod]
+        public void GroupWithoutAPackageFamily_HasNoPackageFamilyInTheOutput()
+        {
+            var group = DuplicateFinder.FindGroups(new[] { App("Contoso Editor", "1.0"), App("Contoso Editor", "2.0") }).Single();
+
+            Assert.IsFalse(DuplicateFinder.Describe(group).Contains("package family"));
+            Assert.IsNull(DuplicateGroupModel.From(group).PackageFamily);
+        }
+
+        [TestMethod]
+        public void StorePackagesWithoutAFamilyName_AreGroupedByName()
+        {
+            AssertOneGroup(StoreApp("Contoso Notes", "1.0.0.0", null), StoreApp("Contoso Notes", "2.0.0.0", string.Empty));
+        }
+
+        [TestMethod]
+        public void FamilyNameOfADesktopEntry_IsNotCompared()
+        {
+            var first = App("Contoso Editor", "1.0");
+            first.StoreAppFamilyName = "One";
+            var second = App("Contoso Editor", "2.0");
+            second.StoreAppFamilyName = "Two";
+            AssertOneGroup(first, second);
+        }
+
         [TestMethod]
         public void HelperAndApplicationSuffixes_AreNotGrouped()
         {

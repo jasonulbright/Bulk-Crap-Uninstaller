@@ -55,6 +55,11 @@ namespace BCU_console
         public string Publisher { get; set; }
         public string Architecture { get; set; }
         public string Kind { get; set; }
+
+        /// <summary>Family name of the Store package of the group. Absent for other groups.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string PackageFamily { get; set; }
+
         public int Count { get; set; }
         public IEnumerable<string> Versions { get; set; }
 
@@ -64,6 +69,7 @@ namespace BCU_console
             Publisher = group.Key.Publisher,
             Architecture = group.Key.Architecture,
             Kind = group.Key.Kind,
+            PackageFamily = group.Key.PackageFamily.Length == 0 ? null : group.Key.PackageFamily,
             Count = group.Entries.Count,
             Versions = group.Versions
         };

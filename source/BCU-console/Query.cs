@@ -181,14 +181,21 @@ namespace BCU_console
     /// <summary>
     ///     What makes two entries the same product for "list --duplicates": the product name without its
     ///     version number, the publisher, the architecture and the kind (Store app or desktop application).
+    ///     Two Store packages are also the same product only when their package family names are equal.
     /// </summary>
     internal sealed record DuplicateKey(string Name, string Publisher, string Architecture, string Kind)
     {
         public const string StoreKind = "Store app";
         public const string DesktopKind = "Desktop";
 
+        /// <summary>
+        ///     Family name of the Store package, or empty. Windows gives one display name to several of its
+        ///     packages, and only the family name tells them apart. All versions of one package share it.
+        /// </summary>
+        public string PackageFamily { get; init; } = string.Empty;
+
         /// <summary>Text that is equal for two keys that differ only in case.</summary>
-        public string CompareText => string.Join("\u001F", Name, Publisher, Architecture, Kind).ToUpperInvariant();
+        public string CompareText => string.Join("\u001F", Name, Publisher, Architecture, Kind, PackageFamily).ToUpperInvariant();
     }
 
     /// <summary>One product that is in the list more than once.</summary>
@@ -256,8 +263,12 @@ namespace BCU_console
                 _ => string.Empty
             };
 
+            var isStoreApp = entry.UninstallerKind == UninstallerType.StoreApp;
             var key = new DuplicateKey(name, (entry.Publisher ?? string.Empty).Trim(), architecture,
-                entry.UninstallerKind == UninstallerType.StoreApp ? DuplicateKey.StoreKind : DuplicateKey.DesktopKind);
+                isStoreApp ? DuplicateKey.StoreKind : DuplicateKey.DesktopKind)
+            {
+                PackageFamily = isStoreApp ? (entry.StoreAppFamilyName ?? string.Empty).Trim() : string.Empty
+            };
             if (shortName != null)
                 withoutMajorVersion = key with { Name = shortName };
             return key;
@@ -389,7 +400,9 @@ namespace BCU_console
         {
             var key = group.Key;
             return $"{key.Name} | publisher: {(key.Publisher.Length == 0 ? "(none)" : key.Publisher)} | architecture: " +
-                   $"{(key.Architecture.Length == 0 ? "unknown" : key.Architecture)} | kind: {key.Kind} | entries: {group.Entries.Count} | " +
+                   $"{(key.Architecture.Length == 0 ? "unknown" : key.Architecture)} | kind: {key.Kind} | " +
+                   (key.PackageFamily.Length == 0 ? string.Empty : $"package family: {key.PackageFamily} | ") +
+                   $"entries: {group.Entries.Count} | " +
                    $"versions: {string.Join(", ", group.Versions.Select(x => x.Length == 0 ? "(none)" : x))}";
         }
     }
