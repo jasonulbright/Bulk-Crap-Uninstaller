@@ -16,8 +16,30 @@ namespace UninstallTools.Junk.Finders.Drive
 {
     public class SpecificUninstallerKindScanner : JunkCreatorBase
     {
+        /// <summary>
+        /// The folders that hold applications. The folders of the running system if null.
+        /// </summary>
+        internal InstallLocationTrustEnvironment TrustEnvironment { get; set; }
+
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
+            // The uninstaller removes itself and leaves other setup files in this folder, so the folder is looked up
+            // before the uninstaller file is required to exist.
+            var informationFolder = InstallShieldInformationFolder.GetOwnedFolder(target, TrustEnvironment ?? InstallLocationTrustEnvironment.Current);
+            if (informationFolder != null)
+            {
+                // While the uninstall key exists the folder holds the working uninstaller of the application
+                if (target.IsStillPresent() || UninstallerFolderOwnership.IsUsedByOtherEntry(target, informationFolder, AllUninstallers))
+                    yield break;
+
+                var informationJunk = GetJunkNodeFromLocation(GetOtherInstallLocations(target), informationFolder, target);
+                if (informationJunk == null) yield break;
+
+                informationJunk.Confidence.Add(ConfidenceRecords.FolderNamedAfterUninstallKey);
+                yield return informationJunk;
+                yield break;
+            }
+
             if (!File.Exists(target.UninstallerFullFilename))
                 yield break;
 

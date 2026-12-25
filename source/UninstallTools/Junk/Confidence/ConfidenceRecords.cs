@@ -27,6 +27,11 @@ namespace UninstallTools.Junk.Confidence
         /// </summary>
         public static readonly ConfidenceRecord TooManyMatches = new(-4, Localisation.ConfidencePart_TooManyMatches);
 
+        /// <summary>
+        /// The folder is named after the uninstall key of the application and holds its setup files.
+        /// </summary>
+        public static readonly ConfidenceRecord FolderNamedAfterUninstallKey = new(4, Localisation.ConfidencePart_FolderNamedAfterUninstallKey);
+
         public static readonly ConfidenceRecord ItemNameEqualsCompanyName = new(-2, Localisation.ConfidencePart_ItemNameEqualsCompanyName);
 
         public static readonly ConfidenceRecord ProductNameDodgyMatch = new(-2, Localisation.ConfidencePart_ProductNameDodgyMatch);

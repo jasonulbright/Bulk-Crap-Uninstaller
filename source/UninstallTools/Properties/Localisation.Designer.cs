@@ -295,6 +295,15 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Folder is named after the uninstall key of the application.
+        /// </summary>
+        internal static string ConfidencePart_FolderNamedAfterUninstallKey {
+            get {
+                return ResourceManager.GetString("ConfidencePart_FolderNamedAfterUninstallKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A single search matched suspiciously many items, the match is probably too broad.
         /// </summary>
         internal static string ConfidencePart_TooManyMatches {
