@@ -354,4 +354,13 @@
   <data name="Status_Total" xml:space="preserve">
     <value>{0} uninstallers in total, {1}</value>
   </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Could not check</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>No certificate</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Could not check</value>
+  </data>
 </root>

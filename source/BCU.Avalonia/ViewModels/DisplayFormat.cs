@@ -26,6 +26,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 case CertificateState.Unverified: return Strings.Certificate_Unverified;
                 case CertificateState.Unregistered: return Strings.Certificate_Unregistered;
                 case CertificateState.StoreApp: return Strings.Certificate_StoreApp;
+                case CertificateState.CheckFailed: return Strings.Certificate_CheckFailed;
                 default: return Strings.Certificate_NoCertificate;
             }
         }

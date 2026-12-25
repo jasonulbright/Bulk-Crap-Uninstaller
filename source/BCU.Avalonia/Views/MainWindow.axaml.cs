@@ -14,6 +14,7 @@ namespace BCU.AvaloniaUI.Views
         {
             InitializeComponent();
             DataContextChanged += (_, _) => AttachViewModel(DataContext as MainWindowViewModel);
+            Closing += (_, _) => _viewModel?.CancelLoad();
         }
 
         /// <summary>True when the window draws on the Mica material, false when it draws a solid background.</summary>

@@ -54,6 +54,28 @@ namespace BCU.AvaloniaUI.Tests
         }
     }
 
+    /// <summary>A scan that runs until the test completes it. It ignores cancellation, as a busy engine thread does.</summary>
+    internal sealed class PendingSource : IApplicationSource
+    {
+        private readonly System.Threading.Tasks.TaskCompletionSource<ApplicationScanResult> _completion = new();
+
+        public System.Threading.CancellationToken Token { get; private set; }
+        public IProgress<string>? Progress { get; private set; }
+
+        public System.Threading.Tasks.Task<ApplicationScanResult> GetApplicationsAsync(IProgress<string>? progress,
+            System.Threading.CancellationToken cancellationToken)
+        {
+            Token = cancellationToken;
+            Progress = progress;
+            return _completion.Task;
+        }
+
+        public void Complete(params ApplicationInfo[] applications)
+        {
+            _completion.SetResult(new ApplicationScanResult(applications));
+        }
+    }
+
     internal sealed class ThrowingSource : IApplicationSource
     {
         public System.Threading.Tasks.Task<ApplicationScanResult> GetApplicationsAsync(IProgress<string>? progress,

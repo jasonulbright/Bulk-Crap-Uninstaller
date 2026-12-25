@@ -102,7 +102,7 @@ namespace BCU.AvaloniaUI.Tests
             foreach (var state in Enum.GetValues<CertificateState>())
             {
                 var row = new ApplicationRowViewModel(new ApplicationInfo { Name = "x", Certificate = state });
-                var flags = new[] { row.IsVerified, row.IsUnverified, row.IsUnregistered, row.IsStoreApp, row.HasNoCertificate };
+                var flags = new[] { row.IsVerified, row.IsUnverified, row.IsUnregistered, row.IsStoreApp, row.HasNoCertificate, row.IsCheckFailed };
 
                 Assert.AreEqual(1, flags.Count(x => x), state.ToString());
             }
@@ -170,6 +170,19 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual(CertificateState.Verified, EngineApplicationSource.GetCertificateState(UninstallerType.Nsis, false, true));
             Assert.AreEqual(CertificateState.Unverified, EngineApplicationSource.GetCertificateState(UninstallerType.Msiexec, false, false));
             Assert.AreEqual(CertificateState.NoCertificate, EngineApplicationSource.GetCertificateState(UninstallerType.Msiexec, false, null));
+        }
+
+        [TestMethod]
+        public void Failed_certificate_check_is_not_shown_as_a_missing_certificate()
+        {
+            Assert.AreEqual(CertificateState.CheckFailed, EngineApplicationSource.GetCertificateState(UninstallerType.Nsis, false, null, true));
+            Assert.AreEqual(CertificateState.StoreApp, EngineApplicationSource.GetCertificateState(UninstallerType.StoreApp, false, null, true));
+            Assert.AreEqual(CertificateState.Unregistered, EngineApplicationSource.GetCertificateState(UninstallerType.Nsis, true, null, true));
+
+            var row = new ApplicationRowViewModel(new ApplicationInfo { Name = "x", Certificate = CertificateState.CheckFailed });
+            Assert.AreEqual(Strings.Certificate_CheckFailed, row.CertificateText);
+            Assert.AreNotEqual(Strings.Certificate_NoCertificate, row.CertificateText);
+            Assert.IsFalse(row.HasNoCertificate);
         }
 
         [TestMethod]

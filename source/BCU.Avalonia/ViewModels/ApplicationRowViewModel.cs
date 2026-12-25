@@ -55,6 +55,7 @@ namespace BCU.AvaloniaUI.ViewModels
         public bool IsUnregistered => Info.Certificate == CertificateState.Unregistered;
         public bool IsStoreApp => Info.Certificate == CertificateState.StoreApp;
         public bool HasNoCertificate => Info.Certificate == CertificateState.NoCertificate;
+        public bool IsCheckFailed => Info.Certificate == CertificateState.CheckFailed;
 
         public string QuietMode => Info.QuietUninstallPossible ? Strings.Details_QuietSupported : Strings.Details_QuietNotAvailable;
         public string Architecture => OrEmptyMark(Info.Architecture);

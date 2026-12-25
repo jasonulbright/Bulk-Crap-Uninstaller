@@ -9,13 +9,16 @@ namespace BCU.AvaloniaUI.ViewModels
     /// </summary>
     public sealed class FilterChipViewModel : ObservableObject
     {
+        private readonly bool _hideWhenEmpty;
         private int _count;
         private bool _isActive;
 
-        public FilterChipViewModel(CertificateState? state, string label, Action<FilterChipViewModel> select)
+        /// <param name="hideWhenEmpty">Show the chip only while it has applications or is the active chip.</param>
+        public FilterChipViewModel(CertificateState? state, string label, Action<FilterChipViewModel> select, bool hideWhenEmpty = false)
         {
             State = state;
             Label = label;
+            _hideWhenEmpty = hideWhenEmpty;
             SelectCommand = new RelayCommand(() => select(this));
         }
 
@@ -31,15 +34,22 @@ namespace BCU.AvaloniaUI.ViewModels
             get => _count;
             set
             {
-                if (SetProperty(ref _count, value)) OnPropertyChanged(nameof(AccessibleName));
+                if (!SetProperty(ref _count, value)) return;
+                OnPropertyChanged(nameof(AccessibleName));
+                OnPropertyChanged(nameof(IsVisible));
             }
         }
 
         public bool IsActive
         {
             get => _isActive;
-            set => SetProperty(ref _isActive, value);
+            set
+            {
+                if (SetProperty(ref _isActive, value)) OnPropertyChanged(nameof(IsVisible));
+            }
         }
+
+        public bool IsVisible => !_hideWhenEmpty || _count > 0 || _isActive;
 
         public bool IsAll => State == null;
         public bool IsVerified => State == CertificateState.Verified;

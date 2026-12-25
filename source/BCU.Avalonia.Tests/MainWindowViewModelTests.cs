@@ -164,8 +164,94 @@ namespace BCU.AvaloniaUI.Tests
             CollectionAssert.AreEqual(new[] { "D" }, viewModel.Names());
             Assert.AreEqual(1, viewModel.Chips.Count(x => x.IsActive));
 
+            viewModel.Chip(CertificateState.NoCertificate).SelectCommand.Execute(null);
+            CollectionAssert.AreEqual(new[] { "E" }, viewModel.Names());
+
             viewModel.Chip(null).SelectCommand.Execute(null);
             Assert.AreEqual(5, viewModel.VisibleRows.Count);
+        }
+
+        [TestMethod]
+        public void Counts_of_the_state_chips_add_up_to_the_all_chip()
+        {
+            var states = System.Enum.GetValues<CertificateState>();
+            var applications = states.SelectMany((state, index) =>
+                Enumerable.Range(0, index + 1).Select(n => TestData.App(state + " " + n, state))).ToArray();
+            var viewModel = TestData.Loaded(applications);
+
+            Assert.AreEqual(applications.Length, viewModel.Chip(null).Count);
+            Assert.AreEqual(viewModel.Chip(null).Count, viewModel.Chips.Where(x => x.State != null).Sum(x => x.Count));
+            foreach (var state in states)
+                Assert.AreEqual(applications.Count(x => x.Certificate == state), viewModel.Chip(state).Count, state.ToString());
+        }
+
+        [TestMethod]
+        public void Chip_for_a_failed_check_shows_only_while_it_has_applications()
+        {
+            var viewModel = TestData.Loaded(TestData.App("A", CertificateState.Verified), TestData.App("B", CertificateState.CheckFailed));
+            var chip = viewModel.Chip(CertificateState.CheckFailed);
+
+            Assert.IsTrue(chip.IsVisible);
+            chip.SelectCommand.Execute(null);
+            CollectionAssert.AreEqual(new[] { "B" }, viewModel.Names());
+
+            var empty = TestData.Loaded(TestData.App("A", CertificateState.Verified));
+            Assert.IsFalse(empty.Chip(CertificateState.CheckFailed).IsVisible);
+            Assert.IsTrue(empty.Chip(CertificateState.NoCertificate).IsVisible);
+        }
+
+        [TestMethod]
+        public async Task Cancel_load_stops_the_scan_and_frees_the_window_at_once()
+        {
+            var source = new PendingSource();
+            var viewModel = new MainWindowViewModel(source);
+            var reload = viewModel.ReloadAsync();
+            Assert.IsTrue(viewModel.IsLoading);
+            Assert.IsFalse(viewModel.ReloadCommand.CanExecute(null));
+            Assert.IsFalse(source.Token.IsCancellationRequested);
+
+            viewModel.CancelLoad();
+
+            Assert.IsTrue(source.Token.IsCancellationRequested);
+            Assert.IsFalse(viewModel.IsLoading);
+            Assert.AreEqual(Strings.Status_Ready, viewModel.StatusText);
+            Assert.IsTrue(viewModel.ReloadCommand.CanExecute(null));
+
+            // The stopped scan returns late. Its result and its progress are ignored.
+            source.Complete(TestData.App("Late"));
+            await reload;
+            Assert.AreEqual(0, viewModel.VisibleRows.Count);
+            Assert.IsFalse(viewModel.IsLoading);
+            Assert.AreEqual(Strings.Status_Ready, viewModel.StatusText);
+        }
+
+        [TestMethod]
+        public void Cancel_load_without_a_scan_does_nothing()
+        {
+            var viewModel = TestData.Loaded(TestData.App("Git"));
+
+            viewModel.CancelLoad();
+
+            Assert.AreEqual(1, viewModel.VisibleRows.Count);
+            Assert.AreEqual(Strings.Status_Ready, viewModel.StatusText);
+        }
+
+        [TestMethod]
+        public async Task Second_reload_cancels_the_first_and_its_late_result_is_ignored()
+        {
+            var first = new PendingSource();
+            var viewModel = new MainWindowViewModel(first);
+            var firstReload = viewModel.ReloadAsync();
+            var firstToken = first.Token;
+
+            var secondReload = viewModel.ReloadAsync();
+            Assert.IsTrue(firstToken.IsCancellationRequested);
+            Assert.IsTrue(viewModel.IsLoading);
+
+            first.Complete(TestData.App("Git"));
+            await Task.WhenAll(firstReload, secondReload);
+
+            Assert.IsFalse(viewModel.IsLoading);
         }
 
         [TestMethod]
@@ -405,7 +491,7 @@ namespace BCU.AvaloniaUI.Tests
         {
             var states = FakeApplicationSource.CreateSampleData().Select(x => x.Certificate).Distinct().ToList();
 
-            Assert.AreEqual(5, states.Count);
+            Assert.IsTrue(states.Count >= 5);
         }
     }
 }

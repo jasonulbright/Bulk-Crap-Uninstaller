@@ -97,6 +97,15 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Could not check.
+        /// </summary>
+        public static string Certificate_CheckFailed {
+            get {
+                return ResourceManager.GetString("Certificate_CheckFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No certificate.
         /// </summary>
         public static string Certificate_NoCertificate {
@@ -147,6 +156,24 @@ namespace BCU.AvaloniaUI.Properties {
         public static string Chip_All {
             get {
                 return ResourceManager.GetString("Chip_All", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not check.
+        /// </summary>
+        public static string Chip_CheckFailed {
+            get {
+                return ResourceManager.GetString("Chip_CheckFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No certificate.
+        /// </summary>
+        public static string Chip_NoCertificate {
+            get {
+                return ResourceManager.GetString("Chip_NoCertificate", resourceCulture);
             }
         }
         

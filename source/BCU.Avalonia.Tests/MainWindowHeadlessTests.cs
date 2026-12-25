@@ -181,6 +181,25 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public Task Closing_the_window_during_a_scan_cancels_the_scan()
+        {
+            return _session!.Dispatch(() =>
+            {
+                var source = new PendingSource();
+                var viewModel = new MainWindowViewModel(source);
+                _ = viewModel.ReloadAsync();
+                var window = new MainWindow { DataContext = viewModel };
+                window.Show();
+                Assert.IsTrue(viewModel.IsLoading);
+
+                window.Close();
+
+                Assert.IsTrue(source.Token.IsCancellationRequested);
+                Assert.IsFalse(viewModel.IsLoading);
+            }, CancellationToken.None);
+        }
+
+        [TestMethod]
         public Task Uninstall_buttons_are_disabled_and_explain_why()
         {
             return Run((window, viewModel) =>

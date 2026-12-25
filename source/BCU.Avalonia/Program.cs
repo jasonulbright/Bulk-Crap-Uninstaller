@@ -15,7 +15,12 @@ namespace BCU.AvaloniaUI
         public static int Main(string[] args)
         {
             UseSampleData = args.Contains(SampleDataSwitch, StringComparer.OrdinalIgnoreCase);
-            return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            var exitCode = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+
+            // The engine runs a scan on foreground threads and takes no cancellation token. Such a thread keeps
+            // the process alive after the window closes. The scan only reads, so the process can end at once.
+            Environment.Exit(exitCode);
+            return exitCode;
         }
 
         public static AppBuilder BuildAvaloniaApp()

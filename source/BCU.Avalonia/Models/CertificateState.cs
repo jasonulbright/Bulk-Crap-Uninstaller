@@ -11,6 +11,8 @@ namespace BCU.AvaloniaUI.Models
         Unverified,
         /// <summary>The application is on the drive but not in any list of installed applications.</summary>
         Unregistered,
-        StoreApp
+        StoreApp,
+        /// <summary>The certificate could not be read or verified, so its state is not known.</summary>
+        CheckFailed
     }
 }

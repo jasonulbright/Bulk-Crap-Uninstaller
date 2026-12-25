@@ -58,6 +58,7 @@ namespace BCU.AvaloniaUI.Services
                 var entry = entries[i];
 
                 bool? certificateValid = null;
+                var checkFailed = false;
                 if (_checkCertificates && NeedsCertificate(entry))
                 {
                     progress?.Report(string.Format(Strings.Status_CheckingCertificates, i + 1, entries.Count));
@@ -67,11 +68,13 @@ namespace BCU.AvaloniaUI.Services
                     }
                     catch (SystemException ex)
                     {
+                        // A failed check is not the same as a missing certificate, so it gets its own state.
+                        checkFailed = true;
                         Trace.WriteLine("Certificate check failed for " + entry.DisplayName + ": " + ex.Message);
                     }
                 }
 
-                result.Add(Convert(entry, certificateValid));
+                result.Add(Convert(entry, certificateValid, checkFailed));
             }
 
             return new ApplicationScanResult(result, failures.Select(x => x.Source).Distinct().ToList());
@@ -93,15 +96,17 @@ namespace BCU.AvaloniaUI.Services
             return string.IsNullOrEmpty(inner) ? report.Message ?? string.Empty : report.Message + " - " + inner;
         }
 
-        internal static CertificateState GetCertificateState(UninstallerType kind, bool unregistered, bool? certificateValid)
+        internal static CertificateState GetCertificateState(UninstallerType kind, bool unregistered, bool? certificateValid,
+            bool checkFailed = false)
         {
             if (kind == UninstallerType.StoreApp) return CertificateState.StoreApp;
             if (unregistered) return CertificateState.Unregistered;
+            if (checkFailed) return CertificateState.CheckFailed;
             if (!certificateValid.HasValue) return CertificateState.NoCertificate;
             return certificateValid.Value ? CertificateState.Verified : CertificateState.Unverified;
         }
 
-        private static ApplicationInfo Convert(ApplicationUninstallerEntry entry, bool? certificateValid)
+        private static ApplicationInfo Convert(ApplicationUninstallerEntry entry, bool? certificateValid, bool checkFailed)
         {
             var sizeKb = entry.EstimatedSize.GetKbSize();
             return new ApplicationInfo
@@ -111,7 +116,7 @@ namespace BCU.AvaloniaUI.Services
                 Version = entry.DisplayVersion ?? string.Empty,
                 InstallDate = entry.InstallDate > DateTime.MinValue ? entry.InstallDate : null,
                 SizeBytes = sizeKb > 0 ? sizeKb * 1024 : 0,
-                Certificate = GetCertificateState(entry.UninstallerKind, IsUnregistered(entry), certificateValid),
+                Certificate = GetCertificateState(entry.UninstallerKind, IsUnregistered(entry), certificateValid, checkFailed),
                 UninstallerKind = entry.UninstallerKind.GetLocalisedName(),
                 QuietUninstallPossible = entry.QuietUninstallPossible,
                 IsSystemComponent = entry.SystemComponent,

@@ -29,7 +29,7 @@ Not built yet: the uninstall and quiet uninstall actions (the buttons are disabl
 
 Differences from the mockup:
 
-- A fifth certificate state, "No certificate", for an uninstaller that has no certificate. The mockup has four states because its data came from a screenshot.
+- Two more certificate states. "No certificate" is for an uninstaller that has no certificate. "Could not check" is for a certificate that could not be read or verified. The mockup has four states because its data came from a screenshot. Each state has a quick filter chip, so the counts of the chips add up to "All". The "Could not check" chip shows only when it has applications.
 - The list column is a card with an outline on all four sides. The title bar, the command bar and the status bar have no separator lines, so that no element has a border on one side only.
 - A click on a row shows its details. The check box of the row marks it for the next action.
 - The theme and background switches are in the left pane under "Appearance".

@@ -77,7 +77,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 new FilterChipViewModel(CertificateState.Verified, Strings.Chip_Verified, SelectChip),
                 new FilterChipViewModel(CertificateState.Unverified, Strings.Chip_Unverified, SelectChip),
                 new FilterChipViewModel(CertificateState.Unregistered, Strings.Chip_Unregistered, SelectChip),
-                new FilterChipViewModel(CertificateState.StoreApp, Strings.Chip_StoreApps, SelectChip)
+                new FilterChipViewModel(CertificateState.StoreApp, Strings.Chip_StoreApps, SelectChip),
+                new FilterChipViewModel(CertificateState.NoCertificate, Strings.Chip_NoCertificate, SelectChip),
+                new FilterChipViewModel(CertificateState.CheckFailed, Strings.Chip_CheckFailed, SelectChip, hideWhenEmpty: true)
             };
             _activeChip = Chips[0];
             _activeChip.IsActive = true;
@@ -262,7 +264,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public async Task ReloadAsync()
         {
-            _loadCancellation?.Cancel();
+            CancelLoad();
             var cancellation = new CancellationTokenSource();
             _loadCancellation = cancellation;
 
@@ -274,8 +276,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 {
                     if (!cancellation.IsCancellationRequested && !string.IsNullOrEmpty(text)) StatusText = text;
                 });
-                var result = await _source.GetApplicationsAsync(progress, cancellation.Token);
-                if (cancellation.IsCancellationRequested) return;
+                var token = cancellation.Token;
+                var result = await _source.GetApplicationsAsync(progress, token);
+                if (token.IsCancellationRequested) return;
 
                 // Progress reports are queued. Cancel first, so that a report that arrives late cannot replace the final status.
                 cancellation.Cancel();
@@ -302,6 +305,21 @@ namespace BCU.AvaloniaUI.ViewModels
                 }
                 cancellation.Dispose();
             }
+        }
+
+        /// <summary>
+        ///     Stops a scan that is in progress. The window is usable at once. The result of the stopped scan is
+        ///     ignored when it arrives.
+        /// </summary>
+        public void CancelLoad()
+        {
+            var cancellation = _loadCancellation;
+            if (cancellation == null) return;
+
+            _loadCancellation = null;
+            cancellation.Cancel();
+            IsLoading = false;
+            StatusText = Strings.Status_Ready;
         }
 
         private void SetApplications(IReadOnlyList<ApplicationInfo> applications)

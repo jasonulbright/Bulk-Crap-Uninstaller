@@ -390,6 +390,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:FilterChipViewModel">
                   <Button Classes="chip" Classes.active="{Binding IsActive}" Command="{Binding SelectCommand}"
+                          IsVisible="{Binding IsVisible}"
                           AutomationProperties.Name="{Binding AccessibleName}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <Ellipse Classes="dot"
