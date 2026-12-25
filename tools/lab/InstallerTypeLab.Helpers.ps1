@@ -77,6 +77,124 @@ function Get-InstallerTypeCase {
 }
 
 
+function Import-InstallerTypeCaseFile {
+    # .SYNOPSIS
+    # Reads a JSON case file and returns the cases that the test can run.
+    #
+    # .DESCRIPTION
+    # A case file holds a 'cases' list. Each item has the fields id,
+    # upstreamIssue, program, wingetId, url, installerType,
+    # wingetInstallerTypes, silentArgs, needsReboot, runner, namePattern,
+    # publisherPattern, expectInList, expectUninstallExit and notes.
+    #
+    # The function returns a case object for each item whose runner is
+    # 'harness', whose needsReboot is not true and that has a wingetId. The
+    # other items are manual cases: a person runs them with the steps in
+    # their notes. The function throws when the file does not exist, is not
+    # valid JSON, has no 'cases' list or holds an id more than once.
+    #
+    # The returned objects have the shape of Get-InstallerTypeCase, with the
+    # same protected program patterns, and the extra property UpstreamIssue.
+    # BcuName is empty: the test reads the real name from the registry.
+    #
+    # .PARAMETER Path
+    # The path of the case file.
+    #
+    # .EXAMPLE
+    # $arrCases = @(Import-InstallerTypeCaseFile -Path '.\cases\repro-cases.json')
+    #
+    # # $arrCases holds the cases of the file that the test can run.
+    #
+    # .INPUTS
+    # None. You can't pipe objects to this function.
+    #
+    # .OUTPUTS
+    # [pscustomobject] One object for each runnable case with the properties
+    # Id, WingetId, InstallerType, WingetInstallerTypes, BcuName,
+    # NamePattern, PublisherPattern, ProtectedPrograms and UpstreamIssue.
+    #
+    # .NOTES
+    # PRIVATE/INTERNAL HELPER - This function is not part of the public API
+    # surface. Parameters, return shape, and positional contract may change
+    # without notice.
+    #
+    # This function does not support positional parameters.
+    #
+    # Version: 1.0.20261225.0
+    [CmdletBinding(PositionalBinding = $false)]
+    [OutputType([pscustomobject])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [ValidateNotNullOrEmpty()]
+        [string]$Path
+    )
+
+    Set-StrictMode -Version Latest
+
+    $strPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    if (-not (Test-Path -LiteralPath $strPath -PathType Leaf)) {
+        throw ("The case file '{0}' does not exist." -f $strPath)
+    }
+
+    $objDocument = $null
+    try {
+        $objDocument = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($strPath)) -ErrorAction Stop
+    } catch {
+        throw ("The case file '{0}' is not valid JSON: {1}" -f $strPath, $_.Exception.Message)
+    }
+
+    $objCasesProperty = $null
+    if ($objDocument -is [pscustomobject]) {
+        $objCasesProperty = $objDocument.PSObject.Properties['cases']
+    }
+    if ($null -eq $objCasesProperty) {
+        throw ("The case file '{0}' has no 'cases' list." -f $strPath)
+    }
+
+    $arrProtectedPrograms = [string[]]@(@(Get-InstallerTypeCase)[0].ProtectedPrograms)
+    $arrFieldNames = @('id', 'upstreamIssue', 'wingetId', 'installerType', 'wingetInstallerTypes', 'needsReboot', 'runner', 'namePattern', 'publisherPattern')
+    $hashtableSeenIds = @{}
+
+    foreach ($objItem in @($objCasesProperty.Value)) {
+        $hashtableValues = @{}
+        foreach ($strFieldName in $arrFieldNames) {
+            $objProperty = $objItem.PSObject.Properties[$strFieldName]
+            if ($null -ne $objProperty) {
+                $hashtableValues[$strFieldName] = $objProperty.Value
+            } else {
+                $hashtableValues[$strFieldName] = $null
+            }
+        }
+
+        $strId = [string]$hashtableValues['id']
+        if ([string]::IsNullOrEmpty($strId)) {
+            throw ("The case file '{0}' holds a case with no id." -f $strPath)
+        }
+        $strKey = $strId.ToLowerInvariant()
+        if ($hashtableSeenIds.ContainsKey($strKey)) {
+            throw ("The case file '{0}' holds the id '{1}' more than once." -f $strPath, $strId)
+        }
+        $hashtableSeenIds[$strKey] = $true
+
+        if (([string]$hashtableValues['runner'] -ne 'harness') -or ($hashtableValues['needsReboot'] -eq $true) -or [string]::IsNullOrEmpty([string]$hashtableValues['wingetId'])) {
+            continue
+        }
+
+        [pscustomobject]@{
+            Id = $strId
+            WingetId = [string]$hashtableValues['wingetId']
+            InstallerType = [string]$hashtableValues['installerType']
+            WingetInstallerTypes = [string[]]@($hashtableValues['wingetInstallerTypes'] | Where-Object { -not [string]::IsNullOrEmpty([string]$_) })
+            BcuName = ''
+            NamePattern = [string]$hashtableValues['namePattern']
+            PublisherPattern = [string]$hashtableValues['publisherPattern']
+            ProtectedPrograms = $arrProtectedPrograms
+            UpstreamIssue = [string]$hashtableValues['upstreamIssue']
+        }
+    }
+}
+
+
 function Select-InstallerTypeCase {
     # .SYNOPSIS
     # Selects cases from a case table by Id and checks each selected case.
@@ -2263,6 +2381,11 @@ function Invoke-InstallerTypeLab {
     # .PARAMETER Cases
     # The Ids of the cases to run, or 'all'.
     #
+    # .PARAMETER CaseFile
+    # The path of a JSON case file. When it is not empty, the cases come from
+    # this file and not from the default case table. Only the cases of the
+    # file that Import-InstallerTypeCaseFile returns can run.
+    #
     # .PARAMETER ConfirmDisposableVm
     # True when the caller confirmed a disposable test VM.
     #
@@ -2307,7 +2430,7 @@ function Invoke-InstallerTypeLab {
     #
     # This function does not support positional parameters.
     #
-    # Version: 1.0.20261224.0
+    # Version: 1.1.20261225.0
     [CmdletBinding(PositionalBinding = $false)]
     [OutputType([int])]
     param (
@@ -2317,6 +2440,9 @@ function Invoke-InstallerTypeLab {
 
         [ValidateNotNullOrEmpty()]
         [string[]]$Cases = @('all'),
+
+        [AllowEmptyString()]
+        [string]$CaseFile = '',
 
         [bool]$ConfirmDisposableVm = $false,
 
@@ -2374,7 +2500,14 @@ function Invoke-InstallerTypeLab {
 
     $arrSelectedCases = @()
     try {
-        $arrSelectedCases = @(Select-InstallerTypeCase -CaseTable @(Get-InstallerTypeCase) -CaseId $Cases)
+        $arrCaseTable = @(Get-InstallerTypeCase)
+        if (-not [string]::IsNullOrEmpty($CaseFile)) {
+            $arrCaseTable = @(Import-InstallerTypeCaseFile -Path $CaseFile)
+            if ($arrCaseTable.Count -eq 0) {
+                throw ("The case file '{0}' holds no case that this script can run." -f $CaseFile)
+            }
+        }
+        $arrSelectedCases = @(Select-InstallerTypeCase -CaseTable $arrCaseTable -CaseId $Cases)
     } catch {
         Write-Debug ('Case selection failed: {0}' -f $_.Exception.ToString())
         Write-Warning ('Refused: {0}' -f $_.Exception.Message)
