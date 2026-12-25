@@ -20,20 +20,24 @@ namespace BCU.AvaloniaUI
             {
                 IApplicationSource source;
                 IUninstallService uninstallService;
+                ISettingsStore settings;
                 if (Program.UseSampleData)
                 {
                     // The sample data never reaches the engine: the uninstall of a sample application is acted out.
+                    // It also writes no settings file.
                     source = new FakeApplicationSource();
                     uninstallService = new FakeUninstallService();
+                    settings = new InMemorySettingsStore();
                 }
                 else
                 {
                     var session = new EngineSession();
                     source = new EngineApplicationSource(true, session);
                     uninstallService = new EngineUninstallService(session);
+                    settings = new JsonSettingsStore();
                 }
 
-                var viewModel = new MainWindowViewModel(source, uninstallService);
+                var viewModel = new MainWindowViewModel(source, uninstallService, settings);
                 desktop.MainWindow = new MainWindow { DataContext = viewModel };
                 _ = viewModel.ReloadAsync();
             }

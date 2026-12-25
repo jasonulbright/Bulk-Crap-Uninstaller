@@ -11,13 +11,6 @@ using BCU.AvaloniaUI.Services;
 
 namespace BCU.AvaloniaUI.ViewModels
 {
-    public enum ThemeChoice
-    {
-        System = 0,
-        Light,
-        Dark
-    }
-
     public sealed class ThemeOption
     {
         public ThemeOption(ThemeChoice value, string label)
@@ -38,6 +31,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private readonly IApplicationSource _source;
         private readonly IUninstallService? _uninstallService;
+        private readonly ISettingsStore? _settingsStore;
         private readonly RelayCommand _uninstallCommand;
         private readonly RelayCommand _uninstallQuietlyCommand;
         private readonly RelayCommand _reloadCommand;
@@ -69,12 +63,23 @@ namespace BCU.AvaloniaUI.ViewModels
         private string _uninstallButtonText = Strings.Details_UninstallSelected;
         private ThemeOption _selectedTheme;
         private bool _useMica = true;
+        private SortOption _selectedSort;
+        private bool _showSizeMap;
+        private IReadOnlyList<SizeBarViewModel> _sizeBars = Array.Empty<SizeBarViewModel>();
+        private SizeBarViewModel? _selectedSizeBar;
+        private string _sizeMapSummary = string.Empty;
+        private double? _windowWidth;
+        private double? _windowHeight;
+        private bool _isWindowMaximized;
 
         /// <param name="uninstallService">Null for a window that only shows the list. The uninstall commands are then disabled.</param>
-        public MainWindowViewModel(IApplicationSource source, IUninstallService? uninstallService = null)
+        /// <param name="settingsStore">Null for a window that keeps no settings.</param>
+        public MainWindowViewModel(IApplicationSource source, IUninstallService? uninstallService = null,
+            ISettingsStore? settingsStore = null)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
             _uninstallService = uninstallService;
+            _settingsStore = settingsStore;
             Flow = new UninstallFlowViewModel(uninstallService);
             Flow.StateChanged += OnFlowStateChanged;
             Flow.Closed += OnFlowClosed;
@@ -89,16 +94,39 @@ namespace BCU.AvaloniaUI.ViewModels
                 new FilterChipViewModel(CertificateState.NoCertificate, Strings.Chip_NoCertificate, SelectChip),
                 new FilterChipViewModel(CertificateState.CheckFailed, Strings.Chip_CheckFailed, SelectChip, hideWhenEmpty: true)
             };
-            _activeChip = Chips[0];
-            _activeChip.IsActive = true;
-
             ThemeOptions = new[]
             {
                 new ThemeOption(ThemeChoice.System, Strings.Theme_System),
                 new ThemeOption(ThemeChoice.Light, Strings.Theme_Light),
                 new ThemeOption(ThemeChoice.Dark, Strings.Theme_Dark)
             };
-            _selectedTheme = ThemeOptions[0];
+
+            SortOptions = new[]
+            {
+                new SortOption(SortOrder.Name, Strings.Sort_Name),
+                new SortOption(SortOrder.Publisher, Strings.Sort_Publisher),
+                new SortOption(SortOrder.Size, Strings.Sort_Size),
+                new SortOption(SortOrder.InstallDate, Strings.Sort_InstallDate)
+            };
+
+            // The saved settings are applied before the first list is built, so nothing is saved back here.
+            var settings = (settingsStore?.Load() ?? new AppSettings()).Sanitized();
+            _selectedTheme = ThemeOptions.First(x => x.Value == settings.Theme);
+            _useMica = settings.UseMica;
+            _activeChip = Chips.FirstOrDefault(x => x.State == settings.Filter) ?? Chips[0];
+            _activeChip.IsActive = true;
+            _hideMicrosoft = settings.HideMicrosoft;
+            _showUnregistered = settings.ShowUnregistered;
+            _showSystemComponents = settings.ShowSystemComponents;
+            _showProtected = settings.ShowProtected;
+            _showTweaks = settings.ShowTweaks;
+            _showStoreApps = settings.ShowStoreApps;
+            _showGroups = settings.ShowGroups;
+            _selectedSort = SortOptions.First(x => x.Value == settings.Sort);
+            _showSizeMap = settings.ShowSizeMap;
+            _windowWidth = settings.WindowWidth;
+            _windowHeight = settings.WindowHeight;
+            _isWindowMaximized = settings.IsMaximized;
 
             _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading && !Flow.IsOpen);
             _selectAllCommand = new RelayCommand(() => SetChecks(_ => true), () => _visibleRows.Count > 0);
@@ -113,6 +141,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public IReadOnlyList<FilterChipViewModel> Chips { get; }
         public IReadOnlyList<ThemeOption> ThemeOptions { get; }
+        public IReadOnlyList<SortOption> SortOptions { get; }
 
         public ICommand ReloadCommand => _reloadCommand;
         public ICommand SelectAllCommand => _selectAllCommand;
@@ -141,7 +170,7 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <summary>The applications that pass all filters, in display order.</summary>
         public IReadOnlyList<ApplicationRowViewModel> VisibleRows => _visibleRows;
 
-        public bool IsListEmpty => _entries.Count == 0 && !IsLoading;
+        public bool IsListEmpty => _entries.Count == 0 && !IsLoading && !_showSizeMap;
 
         /// <summary>
         ///     Text of the search box. Words are separated by spaces. An application is shown when its name,
@@ -159,44 +188,162 @@ namespace BCU.AvaloniaUI.ViewModels
         public bool HideMicrosoft
         {
             get => _hideMicrosoft;
-            set { if (SetProperty(ref _hideMicrosoft, value)) RebuildEntries(); }
+            set { if (SetProperty(ref _hideMicrosoft, value)) RebuildAndSave(); }
         }
 
         public bool ShowUnregistered
         {
             get => _showUnregistered;
-            set { if (SetProperty(ref _showUnregistered, value)) RebuildEntries(); }
+            set { if (SetProperty(ref _showUnregistered, value)) RebuildAndSave(); }
         }
 
         public bool ShowSystemComponents
         {
             get => _showSystemComponents;
-            set { if (SetProperty(ref _showSystemComponents, value)) RebuildEntries(); }
+            set { if (SetProperty(ref _showSystemComponents, value)) RebuildAndSave(); }
         }
 
         public bool ShowProtected
         {
             get => _showProtected;
-            set { if (SetProperty(ref _showProtected, value)) RebuildEntries(); }
+            set { if (SetProperty(ref _showProtected, value)) RebuildAndSave(); }
         }
 
         public bool ShowTweaks
         {
             get => _showTweaks;
-            set { if (SetProperty(ref _showTweaks, value)) RebuildEntries(); }
+            set { if (SetProperty(ref _showTweaks, value)) RebuildAndSave(); }
         }
 
         public bool ShowStoreApps
         {
             get => _showStoreApps;
-            set { if (SetProperty(ref _showStoreApps, value)) RebuildEntries(); }
+            set { if (SetProperty(ref _showStoreApps, value)) RebuildAndSave(); }
         }
 
         /// <summary>Show a header with the first letter above each group of applications.</summary>
         public bool ShowGroups
         {
             get => _showGroups;
-            set { if (SetProperty(ref _showGroups, value)) RebuildEntries(); }
+            set { if (SetProperty(ref _showGroups, value)) RebuildAndSave(); }
+        }
+
+        /// <summary>The order of the applications. Group headers are shown only with the order by name.</summary>
+        public SortOption SelectedSort
+        {
+            get => _selectedSort;
+            set
+            {
+                // A list control sets null while its items change. The order then stays as it is.
+                if (value != null && SetProperty(ref _selectedSort, value)) RebuildAndSave();
+            }
+        }
+
+        /// <summary>Show the size map in place of the list: one bar for each application, the largest first.</summary>
+        public bool ShowSizeMap
+        {
+            get => _showSizeMap;
+            set
+            {
+                if (!SetProperty(ref _showSizeMap, value)) return;
+                OnPropertyChanged(nameof(ShowList));
+                OnPropertyChanged(nameof(IsListEmpty));
+                RebuildAndSave();
+            }
+        }
+
+        public bool ShowList => !_showSizeMap;
+
+        /// <summary>
+        ///     The applications that pass all filters and have a size, the largest first. Empty while the size
+        ///     map is not shown.
+        /// </summary>
+        public IReadOnlyList<SizeBarViewModel> SizeBars
+        {
+            get => _sizeBars;
+            private set
+            {
+                if (SetProperty(ref _sizeBars, value)) OnPropertyChanged(nameof(IsSizeMapEmpty));
+            }
+        }
+
+        public bool IsSizeMapEmpty => _showSizeMap && _sizeBars.Count == 0 && !IsLoading;
+
+        /// <summary>How many applications the size map shows, their size, and how many have no size.</summary>
+        public string SizeMapSummary
+        {
+            get => _sizeMapSummary;
+            private set => SetProperty(ref _sizeMapSummary, value);
+        }
+
+        /// <summary>The bar that the size map has selected. Its application is shown in the details pane.</summary>
+        public SizeBarViewModel? SelectedSizeBar
+        {
+            get => _selectedSizeBar;
+            set
+            {
+                if (!SetProperty(ref _selectedSizeBar, value)) return;
+                if (value != null) Current = value.Row;
+            }
+        }
+
+        /// <summary>The saved size of the window when it is not maximized. Null for the size of the design.</summary>
+        public double? WindowWidth => _windowWidth;
+
+        public double? WindowHeight => _windowHeight;
+        public bool IsWindowMaximized => _isWindowMaximized;
+
+        /// <summary>
+        ///     Keeps the size of the window. The window calls it when it closes.
+        /// </summary>
+        /// <param name="width">The width when the window is not maximized.</param>
+        /// <param name="height">The height when the window is not maximized.</param>
+        public void SetWindowState(double width, double height, bool isMaximized)
+        {
+            var size = new AppSettings { WindowWidth = width, WindowHeight = height }.Sanitized();
+            // A size that is out of range keeps the size that was saved before
+            if (size.WindowWidth.HasValue)
+            {
+                _windowWidth = size.WindowWidth;
+                _windowHeight = size.WindowHeight;
+            }
+            _isWindowMaximized = isMaximized;
+            SaveSettings();
+        }
+
+        /// <summary>The settings as they are now.</summary>
+        public AppSettings CurrentSettings()
+        {
+            return new AppSettings
+            {
+                Theme = _selectedTheme.Value,
+                UseMica = _useMica,
+                Filter = _activeChip.State,
+                HideMicrosoft = _hideMicrosoft,
+                ShowUnregistered = _showUnregistered,
+                ShowSystemComponents = _showSystemComponents,
+                ShowProtected = _showProtected,
+                ShowTweaks = _showTweaks,
+                ShowStoreApps = _showStoreApps,
+                ShowGroups = _showGroups,
+                Sort = _selectedSort.Value,
+                ShowSizeMap = _showSizeMap,
+                WindowWidth = _windowWidth,
+                WindowHeight = _windowHeight,
+                IsMaximized = _isWindowMaximized
+            };
+        }
+
+        /// <summary>Writes the settings to the store. False when there is no store or the store could not save.</summary>
+        public bool SaveSettings()
+        {
+            return _settingsStore != null && _settingsStore.Save(CurrentSettings());
+        }
+
+        private void RebuildAndSave()
+        {
+            RebuildEntries();
+            SaveSettings();
         }
 
         /// <summary>The line that the list control has selected. A group header does not change <see cref="Current" />.</summary>
@@ -229,6 +376,7 @@ namespace BCU.AvaloniaUI.ViewModels
             {
                 if (!SetProperty(ref _isLoading, value)) return;
                 OnPropertyChanged(nameof(IsListEmpty));
+                OnPropertyChanged(nameof(IsSizeMapEmpty));
                 _reloadCommand.RaiseCanExecuteChanged();
                 RaiseUninstallCommands();
             }
@@ -280,13 +428,6 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             if (!CanBeginUninstall()) return;
 
-            var reason = _uninstallService!.GetUnavailableReason();
-            if (reason != null)
-            {
-                StatusText = reason;
-                return;
-            }
-
             // Every checked application is listed in the confirmation, also one that a filter hides.
             var applications = _allRows.Where(x => x.IsChecked)
                 .OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -319,7 +460,7 @@ namespace BCU.AvaloniaUI.ViewModels
             set
             {
                 // A list control sets null while its items change. The theme then stays as it is.
-                if (value != null) SetProperty(ref _selectedTheme, value);
+                if (value != null && SetProperty(ref _selectedTheme, value)) SaveSettings();
             }
         }
 
@@ -327,7 +468,10 @@ namespace BCU.AvaloniaUI.ViewModels
         public bool UseMica
         {
             get => _useMica;
-            set => SetProperty(ref _useMica, value);
+            set
+            {
+                if (SetProperty(ref _useMica, value)) SaveSettings();
+            }
         }
 
         public async Task ReloadAsync()
@@ -406,7 +550,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _activeChip.IsActive = false;
             _activeChip = chip;
             chip.IsActive = true;
-            RebuildEntries();
+            RebuildAndSave();
         }
 
         private bool PassesShowOptions(ApplicationInfo info)
@@ -446,11 +590,23 @@ namespace BCU.AvaloniaUI.ViewModels
                 .Where(x => (activeState == null || x.Certificate == activeState.Value) && PassesSearch(x.Info, words))
                 .Select(x => (Row: x, Group: GroupKey.FromName(x.Name)));
 
+            // A group is a first letter, so the headers only fit the order by name.
+            var sort = _selectedSort.Value;
+            var showGroups = _showGroups && sort == SortOrder.Name;
+            var byName = StringComparer.CurrentCultureIgnoreCase;
+
             // With groups the group is the first sort key. A name such as "(R) Tool" is in group R, but its
             // text sorts before all letters, so a sort by name alone can split a group.
-            var sorted = (_showGroups
-                    ? visible.OrderBy(x => x.Group, GroupKey.Comparer).ThenBy(x => x.Row.Name, StringComparer.CurrentCultureIgnoreCase)
-                    : visible.OrderBy(x => x.Row.Name, StringComparer.CurrentCultureIgnoreCase))
+            var sorted = (sort switch
+                {
+                    SortOrder.Publisher => visible.OrderBy(x => x.Row.Info.Publisher, byName).ThenBy(x => x.Row.Name, byName),
+                    SortOrder.Size => visible.OrderByDescending(x => x.Row.Info.SizeBytes).ThenBy(x => x.Row.Name, byName),
+                    SortOrder.InstallDate => visible.OrderByDescending(x => x.Row.Info.InstallDate ?? DateTime.MinValue)
+                        .ThenBy(x => x.Row.Name, byName),
+                    _ => showGroups
+                        ? visible.OrderBy(x => x.Group, GroupKey.Comparer).ThenBy(x => x.Row.Name, byName)
+                        : visible.OrderBy(x => x.Row.Name, byName)
+                })
                 .ToList();
 
             var entries = new List<ListEntryViewModel>(sorted.Count + 32);
@@ -458,7 +614,7 @@ namespace BCU.AvaloniaUI.ViewModels
             GroupKey? lastGroup = null;
             foreach (var item in sorted)
             {
-                if (_showGroups && (lastGroup == null || lastGroup.Value != item.Group))
+                if (showGroups && (lastGroup == null || lastGroup.Value != item.Group))
                 {
                     entries.Add(new GroupHeaderViewModel(item.Group.Title));
                     lastGroup = item.Group;
@@ -473,11 +629,39 @@ namespace BCU.AvaloniaUI.ViewModels
 
             // The list control clears its selection when the lines change. Select the current application again if it is still shown.
             SelectedEntry = _current != null && rows.Contains(_current) ? _current : null;
+            RebuildSizeBars();
 
             _selectAllCommand.RaiseCanExecuteChanged();
             _selectNoneCommand.RaiseCanExecuteChanged();
             _invertSelectionCommand.RaiseCanExecuteChanged();
             UpdateTexts();
+        }
+
+        private void RebuildSizeBars()
+        {
+            if (!_showSizeMap)
+            {
+                SelectedSizeBar = null;
+                SizeBars = Array.Empty<SizeBarViewModel>();
+                SizeMapSummary = string.Empty;
+                return;
+            }
+
+            // The order of the bars does not follow the order of the list: the map is always the largest first.
+            var withSize = _visibleRows.Where(x => x.Info.SizeBytes > 0)
+                .OrderByDescending(x => x.Info.SizeBytes)
+                .ThenBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+            var largest = withSize.Count > 0 ? withSize[0].Info.SizeBytes : 0;
+            var total = withSize.Sum(x => x.Info.SizeBytes);
+
+            var bars = withSize.Select(x => new SizeBarViewModel(x, largest, total)).ToList();
+            SizeBars = bars;
+            SelectedSizeBar = _current == null ? null : bars.FirstOrDefault(x => ReferenceEquals(x.Row, _current));
+            var withoutSize = _visibleRows.Count - withSize.Count;
+            SizeMapSummary = withSize.Count == 0
+                ? string.Format(CultureInfo.CurrentCulture, Strings.SizeMap_SummaryNone, withoutSize)
+                : string.Format(CultureInfo.CurrentCulture, Strings.SizeMap_Summary, withSize.Count, DisplayFormat.Size(total), withoutSize);
         }
 
         private void SetChecks(Func<ApplicationRowViewModel, bool> newValue)

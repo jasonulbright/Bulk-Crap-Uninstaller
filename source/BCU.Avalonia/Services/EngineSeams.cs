@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Security.Principal;
+using System.Threading;
+using BCU.AvaloniaUI.Models;
+using BCU.AvaloniaUI.Properties;
+using Klocman.IO;
+using Klocman.Tools;
+using UninstallTools.Uninstaller;
+
+namespace BCU.AvaloniaUI.Services
+{
+    /// <summary>Makes a system restore point around an uninstall run.</summary>
+    internal interface IRestorePoints
+    {
+        /// <summary>True when the system can make restore points.</summary>
+        bool IsAvailable();
+
+        /// <summary>Starts a restore point. False when the system refused it.</summary>
+        bool TryBegin(string description, out long id);
+
+        /// <summary>Completes the restore point that <see cref="TryBegin" /> started.</summary>
+        void End(long id);
+    }
+
+    /// <summary>The restore point code of the engine, as the Windows Forms window uses it.</summary>
+    internal sealed class SystemRestorePoints : IRestorePoints
+    {
+        /// <summary>
+        ///     Minutes since the last restore point below which Windows makes no new one. The value of the
+        ///     Windows Forms window.
+        /// </summary>
+        internal const int CreationFrequencyMinutes = 3;
+
+        public bool IsAvailable() => SysRestore.SysRestoreAvailable();
+
+        public bool TryBegin(string description, out long id)
+        {
+            return SysRestore.StartRestore(description, out id, CreationFrequencyMinutes) >= 0;
+        }
+
+        public void End(long id) => SysRestore.EndRestore(id);
+    }
+
+    /// <summary>One running program. <see cref="ModulePaths" /> is read only when the main file does not match.</summary>
+    internal sealed record ProcessSnapshot(int Id, string Name, string? MainPath, Func<IEnumerable<string?>> ModulePaths);
+
+    /// <summary>
+    ///     Finds the programs that run from the folders of applications. It only reads the list of processes.
+    ///     It stops no program.
+    /// </summary>
+    internal static class RunningProcessCheck
+    {
+        /// <summary>
+        ///     The running programs that this process can read. A snapshot is valid only until the next one is
+        ///     taken from the sequence.
+        /// </summary>
+        public static IEnumerable<ProcessSnapshot> ListProcesses()
+        {
+            foreach (var process in Process.GetProcesses())
+            {
+                using (process)
+                {
+                    var snapshot = Describe(process);
+                    if (snapshot != null) yield return snapshot;
+                }
+            }
+        }
+
+        private static ProcessSnapshot? Describe(Process process)
+        {
+            try
+            {
+                if (process.HasExited) return null;
+                return new ProcessSnapshot(process.Id, process.ProcessName, process.MainModule?.FileName, () => Modules(process));
+            }
+            catch (Exception ex) when (IsUnreadable(ex))
+            {
+                // A process of the system or of another user gives no file name
+                return null;
+            }
+        }
+
+        private static IEnumerable<string?> Modules(Process process)
+        {
+            try
+            {
+                return process.Modules.Cast<ProcessModule>().Select(x => x.FileName).ToList();
+            }
+            catch (Exception ex) when (IsUnreadable(ex))
+            {
+                return Array.Empty<string?>();
+            }
+        }
+
+        private static bool IsUnreadable(Exception ex)
+        {
+            return ex is Win32Exception or InvalidOperationException or NotSupportedException;
+        }
+
+        /// <summary>
+        ///     The programs whose main file or one of whose modules is in one of the folders. The rules are the
+        ///     ones of the Windows Forms window: a drive root and a well-known folder are no filter, this
+        ///     process and the programs in the system folder are not listed.
+        /// </summary>
+        public static IReadOnlyList<RunningProcessInfo> Match(IEnumerable<string?> folders, IEnumerable<ProcessSnapshot> processes,
+            int ownProcessId, string systemFolder)
+        {
+            var filters = ProcessPathFilter.Prepare(folders.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!));
+            var found = new List<RunningProcessInfo>();
+            if (filters.Length == 0) return found;
+
+            foreach (var process in processes)
+            {
+                if (process.Id == ownProcessId) continue;
+
+                var main = process.MainPath;
+                if (string.IsNullOrEmpty(main)) continue;
+                if (!string.IsNullOrEmpty(systemFolder) && main.StartsWith(systemFolder, StringComparison.OrdinalIgnoreCase)) continue;
+
+                if (IsInside(main, filters) || process.ModulePaths().Any(x => IsInside(x, filters)))
+                    found.Add(new RunningProcessInfo(process.Id, process.Name, main));
+            }
+            return found;
+        }
+
+        private static bool IsInside(string? path, string[] filters)
+        {
+            if (string.IsNullOrEmpty(path) || !Path.IsPathRooted(path)) return false;
+            return filters.Any(x => ProcessPathFilter.IsPathInside(path, x));
+        }
+    }
+
+    /// <summary>Runs one command of the user before or after an uninstall.</summary>
+    internal static class ExternalCommandRunner
+    {
+        /// <summary>
+        ///     Starts the command and waits until it ends. The program of the command is found with the rules of
+        ///     <see cref="ExternalCommands.ResolveFile" />: a full path, or a name in the system folders and the
+        ///     full paths of PATH. A cancel ends the wait. The command is not stopped.
+        /// </summary>
+        /// <returns>Null when the command ran. The reason when it did not start or the wait was cancelled.</returns>
+        public static string? Run(string commandLine, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var command = ProcessTools.SeparateArgsFromCommand(commandLine);
+                command.FileName = ExternalCommands.ResolveFile(command.FileName) ?? throw new IOException(Strings.Commands_FileNotFound);
+
+                using var process = Process.Start(command.ToProcessStartInfo());
+                if (process == null) return null;
+
+                while (!process.WaitForExit(200))
+                {
+                    if (cancellationToken.IsCancellationRequested) return Strings.Commands_LeftRunning;
+                }
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or Win32Exception or InvalidOperationException or FormatException
+                                           or ArgumentException or UnauthorizedAccessException)
+            {
+                return ex.Message;
+            }
+        }
+    }
+
+    /// <summary>
+    ///     The parts of the uninstall service that reach the system outside the uninstall task. A test replaces
+    ///     them, so that it makes no restore point, starts no command and reads no process list.
+    /// </summary>
+    internal sealed class EngineSeams
+    {
+        public IRestorePoints RestorePoints { get; init; } = new SystemRestorePoints();
+
+        /// <summary>Runs one command line. Returns null, or the reason that it did not run.</summary>
+        public Func<string, CancellationToken, string?> RunCommand { get; init; } = ExternalCommandRunner.Run;
+
+        public Func<IEnumerable<ProcessSnapshot>> ListProcesses { get; init; } = RunningProcessCheck.ListProcesses;
+
+        /// <summary>The security identifier of the user that runs the program, or null when it is not known.</summary>
+        public Func<string?> CurrentUserSid { get; init; } = () =>
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            return identity.User?.Value;
+        };
+    }
+}

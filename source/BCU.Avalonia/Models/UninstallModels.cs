@@ -41,20 +41,67 @@ namespace BCU.AvaloniaUI.Models
         public string Reason { get; init; } = string.Empty;
     }
 
+    /// <summary>For whom a Store app is removed.</summary>
+    public enum StoreRemovalScope
+    {
+        /// <summary>The user that runs the program.</summary>
+        CurrentUser = 0,
+        AllUsers
+    }
+
+    /// <summary>The choices of the user for one uninstall run. They are not saved.</summary>
+    public sealed record UninstallOptions
+    {
+        /// <summary>Use the quiet uninstaller of an application when it has one.</summary>
+        public bool PreferQuiet { get; init; }
+
+        /// <summary>
+        ///     Act the run out. No uninstaller and no command starts, no restore point is made and nothing is
+        ///     deleted.
+        /// </summary>
+        public bool Simulate { get; init; }
+
+        /// <summary>Make a system restore point before the first uninstaller starts.</summary>
+        public bool CreateRestorePoint { get; init; }
+
+        public StoreRemovalScope StoreScope { get; init; }
+
+        /// <summary>
+        ///     With <see cref="StoreRemovalScope.AllUsers" />: also stop Windows from installing the app for new
+        ///     users. It has no effect with the other scope.
+        /// </summary>
+        public bool StoreDeprovision { get; init; }
+
+        /// <summary>Command lines that run before the first uninstaller starts, in this order.</summary>
+        public IReadOnlyList<string> PreCommands { get; init; } = Array.Empty<string>();
+
+        /// <summary>Command lines that run after the last uninstaller ended, in this order.</summary>
+        public IReadOnlyList<string> PostCommands { get; init; } = Array.Empty<string>();
+    }
+
     /// <summary>The selected applications with the method and the state of each, before anything runs.</summary>
     public sealed class UninstallPlan
     {
         public UninstallPlan(IReadOnlyList<UninstallPlanItem> items, bool preferQuiet)
+            : this(items, new UninstallOptions { PreferQuiet = preferQuiet })
+        {
+        }
+
+        public UninstallPlan(IReadOnlyList<UninstallPlanItem> items, UninstallOptions options)
         {
             Items = items ?? throw new ArgumentNullException(nameof(items));
-            PreferQuiet = preferQuiet;
+            Options = options ?? throw new ArgumentNullException(nameof(options));
         }
 
         public IReadOnlyList<UninstallPlanItem> Items { get; }
+        public UninstallOptions Options { get; }
 
         /// <summary>Use the quiet uninstaller of an application when it has one.</summary>
-        public bool PreferQuiet { get; }
+        public bool PreferQuiet => Options.PreferQuiet;
     }
+
+    /// <summary>A program that runs from the folder of an application that is to be uninstalled.</summary>
+    public sealed record RunningProcessInfo(int Id, string Name, string Path);
 
     public enum UninstallOutcome
     {
@@ -96,6 +143,15 @@ namespace BCU.AvaloniaUI.Models
 
         public IReadOnlyList<UninstallItemStatus> Items { get; }
         public bool Cancelled { get; }
+
+        /// <summary>The run was a simulation. Nothing on the computer changed.</summary>
+        public bool Simulated { get; init; }
+
+        /// <summary>
+        ///     Lines about the run as a whole: the restore point, the commands before and after, the reason that
+        ///     nothing was started.
+        /// </summary>
+        public IReadOnlyList<string> Notes { get; init; } = Array.Empty<string>();
     }
 
     /// <summary>Confidence that a leftover is safe to remove, lowest first.</summary>
@@ -152,6 +208,12 @@ namespace BCU.AvaloniaUI.Models
 
         /// <summary>Why no leftovers are offered at all, or null.</summary>
         public string? Problem { get; }
+
+        /// <summary>
+        ///     The scan follows a simulation. The applications are still installed, so the items are only shown
+        ///     and none of them is deleted.
+        /// </summary>
+        public bool IsPreview { get; init; }
     }
 
     public enum LeftoverOutcome

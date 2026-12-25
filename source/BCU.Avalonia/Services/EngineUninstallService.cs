@@ -9,7 +9,9 @@ using System.Threading.Tasks;
 using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Properties;
 using BCU_console;
+using StoreApps;
 using UninstallTools;
+using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
@@ -21,13 +23,15 @@ namespace BCU.AvaloniaUI.Services
     /// <summary>
     ///     Uninstalls with the UninstallTools engine, on the code path of the console program: the same starting
     ///     status of each application, the same task, the same wait and cancel rule, the same verification before
-    ///     leftovers are offered and the same guards when they are deleted.
+    ///     leftovers are offered and the same guards when they are deleted. A simulation is the dry run of the
+    ///     console: the same task with the simulation switch of the engine.
     /// </summary>
     public sealed class EngineUninstallService : IUninstallService
     {
         private readonly EngineSession _session;
         private readonly Func<bool> _isElevated;
         private readonly Action<BulkUninstallTask> _startTask;
+        private readonly EngineSeams _seams;
 
         public EngineUninstallService(EngineSession session) : this(session, IsAdministrator, task => task.Start())
         {
@@ -35,11 +39,14 @@ namespace BCU.AvaloniaUI.Services
 
         /// <param name="isElevated">The check for administrator rights.</param>
         /// <param name="startTask">Starts the uninstall task. It is called only when an application waits to run.</param>
-        internal EngineUninstallService(EngineSession session, Func<bool> isElevated, Action<BulkUninstallTask> startTask)
+        /// <param name="seams">Restore points, commands and the process list. Null for the ones of the system.</param>
+        internal EngineUninstallService(EngineSession session, Func<bool> isElevated, Action<BulkUninstallTask> startTask,
+            EngineSeams? seams = null)
         {
             _session = session ?? throw new ArgumentNullException(nameof(session));
             _isElevated = isElevated ?? throw new ArgumentNullException(nameof(isElevated));
             _startTask = startTask ?? throw new ArgumentNullException(nameof(startTask));
+            _seams = seams ?? new EngineSeams();
         }
 
         private static bool IsAdministrator()
@@ -56,11 +63,14 @@ namespace BCU.AvaloniaUI.Services
         /// </summary>
         private static bool IsQuietOnly(bool preferQuiet) => UninstallTargets.IsQuietOnly(preferQuiet, false, false);
 
-        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, bool preferQuiet)
+        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options)
         {
             if (applications == null) throw new ArgumentNullException(nameof(applications));
+            if (options == null) throw new ArgumentNullException(nameof(options));
 
+            var preferQuiet = options.PreferQuiet;
             var quietOnly = IsQuietOnly(preferQuiet);
+            var storeCheck = new StoreScopeCheck(_session.Installed, options.StoreScope, _seams.CurrentUserSid);
             var items = new List<UninstallPlanItem>(applications.Count);
             foreach (var application in applications)
             {
@@ -75,16 +85,81 @@ namespace BCU.AvaloniaUI.Services
                 }
 
                 var status = UninstallTargets.InitialStatus(entry, false, quietOnly);
+                var storeBlock = status == UninstallStatus.Waiting ? storeCheck.BlockReason(entry) : null;
                 items.Add(new UninstallPlanItem
                 {
                     Application = application,
                     Method = GetMethod(entry.UninstallerKind, WingetFallback.IsPreferredPortable(entry),
                         entry.QuietUninstallPossible, preferQuiet),
-                    State = ToPlanState(status),
-                    Reason = NotRunReason(status, entry, quietOnly)
+                    State = storeBlock != null ? PlanState.Skipped : ToPlanState(status),
+                    Reason = storeBlock ?? NotRunReason(status, entry, quietOnly)
                 });
             }
-            return new UninstallPlan(items, preferQuiet);
+            return new UninstallPlan(items, options);
+        }
+
+        /// <summary>
+        ///     The removal planner of the engine for the Store apps of one run. The helper that removes a package
+        ///     plans again with the complete package list of that moment and refuses what it must.
+        /// </summary>
+        internal sealed class StoreScopeCheck
+        {
+            private readonly Lazy<IReadOnlyCollection<PackageRecord>> _packages;
+            private readonly Lazy<string?> _userSid;
+
+            public StoreScopeCheck(IEnumerable<ApplicationUninstallerEntry> installed, StoreRemovalScope scope, Func<string?> currentUserSid)
+            {
+                Scope = scope == StoreRemovalScope.AllUsers ? RemovalScope.AllUsers : RemovalScope.CurrentUser;
+                _packages = new Lazy<IReadOnlyCollection<PackageRecord>>(() =>
+                    installed.Select(x => x.StorePackage).Where(x => x != null).ToList());
+                _userSid = new Lazy<string?>(currentUserSid);
+            }
+
+            public RemovalScope Scope { get; }
+
+            /// <summary>What the planner says about the removal of the app with the scope. None for an entry that is no Store app.</summary>
+            public BlockReason Plan(ApplicationUninstallerEntry entry)
+            {
+                if (entry.UninstallerKind != UninstallerType.StoreApp || entry.StorePackage == null) return StoreApps.BlockReason.None;
+                return RemovalPlanner.Plan(entry.StorePackage.FullName, Scope, _packages.Value, _userSid.Value).Reason;
+            }
+
+            /// <summary>Why the Store app is not removed with the scope, in the words of the window. Null when it is removed.</summary>
+            public string? BlockReason(ApplicationUninstallerEntry entry)
+            {
+                switch (Plan(entry))
+                {
+                    case StoreApps.BlockReason.None: return null;
+                    case StoreApps.BlockReason.NotInstalledForUser: return Strings.Reason_StoreNotForThisUser;
+                    case StoreApps.BlockReason.OtherUsersNotListed: return Strings.Reason_StoreOtherUsersNotListed;
+                    default: return Strings.Reason_StoreBlocked;
+                }
+            }
+        }
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindRunningProcessesAsync(UninstallPlan plan, CancellationToken cancellationToken)
+        {
+            if (plan == null) throw new ArgumentNullException(nameof(plan));
+
+            return Task.Run(() => FindRunningProcesses(plan, cancellationToken), cancellationToken);
+        }
+
+        private IReadOnlyList<RunningProcessInfo> FindRunningProcesses(UninstallPlan plan, CancellationToken cancellationToken)
+        {
+            var folders = new List<string?>();
+            foreach (var item in plan.Items)
+            {
+                if (item.State != PlanState.WillRun || !_session.TryGet(item.Application.Id, out var entry) || entry == null) continue;
+                folders.Add(entry.InstallLocation);
+                folders.Add(entry.UninstallerLocation);
+            }
+
+            var processes = _seams.ListProcesses().Select(x =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return x;
+            });
+            return RunningProcessCheck.Match(folders, processes, Environment.ProcessId, Environment.SystemDirectory);
         }
 
         internal static UninstallMethod GetMethod(UninstallerType kind, bool wingetPortable, bool quietPossible, bool preferQuiet)
@@ -169,7 +244,8 @@ namespace BCU.AvaloniaUI.Services
             CancellationToken cancellationToken)
         {
             if (plan == null) throw new ArgumentNullException(nameof(plan));
-            if (GetUnavailableReason() is { } unavailable) throw new InvalidOperationException(unavailable);
+            // A simulation changes nothing, so it needs no administrator rights. The dry run of the console is the same.
+            if (!plan.Options.Simulate && GetUnavailableReason() is { } unavailable) throw new InvalidOperationException(unavailable);
 
             return Task.Run(() => Run(plan, progress, cancellationToken), CancellationToken.None);
         }
@@ -177,63 +253,208 @@ namespace BCU.AvaloniaUI.Services
         private UninstallRunResult Run(UninstallPlan plan, IProgress<IReadOnlyList<UninstallItemStatus>>? progress,
             CancellationToken cancellationToken)
         {
-            var quietOnly = IsQuietOnly(plan.PreferQuiet);
+            var options = plan.Options;
+            var simulate = options.Simulate;
+            var quietOnly = IsQuietOnly(options.PreferQuiet);
+            var storeCheck = new StoreScopeCheck(_session.Installed, options.StoreScope, _seams.CurrentUserSid);
+            var notes = new List<string>();
+            if (simulate) notes.Add(Strings.Note_Simulated);
 
-            // The plan gives only the applications and the quiet choice. The status of each application is
+            // The plan gives only the applications and the options. The status of each application is
             // worked out again here, so a plan can not make a protected or invalid application run.
             var applications = new List<ApplicationInfo>();
             var entries = new List<ApplicationUninstallerEntry>();
-            var missing = new List<UninstallItemStatus>();
+            var notRun = new List<UninstallItemStatus>();
             foreach (var item in plan.Items)
             {
-                if (_session.TryGet(item.Application.Id, out var entry) && entry != null)
+                if (!_session.TryGet(item.Application.Id, out var entry) || entry == null)
                 {
-                    applications.Add(item.Application);
-                    entries.Add(entry);
+                    notRun.Add(Skipped(item.Application, Strings.Reason_NotInList));
+                    continue;
                 }
-                else
+
+                if (UninstallTargets.InitialStatus(entry, false, quietOnly) == UninstallStatus.Waiting)
                 {
-                    missing.Add(new UninstallItemStatus
+                    if (storeCheck.BlockReason(entry) is { } storeBlock)
                     {
-                        Id = item.Application.Id, Name = item.Application.Name, Outcome = UninstallOutcome.Skipped,
-                        Message = Strings.Reason_NotInList
-                    });
+                        notRun.Add(Skipped(item.Application, storeBlock));
+                        continue;
+                    }
+
+                    // The command of a Store app carries the scope. It is set for every run, so that the
+                    // choice of an earlier run does not stay.
+                    StoreAppFactory.SetRemovalScope(entry, storeCheck.Scope, options.StoreDeprovision);
                 }
+
+                applications.Add(item.Application);
+                entries.Add(entry);
+            }
+
+            UninstallRunResult Result(IReadOnlyList<UninstallItemStatus> statuses, IReadOnlyList<BulkUninstallEntry> runEntries)
+            {
+                return new EngineRunResult(statuses, cancellationToken.IsCancellationRequested, runEntries)
+                {
+                    Simulated = simulate, Notes = notes
+                };
             }
 
             if (entries.Count == 0)
-                return new EngineRunResult(missing, cancellationToken.IsCancellationRequested, Array.Empty<BulkUninstallEntry>());
+                return Result(notRun, Array.Empty<BulkUninstallEntry>());
 
             var targets = UninstallTargets.Create(entries, false, quietOnly);
 
-            IReadOnlyList<UninstallItemStatus> Snapshot(IReadOnlyCollection<BulkUninstallEntry> stillRunning)
+            // With a reason, an application that still waits is reported as skipped: nothing was started for it.
+            IReadOnlyList<UninstallItemStatus> Snapshot(IReadOnlyCollection<BulkUninstallEntry> stillRunning, string? notStartedReason = null)
             {
-                var statuses = new List<UninstallItemStatus>(targets.Count + missing.Count);
+                var statuses = new List<UninstallItemStatus>(targets.Count + notRun.Count);
                 for (var i = 0; i < targets.Count; i++)
-                    statuses.Add(Describe(applications[i], targets[i], stillRunning.Contains(targets[i]), quietOnly));
-                statuses.AddRange(missing);
+                {
+                    statuses.Add(notStartedReason != null && targets[i].CurrentStatus == UninstallStatus.Waiting
+                        ? Skipped(applications[i], notStartedReason)
+                        : Describe(applications[i], targets[i], stillRunning.Contains(targets[i]), quietOnly));
+                }
+                statuses.AddRange(notRun);
                 return statuses;
             }
 
+            var none = Array.Empty<BulkUninstallEntry>();
+
             // No task exists when nothing waits to run, so nothing can start
-            if (targets.All(x => x.CurrentStatus != UninstallStatus.Waiting))
-                return new EngineRunResult(Snapshot(Array.Empty<BulkUninstallEntry>()), cancellationToken.IsCancellationRequested, targets);
+            var waiting = targets.Count(x => x.CurrentStatus == UninstallStatus.Waiting);
+            if (waiting == 0)
+                return Result(Snapshot(none), targets);
 
-            var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(false, plan.PreferQuiet, false, true, true) { QuietOnly = quietOnly });
-
-            using var done = new ManualResetEventSlim(false);
-            task.OnStatusChanged += (_, _) =>
+            if (simulate)
             {
-                progress?.Report(Snapshot(Array.Empty<BulkUninstallEntry>()));
-                if (task.Finished) done.Set();
+                if (options.CreateRestorePoint) notes.Add(Strings.Note_RestorePointSimulated);
+                notes.AddRange(options.PreCommands.Select(x => string.Format(CultureInfo.CurrentCulture, Strings.Note_CommandSimulated, x)));
+                notes.AddRange(options.PostCommands.Select(x => string.Format(CultureInfo.CurrentCulture, Strings.Note_CommandSimulated, x)));
+            }
+
+            long? restorePoint = null;
+            try
+            {
+                if (!simulate && options.CreateRestorePoint)
+                {
+                    // The user asked for a way back. Without it nothing is uninstalled.
+                    if (!TryBeginRestorePoint(waiting, out restorePoint, out var problem))
+                    {
+                        notes.Add(problem);
+                        return Result(Snapshot(none, Strings.Reason_NoRestorePoint), targets);
+                    }
+                    notes.Add(Strings.Note_RestorePointCreated);
+                }
+
+                if (!simulate && !RunCommands(options.PreCommands, notes, cancellationToken))
+                    return Result(Snapshot(none, Strings.Reason_CancelledBeforeStart), targets);
+
+                var task = UninstallManager.CreateBulkUninstallTask(targets,
+                    new BulkUninstallConfiguration(false, options.PreferQuiet, simulate, true, true) { QuietOnly = quietOnly });
+
+                using var done = new ManualResetEventSlim(false);
+                task.OnStatusChanged += (_, _) =>
+                {
+                    progress?.Report(Snapshot(none));
+                    if (task.Finished) done.Set();
+                };
+
+                _startTask(task);
+                var stillRunning = UninstallWait.Run(task, done, () => cancellationToken.IsCancellationRequested,
+                    UninstallWait.DefaultGrace, TimeSpan.FromMilliseconds(200));
+
+                if (!simulate && options.PostCommands.Count > 0)
+                {
+                    // A command after the uninstall expects that the uninstallers ended
+                    if (cancellationToken.IsCancellationRequested || stillRunning.Count > 0)
+                        notes.Add(Strings.Note_PostCommandsSkipped);
+                    else
+                        RunCommands(options.PostCommands, notes, cancellationToken);
+                }
+
+                return Result(Snapshot(stillRunning), task.AllUninstallersList.ToList());
+            }
+            finally
+            {
+                if (restorePoint.HasValue) EndRestorePoint(restorePoint.Value, notes);
+            }
+        }
+
+        private static UninstallItemStatus Skipped(ApplicationInfo application, string reason)
+        {
+            return new UninstallItemStatus
+            {
+                Id = application.Id, Name = application.Name, Outcome = UninstallOutcome.Skipped, Message = reason
             };
+        }
 
-            _startTask(task);
-            var stillRunning = UninstallWait.Run(task, done, () => cancellationToken.IsCancellationRequested,
-                UninstallWait.DefaultGrace, TimeSpan.FromMilliseconds(200));
+        private bool TryBeginRestorePoint(int count, out long? id, out string problem)
+        {
+            id = null;
+            problem = string.Empty;
+            try
+            {
+                if (!_seams.RestorePoints.IsAvailable())
+                {
+                    problem = Strings.Note_RestorePointNotAvailable;
+                    return false;
+                }
 
-            return new EngineRunResult(Snapshot(stillRunning), cancellationToken.IsCancellationRequested, task.AllUninstallersList.ToList());
+                var description = string.Format(CultureInfo.CurrentCulture, Strings.RestorePoint_Description, count);
+                if (!_seams.RestorePoints.TryBegin(description, out var started))
+                {
+                    problem = Strings.Note_RestorePointFailed;
+                    return false;
+                }
+
+                id = started;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                problem = Strings.Note_RestorePointFailed + " " + ex.Message;
+                return false;
+            }
+        }
+
+        private void EndRestorePoint(long id, List<string> notes)
+        {
+            try
+            {
+                _seams.RestorePoints.End(id);
+            }
+            catch (Exception ex)
+            {
+                notes.Add(string.Format(CultureInfo.CurrentCulture, Strings.Note_RestorePointEndFailed, ex.Message));
+            }
+        }
+
+        /// <summary>
+        ///     Runs the commands in their order. A command that fails gets a note and the next one runs, as in
+        ///     the Windows Forms window.
+        /// </summary>
+        /// <returns>False when a cancel came before the last command ended.</returns>
+        private bool RunCommands(IReadOnlyList<string> commands, List<string> notes, CancellationToken cancellationToken)
+        {
+            foreach (var command in commands)
+            {
+                if (string.IsNullOrWhiteSpace(command)) continue;
+                if (cancellationToken.IsCancellationRequested) return false;
+
+                string? problem;
+                try
+                {
+                    problem = _seams.RunCommand(command, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    problem = ex.Message;
+                }
+
+                notes.Add(problem == null
+                    ? string.Format(CultureInfo.CurrentCulture, Strings.Note_CommandRan, command)
+                    : string.Format(CultureInfo.CurrentCulture, Strings.Note_CommandFailed, command, problem));
+            }
+            return !cancellationToken.IsCancellationRequested;
         }
 
         private static UninstallItemStatus Describe(ApplicationInfo application, BulkUninstallEntry entry, bool stillRunning, bool quietOnly)
@@ -281,10 +502,22 @@ namespace BCU.AvaloniaUI.Services
                         string.Join("; ", _session.Failures.Select(x => x.Source + ": " + x.Error?.Message))));
             }
 
-            // Only an application whose uninstall is verified has leftovers that are offered.
-            var removed = UninstallVerifier.UninstalledEntries(run.Entries, null, out var notVerified);
+            // Only an application whose uninstall is verified has leftovers that are offered. A simulation
+            // changes nothing, so there is nothing to verify: the preview lists the completed ones, as the
+            // dry run of the console does.
+            IList<ApplicationUninstallerEntry> removed;
+            List<string> notVerified;
+            if (run.Simulated)
+            {
+                removed = run.Entries.Where(x => x.CurrentStatus == UninstallStatus.Completed).Select(x => x.UninstallerEntry).ToList();
+                notVerified = new List<string>();
+            }
+            else
+            {
+                removed = UninstallVerifier.UninstalledEntries(run.Entries, null, out notVerified);
+            }
             if (removed.Count == 0)
-                return new LeftoverScanResult(Array.Empty<LeftoverItem>(), notVerified);
+                return new LeftoverScanResult(Array.Empty<LeftoverItem>(), notVerified) { IsPreview = run.Simulated };
 
             var installed = _session.Installed.ToList();
             var found = JunkManager.FindJunk(removed, installed, report =>
@@ -316,7 +549,7 @@ namespace BCU.AvaloniaUI.Services
                     ProtectedReason = isProtected ? reports[i].Error ?? string.Empty : string.Empty
                 });
             }
-            return new EngineLeftoverScan(items, notVerified, stillInstalled);
+            return new EngineLeftoverScan(items, notVerified, stillInstalled) { IsPreview = run.Simulated };
         }
 
         public Task<LeftoverRemovalResult> RemoveLeftoversAsync(LeftoverScanResult scan, IReadOnlyList<LeftoverItem> selected,
@@ -324,6 +557,8 @@ namespace BCU.AvaloniaUI.Services
         {
             if (scan is not EngineLeftoverScan engineScan) throw new ArgumentException("The scan is not a scan of this service.", nameof(scan));
             if (selected == null) throw new ArgumentNullException(nameof(selected));
+            // The applications of a preview are still installed
+            if (scan.IsPreview) throw new InvalidOperationException(Strings.Leftovers_PreviewOnly);
             if (GetUnavailableReason() is { } unavailable) throw new InvalidOperationException(unavailable);
 
             return Task.Run(() => RemoveLeftovers(engineScan, selected, cancellationToken), CancellationToken.None);

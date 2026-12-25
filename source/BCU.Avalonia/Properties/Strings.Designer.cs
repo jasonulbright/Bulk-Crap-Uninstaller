@@ -1571,5 +1571,554 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("LeftoverResults_Backup", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Simulating the uninstall.
+        /// </summary>
+        public static string Flow_SimulationRunningTitle {
+            get {
+                return ResourceManager.GetString("Flow_SimulationRunningTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Simulation results.
+        /// </summary>
+        public static string Flow_SimulationResultsTitle {
+            get {
+                return ResourceManager.GetString("Flow_SimulationResultsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leftover preview.
+        /// </summary>
+        public static string Flow_LeftoverPreviewTitle {
+            get {
+                return ResourceManager.GetString("Flow_LeftoverPreviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Simulate {0}.
+        /// </summary>
+        public static string Confirm_StartSimulation {
+            get {
+                return ResourceManager.GetString("Confirm_StartSimulation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Simulation (dry run).
+        /// </summary>
+        public static string Confirm_Simulate {
+            get {
+                return ResourceManager.GetString("Confirm_Simulate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The run is only acted out. No uninstaller and no command starts, no restore point is made and nothing is deleted..
+        /// </summary>
+        public static string Confirm_SimulateHint {
+            get {
+                return ResourceManager.GetString("Confirm_SimulateHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only a simulation can run now. {0}.
+        /// </summary>
+        public static string Confirm_SimulationOnly {
+            get {
+                return ResourceManager.GetString("Confirm_SimulationOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} programs run from the folders of the selected applications.
+        /// </summary>
+        public static string Confirm_ProcessesFound {
+            get {
+                return ResourceManager.GetString("Confirm_ProcessesFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The check for running programs failed: {0}.
+        /// </summary>
+        public static string Confirm_ProcessCheckFailed {
+            get {
+                return ResourceManager.GetString("Confirm_ProcessCheckFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Programs that run from the folders of the selected applications.
+        /// </summary>
+        public static string Confirm_ProcessList {
+            get {
+                return ResourceManager.GetString("Confirm_ProcessList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close these programs and start again, or confirm that you continue. This program stops no program..
+        /// </summary>
+        public static string Confirm_ProcessHint {
+            get {
+                return ResourceManager.GetString("Confirm_ProcessHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue while these programs run.
+        /// </summary>
+        public static string Confirm_ProcessAcknowledge {
+            get {
+                return ResourceManager.GetString("Confirm_ProcessAcknowledge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More options.
+        /// </summary>
+        public static string Options_Header {
+            get {
+                return ResourceManager.GetString("Options_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make a system restore point first.
+        /// </summary>
+        public static string Options_RestorePoint {
+            get {
+                return ResourceManager.GetString("Options_RestorePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When the restore point can not be made, nothing is uninstalled..
+        /// </summary>
+        public static string Options_RestorePointHint {
+            get {
+                return ResourceManager.GetString("Options_RestorePointHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check for running programs first.
+        /// </summary>
+        public static string Options_CheckProcesses {
+            get {
+                return ResourceManager.GetString("Options_CheckProcesses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lists the programs that run from the folders of the selected applications. It stops no program..
+        /// </summary>
+        public static string Options_CheckProcessesHint {
+            get {
+                return ResourceManager.GetString("Options_CheckProcessesHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove Store apps for.
+        /// </summary>
+        public static string Options_StoreScope {
+            get {
+                return ResourceManager.GetString("Options_StoreScope", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This user.
+        /// </summary>
+        public static string Options_StoreCurrentUser {
+            get {
+                return ResourceManager.GetString("Options_StoreCurrentUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All users.
+        /// </summary>
+        public static string Options_StoreAllUsers {
+            get {
+                return ResourceManager.GetString("Options_StoreAllUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Also stop Windows from installing the app for new users.
+        /// </summary>
+        public static string Options_StoreDeprovision {
+            get {
+                return ResourceManager.GetString("Options_StoreDeprovision", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only for an app that Windows installs for each new user. To get the app back, install it from the Store..
+        /// </summary>
+        public static string Options_StoreDeprovisionHint {
+            get {
+                return ResourceManager.GetString("Options_StoreDeprovisionHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run commands before and after the uninstall.
+        /// </summary>
+        public static string Options_Commands {
+            get {
+                return ResourceManager.GetString("Options_Commands", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One command on each line. A command runs with the rights of this program. The commands are not saved..
+        /// </summary>
+        public static string Options_CommandsHint {
+            get {
+                return ResourceManager.GetString("Options_CommandsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Commands before the uninstall.
+        /// </summary>
+        public static string Options_PreCommands {
+            get {
+                return ResourceManager.GetString("Options_PreCommands", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Commands after the uninstall.
+        /// </summary>
+        public static string Options_PostCommands {
+            get {
+                return ResourceManager.GetString("Options_PostCommands", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to process {0}.
+        /// </summary>
+        public static string Process_Id {
+            get {
+                return ResourceManager.GetString("Process_Id", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This user does not have the app. To remove it, select the removal for all users..
+        /// </summary>
+        public static string Reason_StoreNotForThisUser {
+            get {
+                return ResourceManager.GetString("Reason_StoreNotForThisUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The apps of other users could not be listed, so the app is not removed for all users..
+        /// </summary>
+        public static string Reason_StoreOtherUsersNotListed {
+            get {
+                return ResourceManager.GetString("Reason_StoreOtherUsersNotListed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows or another app needs this app, so it is not removed..
+        /// </summary>
+        public static string Reason_StoreBlocked {
+            get {
+                return ResourceManager.GetString("Reason_StoreBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not started, because the restore point was not made.
+        /// </summary>
+        public static string Reason_NoRestorePoint {
+            get {
+                return ResourceManager.GetString("Reason_NoRestorePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not started, because the run was cancelled before the first uninstaller.
+        /// </summary>
+        public static string Reason_CancelledBeforeStart {
+            get {
+                return ResourceManager.GetString("Reason_CancelledBeforeStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This was a simulation. Nothing was uninstalled and nothing was changed..
+        /// </summary>
+        public static string Note_Simulated {
+            get {
+                return ResourceManager.GetString("Note_Simulated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A real run makes a system restore point first..
+        /// </summary>
+        public static string Note_RestorePointSimulated {
+            get {
+                return ResourceManager.GetString("Note_RestorePointSimulated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A real run starts this command: {0}.
+        /// </summary>
+        public static string Note_CommandSimulated {
+            get {
+                return ResourceManager.GetString("Note_CommandSimulated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A system restore point was made before the uninstall..
+        /// </summary>
+        public static string Note_RestorePointCreated {
+            get {
+                return ResourceManager.GetString("Note_RestorePointCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System Restore is not available or is turned off on this computer, so no restore point was made..
+        /// </summary>
+        public static string Note_RestorePointNotAvailable {
+            get {
+                return ResourceManager.GetString("Note_RestorePointNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows did not make the restore point..
+        /// </summary>
+        public static string Note_RestorePointFailed {
+            get {
+                return ResourceManager.GetString("Note_RestorePointFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The restore point could not be completed: {0}.
+        /// </summary>
+        public static string Note_RestorePointEndFailed {
+            get {
+                return ResourceManager.GetString("Note_RestorePointEndFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Command ran: {0}.
+        /// </summary>
+        public static string Note_CommandRan {
+            get {
+                return ResourceManager.GetString("Note_CommandRan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Command failed: {0} ({1}).
+        /// </summary>
+        public static string Note_CommandFailed {
+            get {
+                return ResourceManager.GetString("Note_CommandFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The commands after the uninstall did not run, because the run was cancelled or an uninstaller still runs..
+        /// </summary>
+        public static string Note_PostCommandsSkipped {
+            get {
+                return ResourceManager.GetString("Note_PostCommandsSkipped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bulk Crap Uninstaller: before the uninstall of {0} applications.
+        /// </summary>
+        public static string RestorePoint_Description {
+            get {
+                return ResourceManager.GetString("RestorePoint_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program of the command was not found. Give its full path, or a name that is in a system folder or in a folder of PATH..
+        /// </summary>
+        public static string Commands_FileNotFound {
+            get {
+                return ResourceManager.GetString("Commands_FileNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The run was cancelled while the command ran. The command was not stopped..
+        /// </summary>
+        public static string Commands_LeftRunning {
+            get {
+                return ResourceManager.GetString("Commands_LeftRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notes about the run.
+        /// </summary>
+        public static string Results_Notes {
+            get {
+                return ResourceManager.GetString("Results_Notes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The scan follows a simulation. The applications are still installed, so nothing is deleted..
+        /// </summary>
+        public static string Leftovers_PreviewOnly {
+            get {
+                return ResourceManager.GetString("Leftovers_PreviewOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview after a simulation. The applications are still installed, so these items are only shown and none is deleted..
+        /// </summary>
+        public static string Leftovers_PreviewNote {
+            get {
+                return ResourceManager.GetString("Leftovers_PreviewNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sort by.
+        /// </summary>
+        public static string Sort_Label {
+            get {
+                return ResourceManager.GetString("Sort_Label", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string Sort_Name {
+            get {
+                return ResourceManager.GetString("Sort_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publisher.
+        /// </summary>
+        public static string Sort_Publisher {
+            get {
+                return ResourceManager.GetString("Sort_Publisher", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Size, largest first.
+        /// </summary>
+        public static string Sort_Size {
+            get {
+                return ResourceManager.GetString("Sort_Size", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Install date, newest first.
+        /// </summary>
+        public static string Sort_InstallDate {
+            get {
+                return ResourceManager.GetString("Sort_InstallDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Group headers are shown when the list is sorted by name.
+        /// </summary>
+        public static string Toggle_ShowGroupsTooltip {
+            get {
+                return ResourceManager.GetString("Toggle_ShowGroupsTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show size map.
+        /// </summary>
+        public static string Toggle_ShowSizeMap {
+            get {
+                return ResourceManager.GetString("Toggle_ShowSizeMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shows one bar for each application in place of the list, the largest first.
+        /// </summary>
+        public static string Toggle_ShowSizeMapTooltip {
+            get {
+                return ResourceManager.GetString("Toggle_ShowSizeMapTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:P1} of the shown size.
+        /// </summary>
+        public static string SizeMap_Share {
+            get {
+                return ResourceManager.GetString("SizeMap_Share", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} applications with a size, {1} in total. {2} applications have no size and are not shown..
+        /// </summary>
+        public static string SizeMap_Summary {
+            get {
+                return ResourceManager.GetString("SizeMap_Summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Size map: applications by size, the largest first.
+        /// </summary>
+        public static string SizeMap_AccessibleName {
+            get {
+                return ResourceManager.GetString("SizeMap_AccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No application in the list has a size.
+        /// </summary>
+        public static string SizeMap_Empty {
+            get {
+                return ResourceManager.GetString("SizeMap_Empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No application in the list has a size. {0} applications are not shown..
+        /// </summary>
+        public static string SizeMap_SummaryNone {
+            get {
+                return ResourceManager.GetString("SizeMap_SummaryNone", resourceCulture);
+            }
+        }
     }
 }

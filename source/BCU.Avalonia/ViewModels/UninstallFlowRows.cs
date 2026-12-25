@@ -158,12 +158,15 @@ namespace BCU.AvaloniaUI.ViewModels
     public sealed class LeftoverItemViewModel : ObservableObject
     {
         private readonly Action? _checkedChanged;
+        private readonly bool _isPreview;
         private bool _isChecked;
 
-        public LeftoverItemViewModel(LeftoverItem item, Action? checkedChanged = null)
+        /// <param name="isPreview">The item is only shown: its application is still installed.</param>
+        public LeftoverItemViewModel(LeftoverItem item, Action? checkedChanged = null, bool isPreview = false)
         {
             Item = item ?? throw new ArgumentNullException(nameof(item));
             _checkedChanged = checkedChanged;
+            _isPreview = isPreview;
         }
 
         public LeftoverItem Item { get; }
@@ -175,15 +178,15 @@ namespace BCU.AvaloniaUI.ViewModels
         public string ConfidenceText => UninstallText.Confidence(Item.Confidence);
 
         /// <summary>
-        ///     False for an item that the guards keep and for an item below the removal floor. Its check box is off
-        ///     and stays off.
+        ///     False for an item that the guards keep, for an item below the removal floor and for every item of
+        ///     a preview. Its check box is off and stays off.
         /// </summary>
-        public bool CanSelect => !Item.IsProtected && !Item.IsBelowRemovalFloor;
+        public bool CanSelect => !_isPreview && !Item.IsProtected && !Item.IsBelowRemovalFloor;
 
         public bool IsProtected => Item.IsProtected;
 
-        /// <summary>The item can not be selected. <see cref="ProtectedText" /> gives the reason.</summary>
-        public bool IsBlocked => !CanSelect;
+        /// <summary>The guards or the confidence keep the item. <see cref="ProtectedText" /> gives the reason.</summary>
+        public bool IsBlocked => Item.IsProtected || Item.IsBelowRemovalFloor;
 
         /// <summary>The item is checked and its confidence is below Good.</summary>
         public bool NeedsConfirmation => _isChecked && Item.NeedsConfirmation;
@@ -243,5 +246,21 @@ namespace BCU.AvaloniaUI.ViewModels
         public bool IsFailed => Result.Outcome == LeftoverOutcome.Failed;
 
         public string AccessibleName => UninstallText.Join(Path, StatusText, Message);
+    }
+
+    /// <summary>One program that runs from the folder of an application that is to be uninstalled.</summary>
+    public sealed class RunningProcessRowViewModel
+    {
+        public RunningProcessRowViewModel(RunningProcessInfo process)
+        {
+            Process = process ?? throw new ArgumentNullException(nameof(process));
+        }
+
+        public RunningProcessInfo Process { get; }
+
+        public string Name => Process.Name;
+        public string Path => Process.Path;
+        public string IdText => string.Format(CultureInfo.CurrentCulture, Strings.Process_Id, Process.Id);
+        public string AccessibleName => UninstallText.Join(Name, IdText, Path);
     }
 }
