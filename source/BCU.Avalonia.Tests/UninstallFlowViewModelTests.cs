@@ -136,15 +136,18 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public void A_service_that_is_not_available_gives_its_reason_and_opens_nothing()
+        public void A_service_that_is_not_available_opens_the_flow_with_its_reason_and_starts_no_real_run()
         {
             var service = new FakeUninstallService { UnavailableReason = "needs administrator rights" };
             var viewModel = WithChecked(service, TestData.App("Git"));
 
             viewModel.UninstallCommand.Execute(null);
 
-            Assert.IsFalse(viewModel.Flow.IsOpen);
-            Assert.AreEqual("needs administrator rights", viewModel.StatusText);
+            Assert.IsTrue(viewModel.Flow.IsOpen);
+            Assert.IsTrue(viewModel.Flow.IsSimulationOnly);
+            StringAssert.Contains(viewModel.Flow.SimulationOnlyText, "needs administrator rights");
+            Assert.IsTrue(viewModel.Flow.CurrentOptions().Simulate);
+            Assert.AreEqual(0, service.Runs.Count);
         }
 
         [TestMethod]
@@ -1236,8 +1239,11 @@ namespace BCU.AvaloniaUI.Tests
 
         public string? GetUnavailableReason() => null;
 
-        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, bool preferQuiet) =>
-            _inner.CreatePlan(applications, preferQuiet);
+        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
+            _inner.CreatePlan(applications, options);
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindRunningProcessesAsync(UninstallPlan plan, CancellationToken cancellationToken) =>
+            _inner.FindRunningProcessesAsync(plan, cancellationToken);
 
         public Task<UninstallRunResult> RunAsync(UninstallPlan plan, IProgress<IReadOnlyList<UninstallItemStatus>>? progress,
             CancellationToken cancellationToken)
@@ -1291,8 +1297,11 @@ namespace BCU.AvaloniaUI.Tests
 
         public string? GetUnavailableReason() => null;
 
-        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, bool preferQuiet) =>
-            _inner.CreatePlan(applications, preferQuiet);
+        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
+            _inner.CreatePlan(applications, options);
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindRunningProcessesAsync(UninstallPlan plan, CancellationToken cancellationToken) =>
+            _inner.FindRunningProcessesAsync(plan, cancellationToken);
 
         public Task<UninstallRunResult> RunAsync(UninstallPlan plan, IProgress<IReadOnlyList<UninstallItemStatus>>? progress,
             CancellationToken cancellationToken)
@@ -1320,8 +1329,11 @@ namespace BCU.AvaloniaUI.Tests
 
         public string? GetUnavailableReason() => null;
 
-        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, bool preferQuiet) =>
-            _inner.CreatePlan(applications, preferQuiet);
+        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
+            _inner.CreatePlan(applications, options);
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindRunningProcessesAsync(UninstallPlan plan, CancellationToken cancellationToken) =>
+            _inner.FindRunningProcessesAsync(plan, cancellationToken);
 
         public Task<UninstallRunResult> RunAsync(UninstallPlan plan, IProgress<IReadOnlyList<UninstallItemStatus>>? progress,
             CancellationToken cancellationToken)
@@ -1357,8 +1369,11 @@ namespace BCU.AvaloniaUI.Tests
 
         public string? GetUnavailableReason() => null;
 
-        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, bool preferQuiet) =>
-            _inner.CreatePlan(applications, preferQuiet);
+        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
+            _inner.CreatePlan(applications, options);
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindRunningProcessesAsync(UninstallPlan plan, CancellationToken cancellationToken) =>
+            _inner.FindRunningProcessesAsync(plan, cancellationToken);
 
         public Task<UninstallRunResult> RunAsync(UninstallPlan plan, IProgress<IReadOnlyList<UninstallItemStatus>>? progress,
             CancellationToken cancellationToken) => _inner.RunAsync(plan, progress, cancellationToken);

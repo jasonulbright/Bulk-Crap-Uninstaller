@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.Styling;
+using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.ViewModels;
 
 namespace BCU.AvaloniaUI.Views
@@ -31,6 +32,40 @@ namespace BCU.AvaloniaUI.Views
             }
 
             _viewModel?.CancelLoad();
+            SaveWindowState();
+        }
+
+        /// <summary>The size of the window while it was not maximized. A maximized window reports the size of the screen.</summary>
+        private Size _normalSize;
+
+        private void TrackNormalSize()
+        {
+            if (WindowState == WindowState.Normal && ClientSize.Width > 0 && ClientSize.Height > 0)
+                _normalSize = ClientSize;
+        }
+
+        private void SaveWindowState()
+        {
+            if (_viewModel == null) return;
+
+            TrackNormalSize();
+            var size = _normalSize.Width > 0 ? _normalSize : new Size(Width, Height);
+            // A minimized window opens in its normal state the next time
+            _viewModel.SetWindowState(size.Width, size.Height, WindowState == WindowState.Maximized);
+        }
+
+        /// <summary>Gives the window the saved size. A size below the smallest size of the window is raised to it.</summary>
+        private void ApplyWindowState()
+        {
+            if (_viewModel == null) return;
+
+            if (_viewModel.WindowWidth is { } width && _viewModel.WindowHeight is { } height)
+            {
+                Width = System.Math.Max(width, MinWidth);
+                Height = System.Math.Max(height, MinHeight);
+            }
+            if (_viewModel.IsWindowMaximized) WindowState = WindowState.Maximized;
+            TrackNormalSize();
         }
 
         /// <summary>True when the window draws on the Mica material, false when it draws a solid background.</summary>
@@ -54,6 +89,7 @@ namespace BCU.AvaloniaUI.Views
 
             ApplyTheme();
             ApplyMaterial();
+            ApplyWindowState();
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -106,6 +142,7 @@ namespace BCU.AvaloniaUI.Views
 
             // The system reports the material that it really gave to the window. It is not Mica before Windows 11.
             if (change.Property == ActualTransparencyLevelProperty) UpdateMaterialClasses();
+            else if (change.Property == ClientSizeProperty || change.Property == WindowStateProperty) TrackNormalSize();
         }
 
         private void ApplyTheme()

@@ -39,21 +39,48 @@ namespace BCU.AvaloniaUI.Services
         /// <summary>Outcome of the removal of a leftover by path. An item that is not listed is deleted.</summary>
         public Dictionary<string, LeftoverItemResult> RemovalOutcomes { get; } = new(StringComparer.Ordinal);
 
+        /// <summary>The programs that the check for running programs finds.</summary>
+        public List<RunningProcessInfo> RunningProcesses { get; } = new();
+
+        /// <summary>When set, the check for running programs fails with this text.</summary>
+        public string? ProcessCheckError { get; set; }
+
+        /// <summary>The count of the checks for running programs.</summary>
+        public int ProcessChecks { get; private set; }
+
+        /// <summary>Names of Store apps that the user of the program does not have. They are skipped unless the scope is all users.</summary>
+        public HashSet<string> StoreAppsOfOtherUsers { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Added to the notes of every run.</summary>
+        public List<string> RunNotes { get; } = new();
+
         public List<UninstallPlan> Runs { get; } = new();
         public List<UninstallRunResult> LeftoverScans { get; } = new();
         public List<IReadOnlyList<LeftoverItem>> Removals { get; } = new();
 
         public string? GetUnavailableReason() => UnavailableReason;
 
-        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, bool preferQuiet)
+        public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options)
         {
             if (applications == null) throw new ArgumentNullException(nameof(applications));
+            if (options == null) throw new ArgumentNullException(nameof(options));
 
-            return new UninstallPlan(applications.Select(x => PlanItem(x, preferQuiet)).ToList(), preferQuiet);
+            return new UninstallPlan(applications.Select(x => PlanItem(x, options)).ToList(), options);
         }
 
-        private static UninstallPlanItem PlanItem(ApplicationInfo application, bool preferQuiet)
+        public Task<IReadOnlyList<RunningProcessInfo>> FindRunningProcessesAsync(UninstallPlan plan, CancellationToken cancellationToken)
         {
+            if (plan == null) throw new ArgumentNullException(nameof(plan));
+            ProcessChecks++;
+
+            if (ProcessCheckError != null)
+                return Task.FromException<IReadOnlyList<RunningProcessInfo>>(new InvalidOperationException(ProcessCheckError));
+            return Task.FromResult<IReadOnlyList<RunningProcessInfo>>(RunningProcesses.ToList());
+        }
+
+        private UninstallPlanItem PlanItem(ApplicationInfo application, UninstallOptions options)
+        {
+            var preferQuiet = options.PreferQuiet;
             var method = application.UninstallerKind switch
             {
                 StoreKind => UninstallMethod.Store,
@@ -73,6 +100,12 @@ namespace BCU.AvaloniaUI.Services
             {
                 state = PlanState.Protected;
                 reason = Strings.Reason_Protected;
+            }
+            else if (method == UninstallMethod.Store && options.StoreScope == StoreRemovalScope.CurrentUser &&
+                     StoreAppsOfOtherUsers.Contains(application.Name))
+            {
+                state = PlanState.Skipped;
+                reason = Strings.Reason_StoreNotForThisUser;
             }
 
             return new UninstallPlanItem { Application = application, Method = method, State = state, Reason = reason };
@@ -126,7 +159,11 @@ namespace BCU.AvaloniaUI.Services
             }
 
             if (cancelled) progress?.Report(statuses.ToList());
-            return new UninstallRunResult(statuses, cancelled);
+
+            var notes = new List<string>();
+            if (plan.Options.Simulate) notes.Add(Strings.Note_Simulated);
+            notes.AddRange(RunNotes);
+            return new UninstallRunResult(statuses, cancelled) { Simulated = plan.Options.Simulate, Notes = notes };
         }
 
         public async Task<LeftoverScanResult> FindLeftoversAsync(UninstallRunResult run, IProgress<string>? progress,
@@ -138,10 +175,13 @@ namespace BCU.AvaloniaUI.Services
             await WaitFor(ScanGate, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
-            return Leftovers ?? new LeftoverScanResult(run.Items
+            var scan = Leftovers ?? new LeftoverScanResult(run.Items
                 .Where(x => x.Outcome == UninstallOutcome.Completed)
                 .SelectMany(x => SampleLeftovers(x.Name))
                 .ToList());
+            return run.Simulated && !scan.IsPreview
+                ? new LeftoverScanResult(scan.Items, scan.Notes, scan.Problem) { IsPreview = true }
+                : scan;
         }
 
         public Task<LeftoverRemovalResult> RemoveLeftoversAsync(LeftoverScanResult scan, IReadOnlyList<LeftoverItem> selected,
@@ -149,6 +189,7 @@ namespace BCU.AvaloniaUI.Services
         {
             if (scan == null) throw new ArgumentNullException(nameof(scan));
             if (selected == null) throw new ArgumentNullException(nameof(selected));
+            if (scan.IsPreview) throw new InvalidOperationException(Strings.Leftovers_PreviewOnly);
             Removals.Add(selected.ToList());
 
             var results = new List<LeftoverItemResult>(selected.Count);

@@ -1,0 +1,55 @@
+name: Avalonia
+
+# Builds and tests the Avalonia user interface. It publishes nothing.
+on:
+  push:
+    branches:
+    - feature/avalonia-ui
+  pull_request:
+    branches:
+    - feature/avalonia-ui
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avalonia-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        persist-credentials: false
+
+    # global.json pins SDK 10 (rollForward latestFeature)
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+
+    - name: Build the application (x64)
+      run: dotnet build source\BCU.Avalonia\BCU.Avalonia.csproj --configuration Release -p:Platform=x64
+
+    - name: Build the tests (x64)
+      run: dotnet build source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj --configuration Release -p:Platform=x64
+
+    # The tests need no display: the window tests use the Avalonia headless platform
+    - name: Test
+      run: >
+           dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj
+           --no-build --configuration Release -p:Platform=x64
+           --logger "trx;LogFileName=BCU.Avalonia.Tests.trx"
+           --results-directory "${{ github.workspace }}\TestResults"
+
+    - name: Upload test results
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: avalonia-test-results_${{ github.sha }}
+        path: TestResults\*.trx
+        if-no-files-found: warn

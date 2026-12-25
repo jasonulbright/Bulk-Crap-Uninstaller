@@ -262,6 +262,57 @@
       <Setter Property="Background" Value="{DynamicResource BcuSelectedBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BcuAccentBrush}" />
     </Style>
+
+    <!--
+      Size map. Each bar is one Border with a 1 pixel outline on all four sides and rounded corners. All bars
+      have the same color: the name, the size and the share are text, and the length only supports the text.
+    -->
+    <Style Selector="ListBox.sizeMap">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.sizeMap ListBoxItem" x:DataType="vm:SizeBarViewModel">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Background="Transparent"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Border.sizeRow">
+      <Setter Property="Margin" Value="0,2" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.sizeMap ListBoxItem:pointerover Border.sizeRow">
+      <Setter Property="Background" Value="{DynamicResource BcuHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.sizeMap ListBoxItem:selected Border.sizeRow">
+      <Setter Property="Background" Value="{DynamicResource BcuSelectedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BcuAccentBrush}" />
+    </Style>
+    <Style Selector="Border.sizeBar">
+      <Setter Property="Height" Value="14" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BcuAccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource BcuSelectedBrush}" />
+    </Style>
+    <Style Selector="Border.optionGroup">
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BcuStrokeBrush}" />
+      <Setter Property="Background" Value="{DynamicResource BcuSurfaceBrush}" />
+    </Style>
   </Window.Styles>
 
   <Panel Name="Root" Classes="solid" Margin="{Binding $parent[Window].OffScreenMargin}">
@@ -368,11 +419,30 @@
 
               <StackPanel>
                 <TextBlock Classes="section" Text="{x:Static p:Strings.Pane_ListView}" />
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{x:Static p:Strings.Toggle_ShowGroups}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                  <ToggleSwitch Grid.Column="1" OnContent="{x:Null}" OffContent="{x:Null}"
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                  <TextBlock Grid.Row="0" Text="{x:Static p:Strings.Toggle_ShowGroups}" VerticalAlignment="Center" TextWrapping="Wrap"
+                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}" />
+                  <ToggleSwitch Grid.Row="0" Grid.Column="1" OnContent="{x:Null}" OffContent="{x:Null}"
                                 IsChecked="{Binding ShowGroups, Mode=TwoWay}"
+                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}"
                                 AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowGroups}" />
+                  <TextBlock Grid.Row="1" Text="{x:Static p:Strings.Toggle_ShowSizeMap}" VerticalAlignment="Center" TextWrapping="Wrap"
+                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}" />
+                  <ToggleSwitch Grid.Row="1" Grid.Column="1" Name="SizeMapSwitch" OnContent="{x:Null}" OffContent="{x:Null}"
+                                IsChecked="{Binding ShowSizeMap, Mode=TwoWay}"
+                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}"
+                                AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowSizeMap}" />
+                  <TextBlock Grid.Row="2" Text="{x:Static p:Strings.Sort_Label}" VerticalAlignment="Center" Margin="0,6,0,0" />
+                  <ComboBox Grid.Row="2" Grid.Column="1" Name="SortBox" MinWidth="150" Margin="0,6,0,0"
+                            ItemsSource="{Binding SortOptions}"
+                            SelectedItem="{Binding SelectedSort, Mode=TwoWay}"
+                            AutomationProperties.Name="{x:Static p:Strings.Sort_Label}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SortOption">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
                 </Grid>
               </StackPanel>
 
@@ -435,7 +505,7 @@
             </ItemsControl>
 
             <!-- Column names -->
-            <Grid Grid.Row="1" Margin="17,0" ColumnDefinitions="36,2.5*,1.6*,124,96,92,80">
+            <Grid Grid.Row="1" Margin="17,0" ColumnDefinitions="36,2.5*,1.6*,124,96,92,80" IsVisible="{Binding ShowList}">
               <TextBlock Grid.Column="1" Classes="columnHeader" Text="{x:Static p:Strings.Column_Name}" />
               <TextBlock Grid.Column="2" Classes="columnHeader" Text="{x:Static p:Strings.Column_Publisher}" />
               <TextBlock Grid.Column="3" Classes="columnHeader" Text="{x:Static p:Strings.Column_Certificate}" />
@@ -447,6 +517,7 @@
 
             <!-- Rows. The list box keeps only the visible rows as controls. -->
             <ListBox Grid.Row="2" Name="ProgramList" Classes="programs" Margin="16,0,16,8"
+                     IsVisible="{Binding ShowList}"
                      ItemsSource="{Binding Entries}"
                      SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
                      SelectionMode="Single"
@@ -498,11 +569,54 @@
               </ListBox.DataTemplates>
             </ListBox>
 
+            <!-- Size map: the applications with a size, the largest first. It takes the place of the list. -->
+            <TextBlock Grid.Row="1" Name="SizeMapSummary" Classes="secondary" FontSize="12" Margin="17,0" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Text="{Binding SizeMapSummary}" IsVisible="{Binding ShowSizeMap}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <ListBox Grid.Row="2" Name="SizeMapList" Classes="sizeMap" Margin="16,0,16,8"
+                     IsVisible="{Binding ShowSizeMap}"
+                     ItemsSource="{Binding SizeBars}"
+                     SelectedItem="{Binding SelectedSizeBar, Mode=TwoWay}"
+                     SelectionMode="Single"
+                     AutomationProperties.Name="{x:Static p:Strings.SizeMap_AccessibleName}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SizeBarViewModel">
+                  <Border Classes="sizeRow">
+                    <Grid ColumnDefinitions="36,*" RowDefinitions="Auto,Auto">
+                      <CheckBox Grid.RowSpan="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                MinWidth="0" Padding="0"
+                                IsChecked="{Binding Row.IsChecked, Mode=TwoWay}"
+                                AutomationProperties.Name="{x:Static p:Strings.List_SelectRow}" />
+                      <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding SizeText}" Margin="12,0,0,0" />
+                        <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding ShareText}" MinWidth="64"
+                                   TextAlignment="Right" Margin="12,0,0,0" />
+                      </Grid>
+                      <v:FractionPanel Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" MinimumChildWidth="10"
+                                       Fraction="{Binding Fraction}">
+                        <Border Classes="sizeBar" />
+                      </v:FractionPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
             <ProgressBar Grid.Row="2" IsIndeterminate="True" VerticalAlignment="Top" Margin="16,0"
                          IsVisible="{Binding IsLoading}" />
             <TextBlock Grid.Row="2" Classes="secondary" Text="{x:Static p:Strings.List_Empty}"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        IsVisible="{Binding IsListEmpty}" />
+            <TextBlock Grid.Row="2" Name="SizeMapEmpty" Classes="secondary" Text="{x:Static p:Strings.SizeMap_Empty}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                       IsVisible="{Binding IsSizeMapEmpty}" />
           </Grid>
         </Border>
 
@@ -611,12 +725,111 @@
                               IsChecked="{Binding PreferQuiet, Mode=TwoWay}"
                               AutomationProperties.Name="{x:Static p:Strings.Confirm_QuietChoice}" />
               </Grid>
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static p:Strings.Confirm_Simulate}" TextWrapping="Wrap" />
+                  <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Confirm_SimulateHint}" TextWrapping="Wrap" />
+                  <TextBlock Name="SimulationOnlyText" FontSize="12" FontWeight="SemiBold" Text="{Binding SimulationOnlyText}"
+                             TextWrapping="Wrap" IsVisible="{Binding IsSimulationOnly}" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" Name="SimulateSwitch" OnContent="{x:Null}" OffContent="{x:Null}"
+                              IsChecked="{Binding Simulate, Mode=TwoWay}"
+                              IsEnabled="{Binding CanChangeSimulate}"
+                              AutomationProperties.Name="{x:Static p:Strings.Confirm_Simulate}" />
+              </Grid>
+              <Expander Name="OptionsExpander" Header="{x:Static p:Strings.Options_Header}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Static p:Strings.Options_Header}">
+                <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto">
+                  <StackPanel Spacing="10" Margin="0,0,12,0">
+                    <CheckBox Name="RestorePointCheck" IsChecked="{Binding CreateRestorePoint, Mode=TwoWay}"
+                              AutomationProperties.Name="{x:Static p:Strings.Options_RestorePoint}">
+                      <StackPanel>
+                        <TextBlock Text="{x:Static p:Strings.Options_RestorePoint}" TextWrapping="Wrap" />
+                        <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Options_RestorePointHint}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </CheckBox>
+                    <CheckBox Name="ProcessCheck" IsChecked="{Binding CheckRunningProcesses, Mode=TwoWay}"
+                              AutomationProperties.Name="{x:Static p:Strings.Options_CheckProcesses}">
+                      <StackPanel>
+                        <TextBlock Text="{x:Static p:Strings.Options_CheckProcesses}" TextWrapping="Wrap" />
+                        <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Options_CheckProcessesHint}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </CheckBox>
+                    <Border Name="StoreScopeGroup" Classes="optionGroup" IsVisible="{Binding HasStoreApps}"
+                            AutomationProperties.Name="{x:Static p:Strings.Options_StoreScope}">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{x:Static p:Strings.Options_StoreScope}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <RadioButton Name="StoreCurrentUserRadio" GroupName="StoreScope"
+                                     IsChecked="{Binding StoreCurrentUser, Mode=TwoWay}"
+                                     Content="{x:Static p:Strings.Options_StoreCurrentUser}" />
+                        <RadioButton Name="StoreAllUsersRadio" GroupName="StoreScope"
+                                     IsChecked="{Binding StoreAllUsers, Mode=TwoWay}"
+                                     Content="{x:Static p:Strings.Options_StoreAllUsers}" />
+                        <CheckBox Name="StoreDeprovisionCheck" Margin="24,0,0,0"
+                                  IsEnabled="{Binding StoreAllUsers}"
+                                  IsChecked="{Binding StoreDeprovision, Mode=TwoWay}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Options_StoreDeprovision}">
+                          <StackPanel>
+                            <TextBlock Text="{x:Static p:Strings.Options_StoreDeprovision}" TextWrapping="Wrap" />
+                            <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Options_StoreDeprovisionHint}"
+                                       TextWrapping="Wrap" />
+                          </StackPanel>
+                        </CheckBox>
+                      </StackPanel>
+                    </Border>
+                    <Border Classes="optionGroup" AutomationProperties.Name="{x:Static p:Strings.Options_Commands}">
+                      <StackPanel Spacing="6">
+                        <CheckBox Name="RunCommandsCheck" IsChecked="{Binding RunCommands, Mode=TwoWay}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Options_Commands}">
+                          <StackPanel>
+                            <TextBlock Text="{x:Static p:Strings.Options_Commands}" TextWrapping="Wrap" />
+                            <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Options_CommandsHint}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </CheckBox>
+                        <TextBlock Text="{x:Static p:Strings.Options_PreCommands}" FontSize="12" />
+                        <TextBox Name="PreCommandsBox" AcceptsReturn="True" MinHeight="52" MaxHeight="96" TextWrapping="NoWrap"
+                                 IsEnabled="{Binding RunCommands}"
+                                 Text="{Binding PreCommandsText, Mode=TwoWay}"
+                                 AutomationProperties.Name="{x:Static p:Strings.Options_PreCommands}" />
+                        <TextBlock Text="{x:Static p:Strings.Options_PostCommands}" FontSize="12" />
+                        <TextBox Name="PostCommandsBox" AcceptsReturn="True" MinHeight="52" MaxHeight="96" TextWrapping="NoWrap"
+                                 IsEnabled="{Binding RunCommands}"
+                                 Text="{Binding PostCommandsText, Mode=TwoWay}"
+                                 AutomationProperties.Name="{x:Static p:Strings.Options_PostCommands}" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </Expander>
+              <Border Name="RunningProcessWarning" Classes="optionGroup" IsVisible="{Binding HasRunningProcessWarning}"
+                      AutomationProperties.Name="{x:Static p:Strings.Confirm_ProcessList}">
+                <StackPanel Spacing="6">
+                  <TextBlock Name="RunningProcessText" FontWeight="SemiBold" Text="{Binding RunningProcessText}" TextWrapping="Wrap"
+                             AutomationProperties.LiveSetting="Assertive" />
+                  <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl Name="RunningProcessList" ItemsSource="{Binding RunningProcesses}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Confirm_ProcessList}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RunningProcessRowViewModel">
+                          <TextBlock FontSize="12" TextWrapping="Wrap" AutomationProperties.Name="{Binding AccessibleName}">
+                            <Run Text="{Binding Name}" FontWeight="SemiBold" /><Run Text=" - " /><Run Text="{Binding IdText}" /><Run Text=" - " /><Run Text="{Binding Path}" />
+                          </TextBlock>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                  <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Confirm_ProcessHint}" TextWrapping="Wrap" />
+                  <CheckBox Name="RunningProcessAcknowledge" IsChecked="{Binding RunningProcessesAcknowledged, Mode=TwoWay}"
+                            Content="{x:Static p:Strings.Confirm_ProcessAcknowledge}"
+                            AutomationProperties.Name="{x:Static p:Strings.Confirm_ProcessAcknowledge}" />
+                </StackPanel>
+              </Border>
               <TextBlock Name="ConfirmSummary" FontWeight="SemiBold" Text="{Binding ConfirmSummary}" />
               <TextBlock Text="{x:Static p:Strings.Confirm_NothingToRun}" TextWrapping="Wrap"
                          IsVisible="{Binding HasNothingToRun}" />
             </StackPanel>
 
-            <TextBlock Text="{x:Static p:Strings.Leftovers_Intro}" TextWrapping="Wrap" IsVisible="{Binding IsLeftovers}" />
+            <TextBlock Text="{x:Static p:Strings.Leftovers_Intro}" TextWrapping="Wrap" IsVisible="{Binding CanSelectLeftovers}" />
 
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding ShowsProgress}"
                          AutomationProperties.Name="{Binding Title}" />
@@ -626,6 +839,19 @@
                        IsVisible="{Binding HasMessage}" AutomationProperties.LiveSetting="Polite" />
             <TextBlock Text="{Binding BackupText}" TextWrapping="Wrap"
                        IsVisible="{Binding IsLeftoverResults}" />
+            <StackPanel Spacing="2" IsVisible="{Binding ShowsRunNotes}">
+              <TextBlock FontSize="12" FontWeight="SemiBold" Text="{x:Static p:Strings.Results_Notes}" />
+              <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
+                <ItemsControl Name="RunNoteList" ItemsSource="{Binding RunNotes}"
+                              AutomationProperties.Name="{x:Static p:Strings.Results_Notes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock FontSize="12" Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
           </StackPanel>
 
           <!-- Confirmation: each application with its method and its state -->
@@ -708,7 +934,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
-            <WrapPanel Grid.Row="1" Margin="0,0,0,8" IsVisible="{Binding !HasNoLeftovers}">
+            <WrapPanel Grid.Row="1" Name="LeftoverSelectionBar" Margin="0,0,0,8" IsVisible="{Binding ShowsLeftoverSelection}">
               <Button Classes="command" Margin="0,0,8,4" Command="{Binding SelectGoodCommand}"
                       Content="{x:Static p:Strings.Leftovers_SelectGood}" />
               <Button Classes="command" Margin="0,0,8,4" Command="{Binding SelectVeryGoodCommand}"
@@ -799,7 +1025,7 @@
                     Content="{x:Static p:Strings.Results_FindLeftovers}"
                     ToolTip.Tip="{x:Static p:Strings.Results_FindLeftoversTooltip}"
                     ToolTip.ShowOnDisabled="True" />
-            <Button Name="FlowRemoveLeftoversButton" Classes="command accent" IsVisible="{Binding IsLeftovers}"
+            <Button Name="FlowRemoveLeftoversButton" Classes="command accent" IsVisible="{Binding CanSelectLeftovers}"
                     Command="{Binding RemoveLeftoversCommand}" Content="{Binding RemoveLeftoversText}" />
             <Button Name="FlowCancelButton" Classes="command" IsVisible="{Binding !CanClose}"
                     Command="{Binding CancelCommand}" Content="{Binding CancelText}" />

@@ -477,5 +477,333 @@ namespace BCU.AvaloniaUI.Tests
                 }
             });
         }
+
+        // ---- Settings, size map and uninstall options ----
+
+        private static Task RunWith(Func<MainWindowViewModel> create, Action<MainWindow, MainWindowViewModel> test)
+        {
+            return _session!.Dispatch(() =>
+            {
+                var viewModel = create();
+                viewModel.ReloadAsync().GetAwaiter().GetResult();
+                var window = new MainWindow { DataContext = viewModel };
+                window.Show();
+                try
+                {
+                    Dispatcher.UIThread.RunJobs();
+                    test(window, viewModel);
+                }
+                finally
+                {
+                    window.Close();
+                    Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
+                }
+            }, CancellationToken.None);
+        }
+
+        private static string? NameOf(Control control) => Avalonia.Automation.AutomationProperties.GetName(control);
+
+        [TestMethod]
+        public Task Size_map_replaces_the_list_and_shows_one_enclosed_rounded_bar_with_text_for_each_application()
+        {
+            return Run((window, viewModel) =>
+            {
+                var list = window.FindControl<ListBox>("ProgramList")!;
+                var map = window.FindControl<ListBox>("SizeMapList")!;
+                Assert.IsTrue(list.IsVisible);
+                Assert.IsFalse(map.IsVisible);
+
+                var toggle = window.FindControl<ToggleSwitch>("SizeMapSwitch")!;
+                Assert.AreEqual(Strings.Toggle_ShowSizeMap, NameOf(toggle));
+                toggle.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(viewModel.ShowSizeMap);
+                Assert.IsFalse(list.IsVisible);
+                Assert.IsTrue(map.IsVisible);
+                Assert.AreEqual(Strings.SizeMap_AccessibleName, NameOf(map));
+                Assert.IsTrue(viewModel.SizeBars.Count > 1);
+                Assert.AreEqual(viewModel.SizeBars.Count, map.ItemCount);
+                Assert.AreEqual(viewModel.SizeMapSummary, window.FindControl<TextBlock>("SizeMapSummary")!.Text);
+
+                var bars = map.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("sizeBar")).ToList();
+                var rows = map.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("sizeRow")).ToList();
+                Assert.IsTrue(bars.Count > 1, "no bar was created");
+                Assert.AreEqual(bars.Count, rows.Count);
+                var brushes = bars.Select(x => x.Background?.ToString()).Distinct().ToList();
+                Assert.AreEqual(1, brushes.Count, "the color of a bar must carry no meaning");
+                foreach (var bar in bars)
+                {
+                    // A bar is a closed outline: the same border on all four sides and rounded corners.
+                    Assert.AreEqual(new Thickness(1), bar.BorderThickness);
+                    Assert.IsTrue(bar.CornerRadius.TopLeft > 0 && bar.CornerRadius.IsUniform);
+                    Assert.IsNotNull(bar.BorderBrush);
+                    Assert.IsNotNull(bar.Background);
+                    Assert.IsTrue(bar.Bounds.Width > 0 && bar.Bounds.Height > 0, "a bar has no size");
+                }
+                foreach (var row in rows)
+                {
+                    Assert.AreEqual(new Thickness(1), row.BorderThickness);
+                    Assert.IsTrue(row.CornerRadius.IsUniform);
+                    var bar = (SizeBarViewModel)row.DataContext!;
+                    var texts = row.GetVisualDescendants().OfType<TextBlock>().Select(x => x.Text).ToList();
+                    CollectionAssert.Contains(texts, bar.Name);
+                    CollectionAssert.Contains(texts, bar.SizeText);
+                    CollectionAssert.Contains(texts, bar.ShareText);
+                }
+
+                // The largest bar is the longest and each bar has its fraction of that length
+                var first = bars.Single(x => ReferenceEquals(x.DataContext, viewModel.SizeBars[0]));
+                Assert.AreEqual(bars.Max(x => x.Bounds.Width), first.Bounds.Width);
+                foreach (var bar in bars)
+                {
+                    var data = (SizeBarViewModel)bar.DataContext!;
+                    var panel = (FractionPanel)bar.Parent!;
+                    Assert.AreEqual(FractionPanel.ChildWidth(panel.Bounds.Width, data.Fraction, panel.MinimumChildWidth), bar.Bounds.Width, 1.0);
+                }
+
+                foreach (var container in map.GetVisualDescendants().OfType<ListBoxItem>())
+                {
+                    Assert.AreEqual(new Thickness(0), container.BorderThickness);
+                    Assert.AreEqual(((SizeBarViewModel)container.DataContext!).AccessibleName, NameOf(container));
+                }
+            });
+        }
+
+        [TestMethod]
+        public Task Selecting_a_bar_of_the_size_map_fills_the_details_pane()
+        {
+            return Run((window, viewModel) =>
+            {
+                viewModel.ShowSizeMap = true;
+                Dispatcher.UIThread.RunJobs();
+                var map = window.FindControl<ListBox>("SizeMapList")!;
+
+                map.SelectedItem = viewModel.SizeBars[1];
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.AreSame(viewModel.SizeBars[1].Row, viewModel.Current);
+                Assert.AreEqual(viewModel.SizeBars[1].Name, window.FindControl<TextBlock>("DetailsName")!.Text);
+
+                viewModel.SearchText = "zzzqqqxxx";
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(window.FindControl<TextBlock>("SizeMapEmpty")!.IsVisible);
+                Assert.IsFalse(viewModel.IsListEmpty, "two texts for an empty view");
+                Assert.AreEqual(0, map.ItemCount);
+            });
+        }
+
+        [TestMethod]
+        public Task Sort_box_changes_the_order_of_the_list()
+        {
+            return Run((window, viewModel) =>
+            {
+                var box = window.FindControl<ComboBox>("SortBox")!;
+                Assert.AreEqual(Strings.Sort_Label, NameOf(box));
+                Assert.AreEqual(viewModel.SortOptions.Count, box.ItemCount);
+                Assert.AreSame(viewModel.SelectedSort, box.SelectedItem);
+
+                box.SelectedItem = viewModel.SortOptions.Single(x => x.Value == SortOrder.Size);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.AreEqual(SortOrder.Size, viewModel.SelectedSort.Value);
+                var sizes = viewModel.VisibleRows.Select(x => x.Info.SizeBytes).ToList();
+                CollectionAssert.AreEqual(sizes.OrderByDescending(x => x).ToList(), sizes);
+                Assert.AreEqual(viewModel.Entries.Count, window.FindControl<ListBox>("ProgramList")!.ItemCount);
+            });
+        }
+
+        [TestMethod]
+        public Task Window_opens_with_the_saved_settings_and_saves_its_size_when_it_closes()
+        {
+            var store = new InMemorySettingsStore(new AppSettings
+            {
+                Theme = ThemeChoice.Dark, UseMica = false, ShowSizeMap = true, Sort = SortOrder.Publisher,
+                WindowWidth = 1180, WindowHeight = 760
+            });
+            MainWindow? opened = null;
+            return RunWith(() => new MainWindowViewModel(new FakeApplicationSource(), null, store), (window, viewModel) =>
+            {
+                opened = window;
+                Assert.AreEqual(ThemeVariant.Dark, Application.Current!.RequestedThemeVariant);
+                Assert.IsFalse(window.IsMicaActive);
+                Assert.AreEqual(1180d, window.Width);
+                Assert.AreEqual(760d, window.Height);
+                Assert.IsTrue(window.FindControl<ListBox>("SizeMapList")!.IsVisible);
+                Assert.AreEqual(true, window.FindControl<ToggleSwitch>("SizeMapSwitch")!.IsChecked);
+                Assert.AreEqual(SortOrder.Publisher, ((SortOption)window.FindControl<ComboBox>("SortBox")!.SelectedItem!).Value);
+                Assert.AreEqual(0, store.SaveCount, "opening the window saved the settings");
+
+                window.Width = 1300;
+                window.Height = 800;
+                Dispatcher.UIThread.RunJobs();
+                window.Close();
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.AreEqual(1, store.SaveCount);
+                Assert.AreEqual(1300d, store.Settings.WindowWidth);
+                Assert.AreEqual(800d, store.Settings.WindowHeight);
+                Assert.IsFalse(store.Settings.IsMaximized);
+                Assert.AreEqual(ThemeChoice.Dark, store.Settings.Theme);
+            });
+        }
+
+        [TestMethod]
+        public Task A_saved_size_below_the_smallest_window_is_raised_to_the_smallest_window()
+        {
+            var store = new InMemorySettingsStore(new AppSettings { WindowWidth = 250, WindowHeight = 210 });
+            return RunWith(() => new MainWindowViewModel(new FakeApplicationSource(), null, store), (window, _) =>
+            {
+                Assert.AreEqual(window.MinWidth, window.Width);
+                Assert.AreEqual(window.MinHeight, window.Height);
+            });
+        }
+
+        [TestMethod]
+        public Task Confirmation_shows_the_uninstall_options_with_accessible_names()
+        {
+            var service = new FakeUninstallService();
+            return RunWithService(service, (window, viewModel) =>
+            {
+                viewModel.SelectAllCommand.Execute(null);
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+                var flow = viewModel.Flow;
+
+                var simulate = window.FindControl<ToggleSwitch>("SimulateSwitch")!;
+                Assert.AreEqual(Strings.Confirm_Simulate, NameOf(simulate));
+                Assert.IsTrue(simulate.IsEffectivelyEnabled);
+                Assert.IsFalse(window.FindControl<TextBlock>("SimulationOnlyText")!.IsVisible);
+
+                var expander = window.FindControl<Expander>("OptionsExpander")!;
+                Assert.AreEqual(Strings.Options_Header, NameOf(expander));
+                expander.IsExpanded = true;
+                Dispatcher.UIThread.RunJobs();
+
+                var restore = window.FindControl<CheckBox>("RestorePointCheck")!;
+                var processes = window.FindControl<CheckBox>("ProcessCheck")!;
+                var commands = window.FindControl<CheckBox>("RunCommandsCheck")!;
+                var pre = window.FindControl<TextBox>("PreCommandsBox")!;
+                var post = window.FindControl<TextBox>("PostCommandsBox")!;
+                Assert.AreEqual(Strings.Options_RestorePoint, NameOf(restore));
+                Assert.AreEqual(Strings.Options_CheckProcesses, NameOf(processes));
+                Assert.AreEqual(Strings.Options_Commands, NameOf(commands));
+                Assert.AreEqual(Strings.Options_PreCommands, NameOf(pre));
+                Assert.AreEqual(Strings.Options_PostCommands, NameOf(post));
+                Assert.AreNotEqual(true, restore.IsChecked);
+                Assert.AreEqual(true, processes.IsChecked);
+                Assert.IsFalse(pre.IsEffectivelyEnabled, "the command boxes are off until the choice is on");
+
+                restore.IsChecked = true;
+                commands.IsChecked = true;
+                simulate.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(pre.IsEffectivelyEnabled);
+                pre.Text = "one.exe /a\r\ntwo.exe";
+                post.Text = "three.exe";
+                Dispatcher.UIThread.RunJobs();
+
+                var options = flow.CurrentOptions();
+                Assert.IsTrue(options.Simulate);
+                Assert.IsTrue(options.CreateRestorePoint);
+                CollectionAssert.AreEqual(new[] { "one.exe /a", "two.exe" }, options.PreCommands.ToArray());
+                CollectionAssert.AreEqual(new[] { "three.exe" }, options.PostCommands.ToArray());
+                Assert.AreEqual(flow.StartText, window.FindControl<Button>("FlowStartButton")!.Content);
+                Assert.AreEqual(string.Format(Strings.Confirm_StartSimulation, flow.RunnableCount), flow.StartText);
+
+                // The Store scope is a group of two radio buttons with text
+                Assert.AreEqual(flow.HasStoreApps, window.FindControl<Border>("StoreScopeGroup")!.IsVisible);
+                var user = window.FindControl<RadioButton>("StoreCurrentUserRadio")!;
+                var all = window.FindControl<RadioButton>("StoreAllUsersRadio")!;
+                Assert.AreEqual(Strings.Options_StoreCurrentUser, user.Content);
+                Assert.AreEqual(Strings.Options_StoreAllUsers, all.Content);
+                Assert.AreEqual(true, user.IsChecked);
+                all.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(flow.StoreAllUsers);
+                Assert.AreNotEqual(true, user.IsChecked);
+            });
+        }
+
+        [TestMethod]
+        public Task A_running_program_shows_an_enclosed_warning_and_the_run_starts_after_the_confirmation()
+        {
+            var service = new FakeUninstallService();
+            service.RunningProcesses.Add(new RunningProcessInfo(4120, "git-gui", @"C:\Program Files\Git\git-gui.exe"));
+            return RunWithService(service, (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+                var warning = window.FindControl<Border>("RunningProcessWarning")!;
+                Assert.IsFalse(warning.IsVisible);
+
+                WaitFor(viewModel.Flow.StartAsync());
+
+                Assert.AreEqual(FlowStep.Confirm, viewModel.Flow.Step);
+                Assert.IsTrue(warning.IsEffectivelyVisible);
+                Assert.AreEqual(new Thickness(1), warning.BorderThickness);
+                Assert.IsTrue(warning.CornerRadius.TopLeft > 0 && warning.CornerRadius.IsUniform);
+                Assert.AreEqual(viewModel.Flow.RunningProcessText, window.FindControl<TextBlock>("RunningProcessText")!.Text);
+                var list = window.FindControl<ItemsControl>("RunningProcessList")!;
+                var line = list.GetVisualDescendants().OfType<TextBlock>().Single();
+                var text = string.Concat(line.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(x => x.Text));
+                Assert.AreEqual("git-gui - " + string.Format(Strings.Process_Id, 4120) + @" - C:\Program Files\Git\git-gui.exe", text);
+                Assert.AreEqual(viewModel.Flow.RunningProcesses.Single().AccessibleName, NameOf(line));
+
+                var acknowledge = window.FindControl<CheckBox>("RunningProcessAcknowledge")!;
+                Assert.AreEqual(Strings.Confirm_ProcessAcknowledge, NameOf(acknowledge));
+                acknowledge.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+                WaitFor(viewModel.Flow.StartAsync());
+
+                Assert.AreEqual(FlowStep.Results, viewModel.Flow.Step);
+                Assert.AreEqual(1, service.Runs.Count);
+            });
+        }
+
+        [TestMethod]
+        public Task Without_the_rights_for_a_real_run_the_window_offers_a_simulation_with_a_preview_of_the_leftovers()
+        {
+            var service = new FakeUninstallService { UnavailableReason = "needs administrator rights" };
+            return RunWithService(service, (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(window.FindControl<Button>("UninstallButton")!.IsEffectivelyEnabled);
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+
+                var only = window.FindControl<TextBlock>("SimulationOnlyText")!;
+                Assert.IsTrue(only.IsEffectivelyVisible);
+                StringAssert.Contains(only.Text, "needs administrator rights");
+                var simulate = window.FindControl<ToggleSwitch>("SimulateSwitch")!;
+                Assert.AreEqual(true, simulate.IsChecked);
+                Assert.IsFalse(simulate.IsEffectivelyEnabled);
+
+                WaitFor(viewModel.Flow.StartAsync());
+
+                Assert.IsTrue(service.Runs.Single().Options.Simulate);
+                var notes = window.FindControl<ItemsControl>("RunNoteList")!;
+                Assert.IsTrue(notes.IsEffectivelyVisible);
+                Assert.IsTrue(notes.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text == Strings.Note_Simulated));
+
+                WaitFor(viewModel.Flow.FindLeftoversAsync());
+
+                Assert.IsTrue(viewModel.Flow.IsLeftoverPreview);
+                Assert.IsFalse(window.FindControl<WrapPanel>("LeftoverSelectionBar")!.IsVisible);
+                Assert.IsFalse(window.FindControl<Button>("FlowRemoveLeftoversButton")!.IsEffectivelyVisible);
+                var list = window.FindControl<ItemsControl>("LeftoverList")!;
+                var boxes = list.GetVisualDescendants().OfType<CheckBox>().ToList();
+                Assert.IsTrue(boxes.Count > 0);
+                Assert.IsTrue(boxes.All(x => !x.IsEffectivelyEnabled && x.IsChecked != true));
+
+                viewModel.Flow.Cancel();
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(0, service.Removals.Count);
+                Assert.IsFalse(window.FindControl<Panel>("FlowOverlay")!.IsVisible);
+            });
+        }
     }
 }

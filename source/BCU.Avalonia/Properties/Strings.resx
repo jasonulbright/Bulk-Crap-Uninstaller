@@ -621,4 +621,190 @@
   <data name="LeftoverResults_Backup" xml:space="preserve">
     <value>Backup of the deleted registry items: {0}</value>
   </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Simulating the uninstall</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Simulation results</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Leftover preview</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>Simulate {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Simulation (dry run)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>The run is only acted out. No uninstaller and no command starts, no restore point is made and nothing is deleted.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Only a simulation can run now. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>{0} programs run from the folders of the selected applications</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>The check for running programs failed: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Programs that run from the folders of the selected applications</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Close these programs and start again, or confirm that you continue. This program stops no program.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Continue while these programs run</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>More options</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Make a system restore point first</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>When the restore point can not be made, nothing is uninstalled.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Check for running programs first</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Lists the programs that run from the folders of the selected applications. It stops no program.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Remove Store apps for</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>This user</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>All users</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Also stop Windows from installing the app for new users</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Only for an app that Windows installs for each new user. To get the app back, install it from the Store.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Run commands before and after the uninstall</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>One command on each line. A command runs with the rights of this program. The commands are not saved.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Commands before the uninstall</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Commands after the uninstall</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>process {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>This user does not have the app. To remove it, select the removal for all users.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>The apps of other users could not be listed, so the app is not removed for all users.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Windows or another app needs this app, so it is not removed.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Not started, because the restore point was not made</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Not started, because the run was cancelled before the first uninstaller</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>This was a simulation. Nothing was uninstalled and nothing was changed.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>A real run makes a system restore point first.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>A real run starts this command: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>A system restore point was made before the uninstall.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>System Restore is not available or is turned off on this computer, so no restore point was made.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows did not make the restore point.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>The restore point could not be completed: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Command ran: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Command failed: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>The commands after the uninstall did not run, because the run was cancelled or an uninstaller still runs.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: before the uninstall of {0} applications</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>The program of the command was not found. Give its full path, or a name that is in a system folder or in a folder of PATH.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>The run was cancelled while the command ran. The command was not stopped.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Notes about the run</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>The scan follows a simulation. The applications are still installed, so nothing is deleted.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Preview after a simulation. The applications are still installed, so these items are only shown and none is deleted.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Size, largest first</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Install date, newest first</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Group headers are shown when the list is sorted by name</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Show size map</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Shows one bar for each application in place of the list, the largest first</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} of the shown size</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>{0} applications with a size, {1} in total. {2} applications have no size and are not shown.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Size map: applications by size, the largest first</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>No application in the list has a size</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>No application in the list has a size. {0} applications are not shown.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows did not start the command.</value>
+  </data>
 </root>

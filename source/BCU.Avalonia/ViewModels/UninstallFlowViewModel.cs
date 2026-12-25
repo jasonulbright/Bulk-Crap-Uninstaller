@@ -81,6 +81,24 @@ namespace BCU.AvaloniaUI.ViewModels
         private int _lowConfidenceCount;
 
         private bool _preferQuiet;
+        private bool _simulate;
+        private string? _realRunBlockedReason;
+        private bool _createRestorePoint;
+        private bool _checkRunningProcesses = true;
+        private bool _storeAllUsers;
+        private bool _storeDeprovision;
+        private bool _runCommands;
+        private string _preCommandsText = string.Empty;
+        private string _postCommandsText = string.Empty;
+        private int _planVersion;
+        private bool _isCheckingProcesses;
+        private bool _hasRunningProcessWarning;
+        private bool _runningProcessesAcknowledged;
+        private string _runningProcessText = string.Empty;
+        private IReadOnlyList<RunningProcessRowViewModel> _runningProcesses = Array.Empty<RunningProcessRowViewModel>();
+        private IReadOnlyList<string> _runNotes = Array.Empty<string>();
+        private bool _isSimulatedRun;
+        private bool _isLeftoverPreview;
         private bool _isCancelRequested;
         private IReadOnlyList<PlanRowViewModel> _planRows = Array.Empty<PlanRowViewModel>();
         private IReadOnlyList<StatusRowViewModel> _statusRows = Array.Empty<StatusRowViewModel>();
@@ -96,15 +114,16 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             _service = service;
 
-            _startCommand = new RelayCommand(() => _ = StartAsync(), () => Step == FlowStep.Confirm && RunnableCount > 0);
+            _startCommand = new RelayCommand(() => _ = StartAsync(),
+                () => Step == FlowStep.Confirm && RunnableCount > 0 && !_isCheckingProcesses);
             _cancelCommand = new RelayCommand(Cancel, () => CanCancel);
             _closeCommand = new RelayCommand(Close, () => CanClose);
             _findLeftoversCommand = new RelayCommand(() => _ = FindLeftoversAsync(), () => CanFindLeftovers);
             _removeLeftoversCommand = new RelayCommand(() => _ = RemoveLeftoversAsync(),
                 () => Step == FlowStep.Leftovers && CanRemoveLeftovers);
-            _selectVeryGoodCommand = new RelayCommand(() => SelectLeftovers(LeftoverConfidence.VeryGood), () => Step == FlowStep.Leftovers);
-            _selectGoodCommand = new RelayCommand(() => SelectLeftovers(LeftoverConfidence.Good), () => Step == FlowStep.Leftovers);
-            _selectNoneCommand = new RelayCommand(() => SelectLeftovers(null), () => Step == FlowStep.Leftovers);
+            _selectVeryGoodCommand = new RelayCommand(() => SelectLeftovers(LeftoverConfidence.VeryGood), () => CanSelectLeftovers);
+            _selectGoodCommand = new RelayCommand(() => SelectLeftovers(LeftoverConfidence.Good), () => CanSelectLeftovers);
+            _selectNoneCommand = new RelayCommand(() => SelectLeftovers(null), () => CanSelectLeftovers);
         }
 
         /// <summary>Raised when the flow closes. The argument is true when an uninstall or a removal ran.</summary>
@@ -146,7 +165,8 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             nameof(IsOpen), nameof(IsBusy), nameof(IsConfirm), nameof(IsRunning), nameof(IsResults), nameof(IsLeftoverScan),
             nameof(IsLeftovers), nameof(IsLeftoverRemoval), nameof(IsLeftoverResults), nameof(Title), nameof(CanCancel),
-            nameof(CanClose), nameof(CanFindLeftovers), nameof(ShowsStatusRows), nameof(ShowsProgress), nameof(CancelText)
+            nameof(CanClose), nameof(CanFindLeftovers), nameof(ShowsStatusRows), nameof(ShowsProgress), nameof(CancelText),
+            nameof(CanSelectLeftovers), nameof(ShowsLeftoverSelection), nameof(ShowsRunNotes)
         };
 
         public bool IsOpen => _step != FlowStep.Closed;
@@ -173,10 +193,10 @@ namespace BCU.AvaloniaUI.ViewModels
             {
                 switch (_step)
                 {
-                    case FlowStep.Running: return Strings.Flow_RunningTitle;
-                    case FlowStep.Results: return Strings.Flow_ResultsTitle;
+                    case FlowStep.Running: return _isSimulatedRun ? Strings.Flow_SimulationRunningTitle : Strings.Flow_RunningTitle;
+                    case FlowStep.Results: return _isSimulatedRun ? Strings.Flow_SimulationResultsTitle : Strings.Flow_ResultsTitle;
                     case FlowStep.LeftoverScan: return Strings.Flow_LeftoverScanTitle;
-                    case FlowStep.Leftovers: return Strings.Flow_LeftoversTitle;
+                    case FlowStep.Leftovers: return _isLeftoverPreview ? Strings.Flow_LeftoverPreviewTitle : Strings.Flow_LeftoversTitle;
                     case FlowStep.LeftoverRemoval: return Strings.Flow_LeftoverRemovalTitle;
                     case FlowStep.LeftoverResults: return Strings.Flow_LeftoverResultsTitle;
                     default: return Strings.Flow_ConfirmTitle;
@@ -210,7 +230,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 switch (_step)
                 {
                     case FlowStep.Running: return Strings.Run_Cancel;
-                    case FlowStep.Leftovers: return Strings.Leftovers_KeepAll;
+                    case FlowStep.Leftovers: return _isLeftoverPreview ? Strings.Flow_Close : Strings.Leftovers_KeepAll;
                     default: return Strings.Flow_Cancel;
                 }
             }
@@ -246,6 +266,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 OnPropertyChanged(nameof(ConfirmSummary));
                 OnPropertyChanged(nameof(StartText));
                 OnPropertyChanged(nameof(HasNothingToRun));
+                OnPropertyChanged(nameof(HasStoreApps));
                 _startCommand.RaiseCanExecuteChanged();
             }
         }
@@ -254,8 +275,177 @@ namespace BCU.AvaloniaUI.ViewModels
         public int SkippedCount => _planRows.Count - RunnableCount;
 
         public string ConfirmSummary => string.Format(CultureInfo.CurrentCulture, Strings.Confirm_Summary, RunnableCount, SkippedCount);
-        public string StartText => string.Format(CultureInfo.CurrentCulture, Strings.Confirm_Start, RunnableCount);
+        public string StartText => string.Format(CultureInfo.CurrentCulture,
+            _simulate ? Strings.Confirm_StartSimulation : Strings.Confirm_Start, RunnableCount);
+
         public bool HasNothingToRun => RunnableCount == 0;
+
+        // ---- Options of the run. They start at their defaults each time the flow opens. ----
+
+        /// <summary>
+        ///     Act the uninstall out. Nothing is started and nothing changes. It is on and can not be turned off
+        ///     when the service can not run a real uninstall.
+        /// </summary>
+        public bool Simulate
+        {
+            get => _simulate;
+            set
+            {
+                if (_realRunBlockedReason != null) value = true;
+                if (!SetProperty(ref _simulate, value)) return;
+                OnPropertyChanged(nameof(StartText));
+            }
+        }
+
+        /// <summary>False when only a simulation can run. <see cref="SimulationOnlyText" /> gives the reason.</summary>
+        public bool CanChangeSimulate => _realRunBlockedReason == null;
+
+        public bool IsSimulationOnly => _realRunBlockedReason != null;
+
+        public string SimulationOnlyText => _realRunBlockedReason == null
+            ? string.Empty
+            : string.Format(CultureInfo.CurrentCulture, Strings.Confirm_SimulationOnly, _realRunBlockedReason);
+
+        public bool CreateRestorePoint
+        {
+            get => _createRestorePoint;
+            set => SetProperty(ref _createRestorePoint, value);
+        }
+
+        /// <summary>Look for programs that run from the folders of the applications before the run starts.</summary>
+        public bool CheckRunningProcesses
+        {
+            get => _checkRunningProcesses;
+            set
+            {
+                if (SetProperty(ref _checkRunningProcesses, value)) ClearRunningProcessWarning();
+            }
+        }
+
+        /// <summary>The selection holds a Store app, so the removal scope is a choice.</summary>
+        public bool HasStoreApps => _planRows.Any(x => x.Item.Method == UninstallMethod.Store);
+
+        /// <summary>Remove a Store app for all users. False removes it for the user that runs the program. A change builds the list again.</summary>
+        public bool StoreAllUsers
+        {
+            get => _storeAllUsers;
+            set
+            {
+                if (!SetProperty(ref _storeAllUsers, value)) return;
+                OnPropertyChanged(nameof(StoreCurrentUser));
+                if (!value) StoreDeprovision = false;
+                if (_step == FlowStep.Confirm) BuildPlan();
+            }
+        }
+
+        /// <summary>The opposite of <see cref="StoreAllUsers" />, for the second radio button.</summary>
+        public bool StoreCurrentUser
+        {
+            get => !_storeAllUsers;
+            set
+            {
+                if (value) StoreAllUsers = false;
+            }
+        }
+
+        /// <summary>Also stop Windows from installing the app for new users. Only with <see cref="StoreAllUsers" />.</summary>
+        public bool StoreDeprovision
+        {
+            get => _storeDeprovision;
+            set => SetProperty(ref _storeDeprovision, value && _storeAllUsers);
+        }
+
+        /// <summary>Run the commands of <see cref="PreCommandsText" /> and <see cref="PostCommandsText" />.</summary>
+        public bool RunCommands
+        {
+            get => _runCommands;
+            set => SetProperty(ref _runCommands, value);
+        }
+
+        /// <summary>One command for each line. They run before the first uninstaller starts.</summary>
+        public string PreCommandsText
+        {
+            get => _preCommandsText;
+            set => SetProperty(ref _preCommandsText, value ?? string.Empty);
+        }
+
+        /// <summary>One command for each line. They run after the last uninstaller ended.</summary>
+        public string PostCommandsText
+        {
+            get => _postCommandsText;
+            set => SetProperty(ref _postCommandsText, value ?? string.Empty);
+        }
+
+        /// <summary>The choices of the confirmation as the service takes them.</summary>
+        public UninstallOptions CurrentOptions()
+        {
+            return new UninstallOptions
+            {
+                PreferQuiet = _preferQuiet,
+                Simulate = _simulate,
+                CreateRestorePoint = _createRestorePoint,
+                StoreScope = _storeAllUsers ? StoreRemovalScope.AllUsers : StoreRemovalScope.CurrentUser,
+                StoreDeprovision = _storeAllUsers && _storeDeprovision,
+                PreCommands = _runCommands ? CommandLines(_preCommandsText) : Array.Empty<string>(),
+                PostCommands = _runCommands ? CommandLines(_postCommandsText) : Array.Empty<string>()
+            };
+        }
+
+        internal static IReadOnlyList<string> CommandLines(string text)
+        {
+            return (text ?? string.Empty).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => x.Length > 0)
+                .ToList();
+        }
+
+        // ---- Programs that run from the folders of the applications ----
+
+        public bool IsCheckingProcesses
+        {
+            get => _isCheckingProcesses;
+            private set
+            {
+                if (SetProperty(ref _isCheckingProcesses, value)) _startCommand.RaiseCanExecuteChanged();
+            }
+        }
+
+        /// <summary>
+        ///     The check found running programs, or it failed. The run starts only after the user confirms with
+        ///     <see cref="RunningProcessesAcknowledged" />, or after a new check that finds none.
+        /// </summary>
+        public bool HasRunningProcessWarning
+        {
+            get => _hasRunningProcessWarning;
+            private set => SetProperty(ref _hasRunningProcessWarning, value);
+        }
+
+        public string RunningProcessText
+        {
+            get => _runningProcessText;
+            private set => SetProperty(ref _runningProcessText, value);
+        }
+
+        public IReadOnlyList<RunningProcessRowViewModel> RunningProcesses
+        {
+            get => _runningProcesses;
+            private set => SetProperty(ref _runningProcesses, value);
+        }
+
+        /// <summary>The user starts the run although the programs run. It is only kept while the warning is shown.</summary>
+        public bool RunningProcessesAcknowledged
+        {
+            get => _runningProcessesAcknowledged;
+            set => SetProperty(ref _runningProcessesAcknowledged, value && _hasRunningProcessWarning);
+        }
+
+        private void ClearRunningProcessWarning()
+        {
+            RunningProcesses = Array.Empty<RunningProcessRowViewModel>();
+            RunningProcessText = string.Empty;
+            HasRunningProcessWarning = false;
+            RunningProcessesAcknowledged = false;
+        }
 
         // ---- Progress and results ----
 
@@ -264,6 +454,28 @@ namespace BCU.AvaloniaUI.ViewModels
             get => _statusRows;
             private set => SetProperty(ref _statusRows, value);
         }
+
+        /// <summary>The run that is shown is a simulation.</summary>
+        public bool IsSimulatedRun
+        {
+            get => _isSimulatedRun;
+            private set
+            {
+                if (SetProperty(ref _isSimulatedRun, value)) OnPropertyChanged(nameof(Title));
+            }
+        }
+
+        /// <summary>Lines about the run as a whole, for example the restore point and the commands.</summary>
+        public IReadOnlyList<string> RunNotes
+        {
+            get => _runNotes;
+            private set
+            {
+                if (SetProperty(ref _runNotes, value)) OnPropertyChanged(nameof(ShowsRunNotes));
+            }
+        }
+
+        public bool ShowsRunNotes => IsResults && _runNotes.Count > 0;
 
         /// <summary>True after a cancel was requested and until the step ends.</summary>
         public bool IsCancelRequested
@@ -303,7 +515,9 @@ namespace BCU.AvaloniaUI.ViewModels
             get => _leftoverGroups;
             private set
             {
-                if (SetProperty(ref _leftoverGroups, value)) OnPropertyChanged(nameof(HasNoLeftovers));
+                if (!SetProperty(ref _leftoverGroups, value)) return;
+                OnPropertyChanged(nameof(HasNoLeftovers));
+                OnPropertyChanged(nameof(ShowsLeftoverSelection));
             }
         }
 
@@ -351,7 +565,27 @@ namespace BCU.AvaloniaUI.ViewModels
         }
 
         public bool CanRemoveLeftovers =>
-            SelectedLeftoverCount > 0 && (!NeedsLowConfidenceConfirmation || _lowConfidenceConfirmed);
+            !_isLeftoverPreview && SelectedLeftoverCount > 0 && (!NeedsLowConfidenceConfirmation || _lowConfidenceConfirmed);
+
+        /// <summary>The items follow a simulation. They are shown and none can be selected or deleted.</summary>
+        public bool IsLeftoverPreview
+        {
+            get => _isLeftoverPreview;
+            private set
+            {
+                if (!SetProperty(ref _isLeftoverPreview, value)) return;
+                OnPropertyChanged(nameof(CanSelectLeftovers));
+                OnPropertyChanged(nameof(ShowsLeftoverSelection));
+                OnPropertyChanged(nameof(Title));
+                OnPropertyChanged(nameof(CancelText));
+                RaiseCommands();
+            }
+        }
+
+        public bool CanSelectLeftovers => _step == FlowStep.Leftovers && !_isLeftoverPreview;
+
+        /// <summary>The commands that select items are shown: there are items and they can be selected.</summary>
+        public bool ShowsLeftoverSelection => CanSelectLeftovers && !HasNoLeftovers;
 
         public string RemoveLeftoversText => string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_Delete, SelectedLeftoverCount);
 
@@ -386,27 +620,91 @@ namespace BCU.AvaloniaUI.ViewModels
             _applications = applications.ToList();
             _preferQuiet = preferQuiet;
             OnPropertyChanged(nameof(PreferQuiet));
+
+            // Without the rights for a real uninstall the flow still opens: a simulation changes nothing.
+            _realRunBlockedReason = _service.GetUnavailableReason();
+            _simulate = _realRunBlockedReason != null;
+            foreach (var name in OptionProperties) OnPropertyChanged(name);
+
             BuildPlan();
             Step = FlowStep.Confirm;
         }
 
+        private static readonly string[] OptionProperties =
+        {
+            nameof(Simulate), nameof(CanChangeSimulate), nameof(IsSimulationOnly), nameof(SimulationOnlyText), nameof(StartText),
+            nameof(CreateRestorePoint), nameof(CheckRunningProcesses), nameof(StoreAllUsers), nameof(StoreCurrentUser),
+            nameof(StoreDeprovision), nameof(RunCommands), nameof(PreCommandsText), nameof(PostCommandsText)
+        };
+
         private void BuildPlan()
         {
-            _plan = _service!.CreatePlan(_applications, _preferQuiet);
+            // A check for running programs describes the plan that it was made for
+            _planVersion++;
+            ClearRunningProcessWarning();
+            _plan = _service!.CreatePlan(_applications, CurrentOptions());
             PlanRows = _plan.Items.Select(x => new PlanRowViewModel(x)).ToList();
+        }
+
+        /// <summary>
+        ///     Looks for running programs when the choice is on and the user did not confirm a warning.
+        /// </summary>
+        /// <returns>True when the run can start now.</returns>
+        private async Task<bool> CheckRunningProcessesAsync(UninstallPlan plan)
+        {
+            if (!_checkRunningProcesses || _runningProcessesAcknowledged) return true;
+
+            var version = _planVersion;
+            IReadOnlyList<RunningProcessInfo> found = Array.Empty<RunningProcessInfo>();
+            string? failure = null;
+            IsCheckingProcesses = true;
+            try
+            {
+                found = await _service!.FindRunningProcessesAsync(plan, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                failure = ex.Message;
+            }
+            finally
+            {
+                IsCheckingProcesses = false;
+            }
+
+            // The flow was closed or the list changed while the check ran
+            if (_step != FlowStep.Confirm || version != _planVersion) return false;
+            if (failure == null && found.Count == 0)
+            {
+                ClearRunningProcessWarning();
+                return true;
+            }
+
+            RunningProcessesAcknowledged = false;
+            RunningProcesses = found.Select(x => new RunningProcessRowViewModel(x)).ToList();
+            RunningProcessText = failure != null
+                ? string.Format(CultureInfo.CurrentCulture, Strings.Confirm_ProcessCheckFailed, failure)
+                : string.Format(CultureInfo.CurrentCulture, Strings.Confirm_ProcessesFound, found.Count);
+            HasRunningProcessWarning = true;
+            return false;
         }
 
         public async Task StartAsync()
         {
-            if (_step != FlowStep.Confirm || _plan == null || RunnableCount == 0) return;
+            if (_step != FlowStep.Confirm || _plan == null || RunnableCount == 0 || _isCheckingProcesses) return;
 
-            var plan = _plan;
+            // The rows that the user confirmed, with the options as they are now
+            var plan = new UninstallPlan(_plan.Items, CurrentOptions());
+            if (!await CheckRunningProcessesAsync(plan)) return;
+
             var cancellation = BeginStep();
+            IsSimulatedRun = plan.Options.Simulate;
+            RunNotes = Array.Empty<string>();
             StatusRows = plan.Items.Select(x => new StatusRowViewModel(InitialStatus(x))).ToList();
             ProgressText = RunProgress();
             Message = string.Empty;
             // The list of applications is read again after the flow, also when the run fails half way.
-            _machineChanged = true;
+            // A simulation changes nothing.
+            if (!plan.Options.Simulate) _machineChanged = true;
             Step = FlowStep.Running;
 
             try
@@ -420,6 +718,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 var result = await _service!.RunAsync(plan, progress, cancellation.Token);
 
                 _runResult = result;
+                RunNotes = result.Notes;
                 ApplyStatuses(result.Items);
                 ProgressText = ResultsSummary(result);
                 Message = result.Cancelled ? Strings.Results_Cancelled : string.Empty;
@@ -488,6 +787,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private void ShowLeftovers(LeftoverScanResult scan)
         {
             _scanResult = scan;
+            IsLeftoverPreview = scan.IsPreview;
 
             // A scan with a problem offers nothing, whatever items it carries.
             var items = scan.Problem == null ? scan.Items : Array.Empty<LeftoverItem>();
@@ -498,7 +798,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 var groupRows = items.Where(x => x.Confidence == confidence)
                     .OrderBy(x => x.Application, StringComparer.CurrentCultureIgnoreCase)
                     .ThenBy(x => x.Path, StringComparer.CurrentCultureIgnoreCase)
-                    .Select(x => new LeftoverItemViewModel(x, OnLeftoverCheckedChanged))
+                    .Select(x => new LeftoverItemViewModel(x, OnLeftoverCheckedChanged, scan.IsPreview))
                     .ToList();
                 if (groupRows.Count == 0) continue;
                 groups.Add(new LeftoverGroupViewModel(confidence, groupRows));
@@ -509,9 +809,9 @@ namespace BCU.AvaloniaUI.ViewModels
             OnPropertyChanged(nameof(LeftoverItems));
             LeftoverGroups = groups;
             LeftoverNotes = scan.Notes;
-            Message = scan.Problem ?? string.Empty;
+            Message = scan.Problem ?? (scan.IsPreview ? Strings.Leftovers_PreviewNote : string.Empty);
             ProgressText = string.Empty;
-            SelectLeftovers(DefaultSelectionLevel);
+            SelectLeftovers(scan.IsPreview ? null : DefaultSelectionLevel);
             Step = FlowStep.Leftovers;
         }
 
@@ -563,7 +863,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public async Task RemoveLeftoversAsync()
         {
-            if (_step != FlowStep.Leftovers || _scanResult == null) return;
+            if (_step != FlowStep.Leftovers || _scanResult == null || _scanResult.IsPreview) return;
 
             var scan = _scanResult;
             var selected = _leftoverItems.Where(x => x.IsChecked && x.CanSelect).Select(x => x.Item).ToList();
@@ -664,6 +964,21 @@ namespace BCU.AvaloniaUI.ViewModels
             _runResult = null;
             _scanResult = null;
             _machineChanged = false;
+            _planVersion++;
+            _realRunBlockedReason = null;
+            _simulate = false;
+            _createRestorePoint = false;
+            _checkRunningProcesses = true;
+            _storeAllUsers = false;
+            _storeDeprovision = false;
+            _runCommands = false;
+            _preCommandsText = string.Empty;
+            _postCommandsText = string.Empty;
+            foreach (var name in OptionProperties) OnPropertyChanged(name);
+            ClearRunningProcessWarning();
+            RunNotes = Array.Empty<string>();
+            IsSimulatedRun = false;
+            IsLeftoverPreview = false;
             _leftoverItems = Array.Empty<LeftoverItemViewModel>();
             OnPropertyChanged(nameof(LeftoverItems));
             PlanRows = Array.Empty<PlanRowViewModel>();
