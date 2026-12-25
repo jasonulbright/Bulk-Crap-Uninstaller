@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using BCU.AvaloniaUI.Models;
+using BCU.AvaloniaUI.Properties;
+using Klocman.Localising;
+using Klocman.Tools;
+using UninstallTools;
+using UninstallTools.Factory;
+
+namespace BCU.AvaloniaUI.Services
+{
+    /// <summary>
+    ///     Reads the installed applications with the UninstallTools engine. It only reads: it starts no uninstaller
+    ///     and removes nothing.
+    /// </summary>
+    public sealed class EngineApplicationSource : IApplicationSource
+    {
+        private readonly bool _checkCertificates;
+
+        /// <param name="checkCertificates">
+        ///     Read and verify the certificate of each uninstaller after the scan. Without it every registered
+        ///     application has the state <see cref="CertificateState.NoCertificate" />.
+        /// </param>
+        public EngineApplicationSource(bool checkCertificates = true)
+        {
+            _checkCertificates = checkCertificates;
+        }
+
+        public Task<ApplicationScanResult> GetApplicationsAsync(IProgress<string>? progress, CancellationToken cancellationToken)
+        {
+            return Task.Run(() => Scan(progress, cancellationToken), cancellationToken);
+        }
+
+        private ApplicationScanResult Scan(IProgress<string>? progress, CancellationToken cancellationToken)
+        {
+            // The default reporter of the engine opens a Windows Forms dialog. Errors of a scan go to the trace output instead.
+            UninstallToolsGlobalConfig.SuppressDialogs = true;
+            UninstallToolsGlobalConfig.ErrorReporter = new TraceErrorReporter();
+
+            var failures = new List<FactoryFailure>();
+            var entries = ApplicationUninstallerFactory.GetUninstallerEntries(report =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                progress?.Report(DescribeProgress(report));
+            }, failures);
+
+            foreach (var failure in failures)
+                Trace.WriteLine("Application source failed: " + failure.Source + ": " + failure.Error);
+
+            var result = new List<ApplicationInfo>(entries.Count);
+            for (var i = 0; i < entries.Count; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var entry = entries[i];
+
+                bool? certificateValid = null;
+                var checkFailed = false;
+                if (_checkCertificates && NeedsCertificate(entry))
+                {
+                    progress?.Report(string.Format(Strings.Status_CheckingCertificates, i + 1, entries.Count));
+                    try
+                    {
+                        certificateValid = entry.IsCertificateValid(false);
+                    }
+                    catch (SystemException ex)
+                    {
+                        // A failed check is not the same as a missing certificate, so it gets its own state.
+                        checkFailed = true;
+                        Trace.WriteLine("Certificate check failed for " + entry.DisplayName + ": " + ex.Message);
+                    }
+                }
+
+                result.Add(Convert(entry, certificateValid, checkFailed));
+            }
+
+            return new ApplicationScanResult(result, failures.Select(x => x.Source).Distinct().ToList());
+        }
+
+        private static bool NeedsCertificate(ApplicationUninstallerEntry entry)
+        {
+            return entry.UninstallerKind != UninstallerType.StoreApp && !IsUnregistered(entry);
+        }
+
+        private static bool IsUnregistered(ApplicationUninstallerEntry entry)
+        {
+            return entry.IsOrphaned || !entry.IsRegistered;
+        }
+
+        private static string DescribeProgress(ListGenerationProgress report)
+        {
+            var inner = report.Inner?.Message;
+            return string.IsNullOrEmpty(inner) ? report.Message ?? string.Empty : report.Message + " - " + inner;
+        }
+
+        internal static CertificateState GetCertificateState(UninstallerType kind, bool unregistered, bool? certificateValid,
+            bool checkFailed = false)
+        {
+            if (kind == UninstallerType.StoreApp) return CertificateState.StoreApp;
+            if (unregistered) return CertificateState.Unregistered;
+            if (checkFailed) return CertificateState.CheckFailed;
+            if (!certificateValid.HasValue) return CertificateState.NoCertificate;
+            return certificateValid.Value ? CertificateState.Verified : CertificateState.Unverified;
+        }
+
+        private static ApplicationInfo Convert(ApplicationUninstallerEntry entry, bool? certificateValid, bool checkFailed)
+        {
+            var sizeKb = entry.EstimatedSize.GetKbSize();
+            return new ApplicationInfo
+            {
+                Name = entry.DisplayName ?? string.Empty,
+                Publisher = entry.Publisher ?? string.Empty,
+                Version = entry.DisplayVersion ?? string.Empty,
+                InstallDate = entry.InstallDate > DateTime.MinValue ? entry.InstallDate : null,
+                SizeBytes = sizeKb > 0 ? sizeKb * 1024 : 0,
+                Certificate = GetCertificateState(entry.UninstallerKind, IsUnregistered(entry), certificateValid, checkFailed),
+                UninstallerKind = entry.UninstallerKind.GetLocalisedName(),
+                QuietUninstallPossible = entry.QuietUninstallPossible,
+                IsSystemComponent = entry.SystemComponent,
+                IsProtected = entry.IsProtected,
+                IsTweak = entry.IsScriptTweak,
+                InstallLocation = entry.InstallLocation ?? string.Empty,
+                InstallSource = entry.InstallSource ?? string.Empty,
+                UninstallCommand = entry.UninstallString ?? string.Empty,
+                AboutUrl = entry.AboutUrl ?? string.Empty,
+                Architecture = entry.Is64Bit == MachineType.Unknown ? string.Empty : entry.Is64Bit.ToString(),
+                StartupEntryCount = entry.StartupEntries?.Count() ?? 0
+            };
+        }
+
+        private sealed class TraceErrorReporter : IErrorReporter
+        {
+            public void Report(Exception ex)
+            {
+                Trace.WriteLine("Engine error: " + ex);
+            }
+        }
+    }
+}
