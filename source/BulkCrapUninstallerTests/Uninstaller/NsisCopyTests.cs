@@ -20,16 +20,23 @@ namespace BulkCrapUninstallerTests.Uninstaller
     {
         private Func<ProcessStartInfo, Process> _starter;
         private readonly List<ProcessStartInfo> _started = [];
+        private Func<string> _copyRootGetter;
         private string _root;
+        private string _copyRoot;
 
-        private static string[] CopyFolders() =>
-            Directory.GetDirectories(Path.GetTempPath()).Where(x => Regex.IsMatch(Path.GetFileName(x), "^BCU[0-9a-f]{12}$")).ToArray();
+        // The copies go to a folder of this test, so that other test runs on the same PC do not change the result
+        private string[] CopyFolders() =>
+            Directory.GetDirectories(_copyRoot).Where(x => Regex.IsMatch(Path.GetFileName(x), "^BCU[0-9a-f]{12}$")).ToArray();
 
         [TestInitialize]
         public void Setup()
         {
             _root = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "nsis-copy", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_root);
+            _copyRoot = Path.Combine(_root, "temp");
+            Directory.CreateDirectory(_copyRoot);
+            _copyRootGetter = UninstallManager.NsisCopyRoot;
+            UninstallManager.NsisCopyRoot = () => _copyRoot;
 
             _starter = UninstallManager.ProcessStarter;
             UninstallManager.ProcessStarter = startInfo =>
@@ -48,6 +55,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
         public void Cleanup()
         {
             UninstallManager.ProcessStarter = _starter;
+            UninstallManager.NsisCopyRoot = _copyRootGetter;
             Directory.Delete(_root, true);
         }
 
@@ -220,7 +228,8 @@ namespace BulkCrapUninstallerTests.Uninstaller
 
             Assert.IsNull(NsisEntry("Fixture", uninstaller).RunUninstaller(false, true));
 
-            CollectionAssert.AreEquivalent(before, CopyFolders());
+            Assert.IsEmpty(before);
+            Assert.IsEmpty(CopyFolders());
             Assert.IsEmpty(_started);
         }
 
@@ -233,7 +242,8 @@ namespace BulkCrapUninstallerTests.Uninstaller
 
             Assert.ThrowsExactly<FileNotFoundException>(() => NsisEntry("Fixture", missing).RunUninstaller(false, false));
 
-            CollectionAssert.AreEquivalent(before, CopyFolders());
+            Assert.IsEmpty(before);
+            Assert.IsEmpty(CopyFolders());
         }
 
         [TestMethod]
@@ -243,7 +253,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
             Directory.CreateDirectory(inRoot);
             var wrongName = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "nsis-copy-keep-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(wrongName);
-            var own = Path.Combine(Path.GetTempPath(), "BCUfeedfacecafe");
+            var own = Path.Combine(_copyRoot, "BCUfeedfacecafe");
             Directory.CreateDirectory(own);
             File.WriteAllText(Path.Combine(own, "uninst.exe"), "x");
 
@@ -252,6 +262,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
                 Assert.IsFalse(UninstallManager.DeleteNsisCopyFolder(inRoot));
                 Assert.IsFalse(UninstallManager.DeleteNsisCopyFolder(wrongName));
                 Assert.IsFalse(UninstallManager.DeleteNsisCopyFolder(Path.GetTempPath()));
+                Assert.IsFalse(UninstallManager.DeleteNsisCopyFolder(_copyRoot));
                 Assert.IsFalse(UninstallManager.DeleteNsisCopyFolder(_root));
                 Assert.IsTrue(Directory.Exists(inRoot));
                 Assert.IsTrue(Directory.Exists(wrongName));

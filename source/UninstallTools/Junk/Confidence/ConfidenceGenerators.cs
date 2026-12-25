@@ -22,7 +22,7 @@ namespace UninstallTools.Junk.Confidence
             "launcher", "service", "services", "client", "server", "helper", "agent", "application", "applications",
             "program", "programs", "software", "tools", "runtime", "runtimes", "driver", "drivers", "config", "configuration",
             "settings", "plugin", "plugins", "player", "manager", "browser", "common", "shared", "support", "framework",
-            "games", "game", "apps", "app", "data", "utilities", "utility", "files", "file"
+            "games", "game", "apps", "app", "data", "utilities", "utility", "files", "file", "version", "versions"
         };
 
         public static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, ApplicationUninstallerEntry applicationUninstallerEntry)
@@ -113,10 +113,14 @@ namespace UninstallTools.Junk.Confidence
                 if (trimmedProductName.Length <= 4)
                     return -1;
 
-                var trimmedResult = Sift4.SimplestDistance(trimmedProductName, str, 1);
+                // A generic word that is left, like "version" or "launcher", is not a product name
+                if (!GenericNames.Contains(trimmedProductName))
+                {
+                    var trimmedResult = Sift4.SimplestDistance(trimmedProductName, str, 1);
 
-                if (trimmedResult <= 1)
-                    return trimmedResult;
+                    if (trimmedResult <= 1)
+                        return trimmedResult;
+                }
             }
 
             var dirToName = str.Contains(productName);

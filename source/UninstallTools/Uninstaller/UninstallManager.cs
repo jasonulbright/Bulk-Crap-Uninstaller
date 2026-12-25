@@ -194,6 +194,11 @@ namespace UninstallTools.Uninstaller
                     throw new NoWayToUninstallException();
                 }
 
+                // Checked here as well, so that no caller can start the deletion of a folder that is refused.
+                // A winget command does not delete the folder as a whole.
+                if (!usedWinget && SimpleDeleteGuard.GetRefusalReason(entry) is { } refusal)
+                    throw new NoWayToUninstallException(refusal);
+
                 if (startInfo != null)
                     ResolveBareWinget(startInfo, ExecutableResolver);
 
@@ -424,7 +429,7 @@ namespace UninstallTools.Uninstaller
             var originalDirectory = GetNsisOriginalDirectory(startInfo.FileName);
 
             // Every run gets its own folder, so that entries with similar names do not overwrite each other's copy
-            var copyFolder = Path.Combine(Path.GetTempPath(), NsisCopyFolderPrefix + Guid.NewGuid().ToString("N").Substring(0, 12));
+            var copyFolder = Path.Combine(NsisCopyRoot(), NsisCopyFolderPrefix + Guid.NewGuid().ToString("N").Substring(0, 12));
             var tempPath = Path.Combine(copyFolder, Path.GetFileName(startInfo.FileName));
             try
             {
@@ -444,6 +449,12 @@ namespace UninstallTools.Uninstaller
         }
 
         private const string NsisCopyFolderPrefix = "BCU";
+
+        /// <summary>
+        ///     The folder that holds the copy folders. Replaceable so that tests do not share the temporary folder
+        ///     with other processes.
+        /// </summary>
+        internal static Func<string> NsisCopyRoot { get; set; } = Path.GetTempPath;
 
         private static readonly Regex NsisCopyFolderName = new("^BCU[0-9a-f]{12}\\z", RegexOptions.CultureInvariant);
 
@@ -532,7 +543,7 @@ namespace UninstallTools.Uninstaller
                 var full = Path.GetFullPath(folder).TrimEnd('\\', '/');
                 var parent = Path.GetDirectoryName(full);
                 if (parent == null || !NsisCopyFolderName.IsMatch(Path.GetFileName(full)) ||
-                    !PathTools.PathsEqual(parent, Path.GetTempPath().TrimEnd('\\', '/')))
+                    !PathTools.PathsEqual(parent, NsisCopyRoot().TrimEnd('\\', '/')))
                     return false;
 
                 for (var attempt = 0; attempt < 10; attempt++)

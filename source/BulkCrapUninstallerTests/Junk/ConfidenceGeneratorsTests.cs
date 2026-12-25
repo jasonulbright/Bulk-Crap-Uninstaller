@@ -49,6 +49,45 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        [DataRow("versions")]
+        [DataRow("version")]
+        [DataRow("Versions")]
+        public void MatchStringToProductName_WordVersionLeftAfterPublisher_DoesNotMatchVersionFolder(string folderName)
+        {
+            // "Malwarebytes version 5.2.5.158" from "Malwarebytes" leaves only the word "version" as the product name
+            var entry = CreateEntry("Malwarebytes version 5.2.5.158", "Malwarebytes");
+
+            Assert.AreEqual(-1, ConfidenceGenerators.MatchStringToProductName(entry, folderName));
+        }
+
+        [TestMethod]
+        public void MatchStringToProductName_GenericWordLeftAfterPublisher_DoesNotMatchSimilarFolder()
+        {
+            var result = ConfidenceGenerators.MatchStringToProductName(CreateEntry("Contoso Launcher", "Contoso"), "launchers");
+
+            Assert.AreEqual(-1, result);
+        }
+
+        [TestMethod]
+        public void MatchStringToProductName_GenericWordLeftAfterPublisher_StillMatchesFullAndPublisherNames()
+        {
+            var entry = CreateEntry("Malwarebytes version 5.2.5.158", "Malwarebytes");
+
+            Assert.AreEqual(0, ConfidenceGenerators.MatchStringToProductName(entry, "Malwarebytes version"));
+            Assert.AreEqual(2, ConfidenceGenerators.MatchStringToProductName(entry, "Malwarebytes"));
+        }
+
+        [TestMethod]
+        public void DriveScannerConfidence_VersionsFolderOfOtherApplication_IsNotOffered()
+        {
+            var entry = CreateEntry("Malwarebytes version 5.2.5.158", "Malwarebytes");
+
+            var confidence = CommonDriveJunkScanner.GenerateConfidence("versions", @"C:\Users\tester\AppData\Roaming\.minecraft", entry, 1).ToList();
+
+            Assert.AreEqual(0, confidence.Count);
+        }
+
+        [TestMethod]
         [DataRow("Git", "git")]
         [DataRow("Tool", "tool")]
         public void MatchStringToProductName_NamesOfFourCharactersOrLess_DoNotMatch(string productName, string folderName)

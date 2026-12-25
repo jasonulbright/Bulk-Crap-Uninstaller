@@ -15,13 +15,14 @@ namespace UninstallTools.Factory.InfoAdders
     public class AppExecutablesSearcher : IMissingInfoAdder
     {
         internal static readonly string[] BinaryDirectoryNames;
+        private static readonly string[] BinaryDirectoryPrefixes = { "bin", "binaries", "program", "client", "app", "application", "win", "win7", "win8", "win81", "win10" };
 
         static AppExecutablesSearcher()
         {
             var postfixes = new List<string> {"arm64", "aarch64", "32", "64", "x32", "x64", "x86", "x86-64", "ia32", "ia64", "ia-32", "ia-64" };
             var connectors = new[] { "-", "_", " ", "." };
             postfixes.AddRange(connectors.SelectMany(c => postfixes.Select(p => c + p)).ToList());
-            var prefixes = new[] { "bin", "binaries", "program", "client", "app", "application", "win", "win7", "win8", "win81", "win10" };
+            var prefixes = BinaryDirectoryPrefixes;
 
             var names = new List<string>();
             names.AddRange(prefixes);
@@ -93,6 +94,29 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 return false;
             }
+        }
+
+        /// <summary>
+        /// True for a folder name that only starts like a folder for binaries and continues as another word,
+        /// like "WinMergePortable" or "ClientForMail". Such a folder can be an application of its own.
+        /// False for names like "bin", "x64", "app-1.2.3" or "Programs".
+        /// </summary>
+        internal static bool IsSeparateApplicationName(string directoryName)
+        {
+            if (string.IsNullOrEmpty(directoryName)
+                || BinaryDirectoryNames.Contains(directoryName, StringComparer.OrdinalIgnoreCase))
+                return false;
+
+            var prefix = BinaryDirectoryPrefixes
+                .Where(x => directoryName.StartsWith(x, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(x => x.Length)
+                .FirstOrDefault();
+            if (prefix == null)
+                return false;
+
+            var rest = directoryName.Substring(prefix.Length);
+            return rest.Length >= 2 && char.IsLetter(rest[0])
+                   && !BinaryDirectoryNames.Contains(rest, StringComparer.OrdinalIgnoreCase);
         }
 
         private static IEnumerable<FileInfo> GetExecutables(DirectoryInfo directory)
