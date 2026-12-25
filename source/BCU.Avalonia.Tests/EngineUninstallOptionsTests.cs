@@ -723,6 +723,47 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        [DataRow(0, true)]
+        [DataRow(1058, false)]
+        [DataRow(1, false)]
+        [DataRow(-1, false)]
+        public void Only_the_status_zero_of_Windows_is_a_restore_point(int status, bool expected)
+        {
+            Assert.AreEqual(expected, SystemRestorePoints.IsSuccess(status));
+        }
+
+        [TestMethod]
+        public void A_command_starts_its_resolved_program_without_the_shell()
+        {
+            var info = ExternalCommandRunner.CreateStartInfo("cmd /c exit 0");
+
+            Assert.IsFalse(info.UseShellExecute);
+            Assert.AreEqual(System.IO.Path.Combine(Environment.SystemDirectory, "cmd.exe"), info.FileName, true);
+            Assert.AreEqual("/c exit 0", info.Arguments.Trim());
+        }
+
+        [TestMethod]
+        public void A_document_is_not_opened_by_its_file_association()
+        {
+            var folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "bcu-fixtures", "avalonia-commands", Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(folder);
+            try
+            {
+                var document = System.IO.Path.Combine(folder, "notes.txt");
+                System.IO.File.WriteAllText(document, "text");
+
+                Assert.IsFalse(ExternalCommandRunner.CreateStartInfo("\"" + document + "\"").UseShellExecute);
+                var reason = ExternalCommandRunner.Run("\"" + document + "\"", CancellationToken.None);
+
+                Assert.IsFalse(string.IsNullOrEmpty(reason), "a document counted as a command that ran");
+            }
+            finally
+            {
+                System.IO.Directory.Delete(folder, true);
+            }
+        }
+
+        [TestMethod]
         public void The_process_list_holds_this_process_with_its_main_file()
         {
             var own = RunningProcessCheck.ListProcesses().Single(x => x.Id == Environment.ProcessId);

@@ -40,8 +40,14 @@ namespace BCU.AvaloniaUI.Services
 
         public bool TryBegin(string description, out long id)
         {
-            return SysRestore.StartRestore(description, out id, CreationFrequencyMinutes) >= 0;
+            return IsSuccess(SysRestore.StartRestore(description, out id, CreationFrequencyMinutes));
         }
+
+        /// <summary>
+        ///     Only the status 0 is a restore point. A positive status is an error code of Windows, for example
+        ///     1058 when the service is disabled. A negative status is a failure of the call.
+        /// </summary>
+        internal static bool IsSuccess(int status) => status == 0;
 
         public void End(long id) => SysRestore.EndRestore(id);
     }
@@ -148,11 +154,8 @@ namespace BCU.AvaloniaUI.Services
         {
             try
             {
-                var command = ProcessTools.SeparateArgsFromCommand(commandLine);
-                command.FileName = ExternalCommands.ResolveFile(command.FileName) ?? throw new IOException(Strings.Commands_FileNotFound);
-
-                using var process = Process.Start(command.ToProcessStartInfo());
-                if (process == null) return null;
+                using var process = Process.Start(CreateStartInfo(commandLine));
+                if (process == null) return Strings.Commands_NotStarted;
 
                 while (!process.WaitForExit(200))
                 {
@@ -165,6 +168,18 @@ namespace BCU.AvaloniaUI.Services
             {
                 return ex.Message;
             }
+        }
+
+        /// <summary>
+        ///     The start data of a command. The shell is not used: only a program file starts, and a document is
+        ///     never opened by its file association.
+        /// </summary>
+        /// <exception cref="IOException">The program of the command was not found.</exception>
+        internal static ProcessStartInfo CreateStartInfo(string commandLine)
+        {
+            var command = ProcessTools.SeparateArgsFromCommand(commandLine);
+            var file = ExternalCommands.ResolveFile(command.FileName) ?? throw new IOException(Strings.Commands_FileNotFound);
+            return new ProcessStartInfo(file, command.Arguments ?? string.Empty) { UseShellExecute = false };
         }
     }
 

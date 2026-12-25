@@ -2120,5 +2120,14 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("SizeMap_SummaryNone", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows did not start the command..
+        /// </summary>
+        public static string Commands_NotStarted {
+            get {
+                return ResourceManager.GetString("Commands_NotStarted", resourceCulture);
+            }
+        }
     }
 }

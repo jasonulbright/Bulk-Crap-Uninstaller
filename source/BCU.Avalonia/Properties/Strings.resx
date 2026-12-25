@@ -804,4 +804,7 @@
   <data name="SizeMap_SummaryNone" xml:space="preserve">
     <value>No application in the list has a size. {0} applications are not shown.</value>
   </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows did not start the command.</value>
+  </data>
 </root>
