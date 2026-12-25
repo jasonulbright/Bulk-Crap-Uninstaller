@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!--
+			publish.bat and a test of the console help find the programs of a release by the text of the
+			OutputType element. This project is not part of a release, so the value comes from a property.
+		-->
+		<AvaloniaAppOutputType>WinExe</AvaloniaAppOutputType>
+		<OutputType>$(AvaloniaAppOutputType)</OutputType>
+		<RootNamespace>BCU.AvaloniaUI</RootNamespace>
+		<AssemblyName>BCU.Avalonia</AssemblyName>
+
+		<Product>Bulk Crap Uninstaller (Avalonia user interface)</Product>
+		<AssemblyTitle>Avalonia user interface for Bulk Crap Uninstaller</AssemblyTitle>
+		<ApplicationIcon>..\BulkCrapUninstaller\Resources\logo.ico</ApplicationIcon>
+
+		<!-- Runs without elevation. This build only reads the list of applications. -->
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+
+		<Nullable>enable</Nullable>
+		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+
+		<!-- Not part of a release yet: the solution publish and publish.bat skip this project. -->
+		<IsPublishable>false</IsPublishable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="BCU.Avalonia.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Directory.Build.props adds the shared helper code to every project. This project does not use it. -->
+		<Compile Remove="..\HelperTools\*.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" Version="11.3.24" />
+		<PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Update="Properties\Strings.Designer.cs">
+			<DesignTime>True</DesignTime>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Strings.resx</DependentUpon>
+		</Compile>
+		<EmbeddedResource Update="Properties\Strings.resx">
+			<Generator>PublicResXFileCodeGenerator</Generator>
+			<LastGenOutput>Strings.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+	</ItemGroup>
+</Project>

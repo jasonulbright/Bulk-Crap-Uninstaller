@@ -12,6 +12,7 @@ A second user interface on Avalonia, next to the Windows Forms one. The goal is 
 - Design study: `doc/design/avalonia-main-window/` on that branch.
 - Approach: a thin user interface over the existing `UninstallTools` engine. The engine, the safety rules and the console stay as they are.
 - First milestone: the main window with list, filters, selection, details and the uninstall and quiet uninstall actions.
+- Status: the project skeleton is on the branch (`source/BCU.Avalonia` and `source/BCU.Avalonia.Tests`). The main window has the search box, the quick filters, the program list, the details pane, the theme switch and the Mica or solid background switch. It reads the list of applications from the engine. The uninstall and quiet uninstall actions are not implemented: their buttons are disabled.
 
 ## Known gaps
 

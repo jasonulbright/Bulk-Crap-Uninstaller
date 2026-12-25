@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Search by name, publisher or version</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Search programs</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Select none</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Invert selection</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Uninstall quietly</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Not available yet in this preview</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Verified</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Unverified</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Unregistered</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Store apps</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Quick filters</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Verified</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Unverified</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Unregistered</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Store app</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>No certificate</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Certificate</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>No programs match the filters</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Show in list</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Hide published by Microsoft</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Show unregistered applications</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Show system components</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Show protected items</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Show tweaks</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Show Windows Store apps</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>List view</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Show items in groups</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Use system setting</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Mica background</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica needs Windows 11. The window uses a solid background when Mica is not available.</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Select a program to see its details</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Uninstaller</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Quiet mode</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Architecture</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Install source</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Uninstall command</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Supported</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Not available (interactive only)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>{0} startup entries</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Uninstall selected</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Uninstall ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Loading the list of programs</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>The list could not be loaded: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Ready. Some sources could not be read: {0}</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Checking certificates ({0} of {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>No uninstallers selected</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>{0} uninstallers selected, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>{0} uninstallers in total, {1}</value>
+  </data>
+</root>

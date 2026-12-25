@@ -21,6 +21,17 @@ The 76 rows come from `BCU-console list /F=json --quiet` on a Windows 11 test ma
 
 ## Status
 
-Design only. No Avalonia project exists yet. See `doc/roadmap.md`.
+The project skeleton exists: `source/BCU.Avalonia` (the application) and `source/BCU.Avalonia.Tests` (its tests). See `source/BCU.Avalonia/README.md` and `doc/roadmap.md`.
+
+Built from this mockup: the search box in the title bar, the quick filter chips, the program list with enclosed rounded rows and slim letter headers, the certificate badge, the "Show in list" switches, the details pane, the status bar, light and dark themes, Mica and solid backgrounds.
+
+Not built yet: the uninstall and quiet uninstall actions (the buttons are disabled), the search options, the size map, the "After uninstall" settings, and the Properties, Custom note, Settings and About commands.
+
+Differences from the mockup:
+
+- A fifth certificate state, "No certificate", for an uninstaller that has no certificate. The mockup has four states because its data came from a screenshot.
+- The list column is a card with an outline on all four sides. The title bar, the command bar and the status bar have no separator lines, so that no element has a border on one side only.
+- A click on a row shows its details. The check box of the row marks it for the next action.
+- The theme and background switches are in the left pane under "Appearance".
 
 Both themes are approved: light with Mica (default) and dark with Mica. The dark view is the same file with the theme set to dark.

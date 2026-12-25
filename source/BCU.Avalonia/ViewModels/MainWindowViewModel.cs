@@ -1,0 +1,429 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using BCU.AvaloniaUI.Models;
+using BCU.AvaloniaUI.Properties;
+using BCU.AvaloniaUI.Services;
+
+namespace BCU.AvaloniaUI.ViewModels
+{
+    public enum ThemeChoice
+    {
+        System = 0,
+        Light,
+        Dark
+    }
+
+    public sealed class ThemeOption
+    {
+        public ThemeOption(ThemeChoice value, string label)
+        {
+            Value = value;
+            Label = label;
+        }
+
+        public ThemeChoice Value { get; }
+        public string Label { get; }
+
+        public override string ToString() => Label;
+    }
+
+    public sealed class MainWindowViewModel : ObservableObject
+    {
+        private static readonly char[] SearchSeparators = { ' ', '\t' };
+
+        private readonly IApplicationSource _source;
+        private readonly RelayCommand _reloadCommand;
+        private readonly RelayCommand _selectAllCommand;
+        private readonly RelayCommand _selectNoneCommand;
+        private readonly RelayCommand _invertSelectionCommand;
+
+        private IReadOnlyList<ApplicationRowViewModel> _allRows = Array.Empty<ApplicationRowViewModel>();
+        private IReadOnlyList<ApplicationRowViewModel> _visibleRows = Array.Empty<ApplicationRowViewModel>();
+        private IReadOnlyList<ListEntryViewModel> _entries = Array.Empty<ListEntryViewModel>();
+        private CancellationTokenSource? _loadCancellation;
+        private bool _updatingChecks;
+
+        private string _searchText = string.Empty;
+        private FilterChipViewModel _activeChip;
+        private bool _hideMicrosoft;
+        private bool _showUnregistered = true;
+        private bool _showSystemComponents;
+        private bool _showProtected;
+        private bool _showTweaks = true;
+        private bool _showStoreApps = true;
+        private bool _showGroups = true;
+        private ListEntryViewModel? _selectedEntry;
+        private ApplicationRowViewModel? _current;
+        private bool _isLoading;
+        private string _statusText = Strings.Status_Ready;
+        private string _selectionText = Strings.Status_NoneSelected;
+        private string _totalText = string.Empty;
+        private string _uninstallButtonText = Strings.Details_UninstallSelected;
+        private ThemeOption _selectedTheme;
+        private bool _useMica = true;
+
+        public MainWindowViewModel(IApplicationSource source)
+        {
+            _source = source ?? throw new ArgumentNullException(nameof(source));
+
+            Chips = new[]
+            {
+                new FilterChipViewModel(null, Strings.Chip_All, SelectChip),
+                new FilterChipViewModel(CertificateState.Verified, Strings.Chip_Verified, SelectChip),
+                new FilterChipViewModel(CertificateState.Unverified, Strings.Chip_Unverified, SelectChip),
+                new FilterChipViewModel(CertificateState.Unregistered, Strings.Chip_Unregistered, SelectChip),
+                new FilterChipViewModel(CertificateState.StoreApp, Strings.Chip_StoreApps, SelectChip)
+            };
+            _activeChip = Chips[0];
+            _activeChip.IsActive = true;
+
+            ThemeOptions = new[]
+            {
+                new ThemeOption(ThemeChoice.System, Strings.Theme_System),
+                new ThemeOption(ThemeChoice.Light, Strings.Theme_Light),
+                new ThemeOption(ThemeChoice.Dark, Strings.Theme_Dark)
+            };
+            _selectedTheme = ThemeOptions[0];
+
+            _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading);
+            _selectAllCommand = new RelayCommand(() => SetChecks(_ => true), () => _visibleRows.Count > 0);
+            _selectNoneCommand = new RelayCommand(() => SetChecks(_ => false), () => _visibleRows.Count > 0);
+            _invertSelectionCommand = new RelayCommand(() => SetChecks(row => !row.IsChecked), () => _visibleRows.Count > 0);
+
+            // Uninstall actions are not implemented in this user interface yet. The commands never run.
+            UninstallCommand = new RelayCommand(() => { }, () => false);
+            UninstallQuietlyCommand = new RelayCommand(() => { }, () => false);
+
+            UpdateTexts();
+        }
+
+        public IReadOnlyList<FilterChipViewModel> Chips { get; }
+        public IReadOnlyList<ThemeOption> ThemeOptions { get; }
+
+        public ICommand ReloadCommand => _reloadCommand;
+        public ICommand SelectAllCommand => _selectAllCommand;
+        public ICommand SelectNoneCommand => _selectNoneCommand;
+        public ICommand InvertSelectionCommand => _invertSelectionCommand;
+        public ICommand UninstallCommand { get; }
+        public ICommand UninstallQuietlyCommand { get; }
+
+        /// <summary>The lines of the program list in display order: group headers and applications.</summary>
+        public IReadOnlyList<ListEntryViewModel> Entries
+        {
+            get => _entries;
+            private set
+            {
+                if (SetProperty(ref _entries, value)) OnPropertyChanged(nameof(IsListEmpty));
+            }
+        }
+
+        /// <summary>The applications that pass all filters, in display order.</summary>
+        public IReadOnlyList<ApplicationRowViewModel> VisibleRows => _visibleRows;
+
+        public bool IsListEmpty => _entries.Count == 0 && !IsLoading;
+
+        /// <summary>
+        ///     Text of the search box. Words are separated by spaces. An application is shown when its name,
+        ///     publisher or version contains one of the words or more.
+        /// </summary>
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (SetProperty(ref _searchText, value ?? string.Empty)) RebuildEntries();
+            }
+        }
+
+        public bool HideMicrosoft
+        {
+            get => _hideMicrosoft;
+            set { if (SetProperty(ref _hideMicrosoft, value)) RebuildEntries(); }
+        }
+
+        public bool ShowUnregistered
+        {
+            get => _showUnregistered;
+            set { if (SetProperty(ref _showUnregistered, value)) RebuildEntries(); }
+        }
+
+        public bool ShowSystemComponents
+        {
+            get => _showSystemComponents;
+            set { if (SetProperty(ref _showSystemComponents, value)) RebuildEntries(); }
+        }
+
+        public bool ShowProtected
+        {
+            get => _showProtected;
+            set { if (SetProperty(ref _showProtected, value)) RebuildEntries(); }
+        }
+
+        public bool ShowTweaks
+        {
+            get => _showTweaks;
+            set { if (SetProperty(ref _showTweaks, value)) RebuildEntries(); }
+        }
+
+        public bool ShowStoreApps
+        {
+            get => _showStoreApps;
+            set { if (SetProperty(ref _showStoreApps, value)) RebuildEntries(); }
+        }
+
+        /// <summary>Show a header with the first letter above each group of applications.</summary>
+        public bool ShowGroups
+        {
+            get => _showGroups;
+            set { if (SetProperty(ref _showGroups, value)) RebuildEntries(); }
+        }
+
+        /// <summary>The line that the list control has selected. A group header does not change <see cref="Current" />.</summary>
+        public ListEntryViewModel? SelectedEntry
+        {
+            get => _selectedEntry;
+            set
+            {
+                if (!SetProperty(ref _selectedEntry, value)) return;
+                if (value is ApplicationRowViewModel row) Current = row;
+            }
+        }
+
+        /// <summary>The application that the details pane shows.</summary>
+        public ApplicationRowViewModel? Current
+        {
+            get => _current;
+            private set
+            {
+                if (SetProperty(ref _current, value)) OnPropertyChanged(nameof(HasCurrent));
+            }
+        }
+
+        public bool HasCurrent => _current != null;
+
+        public bool IsLoading
+        {
+            get => _isLoading;
+            private set
+            {
+                if (!SetProperty(ref _isLoading, value)) return;
+                OnPropertyChanged(nameof(IsListEmpty));
+                _reloadCommand.RaiseCanExecuteChanged();
+            }
+        }
+
+        public string StatusText
+        {
+            get => _statusText;
+            private set => SetProperty(ref _statusText, value);
+        }
+
+        public string SelectionText
+        {
+            get => _selectionText;
+            private set => SetProperty(ref _selectionText, value);
+        }
+
+        public string TotalText
+        {
+            get => _totalText;
+            private set => SetProperty(ref _totalText, value);
+        }
+
+        public string UninstallButtonText
+        {
+            get => _uninstallButtonText;
+            private set => SetProperty(ref _uninstallButtonText, value);
+        }
+
+        public int CheckedCount => _allRows.Count(x => x.IsChecked);
+
+        public ThemeOption SelectedTheme
+        {
+            get => _selectedTheme;
+            set
+            {
+                // A list control sets null while its items change. The theme then stays as it is.
+                if (value != null) SetProperty(ref _selectedTheme, value);
+            }
+        }
+
+        /// <summary>Use the Mica window material where the system has it. False for a solid background.</summary>
+        public bool UseMica
+        {
+            get => _useMica;
+            set => SetProperty(ref _useMica, value);
+        }
+
+        public async Task ReloadAsync()
+        {
+            _loadCancellation?.Cancel();
+            var cancellation = new CancellationTokenSource();
+            _loadCancellation = cancellation;
+
+            IsLoading = true;
+            StatusText = Strings.Status_Loading;
+            try
+            {
+                var progress = new Progress<string>(text =>
+                {
+                    if (!cancellation.IsCancellationRequested && !string.IsNullOrEmpty(text)) StatusText = text;
+                });
+                var result = await _source.GetApplicationsAsync(progress, cancellation.Token);
+                if (cancellation.IsCancellationRequested) return;
+
+                // Progress reports are queued. Cancel first, so that a report that arrives late cannot replace the final status.
+                cancellation.Cancel();
+                SetApplications(result.Applications);
+                StatusText = result.FailedSources.Count == 0
+                    ? Strings.Status_Ready
+                    : string.Format(CultureInfo.CurrentCulture, Strings.Status_SourcesFailed, string.Join(", ", result.FailedSources));
+            }
+            catch (OperationCanceledException)
+            {
+                if (ReferenceEquals(_loadCancellation, cancellation)) StatusText = Strings.Status_Ready;
+            }
+            catch (Exception ex)
+            {
+                if (ReferenceEquals(_loadCancellation, cancellation))
+                    StatusText = string.Format(CultureInfo.CurrentCulture, Strings.Status_LoadFailed, ex.Message);
+            }
+            finally
+            {
+                if (ReferenceEquals(_loadCancellation, cancellation))
+                {
+                    _loadCancellation = null;
+                    IsLoading = false;
+                }
+                cancellation.Dispose();
+            }
+        }
+
+        private void SetApplications(IReadOnlyList<ApplicationInfo> applications)
+        {
+            _allRows = applications.Select(x => new ApplicationRowViewModel(x, OnRowCheckedChanged)).ToList();
+            Current = null;
+            RebuildEntries();
+        }
+
+        private void SelectChip(FilterChipViewModel chip)
+        {
+            if (ReferenceEquals(_activeChip, chip)) return;
+            _activeChip.IsActive = false;
+            _activeChip = chip;
+            chip.IsActive = true;
+            RebuildEntries();
+        }
+
+        private bool PassesShowOptions(ApplicationInfo info)
+        {
+            if (_hideMicrosoft && info.Publisher.Contains("Microsoft", StringComparison.OrdinalIgnoreCase)) return false;
+            if (!_showUnregistered && info.Certificate == CertificateState.Unregistered) return false;
+            if (!_showSystemComponents && info.IsSystemComponent) return false;
+            if (!_showProtected && info.IsProtected) return false;
+            if (!_showTweaks && info.IsTweak) return false;
+            if (!_showStoreApps && info.Certificate == CertificateState.StoreApp) return false;
+            return true;
+        }
+
+        private static bool PassesSearch(ApplicationInfo info, string[] words)
+        {
+            if (words.Length == 0) return true;
+            foreach (var word in words)
+            {
+                if (info.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase) ||
+                    info.Publisher.Contains(word, StringComparison.CurrentCultureIgnoreCase) ||
+                    info.Version.Contains(word, StringComparison.CurrentCultureIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        private void RebuildEntries()
+        {
+            var shown = _allRows.Where(x => PassesShowOptions(x.Info)).ToList();
+
+            foreach (var chip in Chips)
+                chip.Count = chip.State == null ? shown.Count : shown.Count(x => x.Certificate == chip.State.Value);
+
+            var words = _searchText.Split(SearchSeparators, StringSplitOptions.RemoveEmptyEntries);
+            var activeState = _activeChip.State;
+            var visible = shown
+                .Where(x => (activeState == null || x.Certificate == activeState.Value) && PassesSearch(x.Info, words))
+                .Select(x => (Row: x, Group: GroupKey.FromName(x.Name)));
+
+            // With groups the group is the first sort key. A name such as "(R) Tool" is in group R, but its
+            // text sorts before all letters, so a sort by name alone can split a group.
+            var sorted = (_showGroups
+                    ? visible.OrderBy(x => x.Group, GroupKey.Comparer).ThenBy(x => x.Row.Name, StringComparer.CurrentCultureIgnoreCase)
+                    : visible.OrderBy(x => x.Row.Name, StringComparer.CurrentCultureIgnoreCase))
+                .ToList();
+
+            var entries = new List<ListEntryViewModel>(sorted.Count + 32);
+            var rows = new List<ApplicationRowViewModel>(sorted.Count);
+            GroupKey? lastGroup = null;
+            foreach (var item in sorted)
+            {
+                if (_showGroups && (lastGroup == null || lastGroup.Value != item.Group))
+                {
+                    entries.Add(new GroupHeaderViewModel(item.Group.Title));
+                    lastGroup = item.Group;
+                }
+                entries.Add(item.Row);
+                rows.Add(item.Row);
+            }
+
+            _visibleRows = rows;
+            OnPropertyChanged(nameof(VisibleRows));
+            Entries = entries;
+
+            // The list control clears its selection when the lines change. Select the current application again if it is still shown.
+            SelectedEntry = _current != null && rows.Contains(_current) ? _current : null;
+
+            _selectAllCommand.RaiseCanExecuteChanged();
+            _selectNoneCommand.RaiseCanExecuteChanged();
+            _invertSelectionCommand.RaiseCanExecuteChanged();
+            UpdateTexts();
+        }
+
+        private void SetChecks(Func<ApplicationRowViewModel, bool> newValue)
+        {
+            _updatingChecks = true;
+            try
+            {
+                foreach (var row in _visibleRows)
+                    row.IsChecked = newValue(row);
+            }
+            finally
+            {
+                _updatingChecks = false;
+            }
+            UpdateTexts();
+        }
+
+        private void OnRowCheckedChanged(ApplicationRowViewModel row)
+        {
+            if (!_updatingChecks) UpdateTexts();
+        }
+
+        private void UpdateTexts()
+        {
+            var culture = CultureInfo.CurrentCulture;
+            var checkedRows = _allRows.Where(x => x.IsChecked).ToList();
+
+            SelectionText = checkedRows.Count == 0
+                ? Strings.Status_NoneSelected
+                : string.Format(culture, Strings.Status_Selected, checkedRows.Count, DisplayFormat.Size(checkedRows.Sum(x => x.Info.SizeBytes)));
+            TotalText = string.Format(culture, Strings.Status_Total, _allRows.Count, DisplayFormat.Size(_allRows.Sum(x => x.Info.SizeBytes)));
+            UninstallButtonText = checkedRows.Count == 0
+                ? Strings.Details_UninstallSelected
+                : string.Format(culture, Strings.Details_UninstallCount, checkedRows.Count);
+            OnPropertyChanged(nameof(CheckedCount));
+        }
+    }
+}

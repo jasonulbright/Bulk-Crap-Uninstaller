@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+		<RootNamespace>BCU.AvaloniaUI.Tests</RootNamespace>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<OutputPath>bin</OutputPath>
+		<Nullable>enable</Nullable>
+		<NoWarn>CA1707;CA1861</NoWarn>
+		<IsPublishable>false</IsPublishable>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="..\HelperTools\*.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\BCU.Avalonia\BCU.Avalonia.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Avalonia.Headless" Version="11.3.24" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+		<PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+	</ItemGroup>
+</Project>
