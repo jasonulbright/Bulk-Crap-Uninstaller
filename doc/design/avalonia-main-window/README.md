@@ -4,7 +4,7 @@ Design study for a cross-platform user interface on Avalonia. It recreates the m
 
 ## Files
 
-- `main-window.dc.html`: the mockup, one self-contained Design Component page (1440 x 900). It has a dark and a light theme, live search, quick filter chips, row selection, a details pane and a size map.
+- `main-window.dc.html`: the mockup, one self-contained Design Component page (1440 x 900). It has a light and a dark theme, a Mica (Windows 11 window material) or solid background, live search, quick filter chips, row selection, a details pane and a size map.
 
 ## Data
 
