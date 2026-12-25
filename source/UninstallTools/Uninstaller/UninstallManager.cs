@@ -14,6 +14,7 @@ using System.Threading;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Properties;
 using UninstallTools.Winget;
 
@@ -68,7 +69,7 @@ namespace UninstallTools.Uninstaller
         /// <param name="silentIfAvailable">Choose quiet uninstaller if it's available.</param>
         /// <param name="simulate">If true, nothing will actually be uninstalled</param>
         /// <param name="safeMode">
-        ///     If true, the uninstall command runs as it is registered. If false, a loud NSIS uninstaller runs
+        ///     If true, the uninstall command runs as it is registered. If false, an NSIS uninstaller that is loud or has only its silent switch runs
         ///     from a copy with the "_?=" argument, so that the process that BCU waits for is the one that
         ///     returns the real exit code. Use true for the retry after a normal run failed.
         /// </param>
@@ -106,6 +107,7 @@ namespace UninstallTools.Uninstaller
                 ProcessStartInfo startInfo = null;
                 string fallBack = null;
                 var runNsisFromCopy = false;
+                var keepCommandIfCopyFails = false;
 
                 if (allowWinget && entry.UninstallerKind == UninstallerType.Winget && !string.IsNullOrEmpty(entry.WingetProductCode))
                 {
@@ -130,6 +132,11 @@ namespace UninstallTools.Uninstaller
                             // Safe to minimize quiet command windows
                             startInfo.WindowStyle = ProcessWindowStyle.Minimized;
                         }
+
+                        // A silent NSIS uninstaller also starts a copy of itself and exits at once
+                        runNsisFromCopy = entry.UninstallerKind == UninstallerType.Nsis && !safeMode &&
+                                          IsNsisSilentSwitchOnly(startInfo.Arguments);
+                        keepCommandIfCopyFails = true;
                     }
                     catch (FormatException)
                     {
@@ -174,7 +181,21 @@ namespace UninstallTools.Uninstaller
                 if (startInfo != null)
                 {
                     startInfo.UseShellExecute = true;
-                    return StartAndCleanUpCopy(startInfo, runNsisFromCopy ? UpdateNsisStartInfo(startInfo) : null);
+                    string copyFolder = null;
+                    if (runNsisFromCopy)
+                    {
+                        try
+                        {
+                            copyFolder = UpdateNsisStartInfo(startInfo);
+                        }
+                        catch (Exception ex) when (keepCommandIfCopyFails &&
+                                                   ex is IOException or UnauthorizedAccessException)
+                        {
+                            // The quiet run has no retry of its own for this, so the registered command runs
+                            Trace.WriteLine("Could not copy the NSIS uninstaller: " + ex.Message);
+                        }
+                    }
+                    return StartAndCleanUpCopy(startInfo, copyFolder);
                 }
 
                 // Cant do shit, capt'n
@@ -331,10 +352,16 @@ namespace UninstallTools.Uninstaller
                 : parentDirectory.TrimEnd('\\');
         }
 
+        internal static bool IsNsisSilentSwitchOnly(string arguments)
+        {
+            return string.Equals(arguments?.Trim(), NsisQuietUninstallStringGenerator.SilentSwitch, StringComparison.Ordinal);
+        }
+
         internal static string UpdateNsisStartInfo(ProcessStartInfo startInfo)
         {
             var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));
-            if (!string.IsNullOrEmpty(startInfo.Arguments) // Only works reliably if uninstaller doesn't use any Arguments already.
+            var silent = IsNsisSilentSwitchOnly(startInfo.Arguments);
+            if ((!string.IsNullOrEmpty(startInfo.Arguments) && !silent) // Only works reliably if uninstaller doesn't use any other Arguments already.
                                                            // Filter out non-standard uninstallers that might pose problems
                 || !Path.GetFileNameWithoutExtension(startInfo.FileName).Contains("uninst", StringComparison.InvariantCultureIgnoreCase)
                 || (dirName != null && dirName.Equals("uninstall", StringComparison.InvariantCultureIgnoreCase)))
@@ -358,7 +385,8 @@ namespace UninstallTools.Uninstaller
                 throw;
             }
 
-            startInfo.Arguments = "_?=" + originalDirectory;
+            // NSIS needs "_?=" as the last argument and without quotes
+            startInfo.Arguments = (silent ? NsisQuietUninstallStringGenerator.SilentSwitch + " " : string.Empty) + "_?=" + originalDirectory;
             startInfo.FileName = tempPath;
             return copyFolder;
         }

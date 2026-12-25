@@ -8,6 +8,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- Run an NSIS uninstaller that has no registered quiet command with its own silent switch (`/S`) from a temporary copy with `_?=<folder>` as the last argument, instead of through the window automation. The process that is waited for is then the one that does the work and returns the real exit code. Before, a quiet console run (`/Q`) in a session without an interactive desktop ended as "Uninstaller timed out" and the program stayed installed. A registered quiet command that is only `/S` runs the same way. A command with other arguments is not changed.
 - Accept the console format as the next argument (`/F json`, `--format json`) instead of failing with `Unsupported format ""`, and treat `--help` and `-h` as `help` (exit 0) instead of exit 87.
 - Behavior change for scripts: `junk remove --dry-run` exited with 0 always. It now exits with the code the real run would give: 0, 2, 3 or 5 (5 when every item is protected). The help and doc/console.md say so.
 - Stop printing a stack trace to standard error for every junk command: the unavailable HomeGroup shell folder (Windows 11) is skipped quietly, and the "Attempt failed" message of skipped items goes to the trace output, which `--verbose` shows.
