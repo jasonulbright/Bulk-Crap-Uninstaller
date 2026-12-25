@@ -120,7 +120,7 @@
       "publisherPattern": "Microsoft Corporation*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "The report says %USERPROFILE%\\.vscode stays. Create the folder by hand after the install (the program creates it at the first start). Verify: uninstall /Q /U exits with 0, then record if 'BCU-console junk scan --app-name \"Microsoft Visual Studio Code\" --app-publisher \"Microsoft Corporation\"' offers %USERPROFILE%\\.vscode and %APPDATA%\\Code. A folder in the user profile root is outside the junk scan today."
+      "notes": "The report says %USERPROFILE%\\.vscode stays. Create the folder by hand after the install (the program creates it at the first start). Verify: uninstall /Q /U exits with 0, then record if 'BCU-console junk scan --app-name \"Microsoft Visual Studio Code\" --app-publisher \"Microsoft Corporation\"' offers %USERPROFILE%\\.vscode and %APPDATA%\\Code. A folder in the user profile root is outside the junk scan today. The scan must not end with exit code 87 only because other Microsoft applications are installed, and the Start Menu shortcut of the program must not be Protected as an item of another Microsoft application."
     },
     {
       "id": "clash-verge-rev",

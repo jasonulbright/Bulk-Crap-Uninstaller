@@ -25,6 +25,8 @@ namespace BCU_console
             public string Squashed;
             public string Canonical;
             public bool Generic;
+            // The text is only the vendor of Windows, which names no application
+            public bool VendorOnly;
             public ApplicationUninstallerEntry App;
         }
 
@@ -113,6 +115,7 @@ namespace BCU_console
                 Squashed = squashed,
                 Canonical = InstalledGuard.Canonical(text),
                 Generic = ConfidenceGenerators.IsGenericName(lower),
+                VendorOnly = InstalledGuard.IsPlatformVendorName(text),
                 App = app
             });
         }
@@ -159,8 +162,18 @@ namespace BCU_console
             if (sameFirstWord && first != null && _firstWords.TryGetValue(first, out var sameVendor))
                 return sameVendor;
 
+            var vendorOnly = InstalledGuard.IsPlatformVendorName(name);
             foreach (var probe in _probes)
             {
+                // "Microsoft Corporation" as publisher is no reason to take every name that starts with
+                // "Microsoft" as the name of that application. The vendor name alone still matches
+                if (probe.VendorOnly)
+                {
+                    if (vendorOnly)
+                        return probe.App;
+                    continue;
+                }
+
                 if (InstalledGuard.NameLooksLike(name, probe.Text))
                     return probe.App;
 

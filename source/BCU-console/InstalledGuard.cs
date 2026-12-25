@@ -160,25 +160,40 @@ namespace BCU_console
             return false;
         }
 
+        private const string PlatformVendor = "microsoft";
+
+        /// <summary>
+        ///     True for a name that is only the vendor of Windows: "Microsoft", "Microsoft Corporation". Every
+        ///     computer has applications of this publisher, and Windows keeps the items of all applications in
+        ///     folders and keys with this name ("SOFTWARE\Microsoft", "AppData\Roaming\Microsoft"). So the word
+        ///     alone names no application: "Microsoft Visual Studio Code" is not "Microsoft Edge".
+        /// </summary>
+        public static bool IsPlatformVendorName(string name) => Canonical(name) == PlatformVendor;
+
         /// <summary>
         ///     The installed application whose name, publisher or install folder name overlaps the given name or
         ///     publisher, or is tied to it by the matcher of the junk scanners. Null when there is none.
+        ///     A publisher that is only the vendor of Windows ties nothing: see <see cref="IsPlatformVendorName" />.
+        ///     A given name that is only that vendor still matches every application of the vendor.
         /// </summary>
         public static ApplicationUninstallerEntry FindConflictingApplication(string name, string publisher,
             IEnumerable<ApplicationUninstallerEntry> installed)
         {
             var apps = installed as IList<ApplicationUninstallerEntry> ?? installed.ToList();
+            var givenNames = IsPlatformVendorName(publisher) ? new[] { name } : new[] { name, publisher };
             foreach (var app in apps)
             {
-                foreach (var given in new[] { name, publisher })
+                foreach (var given in givenNames)
                 {
-                    if (NamesOverlap(given, app.DisplayName) || NamesOverlap(given, app.Publisher))
+                    if (NamesOverlap(given, app.DisplayName))
+                        return app;
+                    if ((!IsPlatformVendorName(app.Publisher) || IsPlatformVendorName(given)) && NamesOverlap(given, app.Publisher))
                         return app;
                 }
             }
 
             var index = new InstalledIndex(apps);
-            foreach (var given in new[] { name, publisher })
+            foreach (var given in givenNames)
             {
                 var owner = index.FindOwner(given, sameFirstWord: false);
                 if (owner != null)
@@ -242,19 +257,20 @@ namespace BCU_console
             if (resolved == null)
                 return false;
 
-            foreach (var root in NameRoots)
-            {
-                if (!resolved.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase))
-                    continue;
+            // The deepest root decides: the Start Menu is inside AppData\Roaming\Microsoft, and a shortcut in it
+            // is not an item of an application or a publisher named Microsoft
+            var root = NameRoots.Where(r => resolved.StartsWith(r + "\\", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(r => r.Length).FirstOrDefault();
+            if (root == null)
+                return false;
 
-                var first = resolved.Substring(root.Length + 1).Split('\\')[0];
-                foreach (var app in installed)
+            var first = resolved.Substring(root.Length + 1).Split('\\')[0];
+            foreach (var app in installed)
+            {
+                if (NameLooksLike(first, app.DisplayName) || NameLooksLike(first, app.Publisher))
                 {
-                    if (NameLooksLike(first, app.DisplayName) || NameLooksLike(first, app.Publisher))
-                    {
-                        owner = app.DisplayName;
-                        return true;
-                    }
+                    owner = app.DisplayName;
+                    return true;
                 }
             }
             return false;
@@ -361,7 +377,11 @@ namespace BCU_console
             var result = new List<string>();
             string previous = null;
             var belowSharedClass = false;
-            foreach (var part in keyPath.Split('\\', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()))
+            // "Microsoft", "Windows" and "Windows NT" at the top of the software hive hold the items of every
+            // application, so they name no owner
+            IEnumerable<string> parts = ApplicationListEntry(keyPath) ?? WindowsKeyParts(keyPath, out _)
+                                        ?? keyPath.Split('\\', StringSplitOptions.RemoveEmptyEntries);
+            foreach (var part in parts.Select(x => x.Trim()))
             {
                 if (part.Length == 0)
                     continue;
@@ -656,6 +676,97 @@ namespace BCU_console
 
         // --- registry
 
+        private static readonly HashSet<string> WindowsKeyNames = new(StringComparer.OrdinalIgnoreCase) { "Windows", "Windows NT" };
+
+        /// <summary>
+        ///     For a key at or below "SOFTWARE\Microsoft": the keys below the container that Windows shares between
+        ///     all applications. The container is "Microsoft", "Microsoft\Windows", "Microsoft\Windows NT", or one of
+        ///     the last two with "CurrentVersion". Null for every other key. An empty array for the container itself.
+        /// </summary>
+        /// <param name="isMicrosoftProductKey">
+        ///     True when the container is "Microsoft" alone: the first returned key is then the key of a
+        ///     Microsoft product or of a part of Windows ("Edge", "Office", "Tracing").
+        /// </param>
+        internal static string[] WindowsKeyParts(string keyPath, out bool isMicrosoftProductKey)
+        {
+            isMicrosoftProductKey = false;
+            var segments = SoftwareSegments(keyPath);
+            if (segments == null || segments.Length == 0 || !segments[0].Trim().Equals("Microsoft", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            var container = 1;
+            if (segments.Length > 1 && WindowsKeyNames.Contains(segments[1].Trim()))
+            {
+                container = 2;
+                if (segments.Length > 2 && segments[2].Trim().Equals("CurrentVersion", StringComparison.OrdinalIgnoreCase))
+                    container = 3;
+            }
+
+            isMicrosoftProductKey = container == 1;
+            return segments.Skip(container).ToArray();
+        }
+
+        /// <summary>
+        ///     The keys below "SOFTWARE\Microsoft" in which Windows records data of other applications. An item
+        ///     below one of them can be the leftover of an application of any publisher. Every other key below
+        ///     "SOFTWARE\Microsoft" belongs to Windows or to a Microsoft product.
+        /// </summary>
+        private static readonly string[][] ApplicationLists = new[]
+        {
+            @"Tracing",
+            @"RADAR\HeapLeakDetection\DiagnosedApplications",
+            @"Shared Tools\MSConfig\startupreg",
+            @"Shared Tools\MSConfig\startupfolder",
+            @"Internet Explorer\LowRegistry\Audio\PolicyConfig\PropertyStore",
+            @"Windows\Windows Error Reporting\LocalDumps",
+            @"Windows\CurrentVersion\App Paths",
+            @"Windows\CurrentVersion\Uninstall",
+            @"Windows\CurrentVersion\Run",
+            @"Windows\CurrentVersion\RunOnce",
+            @"Windows\CurrentVersion\Installer\Folders",
+            @"Windows\CurrentVersion\Installer\UserData",
+            @"Windows\CurrentVersion\Explorer\StartupApproved",
+            @"Windows\CurrentVersion\Explorer\UserAssist",
+            @"Windows\CurrentVersion\Explorer\FileExts",
+            @"Windows\CurrentVersion\Explorer\Browser Helper Objects",
+            @"Windows NT\CurrentVersion\Image File Execution Options",
+            @"Windows NT\CurrentVersion\AppCompatFlags"
+        }.Select(x => x.Split('\\')).ToArray();
+
+        /// <summary>
+        ///     For a key at or below one of the <see cref="ApplicationLists" />: the keys below the list. An empty
+        ///     array for the list itself. Null for every other key.
+        /// </summary>
+        internal static string[] ApplicationListEntry(string keyPath)
+        {
+            var segments = SoftwareSegments(keyPath);
+            if (segments == null || segments.Length < 2 || !segments[0].Trim().Equals("Microsoft", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            foreach (var list in ApplicationLists)
+            {
+                if (segments.Length > list.Length &&
+                    !list.Where((name, i) => !name.Equals(segments[i + 1].Trim(), StringComparison.OrdinalIgnoreCase)).Any())
+                    return segments.Skip(list.Length + 1).ToArray();
+            }
+            return null;
+        }
+
+        /// <summary>
+        ///     True for an item at or below "SOFTWARE\Microsoft" that is not an entry of one of the
+        ///     <see cref="ApplicationLists" />. Such an item belongs to Windows or to a Microsoft product
+        ///     ("SMS\Mobile Client", "Office\16.0", "Windows NT\CurrentVersion\Winlogon") and is never the leftover
+        ///     of another application. A list itself is such an item. A key below a list, and a value in or below
+        ///     a list, is not.
+        /// </summary>
+        public static bool IsSharedWindowsKey(string keyPath, bool isValue = false)
+        {
+            if (WindowsKeyParts(keyPath, out _) == null)
+                return false;
+            var entry = ApplicationListEntry(keyPath);
+            return entry == null || (entry.Length == 0 && !isValue);
+        }
+
         /// <summary>
         ///     The part of a registry path below HKLM\SOFTWARE or HKCU\SOFTWARE (and Wow6432Node), split in keys.
         ///     Null for a key outside the software hives.
@@ -686,6 +797,32 @@ namespace BCU_console
             var segments = SoftwareSegments(keyPath);
             if (segments == null || segments.Length == 0)
                 return false;
+
+            // The names of an entry of a list of Windows decide, not a vendor and product layout
+            if (ApplicationListEntry(keyPath) != null)
+                return false;
+
+            var windowsParts = WindowsKeyParts(keyPath, out var isMicrosoftProductKey);
+            if (windowsParts != null)
+            {
+                // Below "Microsoft\Windows" there is no vendor and product layout: the names of the item decide.
+                // "Microsoft\<Product>" is the product key of an application with that name ("Microsoft Edge").
+                // The publisher is not compared: every key here is a key of the publisher Microsoft
+                if (!isMicrosoftProductKey || windowsParts.Length == 0)
+                    return false;
+
+                var product = windowsParts[0];
+                foreach (var app in installed)
+                {
+                    if (NameLooksLike(product, app.DisplayName) || NameLooksLike(segments[0] + " " + product, app.DisplayName) ||
+                        (!IsPlatformVendorName(app.Publisher) && NameLooksLike(product, app.Publisher)))
+                    {
+                        owner = app.DisplayName;
+                        return true;
+                    }
+                }
+                return false;
+            }
 
             // Vendor\Product is the usual layout, so the first two keys name the application
             var named = segments.Take(2).ToList();

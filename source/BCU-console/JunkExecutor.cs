@@ -77,6 +77,12 @@ namespace BCU_console
                 return reason != null;
             }
 
+            if (junk is RegistryKeyJunk keyJunk && InstalledGuard.IsSharedWindowsKey(keyJunk.FullRegKeyPath, junk is RegistryValueJunk))
+            {
+                reason = "is a key of Windows or of a Microsoft product";
+                return true;
+            }
+
             if (junk is not FileSystemJunk fileJunk || fileJunk.Path == null)
                 return false;
 
