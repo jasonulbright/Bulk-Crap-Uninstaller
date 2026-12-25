@@ -8,8 +8,9 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Xml;
+using System.Xml.Serialization;
 using Klocman.Extensions;
-using Klocman.Tools;
 
 namespace UninstallTools.Factory
 {
@@ -66,7 +67,9 @@ namespace UninstallTools.Factory
         {
             try
             {
-                var result = SerializationTools.DeserializeFromXml<List<CacheEntry>>(Filename);
+                List<CacheEntry> result;
+                using (var reader = XmlReader.Create(Filename, new XmlReaderSettings { CheckCharacters = false }))
+                    result = (List<CacheEntry>)new XmlSerializer(typeof(List<CacheEntry>)).Deserialize(reader);
 
                 Cache.Clear();
 
@@ -93,10 +96,27 @@ namespace UninstallTools.Factory
 
         public void Save()
         {
-            SerializationTools.SerializeToXml(Filename, Cache.Select(x => new CacheEntry(
+            var entries = Cache.Select(x => new CacheEntry(
                 x.Value,
                 SerializeIcons && x.Value.IconBitmap != null ? SerializeIcon(x.Value.IconBitmap) : null))
-                .ToList());
+                .ToList();
+
+            // A failed write must not leave half of a file in place of the cache
+            var temporaryFilename = Filename + ".tmp";
+            try
+            {
+                // A registry value can hold a control character. The writer stores it as a character reference
+                // instead of failing, and the reader in Read accepts it.
+                using (var writer = XmlWriter.Create(temporaryFilename, new XmlWriterSettings { CheckCharacters = false, Indent = true }))
+                    new XmlSerializer(typeof(List<CacheEntry>)).Serialize(writer, entries);
+
+                File.Move(temporaryFilename, Filename, true);
+            }
+            finally
+            {
+                if (File.Exists(temporaryFilename))
+                    File.Delete(temporaryFilename);
+            }
         }
 
         public class CacheEntry
