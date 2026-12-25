@@ -256,6 +256,12 @@
   <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
     <value>A single search matched suspiciously many items, the match is probably too broad</value>
   </data>
+  <data name="ConfidencePart_ScheduledTaskStartsProgramOfApplication" xml:space="preserve">
+    <value>Scheduled task starts a program in the install location of the application</value>
+  </data>
+  <data name="ConfidencePart_ScheduledTaskWorkingDirectoryOnly" xml:space="preserve">
+    <value>Only the working directory of the scheduled task is in a folder of the application</value>
+  </data>
   <data name="ConfidencePart_FolderNamedAfterUninstallKey" xml:space="preserve">
     <value>Folder is named after the uninstall key of the application</value>
   </data>

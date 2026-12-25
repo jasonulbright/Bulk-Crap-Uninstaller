@@ -295,6 +295,24 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Scheduled task starts a program in the install location of the application.
+        /// </summary>
+        internal static string ConfidencePart_ScheduledTaskStartsProgramOfApplication {
+            get {
+                return ResourceManager.GetString("ConfidencePart_ScheduledTaskStartsProgramOfApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the working directory of the scheduled task is in a folder of the application.
+        /// </summary>
+        internal static string ConfidencePart_ScheduledTaskWorkingDirectoryOnly {
+            get {
+                return ResourceManager.GetString("ConfidencePart_ScheduledTaskWorkingDirectoryOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Folder is named after the uninstall key of the application.
         /// </summary>
         internal static string ConfidencePart_FolderNamedAfterUninstallKey {

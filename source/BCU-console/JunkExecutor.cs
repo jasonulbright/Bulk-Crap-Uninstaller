@@ -66,10 +66,17 @@ namespace BCU_console
         /// <summary>
         ///     Last line of defence on top of the checks inside the junk scanners: never touch a drive root,
         ///     a Windows or known system folder, or this program's own folder, whatever the scanner returned.
+        ///     For a scheduled task: never a task of Windows or a task that starts a shared program of Windows.
         /// </summary>
         public static bool IsProtected(IJunkResult junk, out string reason)
         {
             reason = null;
+            if (junk is ScheduledTaskJunk taskJunk)
+            {
+                reason = ScheduledTaskRules.GetProtectionReason(taskJunk.TaskPath, taskJunk.Actions);
+                return reason != null;
+            }
+
             if (junk is not FileSystemJunk fileJunk || fileJunk.Path == null)
                 return false;
 
@@ -188,6 +195,14 @@ namespace BCU_console
                     return true;
                 }
 
+                if (junk is ScheduledTaskJunk task && task.Actions.Any(x =>
+                        Overlaps(x.ProgramPath, app.InstallLocation) || Overlaps(x.ProgramPath, app.UninstallerLocation) ||
+                        Overlaps(x.WorkingDirectory, app.InstallLocation) || Overlaps(x.WorkingDirectory, app.UninstallerLocation)))
+                {
+                    reason = $"starts a program of the installed application \"{app.DisplayName}\"";
+                    return true;
+                }
+
                 if (junk is RegistryKeyJunk key)
                 {
                     var own = NormalizeKey(app.RegistryPath);
@@ -261,6 +276,10 @@ namespace BCU_console
                     keyNames.AddRange(InstalledGuard.TextSegments(keyData));
                     locationOwner = OwnerOfLocationIn(keyData, apps);
                     return keyNames;
+
+                case ScheduledTaskJunk task:
+                    // The folders and the name of the task. The programs are matched by their folders, not by their names
+                    return InstalledGuard.KeySegments(task.TaskPath);
 
                 default:
                     var text = junk.GetDisplayName();
