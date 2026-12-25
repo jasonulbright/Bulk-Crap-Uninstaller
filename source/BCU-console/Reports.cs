@@ -43,6 +43,30 @@ namespace BCU_console
     {
         public int Count { get; set; }
         public IEnumerable<object> Applications { get; set; }
+
+        /// <summary>"list --duplicates" only: what the entries of each group have in common.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IEnumerable<DuplicateGroupModel> DuplicateGroups { get; set; }
+    }
+
+    internal sealed class DuplicateGroupModel
+    {
+        public string Name { get; set; }
+        public string Publisher { get; set; }
+        public string Architecture { get; set; }
+        public string Kind { get; set; }
+        public int Count { get; set; }
+        public IEnumerable<string> Versions { get; set; }
+
+        public static DuplicateGroupModel From(DuplicateGroup group) => new()
+        {
+            Name = group.Key.Name,
+            Publisher = group.Key.Publisher,
+            Architecture = group.Key.Architecture,
+            Kind = group.Key.Kind,
+            Count = group.Entries.Count,
+            Versions = group.Versions
+        };
     }
 
     internal sealed class ExportEnvelope : Envelope

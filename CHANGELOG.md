@@ -95,6 +95,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Find every path in a registry value, also with forward slashes, when `junk remove --orphans` checks which folders the registry points to (#104).
 - Report a Chocolatey or Scoop command that timed out or failed as a failed source: exit code 6 in the console and no leftover removal by `junk remove --orphans` and `uninstall /J`. Before, the scan continued without the packages of that source (#119).
 - Name every helper program in the console help, state the elevation rules of `junk scan` and `junk remove --dry-run` once, and exit `junk scan` with 6 when a source of installed applications failed (#110).
+- Add `list --duplicates`: list only the products that are in the list more than once (several installed versions, or two entries of the same version). Entries are the same product when the name without its version number, the publisher, the architecture and the kind (Store app or desktop) are equal. The output states these for each product. Valid for `list` only (#156).
 
 ### Store apps
 
