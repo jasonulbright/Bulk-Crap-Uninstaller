@@ -11,16 +11,20 @@ namespace BCU.AvaloniaUI.Tests
     {
         public static ApplicationInfo App(string name, CertificateState certificate = CertificateState.Verified,
             string publisher = "Example Software", string version = "1.0", long sizeBytes = 1024 * 1024,
-            bool isSystemComponent = false, bool isProtected = false, bool isTweak = false)
+            bool isSystemComponent = false, bool isProtected = false, bool isTweak = false, string kind = "NSIS",
+            bool quiet = false, bool validUninstaller = true)
         {
             return new ApplicationInfo
             {
+                Id = name,
                 Name = name,
+                QuietUninstallPossible = quiet,
+                HasValidUninstaller = validUninstaller,
                 Publisher = publisher,
                 Version = version,
                 SizeBytes = sizeBytes,
                 Certificate = certificate,
-                UninstallerKind = "NSIS",
+                UninstallerKind = kind,
                 IsSystemComponent = isSystemComponent,
                 IsProtected = isProtected,
                 IsTweak = isTweak
@@ -28,6 +32,13 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         /// <summary>A view model that has loaded the applications. The fake source completes at once.</summary>
+        public static MainWindowViewModel Loaded(IUninstallService uninstallService, params ApplicationInfo[] applications)
+        {
+            var viewModel = new MainWindowViewModel(new FakeApplicationSource(applications), uninstallService);
+            viewModel.ReloadAsync().GetAwaiter().GetResult();
+            return viewModel;
+        }
+
         public static MainWindowViewModel Loaded(params ApplicationInfo[] applications)
         {
             var viewModel = new MainWindowViewModel(new FakeApplicationSource(applications));

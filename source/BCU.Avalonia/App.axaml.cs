@@ -18,10 +18,22 @@ namespace BCU.AvaloniaUI
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                IApplicationSource source = Program.UseSampleData
-                    ? new FakeApplicationSource()
-                    : new EngineApplicationSource();
-                var viewModel = new MainWindowViewModel(source);
+                IApplicationSource source;
+                IUninstallService uninstallService;
+                if (Program.UseSampleData)
+                {
+                    // The sample data never reaches the engine: the uninstall of a sample application is acted out.
+                    source = new FakeApplicationSource();
+                    uninstallService = new FakeUninstallService();
+                }
+                else
+                {
+                    var session = new EngineSession();
+                    source = new EngineApplicationSource(true, session);
+                    uninstallService = new EngineUninstallService(session);
+                }
+
+                var viewModel = new MainWindowViewModel(source, uninstallService);
                 desktop.MainWindow = new MainWindow { DataContext = viewModel };
                 _ = viewModel.ReloadAsync();
             }

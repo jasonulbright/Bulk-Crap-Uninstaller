@@ -20,14 +20,17 @@ namespace BCU.AvaloniaUI.Services
     public sealed class EngineApplicationSource : IApplicationSource
     {
         private readonly bool _checkCertificates;
+        private readonly EngineSession? _session;
 
         /// <param name="checkCertificates">
         ///     Read and verify the certificate of each uninstaller after the scan. Without it every registered
         ///     application has the state <see cref="CertificateState.NoCertificate" />.
         /// </param>
-        public EngineApplicationSource(bool checkCertificates = true)
+        /// <param name="session">Receives the applications of each scan for the uninstall service. Can be null.</param>
+        public EngineApplicationSource(bool checkCertificates = true, EngineSession? session = null)
         {
             _checkCertificates = checkCertificates;
+            _session = session;
         }
 
         public Task<ApplicationScanResult> GetApplicationsAsync(IProgress<string>? progress, CancellationToken cancellationToken)
@@ -52,6 +55,8 @@ namespace BCU.AvaloniaUI.Services
                 Trace.WriteLine("Application source failed: " + failure.Source + ": " + failure.Error);
 
             var result = new List<ApplicationInfo>(entries.Count);
+            var ids = new List<string>(entries.Count);
+            var scan = Guid.NewGuid().ToString("N");
             for (var i = 0; i < entries.Count; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -74,8 +79,12 @@ namespace BCU.AvaloniaUI.Services
                     }
                 }
 
-                result.Add(Convert(entry, certificateValid, checkFailed));
+                ids.Add(scan + "-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                result.Add(Convert(entry, certificateValid, checkFailed) with { Id = ids[i] });
             }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            _session?.SetScan(ids, entries, failures);
 
             return new ApplicationScanResult(result, failures.Select(x => x.Source).Distinct().ToList());
         }
@@ -122,6 +131,7 @@ namespace BCU.AvaloniaUI.Services
                 IsSystemComponent = entry.SystemComponent,
                 IsProtected = entry.IsProtected,
                 IsTweak = entry.IsScriptTweak,
+                HasValidUninstaller = entry.IsValid,
                 InstallLocation = entry.InstallLocation ?? string.Empty,
                 InstallSource = entry.InstallSource ?? string.Empty,
                 UninstallCommand = entry.UninstallString ?? string.Empty,

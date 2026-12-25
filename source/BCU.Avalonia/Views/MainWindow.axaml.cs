@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.Styling;
 using BCU.AvaloniaUI.ViewModels;
 
@@ -14,7 +16,21 @@ namespace BCU.AvaloniaUI.Views
         {
             InitializeComponent();
             DataContextChanged += (_, _) => AttachViewModel(DataContext as MainWindowViewModel);
-            Closing += (_, _) => _viewModel?.CancelLoad();
+            Closing += OnClosing;
+        }
+
+        private void OnClosing(object? sender, WindowClosingEventArgs e)
+        {
+            // Closing the window ends the process. An uninstall that is cut off half way leaves no result to show,
+            // so the window stays open, asks the run to stop and closes on a later request.
+            if (_viewModel != null && _viewModel.Flow.IsBusy)
+            {
+                e.Cancel = true;
+                _viewModel.Flow.Cancel();
+                return;
+            }
+
+            _viewModel?.CancelLoad();
         }
 
         /// <summary>True when the window draws on the Mica material, false when it draws a solid background.</summary>
@@ -24,9 +40,17 @@ namespace BCU.AvaloniaUI.Views
         {
             if (ReferenceEquals(_viewModel, viewModel)) return;
 
-            if (_viewModel != null) _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            if (_viewModel != null)
+            {
+                _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+                _viewModel.Flow.PropertyChanged -= OnFlowPropertyChanged;
+            }
             _viewModel = viewModel;
-            if (_viewModel != null) _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            if (_viewModel != null)
+            {
+                _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+                _viewModel.Flow.PropertyChanged += OnFlowPropertyChanged;
+            }
 
             ApplyTheme();
             ApplyMaterial();
@@ -36,6 +60,44 @@ namespace BCU.AvaloniaUI.Views
         {
             if (e.PropertyName == nameof(MainWindowViewModel.SelectedTheme)) ApplyTheme();
             else if (e.PropertyName == nameof(MainWindowViewModel.UseMica)) ApplyMaterial();
+        }
+
+        private void OnFlowPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            // The controls of the new step are shown after the bindings ran, so the focus moves afterwards.
+            if (e.PropertyName == nameof(UninstallFlowViewModel.Step))
+                Dispatcher.UIThread.Post(MoveFocusForFlowStep, DispatcherPriority.Background);
+        }
+
+        /// <summary>
+        ///     Keeps the keyboard focus inside the uninstall flow while it is open: on the button that changes
+        ///     nothing. The focus returns to the program list when the flow closes.
+        /// </summary>
+        private void MoveFocusForFlowStep()
+        {
+            if (_viewModel == null) return;
+
+            if (!_viewModel.Flow.IsOpen)
+            {
+                ProgramList.Focus();
+                return;
+            }
+
+            var button = _viewModel.Flow.CanClose ? FlowCloseButton : FlowCancelButton;
+            if (button.IsEffectivelyVisible && button.IsEffectivelyEnabled) button.Focus();
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.Handled || e.Key != Key.Escape || _viewModel == null || !_viewModel.Flow.IsOpen) return;
+
+            // Escape closes a step that only shows a choice or a result. It does not stop an uninstall that runs.
+            var flow = _viewModel.Flow;
+            if (flow.CanClose) flow.Close();
+            else if (flow.IsConfirm || flow.IsLeftovers) flow.Cancel();
+            else return;
+            e.Handled = true;
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
