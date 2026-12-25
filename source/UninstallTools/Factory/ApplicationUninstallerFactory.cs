@@ -157,6 +157,7 @@ namespace UninstallTools.Factory
                 });
 
                 ActiveRuntimeProtection.MarkProtectedEntries(mergedResults);
+                SharedUpdaterProtection.MarkProtectedEntries(mergedResults);
 
                 if (UninstallToolsGlobalConfig.ScanWinget)
                     ApplyWinget(mergedResults, new WingetHelperCatalog(), failures);

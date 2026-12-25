@@ -30,6 +30,8 @@ namespace UninstallTools.Factory.InfoAdders
                 .GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
                 .Where(x => x.CanRead && x.CanWrite)
                 .Where(x => !ComputedProperties.Contains(x.Name))
+                // The value of one uninstall key. A value from another entry would be a name that the key does not have.
+                .Where(x => x.Name != nameof(ApplicationUninstallerEntry.RegistryDisplayName))
                 .Where(x => IsTypeValid(x.PropertyType))
                  .ToDictionary(x => x.Name, x =>
                  {
