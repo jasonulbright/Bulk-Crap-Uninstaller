@@ -42,6 +42,11 @@ namespace UninstallTools.Junk.Confidence
         /// </summary>
         public static readonly ConfidenceRecord ScheduledTaskWorkingDirectoryOnly = new(1, Localisation.ConfidencePart_ScheduledTaskWorkingDirectoryOnly);
 
+        /// <summary>
+        /// Marks the folder that Squirrel made for the application. The merged level of such an item is limited to Good.
+        /// </summary>
+        public static readonly ConfidenceRecord SquirrelApplicationFolder = new(0, Localisation.ConfidencePart_SquirrelApplicationFolder);
+
         public static readonly ConfidenceRecord ItemNameEqualsCompanyName = new(-2, Localisation.ConfidencePart_ItemNameEqualsCompanyName);
 
         public static readonly ConfidenceRecord ProductNameDodgyMatch = new(-2, Localisation.ConfidencePart_ProductNameDodgyMatch);

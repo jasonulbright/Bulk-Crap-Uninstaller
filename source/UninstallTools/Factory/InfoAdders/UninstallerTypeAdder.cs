@@ -73,6 +73,10 @@ namespace UninstallTools.Factory.InfoAdders
             if (uninstallString.Contains(@"InstallShield Installation Information\{", StringComparison.OrdinalIgnoreCase))
                 return UninstallerType.InstallShield;
 
+            // Detect the command that Squirrel.Windows registers: Update.exe --uninstall in the folder of the application
+            if (SquirrelUninstaller.IsUninstallCommand(uninstallString))
+                return UninstallerType.Squirrel;
+
             if (uninstallString.Contains("powershell.exe", StringComparison.OrdinalIgnoreCase) ||
                 uninstallString.Contains(".ps1", StringComparison.OrdinalIgnoreCase))
                 return UninstallerType.PowerShell;

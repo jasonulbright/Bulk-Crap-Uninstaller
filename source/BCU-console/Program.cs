@@ -107,7 +107,7 @@ Selection options (list, uninstall and junk scan; all that are given must match;
  --key <name-or-path>     - Registry key name or registry path equals the text.
  --source <kind>          - Kind of uninstaller: Msiexec, InnoSetup, Steam, Nsis, InstallShield,
                             SdbInst, WindowsFeature, WindowsUpdate, StoreApp, SimpleDelete,
-                            Chocolatey, Oculus, PowerShell, Unknown.
+                            Chocolatey, Oculus, PowerShell, Squirrel, Unknown.
  --installed-after <date>, --installed-before <date>
                           - Install date (yyyy-MM-dd, inclusive). Applications with no install date
                             never match.

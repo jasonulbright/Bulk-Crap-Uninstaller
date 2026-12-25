@@ -442,6 +442,8 @@ namespace UninstallTools.Uninstaller
                 case UninstallerType.PowerShell:
                 // Winget runs the package's own uninstaller or removes files, and two winget runs can block each other
                 case UninstallerType.Winget:
+                // Update.exe runs the uninstall code of the application, which can do anything
+                case UninstallerType.Squirrel:
                     target = UninstallerType.Msiexec;
                     break;
 
@@ -461,7 +463,7 @@ namespace UninstallTools.Uninstaller
             foreach (var item in running)
             {
                 var x = item;
-                if (x == UninstallerType.InstallShield || x == UninstallerType.WindowsFeature || x == UninstallerType.SdbInst || x == UninstallerType.Unknown || x == UninstallerType.Winget)
+                if (x == UninstallerType.InstallShield || x == UninstallerType.WindowsFeature || x == UninstallerType.SdbInst || x == UninstallerType.Unknown || x == UninstallerType.Winget || x == UninstallerType.Squirrel)
                     x = UninstallerType.Msiexec;
 
                 if (x == target)

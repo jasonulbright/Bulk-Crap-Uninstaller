@@ -14,6 +14,7 @@ It matches the code on `master`. The commands that scan and remove leftovers fro
 - [Context menu commands](#context-menu-commands)
 - [Scheduled tasks](#scheduled-tasks)
 - [Applications that share files](#applications-that-share-files)
+- [Squirrel applications](#squirrel-applications)
 - [The leftover window](#the-leftover-window)
 - [Data loss safeguards](#data-loss-safeguards)
 - [Command line](#command-line)
@@ -135,6 +136,27 @@ Another installed copy of the same product, for example another version in a dif
 Two entries with the same name in the same folder count as one installation. Many installers register a bundle entry and a package entry for the same files.
 
 Items that match the name of a different installed application get a penalty as well.
+
+## Squirrel applications
+Squirrel.Windows installs an application for one user, without administrator rights, into its own folder directly below the local application data folder: `%LocalAppData%\<App>`. The folder holds `Update.exe`, a `packages` folder and one `app-<version>` folder for each installed version. The uninstall command in the registry is `"%LocalAppData%\<App>\Update.exe" --uninstall`.
+
+BCU gives such an entry the uninstaller kind `Squirrel`. The entry is recognized by its uninstall command only: the command must start `Update.exe` in a folder directly below the local application data folder of the current user, with the switch `--uninstall` and nothing else except `-s` or `--silent`. For a quiet uninstall BCU uses the quiet command that the application registered. If there is none and the setting to generate quiet uninstallers is on, BCU uses `"<folder>\Update.exe" --uninstall -s`.
+
+After the uninstall, BCU offers the folder `%LocalAppData%\<App>` as a leftover with the level `Good`. It is the folder that the uninstall command names, whether `Update.exe` is still in it or not. BCU offers it only when all of these are true:
+- The uninstall key of the application is gone.
+- The folder is directly below the local application data folder. The local application data folder itself, a folder above it, a folder next to the folder of the application and a folder below a vendor folder (`%LocalAppData%\<Vendor>\<App>`) are never offered by this rule.
+- The folder does not have a shared name: `Microsoft`, `Programs`, `Packages`, `Temp`, `SquirrelTemp` and the other folders that Windows or many applications keep there.
+- No other entry has its install location or its uninstaller in the folder.
+- No folder directly inside it, other than `packages` and `app-<version>`, holds its own `Update.exe`. Such a folder is the folder of another application.
+- The folder is not a junction or a symbolic link, and its path does not lead to another place when links are followed.
+
+A registered quiet command that names a different folder than the uninstall command stops the rule.
+
+Squirrel also writes the folder as the install location of the entry, so the install location scanner finds the same folder. For an entry of the kind `Squirrel` that scanner applies the conditions above too. When one of them fails, neither scanner offers the folder, and nothing is listed for a Squirrel application that is still installed. When they pass, the folder is listed once, by the Squirrel rule, with one explicit connection (4 points, `Good`). An install location inside the folder, for example `app-<version>`, is listed as its own item under the same conditions. An install location outside the folder is not offered.
+
+The scanner that matches folders in the data folders by name skips the folder of a Squirrel entry and everything inside it, whether the conditions pass or not. So a name match cannot offer a folder that the Squirrel rule refuses, and it adds no points.
+
+The item of the folder is limited to `Good`. If other scanners still find the same folder, BCU merges their reasons into the one item and then lowers the score to 4 points, the top of `Good`, with the reason "Limit for the folder of a Squirrel application". A score below that is not changed. The folder is therefore never `VeryGood`, and `/J=VeryGood` does not remove it.
 
 ## The leftover window
 After an uninstall BCU offers to search for leftovers and shows the window.
