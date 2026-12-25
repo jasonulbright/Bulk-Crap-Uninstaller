@@ -32,6 +32,16 @@ namespace UninstallTools.Junk.Confidence
         /// </summary>
         public static readonly ConfidenceRecord FolderNamedAfterUninstallKey = new(4, Localisation.ConfidencePart_FolderNamedAfterUninstallKey);
 
+        /// <summary>
+        /// Every action of the scheduled task starts a program inside the trusted install location of the application.
+        /// </summary>
+        public static readonly ConfidenceRecord ScheduledTaskStartsProgramOfApplication = new(2, Localisation.ConfidencePart_ScheduledTaskStartsProgramOfApplication);
+
+        /// <summary>
+        /// The scheduled task only works in a folder of the application. Its program is somewhere else, so the item stays questionable.
+        /// </summary>
+        public static readonly ConfidenceRecord ScheduledTaskWorkingDirectoryOnly = new(1, Localisation.ConfidencePart_ScheduledTaskWorkingDirectoryOnly);
+
         public static readonly ConfidenceRecord ItemNameEqualsCompanyName = new(-2, Localisation.ConfidencePart_ItemNameEqualsCompanyName);
 
         public static readonly ConfidenceRecord ProductNameDodgyMatch = new(-2, Localisation.ConfidencePart_ProductNameDodgyMatch);

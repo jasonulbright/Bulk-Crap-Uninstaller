@@ -27,6 +27,16 @@ namespace UninstallTools.Startup.Task
 
         private Microsoft.Win32.TaskScheduler.Task SourceTask { get; }
 
+        /// <summary>Full path of the task in the library, or null when it cannot be read.</summary>
+        internal string TaskPath
+        {
+            get
+            {
+                try { return SourceTask.Path; }
+                catch (SystemException) { return null; }
+            }
+        }
+
         public override bool Disabled
         {
             get
