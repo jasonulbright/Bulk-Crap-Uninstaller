@@ -159,6 +159,16 @@ namespace UninstallTools.Uninstaller
                     return;
                 }
 
+                if ((_skipWinget || !WingetFallback.IsPreferredPortable(UninstallerEntry)) &&
+                    SimpleDeleteGuard.GetRefusalReason(UninstallerEntry) is { } refusal)
+                {
+                    // Nothing is started. The entry shows the reason next to its status.
+                    CurrentStatus = UninstallStatus.Skipped;
+                    CurrentError = new NoWayToUninstallException(refusal);
+                    Finished = true;
+                    return;
+                }
+
                 if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec)
                 {
                     var uninstallString = IsSilentPossible && UninstallerEntry.QuietUninstallPossible

@@ -194,6 +194,11 @@ namespace UninstallTools.Uninstaller
                     throw new NoWayToUninstallException();
                 }
 
+                // Checked here as well, so that no caller can start the deletion of a folder that is refused.
+                // A winget command does not delete the folder as a whole.
+                if (!usedWinget && SimpleDeleteGuard.GetRefusalReason(entry) is { } refusal)
+                    throw new NoWayToUninstallException(refusal);
+
                 if (startInfo != null)
                     ResolveBareWinget(startInfo, ExecutableResolver);
 

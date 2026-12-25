@@ -161,6 +161,16 @@ In a run with `/Q` that nobody attends (`/U` is given, or standard input is redi
 
 A run without `/Q`, and a run with `/Q` that asks for confirmation, are not changed: they start the loud uninstaller.
 
+### Applications that are removed by deleting their folder
+An application that has no uninstaller (uninstaller type `SimpleDelete`) is removed by deleting its install folder with everything in it. The console and the window do not delete a folder that can hold more than the one application:
+
+- the root of a drive or of a share, or a path that is not a full path
+- a folder of Windows or of the user, for example Program Files or the user profile
+- a junction, a symbolic link or another reparse point
+- a folder that holds the folders of other applications: two or more subfolders with their own executable, or one more application beside the `App` and `Data` folders of a portable application. Subfolders with the names of application parts, for example `bin`, `x64`, `Tools` or `Updater`, are not counted.
+
+Such an application is printed before the run as `Will not run, Skipped: <name> (<reason>)`, also with `--include-protected`. In the results its status is `Skipped`, and `Error` holds the reason. It counts as not completed, as the other entries that do not run. Delete the folder of the single application by hand.
+
 `/U` without `/Q` still starts the own dialogs of an uninstaller. They can wait without end when nobody can answer them, for example in session 0. Use `/Q` for unattended runs.
 
 ## Dry run

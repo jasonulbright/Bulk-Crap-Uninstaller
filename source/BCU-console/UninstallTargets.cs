@@ -12,7 +12,8 @@ namespace BCU_console
     /// <summary>
     ///     Turns the matched applications into the entries of an uninstall task, with the same starting status
     ///     that the window gives them: an application with an invalid uninstaller is Invalid, and a protected
-    ///     one is Protected unless protection is turned off. Only a Waiting entry is run.
+    ///     one is Protected unless protection is turned off. An application whose folder must not be deleted
+    ///     as a whole is Skipped. Only a Waiting entry is run.
     /// </summary>
     internal static class UninstallTargets
     {
@@ -30,6 +31,8 @@ namespace BCU_console
                 return UninstallStatus.Protected;
             if (HasNoQuietUninstaller(app, quietOnly))
                 return UninstallStatus.Skipped;
+            if (FolderRefusal(app) != null)
+                return UninstallStatus.Skipped;
             return UninstallStatus.Waiting;
         }
 
@@ -45,13 +48,20 @@ namespace BCU_console
         /// </summary>
         public static string CommandToRun(ApplicationUninstallerEntry app, bool preferQuiet, bool quietOnly)
         {
-            if (HasNoQuietUninstaller(app, quietOnly))
+            if (HasNoQuietUninstaller(app, quietOnly) || FolderRefusal(app) != null)
                 return null;
             return preferQuiet && app.QuietUninstallPossible ? app.QuietUninstallString : app.UninstallString;
         }
 
         private static bool HasNoQuietUninstaller(ApplicationUninstallerEntry app, bool quietOnly) =>
             quietOnly && app != null && !UninstallManager.HasQuietUninstaller(app);
+
+        /// <summary>
+        ///     Why the folder of an application with no uninstaller is not deleted, or null. An application that
+        ///     winget removes first is checked when its folder is the next thing to delete.
+        /// </summary>
+        private static string FolderRefusal(ApplicationUninstallerEntry app) =>
+            app == null || UninstallTools.Winget.WingetFallback.IsPreferredPortable(app) ? null : SimpleDeleteGuard.GetRefusalReason(app);
 
         /// <summary>
         ///     Why the entry is never run, even with --include-protected: it is what this program runs on, so
@@ -88,6 +98,8 @@ namespace BCU_console
             {
                 if (target.CurrentStatus == UninstallStatus.Skipped && HasNoQuietUninstaller(target.UninstallerEntry, quietOnly))
                     yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName} ({NoQuietUninstallerNote})";
+                else if (target.CurrentStatus == UninstallStatus.Skipped && FolderRefusal(target.UninstallerEntry) is { } refusal)
+                    yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName} ({refusal})";
                 else if (target.CurrentStatus != UninstallStatus.Waiting)
                     yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName}";
                 else if (target.UninstallerEntry.IsProtected)
@@ -107,6 +119,7 @@ namespace BCU_console
             status switch
             {
                 UninstallStatus.Skipped when HasNoQuietUninstaller(app, quietOnly) => UninstallManager.NoQuietUninstallerMessage,
+                UninstallStatus.Skipped when FolderRefusal(app) is { } refusal => refusal,
                 UninstallStatus.Protected when app != null && OwnProcessReason(app) is { } own => own,
                 UninstallStatus.Protected =>
                     "The application is protected (a system component, in use by Windows or by another application, or marked as protected by its installer), so its uninstaller was not run. Pass --include-protected to run it anyway.",

@@ -1,0 +1,362 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using BCU_console;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using UninstallTools;
+using UninstallTools.Uninstaller;
+
+namespace BulkCrapUninstallerTests.Uninstaller
+{
+    /// <summary>
+    ///     No process runs in these tests and nothing is deleted by the code under test. Every process start
+    ///     is recorded and answered with no process. The folders are fixtures in the temporary folder.
+    /// </summary>
+    [TestClass]
+    public class SimpleDeleteGuardTests
+    {
+        private readonly List<ProcessStartInfo> _starts = [];
+        private Func<ProcessStartInfo, Process> _starter;
+        private string _tempDir;
+
+        [TestInitialize]
+        public void Setup()
+        {
+            _tempDir = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "repro", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_tempDir);
+
+            _starter = UninstallManager.ProcessStarter;
+            UninstallManager.ProcessStarter = info =>
+            {
+                lock (_starts)
+                    _starts.Add(info);
+                return null;
+            };
+        }
+
+        [TestCleanup]
+        public void Cleanup()
+        {
+            UninstallManager.ProcessStarter = _starter;
+            if (Directory.Exists(_tempDir))
+                Directory.Delete(_tempDir, true);
+        }
+
+        private static string CreateFolderWithExecutable(string parent, string folderName, string executableName)
+        {
+            var path = Path.Combine(parent, folderName);
+            Directory.CreateDirectory(path);
+            File.WriteAllBytes(Path.Combine(path, executableName), [0x4D, 0x5A]);
+            return path;
+        }
+
+        /// <summary>A folder with Start.exe and two portable applications below it.</summary>
+        private string CreatePortableApps()
+        {
+            var container = CreateFolderWithExecutable(_tempDir, "PortableApps", "Start.exe");
+            CreateFolderWithExecutable(container, "WinMd5SumPortable", "x.exe");
+            CreateFolderWithExecutable(container, "7-ZipPortable", "y.exe");
+            return container;
+        }
+
+        private string CreateSingleApplication()
+        {
+            var application = CreateFolderWithExecutable(_tempDir, "Contoso Editor", "editor.exe");
+            CreateFolderWithExecutable(application, "bin", "worker.exe");
+            CreateFolderWithExecutable(application, "x64", "editor64.exe");
+            CreateFolderWithExecutable(application, "Updater", "update.exe");
+            CreateFolderWithExecutable(application, "Tools", "convert.exe");
+            Directory.CreateDirectory(Path.Combine(application, "Data"));
+            File.WriteAllText(Path.Combine(application, "Data", "settings.ini"), "x");
+            return application;
+        }
+
+        private static ApplicationUninstallerEntry SimpleDeleteEntry(string installLocation) => new()
+        {
+            RawDisplayName = "BcuSimpleDeleteFixture",
+            UninstallerKind = UninstallerType.SimpleDelete,
+            InstallLocation = installLocation,
+            UninstallString = "\"C:\\BcuSimpleDeleteFixture\\UniversalUninstaller.exe\" \"" + installLocation + "\\\"",
+            QuietUninstallString = "\"C:\\BcuSimpleDeleteFixture\\UniversalUninstaller.exe\" /Q \"" + installLocation + "\\\"",
+            IsValid = true
+        };
+
+        private static void WaitFor(Func<bool> condition, string message)
+        {
+            var limit = Stopwatch.StartNew();
+            while (!condition())
+            {
+                Assert.IsLessThan(60, limit.Elapsed.TotalSeconds, message);
+                Thread.Sleep(20);
+            }
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_FolderWithStartExecutableAndTwoPortableApplications_IsRefused()
+        {
+            var reason = SimpleDeleteGuard.GetRefusalReason(CreatePortableApps());
+
+            Assert.IsNotNull(reason);
+            StringAssert.Contains(reason, "WinMd5SumPortable");
+            StringAssert.Contains(reason, "7-ZipPortable");
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_FolderOfApplicationsWithoutOwnExecutable_IsRefused()
+        {
+            var container = Path.Combine(_tempDir, "Tools");
+            CreateFolderWithExecutable(container, "WinMergePortable", "WinMergePortable.exe");
+            CreateFolderWithExecutable(container, "Notes", "notes.exe");
+
+            Assert.IsNotNull(SimpleDeleteGuard.GetRefusalReason(container));
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_PortableApplicationWithOtherPortableApplicationBeside_IsRefused()
+        {
+            // "App" and "Data" of one portable application, and one more application in the same folder
+            var folder = CreateFolderWithExecutable(_tempDir, "Mixed", "MixedPortable.exe");
+            CreateFolderWithExecutable(folder, "App", "mixed.exe");
+            Directory.CreateDirectory(Path.Combine(folder, "Data"));
+            var other = Path.Combine(folder, "OtherPortable");
+            Directory.CreateDirectory(Path.Combine(other, "App"));
+            Directory.CreateDirectory(Path.Combine(other, "Data"));
+
+            var reason = SimpleDeleteGuard.GetRefusalReason(folder);
+
+            Assert.IsNotNull(reason);
+            StringAssert.Contains(reason, "OtherPortable");
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_SinglePortableApplication_IsNotRefused()
+        {
+            var folder = CreateFolderWithExecutable(_tempDir, "FirefoxPortable", "FirefoxPortable.exe");
+            CreateFolderWithExecutable(Path.Combine(folder, "App"), "Firefox64", "firefox.exe");
+            Directory.CreateDirectory(Path.Combine(folder, "Data"));
+            Directory.CreateDirectory(Path.Combine(folder, "Other"));
+
+            Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(folder));
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_SingleApplicationFolder_IsNotRefused()
+        {
+            Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(CreateSingleApplication()));
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_SingleApplicationWithOneFolderOfAnotherName_IsNotRefused()
+        {
+            var application = CreateSingleApplication();
+            CreateFolderWithExecutable(application, "Viewer", "viewer.exe");
+
+            Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(application));
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_FolderThatDoesNotExist_IsNotRefused()
+        {
+            Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(Path.Combine(_tempDir, "Gone")));
+        }
+
+        [TestMethod]
+        [DataRow("C:\\")]
+        [DataRow("C:")]
+        [DataRow("Q:\\")]
+        [DataRow("\"C:\\\"")]
+        [DataRow("\\")]
+        [DataRow("\\\\server\\share")]
+        [DataRow("\\\\server\\share\\")]
+        public void GetRefusalReason_DriveRoot_IsRefused(string path)
+        {
+            Assert.AreEqual(SimpleDeleteGuard.DriveRootReason, SimpleDeleteGuard.GetRefusalReason(path));
+        }
+
+        [TestMethod]
+        [DataRow(null)]
+        [DataRow("")]
+        [DataRow("  ")]
+        [DataRow("Contoso\\Editor")]
+        [DataRow("C:Editor")]
+        public void GetRefusalReason_PathThatIsNotFull_IsRefused(string path)
+        {
+            Assert.AreEqual(SimpleDeleteGuard.NoFullPathReason, SimpleDeleteGuard.GetRefusalReason(path));
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_FolderOfWindowsOrOfTheUser_IsRefused()
+        {
+            foreach (var folder in new[]
+                     {
+                         Environment.SpecialFolder.Windows, Environment.SpecialFolder.ProgramFiles,
+                         Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.LocalApplicationData
+                     })
+            {
+                var path = Environment.GetFolderPath(folder);
+                Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.GetRefusalReason(path), path);
+                Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.GetRefusalReason(path + "\\"), path);
+            }
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_Junction_IsRefused()
+        {
+            var target = CreateSingleApplication();
+            var link = Path.Combine(_tempDir, "Link");
+            // A junction needs no privilege. The command only makes the link in the fixture folder.
+            using (var mklink = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+                       "/c mklink /J \"" + link + "\" \"" + target + "\"")
+                   {
+                       UseShellExecute = false,
+                       CreateNoWindow = true
+                   }))
+            {
+                mklink.WaitForExit();
+                Assert.AreEqual(0, mklink.ExitCode);
+            }
+
+            try
+            {
+                Assert.AreEqual(SimpleDeleteGuard.LinkReason, SimpleDeleteGuard.GetRefusalReason(link));
+            }
+            finally
+            {
+                // Deletes the link only, not the folder that it points to
+                Directory.Delete(link);
+            }
+
+            Assert.IsTrue(File.Exists(Path.Combine(target, "editor.exe")));
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_EntryOfAnotherKind_IsNotChecked()
+        {
+            var entry = SimpleDeleteEntry("C:\\");
+            entry.UninstallerKind = UninstallerType.Nsis;
+
+            Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(entry));
+            Assert.IsNull(SimpleDeleteGuard.GetRefusalReason((ApplicationUninstallerEntry)null));
+        }
+
+        [TestMethod]
+        [DataRow(false, false)]
+        [DataRow(true, false)]
+        [DataRow(true, true)]
+        public void RunUninstaller_FolderOfApplications_ThrowsTheReasonAndStartsNothing(bool quiet, bool simulate)
+        {
+            var container = CreatePortableApps();
+
+            var error = Assert.ThrowsExactly<NoWayToUninstallException>(
+                () => SimpleDeleteEntry(container).RunUninstaller(quiet, simulate));
+
+            Assert.AreEqual(SimpleDeleteGuard.GetRefusalReason(container), error.Message);
+            Assert.IsEmpty(_starts);
+            Assert.IsTrue(File.Exists(Path.Combine(container, "7-ZipPortable", "y.exe")));
+        }
+
+        [TestMethod]
+        public void RunUninstaller_WingetRemovesThePortableApplication_FolderIsNotCheckedForTheWingetCommand()
+        {
+            var resolver = UninstallManager.ExecutableResolver;
+            var prefer = UninstallToolsGlobalConfig.WingetPreferForPortable;
+            try
+            {
+                UninstallManager.ExecutableResolver = _ => "C:\\BcuSimpleDeleteFixture\\winget.exe";
+                UninstallToolsGlobalConfig.WingetPreferForPortable = true;
+                var entry = SimpleDeleteEntry(CreatePortableApps());
+                entry.WingetId = "Contoso.Tool";
+                entry.WingetSource = "winget";
+                entry.WingetInstallerType = "portable";
+
+                UninstallManager.RunUninstaller(entry, true, false, false, true, out var usedWinget, true);
+
+                Assert.IsTrue(usedWinget);
+                Assert.AreEqual("C:\\BcuSimpleDeleteFixture\\winget.exe", _starts.Single().FileName);
+
+                // Without winget the folder is the thing that is deleted, so it is checked
+                Assert.ThrowsExactly<NoWayToUninstallException>(
+                    () => UninstallManager.RunUninstaller(entry, true, false, false, false, out _, true));
+                Assert.HasCount(1, _starts);
+            }
+            finally
+            {
+                UninstallManager.ExecutableResolver = resolver;
+                UninstallToolsGlobalConfig.WingetPreferForPortable = prefer;
+            }
+        }
+
+        [TestMethod]
+        public void RunUninstaller_SingleApplicationFolder_StartsTheDeleteCommand()
+        {
+            var application = CreateSingleApplication();
+
+            SimpleDeleteEntry(application).RunUninstaller(true, false);
+
+            Assert.HasCount(1, _starts);
+            StringAssert.Contains(_starts[0].Arguments, application);
+        }
+
+        [TestMethod]
+        [DataRow(false)]
+        [DataRow(true)]
+        public void BulkEntry_FolderOfApplications_IsSkippedWithTheReason(bool quiet)
+        {
+            var container = CreatePortableApps();
+            var entry = new BulkUninstallEntry(SimpleDeleteEntry(container), quiet, UninstallStatus.Waiting);
+
+            entry.RunUninstaller(new BulkUninstallEntry.RunUninstallerOptions(true, true, quiet, false, null));
+            WaitFor(() => entry.Finished, "The entry did not finish.");
+
+            Assert.AreEqual(UninstallStatus.Skipped, entry.CurrentStatus);
+            Assert.AreEqual(SimpleDeleteGuard.GetRefusalReason(container), entry.CurrentError.Message);
+            StringAssert.Contains((string)BulkUninstallTask.StatusAspectGetter(entry), "7-ZipPortable");
+            Assert.IsEmpty(_starts);
+        }
+
+        [TestMethod]
+        public void BulkTask_DriveRootAndFolderOfApplications_AreSkippedAndTheSingleApplicationRuns()
+        {
+            var application = CreateSingleApplication();
+            var root = new BulkUninstallEntry(SimpleDeleteEntry(Path.GetPathRoot(_tempDir)), true, UninstallStatus.Waiting);
+            var container = new BulkUninstallEntry(SimpleDeleteEntry(CreatePortableApps()), true, UninstallStatus.Waiting);
+            var single = new BulkUninstallEntry(SimpleDeleteEntry(application), true, UninstallStatus.Waiting);
+            var task = UninstallManager.CreateBulkUninstallTask(new[] { root, container, single },
+                new BulkUninstallConfiguration(false, true, false, true, true));
+
+            task.Start();
+            WaitFor(() => task.Finished, "The task did not finish.");
+
+            Assert.AreEqual(UninstallStatus.Skipped, root.CurrentStatus);
+            Assert.AreEqual(SimpleDeleteGuard.DriveRootReason, root.CurrentError.Message);
+            Assert.AreEqual(UninstallStatus.Skipped, container.CurrentStatus);
+            Assert.IsNotEmpty(_starts);
+            Assert.IsTrue(_starts.All(x => x.Arguments.Contains(application)));
+        }
+
+        [TestMethod]
+        public void Console_FolderOfApplications_IsSkippedBeforeTheRunWithTheReason()
+        {
+            var container = CreatePortableApps();
+            var refused = SimpleDeleteEntry(container);
+            var allowed = SimpleDeleteEntry(CreateSingleApplication());
+            var reason = SimpleDeleteGuard.GetRefusalReason(container);
+
+            Assert.AreEqual(UninstallStatus.Skipped, UninstallTargets.InitialStatus(refused, false));
+            Assert.AreEqual(UninstallStatus.Skipped, UninstallTargets.InitialStatus(refused, true));
+            Assert.AreEqual(UninstallStatus.Waiting, UninstallTargets.InitialStatus(allowed, false));
+            Assert.IsNull(UninstallTargets.CommandToRun(refused, true, false));
+            Assert.IsNotNull(UninstallTargets.CommandToRun(allowed, true, false));
+            Assert.AreEqual(reason, UninstallTargets.NotRunReason(UninstallStatus.Skipped, refused));
+            Assert.IsNull(UninstallTargets.NotRunReason(UninstallStatus.Skipped, allowed));
+
+            var lines = UninstallTargets.PreRunLines(UninstallTargets.Create(new[] { refused, allowed }, false)).ToList();
+            Assert.HasCount(1, lines);
+            StringAssert.StartsWith(lines[0], "Will not run, Skipped: ");
+            StringAssert.Contains(lines[0], reason);
+        }
+    }
+}
