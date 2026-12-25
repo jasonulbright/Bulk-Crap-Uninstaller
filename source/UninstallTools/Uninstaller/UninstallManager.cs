@@ -69,9 +69,10 @@ namespace UninstallTools.Uninstaller
         /// <param name="silentIfAvailable">Choose quiet uninstaller if it's available.</param>
         /// <param name="simulate">If true, nothing will actually be uninstalled</param>
         /// <param name="safeMode">
-        ///     If true, the uninstall command runs as it is registered. If false, an NSIS uninstaller that is loud or has only its silent switch runs
+        ///     If true, the uninstall command runs as it is registered. If false, a loud NSIS uninstaller runs
         ///     from a copy with the "_?=" argument, so that the process that BCU waits for is the one that
         ///     returns the real exit code. Use true for the retry after a normal run failed.
+        ///     A quiet NSIS command that is only the silent switch runs from a copy in both cases.
         /// </param>
         /// <exception cref="IOException">Uninstaller returned error code.</exception>
         /// <exception cref="NoWayToUninstallException">There are no usable ways of uninstalling this entry </exception>
@@ -107,7 +108,7 @@ namespace UninstallTools.Uninstaller
                 ProcessStartInfo startInfo = null;
                 string fallBack = null;
                 var runNsisFromCopy = false;
-                var keepCommandIfCopyFails = false;
+                var copyIsRequired = false;
 
                 if (allowWinget && entry.UninstallerKind == UninstallerType.Winget && !string.IsNullOrEmpty(entry.WingetProductCode))
                 {
@@ -133,10 +134,12 @@ namespace UninstallTools.Uninstaller
                             startInfo.WindowStyle = ProcessWindowStyle.Minimized;
                         }
 
-                        // A silent NSIS uninstaller also starts a copy of itself and exits at once
-                        runNsisFromCopy = entry.UninstallerKind == UninstallerType.Nsis && !safeMode &&
-                                          IsNsisSilentSwitchOnly(startInfo.Arguments);
-                        keepCommandIfCopyFails = true;
+                        // A silent NSIS uninstaller also starts a copy of itself and exits at once with code 0.
+                        // The plain command would then look like a finished uninstall, so the retry uses the copy as well.
+                        runNsisFromCopy = entry.UninstallerKind == UninstallerType.Nsis &&
+                                          IsNsisSilentSwitchOnly(startInfo.Arguments) &&
+                                          CanRunNsisFromCopy(startInfo.FileName);
+                        copyIsRequired = runNsisFromCopy;
                     }
                     catch (FormatException)
                     {
@@ -188,11 +191,12 @@ namespace UninstallTools.Uninstaller
                         {
                             copyFolder = UpdateNsisStartInfo(startInfo);
                         }
-                        catch (Exception ex) when (keepCommandIfCopyFails &&
+                        catch (Exception ex) when (copyIsRequired &&
                                                    ex is IOException or UnauthorizedAccessException)
                         {
-                            // The quiet run has no retry of its own for this, so the registered command runs
-                            Trace.WriteLine("Could not copy the NSIS uninstaller: " + ex.Message);
+                            throw new IOException(
+                                "The NSIS uninstaller was not started, because it could not be copied to the temporary folder: " +
+                                ex.Message, ex);
                         }
                     }
                     return StartAndCleanUpCopy(startInfo, copyFolder);
@@ -352,6 +356,32 @@ namespace UninstallTools.Uninstaller
                 : parentDirectory.TrimEnd('\\');
         }
 
+        /// <summary>
+        ///     Whether an NSIS uninstaller at this path can run from a temporary copy with the "_?=" argument.
+        ///     The path must be absolute, so that the original folder is known. Non-standard uninstallers
+        ///     that might pose problems are filtered out by their file and folder name.
+        /// </summary>
+        internal static bool CanRunNsisFromCopy(string uninstallerFileName)
+        {
+            if (string.IsNullOrWhiteSpace(uninstallerFileName))
+                return false;
+
+            try
+            {
+                if (!Path.IsPathFullyQualified(uninstallerFileName) ||
+                    string.IsNullOrEmpty(GetNsisOriginalDirectory(uninstallerFileName)))
+                    return false;
+
+                var dirName = Path.GetFileName(Path.GetDirectoryName(uninstallerFileName));
+                return Path.GetFileNameWithoutExtension(uninstallerFileName).Contains("uninst", StringComparison.InvariantCultureIgnoreCase)
+                       && !string.Equals(dirName, "uninstall", StringComparison.InvariantCultureIgnoreCase);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+        }
+
         internal static bool IsNsisSilentSwitchOnly(string arguments)
         {
             return string.Equals(arguments?.Trim(), NsisQuietUninstallStringGenerator.SilentSwitch, StringComparison.Ordinal);
@@ -359,17 +389,12 @@ namespace UninstallTools.Uninstaller
 
         internal static string UpdateNsisStartInfo(ProcessStartInfo startInfo)
         {
-            var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));
             var silent = IsNsisSilentSwitchOnly(startInfo.Arguments);
-            if ((!string.IsNullOrEmpty(startInfo.Arguments) && !silent) // Only works reliably if uninstaller doesn't use any other Arguments already.
-                                                           // Filter out non-standard uninstallers that might pose problems
-                || !Path.GetFileNameWithoutExtension(startInfo.FileName).Contains("uninst", StringComparison.InvariantCultureIgnoreCase)
-                || (dirName != null && dirName.Equals("uninstall", StringComparison.InvariantCultureIgnoreCase)))
+            // Only works reliably if uninstaller doesn't use any other Arguments already.
+            if ((!string.IsNullOrEmpty(startInfo.Arguments) && !silent) || !CanRunNsisFromCopy(startInfo.FileName))
                 return null;
 
             var originalDirectory = GetNsisOriginalDirectory(startInfo.FileName);
-            if (string.IsNullOrEmpty(originalDirectory))
-                return null;
 
             // Every run gets its own folder, so that entries with similar names do not overwrite each other's copy
             var copyFolder = Path.Combine(Path.GetTempPath(), NsisCopyFolderPrefix + Guid.NewGuid().ToString("N").Substring(0, 12));

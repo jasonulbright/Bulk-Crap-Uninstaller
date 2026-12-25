@@ -5,6 +5,7 @@
 
 using Klocman.Extensions;
 using Klocman.Tools;
+using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Factory.InfoAdders
 {
@@ -43,12 +44,15 @@ namespace UninstallTools.Factory.InfoAdders
 
         /// <summary>
         ///     Command that runs an NSIS uninstaller with its own silent switch. Null if the registered command
-        ///     has arguments, because their meaning is not known and the window automation then handles the entry.
+        ///     has arguments, because their meaning is not known, or if the uninstaller can not run from a
+        ///     temporary copy. Without the copy the silent uninstaller exits at once with code 0 while the
+        ///     uninstall has not run. The window automation then handles the entry.
         /// </summary>
         internal static string GetSilentCommand(string uninstallString)
         {
             if (!ProcessStartCommand.TryParse(uninstallString, out var command) ||
-                string.IsNullOrWhiteSpace(command.FileName) || !string.IsNullOrWhiteSpace(command.Arguments))
+                string.IsNullOrWhiteSpace(command.FileName) || !string.IsNullOrWhiteSpace(command.Arguments) ||
+                !UninstallManager.CanRunNsisFromCopy(command.FileName))
                 return null;
 
             return $"\"{command.FileName}\" {SilentSwitch}";

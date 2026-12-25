@@ -206,7 +206,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
         }
 
         [TestMethod]
-        public void QuietRun_FailedCopyIsRetriedWithTheUnchangedCommand()
+        public void QuietRun_TheRetryAlsoRunsACopy()
         {
             _exitCodes.Enqueue(2);
             _exitCodes.Enqueue(0);
@@ -215,24 +215,97 @@ namespace BulkCrapUninstallerTests.Uninstaller
 
             Assert.AreEqual(UninstallStatus.Completed, result.CurrentStatus);
             Assert.HasCount(2, _started);
-            Assert.AreEqual("/S _?=" + _root, _started[0].Arguments);
-            Assert.AreEqual(_uninstaller, _started[1].FileName, true);
-            Assert.AreEqual("/S", _started[1].Arguments);
+            foreach (var start in _started)
+            {
+                // The plain silent command exits at once with code 0 and would hide the failure
+                Assert.AreEqual("/S _?=" + _root, start.Arguments);
+                Assert.AreNotEqual(_uninstaller, start.FileName, true);
+            }
         }
 
         [TestMethod]
-        public void QuietRun_CopyFails_TheUnchangedCommandRuns()
+        [DataRow(false)]
+        [DataRow(true)]
+        public void QuietRun_CopyFails_IsFailedAndNothingStarts(bool retryFailedQuiet)
         {
             var entry = RegisteredNsisEntry();
             // The copy fails because the file is missing. The start of the command is faked.
             File.Delete(_uninstaller);
 
-            var result = RunQuiet(entry);
+            var result = RunQuiet(entry, retryFailedQuiet);
 
-            Assert.AreEqual(UninstallStatus.Completed, result.CurrentStatus);
-            var only = _started.Single();
-            Assert.AreEqual(_uninstaller, only.FileName, true);
-            Assert.AreEqual("/S", only.Arguments);
+            Assert.AreEqual(UninstallStatus.Failed, result.CurrentStatus);
+            StringAssert.Contains(result.CurrentError.Message, "could not be copied to the temporary folder");
+            Assert.IsEmpty(_started);
+        }
+
+        private string FixtureUninstaller(string folderName, string fileName)
+        {
+            var folder = Path.Combine(_root, folderName);
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, fileName);
+            File.WriteAllBytes(path, []);
+            return path;
+        }
+
+        private static void AssertNoSilentCommand(ApplicationUninstallerEntry entry)
+        {
+            // Without the window automation program there is no quiet command at all
+            if (!entry.QuietUninstallPossible)
+                return;
+
+            StringAssert.StartsWith(entry.QuietUninstallString, "\"" + UninstallToolsGlobalConfig.UninstallerAutomatizerPath + "\" Nsis ");
+            StringAssert.EndsWith(entry.QuietUninstallString, entry.UninstallString);
+        }
+
+        [TestMethod]
+        [DataRow("App", "remove.exe", DisplayName = "File name without uninst")]
+        [DataRow("Uninstall", "uninstall.exe", DisplayName = "Folder named Uninstall")]
+        public void NoCopyPossible_TheGeneratorKeepsTheWindowAutomationAndNoPlainSilentCommandRuns(string folderName, string fileName)
+        {
+            var uninstaller = FixtureUninstaller(folderName, fileName);
+            Assert.IsFalse(UninstallManager.CanRunNsisFromCopy(uninstaller));
+            Assert.IsNull(NsisQuietUninstallStringGenerator.GetSilentCommand("\"" + uninstaller + "\""));
+
+            var entry = RegisteredNsisEntry("\"" + uninstaller + "\"");
+            AssertNoSilentCommand(entry);
+
+            RunQuiet(entry);
+
+            Assert.IsNotEmpty(_started);
+            foreach (var start in _started)
+                Assert.IsFalse(UninstallManager.IsNsisSilentSwitchOnly(start.Arguments), start.Arguments);
+        }
+
+        [TestMethod]
+        [DataRow("uninstall.exe", DisplayName = "No directory")]
+        [DataRow("app\\uninstall.exe", DisplayName = "Relative directory")]
+        [DataRow("\\app\\uninstall.exe", DisplayName = "No drive")]
+        public void RelativePath_TheGeneratorKeepsTheWindowAutomation(string uninstallString)
+        {
+            Assert.IsFalse(UninstallManager.CanRunNsisFromCopy(uninstallString));
+            Assert.IsNull(NsisQuietUninstallStringGenerator.GetSilentCommand(uninstallString));
+
+            AssertNoSilentCommand(RegisteredNsisEntry(uninstallString));
+        }
+
+        [TestMethod]
+        public void RelativePath_NoCopyIsMade()
+        {
+            var startInfo = new ProcessStartInfo("app\\uninstall.exe", "/S");
+
+            Assert.IsNull(UninstallManager.UpdateNsisStartInfo(startInfo));
+            Assert.AreEqual("app\\uninstall.exe", startInfo.FileName);
+            Assert.AreEqual("/S", startInfo.Arguments);
+        }
+
+        [TestMethod]
+        public void CopyRule_AcceptsAnUninstallerInADriveRootAndInANormalFolder()
+        {
+            Assert.IsTrue(UninstallManager.CanRunNsisFromCopy(_uninstaller));
+            Assert.IsTrue(UninstallManager.CanRunNsisFromCopy("C:\\uninst.exe"));
+            Assert.IsFalse(UninstallManager.CanRunNsisFromCopy(null));
+            Assert.IsFalse(UninstallManager.CanRunNsisFromCopy(" "));
         }
 
         [TestMethod]
