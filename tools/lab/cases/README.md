@@ -38,7 +38,7 @@ cd tools\lab
 Run one case or some cases with `-Cases`:
 
 ```powershell
-.\Test-InstallerTypes.ps1 -BcuPath C:\bcu -CaseFile .\cases\repro-cases.json -Cases libreoffice-msi, bonjour -ConfirmDisposableVm
+.\Test-InstallerTypes.ps1 -BcuPath C:\bcu -CaseFile .\cases\repro-cases.json -Cases libreoffice-msi, opera-machine -ConfirmDisposableVm
 ```
 
 `-Cases` with the Id of a manual case is refused with exit code 2 and the list of the Ids that can run.
@@ -52,6 +52,8 @@ For each case the script does the steps of `..\README.md`: install with winget f
 | Are leftovers found? | `Leftovers`, `Info` |
 | Is nothing else removed? | `Verified` and `Leftovers` (a protected program or folder that is gone is listed) |
 | Does it need a restart? | `RebootRequested`, `RebootEntries` |
+
+A case whose install asks for a restart ends as `Aborted` and its program stays installed. The pending restart then aborts every later case, so one such case ends an `all` run. For this reason a case that installs drivers, a VPN or network filter, a hypervisor or an emulator, a large suite, or a download above about 500 MB has the runner `manual`. Keep such a case manual, or run it alone and last.
 
 A case can end with the status `Skipped` when winget has no installer of the named type for the machine scope. Then install the program by hand with `silentArgs` and do the manual steps.
 

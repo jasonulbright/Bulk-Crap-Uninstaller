@@ -28,14 +28,14 @@
       "url": null,
       "installerType": "exe",
       "wingetInstallerTypes": ["exe"],
-      "silentArgs": "none: the winget manifest uses BraveBrowserStandaloneSilentSetup.exe, which is silent without arguments",
+      "silentArgs": "/silent /install",
       "needsReboot": false,
       "runner": "harness",
       "namePattern": "Brave*",
       "publisherPattern": "Brave Software*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "Chromium updater installer. The uninstall command is setup.exe --uninstall and can show a confirm dialog. Verify: listed, uninstall /Q /U ends without a prompt, the entry is gone after the run. The updater entry (BraveSoftware Update) can stay: record it."
+      "notes": "Chromium updater installer. The uninstall command is setup.exe --uninstall and can show a confirm dialog. Verify: listed, uninstall /Q /U ends without a prompt, the entry is gone after the run. The updater entry (BraveSoftware Update) can stay: record it. The winget manifest (1.101.68) also lists an installer for the user scope: install for the machine scope."
     },
     {
       "id": "windscribe",
@@ -47,12 +47,12 @@
       "wingetInstallerTypes": ["exe"],
       "silentArgs": "-silent -no-auto-start",
       "needsReboot": false,
-      "runner": "harness",
+      "runner": "manual",
       "namePattern": "Windscribe*",
       "publisherPattern": "Windscribe*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "The report says the entry stays in the list after each uninstall. The winget manifest names no scope: if winget finds no installer for the machine scope the script skips the case, then install by hand with the silent arguments. The program installs a service and network drivers. Verify: listed, uninstall /Q /U exits with 0, the entry is gone, the service WindscribeService is gone."
+      "notes": "Manual: the program installs network drivers and a VPN service, and a restart request ends an all run. The report says the entry stays in the list after each uninstall. The winget manifest has no Scope. 'winget install --scope machine' against a manifest without a scope is not verified: install by hand with the silent arguments if winget finds no installer. The program installs a service and network drivers. Verify: listed, uninstall /Q /U exits with 0, the entry is gone, the service WindscribeService is gone."
     },
     {
       "id": "iobit-uninstaller",
@@ -64,12 +64,12 @@
       "wingetInstallerTypes": ["inno"],
       "silentArgs": "/VERYSILENT /NORESTART /Install",
       "needsReboot": false,
-      "runner": "harness",
+      "runner": "manual",
       "namePattern": "IObit Uninstaller*",
       "publisherPattern": "IObit*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "The report is one line: BCU cannot uninstall the program. The vendor uninstaller can open a survey page and a keep-or-remove prompt. Verify: listed, what uninstall /Q /U does with the prompt, exit code, entry gone, leftovers in Program Files (x86)\\IObit."
+      "notes": "Manual: the program can install a file filter driver, and a restart request ends an all run. The report is one line: BCU cannot uninstall the program. The vendor uninstaller can open a survey page and a keep-or-remove prompt. Verify: listed, what uninstall /Q /U does with the prompt, exit code, entry gone, leftovers in Program Files (x86)\\IObit."
     },
     {
       "id": "driver-booster",
@@ -81,12 +81,12 @@
       "wingetInstallerTypes": ["inno"],
       "silentArgs": "/VERYSILENT /NORESTART",
       "needsReboot": false,
-      "runner": "harness",
+      "runner": "manual",
       "namePattern": "Driver Booster*",
       "publisherPattern": "IObit*",
       "expectInList": true,
       "expectUninstallExit": null,
-      "notes": "The screenshot of the report shows the vendor uninstaller stop with 'Runtime error 216' while BCU waits, and the entry has no quiet uninstaller. The expected exit code is not known. Verify: listed, uninstall /Q /U does not hang (it must end inside the time limit of the script), record the exit code and what is left."
+      "notes": "Manual: the program works with device drivers and its uninstaller stops with an error dialog in the report. The screenshot of the report shows the vendor uninstaller stop with 'Runtime error 216' while BCU waits, and the entry has no quiet uninstaller. The expected exit code is not known. Verify: listed, uninstall /Q /U does not hang (it must end inside the time limit of the script), record the exit code and what is left."
     },
     {
       "id": "gog-galaxy",
@@ -251,12 +251,12 @@
       "wingetInstallerTypes": ["exe"],
       "silentArgs": "-s",
       "needsReboot": false,
-      "runner": "harness",
+      "runner": "manual",
       "namePattern": "BlueStacks*",
       "publisherPattern": "",
       "expectInList": true,
       "expectUninstallExit": null,
-      "notes": "Large download. The program installs on a VM, but its engine starts only with hardware virtualization. The vendor uninstaller shows a window: record what uninstall /Q /U does. After the run record the folders in %PROGRAMDATA%\\BlueStacks_nxt and the file associations (.apk, .xapk) that stay, and what 'BCU-console junk scan --app-name \"BlueStacks\"' offers. The report also names LDPlayer (https://www.ldplayer.net/), Nox (https://www.bignox.com/), MuMu (https://www.mumuplayer.com/), MEmu (https://www.memuplay.com/) and MSI App Player (https://www.msi.com/Landing/appplayer). They are not in winget. Add a case only if this case shows a defect."
+      "notes": "Manual: the program is an emulator with a hypervisor driver and a download above 500 MB. Large download. The program installs on a VM, but its engine starts only with hardware virtualization. The vendor uninstaller shows a window: record what uninstall /Q /U does. After the run record the folders in %PROGRAMDATA%\\BlueStacks_nxt and the file associations (.apk, .xapk) that stay, and what 'BCU-console junk scan --app-name \"BlueStacks\"' offers. The report also names LDPlayer (https://www.ldplayer.net/), Nox (https://www.bignox.com/), MuMu (https://www.mumuplayer.com/), MEmu (https://www.memuplay.com/) and MSI App Player (https://www.msi.com/Landing/appplayer). They are not in winget. Add a case only if this case shows a defect."
     },
     {
       "id": "doubao",
@@ -285,12 +285,12 @@
       "wingetInstallerTypes": ["exe", "wix"],
       "silentArgs": "--silent -msiparams REBOOT=ReallySuppress",
       "needsReboot": false,
-      "runner": "harness",
+      "runner": "manual",
       "namePattern": "Oracle VirtualBox*",
       "publisherPattern": "Oracle*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "The report asks that BCU can uninstall VirtualBox. It installs network drivers: the network of the VM can drop for some seconds during the install and the uninstall. If the script reports RebootRequested, mark the case 'skip: needs reboot'. Verify: listed, uninstall /Q /U exits with 0, the entry is gone."
+      "notes": "Manual: the program is a hypervisor with kernel and network drivers, and a restart request ends an all run. The report asks that BCU can uninstall VirtualBox. It installs network drivers: the network of the VM can drop for some seconds during the install and the uninstall. If the script reports RebootRequested, mark the case 'skip: needs reboot'. Verify: listed, uninstall /Q /U exits with 0, the entry is gone."
     },
     {
       "id": "oracle-database-xe",
@@ -353,12 +353,12 @@
       "wingetInstallerTypes": ["msi", "wix"],
       "silentArgs": "/qn /norestart",
       "needsReboot": false,
-      "runner": "harness",
+      "runner": "manual",
       "namePattern": "Bonjour*",
       "publisherPattern": "Apple Inc.*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "The report shows a failed delete of C:\\Program Files\\Bonjour\\mdnsNSP.dll by the folder delete tool, because other processes hold the file. This case checks the normal path: one MSI entry, uninstall /Q /U exits with 0. Also record if 'BCU-console list' shows a second, folder-based entry for C:\\Program Files\\Bonjour. A folder entry next to the MSI entry is a defect."
+      "notes": "Manual: the program installs a service and a network name provider (mdnsNSP.dll), and its removal can ask for a restart. The report shows a failed delete of C:\\Program Files\\Bonjour\\mdnsNSP.dll by the folder delete tool, because other processes hold the file. This case checks the normal path: one MSI entry, uninstall /Q /U exits with 0. Also record if 'BCU-console list' shows a second, folder-based entry for C:\\Program Files\\Bonjour. A folder entry next to the MSI entry is a defect."
     },
     {
       "id": "wave-browser",
