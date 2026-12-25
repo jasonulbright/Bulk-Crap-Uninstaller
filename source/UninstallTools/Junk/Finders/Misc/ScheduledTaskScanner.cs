@@ -146,7 +146,11 @@ namespace UninstallTools.Junk.Finders.Misc
             if (PathTools.IsPathInsideInstallLocation(owned.UninstallerLocation, action.ProgramPath))
                 return ActionMatch.ProgramInUninstallerLocation;
 
-            // The program is outside of the folders of the application, so nothing shows that the application owns it
+            // The program is outside of the folders of the application, so nothing shows that the application owns it.
+            // A program without a known full path is searched for in the system folders, and a program of Windows is shared
+            if (action.ProgramPath == null || ScheduledTaskRules.IsSharedSystemProgram(action.ProgramPath))
+                return ActionMatch.None;
+
             if (PathTools.IsPathInsideInstallLocation(owned.InstallLocation, action.WorkingDirectory)
                 || PathTools.IsPathInsideInstallLocation(owned.UninstallerLocation, action.WorkingDirectory))
                 return ActionMatch.WorkingDirectory;

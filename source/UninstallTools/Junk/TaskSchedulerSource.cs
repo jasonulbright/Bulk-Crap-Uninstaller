@@ -9,7 +9,10 @@ using Microsoft.Win32.TaskScheduler;
 
 namespace UninstallTools.Junk
 {
-    /// <summary>Reads and deletes the tasks of the Task Scheduler of this computer.</summary>
+    /// <summary>
+    /// Reads and deletes the tasks of the Task Scheduler of this computer. Every call makes its own connection
+    /// and releases it with the folders and tasks that it read.
+    /// </summary>
     internal sealed class TaskSchedulerSource : ITaskSchedulerSource
     {
         /// <summary>Folders nested deeper than this are not read. The value is a configured limit, not a measurement.</summary>
@@ -20,7 +23,9 @@ namespace UninstallTools.Junk
             var results = new List<ScheduledTaskData>();
             try
             {
-                ReadFolder(TaskService.Instance.RootFolder, 0, results);
+                using var service = new TaskService();
+                using var root = service.RootFolder;
+                ReadFolder(root, 0, results);
             }
             catch (Exception ex)
             {
@@ -37,7 +42,8 @@ namespace UninstallTools.Junk
 
             try
             {
-                foreach (var task in folder.Tasks)
+                using var tasks = folder.Tasks;
+                foreach (var task in tasks)
                 {
                     try
                     {
@@ -47,6 +53,10 @@ namespace UninstallTools.Junk
                     {
                         // One task that cannot be read must not stop the scan of the other tasks
                         Trace.WriteLine("Failed to read a scheduled task: " + ex.Message);
+                    }
+                    finally
+                    {
+                        task.Dispose();
                     }
                 }
             }
@@ -60,8 +70,12 @@ namespace UninstallTools.Junk
 
             try
             {
-                foreach (var subFolder in folder.SubFolders)
-                    ReadFolder(subFolder, depth + 1, results);
+                using var subFolders = folder.SubFolders;
+                foreach (var subFolder in subFolders)
+                {
+                    using (subFolder)
+                        ReadFolder(subFolder, depth + 1, results);
+                }
             }
             catch (Exception ex)
             {
@@ -71,13 +85,20 @@ namespace UninstallTools.Junk
 
         public string ReadTaskXml(string taskPath)
         {
-            return TaskService.Instance.GetTask(taskPath)?.Xml;
+            using var service = new TaskService();
+            using var task = service.GetTask(taskPath);
+            return task?.Xml;
         }
 
         public void DeleteTask(string taskPath)
         {
-            var task = TaskService.Instance.GetTask(taskPath);
-            task?.Folder.DeleteTask(task.Name, false);
+            using var service = new TaskService();
+            using var task = service.GetTask(taskPath);
+            if (task == null)
+                return;
+
+            using var folder = task.Folder;
+            folder.DeleteTask(task.Name, false);
         }
     }
 }

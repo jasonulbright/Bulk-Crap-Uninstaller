@@ -105,14 +105,15 @@ BCU skips a verb in these cases:
 The items are in the group "File associations".
 
 ## Scheduled tasks
-An application can register a task in the Task Scheduler, for example to look for updates. Many uninstallers leave the task. BCU reads the tasks of every folder of the Task Scheduler library and offers a task when every action of the task starts a program inside the install location of the uninstalled application, or inside the folder of its uninstaller. The path of the program must be a full path. BCU reads the path from the command of the action, not from its arguments.
+An application can register a task in the Task Scheduler, for example to look for updates. Many uninstallers leave the task. BCU reads the tasks of every folder of the Task Scheduler library and offers a task when every action of the task starts a program inside the install location of the uninstalled application, or inside the folder of its uninstaller. One more case is offered with a low level, see the table below. The path of the program must be a full path. BCU reads the path from the command of the action, not from its arguments.
 
 BCU never offers a task in these cases:
 - The application is still installed: its uninstall key exists. An application without an uninstall key (for example a Steam, Store, Scoop, Chocolatey or portable entry) counts as installed.
 - The task is in the folder `\Microsoft\Windows` of the library or below it. BCU does not read these tasks.
 - An action starts a shared program of Windows: a file inside the Windows directory, or a file named `cmd`, `powershell`, `pwsh`, `rundll32`, `regsvr32`, `wscript`, `cscript`, `mshta`, `msiexec`, `explorer`, `schtasks` or another program that runs a script, a library or a command line. This holds also when the arguments name a file of the application, and when a file with such a name is inside the install location.
 - An action starts no program by a command line, for example a COM handler. A task that has no action, or whose definition cannot be read, is not offered either.
-- An action starts another program, or its program or working directory is inside the folder of another installed application.
+- The program or the working directory of an action is inside the folder of another installed application.
+- An action starts a program outside the folders of the application, and its working directory is outside them too.
 - The command holds a variable that differs for each user (`%LocalAppData%`, `%AppData%`, `%UserProfile%`, `%Temp%` and others) or a variable that is not defined. The task can run as another user, so the path cannot be known.
 - The install location is not trusted (see [Install location trust](#install-location-trust)) or is inside the Windows directory. The folder of the uninstaller counts only below a program folder, when it is not a shared folder and no other application uses it.
 
@@ -122,7 +123,7 @@ The confidence is limited:
 |---|---|
 | Every action starts a program inside the trusted install location | `VeryGood` |
 | An action starts a program in the folder of the uninstaller, outside the install location | `Good` |
-| Only the working directory of an action is in a folder of the application, and the program is somewhere else | `Questionable`, not selected |
+| The working directory of an action is in a folder of the application, and its program is outside them. The command must hold the full path of the program. The program must not be a shared program of Windows (see above) and must not be in the folder of another installed application. Every other action must start a program of the application or meet the same conditions. | `Questionable`, not selected |
 
 BCU removes the task through the Task Scheduler. Before the removal it reads the task again. If the task changed after the scan, BCU does not remove it and reports an error. With the backup turned on, BCU writes the definition of the task to an `.xml` file in the folder `ScheduledTasks` of the backup, next to the `.reg` files. To register the task again, run `schtasks /Create /TN "<task path>" /XML "<file>"`.
 

@@ -319,16 +319,43 @@ namespace BulkCrapUninstallerTests.Junk
         [TestMethod]
         public void OnlyTheWorkingDirectoryInTheInstallLocation_IsQuestionable()
         {
-            var found = Find(
-                Task(@"\Relative", Exec("updater.exe", null, AppDir)),
-                Task(@"\Elsewhere", Exec(Path.Combine(ProgramFiles, "BcuTestSchedUnknown", "tool.exe"), null, AppDir)));
+            var junk = Find(Task(@"\Elsewhere", Exec(Path.Combine(ProgramFiles, "BcuTestSchedUnknown", "tool.exe"), null, AppDir))).Single();
 
-            Assert.AreEqual(2, found.Count);
-            foreach (var junk in found)
-            {
-                Assert.IsFalse(junk.Confidence.ConfidenceParts.Contains(ConfidenceRecords.ExplicitConnection));
-                Assert.AreEqual(ConfidenceLevel.Questionable, junk.Confidence.GetConfidence());
-            }
+            Assert.IsFalse(junk.Confidence.ConfidenceParts.Contains(ConfidenceRecords.ExplicitConnection));
+            Assert.AreEqual(ConfidenceLevel.Questionable, junk.Confidence.GetConfidence());
+        }
+
+        [TestMethod]
+        [DataRow("updater.exe")]
+        [DataRow("notepad.exe")]
+        [DataRow("notepad")]
+        [DataRow(@"bin\tool.exe")]
+        [DataRow(@"%LOCALAPPDATA%\BcuTestSchedUnknown\tool.exe")]
+        public void WorkingDirectoryMatchWithAProgramThatHasNoKnownFullPath_IsNotOffered(string command)
+        {
+            // The Task Scheduler looks for such a program in the system folders and in the search path
+            Assert.AreEqual(0, Find(Task(@"\A", Exec(command, null, AppDir))).Count);
+        }
+
+        [TestMethod]
+        public void WorkingDirectoryMatchWithAProgramOfWindows_IsNotOffered()
+        {
+            Assert.AreEqual(0, Find(Task(@"\A", Exec(Path.Combine(Windows, "notepad.exe"), null, AppDir))).Count);
+            Assert.AreEqual(0, Find(Task(@"\B", Exec(Path.Combine(System32, "bcutest-tool.exe"), null, AppDir))).Count);
+            Assert.AreEqual(0, Find(Task(@"\C", Exec(Path.Combine(Windows, "SysWOW64", "bcutest-tool.exe"), null, AppDir))).Count);
+            Assert.AreEqual(0, Find(Task(@"\D", Exec(@"%SystemRoot%\bcutest-tool.exe", null, AppDir))).Count);
+            Assert.AreEqual(0, Find(Task(@"\E", Exec(Path.Combine(ProgramFiles, "BcuTestSchedUnknown", "powershell.exe"), null, AppDir))).Count);
+        }
+
+        [TestMethod]
+        public void WorkingDirectoryMatchWithAProgramOfAnotherInstalledApplication_IsNotOffered()
+        {
+            var scan = new Scan();
+            var other = App(OtherDir, "BcuTestSchedOther");
+            scan.Others.Add(other);
+            scan.Present.Add(other);
+
+            Assert.AreEqual(0, scan.Find(Task(@"\A", Exec(OtherExe, null, AppDir))).Count);
         }
 
         [TestMethod]
