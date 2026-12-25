@@ -111,5 +111,16 @@ namespace BulkCrapUninstallerTests
             var problems = MeasureSummaryTable("en", 1f);
             Assert.IsEmpty(problems, string.Join(Environment.NewLine, problems));
         }
+        [TestMethod]
+        [DataRow(0, 6, false)]
+        [DataRow(4, 6, false)]
+        [DataRow(5, 6, true)]
+        [DataRow(6, 6, false)]
+        [DataRow(0, 1, true)]
+        [DataRow(0, 0, false)]
+        public void FirstStartBox_IsLastPage_MatchesTheZeroBasedLastPage(int pageNumber, int pageCount, bool expected)
+        {
+            Assert.AreEqual(expected, FirstStartBox.IsLastPage(pageNumber, pageCount));
+        }
     }
 }

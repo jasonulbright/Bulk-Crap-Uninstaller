@@ -181,9 +181,17 @@ namespace BulkCrapUninstaller.Forms
             {
                 timer1.Enabled = false;
 
-                if (_pageNumber == _pages.Length)
+                if (IsLastPage(_pageNumber, _pages.Length))
                     buttonFinish.Focus();
             }
+        }
+
+        /// <summary>
+        /// True when the zero-based page number is the last page, where the Finish button gets the focus.
+        /// </summary>
+        internal static bool IsLastPage(int pageNumber, int pageCount)
+        {
+            return pageCount > 0 && pageNumber == pageCount - 1;
         }
 
         /// <summary>
