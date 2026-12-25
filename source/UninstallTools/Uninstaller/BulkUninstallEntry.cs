@@ -671,6 +671,11 @@ namespace UninstallTools.Uninstaller
                                 // 1 - Installation aborted by user (cancel button)
                                 _skipLevel = SkipCurrentLevel.Skip;
                             }
+                            else if (exitVar == Factory.InfoAdders.PredefinedAppQuietUninstallStringGenerator.ChromiumUninstallSuccessful &&
+                                     Factory.InfoAdders.PredefinedAppQuietUninstallStringGenerator.IsChromiumUninstallCommand(UninstallerEntry.UninstallString))
+                            {
+                                // The installer of Chromium returns 19 (UNINSTALL_SUCCESSFUL) after a good uninstall
+                            }
                             else if (UninstallerEntry.UninstallerKind == UninstallerType.StoreApp &&
                                      StoreAppErrors.TryDescribe(exitVar, out var storeAppError))
                             {
