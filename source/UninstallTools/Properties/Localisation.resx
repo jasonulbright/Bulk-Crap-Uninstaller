@@ -256,6 +256,9 @@
   <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
     <value>A single search matched suspiciously many items, the match is probably too broad</value>
   </data>
+  <data name="ConfidencePart_FolderNamedAfterUninstallKey" xml:space="preserve">
+    <value>Folder is named after the uninstall key of the application</value>
+  </data>
   <data name="ConfidencePart_IsUninstallerRegistryKey" xml:space="preserve">
     <value>Registry entry of the uninstaller</value>
   </data>

@@ -6,6 +6,7 @@ using Klocman.IO;
 using Klocman.Tools;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Uninstaller;
@@ -82,7 +83,9 @@ namespace BCU_console
             if (InstalledGuard.IsOutsideLeftoverPlaces(path, out reason))
                 return true;
 
-            if (InstalledGuard.IsSharedSystemFolder(path, out var shared))
+            // The setup information folder of the application itself is not shared, its container is
+            if (InstalledGuard.IsSharedSystemFolder(path, out var shared)
+                && !InstallShieldInformationFolder.IsOwnedFolder(junk.Application, path))
             {
                 reason = $"is in the shared Windows or Microsoft folder \"{shared}\"";
                 return true;

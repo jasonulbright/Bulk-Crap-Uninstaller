@@ -287,7 +287,7 @@ It only reads and deletes nothing. It lists the leftover files and registry entr
 An item is reported as `Protected` and is never deleted when one of these is true:
 
 - A file or folder is not below Program Files, Program Files (x86), ProgramData, `%APPDATA%` or `%LOCALAPPDATA%`, or it is one of those folders. This covers drive roots, the Windows folder, and every folder of a user profile outside AppData (Desktop, Documents, Downloads, OneDrive, `.ssh`, `.aws` and so on).
-- It is a folder that many applications share (Temp, Programs, Packages, Common Files), the profile folder of a browser, or a folder of Windows or of a shared Microsoft component.
+- It is a folder that many applications share (Temp, Programs, Packages, Common Files), the profile folder of a browser, or a folder of Windows or of a shared Microsoft component. `InstallShield Installation Information` is such a folder. One folder in it is not protected: the folder that is named after the uninstall key of the uninstalled application and that held its uninstaller.
 - It is inside the folder of an installed application, its uninstaller folder or its uninstall key, or a scan found it for an installed application.
 - A folder, file, key or value name in it could name an installed application, its publisher or its install folder. Names are compared without case, spacing, punctuation, and version, architecture, edition or company words, and by their first word. For a registry key this includes the names of all its values and subkeys, and their text data. A key that is too large to read is kept.
 - It is the data folder of an installed Store package, or the installed Store packages are not known.
