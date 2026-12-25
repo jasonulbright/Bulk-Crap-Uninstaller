@@ -68,7 +68,7 @@ A word that is not a command exits with 87.
 | `--regex <pattern>` | The display name matches the regular expression. Case is ignored. A pattern that takes more than 2 seconds on one name does not match that name. |
 | `--guid <guid>` | The registry key name or the bundle provider key equals the GUID (an MSI product code). |
 | `--key <name-or-path>` | The registry key name or the registry path equals the text. |
-| `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
+| `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Squirrel`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
 | `--installed-after <date>`, `--installed-before <date>` | Install date, `yyyy-MM-dd`, inclusive. An application with no install date never matches. |
 | `--all` | `uninstall` only. Allows a selection of more than one application. |
 | `--include-protected` | `uninstall` only. Also runs the uninstallers of protected applications, see below. The .NET runtime that BCU-console runs on and the installation it runs from are never run, also with this option. |

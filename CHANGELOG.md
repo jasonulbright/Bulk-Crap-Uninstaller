@@ -119,6 +119,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Leftover detection
 
+- Recognize applications that were installed with Squirrel.Windows (upstream issue 949): an entry whose uninstall command is `"%LocalAppData%\<App>\Update.exe" --uninstall` gets the new uninstaller kind `Squirrel` (also for `--source Squirrel` in the console), and a quiet uninstall without a registered quiet command uses `Update.exe --uninstall -s` when quiet uninstallers are generated. After the uninstall the folder `%LocalAppData%\<App>` is offered as a leftover (`Good`) when the uninstall key is gone, no other entry uses the folder, it holds no other Squirrel application and it is not a junction or symbolic link. The local application data folder itself, a folder next to the application, a shared folder (`Microsoft`, `Programs`, `Packages`, `Temp`, `SquirrelTemp`) and a folder below a vendor folder are never offered by this rule. See doc/leftovers.md.
 - Classify how far an install location can be trusted, and connect junk scanners by install location only when it is trusted (#46, #48).
 - Guard against implausible registry result sets and container keys (#49).
 - Match data folders named like the install folder in the drive junk scanner (#27) and harden the install folder name rule against shared and publisher folders (#30).

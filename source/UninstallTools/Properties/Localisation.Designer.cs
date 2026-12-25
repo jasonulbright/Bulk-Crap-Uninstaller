@@ -1816,6 +1816,15 @@ namespace UninstallTools.Properties {
         
         
         /// <summary>
+        ///   Looks up a localized string similar to Squirrel.
+        /// </summary>
+        internal static string UninstallerType_Squirrel {
+            get {
+                return ResourceManager.GetString("UninstallerType_Squirrel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Winget package.
         /// </summary>
         internal static string UninstallerType_Winget {

@@ -21,6 +21,11 @@ namespace UninstallTools.Junk.Finders.Drive
         /// </summary>
         internal InstallLocationTrustEnvironment TrustEnvironment { get; set; }
 
+        /// <summary>
+        /// The local application data folder of the user, where Squirrel installs. The folder of the current user if null.
+        /// </summary>
+        internal string LocalAppData { get; set; }
+
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
             // The uninstaller removes itself and leaves other setup files in this folder, so the folder is looked up
@@ -41,6 +46,23 @@ namespace UninstallTools.Junk.Finders.Drive
 
                 informationJunk.Confidence.Add(ConfidenceRecords.FolderNamedAfterUninstallKey);
                 yield return informationJunk;
+                yield break;
+            }
+
+            var squirrelFolder = SquirrelApplicationFolder.GetOwnedFolder(target, TrustEnvironment ?? InstallLocationTrustEnvironment.Current, LocalAppData);
+            if (squirrelFolder != null)
+            {
+                // While the uninstall key exists the folder holds the application
+                if (target.IsStillPresent() || UninstallerFolderOwnership.IsUsedByOtherEntry(target, squirrelFolder, AllUninstallers))
+                    yield break;
+
+                // A junction or symbolic link leads to the files of something else
+                if (!SquirrelApplicationFolder.IsRealFolder(squirrelFolder) || SquirrelApplicationFolder.HoldsAnotherApplication(squirrelFolder))
+                    yield break;
+
+                var squirrelJunk = GetJunkNodeFromLocation(GetOtherInstallLocations(target), squirrelFolder, target);
+                if (squirrelJunk != null)
+                    yield return squirrelJunk;
                 yield break;
             }
 
