@@ -77,6 +77,13 @@ namespace BCU_console
                 return reason != null;
             }
 
+            // A value in such a key is judged by its name and its data
+            if (junk is RegistryKeyJunk keyJunk and not RegistryValueJunk && InstalledGuard.IsSharedWindowsKey(keyJunk.FullRegKeyPath))
+            {
+                reason = "is a key that Windows shares between applications, or the key of a Microsoft product";
+                return true;
+            }
+
             if (junk is not FileSystemJunk fileJunk || fileJunk.Path == null)
                 return false;
 
