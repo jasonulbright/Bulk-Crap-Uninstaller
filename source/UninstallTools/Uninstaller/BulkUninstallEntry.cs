@@ -66,6 +66,120 @@ namespace UninstallTools.Uninstaller
                    !installedProducts.Contains(productCode);
         }
 
+        /// <summary>Whether the uninstall key of the entry exists. Replaceable so that tests do not read the registry.</summary>
+        internal static Func<ApplicationUninstallerEntry, bool> UninstallKeyChecker { get; set; } = entry => entry.RegKeyStillExists();
+
+        internal const string MsiStillInstalledMessage =
+            "Windows Installer returned the exit code 0, but the product is still installed. " +
+            "Windows Installer removes nothing when another product still needs this one, for example the bundle that installed it. " +
+            "Uninstall that product first.";
+
+        /// <summary>
+        ///     The error of an MSI uninstall that returned 0 and removed nothing, or null. Windows Installer returns
+        ///     0 when a dependency check of the package skips the removal, so the exit code alone does not show
+        ///     that the product is gone. The product list decides. When the list cannot be read, the uninstall key does.
+        /// </summary>
+        /// <param name="uninstallString">The command that was run.</param>
+        /// <param name="wingetRan">True when winget ran the uninstall: its exit code is not the code of msiexec.</param>
+        internal static string GetMsiNotRemovedError(ApplicationUninstallerEntry entry, string uninstallString, bool wingetRan,
+            IReadOnlyCollection<Guid> installedProducts)
+        {
+            if (wingetRan || entry == null || entry.UninstallerKind != UninstallerType.Msiexec ||
+                entry.BundleProviderKey == Guid.Empty)
+                return null;
+
+            // An entry with a product code and no registered command is run with a command made from the code
+            if (!string.IsNullOrEmpty(uninstallString) && !ApplicationEntryTools.PathPointsToMsiExec(uninstallString))
+                return null;
+
+            // A product list that is empty or was not read to its end says nothing about any product
+            var stillInstalled = installedProducts != null && installedProducts.Count > 0
+                ? installedProducts.Contains(entry.BundleProviderKey)
+                : entry.IsRegistered && !string.IsNullOrEmpty(entry.RegistryPath) && UninstallKeyChecker(entry);
+
+            return stillInstalled ? MsiStillInstalledMessage : null;
+        }
+
+        /// <param name="MainModulePath">Full path of the program file of the process, or null when it cannot be read.</param>
+        internal sealed record RunningProcess(int Id, string Name, string MainModulePath);
+
+        /// <summary>Lists the processes of this computer. Replaceable so that tests do not depend on the machine.</summary>
+        internal static Func<IReadOnlyList<RunningProcess>> RunningProcessLister { get; set; } = ListRunningProcesses;
+
+        private static IReadOnlyList<RunningProcess> ListRunningProcesses()
+        {
+            var results = new List<RunningProcess>();
+            foreach (var process in Process.GetProcesses())
+            {
+                using (process)
+                {
+                    try
+                    {
+                        results.Add(new RunningProcess(process.Id, process.ProcessName, process.MainModule?.FileName));
+                    }
+                    catch
+                    {
+                        // A process that ended, or that this user may not read, is not named in the message
+                    }
+                }
+            }
+            return results;
+        }
+
+        /// <summary>
+        ///     A sentence that names the programs of the application that were running before its uninstaller
+        ///     started and still run, or null when there is none. A program is found by the folder of its file
+        ///     (the trusted install location of the entry), never by its name. The processes are only named.
+        ///     They are not stopped: they hold work of the user, and a browser of the same name can belong to
+        ///     another installation.
+        /// </summary>
+        /// <param name="startedBefore">The ids of the processes that ran before the uninstaller started.</param>
+        internal static string GetRunningApplicationNote(ApplicationUninstallerEntry entry, IEnumerable<RunningProcess> processes,
+            ICollection<int> startedBefore)
+        {
+            if (entry == null || processes == null || startedBefore == null)
+                return null;
+
+            var filters = GetProcessFilters(entry);
+            if (filters.Length == 0)
+                return null;
+
+            var running = processes
+                .Where(x => x != null && startedBefore.Contains(x.Id) && !string.IsNullOrEmpty(x.MainModulePath)
+                            && filters.Any(filter => ProcessPathFilter.IsPathInside(x.MainModulePath, filter)))
+                .ToList();
+            if (running.Count == 0)
+                return null;
+
+            var names = running.GroupBy(x => Path.GetFileName(x.MainModulePath), StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(x => x.Count()).ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(x => x.Count() == 1 ? x.Key : $"{x.Key} ({x.Count()} processes)");
+
+            return $"The application is still running from \"{entry.InstallLocation.Trim().Trim('"').TrimEnd('\\', '/')}\": {string.Join(", ", names)}. " +
+                   "Close the application and run the uninstall again. BCU does not stop the processes of an application.";
+        }
+
+        /// <summary>
+        ///     The error of an uninstaller that did no work for the time of the stall limit and was stopped. It names
+        ///     the running programs of the application, because an uninstaller that waits for them to end looks the same.
+        /// </summary>
+        internal static string GetTimedOutMessage(ApplicationUninstallerEntry entry, ICollection<int> startedBefore)
+        {
+            string note = null;
+            try
+            {
+                note = GetRunningApplicationNote(entry, RunningProcessLister(), startedBefore);
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine("Failed to list the running processes: " + ex.Message);
+            }
+
+            return note == null
+                ? Localisation.UninstallError_UninstallerTimedOut
+                : Localisation.UninstallError_UninstallerTimedOut + ". " + note;
+        }
+
         private readonly object _operationLock = new();
 
         private readonly Dictionary<string, PerfCounterEntry> _perfCounterBuffer = new();
@@ -586,8 +700,9 @@ namespace UninstallTools.Uninstaller
                             // Kill the uninstaller (and children) if they were idle/stalled for too long
                             if (IsStalled(idleCounter))
                             {
+                                // Only the uninstaller and what it started are stopped, never the application
                                 KillProcesses(watchedProcesses);
-                                throw new IOException(Localisation.UninstallError_UninstallerTimedOut);
+                                throw new IOException(GetTimedOutMessage(UninstallerEntry, processSnapshot));
                             }
                         }
                         else Thread.Sleep(1000);
@@ -605,7 +720,16 @@ namespace UninstallTools.Uninstaller
                     if (_skipLevel == SkipCurrentLevel.None)
                     {
                         var exitVar = uninstaller.ExitCode;
-                        if (exitVar != 0)
+                        if (exitVar == 0)
+                        {
+                            var commandThatRan = options.PreferQuiet && UninstallerEntry.QuietUninstallPossible
+                                ? UninstallerEntry.QuietUninstallString
+                                : UninstallerEntry.UninstallString;
+                            if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
+                                GetMsiNotRemovedError(UninstallerEntry, commandThatRan, usedWinget, MsiProductLister()) is { } notRemoved)
+                                throw new IOException(notRemoved);
+                        }
+                        else
                         {
                             // The exit code of winget comes first. The rules for the kind of the entry describe
                             // the entry's own uninstaller, which did not run here.

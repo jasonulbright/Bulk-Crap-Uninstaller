@@ -188,7 +188,7 @@
       "publisherPattern": "Opera Software*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "Install for all users. The uninstall key is in HKLM. Verify: listed with the name 'Opera Stable <version>', uninstall /Q /U ends without the Opera uninstall dialog, the entry is gone."
+      "notes": "Install for all users. The uninstall key is in HKLM. Verify: listed with the name 'Opera Stable <version>', uninstall /Q /U ends without the Opera uninstall dialog, the entry is gone. The winget install starts the browser, and the quiet uninstaller does not end while the browser runs. Run two steps. Step 1, browser running: uninstall /Q /U must end as Failed with exit code 3, the error must be 'Uninstaller timed out' followed by the running programs of the install folder (opera.exe with the number of processes), the browser processes must still run, and nothing is removed. Step 2: end the browser processes by hand, run again: Completed, exit code 0. The harness does not end the browser, so the harness run of this case shows step 1."
     },
     {
       "id": "opera-user-other-admin",
@@ -222,7 +222,7 @@
       "publisherPattern": "Opera Software*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "Same checks as opera-machine. The report names 'Opera Air Stable' in Programs and Features."
+      "notes": "Same checks as opera-machine, with the two steps for the running browser. The report names 'Opera Air Stable' in Programs and Features."
     },
     {
       "id": "filmora",

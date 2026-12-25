@@ -135,6 +135,80 @@ namespace BulkCrapUninstallerTests.Uninstaller
             Assert.IsEmpty(BulkUninstallEntry.GetProcessFilters(EntryAt(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles))));
         }
 
+        // --- the application runs while its uninstaller waits
+
+        private static BulkUninstallEntry.RunningProcess Running(int id, string path) => new(id, Path.GetFileNameWithoutExtension(path), path);
+
+        [TestMethod]
+        public void GetRunningApplicationNote_NamesTheProgramsThatRanBeforeTheUninstaller()
+        {
+            // Reproduction: the quiet uninstaller of a browser does not end while the browser runs. The result was
+            // "Uninstaller timed out" with no cause
+            var folder = Path.Combine(_root, "apps", "Zq Browser");
+            var processes = new[]
+            {
+                Running(10, Path.Combine(folder, "zqbrowser.exe")), Running(11, Path.Combine(folder, "zqbrowser.exe")),
+                Running(12, Path.Combine(folder, @"1.2.3\zq_crashreporter.exe")),
+                // The uninstaller itself and what it started
+                Running(20, Path.Combine(folder, @"1.2.3\installer.exe")),
+                // The same file name in another folder is another installation
+                Running(13, Path.Combine(_root, "apps", "Zq Browser Beta", "zqbrowser.exe")),
+                Running(14, Path.Combine(_root, "elsewhere", "zqbrowser.exe")),
+                new BulkUninstallEntry.RunningProcess(15, "protected", null)
+            };
+
+            var note = BulkUninstallEntry.GetRunningApplicationNote(EntryAt(folder + "\\"), processes, new[] { 10, 11, 12, 13, 14, 15 });
+
+            Assert.AreEqual("The application is still running from \"" + folder + "\": zqbrowser.exe (2 processes), zq_crashreporter.exe. " +
+                            "Close the application and run the uninstall again. BCU does not stop the processes of an application.", note);
+        }
+
+        [TestMethod]
+        public void GetRunningApplicationNote_IsNull_WhenNothingOfTheApplicationRuns()
+        {
+            var folder = Path.Combine(_root, "apps", "Zq Browser");
+            var inFolder = Running(10, Path.Combine(folder, "zqbrowser.exe"));
+
+            // Started by the uninstaller, not before it
+            Assert.IsNull(BulkUninstallEntry.GetRunningApplicationNote(EntryAt(folder), [inFolder], Array.Empty<int>()));
+            // Another folder
+            Assert.IsNull(BulkUninstallEntry.GetRunningApplicationNote(EntryAt(folder),
+                [Running(10, Path.Combine(_root, "elsewhere", "zqbrowser.exe"))], new[] { 10 }));
+            // An install location that is not the folder of one application names no process
+            Assert.IsNull(BulkUninstallEntry.GetRunningApplicationNote(EntryAt(null), [inFolder], new[] { 10 }));
+            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            Assert.IsNull(BulkUninstallEntry.GetRunningApplicationNote(EntryAt(windows),
+                [Running(10, Path.Combine(windows, "explorer.exe"))], new[] { 10 }));
+            Assert.IsNull(BulkUninstallEntry.GetRunningApplicationNote(EntryAt(folder), null, new[] { 10 }));
+        }
+
+        [TestMethod]
+        public void GetTimedOutMessage_AddsTheRunningApplication_AndStopsNoProcess()
+        {
+            var folder = Path.Combine(_root, "apps", "Zq Browser");
+            var lister = BulkUninstallEntry.RunningProcessLister;
+            var bystander = StartCopyOfCmd(@"apps\Zq Browser", "zqbrowser.exe");
+            try
+            {
+                BulkUninstallEntry.RunningProcessLister = () => [Running(bystander.Id, Path.Combine(folder, "zqbrowser.exe"))];
+
+                var running = BulkUninstallEntry.GetTimedOutMessage(EntryAt(folder), new[] { bystander.Id });
+                var notRunning = BulkUninstallEntry.GetTimedOutMessage(EntryAt(folder), Array.Empty<int>());
+
+                StringAssert.StartsWith(running, "Uninstaller timed out. The application is still running from");
+                StringAssert.Contains(running, "zqbrowser.exe");
+                Assert.AreEqual("Uninstaller timed out", notRunning);
+                Assert.IsFalse(bystander.HasExited, "The process of the application was stopped.");
+
+                BulkUninstallEntry.RunningProcessLister = () => throw new InvalidOperationException("no list");
+                Assert.AreEqual("Uninstaller timed out", BulkUninstallEntry.GetTimedOutMessage(EntryAt(folder), new[] { bystander.Id }));
+            }
+            finally
+            {
+                BulkUninstallEntry.RunningProcessLister = lister;
+            }
+        }
+
         [TestMethod]
         public void GetProcessFilters_KeepsFolderOfOneApplication()
         {

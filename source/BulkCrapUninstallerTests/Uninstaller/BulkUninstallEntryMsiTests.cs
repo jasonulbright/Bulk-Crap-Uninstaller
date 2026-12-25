@@ -134,6 +134,113 @@ namespace BulkCrapUninstallerTests.Uninstaller
             Assert.IsNull(entry.CurrentError);
         }
 
+        // --- an uninstall that returns 0 and removes nothing
+
+        private BulkUninstallEntry RunWithProductLists(params IReadOnlyCollection<Guid>[] lists)
+        {
+            var calls = 0;
+            BulkUninstallEntry.MsiProductLister = () => lists[Math.Min(Interlocked.Increment(ref calls) - 1, lists.Length - 1)];
+            var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry
+            {
+                RawDisplayName = "BcuMsiFixture",
+                UninstallerKind = UninstallerType.Msiexec,
+                BundleProviderKey = Product,
+                UninstallString = ProductCommand(Product)
+            }, false, UninstallStatus.Waiting);
+
+            entry.RunUninstaller(new BulkUninstallEntry.RunUninstallerOptions(false, false, false, false, null));
+
+            var limit = Stopwatch.StartNew();
+            while (!entry.Finished)
+            {
+                Assert.IsLessThan(60, limit.Elapsed.TotalSeconds, "The uninstall did not finish.");
+                Thread.Sleep(50);
+            }
+            return entry;
+        }
+
+        [TestMethod]
+        public void ExitCodeZero_ProductStillListed_IsFailed()
+        {
+            // Reproduction: an MSI package that a bundle still needs. msiexec /X returns 0, a dependency check of
+            // the package skips the removal, and the entry was reported as Completed
+            var entry = RunWithProductLists([OtherProduct, Product]);
+
+            Assert.AreEqual(1, _starts);
+            Assert.AreEqual(UninstallStatus.Failed, entry.CurrentStatus);
+            Assert.AreEqual(BulkUninstallEntry.MsiStillInstalledMessage, entry.CurrentError.Message);
+            StringAssert.Contains(entry.CurrentError.Message, "still installed");
+            StringAssert.Contains(entry.CurrentError.Message, "Uninstall that product first");
+        }
+
+        [TestMethod]
+        public void ExitCodeZero_ProductGoneAfterTheRun_IsCompleted()
+        {
+            var entry = RunWithProductLists([OtherProduct, Product], [OtherProduct]);
+
+            Assert.AreEqual(1, _starts);
+            Assert.AreEqual(UninstallStatus.Completed, entry.CurrentStatus);
+            Assert.IsNull(entry.CurrentError);
+        }
+
+        [TestMethod]
+        public void ExitCodeZero_ProductListNotReadableAfterTheRun_IsCompleted()
+        {
+            // The entry has no uninstall key, so nothing shows that the product is still installed
+            var entry = RunWithProductLists([OtherProduct, Product], null);
+
+            Assert.AreEqual(UninstallStatus.Completed, entry.CurrentStatus);
+        }
+
+        private static ApplicationUninstallerEntry MsiEntry(Guid productCode, bool registered = false) => new()
+        {
+            RawDisplayName = "BcuMsiFixture",
+            UninstallerKind = UninstallerType.Msiexec,
+            BundleProviderKey = productCode,
+            IsRegistered = registered,
+            RegistryPath = registered ? @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + productCode.ToString("B") : null
+        };
+
+        [TestMethod]
+        public void GetMsiNotRemovedError_TheProductListDecides()
+        {
+            var command = ProductCommand(Product);
+
+            Assert.IsNotNull(BulkUninstallEntry.GetMsiNotRemovedError(MsiEntry(Product), command, false, [Product]));
+            Assert.IsNotNull(BulkUninstallEntry.GetMsiNotRemovedError(MsiEntry(Product), null, false, [Product]));
+            Assert.IsNull(BulkUninstallEntry.GetMsiNotRemovedError(MsiEntry(Product), command, false, [OtherProduct]));
+            // The exit code of winget is not the code of msiexec
+            Assert.IsNull(BulkUninstallEntry.GetMsiNotRemovedError(MsiEntry(Product), command, true, [Product]));
+            // No product code, another kind of uninstaller, a command that is not msiexec
+            Assert.IsNull(BulkUninstallEntry.GetMsiNotRemovedError(MsiEntry(Guid.Empty), MsiFileCommand(), false, [Product]));
+            Assert.IsNull(BulkUninstallEntry.GetMsiNotRemovedError(MsiEntry(Product), "\"C:\\BcuFixture\\setup.exe\" /uninstall", false, [Product]));
+            var inno = MsiEntry(Product);
+            inno.UninstallerKind = UninstallerType.InnoSetup;
+            Assert.IsNull(BulkUninstallEntry.GetMsiNotRemovedError(inno, command, false, [Product]));
+            Assert.IsNull(BulkUninstallEntry.GetMsiNotRemovedError(null, command, false, [Product]));
+        }
+
+        [TestMethod]
+        [DataRow(true, true, true)]
+        [DataRow(true, false, false)]
+        [DataRow(false, true, false)]
+        public void GetMsiNotRemovedError_WithoutAUsableProductList_TheUninstallKeyDecides(bool registered, bool keyExists, bool expectError)
+        {
+            var checker = BulkUninstallEntry.UninstallKeyChecker;
+            try
+            {
+                BulkUninstallEntry.UninstallKeyChecker = _ => keyExists;
+                var command = ProductCommand(Product);
+
+                Assert.AreEqual(expectError, BulkUninstallEntry.GetMsiNotRemovedError(MsiEntry(Product, registered), command, false, null) != null);
+                Assert.AreEqual(expectError, BulkUninstallEntry.GetMsiNotRemovedError(MsiEntry(Product, registered), command, false, []) != null);
+            }
+            finally
+            {
+                BulkUninstallEntry.UninstallKeyChecker = checker;
+            }
+        }
+
         [TestMethod]
         public void IsMsiProductKnownAbsent_NeedsAProductCodeAndAUsableList()
         {
