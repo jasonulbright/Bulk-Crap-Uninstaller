@@ -22,6 +22,21 @@ namespace Klocman.IO
     {
         private static readonly int[] GuidRegistryFormatPattern = { 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2 };
 
+        static MsiTools()
+        {
+            // With the default level, a query about a product whose installation source is missing can show the
+            // Windows Installer dialog that asks for the source ("network resource that is unavailable").
+            // The level applies to this process only. Uninstallers run in processes of their own.
+            try
+            {
+                MsiWrapper.MsiSetInternalUI(MsiWrapper.INSTALLUILEVEL.INSTALLUILEVEL_NONE, IntPtr.Zero);
+            }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+            {
+                Trace.WriteLine(ex);
+            }
+        }
+
         public static IEnumerable<Guid> MsiEnumProducts()
         {
             var sbProductCode = new StringBuilder(39);

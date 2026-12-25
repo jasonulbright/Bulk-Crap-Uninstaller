@@ -43,6 +43,36 @@ namespace BCU_console
     {
         public int Count { get; set; }
         public IEnumerable<object> Applications { get; set; }
+
+        /// <summary>"list --duplicates" only: what the entries of each group have in common.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IEnumerable<DuplicateGroupModel> DuplicateGroups { get; set; }
+    }
+
+    internal sealed class DuplicateGroupModel
+    {
+        public string Name { get; set; }
+        public string Publisher { get; set; }
+        public string Architecture { get; set; }
+        public string Kind { get; set; }
+
+        /// <summary>Family name of the Store package of the group. Absent for other groups.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string PackageFamily { get; set; }
+
+        public int Count { get; set; }
+        public IEnumerable<string> Versions { get; set; }
+
+        public static DuplicateGroupModel From(DuplicateGroup group) => new()
+        {
+            Name = group.Key.Name,
+            Publisher = group.Key.Publisher,
+            Architecture = group.Key.Architecture,
+            Kind = group.Key.Kind,
+            PackageFamily = group.Key.PackageFamily.Length == 0 ? null : group.Key.PackageFamily,
+            Count = group.Entries.Count,
+            Versions = group.Versions
+        };
     }
 
     internal sealed class ExportEnvelope : Envelope
@@ -77,6 +107,23 @@ namespace BCU_console
         /// <summary>Name of <see cref="UninstallStatus" />.</summary>
         public string Status { get; set; }
 
+        public string Error { get; set; }
+
+        /// <summary>
+        ///     The files and folders that the delete of the application folder left behind. Empty for every other
+        ///     result.
+        /// </summary>
+        public List<FailedItemReport> FailedItems { get; set; } = new();
+    }
+
+    internal sealed class FailedItemReport
+    {
+        public string Path { get; set; }
+
+        /// <summary>AccessDenied, InUse, NotFound, ReadOnly or Other.</summary>
+        public string Reason { get; set; }
+
+        /// <summary>The error text of the system.</summary>
         public string Error { get; set; }
     }
 
@@ -217,6 +264,10 @@ namespace BCU_console
                 yield return result.Error == null
                     ? $"{result.Status}: {result.DisplayName}"
                     : $"{result.Status}: {result.DisplayName} - {result.Error}";
+
+                // The error text holds the first items only
+                foreach (var item in result.FailedItems)
+                    yield return $"  Not deleted ({item.Reason}): {item.Path} - {item.Error}";
             }
 
             if (report.StillRunning.Count > 0)

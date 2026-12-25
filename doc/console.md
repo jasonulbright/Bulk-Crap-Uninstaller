@@ -68,7 +68,7 @@ A word that is not a command exits with 87.
 | `--regex <pattern>` | The display name matches the regular expression. Case is ignored. A pattern that takes more than 2 seconds on one name does not match that name. |
 | `--guid <guid>` | The registry key name or the bundle provider key equals the GUID (an MSI product code). |
 | `--key <name-or-path>` | The registry key name or the registry path equals the text. |
-| `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
+| `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Squirrel`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
 | `--installed-after <date>`, `--installed-before <date>` | Install date, `yyyy-MM-dd`, inclusive. An application with no install date never matches. |
 | `--all` | `uninstall` only. Allows a selection of more than one application. |
 | `--include-protected` | `uninstall` only. Also runs the uninstallers of protected applications, see below. The .NET runtime that BCU-console runs on and the installation it runs from are never run, also with this option. |
@@ -86,6 +86,7 @@ For `uninstall`:
 ### List output
 - `--fields <list>`: comma separated fields instead of the default columns. Text output is tab separated. JSON output holds only those properties. Use the JSON property names (`DisplayName`, `DisplayVersion`, `Publisher`, `InstallDate`, `RegistryKeyName` and so on) or the short names `name`, `version`, `size`, `key`, `kind`. Not valid with `--format=xml`.
 - `--sort <keys>`: `name`, `version`, `publisher`, `installdate`, `size` or `kind`. Add `:desc` to reverse. Separate several keys with commas, for example `--sort publisher,installdate:desc`.
+- `--duplicates`: show only the products that are in the list more than once: several installed versions of one program, or two entries of the same version. Two entries are the same product when all of these are equal: the name without its version number, the publisher, the architecture (`x86`, `x64`, `arm64`, from the name or from the entry) and the kind (Store app or desktop application). Two Store packages are the same product only when their package family names are also equal, because Windows gives one display name to several of its packages; the group then states the family (`package family: <name>`, `PackageFamily` in JSON). Only a version number at the end of the name is removed (`Contoso Modeler 3.6` and `Contoso Modeler 4.1` are one product). A single number at the end (`Contoso Modeler 3`, `Contoso Modeler 4`) counts as a version only when two entries have different numbers, each number is the first part of the version of its entry, and it is not a year. Otherwise the number is part of the name, so `Contoso Racing 2` is not a duplicate of `Contoso Racing`. A year or an edition stays in the name, so `Contoso Office 2019` and `Contoso Office 2022`, or `Contoso Editor` and `Contoso Editor Helper`, are different products. An x86 and an x64 installation are different products, and so are entries with different publishers. The selection options apply first, so `list --publisher Contoso --duplicates` compares only the applications of that publisher. The entries of a product are listed together, products are in name order, and `--sort` orders the entries inside each product. The table has a line that starts with `==` before each product, with the name, publisher, architecture, kind, number of entries and versions. JSON output has the same data in `DuplicateGroups`. Output with `--fields` and XML output have no such line. The option is valid for `list` only. It does not select applications for `uninstall`: review the list, then uninstall each unwanted entry with `--exact`, `--guid` or `--key`.
 
 ## Scan sources
 `--sources <list>` limits which scanners run. It is valid for `list`, `export` and `uninstall`. It is not valid with `junk` or with `/J`, because the leftover scan needs the complete list of installed applications.
@@ -134,7 +135,7 @@ Only an application whose uninstall is verified has its leftovers offered. Its s
 
 An application that fails these checks stays in the list of installed applications. Its files are treated as live files.
 
-Registry items are backed up before they are deleted. Files go to the Recycle Bin. The [protected locations](#protected-locations) are never deleted. `--backup-dir <dir>` and `--no-backup` work as for `junk remove`.
+Registry items and scheduled tasks are backed up before they are deleted. The definition of a task goes to an `.xml` file in the folder `ScheduledTasks` of the backup. Files go to the Recycle Bin. The [protected locations](#protected-locations) are never deleted. A scheduled task of Windows (below `\Microsoft\Windows`), a task that starts a shared program of Windows such as `cmd.exe` or `powershell.exe`, and a task that starts a program in the folder of an installed application are reported as `Protected`. A scheduled task has the `Type` `ScheduledTaskJunk`, and its `Item` is `Task Scheduler` followed by the path of the task. `--backup-dir <dir>` and `--no-backup` work as for `junk remove`.
 
 `/J` cannot be combined with `--sources` or `--exclude-dir`. If a source of installed applications failed, the leftover cleanup is skipped and the exit code is 6.
 
@@ -159,6 +160,38 @@ In a run with `/Q` that nobody attends (`/U` is given, or standard input is redi
 - To uninstall the application, run the command without `/Q` in a session where a person can answer the dialogs.
 
 A run without `/Q`, and a run with `/Q` that asks for confirmation, are not changed: they start the loud uninstaller.
+
+### Applications that are removed by deleting their folder
+An application that has no uninstaller (uninstaller type `SimpleDelete`) is removed by deleting its install folder with everything in it. The console and the window do not delete a folder that can hold more than the one application:
+
+- the root of a drive or of a share, or a path that is not a full path
+- a folder of Windows or of the user, for example Program Files or the user profile
+- a junction, a symbolic link or another reparse point
+- a folder that holds the folders of other applications: two or more subfolders with their own executable, or one more application beside the `App` and `Data` folders of a portable application. Subfolders with the names of application parts, for example `bin`, `x64`, `Tools`, `Updater` or the application name with such a word (`Editor64`, `Editor.Updater`), are not counted.
+
+The path is resolved before the check: `.` and `..`, `/`, the `\\?\` prefix, dots and spaces at the end of a name, 8.3 short names and junctions on the way. The folder that holds a folder of the user, for example `Users` or `AppData`, is refused too.
+
+Such an application is printed before the run as `Will not run, Skipped: <name> (<reason>)`, also with `--include-protected`. In the results its status is `Skipped`, and `Error` holds the reason. It counts as not completed, as the other entries that do not run. Delete the folder of the single application by hand.
+
+A file or folder that cannot be deleted does not stop the delete. The other items are deleted, and the folder that holds the item stays. The application is then `Failed`. `Error` holds the number of items and the first five with the reason, for example `2 item(s) could not be deleted: C:\Tools\Editor\editor.dll (in use by another program); C:\Tools\Editor\data.db (access denied)`. Every item is printed on its own line below the result:
+
+```
+Failed: Contoso Editor - 2 item(s) could not be deleted: C:\Tools\Editor\editor.dll (in use by another program); C:\Tools\Editor\data.db (access denied)
+  Not deleted (InUse): C:\Tools\Editor\editor.dll - The process cannot access the file because it is being used by another process.
+  Not deleted (AccessDenied): C:\Tools\Editor\data.db - Access to the path is denied.
+```
+
+In the JSON result the items are in `FailedItems`. The reasons are:
+
+| Reason | Meaning |
+|---|---|
+| `AccessDenied` | Windows refused the delete. A program file of a running program is reported like this too. |
+| `InUse` | Another program holds the item open, or a folder still has content that is held open. |
+| `NotFound` | Windows reports the item as missing, but its folder still lists it. A name that ends with a dot or a space does this. |
+| `ReadOnly` | The item or its drive is read-only, and the read-only state could not be removed. |
+| `Other` | Any other error. The text of Windows is in `Error`. |
+
+An item that is gone when its turn comes is not a failure, and a link to a folder (a junction or a symbolic link) inside the application folder is removed without the content of its target. Close the programs that use the items, then run the uninstall again, or delete the items by hand. The exit code is 2 or 3, as for every failed uninstaller. If the list of items cannot be passed on, `Error` holds `Uninstaller returned error code: 161` and `FailedItems` is empty.
 
 `/U` without `/Q` still starts the own dialogs of an uninstaller. They can wait without end when nobody can answer them, for example in session 0. Use `/Q` for unattended runs.
 
@@ -208,7 +241,7 @@ An error document has only the common fields.
 | `Cancelled` | `true` when the run was cancelled. |
 | `StillRunning` | The names of the applications whose uninstaller still ran when a cancelled run stopped waiting. The tool does not stop them. Empty otherwise. |
 | `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `IsProtected`, `IsValid`, `Command`. `Command` is null for an application that is skipped because it has no quiet uninstaller. |
-| `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`, and so has an application that was skipped because it has no quiet uninstaller. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. |
+| `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`, `FailedItems`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`, and so has an application that was skipped because it has no quiet uninstaller. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. `FailedItems` is an empty list, except for an application that is removed by deleting its folder when items could not be deleted. Each item has `Path`, `Reason` (`AccessDenied`, `InUse`, `NotFound`, `ReadOnly` or `Other`) and `Error` (the error text of Windows). See [Applications that are removed by deleting their folder](#applications-that-are-removed-by-deleting-their-folder). |
 | `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed` and `BackupDirectory`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Score`, `Reasons`, `Status` and `Error`. The status is `WouldDelete`, `Deleted`, `Failed`, `Protected` or `Skipped` (already removed). |
 
 Example of a script that reads the result:
@@ -287,7 +320,7 @@ It only reads and deletes nothing. It lists the leftover files and registry entr
 An item is reported as `Protected` and is never deleted when one of these is true:
 
 - A file or folder is not below Program Files, Program Files (x86), ProgramData, `%APPDATA%` or `%LOCALAPPDATA%`, or it is one of those folders. This covers drive roots, the Windows folder, and every folder of a user profile outside AppData (Desktop, Documents, Downloads, OneDrive, `.ssh`, `.aws` and so on).
-- It is a folder that many applications share (Temp, Programs, Packages, Common Files), the profile folder of a browser, or a folder of Windows or of a shared Microsoft component.
+- It is a folder that many applications share (Temp, Programs, Packages, Common Files), the profile folder of a browser, or a folder of Windows or of a shared Microsoft component. `InstallShield Installation Information` is such a folder. One folder in it is not protected: the folder that is named after the uninstall key of the uninstalled application and that held its uninstaller.
 - It is inside the folder of an installed application, its uninstaller folder or its uninstall key, or a scan found it for an installed application.
 - A folder, file, key or value name in it could name an installed application, its publisher or its install folder. Names are compared without case, spacing, punctuation, and version, architecture, edition or company words, and by their first word. For a registry key this includes the names of all its values and subkeys, and their text data. A key that is too large to read is kept.
 - It is the data folder of an installed Store package, or the installed Store packages are not known.

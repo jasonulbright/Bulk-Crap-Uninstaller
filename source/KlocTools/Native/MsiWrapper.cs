@@ -259,6 +259,10 @@ namespace Klocman.Native
         // handle of owner window
         public static extern INSTALLUILEVEL MsiSetInternalUI(INSTALLUILEVEL dwUILevel, ref IntPtr winhandle);
 
+        // Same function. A zero pointer keeps the owner window unchanged.
+        [DllImport("msi", CharSet = CharSet.Auto)]
+        public static extern INSTALLUILEVEL MsiSetInternalUI(INSTALLUILEVEL dwUILevel, IntPtr winhandlePointer);
+
         // Enable logging to a file for all install sessions for the client process,
         // with control over which log messages are passed to the specified log file.
         // Messages are designated with a combination of bits from INSTALLLOGMODE enum.

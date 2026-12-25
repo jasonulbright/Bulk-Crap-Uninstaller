@@ -18,13 +18,24 @@ namespace UninstallTools.Junk.Finders.Drive
 {
     public class CommonDriveJunkScanner : JunkCreatorBase
     {
-        private static IEnumerable<DirectoryInfo> _foldersToCheck;
+        private IEnumerable<DirectoryInfo> _foldersToCheck;
+
+        /// <summary>The folders that are searched. The data and program folders of the running system if null.</summary>
+        internal IEnumerable<string> SearchDirs { get; set; }
+
+        /// <summary>The folders that hold applications. The folders of the running system if null.</summary>
+        internal InstallLocationTrustEnvironment TrustEnvironment { get; set; }
+
+        /// <summary>
+        /// The local application data folder of the user, where Squirrel installs. The folder of the current user if null.
+        /// </summary>
+        internal string LocalAppData { get; set; }
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
             base.Setup(allUninstallers);
 
-            var allDirs = UninstallToolsGlobalConfig.JunkSearchDirs.Concat(UninstallToolsGlobalConfig.GetAllProgramFiles());
+            var allDirs = SearchDirs ?? UninstallToolsGlobalConfig.JunkSearchDirs.Concat(UninstallToolsGlobalConfig.GetAllProgramFiles());
             var validDirs = allDirs.Attempt(dir =>
                             {
                                 var dirinfo = new DirectoryInfo(dir);
@@ -35,12 +46,16 @@ namespace UninstallTools.Junk.Finders.Drive
 
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            return _foldersToCheck.SelectMany(x => FindJunkRecursively(x, target));
+            // The folder that Squirrel made for the application is offered by the scanner of the uninstaller kind,
+            // which checks it. A name match here would offer it without those checks and add to its score.
+            var squirrelFolder = SquirrelApplicationFolder.GetOwnedFolder(target, TrustEnvironment ?? InstallLocationTrustEnvironment.Current, LocalAppData);
+
+            return _foldersToCheck.SelectMany(x => FindJunkRecursively(x, target, squirrelFolder));
         }
 
         public override string CategoryName => Localisation.Junk_Drive_GroupName;
 
-        private IEnumerable<FileSystemJunk> FindJunkRecursively(DirectoryInfo directory, ApplicationUninstallerEntry uninstaller, int level = 0)
+        private IEnumerable<FileSystemJunk> FindJunkRecursively(DirectoryInfo directory, ApplicationUninstallerEntry uninstaller, string skippedFolder, int level = 0)
         {
             var added = new List<FileSystemJunk>();
             IEnumerable<FileSystemJunk> results = added;
@@ -52,6 +67,10 @@ namespace UninstallTools.Junk.Finders.Drive
                 foreach (var dir in dirs)
                 {
                     if (UninstallToolsGlobalConfig.IsSystemDirectory(dir))
+                        continue;
+
+                    // Nothing inside is searched either: the folder can be a link to the files of something else
+                    if (skippedFolder != null && PathTools.PathsEqual(dir.FullName, skippedFolder))
                         continue;
 
                     FileSystemJunk newNode = null;
@@ -74,7 +93,7 @@ namespace UninstallTools.Junk.Finders.Drive
 
                     if (level > 1) continue;
 
-                    var junkNodes = FindJunkRecursively(dir, uninstaller, level + 1).ToList();
+                    var junkNodes = FindJunkRecursively(dir, uninstaller, skippedFolder, level + 1).ToList();
                     // ReSharper disable once PossibleMultipleEnumeration
                     results = results.Concat(junkNodes);
 

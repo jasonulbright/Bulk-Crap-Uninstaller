@@ -358,9 +358,46 @@ namespace BCU_console
         {
             if (string.IsNullOrWhiteSpace(keyPath))
                 return new List<string>();
-            return keyPath.Split('\\', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim())
-                .Where(x => x.Length > 0 && !StructuralNames.Contains(x)).ToList();
+            var result = new List<string>();
+            string previous = null;
+            var belowSharedClass = false;
+            foreach (var part in keyPath.Split('\\', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()))
+            {
+                if (part.Length == 0)
+                    continue;
+
+                // "Classes\Directory" and "Classes\Directory\Background" are classes of Windows, not names of an owner
+                var isSharedClass = previous != null && ClassRootNames.Contains(previous) && SharedClassNames.Contains(part);
+                var isBackground = belowSharedClass && part.Equals("Background", StringComparison.OrdinalIgnoreCase);
+                belowSharedClass = isSharedClass;
+                previous = part;
+
+                if (isSharedClass || isBackground || StructuralNames.Contains(part) || ShellKeyNames.Contains(part))
+                    continue;
+                result.Add(part);
+            }
+            return result;
         }
+
+        /// <summary>
+        ///     Key names that Windows defines for the commands of a class. Every program that adds a context menu
+        ///     command has keys with these names, so they name no owner: "shell" is not the key of PowerShell.
+        /// </summary>
+        private static readonly HashSet<string> ShellKeyNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "shell", "shellex", "command", "ddeexec", "ContextMenuHandlers", "DefaultIcon"
+        };
+
+        private static readonly HashSet<string> ClassRootNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Classes", "HKEY_CLASSES_ROOT", "HKCR"
+        };
+
+        /// <summary>Classes of Windows that hold the context menu commands of files, folders and drives.</summary>
+        private static readonly HashSet<string> SharedClassNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "*", "AllFilesystemObjects", "Directory", "Drive", "Folder", "DesktopBackground", "LibraryFolder"
+        };
 
         private static readonly char[] TextSeparators = { '\\', '/', '"', '\'', ',', ';', '|', '=', '<', '>', '(', ')', '[', ']', '\t', '\r', '\n', '\0' };
 
@@ -377,7 +414,7 @@ namespace BCU_console
             foreach (var raw in text.Split(TextSeparators, StringSplitOptions.RemoveEmptyEntries))
             {
                 var part = raw.Trim();
-                if (part.Length == 0 || StructuralNames.Contains(part) || (part.Length == 2 && part[1] == ':'))
+                if (part.Length == 0 || StructuralNames.Contains(part) || ShellKeyNames.Contains(part) || (part.Length == 2 && part[1] == ':'))
                     continue;
                 result.Add(part);
                 AddWithoutExtension(result, part);
@@ -652,6 +689,9 @@ namespace BCU_console
 
             // Vendor\Product is the usual layout, so the first two keys name the application
             var named = segments.Take(2).ToList();
+            // "Classes\Directory" is a class of Windows and not the product key of an application named Directory
+            if (segments.Length > 1 && ClassRootNames.Contains(segments[0]) && SharedClassNames.Contains(segments[1]))
+                named.RemoveAt(1);
             foreach (var app in installed)
             {
                 if (named.Any(s => NameLooksLike(s, app.DisplayName) || NameLooksLike(s, app.Publisher)))

@@ -57,6 +57,9 @@ namespace BCU_console
         public string Fields { get; set; }
         public string Sort { get; set; }
 
+        /// <summary>--duplicates: list only the applications that share a name with another listed application.</summary>
+        public bool Duplicates { get; set; }
+
         // junk command
         /// <summary>junk: scan or remove.</summary>
         public string JunkAction => Command == "junk" && Positionals.Count > 0 ? Positionals[0].ToLowerInvariant() : null;
@@ -216,6 +219,7 @@ namespace BCU_console
                     case "--no-backup": SetFlag(result, arg, value, v => result.NoBackup = v); break;
                     case "--orphans": SetFlag(result, arg, value, v => result.Orphans = v); break;
                     case "--winget": SetFlag(result, arg, value, v => result.Winget = v); break;
+                    case "--duplicates": SetFlag(result, arg, value, v => result.Duplicates = v); break;
                     case "--store-components": SetFlag(result, arg, value, v => result.StoreComponents = v); break;
 
                     case "--level":
@@ -317,6 +321,9 @@ namespace BCU_console
                 return "The selection options (--name, --publisher, --regex, --guid, --key, --source, --installed-after, --installed-before) are valid for list and uninstall only";
             if (!isList && (a.Fields != null || a.Sort != null))
                 return "--fields and --sort are valid for list only";
+            // A selection of every installed version of a program is never passed to "uninstall" by this option
+            if (!isList && a.Duplicates)
+                return "--duplicates is valid for list only";
             if (!isList && !isUninstall && !isExport && a.Sources != null)
                 return "--sources is valid for list, export and uninstall only";
             if (!a.HasSelectors && (a.Exact || a.All))
@@ -390,6 +397,8 @@ namespace BCU_console
                 return "--app-publisher and --app-location need --app-name";
             if (a.Fields != null || a.Sort != null)
                 return "--fields and --sort are valid for list only";
+            if (a.Duplicates)
+                return "--duplicates is valid for list only";
             if (a.All && !a.HasSelectors && !hasList)
                 return "--all needs a selection";
             if (a.Exact && !a.HasSelectors)

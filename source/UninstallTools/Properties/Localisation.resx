@@ -256,6 +256,15 @@
   <data name="ConfidencePart_TooManyMatches" xml:space="preserve">
     <value>A single search matched suspiciously many items, the match is probably too broad</value>
   </data>
+  <data name="ConfidencePart_ScheduledTaskStartsProgramOfApplication" xml:space="preserve">
+    <value>Scheduled task starts a program in the install location of the application</value>
+  </data>
+  <data name="ConfidencePart_ScheduledTaskWorkingDirectoryOnly" xml:space="preserve">
+    <value>Only the working directory of the scheduled task is in a folder of the application</value>
+  </data>
+  <data name="ConfidencePart_FolderNamedAfterUninstallKey" xml:space="preserve">
+    <value>Folder is named after the uninstall key of the application</value>
+  </data>
   <data name="ConfidencePart_IsUninstallerRegistryKey" xml:space="preserve">
     <value>Registry entry of the uninstaller</value>
   </data>
@@ -596,6 +605,15 @@
   </data>
   <data name="UninstallerType_Winget" xml:space="preserve">
     <value>Winget package</value>
+  </data>
+  <data name="ConfidencePart_SquirrelApplicationFolder" xml:space="preserve">
+    <value>Folder of a Squirrel application, the level is limited to Good</value>
+  </data>
+  <data name="ConfidencePart_SquirrelFolderLimit" xml:space="preserve">
+    <value>Limit for the folder of a Squirrel application</value>
+  </data>
+  <data name="UninstallerType_Squirrel" xml:space="preserve">
+    <value>Squirrel</value>
   </data>
   <data name="WingetProductCode" xml:space="preserve">
     <value>Winget product code</value>

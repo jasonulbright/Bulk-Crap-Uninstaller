@@ -133,4 +133,11 @@
     <value>Delete "{0}"</value>
     <comment>{0} is the name of application/folder to delete</comment>
   </data>
+  <data name="UninstallSelection_DeleteFailed_Details" xml:space="preserve">
+    <value>The other items were deleted. Close the programs that use the items in the list, or delete the items by hand, then try again.</value>
+  </data>
+  <data name="UninstallSelection_DeleteFailed_Unexpected" xml:space="preserve">
+    <value>The delete stopped because of an unexpected error: {0}</value>
+    <comment>{0} is the error text</comment>
+  </data>
 </root>

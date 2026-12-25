@@ -11,6 +11,7 @@
 | `Test-InstallerTypes.ps1` | The test. Run it on the VM. |
 | `InstallerTypeLab.Helpers.ps1` | The case table and all functions of the test. Loading it only defines functions. |
 | `Test-InstallerTypes.Tests.ps1` | Pester 5 tests of the functions. They install nothing and run on any computer. |
+| `cases\repro-cases.json` | Cases for programs that upstream reports name. `cases\README.md` describes the file. |
 
 ## Requirements
 
@@ -30,6 +31,7 @@
 |---|---|
 | `-BcuPath` | The folder that holds `BCU-console.exe`. Required. |
 | `-Cases` | The case Ids to run, or `all` (default). |
+| `-CaseFile` | A JSON case file, for example `cases\repro-cases.json`. The cases then come from this file and not from the table below. The script runs only the cases of the file with the runner `harness`, a winget Id and no restart. |
 | `-ConfirmDisposableVm` | Confirms that the computer is a disposable test VM. Required. |
 | `-ReportPath` | The path of the JSON report. Default: `bcu-installer-type-report.json` in the temp folder. |
 | `-AllowPhysicalMachine` | Allows a disposable physical test computer. |
@@ -42,7 +44,7 @@
 |---|---|
 | 0 | At least one case passed, and no case failed or was aborted. |
 | 1 | A case failed or was aborted. |
-| 2 | The script refused to run, or a parameter is not usable: no `-ConfirmDisposableVm`, not a virtual machine, not elevated, `BCU-console.exe` or winget not found, an unknown case Id, or a report file that cannot be written. Nothing was installed. |
+| 2 | The script refused to run, or a parameter is not usable: no `-ConfirmDisposableVm`, not a virtual machine, not elevated, `BCU-console.exe` or winget not found, an unknown case Id, a case file that cannot be read or holds no case that the script can run, or a report file that cannot be written. Nothing was installed. |
 | 3 | Every case was skipped. The run proved nothing. The script prints a warning. |
 
 When winget or BCU-console does not exit within its time limit, the script stops that one process through the process object that it holds, and the case fails with `timed out` in the reason. The script never looks for a process by name. It does not stop an installer or uninstaller that the stopped process started.
@@ -126,7 +128,7 @@ The install folders of a case are the `InstallLocation` of its uninstall entry a
 
 ## Helper tests
 
-The Pester tests cover the case table, the selection of cases, the refusal rules and exit codes, the name lookup, the restart checks, the verification logic, and the order of the steps of a case (skip, install, dry run, real run, verify, time limit, `LeftInstalled`). They replace the registry reader, the restart reader and the program starter with mocks. They never start winget or BCU-console. The tests of the program starter start only `cmd.exe` and the PowerShell program that runs the tests.
+The Pester tests cover the case table, the case file reader and the content of `cases\repro-cases.json`, the selection of cases, the refusal rules and exit codes, the name lookup, the restart checks, the verification logic, and the order of the steps of a case (skip, install, dry run, real run, verify, time limit, `LeftInstalled`). They replace the registry reader, the restart reader and the program starter with mocks. They never start winget or BCU-console. The tests of the program starter start only `cmd.exe` and the PowerShell program that runs the tests.
 
 ```powershell
 Invoke-Pester -Path .\tools\lab\Test-InstallerTypes.Tests.ps1

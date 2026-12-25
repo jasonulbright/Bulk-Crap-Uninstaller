@@ -10,13 +10,27 @@ using UninstallTools.Properties;
 
 namespace UninstallTools.Startup.Task
 {
-    public sealed class TaskEntry : StartupEntryBase
+    /// <summary>A startup entry that is one action of a scheduled task.</summary>
+    internal interface ITaskStartupEntry
     {
-        internal TaskEntry(string name, string command, string commandFilename, Microsoft.Win32.TaskScheduler.Task task)
+        /// <summary>Full path of the task in the library, or null when it cannot be read.</summary>
+        string TaskPath { get; }
+
+        /// <summary>The number of actions of the task, with the actions that start no program by a command line.</summary>
+        int TaskActionCount { get; }
+
+        /// <summary>The registration XML of the task as it is now, read again from the Task Scheduler. Null when the task is gone.</summary>
+        string ReadCurrentTaskXml();
+    }
+
+    public sealed class TaskEntry : StartupEntryBase, ITaskStartupEntry
+    {
+        internal TaskEntry(string name, string command, string commandFilename, Microsoft.Win32.TaskScheduler.Task task, int taskActionCount)
         {
+            TaskActionCount = taskActionCount;
             ProgramName = name;
             Command = command;
-            CommandFilePath = Environment.ExpandEnvironmentVariables(commandFilename);
+            CommandFilePath = commandFilename;
             SourceTask = task;
 
             ParentLongName = Localisation.Startup_ShortName_Task + task.Path;
@@ -26,6 +40,25 @@ namespace UninstallTools.Startup.Task
         }
 
         private Microsoft.Win32.TaskScheduler.Task SourceTask { get; }
+
+        /// <inheritdoc cref="ITaskStartupEntry.TaskActionCount" />
+        public int TaskActionCount { get; }
+
+        /// <summary>Full path of the task in the library, or null when it cannot be read.</summary>
+        public string TaskPath
+        {
+            get
+            {
+                try { return SourceTask.Path; }
+                catch (SystemException) { return null; }
+            }
+        }
+
+        string ITaskStartupEntry.ReadCurrentTaskXml()
+        {
+            var path = TaskPath;
+            return string.IsNullOrEmpty(path) ? null : new Junk.TaskSchedulerSource().ReadTaskXml(path);
+        }
 
         public override bool Disabled
         {

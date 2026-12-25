@@ -22,6 +22,12 @@
 # The Ids of the cases to run, or 'all' (default). The case table is in
 # InstallerTypeLab.Helpers.ps1.
 #
+# .PARAMETER CaseFile
+# The path of a JSON case file, for example cases\repro-cases.json. When it
+# is given, the cases come from this file and not from the default case
+# table. The script runs only the cases of the file that have the runner
+# 'harness', a winget Id and no restart. cases\README.md describes the file.
+#
 # .PARAMETER ConfirmDisposableVm
 # Confirms that the computer is a disposable test VM. Without this switch the
 # script changes nothing and exits with 2.
@@ -60,6 +66,11 @@
 #
 # # Runs two cases and writes the report to C:\lab\report.json.
 #
+# .EXAMPLE
+# .\Test-InstallerTypes.ps1 -BcuPath C:\bcu -CaseFile .\cases\repro-cases.json -Cases libreoffice-msi -ConfirmDisposableVm
+#
+# # Runs one case of the case file.
+#
 # .INPUTS
 # None. You can't pipe objects to this script.
 #
@@ -80,7 +91,7 @@
 #
 # This script does not support positional parameters.
 #
-# Version: 1.1.20261224.0
+# Version: 1.2.20261225.0
 [CmdletBinding(PositionalBinding = $false)]
 [OutputType([void])]
 param (
@@ -90,6 +101,8 @@ param (
 
     [ValidateNotNullOrEmpty()]
     [string[]]$Cases = @('all'),
+
+    [string]$CaseFile = '',
 
     [switch]$ConfirmDisposableVm,
 
@@ -118,6 +131,7 @@ $ErrorActionPreference = 'Stop'
 $hashtableLabParameters = @{
     BcuPath = $BcuPath
     Cases = $Cases
+    CaseFile = $CaseFile
     ConfirmDisposableVm = $ConfirmDisposableVm.IsPresent
     ReportPath = $ReportPath
     AllowPhysicalMachine = $AllowPhysicalMachine.IsPresent

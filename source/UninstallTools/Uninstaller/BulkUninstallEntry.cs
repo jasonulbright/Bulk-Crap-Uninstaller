@@ -89,6 +89,12 @@ namespace UninstallTools.Uninstaller
         public Exception CurrentError { get; private set; }
 
         /// <summary>
+        ///     The files and folders that the delete of the application folder left behind, with the reason for
+        ///     each. Empty unless an application that is removed by deleting its folder failed in this way.
+        /// </summary>
+        public IReadOnlyList<DeleteFailure> FailedItems { get; private set; } = Array.Empty<DeleteFailure>();
+
+        /// <summary>
         ///     Message for a completed uninstall that needs the user to act, for example to restart the computer.
         ///     Null if there is nothing to add.
         /// </summary>
@@ -134,6 +140,7 @@ namespace UninstallTools.Uninstaller
         {
             //bug handle already running
             CurrentError = null;
+            FailedItems = Array.Empty<DeleteFailure>();
             CompletionNote = null;
             _skipLevel = SkipCurrentLevel.None;
             _skipWinget = false;
@@ -155,6 +162,16 @@ namespace UninstallTools.Uninstaller
                 if (UninstallerEntry.IsRegistered && !UninstallerEntry.RegKeyStillExists())
                 {
                     CurrentStatus = UninstallStatus.Completed;
+                    Finished = true;
+                    return;
+                }
+
+                if ((_skipWinget || !WingetFallback.IsPreferredPortable(UninstallerEntry)) &&
+                    SimpleDeleteGuard.GetRefusalReason(UninstallerEntry) is { } refusal)
+                {
+                    // Nothing is started. The entry shows the reason next to its status.
+                    CurrentStatus = UninstallStatus.Skipped;
+                    CurrentError = new NoWayToUninstallException(refusal);
                     Finished = true;
                     return;
                 }
@@ -420,6 +437,35 @@ namespace UninstallTools.Uninstaller
         /// </summary>
         private const int TerminatedByUser = -1073741510;
 
+        /// <summary>Exit code of the folder delete helper when one or more items are left.</summary>
+        internal const int SimpleDeleteFailedCode = 161;
+
+        /// <summary>
+        /// True when a non-zero exit code is the success code of the entry's own uninstaller: 19 from the installer
+        /// of Chromium. False when winget ran the uninstall, because the code is then the code of winget, and for
+        /// a code that has a general meaning (restart needed, stopped by the user).
+        /// </summary>
+        internal static bool IsSuccessCodeOfOwnUninstaller(ApplicationUninstallerEntry entry, int exitCode, bool wingetRan)
+        {
+            if (wingetRan || entry == null || exitCode == TerminatedByUser || GetRestartNote(exitCode) != null)
+                return false;
+
+            return exitCode == Factory.InfoAdders.PredefinedAppQuietUninstallStringGenerator.ChromiumUninstallSuccessful
+                   && Factory.InfoAdders.PredefinedAppQuietUninstallStringGenerator.IsChromiumUninstallCommand(entry.UninstallString);
+        }
+
+        // The status text holds this many items. FailedItems holds all of them.
+        internal const int ShownFailedItems = 5;
+
+        /// <summary>The items that the folder delete helper reported for this application. The report is used once.</summary>
+        private IReadOnlyList<DeleteFailure> TakeSimpleDeleteFailures()
+        {
+            var reportPath = DeleteFailureReport.GetReportPath(UninstallerEntry.InstallLocation);
+            var failures = DeleteFailureReport.Read(reportPath);
+            DeleteFailureReport.Clear(reportPath);
+            return failures;
+        }
+
         internal void UninstallThread(object parameters)
         {
             if (parameters is not RunUninstallerOptions options)
@@ -430,6 +476,9 @@ namespace UninstallTools.Uninstaller
                 Finished = true;
                 return;
             }
+
+            // A list of an earlier run does not describe this run
+            FailedItems = Array.Empty<DeleteFailure>();
 
             Exception error = null;
             var retry = false;
@@ -560,8 +609,8 @@ namespace UninstallTools.Uninstaller
                         {
                             // The exit code of winget comes first. The rules for the kind of the entry describe
                             // the entry's own uninstaller, which did not run here.
-                            if (exitVar != TerminatedByUser &&
-                                (usedWinget || (UninstallerEntry.UninstallerKind == UninstallerType.Winget && !_skipWinget)))
+                            var wingetRan = usedWinget || (UninstallerEntry.UninstallerKind == UninstallerType.Winget && !_skipWinget);
+                            if (exitVar != TerminatedByUser && wingetRan)
                             {
                                 if (WingetExitCodes.IsSuccess(exitVar))
                                 {
@@ -618,10 +667,27 @@ namespace UninstallTools.Uninstaller
                                 _skipLevel = SkipCurrentLevel.Skip;
                             }
                             else if (UninstallerEntry.UninstallerKind == UninstallerType.SimpleDelete &&
+                                     exitVar == SimpleDeleteFailedCode &&
+                                     TakeSimpleDeleteFailures() is { Count: > 0 } notDeleted)
+                            {
+                                // The helper deleted what it could. The error names the items that are left.
+                                FailedItems = notDeleted;
+                                foreach (var item in notDeleted)
+                                    Trace.WriteLine($"Not deleted ({item.Reason}): {item.Path} - {item.Message}");
+
+                                if (options.RetryFailedQuiet)
+                                    retry = true;
+                                throw new IOException(DeleteFailure.Summarise(notDeleted, ShownFailedItems, true));
+                            }
+                            else if (UninstallerEntry.UninstallerKind == UninstallerType.SimpleDelete &&
                                      exitVar == 1)
                             {
                                 // 1 - Installation aborted by user (cancel button)
                                 _skipLevel = SkipCurrentLevel.Skip;
+                            }
+                            else if (IsSuccessCodeOfOwnUninstaller(UninstallerEntry, exitVar, wingetRan))
+                            {
+                                // The installer of Chromium returns 19 (UNINSTALL_SUCCESSFUL) after a good uninstall
                             }
                             else if (UninstallerEntry.UninstallerKind == UninstallerType.StoreApp &&
                                      StoreAppErrors.TryDescribe(exitVar, out var storeAppError))

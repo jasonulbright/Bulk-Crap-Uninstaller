@@ -11,7 +11,10 @@ It matches the code on `master`. The commands that scan and remove leftovers fro
 - [Matching by whole path segments](#matching-by-whole-path-segments)
 - [Result set guard](#result-set-guard)
 - [Protected locations](#protected-locations)
+- [Context menu commands](#context-menu-commands)
+- [Scheduled tasks](#scheduled-tasks)
 - [Applications that share files](#applications-that-share-files)
+- [Squirrel applications](#squirrel-applications)
 - [The leftover window](#the-leftover-window)
 - [Data loss safeguards](#data-loss-safeguards)
 - [Command line](#command-line)
@@ -22,8 +25,8 @@ For every uninstalled application, a set of scanners searches the places where a
 | Area | Examples |
 |---|---|
 | Drives | The install folder, data folders in Program Files, ProgramData and the user profile, the folder of the uninstaller, Prefetch files, Windows Error Reporting folders |
-| Shortcuts and startup | Start menu and desktop shortcuts, startup entries |
-| Registry | The application's own keys under `SOFTWARE`, uninstaller keys, installer folder lists, COM classes, file associations and open-with lists, registered applications, firewall rules, event logs, UserAssist, compatibility flags, audio policy, tracing and debug keys |
+| Shortcuts and startup | Start menu and desktop shortcuts, startup entries, scheduled tasks in every folder of the Task Scheduler library |
+| Registry | The application's own keys under `SOFTWARE`, uninstaller keys, installer folder lists, COM classes, file associations and open-with lists, context menu commands in the shared classes (`*`, `Directory`, `Drive`, `Folder`), registered applications, firewall rules, event logs, UserAssist, compatibility flags, audio policy, tracing and debug keys |
 | Package managers | The Scoop `persist` folder (listed, but not checked), and the Chocolatey package record, see [package-managers.md](package-managers.md) |
 
 The function "Clean up Program Files folders" uses a separate scanner. It looks for folders in the program folders that no installed application owns. It uses the same confidence levels. It skips folders that Windows owns, for example `WindowsApps`, `ModifiableWindowsApps`, `WindowsPowerShell`, `Windows Defender`, `Windows Mail`, `Windows NT`, `Common Files`, `Internet Explorer`, `Microsoft.NET`, `dotnet`, `Reference Assemblies`, `MSBuild`, `IIS` and `Uninstall Information`. A folder that holds something runnable gets a lower score and stays below `Good`. Runnable means programs, libraries and scripts, for example `.exe`, `.dll`, `.bat`, `.cmd`, `.ps1`, `.psm1`, `.vbs`, `.js`, `.jar`, `.py`, `.pyw`, `.pyz`, `.sh`, `.pl`, `.rb`, `.php`, `.lua` and `.tcl`. Data and settings files, for example `.ini`, `.json` and `.psd1`, do not count.
@@ -72,7 +75,9 @@ A scanner that finds a very large number of registry keys for one application ha
 - A registry key with more than 100 subkeys is a container that many components share. It is not offered unless its name matches the product.
 - A list of well known container keys is never offered, for example `SOFTWARE\Classes` and the `CLSID` key. The list covers the machine and the user hive, and the 32-bit view (`Wow6432Node`).
 
-The two limits are configured values, not measurements.
+- If one scanner returns more than 20 scheduled tasks for one application, all of its tasks lose the explicit connection and get the same penalty.
+
+The limits are configured values, not measurements.
 
 ## Protected locations
 Whatever a scanner returns, BCU never offers:
@@ -80,12 +85,50 @@ Whatever a scanner returns, BCU never offers:
 - A drive root or share root, a folder that holds installed applications (Program Files, ProgramData, the profile roots), and any folder that contains one of them (the profile folder, `AppData`, the `Users` folder). This holds for every scanner.
 - A folder that is a known folder of Windows (Desktop, Documents, Downloads, Program Files and so on).
 - A drive root, a folder with the System attribute, and anything in the Windows folder or the Downloads folder.
-- A folder whose name is on the list of shared or system names: `Microsoft`, `Microsoft Games`, `Temp`, `Programs`, `Common`, `Common Files`, `Clients`, `Downloads`, `Desktop`, `Internet Explorer`, `Windows`, `Windows NT`, `Windows Photo Viewer`, `Windows Mail`, `Windows Defender`, `Windows Media Player`, `Uninstall Information`, `Reference Assemblies`, `InstallShield Installation Information`, `Installer`, `winsxs`, `WindowsApps`, `DirectX`, `DirectXRedist`.
+- A folder whose name is on the list of shared or system names: `Microsoft`, `Microsoft Games`, `Temp`, `Programs`, `Common`, `Common Files`, `Clients`, `Downloads`, `Desktop`, `Internet Explorer`, `Windows`, `Windows NT`, `Windows Photo Viewer`, `Windows Mail`, `Windows Defender`, `Windows Media Player`, `Uninstall Information`, `Reference Assemblies`, `InstallShield Installation Information`, `Installer`, `winsxs`, `WindowsApps`, `DirectX`, `DirectXRedist`. One exception: after an InstallShield application is uninstalled, the folder `InstallShield Installation Information\{GUID}` below a program folder is offered when the uninstall string points into it, its name is the name of the uninstall key of the application, the uninstall key is gone, and no other application uses it. The container folder and the folders of other products are not offered.
 - Anything inside the folder of BCU itself.
 - The installed .NET runtime that BCU runs on. It is marked as protected in the application list.
 - The folders of an application that has no registry key (for example a Steam, Store, Scoop, Chocolatey or portable entry) while that application is still installed. BCU cannot check such an entry against the registry, so it assumes the entry is present.
 
 Two scanners match narrowly. The crash report scanner offers a report folder only when the report names an executable of the application by its whole file name, and the crashed program is inside the install location. The COM scanner searches only the classes key that a server was read from. The same GUID in another hive, for example the 32-bit and the 64-bit view, is a different registration.
+
+## Context menu commands
+A program can add a command to the context menu of all files, folders or drives. The command is a verb key below `shell` of a class that Windows and other programs share: `*`, `AllFilesystemObjects`, `Directory`, `Directory\Background`, `Drive`, `Folder`, `DesktopBackground`, `LibraryFolder` and `LibraryFolder\Background`, in the classes key of the machine and of the user. BCU offers the verb key when every command of the verb starts a program inside the install location of the application. BCU never offers the shared class.
+
+BCU skips a verb in these cases:
+- The install location is not trusted, is a drive root or is inside the Windows directory.
+- Windows defines the verb: `open`, `opennewwindow`, `opennewprocess`, `opennewtab`, `explore`, `find`, `edit`, `print`, `printto`, `properties`, `runas`, `runasuser`, `cmd` or `powershell`. A program can replace the command of such a verb, but the key is not its own.
+- One of the commands starts another program. The verb is then shared. This includes each item of a cascading menu, at every level.
+- The verb, or an item of its cascading menu, has no command line with a full path. Examples are a verb with only a `DelegateExecute` handler or only a DDE command. BCU cannot connect such a verb to the application.
+- The program is inside the install location of another installed application.
+- A cascading menu is nested deeper than four levels below the verb.
+
+The items are in the group "File associations".
+
+## Scheduled tasks
+An application can register a task in the Task Scheduler, for example to look for updates. Many uninstallers leave the task. BCU reads the tasks of every folder of the Task Scheduler library and offers a task when every action of the task starts a program inside the install location of the uninstalled application, or inside the folder of its uninstaller. One more case is offered with a low level, see the table below. The path of the program must be a full path. BCU reads the path from the command of the action, not from its arguments.
+
+BCU never offers a task in these cases:
+- The application is still installed: its uninstall key exists. An application without an uninstall key (for example a Steam, Store, Scoop, Chocolatey or portable entry) counts as installed.
+- The task is in the folder `\Microsoft\Windows` of the library or below it. BCU does not read these tasks.
+- An action starts a shared program of Windows: a file inside the Windows directory, or a file named `cmd`, `powershell`, `pwsh`, `rundll32`, `regsvr32`, `wscript`, `cscript`, `mshta`, `msiexec`, `explorer`, `schtasks` or another program that runs a script, a library or a command line. This holds also when the arguments name a file of the application, and when a file with such a name is inside the install location.
+- An action starts no program by a command line, for example a COM handler. A task that has no action, or whose definition cannot be read, is not offered either.
+- The program or the working directory of an action is inside the folder of another installed application.
+- An action starts a program outside the folders of the application, and its working directory is outside them too.
+- The command holds a variable that differs for each user (`%LocalAppData%`, `%AppData%`, `%UserProfile%`, `%Temp%` and others) or a variable that is not defined. The task can run as another user, so the path cannot be known.
+- The install location is not trusted (see [Install location trust](#install-location-trust)) or is inside the Windows directory. The folder of the uninstaller counts only below a program folder, when it is not a shared folder and no other application uses it.
+
+The confidence is limited:
+
+| Case | Level |
+|---|---|
+| Every action starts a program inside the trusted install location | `VeryGood` |
+| An action starts a program in the folder of the uninstaller, outside the install location | `Good` |
+| The working directory of an action is in a folder of the application, and its program is outside them. The command must hold the full path of the program. The program must not be a shared program of Windows (see above) and must not be in the folder of another installed application. Every other action must start a program of the application or meet the same conditions. | `Questionable`, not selected |
+
+BCU removes the task through the Task Scheduler. Before the removal it reads the task again. If the task changed after the scan, BCU does not remove it and reports an error. With the backup turned on, BCU writes the definition of the task to an `.xml` file in the folder `ScheduledTasks` of the backup, next to the `.reg` files. To register the task again, run `schtasks /Create /TN "<task path>" /XML "<file>"`.
+
+A task in the root folder of the library that BCU lists as a startup entry of the application is offered by the startup scanner, as before. The items are in the group "Startup".
 
 ## Applications that share files
 Another installed copy of the same product, for example another version in a different folder, shares the folders and keys that are named after the product or its publisher. When BCU finds such a copy, it caps those items at `Questionable`. They are not selected by default. This protects the files of the version you keep.
@@ -93,6 +136,27 @@ Another installed copy of the same product, for example another version in a dif
 Two entries with the same name in the same folder count as one installation. Many installers register a bundle entry and a package entry for the same files.
 
 Items that match the name of a different installed application get a penalty as well.
+
+## Squirrel applications
+Squirrel.Windows installs an application for one user, without administrator rights, into its own folder directly below the local application data folder: `%LocalAppData%\<App>`. The folder holds `Update.exe`, a `packages` folder and one `app-<version>` folder for each installed version. The uninstall command in the registry is `"%LocalAppData%\<App>\Update.exe" --uninstall`.
+
+BCU gives such an entry the uninstaller kind `Squirrel`. The entry is recognized by its uninstall command only: the command must start `Update.exe` in a folder directly below the local application data folder of the current user, with the switch `--uninstall` and nothing else except `-s` or `--silent`. For a quiet uninstall BCU uses the quiet command that the application registered. If there is none and the setting to generate quiet uninstallers is on, BCU uses `"<folder>\Update.exe" --uninstall -s`.
+
+After the uninstall, BCU offers the folder `%LocalAppData%\<App>` as a leftover with the level `Good`. It is the folder that the uninstall command names, whether `Update.exe` is still in it or not. BCU offers it only when all of these are true:
+- The uninstall key of the application is gone.
+- The folder is directly below the local application data folder. The local application data folder itself, a folder above it, a folder next to the folder of the application and a folder below a vendor folder (`%LocalAppData%\<Vendor>\<App>`) are never offered by this rule.
+- The folder does not have a shared name: `Microsoft`, `Programs`, `Packages`, `Temp`, `SquirrelTemp` and the other folders that Windows or many applications keep there.
+- No other entry has its install location or its uninstaller in the folder.
+- No folder directly inside it, other than `packages` and `app-<version>`, holds its own `Update.exe`. Such a folder is the folder of another application.
+- The folder is not a junction or a symbolic link, and its path does not lead to another place when links are followed.
+
+A registered quiet command that names a different folder than the uninstall command stops the rule.
+
+Squirrel also writes the folder as the install location of the entry, so the install location scanner finds the same folder. For an entry of the kind `Squirrel` that scanner applies the conditions above too. When one of them fails, neither scanner offers the folder, and nothing is listed for a Squirrel application that is still installed. When they pass, the folder is listed once, by the Squirrel rule, with one explicit connection (4 points, `Good`). An install location inside the folder, for example `app-<version>`, is listed as its own item under the same conditions. An install location outside the folder is not offered.
+
+The scanner that matches folders in the data folders by name skips the folder of a Squirrel entry and everything inside it, whether the conditions pass or not. So a name match cannot offer a folder that the Squirrel rule refuses, and it adds no points.
+
+The item of the folder is limited to `Good`. If other scanners still find the same folder, BCU merges their reasons into the one item and then lowers the score to 4 points, the top of `Good`, with the reason "Limit for the folder of a Squirrel application". A score below that is not changed. The folder is therefore never `VeryGood`, and `/J=VeryGood` does not remove it.
 
 ## The leftover window
 After an uninstall BCU offers to search for leftovers and shows the window.
@@ -106,6 +170,7 @@ After an uninstall BCU offers to search for leftovers and shows the window.
 - **Nothing is deleted without the user.** The window lists the items. You check the ones to remove.
 - **Files go to the Recycle Bin.** You can restore them. BCU refuses a delete that would bypass the bin: an item that is too large for the bin, a drive that has no bin or has the bin turned off, a policy that turns the bin off, or a path of 260 characters or more. The shell would delete such an item for good without a warning. BCU leaves it in place. When leftovers could not be removed, one dialog lists up to 10 of them with the reason ("N leftover item(s) were not removed"). Remove those items by hand if that is what you want.
 - **Registry backup.** Before registry keys are removed, BCU can export them to `.reg` files. The setting "Backup leftovers" is `Ask` by default. The file association scanner offers an open-with value only when its type can be backed up. Binary and none-type values are exported in hexadecimal form. Expand-string values are exported with their variables and their type. Value names are escaped in the `.reg` file. If a key backup exports nothing, the backup fails and BCU does not delete the key. Each key and each value gets its own file: the file name is the readable key path (and value name), cut to 100 characters, plus a short hash of the full path. BCU never overwrites a backup file that exists. It adds a number to the new file name instead.
+- **Scheduled task backup.** The definition of a scheduled task is exported to an `.xml` file by the same backup. BCU never overwrites a backup file that exists.
 - **Running programs.** Before files are removed, BCU checks that no program runs from the folders. A window lists the programs that run from them.
 - **Confidence is conservative.** An item without evidence for the application stays at `Unknown`, `Bad` or `Questionable`.
 - **Trust before connection.** Scanners connect through the install location only when it is trusted.

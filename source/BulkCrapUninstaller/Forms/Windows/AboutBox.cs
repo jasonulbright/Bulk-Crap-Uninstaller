@@ -54,7 +54,7 @@ namespace BulkCrapUninstaller.Forms
                 new {culture =  CultureInfo.GetCultureInfo("de"), translator = "Dieter Hummel, Thomas Werk"},
 
                 // el - Greek
-                new {culture =  CultureInfo.GetCultureInfo("el"), translator = "buglocker"},
+                new {culture =  CultureInfo.GetCultureInfo("el"), translator = "buglocker, tiidall"},
 
                 // es - Spanish
                 new {culture =  CultureInfo.GetCultureInfo("es"), translator = "MS-PC2, Freddynic159, Emilio J. Grao"},
@@ -65,11 +65,14 @@ namespace BulkCrapUninstaller.Forms
                 // Hungarian
                 new {culture =  CultureInfo.GetCultureInfo("hu"), translator = "Phoenix (Döbröntei Sándor)"},
 
+                // id - Indonesian
+                new {culture =  CultureInfo.GetCultureInfo("id"), translator = "barkahss"},
+
                 // it - Italian
                 new {culture =  CultureInfo.GetCultureInfo("it"), translator = "Luca Carrabba (luca.carrabba@yahoo.com)"},
                 
                 // ja - Japanese
-                new {culture =  CultureInfo.GetCultureInfo("ja"), translator = "KKbion"},
+                new {culture =  CultureInfo.GetCultureInfo("ja"), translator = "KKbion, koacjp"},
 
                 // ko - Korean
                 new {culture =  CultureInfo.GetCultureInfo("ko-KR"), translator = "ptrsk"},
@@ -103,7 +106,7 @@ namespace BulkCrapUninstaller.Forms
                 new {culture = CultureInfo.GetCultureInfo("vi"), translator = "wanwanvxt / Vũ Xuân Trường"},
                 
                 // Simplified Chinese
-                new {culture = CultureInfo.GetCultureInfo("zh-Hans"), translator = "cc713"},
+                new {culture = CultureInfo.GetCultureInfo("zh-Hans"), translator = "cc713, wcxu21"},
                 
                 // Traditional Chinese
                 new {culture = CultureInfo.GetCultureInfo("zh-Hant"), translator = "Henryliu880922"}

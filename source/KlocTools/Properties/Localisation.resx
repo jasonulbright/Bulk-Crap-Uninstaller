@@ -295,4 +295,31 @@ You can copy detailed information about this error to the clipboard by clicking 
   <data name="FileInfo_ProductVersion" xml:space="preserve">
     <value>Product Version</value>
   </data>
+  <data name="DeleteFailure_ItemFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>{0} is the path of a file or folder, {1} is the reason why it could not be deleted</comment>
+  </data>
+  <data name="DeleteFailure_More" xml:space="preserve">
+    <value>and {0} more</value>
+    <comment>{0} is the number of items that are not shown in the list</comment>
+  </data>
+  <data name="DeleteFailure_Summary" xml:space="preserve">
+    <value>{0} item(s) could not be deleted:</value>
+    <comment>{0} is the number of items, a list of the items follows</comment>
+  </data>
+  <data name="DeleteFailure_Reason_AccessDenied" xml:space="preserve">
+    <value>access denied</value>
+  </data>
+  <data name="DeleteFailure_Reason_InUse" xml:space="preserve">
+    <value>in use by another program</value>
+  </data>
+  <data name="DeleteFailure_Reason_NotFound" xml:space="preserve">
+    <value>not found</value>
+  </data>
+  <data name="DeleteFailure_Reason_ReadOnly" xml:space="preserve">
+    <value>read-only</value>
+  </data>
+  <data name="DeleteFailure_Reason_Other" xml:space="preserve">
+    <value>error</value>
+  </data>
 </root>

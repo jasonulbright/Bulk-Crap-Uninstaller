@@ -27,6 +27,26 @@ namespace UninstallTools.Junk.Confidence
         /// </summary>
         public static readonly ConfidenceRecord TooManyMatches = new(-4, Localisation.ConfidencePart_TooManyMatches);
 
+        /// <summary>
+        /// The folder is named after the uninstall key of the application and holds its setup files.
+        /// </summary>
+        public static readonly ConfidenceRecord FolderNamedAfterUninstallKey = new(4, Localisation.ConfidencePart_FolderNamedAfterUninstallKey);
+
+        /// <summary>
+        /// Every action of the scheduled task starts a program inside the trusted install location of the application.
+        /// </summary>
+        public static readonly ConfidenceRecord ScheduledTaskStartsProgramOfApplication = new(2, Localisation.ConfidencePart_ScheduledTaskStartsProgramOfApplication);
+
+        /// <summary>
+        /// The scheduled task only works in a folder of the application. Its program is somewhere else, so the item stays questionable.
+        /// </summary>
+        public static readonly ConfidenceRecord ScheduledTaskWorkingDirectoryOnly = new(1, Localisation.ConfidencePart_ScheduledTaskWorkingDirectoryOnly);
+
+        /// <summary>
+        /// Marks the folder that Squirrel made for the application. The merged level of such an item is limited to Good.
+        /// </summary>
+        public static readonly ConfidenceRecord SquirrelApplicationFolder = new(0, Localisation.ConfidencePart_SquirrelApplicationFolder);
+
         public static readonly ConfidenceRecord ItemNameEqualsCompanyName = new(-2, Localisation.ConfidencePart_ItemNameEqualsCompanyName);
 
         public static readonly ConfidenceRecord ProductNameDodgyMatch = new(-2, Localisation.ConfidencePart_ProductNameDodgyMatch);

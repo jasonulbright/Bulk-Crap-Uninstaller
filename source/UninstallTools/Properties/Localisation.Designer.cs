@@ -295,6 +295,33 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Scheduled task starts a program in the install location of the application.
+        /// </summary>
+        internal static string ConfidencePart_ScheduledTaskStartsProgramOfApplication {
+            get {
+                return ResourceManager.GetString("ConfidencePart_ScheduledTaskStartsProgramOfApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the working directory of the scheduled task is in a folder of the application.
+        /// </summary>
+        internal static string ConfidencePart_ScheduledTaskWorkingDirectoryOnly {
+            get {
+                return ResourceManager.GetString("ConfidencePart_ScheduledTaskWorkingDirectoryOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Folder is named after the uninstall key of the application.
+        /// </summary>
+        internal static string ConfidencePart_FolderNamedAfterUninstallKey {
+            get {
+                return ResourceManager.GetString("ConfidencePart_FolderNamedAfterUninstallKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A single search matched suspiciously many items, the match is probably too broad.
         /// </summary>
         internal static string ConfidencePart_TooManyMatches {
@@ -1805,6 +1832,33 @@ namespace UninstallTools.Properties {
             }
         }
         
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Folder of a Squirrel application, the level is limited to Good.
+        /// </summary>
+        internal static string ConfidencePart_SquirrelApplicationFolder {
+            get {
+                return ResourceManager.GetString("ConfidencePart_SquirrelApplicationFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Limit for the folder of a Squirrel application.
+        /// </summary>
+        internal static string ConfidencePart_SquirrelFolderLimit {
+            get {
+                return ResourceManager.GetString("ConfidencePart_SquirrelFolderLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Squirrel.
+        /// </summary>
+        internal static string UninstallerType_Squirrel {
+            get {
+                return ResourceManager.GetString("UninstallerType_Squirrel", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Winget package.

@@ -23,8 +23,9 @@ namespace UninstallTools.Junk.Containers
         /// Create the file name of the backup of a registry key, or of one value when <paramref name="valueName"/> is not null.
         /// The readable part alone is not unique, because different characters map to the same replacement.
         /// The hash of the full key path and value name keeps two different items apart.
+        /// The same rules name the backup of another item with a path, with its own <paramref name="extension"/>.
         /// </summary>
-        internal static string CreateFileName(string fullRegKeyPath, string valueName = null)
+        internal static string CreateFileName(string fullRegKeyPath, string valueName = null, string extension = Extension)
         {
             ArgumentNullException.ThrowIfNull(fullRegKeyPath);
 
@@ -34,7 +35,7 @@ namespace UninstallTools.Junk.Containers
             if (readable.Length > MaxReadableLength)
                 readable = readable.Substring(0, MaxReadableLength);
 
-            return readable.TrimEnd(' ', '.') + "_" + CreateHash(keyPath, valueName) + Extension;
+            return readable.TrimEnd(' ', '.') + "_" + CreateHash(keyPath, valueName) + extension;
         }
 
         /// <summary>
