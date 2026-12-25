@@ -1642,3 +1642,244 @@ Describe 'Invoke-InstallerTypeLab' {
         $script:listCaseCalls[0].KnownLeftInstalled[0] | Should -BeExactly 'left by putty-msi'
     }
 }
+
+Describe 'Import-InstallerTypeCaseFile' {
+    BeforeAll {
+        function New-TestCaseFile {
+            param ([string]$Text)
+            $strFile = Join-Path -Path $TestDrive -ChildPath ('cases-{0}.json' -f [System.Guid]::NewGuid().ToString('N'))
+            [System.IO.File]::WriteAllText($strFile, $Text)
+            return $strFile
+        }
+
+        $script:strTwoCases = @'
+{
+  "cases": [
+    { "id": "one-msi", "upstreamIssue": 818, "program": "One", "wingetId": "Contoso.One", "url": null, "installerType": "msi", "wingetInstallerTypes": ["msi", "wix"], "silentArgs": "/qn", "needsReboot": false, "runner": "harness", "namePattern": "One*", "publisherPattern": "Contoso*", "expectInList": true, "expectUninstallExit": 0, "notes": "" },
+    { "id": "two-manual", "upstreamIssue": 716, "program": "Two", "wingetId": "Contoso.Two", "url": null, "installerType": "exe", "wingetInstallerTypes": ["exe"], "silentArgs": "/S", "needsReboot": false, "runner": "manual", "namePattern": "Two*", "publisherPattern": "", "expectInList": false, "expectUninstallExit": null, "notes": "" },
+    { "id": "three-reboot", "upstreamIssue": 86, "program": "Three", "wingetId": "Contoso.Three", "url": null, "installerType": "inno", "wingetInstallerTypes": ["inno"], "silentArgs": "", "needsReboot": true, "runner": "harness", "namePattern": "Three*", "publisherPattern": "", "expectInList": true, "expectUninstallExit": null, "notes": "skip: needs reboot" },
+    { "id": "four-url", "upstreamIssue": 325, "program": "Four", "wingetId": null, "url": "https://example.com/", "installerType": "exe", "wingetInstallerTypes": [], "silentArgs": "", "needsReboot": false, "runner": "harness", "namePattern": "Four*", "publisherPattern": "", "expectInList": true, "expectUninstallExit": null, "notes": "" }
+  ]
+}
+'@
+    }
+
+    It 'returns only the cases that have the runner harness, a winget Id and no restart' {
+        # Arrange
+        $strFile = New-TestCaseFile -Text $script:strTwoCases
+
+        # Act
+        $arrCases = @(Import-InstallerTypeCaseFile -Path $strFile)
+
+        # Assert
+        $arrCases.Count | Should -Be 1
+        $arrCases[0].Id | Should -Be 'one-msi'
+    }
+
+    It 'gives a case the fields that the run needs' {
+        # Arrange
+        $strFile = New-TestCaseFile -Text $script:strTwoCases
+
+        # Act
+        $objCase = @(Import-InstallerTypeCaseFile -Path $strFile)[0]
+
+        # Assert
+        $objCase.WingetId | Should -Be 'Contoso.One'
+        $objCase.InstallerType | Should -Be 'msi'
+        @($objCase.WingetInstallerTypes) | Should -Be @('msi', 'wix')
+        $objCase.NamePattern | Should -Be 'One*'
+        $objCase.PublisherPattern | Should -Be 'Contoso*'
+        $objCase.BcuName | Should -Be ''
+        $objCase.UpstreamIssue | Should -Be '818'
+        @($objCase.ProtectedPrograms) | Should -Be @(@(Get-InstallerTypeCase)[0].ProtectedPrograms)
+        @(Select-InstallerTypeCase -CaseTable @($objCase) -CaseId 'all').Count | Should -Be 1
+    }
+
+    It 'throws when the file does not exist' {
+        { Import-InstallerTypeCaseFile -Path (Join-Path -Path $TestDrive -ChildPath 'missing.json') } | Should -Throw -ExpectedMessage '*does not exist*'
+    }
+
+    It 'throws when the file is not valid JSON' {
+        # Arrange
+        $strFile = New-TestCaseFile -Text '{ "cases": [ '
+
+        # Act and assert
+        { Import-InstallerTypeCaseFile -Path $strFile } | Should -Throw -ExpectedMessage '*not valid JSON*'
+    }
+
+    It 'throws when the file has no cases list' {
+        # Arrange
+        $strFile = New-TestCaseFile -Text '{ "items": [] }'
+
+        # Act and assert
+        { Import-InstallerTypeCaseFile -Path $strFile } | Should -Throw -ExpectedMessage "*no 'cases' list*"
+    }
+
+    It 'throws when an id is in the file more than once, also for a manual case' {
+        # Arrange
+        $strFile = New-TestCaseFile -Text '{ "cases": [ { "id": "same", "runner": "manual" }, { "id": "SAME", "runner": "manual" } ] }'
+
+        # Act and assert
+        { Import-InstallerTypeCaseFile -Path $strFile } | Should -Throw -ExpectedMessage '*more than once*'
+    }
+
+    It 'throws when a case has no id' {
+        # Arrange
+        $strFile = New-TestCaseFile -Text '{ "cases": [ { "runner": "manual" } ] }'
+
+        # Act and assert
+        { Import-InstallerTypeCaseFile -Path $strFile } | Should -Throw -ExpectedMessage '*no id*'
+    }
+}
+
+Describe 'The repro case file' {
+    BeforeAll {
+        $script:strCaseFolder = Join-Path -Path $PSScriptRoot -ChildPath 'cases'
+        $script:strReproFile = Join-Path -Path $script:strCaseFolder -ChildPath 'repro-cases.json'
+        $script:arrAllCases = @((ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($script:strReproFile))).cases)
+        $script:arrRunnable = @(Import-InstallerTypeCaseFile -Path $script:strReproFile)
+    }
+
+    It 'holds only ASCII bytes and no byte order mark, like every file in the cases folder' {
+        $arrFiles = @(Get-ChildItem -LiteralPath $script:strCaseFolder -File)
+        $arrFiles.Count | Should -BeGreaterThan 1
+        foreach ($objFile in $arrFiles) {
+            $arrBytes = [System.IO.File]::ReadAllBytes($objFile.FullName)
+            @($arrBytes | Where-Object { $_ -gt 127 }).Count | Should -Be 0 -Because ('{0} must be plain ASCII' -f $objFile.Name)
+        }
+    }
+
+    It 'gives every case all fields of the schema' {
+        $arrFields = @('id', 'upstreamIssue', 'program', 'wingetId', 'url', 'installerType', 'wingetInstallerTypes', 'silentArgs', 'needsReboot', 'runner', 'namePattern', 'publisherPattern', 'expectInList', 'expectUninstallExit', 'notes')
+        $script:arrAllCases.Count | Should -BeGreaterThan 0
+        foreach ($objCase in $script:arrAllCases) {
+            foreach ($strField in $arrFields) {
+                $objCase.PSObject.Properties[$strField] | Should -Not -BeNullOrEmpty -Because ("the case '{0}' needs the field '{1}'" -f $objCase.id, $strField)
+            }
+            $objCase.id | Should -Match '^[a-z0-9]+(-[a-z0-9]+)*$'
+            $objCase.upstreamIssue | Should -BeOfType ([System.ValueType])
+            $objCase.program | Should -Not -BeNullOrEmpty
+            $objCase.notes | Should -Not -BeNullOrEmpty
+            $objCase.needsReboot | Should -BeOfType ([bool])
+            $objCase.expectInList | Should -BeOfType ([bool])
+            $objCase.runner | Should -BeIn @('harness', 'manual')
+        }
+    }
+
+    It 'gives every case a winget Id or a vendor URL' {
+        foreach ($objCase in $script:arrAllCases) {
+            ((-not [string]::IsNullOrEmpty([string]$objCase.wingetId)) -or ([string]$objCase.url -like 'https://*')) | Should -BeTrue -Because ("the case '{0}' needs a source" -f $objCase.id)
+        }
+    }
+
+    It 'marks every case that needs a restart as manual, with the skip text in its notes' {
+        $arrReboot = @($script:arrAllCases | Where-Object { $_.needsReboot })
+        $arrReboot.Count | Should -BeGreaterThan 0
+        foreach ($objCase in $arrReboot) {
+            $objCase.runner | Should -Be 'manual'
+            $objCase.notes | Should -BeLike 'skip: needs reboot*'
+        }
+    }
+
+    It 'holds cases that the script can run, and every one passes the case check' {
+        $script:arrRunnable.Count | Should -BeGreaterThan 0
+        @(Select-InstallerTypeCase -CaseTable $script:arrRunnable -CaseId 'all').Count | Should -Be $script:arrRunnable.Count
+    }
+
+    It 'uses only installer types that winget accepts in the cases that the script can run' {
+        $arrAllowed = @('appx', 'burn', 'exe', 'font', 'inno', 'msi', 'msix', 'msstore', 'nullsoft', 'portable', 'wix', 'zip')
+        foreach ($objCase in $script:arrRunnable) {
+            foreach ($strType in @($objCase.WingetInstallerTypes)) {
+                $arrAllowed | Should -Contain $strType
+            }
+        }
+    }
+
+    It 'has no runnable case whose name pattern is a protected program' {
+        foreach ($objCase in $script:arrRunnable) {
+            foreach ($strPattern in @($objCase.ProtectedPrograms)) {
+                ($objCase.NamePattern -like $strPattern) | Should -BeFalse -Because ("the script refuses the names of the case '{0}'" -f $objCase.Id)
+            }
+        }
+    }
+}
+
+Describe 'Invoke-InstallerTypeLab with a case file' {
+    BeforeAll {
+        $script:strBcuFolderForFile = Join-Path -Path $TestDrive -ChildPath 'bcu-file'
+        [void](New-Item -Path $script:strBcuFolderForFile -ItemType Directory)
+        [System.IO.File]::WriteAllText((Join-Path -Path $script:strBcuFolderForFile -ChildPath 'BCU-console.exe'), '')
+        $script:strFakeWingetForFile = Join-Path -Path $TestDrive -ChildPath 'fake-winget-file.cmd'
+        [System.IO.File]::WriteAllText($script:strFakeWingetForFile, "@exit /b 1`r`n")
+        $script:strFileCases = Join-Path -Path $TestDrive -ChildPath 'lab-cases.json'
+        [System.IO.File]::WriteAllText($script:strFileCases, '{ "cases": [ { "id": "file-one", "wingetId": "Contoso.One", "installerType": "msi", "wingetInstallerTypes": ["msi"], "needsReboot": false, "runner": "harness", "namePattern": "One*", "publisherPattern": "" }, { "id": "file-manual", "wingetId": "Contoso.Two", "installerType": "exe", "wingetInstallerTypes": ["exe"], "needsReboot": false, "runner": "manual", "namePattern": "Two*", "publisherPattern": "" } ] }')
+        $script:strOnlyManual = Join-Path -Path $TestDrive -ChildPath 'lab-manual.json'
+        [System.IO.File]::WriteAllText($script:strOnlyManual, '{ "cases": [ { "id": "file-manual", "wingetId": "Contoso.Two", "runner": "manual" } ] }')
+    }
+
+    BeforeEach {
+        $script:strReportForFile = Join-Path -Path $TestDrive -ChildPath ('report-file-{0}.json' -f [System.Guid]::NewGuid().ToString('N'))
+        $script:listFileCaseIds = New-Object -TypeName 'System.Collections.Generic.List[string]'
+
+        Mock -CommandName Invoke-InstallerTypeCase -MockWith {
+            $script:listFileCaseIds.Add([string]$Case.Id)
+            [pscustomobject]@{
+                Case = $Case.Id; WingetId = $Case.WingetId; InstallerType = $Case.InstallerType; BcuName = ''; InstallExit = $null; DryRunExit = $null; DryRunMatches = $null; RealExit = $null
+                Verified = $true; Leftovers = [string[]]@(); Info = [string[]]@(); LeftInstalled = [string[]]@()
+                RebootRequested = $false; RebootEntries = [string[]]@(); RebootInfo = [string[]]@(); Seconds = 0; Status = 'Passed'; Reason = ''
+            }
+        }
+        Mock -CommandName Get-LabComputerModel -MockWith { [pscustomobject]@{ Manufacturer = 'Microsoft Corporation'; Model = 'Virtual Machine' } }
+        Mock -CommandName Test-LabSessionElevated -MockWith { $true }
+        Mock -CommandName Write-Host -MockWith { }
+        Mock -CommandName Write-Warning -MockWith { }
+    }
+
+    It 'runs the runnable cases of the file and not the default cases' {
+        # Act
+        $intExitCode = Invoke-InstallerTypeLab -BcuPath $script:strBcuFolderForFile -CaseFile $script:strFileCases -ConfirmDisposableVm $true -ReportPath $script:strReportForFile -WingetPath $script:strFakeWingetForFile
+
+        # Assert
+        $intExitCode | Should -Be 0
+        @($script:listFileCaseIds) | Should -Be @('file-one')
+    }
+
+    It 'refuses with 2 when -Cases names a manual case of the file' {
+        # Act
+        $intExitCode = Invoke-InstallerTypeLab -BcuPath $script:strBcuFolderForFile -CaseFile $script:strFileCases -Cases 'file-manual' -ConfirmDisposableVm $true -ReportPath $script:strReportForFile -WingetPath $script:strFakeWingetForFile
+
+        # Assert
+        $intExitCode | Should -Be 2
+        Should -Invoke -CommandName Invoke-InstallerTypeCase -Times 0 -Exactly
+        Should -Invoke -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like "Refused: Unknown case 'file-manual'*" }
+    }
+
+    It 'refuses with 2 when the file does not exist' {
+        # Act
+        $intExitCode = Invoke-InstallerTypeLab -BcuPath $script:strBcuFolderForFile -CaseFile (Join-Path -Path $TestDrive -ChildPath 'no-such.json') -ConfirmDisposableVm $true -ReportPath $script:strReportForFile -WingetPath $script:strFakeWingetForFile
+
+        # Assert
+        $intExitCode | Should -Be 2
+        Should -Invoke -CommandName Invoke-InstallerTypeCase -Times 0 -Exactly
+        Should -Invoke -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like 'Refused: *does not exist*' }
+    }
+
+    It 'refuses with 2 when the file holds no case that the script can run' {
+        # Act
+        $intExitCode = Invoke-InstallerTypeLab -BcuPath $script:strBcuFolderForFile -CaseFile $script:strOnlyManual -ConfirmDisposableVm $true -ReportPath $script:strReportForFile -WingetPath $script:strFakeWingetForFile
+
+        # Assert
+        $intExitCode | Should -Be 2
+        Should -Invoke -CommandName Invoke-InstallerTypeCase -Times 0 -Exactly
+        Should -Invoke -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like 'Refused: *holds no case that this script can run*' }
+    }
+
+    It 'passes -CaseFile from the script to the lab function' {
+        # Arrange
+        $strScript = [System.IO.File]::ReadAllText((Join-Path -Path $PSScriptRoot -ChildPath 'Test-InstallerTypes.ps1'))
+
+        # Assert
+        $strScript | Should -Match '\[string\]\$CaseFile = '''''
+        $strScript | Should -Match 'CaseFile = \$CaseFile'
+    }
+}
