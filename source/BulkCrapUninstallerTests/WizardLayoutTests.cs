@@ -15,7 +15,7 @@ namespace BulkCrapUninstallerTests
     {
         private static readonly string[] Cultures =
         [
-            "en", "ar", "cs", "de", "el", "es", "fr", "hu", "it", "ja", "ko", "nl", "pl", "pt-BR", "pt", "ru", "sl",
+            "en", "ar", "cs", "de", "el", "es", "fr", "hu", "id", "it", "ja", "ko", "nl", "pl", "pt-BR", "pt", "ru", "sl",
             "sv", "tr", "uk", "vi", "zh-Hans", "zh-Hant"
         ];
 

@@ -140,6 +140,7 @@ Changes since v6.3. No release or version number has been assigned.
 - List the Scoop persist folder without checking it (#78).
 - Count Python, PowerShell module, shell, Perl, Ruby, PHP, Lua and Tcl scripts as runnable content in the Program Files orphan scan (#111).
 - Report a registry uninstall key that could not be read as a failed source: exit code 6 in the console, also for `list`, `export` and `uninstall`, and a scan notice in the window. An unreadable uninstall key of a single application is a warning only (#113).
+- Offer the context menu commands of an uninstalled application as leftovers: a verb below `shell` of a shared class (`*`, `Directory`, `Directory\Background`, `Drive`, `Folder` and others) when every command of the verb starts a program inside the trusted install location. Only the verb key is offered. A verb is skipped when Windows defines it (`open`, `runas`, `cmd` and others), when one of its commands, at any level of a cascading menu, starts another program or has no command line, or when the program is inside the install location of another application (#158).
 
 ### Dark mode
 
@@ -150,6 +151,7 @@ Changes since v6.3. No release or version number has been assigned.
 ### Translations
 
 - Add machine translations of the strings added since v6.3 to all 22 language files. Native review is welcome (#117).
+- Add an Indonesian translation (by barkahss), update the Japanese translation (by koacjp) and the Simplified Chinese translation (by wcxu21), and translate the main menus in Greek (by tiidall; they were shown in English). The texts come from pull requests 1030, 1044, 1046 and 1079 of the upstream repository. Strings added after v6.3 are shown in English in Indonesian until they are translated. Native review is welcome.
 
 ### Build
 
