@@ -1106,6 +1106,53 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\*\shell\ZqGoneVerb")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\ZqGoneVerb")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\Background\shell\ZqGoneVerb")]
+        [DataRow(@"HKEY_CURRENT_USER\SOFTWARE\Classes\Drive\shell\ZqGoneVerb")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\ZqGone.file\shell\ZqGoneVerb\command")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Folder\shellex\ContextMenuHandlers\ZqGoneMenu")]
+        public void Run_ShellVerbOfAGoneApplication_IsNotKeptForAnApplicationNamedLikeAKeyOfWindows(string key)
+        {
+            // Reproduction: with PowerShell 7 installed, every context menu command was kept because of the key name "shell"
+            InstalledGuard.KeyData = _ => "command\n\"C:\\BcuFixtureGone\\ZqGone\\zqgone.exe\" \"%1\"";
+            var apps = new[]
+            {
+                Installed("PowerShell 7-x64", "Microsoft Corporation"), Installed("Directory Opus", "GPSoftware"),
+                Installed("Command Center", "Contoso"), Installed("Drive Tools 2", "Contoso"), Installed("Folder Painter", "Contoso"),
+                Installed("Background Changer", "Contoso")
+            };
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }, apps);
+
+            Assert.AreEqual(JunkStatus.WouldDelete, report[0].Status, report[0].Error);
+        }
+
+        [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\*\shell\PowerShell7x64", "PowerShell 7-x64")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Directory\shell\WinSCP", "WinSCP")]
+        public void Run_ShellVerbNamedLikeAnInstalledApplication_IsProtected(string key, string owner)
+        {
+            InstalledGuard.KeyData = _ => "command";
+            var apps = VariantApps.Append(Installed("PowerShell 7-x64", "Microsoft Corporation")).ToArray();
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }, apps);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            StringAssert.Contains(report[0].Error, owner);
+        }
+
+        [TestMethod]
+        public void Run_ShellVerbWhoseCommandStartsAnInstalledApplication_IsProtected()
+        {
+            InstalledGuard.KeyData = _ => "command\n\"C:\\BcuFixtureApps\\WinSCP\\WinSCP.exe\" \"%1\"";
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(@"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\*\shell\ZqGoneVerb", null, null)) }, VariantApps);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+        }
+
+        [TestMethod]
         public void Run_ItemFoundForAnInstalledApplication_IsProtected()
         {
             var app = Installed("Zq Tool");
