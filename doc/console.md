@@ -135,7 +135,7 @@ Only an application whose uninstall is verified has its leftovers offered. Its s
 
 An application that fails these checks stays in the list of installed applications. Its files are treated as live files.
 
-Registry items are backed up before they are deleted. Files go to the Recycle Bin. The [protected locations](#protected-locations) are never deleted. `--backup-dir <dir>` and `--no-backup` work as for `junk remove`.
+Registry items and scheduled tasks are backed up before they are deleted. The definition of a task goes to an `.xml` file in the folder `ScheduledTasks` of the backup. Files go to the Recycle Bin. The [protected locations](#protected-locations) are never deleted. A scheduled task of Windows (below `\Microsoft\Windows`), a task that starts a shared program of Windows such as `cmd.exe` or `powershell.exe`, and a task that starts a program in the folder of an installed application are reported as `Protected`. A scheduled task has the `Type` `ScheduledTaskJunk`, and its `Item` is `Task Scheduler` followed by the path of the task. `--backup-dir <dir>` and `--no-backup` work as for `junk remove`.
 
 `/J` cannot be combined with `--sources` or `--exclude-dir`. If a source of installed applications failed, the leftover cleanup is skipped and the exit code is 6.
 

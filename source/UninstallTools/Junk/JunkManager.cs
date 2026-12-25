@@ -30,6 +30,12 @@ namespace UninstallTools.Junk
         /// </summary>
         internal const int MaxSubKeysOfOfferedKey = 100;
 
+        /// <summary>
+        /// One scanner can return at most this many scheduled tasks for one application before the result set is
+        /// considered implausible. The value is a configured limit, not a measurement.
+        /// </summary>
+        internal const int MaxScheduledTaskResultsPerScannerAndTarget = 20;
+
         private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input)
         {
             return CleanUpResults(input, GetRegistrySubKeyCount);
@@ -47,7 +53,25 @@ namespace UninstallTools.Junk
                 .Where(x => JunkDoesNotPointToDirectories(x, prohibitedLocations))
                 .Where(x => JunkIsNotProtectedFolder(x, environment))
                 .Where(JunkDoesNotPointToSelf)
-                .Where(x => RegistryKeyIsSafeToOffer(x, getSubKeyCount));
+                .Where(x => RegistryKeyIsSafeToOffer(x, getSubKeyCount))
+                .Where(ScheduledTaskIsSafeToOffer);
+        }
+
+        /// <summary>
+        /// Safety net for scheduled tasks, whatever scanner produced them. Never offer a task of Windows, a task
+        /// with an action that starts no program by a command line, or a task that starts a shared program of Windows.
+        /// </summary>
+        private static bool ScheduledTaskIsSafeToOffer(IJunkResult result)
+        {
+            if (result is not ScheduledTaskJunk taskJunk)
+                return true;
+
+            var reason = ScheduledTaskRules.GetProtectionReason(taskJunk.TaskPath, taskJunk.Actions);
+            if (reason == null)
+                return true;
+
+            Trace.WriteLine($"Scheduled task not offered, {reason}: {taskJunk.TaskPath}");
+            return false;
         }
 
         private static int? GetRegistrySubKeyCount(string fullKeyPath)
@@ -138,19 +162,30 @@ namespace UninstallTools.Junk
         }
 
         /// <summary>
-        /// If one scanner returned an implausible number of registry items for one application, the matching rule was too
+        /// If one scanner returned an implausible number of registry items or scheduled tasks for one application, the matching rule was too
         /// broad. Such items lose their explicit connection and get a penalty, so that they are not suggested for removal.
         /// </summary>
         internal static void ApplyResultSetGuard(IReadOnlyCollection<IJunkResult> scannerResults)
         {
             var registryResults = scannerResults.OfType<RegistryKeyJunk>().ToList();
-            if (registryResults.Count <= MaxRegistryResultsPerScannerAndTarget)
-                return;
-
-            foreach (var result in registryResults)
+            if (registryResults.Count > MaxRegistryResultsPerScannerAndTarget)
             {
-                result.Confidence.Remove(ConfidenceRecords.ExplicitConnection);
-                result.Confidence.Add(ConfidenceRecords.TooManyMatches);
+                foreach (var result in registryResults)
+                {
+                    result.Confidence.Remove(ConfidenceRecords.ExplicitConnection);
+                    result.Confidence.Add(ConfidenceRecords.TooManyMatches);
+                }
+            }
+
+            var taskResults = scannerResults.OfType<ScheduledTaskJunk>().ToList();
+            if (taskResults.Count > MaxScheduledTaskResultsPerScannerAndTarget)
+            {
+                foreach (var result in taskResults)
+                {
+                    result.Confidence.Remove(ConfidenceRecords.ExplicitConnection);
+                    result.Confidence.Remove(ConfidenceRecords.ScheduledTaskStartsProgramOfApplication);
+                    result.Confidence.Add(ConfidenceRecords.TooManyMatches);
+                }
             }
         }
 
@@ -169,6 +204,13 @@ namespace UninstallTools.Junk
             {
                 return startupJunk.Entry?.CommandFilePath == null || 
                        !startupJunk.Entry.CommandFilePath.StartsWith(UninstallToolsGlobalConfig.AppLocation, StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (x is ScheduledTaskJunk taskJunk)
+            {
+                return !taskJunk.Actions.Any(action =>
+                    PathTools.IsPathAtOrInside(UninstallToolsGlobalConfig.AppLocation, action.ProgramPath)
+                    || PathTools.IsPathAtOrInside(UninstallToolsGlobalConfig.AppLocation, action.WorkingDirectory));
             }
 
             return true;

@@ -12,6 +12,7 @@ It matches the code on `master`. The commands that scan and remove leftovers fro
 - [Result set guard](#result-set-guard)
 - [Protected locations](#protected-locations)
 - [Context menu commands](#context-menu-commands)
+- [Scheduled tasks](#scheduled-tasks)
 - [Applications that share files](#applications-that-share-files)
 - [The leftover window](#the-leftover-window)
 - [Data loss safeguards](#data-loss-safeguards)
@@ -23,7 +24,7 @@ For every uninstalled application, a set of scanners searches the places where a
 | Area | Examples |
 |---|---|
 | Drives | The install folder, data folders in Program Files, ProgramData and the user profile, the folder of the uninstaller, Prefetch files, Windows Error Reporting folders |
-| Shortcuts and startup | Start menu and desktop shortcuts, startup entries |
+| Shortcuts and startup | Start menu and desktop shortcuts, startup entries, scheduled tasks in every folder of the Task Scheduler library |
 | Registry | The application's own keys under `SOFTWARE`, uninstaller keys, installer folder lists, COM classes, file associations and open-with lists, context menu commands in the shared classes (`*`, `Directory`, `Drive`, `Folder`), registered applications, firewall rules, event logs, UserAssist, compatibility flags, audio policy, tracing and debug keys |
 | Package managers | The Scoop `persist` folder (listed, but not checked), and the Chocolatey package record, see [package-managers.md](package-managers.md) |
 
@@ -73,7 +74,9 @@ A scanner that finds a very large number of registry keys for one application ha
 - A registry key with more than 100 subkeys is a container that many components share. It is not offered unless its name matches the product.
 - A list of well known container keys is never offered, for example `SOFTWARE\Classes` and the `CLSID` key. The list covers the machine and the user hive, and the 32-bit view (`Wow6432Node`).
 
-The two limits are configured values, not measurements.
+- If one scanner returns more than 20 scheduled tasks for one application, all of its tasks lose the explicit connection and get the same penalty.
+
+The limits are configured values, not measurements.
 
 ## Protected locations
 Whatever a scanner returns, BCU never offers:
@@ -101,6 +104,30 @@ BCU skips a verb in these cases:
 
 The items are in the group "File associations".
 
+## Scheduled tasks
+An application can register a task in the Task Scheduler, for example to look for updates. Many uninstallers leave the task. BCU reads the tasks of every folder of the Task Scheduler library and offers a task when every action of the task starts a program inside the install location of the uninstalled application, or inside the folder of its uninstaller. The path of the program must be a full path. BCU reads the path from the command of the action, not from its arguments.
+
+BCU never offers a task in these cases:
+- The application is still installed: its uninstall key exists. An application without an uninstall key (for example a Steam, Store, Scoop, Chocolatey or portable entry) counts as installed.
+- The task is in the folder `\Microsoft\Windows` of the library or below it. BCU does not read these tasks.
+- An action starts a shared program of Windows: a file inside the Windows directory, or a file named `cmd`, `powershell`, `pwsh`, `rundll32`, `regsvr32`, `wscript`, `cscript`, `mshta`, `msiexec`, `explorer`, `schtasks` or another program that runs a script, a library or a command line. This holds also when the arguments name a file of the application, and when a file with such a name is inside the install location.
+- An action starts no program by a command line, for example a COM handler. A task that has no action, or whose definition cannot be read, is not offered either.
+- An action starts another program, or its program or working directory is inside the folder of another installed application.
+- The command holds a variable that differs for each user (`%LocalAppData%`, `%AppData%`, `%UserProfile%`, `%Temp%` and others) or a variable that is not defined. The task can run as another user, so the path cannot be known.
+- The install location is not trusted (see [Install location trust](#install-location-trust)) or is inside the Windows directory. The folder of the uninstaller counts only below a program folder, when it is not a shared folder and no other application uses it.
+
+The confidence is limited:
+
+| Case | Level |
+|---|---|
+| Every action starts a program inside the trusted install location | `VeryGood` |
+| An action starts a program in the folder of the uninstaller, outside the install location | `Good` |
+| Only the working directory of an action is in a folder of the application, and the program is somewhere else | `Questionable`, not selected |
+
+BCU removes the task through the Task Scheduler. Before the removal it reads the task again. If the task changed after the scan, BCU does not remove it and reports an error. With the backup turned on, BCU writes the definition of the task to an `.xml` file in the folder `ScheduledTasks` of the backup, next to the `.reg` files. To register the task again, run `schtasks /Create /TN "<task path>" /XML "<file>"`.
+
+A task in the root folder of the library that BCU lists as a startup entry of the application is offered by the startup scanner, as before. The items are in the group "Startup".
+
 ## Applications that share files
 Another installed copy of the same product, for example another version in a different folder, shares the folders and keys that are named after the product or its publisher. When BCU finds such a copy, it caps those items at `Questionable`. They are not selected by default. This protects the files of the version you keep.
 
@@ -120,6 +147,7 @@ After an uninstall BCU offers to search for leftovers and shows the window.
 - **Nothing is deleted without the user.** The window lists the items. You check the ones to remove.
 - **Files go to the Recycle Bin.** You can restore them. BCU refuses a delete that would bypass the bin: an item that is too large for the bin, a drive that has no bin or has the bin turned off, a policy that turns the bin off, or a path of 260 characters or more. The shell would delete such an item for good without a warning. BCU leaves it in place. When leftovers could not be removed, one dialog lists up to 10 of them with the reason ("N leftover item(s) were not removed"). Remove those items by hand if that is what you want.
 - **Registry backup.** Before registry keys are removed, BCU can export them to `.reg` files. The setting "Backup leftovers" is `Ask` by default. The file association scanner offers an open-with value only when its type can be backed up. Binary and none-type values are exported in hexadecimal form. Expand-string values are exported with their variables and their type. Value names are escaped in the `.reg` file. If a key backup exports nothing, the backup fails and BCU does not delete the key. Each key and each value gets its own file: the file name is the readable key path (and value name), cut to 100 characters, plus a short hash of the full path. BCU never overwrites a backup file that exists. It adds a number to the new file name instead.
+- **Scheduled task backup.** The definition of a scheduled task is exported to an `.xml` file by the same backup. BCU never overwrites a backup file that exists.
 - **Running programs.** Before files are removed, BCU checks that no program runs from the folders. A window lists the programs that run from them.
 - **Confidence is conservative.** An item without evidence for the application stays at `Unknown`, `Bad` or `Questionable`.
 - **Trust before connection.** Scanners connect through the install location only when it is trusted.
