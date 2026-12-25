@@ -13,6 +13,7 @@
 	<ProjectReference Include="..\UninstallerAutomatizer\UninstallerAutomatizer.csproj" />
 	<ProjectReference Include="..\ScriptHelper\ScriptHelper.csproj" />
 	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
+	<ProjectReference Include="..\UniversalUninstaller\UniversalUninstaller.csproj" />
   </ItemGroup>
   <ItemGroup>
 	<EmbeddedResource Include="StoreApps\Fixtures\*.json" />

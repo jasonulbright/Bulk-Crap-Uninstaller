@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Windows.Forms;
+using Klocman.IO;
 using UniversalUninstaller.Properties;
 
 namespace UniversalUninstaller
@@ -21,7 +21,8 @@ namespace UniversalUninstaller
         /// 0 - ok
         /// 1 - Installation aborted by user (cancel button)
         /// 11 - invalid arguments
-        /// 161 - failed to delete
+        /// 161 - failed to delete one or more items. The other items are deleted. The items that are left
+        ///       are written to standard output and to the file of <see cref="DeleteFailureReport"/>.
         /// </summary>
         [STAThread]
         private static int Main()
@@ -59,83 +60,93 @@ namespace UniversalUninstaller
                 return 11;
             }
 
+            // The folder argument ends with a separator
+            var target = Path.TrimEndingDirectorySeparator(dir.FullName);
+            var reportPath = DeleteFailureReport.GetReportPath(target);
+            // A report of an earlier run does not describe this run
+            DeleteFailureReport.Clear(reportPath);
+
             if (!_quietMode)
             {
-                var uninstallWindow = new UninstallSelection(dir);
+                var uninstallWindow = new UninstallSelection(dir, reportPath);
                 Application.Run(uninstallWindow);
                 if (uninstallWindow.WasCancelled)
-                    return 1;
+                    return ExitCancelled;
                 if (uninstallWindow.DeleteFailed)
-                    return 161;
+                    return ExitDeleteFailed;
+                return 0;
             }
-            else
+
+            return RunQuiet(target, new PhysicalDeleteFileSystem(), reportPath, Console.Out);
+        }
+
+        internal const int ExitCancelled = 1;
+        internal const int ExitDeleteFailed = 161;
+
+        // The window shows this many items. The report file and standard output hold all of them.
+        internal const int ShownFailures = 15;
+
+        /// <summary>The run without a window: delete the folder and report what is left.</summary>
+        internal static int RunQuiet(string directory, IDeleteFileSystem fileSystem, string reportPath, TextWriter output)
+        {
+            IReadOnlyList<DeleteFailure> failures;
+            try
+            {
+                failures = new DeleteEngine(fileSystem).Delete(new[] { directory });
+            }
+            catch (Exception exception)
+            {
+                output.WriteLine(exception);
+                Klocman.LogWriter.WriteMessageToLog(exception.ToString());
+                return ExitDeleteFailed;
+            }
+
+            return ReportFailures(failures, reportPath, output) ? ExitDeleteFailed : 0;
+        }
+
+        public static IReadOnlyList<DeleteFailure> DeleteItems(IEnumerable<FileSystemInfo> it)
+        {
+            return new DeleteEngine(new PhysicalDeleteFileSystem()).Delete(it.Select(x => x.FullName).ToList());
+        }
+
+        /// <summary>
+        ///     Write every item that could not be deleted to the output, to the log and to the report file.
+        /// </summary>
+        /// <returns>True if there are such items.</returns>
+        internal static bool ReportFailures(IReadOnlyList<DeleteFailure> failures, string reportPath, TextWriter output)
+        {
+            if (failures.Count == 0)
+                return false;
+
+            foreach (var failure in failures)
+            {
+                var line = $"Not deleted ({failure.Reason}): {failure.Path} - {failure.Message}";
+                output.WriteLine(line);
+                Klocman.LogWriter.WriteMessageToLog(line);
+            }
+
+            if (reportPath != null)
             {
                 try
                 {
-                    DeleteItems(new[] {dir});
+                    DeleteFailureReport.Write(reportPath, failures);
                 }
-                catch (Exception exception)
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    Console.WriteLine(exception);
-                    Klocman.LogWriter.WriteMessageToLog(exception.ToString());
-                    return 161;
+                    // The exit code and the lines above still report the failure
+                    output.WriteLine(ex);
+                    Klocman.LogWriter.WriteMessageToLog(ex.ToString());
                 }
             }
 
-            return 0;
+            return true;
         }
 
-        public static void DeleteItems(IEnumerable<FileSystemInfo> it)
+        /// <summary>The text of the window that lists the items that could not be deleted.</summary>
+        internal static string BuildFailureMessage(IReadOnlyList<DeleteFailure> failures)
         {
-            foreach (var fileSystemInfo in it)
-            {
-                if (fileSystemInfo is DirectoryInfo di)
-                {
-                    RecursiveDelete(di);
-                }
-                else
-                {
-                    ClearReadOnlyFlag(fileSystemInfo);
-                    fileSystemInfo.Delete();
-                }
-            }
-        }
-
-        public static void RecursiveDelete(DirectoryInfo baseDir)
-        {
-            if (!baseDir.Exists)
-                return;
-
-            foreach (var info in baseDir.GetFileSystemInfos())
-            {
-                ClearReadOnlyFlag(info);
-
-                if (info is DirectoryInfo dir)
-                    RecursiveDelete(dir);
-                else
-                    info.Delete();
-            }
-
-            ClearReadOnlyFlag(baseDir);
-            WaitForDirEmpty(baseDir);
-            baseDir.Delete();
-        }
-
-        /// <summary>
-        /// FileSystemInfo.Delete is non-blocking, so we have to wait until it finished 
-        /// before deleting the owning directory to prevent dir not empty exceptions.
-        /// </summary>
-        private static void WaitForDirEmpty(DirectoryInfo baseDir)
-        {
-            do Thread.Sleep(100); while (baseDir.GetFileSystemInfos().Any());
-        }
-
-        /// <summary>
-        /// FileSystemInfo.Delete throws access denied if file or dir is read only.
-        /// </summary>
-        private static void ClearReadOnlyFlag(FileSystemInfo info)
-        {
-            info.Attributes &= ~FileAttributes.ReadOnly;
+            return DeleteFailure.Summarise(failures, ShownFailures, false) + Environment.NewLine + Environment.NewLine +
+                   Localisation.UninstallSelection_DeleteFailed_Details;
         }
 
         private static void ShowInvalidArgsBox()
