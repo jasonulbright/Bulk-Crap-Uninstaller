@@ -480,8 +480,11 @@ namespace BCU.AvaloniaUI.ViewModels
                                           (_step == FlowStep.Leftovers && !_isLeftoverPreview);
 
         /// <summary>The warning lists programs and the user can ask to stop them.</summary>
-        public bool CanOfferStop => _hasRunningProcessWarning && _runningProcesses.Count > 0 && !_isStoppingProcesses &&
+        public bool CanOfferStop => _hasRunningProcessWarning && StoppableCount > 0 && !_isStoppingProcesses &&
                                     StopAllowedInStep;
+
+        /// <summary>The listed programs that can be stopped. A program that only loaded a file from a folder is not one.</summary>
+        private int StoppableCount => _runningProcesses.Count(x => x.CanStop);
 
         /// <summary>The button that asks to stop the programs is shown. It is hidden while its question is shown.</summary>
         public bool ShowsStopOffer => CanOfferStop && !_isStopConfirmVisible;
@@ -496,7 +499,7 @@ namespace BCU.AvaloniaUI.ViewModels
             }
         }
 
-        public string StopConfirmText => string.Format(CultureInfo.CurrentCulture, Strings.Stop_Confirm, _runningProcesses.Count);
+        public string StopConfirmText => string.Format(CultureInfo.CurrentCulture, Strings.Stop_Confirm, StoppableCount);
 
         /// <summary>What the last stop did, when no listed program runs any more. Empty when there is nothing to say.</summary>
         public string ProcessStopText
@@ -522,7 +525,9 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public bool HasProcessStopNotes => _processStopNotes.Count > 0;
 
-        public string RunningProcessHint => StopAllowedInStep ? Strings.Confirm_ProcessHintStop : Strings.Confirm_ProcessHint;
+        public string RunningProcessHint => StopAllowedInStep && StoppableCount > 0
+            ? Strings.Confirm_ProcessHintStop
+            : Strings.Confirm_ProcessHint;
 
         public string RunningProcessListName => _step == FlowStep.Leftovers ? Strings.Leftovers_ProcessList : Strings.Confirm_ProcessList;
 
@@ -943,7 +948,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
             var step = _step;
             var version = _planVersion;
-            var targets = _runningProcesses.Select(x => x.Process).ToList();
+            var targets = _runningProcesses.Where(x => x.CanStop).Select(x => x.Process).ToList();
             IsStopConfirmVisible = false;
 
             IReadOnlyList<ProcessStopResult> results = Array.Empty<ProcessStopResult>();

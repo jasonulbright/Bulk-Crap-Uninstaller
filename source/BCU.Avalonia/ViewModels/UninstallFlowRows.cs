@@ -272,6 +272,18 @@ namespace BCU.AvaloniaUI.ViewModels
         public string Name => Process.Name;
         public string Path => Process.Path;
         public string IdText => string.Format(CultureInfo.CurrentCulture, Strings.Process_Id, Process.Id);
-        public string AccessibleName => UninstallText.Join(Name, IdText, Path);
+
+        public bool CanStop => Process.CanStop;
+
+        /// <summary>Why the program is never stopped, as text in the row. Empty for a program that can be stopped.</summary>
+        public string Note => Process.IsModuleOnly ? Strings.Process_NoteModuleOnly
+            : Process.CanStop ? string.Empty : Strings.Process_NoteNotStopped;
+
+        /// <summary>The note with the space that separates it from the path in one line of text.</summary>
+        public string NoteSuffix => HasNote ? " " + Note : string.Empty;
+
+        public bool HasNote => !Process.CanStop || Process.IsModuleOnly;
+
+        public string AccessibleName => UninstallText.Join(Name, IdText, Path, Note);
     }
 }

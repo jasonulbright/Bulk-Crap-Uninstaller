@@ -165,7 +165,8 @@ namespace BCU.AvaloniaUI.Services
                 cancellationToken.ThrowIfCancellationRequested();
                 return x;
             });
-            var found = RunningProcessCheck.Match(folders, processes, Environment.ProcessId, Environment.SystemDirectory);
+            var found = RunningProcessCheck.Match(folders, processes, Environment.ProcessId, Environment.SystemDirectory,
+                Environment.GetFolderPath(Environment.SpecialFolder.Windows));
 
             // Only a program of the last check can be stopped
             lock (_listedProcesses)
@@ -213,6 +214,8 @@ namespace BCU.AvaloniaUI.Services
                     results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, Strings.Stop_Cancelled));
                 else if (!IsListed(process))
                     results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, Strings.Stop_NotListed));
+                else if (!process.CanStop)
+                    results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, Strings.Stop_LoadsFileOnly));
                 else
                     results.Add(Stop(process));
             }

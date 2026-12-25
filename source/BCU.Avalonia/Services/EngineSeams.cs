@@ -134,8 +134,9 @@ namespace BCU.AvaloniaUI.Services
         ///     ones of the Windows Forms window: a drive root and a well-known folder are no filter, this
         ///     process and the programs in the system folder are not listed.
         /// </summary>
+        /// <param name="windowsFolder">A program in this folder is listed and is marked as never stopped.</param>
         public static IReadOnlyList<RunningProcessInfo> Match(IEnumerable<string?> folders, IEnumerable<ProcessSnapshot> processes,
-            int ownProcessId, string systemFolder)
+            int ownProcessId, string systemFolder, string? windowsFolder = null)
         {
             var filters = ProcessPathFilter.Prepare(folders.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!));
             var found = new List<RunningProcessInfo>();
@@ -147,12 +148,32 @@ namespace BCU.AvaloniaUI.Services
 
                 var main = process.MainPath;
                 if (string.IsNullOrEmpty(main)) continue;
-                if (!string.IsNullOrEmpty(systemFolder) && main.StartsWith(systemFolder, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.IsNullOrEmpty(systemFolder) && ProcessPathFilter.IsPathInside(main, TrimSeparators(systemFolder))) continue;
 
-                if (IsInside(main, filters) || process.ModulePaths().Any(x => IsInside(x, filters)))
-                    found.Add(new RunningProcessInfo(process.Id, process.Name, main) { StartTime = process.StartTime });
+                var mainInside = IsInside(main, filters);
+                if (!mainInside && !process.ModulePaths().Any(x => IsInside(x, filters))) continue;
+
+                // A program that only loaded a file from the folder can be a part of Windows, for example the
+                // file manager with a shell extension. It is shown and never stopped.
+                var startTime = process.StartTime;
+                found.Add(new RunningProcessInfo(process.Id, process.Name, main)
+                {
+                    StartTime = startTime,
+                    IsModuleOnly = !mainInside,
+                    CanStop = mainInside && startTime.HasValue && !IsInWindowsFolder(main, windowsFolder)
+                });
             }
             return found;
+        }
+
+        internal static bool IsInWindowsFolder(string path, string? windowsFolder)
+        {
+            return !string.IsNullOrEmpty(windowsFolder) && ProcessPathFilter.IsPathInside(path, TrimSeparators(windowsFolder));
+        }
+
+        private static string TrimSeparators(string folder)
+        {
+            return folder.TrimEnd('\\', '/');
         }
 
         private static bool IsInside(string? path, string[] filters)
@@ -176,7 +197,8 @@ namespace BCU.AvaloniaUI.Services
 
         public static ProcessStopResult Stop(RunningProcessInfo info)
         {
-            return Stop(info, Environment.ProcessId, Environment.SystemDirectory, process => process.Kill(false), ExitWait);
+            return Stop(info, Environment.ProcessId, Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+                process => process.Kill(false), ExitWait);
         }
 
         /// <summary>
@@ -185,7 +207,8 @@ namespace BCU.AvaloniaUI.Services
         ///     program, so the number alone does not name a program.
         /// </summary>
         /// <param name="kill">Stops the process. A test passes its own.</param>
-        internal static ProcessStopResult Stop(RunningProcessInfo info, int ownProcessId, string systemFolder,
+        /// <param name="windowsFolder">No program in this folder is stopped. It holds System32 and SysWOW64.</param>
+        internal static ProcessStopResult Stop(RunningProcessInfo info, int ownProcessId, string windowsFolder,
             Action<Process> kill, TimeSpan exitWait)
         {
             if (info == null) throw new ArgumentNullException(nameof(info));
@@ -195,8 +218,13 @@ namespace BCU.AvaloniaUI.Services
             if (info.Id == ownProcessId) return Result(ProcessStopOutcome.Refused, Strings.Stop_OwnProgram);
             if (string.IsNullOrEmpty(info.Path) || !Path.IsPathFullyQualified(info.Path))
                 return Result(ProcessStopOutcome.Refused, Strings.Stop_NotListed);
-            if (!string.IsNullOrEmpty(systemFolder) && ProcessPathFilter.IsPathInside(info.Path, systemFolder))
+            if (RunningProcessCheck.IsInWindowsFolder(info.Path, windowsFolder))
                 return Result(ProcessStopOutcome.Refused, Strings.Stop_SystemProgram);
+            if (info.IsModuleOnly || !info.CanStop)
+                return Result(ProcessStopOutcome.Refused, Strings.Stop_LoadsFileOnly);
+            // Without the start time the process number alone names the program, and Windows uses a number again
+            if (!info.StartTime.HasValue)
+                return Result(ProcessStopOutcome.Refused, Strings.Stop_NoStartTime);
             if (string.Equals(info.Name, SteamProcessName, StringComparison.OrdinalIgnoreCase))
                 return Result(ProcessStopOutcome.Refused, Strings.Stop_Steam);
 
@@ -217,7 +245,7 @@ namespace BCU.AvaloniaUI.Services
                     if (process.HasExited) return Result(ProcessStopOutcome.AlreadyEnded);
 
                     if (!string.Equals(process.MainModule?.FileName, info.Path, StringComparison.OrdinalIgnoreCase) ||
-                        (info.StartTime.HasValue && process.StartTime != info.StartTime.Value))
+                        process.StartTime != info.StartTime.Value)
                         return Result(ProcessStopOutcome.Refused, Strings.Stop_OtherProgram);
 
                     kill(process);

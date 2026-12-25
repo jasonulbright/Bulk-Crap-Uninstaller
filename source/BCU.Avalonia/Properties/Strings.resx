@@ -841,7 +841,7 @@
     <value>The program is not in the list of the last check.</value>
   </data>
   <data name="Stop_SystemProgram" xml:space="preserve">
-    <value>The program is in the system folder of Windows.</value>
+    <value>The program is in the Windows folder.</value>
   </data>
   <data name="Stop_Steam" xml:space="preserve">
     <value>The Steam client is needed to remove a Steam application.</value>
@@ -1031,5 +1031,17 @@
   </data>
   <data name="Sort_ReverseTooltip" xml:space="preserve">
     <value>Name, publisher, certificate and version start with the lowest value. Size and install date start with the highest value. An application with no value is always last.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>The program only loaded a file from the folder, or it is a program that is never stopped.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>The start time of the program is not known.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(loaded a file from the folder; not stopped)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(not stopped by this program)</value>
   </data>
 </root>

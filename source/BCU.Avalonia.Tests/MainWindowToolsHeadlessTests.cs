@@ -277,6 +277,29 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public Task A_program_that_is_never_stopped_is_listed_with_a_note_and_without_a_stop_button()
+        {
+            var service = new FakeUninstallService();
+            service.RunningProcesses.Add(new RunningProcessInfo(900, "explorer", @"C:\Windows\explorer.exe") { IsModuleOnly = true, CanStop = false });
+            return RunWithTools(service, new FakeApplicationTools(), (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                WaitFor(viewModel.Flow.StartAsync());
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(window.FindControl<Border>("RunningProcessWarning")!.IsEffectivelyVisible);
+                var list = window.FindControl<ItemsControl>("RunningProcessList")!;
+                var line = list.GetVisualDescendants().OfType<TextBlock>().Single();
+                StringAssert.Contains(line.Inlines!.Text, Strings.Process_NoteModuleOnly);
+                Assert.AreEqual(viewModel.Flow.RunningProcesses.Single().AccessibleName, NameOf(line));
+                Assert.IsFalse(window.FindControl<Button>("StopProcessesButton")!.IsVisible);
+                Assert.AreEqual(Strings.Confirm_ProcessHint, window.FindControl<TextBlock>("RunningProcessHint")!.Text);
+                Assert.IsTrue(window.FindControl<CheckBox>("RunningProcessAcknowledge")!.IsEffectivelyVisible);
+            });
+        }
+
+        [TestMethod]
         public Task Programs_in_the_leftovers_are_listed_in_the_leftover_step()
         {
             var service = new FakeUninstallService();

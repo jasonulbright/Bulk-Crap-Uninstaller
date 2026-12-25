@@ -112,6 +112,11 @@ namespace BCU.AvaloniaUI.Services
                     results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, Strings.Stop_NotListed));
                     continue;
                 }
+                if (!process.CanStop)
+                {
+                    results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, Strings.Stop_LoadsFileOnly));
+                    continue;
+                }
 
                 var result = StopOutcomes.TryGetValue(process.Id, out var outcome)
                     ? outcome with { Process = process }

@@ -588,7 +588,8 @@ namespace BCU.AvaloniaUI.Tests
                 Snapshot(11, "notepad", @"C:\Tools\notepad.exe")
             }, 1, SystemFolder);
 
-            Assert.AreEqual(new RunningProcessInfo(10, "git-gui", @"C:\Program Files\Git\cmd\git-gui.exe"), found.Single());
+            // The process list of the test gives no start time, so the program is listed and can not be stopped
+            Assert.AreEqual(new RunningProcessInfo(10, "git-gui", @"C:\Program Files\Git\cmd\git-gui.exe") { CanStop = false }, found.Single());
         }
 
         [TestMethod]

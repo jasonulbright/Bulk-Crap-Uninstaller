@@ -25,6 +25,8 @@ namespace BCU.AvaloniaUI.Tests
     {
         private const string Leftovers = @"C:\bcu-fixture-that-does-not-exist\leftovers";
         private const string SystemFolder = @"C:\Windows\System32";
+        private const string WindowsFolder = @"C:\Windows";
+        private static readonly DateTime Started = new(2026, 12, 25, 7, 0, 0);
 
         private sealed class Rig
         {
@@ -82,9 +84,9 @@ namespace BCU.AvaloniaUI.Tests
             return task.Result;
         }
 
-        private static ProcessSnapshot Snapshot(int id, string name, string main, DateTime? started = null)
+        private static ProcessSnapshot Snapshot(int id, string name, string main, DateTime? started = null, params string[] modules)
         {
-            return new ProcessSnapshot(id, name, main, Array.Empty<string?>) { StartTime = started };
+            return new ProcessSnapshot(id, name, main, () => modules) { StartTime = started ?? Started };
         }
 
         private static EngineUninstallService.EngineLeftoverItem FolderItem(string name)
@@ -262,7 +264,7 @@ namespace BCU.AvaloniaUI.Tests
 
         private static ProcessStopResult StopWith(RunningProcessInfo info, List<int> killed, int ownProcessId = -1)
         {
-            return ProcessStopper.Stop(info, ownProcessId, SystemFolder, process => killed.Add(process.Id), TimeSpan.FromMilliseconds(1));
+            return ProcessStopper.Stop(info, ownProcessId, WindowsFolder, process => killed.Add(process.Id), TimeSpan.FromMilliseconds(1));
         }
 
         private static RunningProcessInfo ThisTestProcess()
@@ -291,6 +293,8 @@ namespace BCU.AvaloniaUI.Tests
             var me = ThisTestProcess();
 
             Assert.AreEqual(Strings.Stop_SystemProgram, StopWith(me with { Path = SystemFolder + @"\svchost.exe" }, killed).Message);
+            Assert.AreEqual(Strings.Stop_SystemProgram, StopWith(me with { Path = @"C:\Windows\SysWOW64\tool.exe" }, killed).Message);
+            Assert.AreEqual(Strings.Stop_SystemProgram, StopWith(me with { Path = @"c:\windows\explorer.exe" }, killed).Message);
             Assert.AreEqual(Strings.Stop_Steam, StopWith(me with { Name = "Steam" }, killed).Message);
             Assert.AreEqual(Strings.Stop_NotListed, StopWith(me with { Path = "tool.exe" }, killed).Message);
             Assert.AreEqual(Strings.Stop_NotListed, StopWith(me with { Path = string.Empty }, killed).Message);
@@ -342,12 +346,104 @@ namespace BCU.AvaloniaUI.Tests
         {
             var killed = new List<int>();
             // Windows gives no process this number
-            var gone = new RunningProcessInfo(0x7FFFFFF1, "gone", @"C:\Program Files\Git\gone.exe");
+            var gone = new RunningProcessInfo(0x7FFFFFF1, "gone", @"C:\Program Files\Git\gone.exe") { StartTime = Started };
 
             var result = StopWith(gone, killed);
 
             Assert.AreEqual(ProcessStopOutcome.AlreadyEnded, result.Outcome);
             Assert.AreEqual(0, killed.Count);
+        }
+
+        [TestMethod]
+        public void The_stop_refuses_a_program_without_a_start_time_also_when_number_and_file_match()
+        {
+            var killed = new List<int>();
+            var me = ThisTestProcess();
+
+            var result = StopWith(me with { StartTime = null }, killed);
+
+            Assert.AreEqual(ProcessStopOutcome.Refused, result.Outcome);
+            Assert.AreEqual(Strings.Stop_NoStartTime, result.Message);
+            Assert.AreEqual(0, killed.Count);
+        }
+
+        [TestMethod]
+        public void The_stop_refuses_a_program_that_only_loaded_a_file_and_one_that_is_marked_as_never_stopped()
+        {
+            var killed = new List<int>();
+            var me = ThisTestProcess();
+
+            Assert.AreEqual(Strings.Stop_LoadsFileOnly, StopWith(me with { IsModuleOnly = true }, killed).Message);
+            Assert.AreEqual(Strings.Stop_LoadsFileOnly, StopWith(me with { CanStop = false }, killed).Message);
+            Assert.AreEqual(0, killed.Count);
+        }
+
+        [TestMethod]
+        public void A_folder_whose_name_starts_like_the_Windows_folder_is_not_the_Windows_folder()
+        {
+            Assert.IsTrue(RunningProcessCheck.IsInWindowsFolder(@"C:\Windows\explorer.exe", @"C:\Windows"));
+            Assert.IsTrue(RunningProcessCheck.IsInWindowsFolder(@"C:\WINDOWS\SysWOW64\a.exe", @"C:\Windows\"));
+            Assert.IsFalse(RunningProcessCheck.IsInWindowsFolder(@"C:\WindowsApps\tool.exe", @"C:\Windows"));
+            Assert.IsFalse(RunningProcessCheck.IsInWindowsFolder(@"C:\Windows.old\tool.exe", @"C:\Windows"));
+            Assert.IsFalse(RunningProcessCheck.IsInWindowsFolder(@"C:\Windows\explorer.exe", null));
+
+            // The system folder as a filter of the list: System32Tools is another folder
+            var found = RunningProcessCheck.Match(new[] { @"C:\Program Files\Git" }, new[]
+            {
+                Snapshot(1, "near", @"C:\Windows\System32Tools\near.exe", null, @"C:\Program Files\Git\a.dll"),
+                Snapshot(2, "inside", @"C:\Windows\System32\inside.exe", null, @"C:\Program Files\Git\a.dll")
+            }, 99, SystemFolder + @"\", WindowsFolder);
+
+            Assert.AreEqual(1, found.Single().Id);
+        }
+
+        [TestMethod]
+        public void A_program_that_only_loaded_a_file_from_the_folder_is_listed_and_marked_as_never_stopped()
+        {
+            var found = RunningProcessCheck.Match(new[] { @"C:\Program Files\Git" }, new[]
+            {
+                Snapshot(1, "git", @"C:\Program Files\Git\git.exe"),
+                Snapshot(2, "explorer", @"C:\Windows\explorer.exe", null, @"C:\Program Files\Git\shellext.dll"),
+                Snapshot(3, "editor", @"C:\Program Files\Editor\editor.exe", null, @"C:\Program Files\Git\plugin.dll"),
+                new ProcessSnapshot(4, "old", @"C:\Program Files\Git\old.exe", Array.Empty<string?>)
+            }, 99, SystemFolder, WindowsFolder);
+
+            Assert.AreEqual(4, found.Count);
+            Assert.IsTrue(found[0].CanStop);
+            Assert.IsFalse(found[0].IsModuleOnly);
+            Assert.IsFalse(found[1].CanStop, "the file manager with a shell extension");
+            Assert.IsTrue(found[1].IsModuleOnly);
+            Assert.IsFalse(found[2].CanStop, "another program with a plug-in from the folder");
+            Assert.IsTrue(found[2].IsModuleOnly);
+            Assert.IsFalse(found[3].CanStop, "no start time");
+            Assert.IsFalse(found[3].IsModuleOnly);
+        }
+
+        [TestMethod]
+        public void A_program_in_the_Windows_folder_is_marked_as_never_stopped_also_when_its_file_is_in_the_filter()
+        {
+            var found = RunningProcessCheck.Match(new[] { @"C:\Windows\Vendor\Tool" },
+                new[] { Snapshot(1, "tool", @"C:\Windows\Vendor\Tool\tool.exe") }, 99, SystemFolder, WindowsFolder);
+
+            Assert.IsFalse(found.Single().CanStop);
+            Assert.IsFalse(found.Single().IsModuleOnly);
+        }
+
+        [TestMethod]
+        public void The_service_refuses_a_listed_program_that_is_marked_as_never_stopped()
+        {
+            var rig = new Rig();
+            rig.Processes.Add(Snapshot(5, "editor", @"C:\Program Files\Editor\editor.exe", null, @"C:\Program Files\Git\plugin.dll"));
+            rig.Processes.Add(Snapshot(6, "git", @"C:\Program Files\Git\git.exe"));
+            var listed = rig.CheckUninstall();
+            Assert.IsFalse(listed[0].CanStop);
+
+            var results = rig.Stop(listed[0], listed[0] with { CanStop = true, IsModuleOnly = false }, listed[1]);
+
+            Assert.AreEqual(Strings.Stop_LoadsFileOnly, results[0].Message);
+            Assert.AreEqual(Strings.Stop_NotListed, results[1].Message, "a changed record is not the listed program");
+            Assert.AreEqual(ProcessStopOutcome.Stopped, results[2].Outcome);
+            Assert.AreEqual(6, rig.Stopped.Single().Id);
         }
 
         [TestMethod]

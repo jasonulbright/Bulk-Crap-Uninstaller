@@ -2230,7 +2230,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The program is in the system folder of Windows..
+        ///   Looks up a localized string similar to The program is in the Windows folder..
         /// </summary>
         public static string Stop_SystemProgram {
             get {
@@ -2802,6 +2802,42 @@ namespace BCU.AvaloniaUI.Properties {
         public static string Sort_ReverseTooltip {
             get {
                 return ResourceManager.GetString("Sort_ReverseTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program only loaded a file from the folder, or it is a program that is never stopped..
+        /// </summary>
+        public static string Stop_LoadsFileOnly {
+            get {
+                return ResourceManager.GetString("Stop_LoadsFileOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The start time of the program is not known..
+        /// </summary>
+        public static string Stop_NoStartTime {
+            get {
+                return ResourceManager.GetString("Stop_NoStartTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to (loaded a file from the folder; not stopped).
+        /// </summary>
+        public static string Process_NoteModuleOnly {
+            get {
+                return ResourceManager.GetString("Process_NoteModuleOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to (not stopped by this program).
+        /// </summary>
+        public static string Process_NoteNotStopped {
+            get {
+                return ResourceManager.GetString("Process_NoteNotStopped", resourceCulture);
             }
         }
     }

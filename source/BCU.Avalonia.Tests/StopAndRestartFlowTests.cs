@@ -236,6 +236,72 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public void A_program_that_is_never_stopped_is_shown_with_a_note_and_gets_no_stop_offer()
+        {
+            var service = new FakeUninstallService();
+            service.RunningProcesses.Add(new RunningProcessInfo(900, "explorer", @"C:\Windows\explorer.exe") { IsModuleOnly = true, CanStop = false });
+            var flow = Warned(service);
+
+            var row = flow.RunningProcesses.Single();
+            Assert.IsFalse(row.CanStop);
+            Assert.IsTrue(row.HasNote);
+            Assert.AreEqual(Strings.Process_NoteModuleOnly, row.Note);
+            StringAssert.EndsWith(row.AccessibleName, Strings.Process_NoteModuleOnly);
+            Assert.IsFalse(flow.CanOfferStop);
+            Assert.IsFalse(flow.ShowsStopOffer);
+            Assert.AreEqual(Strings.Confirm_ProcessHint, flow.RunningProcessHint);
+            flow.RequestStopProcessesCommand.Execute(null);
+            Assert.IsFalse(flow.IsStopConfirmVisible);
+            Finish(flow.StopProcessesAsync());
+            Assert.AreEqual(0, service.StopRequests.Count);
+
+            flow.RunningProcessesAcknowledged = true;
+            Finish(flow.StartAsync());
+            Assert.AreEqual(1, service.Runs.Count, "the user can still confirm and continue");
+        }
+
+        [TestMethod]
+        public void Only_the_programs_that_can_be_stopped_are_counted_and_sent_to_the_stop()
+        {
+            var service = new FakeUninstallService();
+            var git = Process("git-gui", 4120);
+            var shell = new RunningProcessInfo(900, "explorer", @"C:\Windows\explorer.exe") { IsModuleOnly = true, CanStop = false };
+            var system = new RunningProcessInfo(901, "tool", @"C:\Windows\Vendor\tool.exe") { CanStop = false };
+            service.RunningProcesses.Add(git);
+            service.RunningProcesses.Add(shell);
+            service.RunningProcesses.Add(system);
+            var flow = Warned(service);
+            Assert.AreEqual(Strings.Process_NoteNotStopped, flow.RunningProcesses[2].Note);
+            Assert.AreEqual(string.Empty, flow.RunningProcesses[0].Note);
+            Assert.IsFalse(flow.RunningProcesses[0].HasNote);
+
+            flow.RequestStopProcessesCommand.Execute(null);
+            Assert.AreEqual(string.Format(Strings.Stop_Confirm, 1), flow.StopConfirmText);
+            Finish(flow.StopProcessesAsync());
+
+            CollectionAssert.AreEqual(new[] { git }, service.StopRequests.Single().ToArray());
+            Assert.IsTrue(flow.HasRunningProcessWarning);
+            CollectionAssert.AreEqual(new[] { "explorer", "tool" }, flow.RunningProcesses.Select(x => x.Name).ToArray());
+            Assert.AreEqual(string.Format(Strings.Stop_SomeRemain, 1, 2), flow.RunningProcessText);
+            Assert.IsFalse(flow.CanOfferStop, "nothing that is left can be stopped");
+        }
+
+        [TestMethod]
+        public void The_sample_service_refuses_a_program_that_is_never_stopped()
+        {
+            var service = new FakeUninstallService();
+            var shell = new RunningProcessInfo(900, "explorer", @"C:\Windows\explorer.exe") { IsModuleOnly = true, CanStop = false };
+            service.RunningProcesses.Add(shell);
+
+            var task = service.StopProcessesAsync(new[] { shell }, System.Threading.CancellationToken.None);
+            Finish(task);
+
+            Assert.AreEqual(ProcessStopOutcome.Refused, task.Result.Single().Outcome);
+            Assert.AreEqual(Strings.Stop_LoadsFileOnly, task.Result.Single().Message);
+            Assert.AreEqual(1, service.RunningProcesses.Count);
+        }
+
+        [TestMethod]
         public void A_simulation_does_not_offer_the_stop()
         {
             var service = new FakeUninstallService();

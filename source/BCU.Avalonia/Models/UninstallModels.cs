@@ -108,6 +108,18 @@ namespace BCU.AvaloniaUI.Models
         ///     ended to a new program. The start time tells the two apart.
         /// </summary>
         public DateTime? StartTime { get; init; }
+
+        /// <summary>
+        ///     The file of the program is not in the folder: the program only loaded a file from it, as the
+        ///     file manager does with an extension. Such a program is shown and is never stopped.
+        /// </summary>
+        public bool IsModuleOnly { get; init; }
+
+        /// <summary>
+        ///     False for a program that is never stopped: one that only loaded a file from the folder, one in
+        ///     the Windows folder, and one whose start time is not known.
+        /// </summary>
+        public bool CanStop { get; init; } = true;
     }
 
     public enum ProcessStopOutcome

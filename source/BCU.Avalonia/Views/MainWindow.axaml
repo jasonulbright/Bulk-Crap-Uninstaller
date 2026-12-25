@@ -935,7 +935,7 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:RunningProcessRowViewModel">
                         <TextBlock FontSize="12" TextWrapping="Wrap" AutomationProperties.Name="{Binding AccessibleName}">
-                          <Run Text="{Binding Name}" FontWeight="SemiBold" /><Run Text=" - " /><Run Text="{Binding IdText}" /><Run Text=" - " /><Run Text="{Binding Path}" />
+                          <Run Text="{Binding Name}" FontWeight="SemiBold" /><Run Text=" - " /><Run Text="{Binding IdText}" /><Run Text=" - " /><Run Text="{Binding Path}" /><Run Text="{Binding NoteSuffix}" FontStyle="Italic" />
                         </TextBlock>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>

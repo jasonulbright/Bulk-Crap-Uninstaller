@@ -132,14 +132,14 @@ The check runs at two places:
 - Before the uninstall, when "Check for running programs" is on: the programs in the install folder or the uninstaller folder of an application that the plan runs.
 - Before leftovers are deleted, always: the programs in the selected leftover files and folders. This is the rule of the Windows Forms window (`CheckForRunningProcessesBeforeCleanup`). A preview after a simulation runs no check.
 
-A warning lists each program with its name, its process number and its file. The user then has three choices: close the programs and start again, check the confirmation line and continue, or use "Stop these programs".
+A warning lists each program with its name, its process number and its file. A program that is never stopped has a note in its line. "Stop these programs" is offered only when the list has a program that can be stopped, and the question counts only those. The user then has three choices: close the programs and start again, check the confirmation line and continue, or use "Stop these programs".
 
 "Stop these programs":
 
 1. The window asks first. The question gives the count, and the list of programs stays above it. Nothing stops before the answer "Stop the programs".
 2. The service stops only a program that its last check listed. It compares the process number, the file and the start time with the list, so a text from another place cannot name a program.
 3. Before the stop, the program is opened by its process number and compared again: the same file and the same start time. Windows gives the number of a program that ended to a new program. A number that now belongs to another program is not stopped. No program is found by its name.
-4. Never stopped: the program itself, a program in the Windows system folder, and the Steam client (the rule of the Windows Forms window, which needs the client to remove a Steam application).
+4. Never stopped: the program itself, a program in the Windows folder (this includes `System32`, `SysWOW64` and `explorer.exe`), a program that only loaded a file from the folder (for example File Explorer with a shell extension), a program whose start time is not known, and the Steam client (the rule of the Windows Forms window, which needs the client to remove a Steam application).
 5. The stop is `Process.Kill` through `Klocman.Extensions.ProcessExtensions.Kill`, the call of the Windows Forms control `ProcessWaiterControl`. It does not stop the child processes. The program gets 5 seconds to end.
 6. The check runs again. A program that still runs stays in the list with the reason. The uninstall or the removal does not start by itself: the user starts it.
 
