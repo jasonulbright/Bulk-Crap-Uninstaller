@@ -135,7 +135,8 @@ List output:
                             several installed versions of one program, or two entries of the same
                             version. Two entries are the same product when the name without its version
                             number, the publisher, the architecture (x86, x64, arm64) and the kind (Store
-                            app or desktop) are equal. A year or an edition in the name is part of the
+                            app or desktop) are equal. Two Store packages also need the same package
+                            family name. A year or an edition in the name is part of the
                             name. The selection options apply first. The entries of a product are listed
                             together, --sort orders them inside the product, and a line that starts with
                             ""=="" (a ""DuplicateGroups"" list in JSON) states what they have in common.
