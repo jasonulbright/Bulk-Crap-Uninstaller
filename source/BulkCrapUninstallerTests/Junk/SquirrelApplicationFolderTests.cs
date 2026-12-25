@@ -111,6 +111,117 @@ namespace BulkCrapUninstallerTests.Junk
             return JunkManager.CleanUpResults(results, _ => 0, _env).ToList();
         }
 
+        /// <summary>
+        /// A scan through the junk manager with every scanner that can offer a folder of the application: by its
+        /// install location, by its uninstaller kind, by the folder of its uninstaller and by a name match in the
+        /// data folders. The name of the folder matches the product name.
+        /// </summary>
+        private List<FileSystemJunk> FullScan(ApplicationUninstallerEntry target, params ApplicationUninstallerEntry[] others)
+        {
+            target.DisplayName = "ExampleChat";
+            target.InstallLocation ??= _appFolder;
+            var all = new[] { target }.Concat(others).ToList();
+            var scanners = new List<IJunkCreator>
+            {
+                new InstallLocationScanner { TrustEnvironment = _env, LocalAppData = _local },
+                new SpecificUninstallerKindScanner { TrustEnvironment = _env, LocalAppData = _local },
+                new UninstallerLocationScanner(),
+                new CommonDriveJunkScanner { SearchDirs = [_local], TrustEnvironment = _env, LocalAppData = _local }
+            };
+
+            return JunkManager.FindJunk([target], all, _ => { }, scanners).Cast<FileSystemJunk>().ToList();
+        }
+
+        [TestMethod]
+        public void FullScan_NameMatchOfTheFolder_DoesNotRaiseTheItemAboveGood()
+        {
+            var result = FullScan(App()).Single();
+
+            Assert.AreEqual(_appFolder, result.Path.FullName);
+            Assert.AreEqual(ConfidenceLevel.Good, result.Confidence.GetConfidence());
+        }
+
+        [TestMethod]
+        public void FullScan_FolderThatIsAJunction_IsNotOffered()
+        {
+            Directory.Delete(_appFolder, true);
+            CreateJunction(_appFolder, _siblingFolder);
+
+            Assert.AreEqual(0, FullScan(App()).Count);
+            Assert.IsTrue(File.Exists(Path.Combine(_siblingFolder, "data.db")));
+        }
+
+        [TestMethod]
+        public void FullScan_FolderThatHoldsAnotherSquirrelApplication_IsNotOffered()
+        {
+            var other = Path.Combine(_appFolder, "OtherChat");
+            Directory.CreateDirectory(other);
+            File.WriteAllText(Path.Combine(other, "Update.exe"), "x");
+
+            Assert.AreEqual(0, FullScan(App()).Count);
+        }
+
+        [TestMethod]
+        public void FullScan_NothingInsideAFolderThatFailsTheChecks_IsOffered()
+        {
+            // A folder inside with the name of the product would match by name
+            Directory.CreateDirectory(Path.Combine(_appFolder, "ExampleChat"));
+            var other = Path.Combine(_appFolder, "OtherChat");
+            Directory.CreateDirectory(other);
+            File.WriteAllText(Path.Combine(other, "Update.exe"), "x");
+
+            Assert.AreEqual(0, FullScan(App()).Count);
+        }
+
+        [TestMethod]
+        public void FullScan_ApplicationThatIsStillInstalled_GetsNothing()
+        {
+            Assert.AreEqual(0, FullScan(App(registryPath: ExistingRegistryPath)).Count);
+        }
+
+        [TestMethod]
+        public void FullScan_FolderOfAnotherKindWithTheSameName_IsStillFoundByName()
+        {
+            // The rule is for Squirrel entries only: the name match of other entries is not changed
+            var target = App();
+            target.UninstallerKind = UninstallerType.Unknown;
+            target.UninstallString = "\"" + Path.Combine(_dir, "Elsewhere", "uninstall.exe") + "\"";
+            target.InstallLocation = Path.Combine(_dir, "Elsewhere");
+
+            Assert.IsTrue(FullScan(target).Any(x => x.Path.FullName == _appFolder));
+        }
+
+        [TestMethod]
+        public void CapAtGood_AppliesOnlyToTheMarkedFolder()
+        {
+            var marked = new FileSystemJunk(new DirectoryInfo(_appFolder), App(), null);
+            marked.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            marked.Confidence.Add(ConfidenceRecords.SquirrelApplicationFolder);
+            marked.Confidence.Add(ConfidenceRecords.ProductNamePerfectMatch);
+            var plain = new FileSystemJunk(new DirectoryInfo(_siblingFolder), App(), null);
+            plain.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            plain.Confidence.Add(ConfidenceRecords.ProductNamePerfectMatch);
+
+            var cleaned = JunkManager.CleanUpResults([marked, plain], _ => 0, _env).ToList();
+
+            Assert.AreEqual(ConfidenceLevel.Good, cleaned[0].Confidence.GetConfidence());
+            Assert.AreEqual(ConfidenceLevel.VeryGood, cleaned[1].Confidence.GetConfidence());
+        }
+
+        [TestMethod]
+        public void CapAtGood_KeepsALowerLevel()
+        {
+            var marked = new FileSystemJunk(new DirectoryInfo(_appFolder), App(), null);
+            marked.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            marked.Confidence.Add(ConfidenceRecords.SquirrelApplicationFolder);
+            marked.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
+
+            var cleaned = JunkManager.CleanUpResults([marked], _ => 0, _env).Single();
+
+            Assert.AreEqual(ConfidenceLevel.Bad, cleaned.Confidence.GetConfidence());
+            Assert.AreEqual(-3, cleaned.Confidence.GetRawConfidence());
+        }
+
         [TestMethod]
         public void WithInstallLocation_TheFolderIsOfferedOnce_AndIsGood()
         {

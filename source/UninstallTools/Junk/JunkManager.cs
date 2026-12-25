@@ -50,6 +50,7 @@ namespace UninstallTools.Junk
             environment ??= InstallLocationTrustEnvironment.Current;
 
             return RemoveDuplicates(input)
+                .Select(LimitSquirrelFolder)
                 .Where(x => JunkDoesNotPointToDirectories(x, prohibitedLocations))
                 .Where(x => JunkIsNotProtectedFolder(x, environment))
                 .Where(JunkDoesNotPointToSelf)
@@ -72,6 +73,27 @@ namespace UninstallTools.Junk
 
             Trace.WriteLine($"Scheduled task not offered, {reason}: {taskJunk.TaskPath}");
             return false;
+        }
+
+        /// <summary>
+        /// The highest score of the folder that Squirrel made for an application: the top of the Good level.
+        /// </summary>
+        internal const int MaxSquirrelFolderScore = 4;
+
+        /// <summary>
+        /// Other scanners can find the folder of a Squirrel application too, and the merged item adds up their scores.
+        /// The folder also holds data that the application wrote, so the merged item never goes above Good.
+        /// </summary>
+        private static IJunkResult LimitSquirrelFolder(IJunkResult result)
+        {
+            if (!result.Confidence.ConfidenceParts.Contains(ConfidenceRecords.SquirrelApplicationFolder))
+                return result;
+
+            var excess = result.Confidence.GetRawConfidence() - MaxSquirrelFolderScore;
+            if (excess > 0)
+                result.Confidence.Add(new ConfidenceRecord(-excess, Localisation.ConfidencePart_SquirrelFolderLimit));
+
+            return result;
         }
 
         private static int? GetRegistrySubKeyCount(string fullKeyPath)

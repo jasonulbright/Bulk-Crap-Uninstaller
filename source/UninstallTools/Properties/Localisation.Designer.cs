@@ -1834,6 +1834,24 @@ namespace UninstallTools.Properties {
         
         
         /// <summary>
+        ///   Looks up a localized string similar to Folder of a Squirrel application, the level is limited to Good.
+        /// </summary>
+        internal static string ConfidencePart_SquirrelApplicationFolder {
+            get {
+                return ResourceManager.GetString("ConfidencePart_SquirrelApplicationFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Limit for the folder of a Squirrel application.
+        /// </summary>
+        internal static string ConfidencePart_SquirrelFolderLimit {
+            get {
+                return ResourceManager.GetString("ConfidencePart_SquirrelFolderLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Squirrel.
         /// </summary>
         internal static string UninstallerType_Squirrel {

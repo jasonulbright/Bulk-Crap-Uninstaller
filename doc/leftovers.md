@@ -152,7 +152,11 @@ After the uninstall, BCU offers the folder `%LocalAppData%\<App>` as a leftover 
 
 A registered quiet command that names a different folder than the uninstall command stops the rule.
 
-Squirrel also writes the folder as the install location of the entry, so the install location scanner finds the same folder. For an entry of the kind `Squirrel` that scanner applies the conditions above too. When one of them fails, neither scanner offers the folder, and nothing is listed for a Squirrel application that is still installed. When they pass, the folder is listed once, by the Squirrel rule, with one explicit connection (4 points, `Good`). An install location inside the folder, for example `app-<version>`, is listed as its own item under the same conditions. An install location outside the folder is not offered. Other scanners that find the same folder, for example by a name match, add their points to the item, so the level can be higher than `Good`.
+Squirrel also writes the folder as the install location of the entry, so the install location scanner finds the same folder. For an entry of the kind `Squirrel` that scanner applies the conditions above too. When one of them fails, neither scanner offers the folder, and nothing is listed for a Squirrel application that is still installed. When they pass, the folder is listed once, by the Squirrel rule, with one explicit connection (4 points, `Good`). An install location inside the folder, for example `app-<version>`, is listed as its own item under the same conditions. An install location outside the folder is not offered.
+
+The scanner that matches folders in the data folders by name skips the folder of a Squirrel entry and everything inside it, whether the conditions pass or not. So a name match cannot offer a folder that the Squirrel rule refuses, and it adds no points.
+
+The item of the folder is limited to `Good`. If other scanners still find the same folder, BCU merges their reasons into the one item and then lowers the score to 4 points, the top of `Good`, with the reason "Limit for the folder of a Squirrel application". A score below that is not changed. The folder is therefore never `VeryGood`, and `/J=VeryGood` does not remove it.
 
 ## The leftover window
 After an uninstall BCU offers to search for leftovers and shows the window.

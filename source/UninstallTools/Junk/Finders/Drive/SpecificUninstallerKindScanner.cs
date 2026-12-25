@@ -58,7 +58,10 @@ namespace UninstallTools.Junk.Finders.Drive
 
                 var squirrelJunk = GetJunkNodeFromLocation(GetOtherInstallLocations(target), squirrelFolder, target);
                 if (squirrelJunk != null)
+                {
+                    squirrelJunk.Confidence.Add(ConfidenceRecords.SquirrelApplicationFolder);
                     yield return squirrelJunk;
+                }
                 yield break;
             }
 

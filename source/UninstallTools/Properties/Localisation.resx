@@ -606,6 +606,12 @@
   <data name="UninstallerType_Winget" xml:space="preserve">
     <value>Winget package</value>
   </data>
+  <data name="ConfidencePart_SquirrelApplicationFolder" xml:space="preserve">
+    <value>Folder of a Squirrel application, the level is limited to Good</value>
+  </data>
+  <data name="ConfidencePart_SquirrelFolderLimit" xml:space="preserve">
+    <value>Limit for the folder of a Squirrel application</value>
+  </data>
   <data name="UninstallerType_Squirrel" xml:space="preserve">
     <value>Squirrel</value>
   </data>
