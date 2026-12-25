@@ -344,8 +344,14 @@ namespace UninstallTools.Junk
             }
         }
 
+        /// <param name="targetsAreNotInstalled">
+        /// The caller checked that no target is installed, for example targets that are made from a name and a
+        /// folder and have no registry key. Scanners that offer items only for an application that is gone
+        /// (scheduled tasks) then do not ask the target whether it is still present.
+        /// </param>
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
-            ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback)
+            ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
+            bool targetsAreNotInstalled = false)
         {
             progressCallback(new ListGenerationProgress(-1, 0, Localisation.Junk_Progress_Startup));
 
@@ -354,7 +360,15 @@ namespace UninstallTools.Junk
                 .Cast<IJunkCreator>()
                 .ToList();
 
+            MarkTargetsAsNotInstalled(scanners, targetsAreNotInstalled);
+
             return FindJunk(targets, allUninstallers, progressCallback, scanners);
+        }
+
+        internal static void MarkTargetsAsNotInstalled(IEnumerable<IJunkCreator> scanners, bool targetsAreNotInstalled)
+        {
+            foreach (var scanner in scanners.OfType<Finders.Misc.ScheduledTaskScanner>())
+                scanner.TargetsAreNotInstalled = targetsAreNotInstalled;
         }
 
         internal static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,

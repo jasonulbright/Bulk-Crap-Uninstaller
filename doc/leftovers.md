@@ -115,7 +115,8 @@ BCU never offers a task in these cases:
 - An action starts no program by a command line, for example a COM handler. A task that has no action, or whose definition cannot be read, is not offered either.
 - The program or the working directory of an action is inside the folder of another installed application.
 - An action starts a program outside the folders of the application, and its working directory is outside them too.
-- The command holds a variable that differs for each user (`%LocalAppData%`, `%AppData%`, `%UserProfile%`, `%Temp%` and others) or a variable that is not defined. The task can run as another user, so the path cannot be known.
+- The command holds a variable that is not defined.
+- The command holds a variable that differs for each user (`%LocalAppData%`, `%AppData%`, `%UserProfile%`, `%Temp%` and others), and the task does not run as the user who runs BCU. Windows expands such a variable for the account that runs the task. For a task of SYSTEM, of a service account, of another user or of a group, the variable names a folder of that account, so the path is not a path of the application of the user who runs BCU. BCU expands the variable only when the user id of the task is that user. A task with no user id is not offered. This rule applies to the tasks of every folder of the library, also to a task in the root folder that BCU lists as a startup entry.
 - The install location is not trusted (see [Install location trust](#install-location-trust)) or is inside the Windows directory. The folder of the uninstaller counts only below a program folder, when it is not a shared folder and no other application uses it.
 
 The confidence is limited:

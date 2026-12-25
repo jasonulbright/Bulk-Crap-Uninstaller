@@ -698,7 +698,7 @@ Exit codes:
                 Publisher = a.Publisher,
                 RegistryKeyName = a.RegistryKeyName,
                 UninstallerKind = a.UninstallerKind.ToString(),
-                IsProtected = a.IsProtected,
+                IsProtected = UninstallTargets.IsProtected(a),
                 IsValid = a.IsValid,
                 Command = UninstallTargets.CommandToRun(a, args.PreferQuietUninstallers, quietOnly)
             }).ToList();
@@ -969,13 +969,7 @@ Exit codes:
 
                     targets = new List<ApplicationUninstallerEntry>
                     {
-                        new ApplicationUninstallerEntry
-                        {
-                            DisplayName = args.AppName,
-                            Publisher = args.AppPublisher,
-                            InstallLocation = args.AppLocation,
-                            IsRegistered = false
-                        }
+                        JunkExecutor.CreateUninstalledTarget(args.AppName, args.AppPublisher, args.AppLocation)
                     };
                 }
                 else
@@ -996,7 +990,8 @@ Exit codes:
 
                 report.Targets = targets.Select(x => x.DisplayName).ToList();
                 Console.WriteLine($"Looking for leftovers of {targets.Count} application(s)...");
-                found = ScanJunk(() => JunkManager.FindJunk(targets, installed, _ => { }).ToList());
+                // A target that is made from a name was checked above against every installed application
+                found = ScanJunk(() => JunkManager.FindJunk(targets, installed, _ => { }, args.AppName != null).ToList());
             }
 
             if (_cancelRequested)

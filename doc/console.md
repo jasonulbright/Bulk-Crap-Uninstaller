@@ -148,7 +148,9 @@ Registry items and scheduled tasks are backed up before they are deleted. The de
 `/J` cannot be combined with `--sources` or `--exclude-dir`. If a source of installed applications failed, the leftover cleanup is skipped and the exit code is 6.
 
 ### Protected and invalid applications
-The BCU window gives every selected application a starting status: `Invalid` when its uninstaller is not valid, `Protected` when the application is protected (a system component, an application that Windows or another application needs, a protected Windows update, or an entry that its installer marks as protected), and `Waiting` otherwise. Only a `Waiting` entry is run. The console does the same.
+The BCU window gives every selected application a starting status: `Invalid` when its uninstaller is not valid, `Protected` when the application is protected (an application that Windows or another application needs, a protected Windows update, or an entry that its installer marks as protected), and `Waiting` otherwise. Only a `Waiting` entry is run. The console does the same, and it also protects a system component.
+
+- A system component is an entry whose uninstall key has the value `SystemComponent` set to 1. The installer of a suite or of a bundle hides its packages that way, for example the MSI packages of a .NET runtime bundle, and the suite still needs them. BCU-console gives such an entry the status `Protected`. In the list output it has `SystemComponent` true; `IsProtected` of the list output is not changed by this rule. `IsProtected` of `Matched` in the uninstall result is true for it. The BCU window hides system components with its own filter and does not give them the status `Protected`.
 
 - An application with an invalid uninstaller is never run.
 - A protected application is not run unless `--include-protected` is given. This is the same choice as the "Disable protection" setting of the window.
@@ -303,7 +305,7 @@ BCU-console junk remove --orphans --level=<Level> (--yes | --dry-run)
 |---|---|
 | Selection options | Applications that are installed now. |
 | A `.bcul` list file | The same. |
-| `--app-name <name> [--app-publisher <text>] [--app-location <path>]` | An application that is **not** installed. `--app-location` is the folder that the application was in. |
+| `--app-name <name> [--app-publisher <text>] [--app-location <path>]` | An application that is **not** installed. `--app-location` is the folder that the application was in. With `--app-location`, the scan also lists the scheduled tasks whose actions all start a program in that folder. The folder can be absent. The folder must be a folder of that application alone: its name matches `--app-name`, and it is not a shared folder. |
 | `--orphans` | Folders in the program folders that no installed application owns. |
 
 The scan options (`--winget`, `--store-components`, `--exclude-dir`) are valid with `junk scan`. `--sources` is not valid with any `junk` command.

@@ -35,6 +35,16 @@ namespace UninstallTools.Junk.Finders.Misc
         /// </summary>
         internal Func<ApplicationUninstallerEntry, bool> IsStillPresent { get; set; } = x => x.IsStillPresent();
 
+        /// <summary>The user whose folders the per-user variables of a command name. The user of this process if null.</summary>
+        internal TaskUserIdentity ScanningUser { get; set; }
+
+        /// <summary>
+        /// The caller states that no target is installed, so a target is not asked whether it is still present.
+        /// A target that is made from a name and a folder has no registry key, and would count as installed.
+        /// The other applications are still asked.
+        /// </summary>
+        internal bool TargetsAreNotInstalled { get; set; }
+
         public override string CategoryName => Localisation.Junk_Startup_GroupName;
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
@@ -64,7 +74,7 @@ namespace UninstallTools.Junk.Finders.Misc
         /// </summary>
         private OwnedLocations GetOwnedLocations(ApplicationUninstallerEntry target)
         {
-            if (target == null || IsStillPresent(target))
+            if (target == null || (!TargetsAreNotInstalled && IsStillPresent(target)))
                 return null;
 
             var env = TrustEnvironment ?? InstallLocationTrustEnvironment.Current;
@@ -109,7 +119,7 @@ namespace UninstallTools.Junk.Finders.Misc
                 if (task == null || ScheduledTaskRules.IsProtectedTaskPath(task.Path))
                     continue;
 
-                var actions = ScheduledTaskRules.ReadActions(task.Xml);
+                var actions = ScheduledTaskRules.ReadActions(task.Xml, ScanningUser ?? TaskUserIdentity.Current);
                 if (ScheduledTaskRules.GetProtectionReason(task.Path, actions) != null)
                     continue;
 
