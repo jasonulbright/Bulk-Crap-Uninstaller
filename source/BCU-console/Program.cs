@@ -131,10 +131,14 @@ List output:
                             or name, version, size, key, kind.
  --sort <keys>            - name, version, publisher, installdate, size or kind. Add :desc to reverse,
                             separate several keys with commas.
- --duplicates             - list only: show only the applications that have the same name as another
-                            listed application after the version number is removed from the name (for
-                            example several installed versions of one program). The selection options
-                            apply first. Applications with the same name are listed together.
+ --duplicates             - list only: show only the products that are in the list more than once:
+                            several installed versions of one program, or two entries of the same
+                            version. Two entries are the same product when the name without its version
+                            number, the publisher, the architecture (x86, x64, arm64) and the kind (Store
+                            app or desktop) are equal. A year or an edition in the name is part of the
+                            name. The selection options apply first. The entries of a product are listed
+                            together, --sort orders them inside the product, and a line that starts with
+                            ""=="" (a ""DuplicateGroups"" list in JSON) states what they have in common.
 
 Scan sources (list, export, uninstall):
  --sources <list>         - Scan only the named sources: registry, drives, predefined, steam, store,
@@ -462,12 +466,25 @@ Exit codes:
                 return Fail("list", ExitCodes.InvalidSyntax, "Invalid command syntax. " + problem);
 
             var apps = filter.Apply(QueryApps(args)).ToList();
-            if (args.Duplicates)
-                apps = DuplicateFinder.Apply(apps).ToList();
             var registryProblem = JunkExecutor.RegistryScanProblem(_sourceFailures);
             var exitCode = ExitCodes.ForList(registryProblem);
-            SortSpec.TryApply(apps, args.Sort, out var sorted, out _);
-            apps = sorted.ToList();
+            IList<DuplicateGroup> duplicateGroups = null;
+            if (args.Duplicates)
+            {
+                // The groups stay together, so the sort order applies to the applications inside each group
+                duplicateGroups = DuplicateFinder.FindGroups(apps);
+                foreach (var group in duplicateGroups)
+                {
+                    SortSpec.TryApply(group.Entries, args.Sort, out var sortedGroup, out _);
+                    group.Entries = sortedGroup.ToList();
+                }
+                apps = duplicateGroups.SelectMany(group => group.Entries).ToList();
+            }
+            else
+            {
+                SortSpec.TryApply(apps, args.Sort, out var sorted, out _);
+                apps = sorted.ToList();
+            }
 
             if (args.Format == OutputFormat.Json)
             {
@@ -476,7 +493,8 @@ Exit codes:
                     Count = apps.Count,
                     Applications = fields == null
                         ? ApplicationEntrySerializer.ToJsonModel(apps)
-                        : FieldSelection.Project(apps, fields).Cast<object>().ToList()
+                        : FieldSelection.Project(apps, fields).Cast<object>().ToList(),
+                    DuplicateGroups = duplicateGroups?.Select(DuplicateGroupModel.From).ToList()
                 }, "list", exitCode, _isElevated, registryProblem));
                 return FinishList(exitCode, registryProblem);
             }
@@ -499,8 +517,16 @@ Exit codes:
             _data.WriteLine($@"{"Display Name",-40}  {"Version",-20}  {"Source",-40}");
             _data.WriteLine(new string('-', 102));
 
+            // With --duplicates a line before each group states what its entries have in common
+            var groupStarts = new Dictionary<ApplicationUninstallerEntry, DuplicateGroup>(ReferenceEqualityComparer.Instance);
+            foreach (var group in duplicateGroups ?? new List<DuplicateGroup>())
+                groupStarts[group.Entries[0]] = group;
+
             foreach (var entry in serializer.Items)
             {
+                if (groupStarts.TryGetValue(entry, out var startedGroup))
+                    _data.WriteLine("== " + DuplicateFinder.Describe(startedGroup));
+
                 var displayName = entry.DisplayNameTrimmed;
                 if (displayName.Length > 40)
                 {

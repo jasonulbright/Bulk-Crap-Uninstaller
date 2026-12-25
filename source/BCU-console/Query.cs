@@ -179,33 +179,177 @@ namespace BCU_console
     }
 
     /// <summary>
-    ///     "list --duplicates": keeps the applications that have the same name as another application in
-    ///     the list after the version number is removed from the name, for example several installed
-    ///     versions of one program. Pure: it only reads the entries it is given.
+    ///     What makes two entries the same product for "list --duplicates": the product name without its
+    ///     version number, the publisher, the architecture and the kind (Store app or desktop application).
+    /// </summary>
+    internal sealed record DuplicateKey(string Name, string Publisher, string Architecture, string Kind)
+    {
+        public const string StoreKind = "Store app";
+        public const string DesktopKind = "Desktop";
+
+        /// <summary>Text that is equal for two keys that differ only in case.</summary>
+        public string CompareText => string.Join("\u001F", Name, Publisher, Architecture, Kind).ToUpperInvariant();
+    }
+
+    /// <summary>One product that is in the list more than once.</summary>
+    internal sealed class DuplicateGroup
+    {
+        public DuplicateKey Key { get; init; }
+        public IList<ApplicationUninstallerEntry> Entries { get; set; }
+
+        /// <summary>The different versions of the entries, in the order of the entries.</summary>
+        public IList<string> Versions => Entries.Select(x => x.DisplayVersion ?? string.Empty)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>
+    ///     "list --duplicates": finds the products that are in the list more than once, for example
+    ///     several installed versions of one program or two entries of the same version. Two entries are
+    ///     the same product when name, publisher, architecture and kind are equal. Pure: it only reads the
+    ///     entries it is given.
     /// </summary>
     internal static class DuplicateFinder
     {
-        /// <summary>Name without the version number, or null when the entry has no usable name.</summary>
-        public static string GroupKey(ApplicationUninstallerEntry entry)
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(2);
+        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+        private static readonly Regex ArchitectureToken = new(
+            @"[\(\[]?(?<![\w.])(?<arch>x64|amd64|win64|64[- ]?bit|x86|win32|32[- ]?bit|arm64)(?![\w.])[\)\]]?", Options, RegexTimeout);
+
+        // A version has at least two numbers, so that a product year or generation ("2019", "Studio 5") stays in the name
+        private static readonly Regex TrailingVersion = new(
+            @"(?:^|\s+)(?:version\s+|ver\.?\s*|v\.?\s*)?\d+(?:\.\d+)+[0-9a-z.+\-]*$", Options, RegexTimeout);
+
+        private static readonly Regex TrailingVersionInBrackets = new(
+            @"\s*[\(\[]\s*(?:version\s+|ver\.?\s*|v\.?\s*)?\d+(?:\.\d+)+[^\)\]]*[\)\]]$", Options, RegexTimeout);
+
+        private static readonly Regex TrailingNumber = new(@"\s+v?(?<number>\d+)$", Options, RegexTimeout);
+
+        private static readonly char[] Separators = { ' ', '\t', '-', '\u2013', '\u2014', ',', ':', '_' };
+
+        /// <summary>The key of the entry, or null when the entry has no usable name.</summary>
+        public static DuplicateKey GetKey(ApplicationUninstallerEntry entry)
         {
-            var name = entry?.DisplayNameTrimmed;
-            return string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+            if (entry == null || string.IsNullOrWhiteSpace(entry.DisplayName))
+                return null;
+
+            var name = ProductName(entry.DisplayName, entry.DisplayVersion, out var architecture);
+            if (name.Length == 0)
+                return null;
+
+            architecture ??= entry.Is64Bit switch
+            {
+                Klocman.Tools.MachineType.X64 => "x64",
+                Klocman.Tools.MachineType.X86 => "x86",
+                Klocman.Tools.MachineType.ARM64 => "arm64",
+                Klocman.Tools.MachineType.Ia64 => "ia64",
+                _ => string.Empty
+            };
+
+            return new DuplicateKey(name, (entry.Publisher ?? string.Empty).Trim(), architecture,
+                entry.UninstallerKind == UninstallerType.StoreApp ? DuplicateKey.StoreKind : DuplicateKey.DesktopKind);
         }
 
         /// <summary>
-        ///     The entries of every group of two or more, with the members of a group next to each other.
-        ///     Groups are in name order and the members of a group keep the order of the input.
+        ///     The display name without the architecture and without a version number at its end. Other
+        ///     words and numbers stay: "Contoso Office 2019" and "Contoso Office 2022" are different products.
         /// </summary>
-        public static IList<ApplicationUninstallerEntry> Apply(IEnumerable<ApplicationUninstallerEntry> entries)
+        /// <param name="architecture">x64, x86 or arm64 when the name states it, otherwise null.</param>
+        public static string ProductName(string displayName, string displayVersion, out string architecture)
+        {
+            architecture = null;
+            var name = (displayName ?? string.Empty).Trim();
+            var original = name;
+
+            try
+            {
+                var match = ArchitectureToken.Match(name);
+                if (match.Success)
+                {
+                    architecture = NormalizeArchitecture(match.Groups["arch"].Value);
+                    name = ArchitectureToken.Replace(name, " ");
+                }
+
+                var version = (displayVersion ?? string.Empty).Trim();
+                int previousLength;
+                do
+                {
+                    previousLength = name.Length;
+                    name = name.TrimEnd(Separators);
+                    name = TrailingVersionInBrackets.Replace(name, string.Empty);
+                    name = TrailingVersion.Replace(name, string.Empty);
+                    name = RemoveTrailingMajorVersion(name, version);
+                } while (name.Length != previousLength);
+
+                name = Regex.Replace(name, @"\s+", " ", RegexOptions.None, RegexTimeout).Trim();
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return original;
+            }
+
+            // A name that is only a version keeps its text, so that it never matches every other such name
+            return name.Length == 0 ? original : name;
+        }
+
+        /// <summary>
+        ///     Removes a single number at the end of the name only when the version of the entry starts with
+        ///     it and it is not a year: "Contoso Modeler 4" with version 4.1.2.
+        /// </summary>
+        private static string RemoveTrailingMajorVersion(string name, string version)
+        {
+            if (version.Length == 0)
+                return name;
+
+            var match = TrailingNumber.Match(name);
+            if (!match.Success)
+                return name;
+
+            var number = match.Groups["number"].Value;
+            if (number.Length == 4 && int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var year) &&
+                year is >= 1980 and <= 2099)
+                return name;
+
+            return version.Equals(number, StringComparison.Ordinal) || version.StartsWith(number + ".", StringComparison.Ordinal)
+                ? name.Substring(0, match.Index)
+                : name;
+        }
+
+        private static string NormalizeArchitecture(string token)
+        {
+            token = token.ToLowerInvariant();
+            if (token == "arm64") return "arm64";
+            return token.Contains("64") ? "x64" : "x86";
+        }
+
+        /// <summary>
+        ///     The groups of two or more entries with the same key, in name order. The entries of a group
+        ///     keep the order of the input.
+        /// </summary>
+        public static IList<DuplicateGroup> FindGroups(IEnumerable<ApplicationUninstallerEntry> entries)
         {
             return entries
-                .Select(entry => new { entry, key = GroupKey(entry) })
+                .Select(entry => new { entry, key = GetKey(entry) })
                 .Where(x => x.key != null)
-                .GroupBy(x => x.key, StringComparer.OrdinalIgnoreCase)
+                .GroupBy(x => x.key.CompareText, StringComparer.Ordinal)
                 .Where(group => group.Count() > 1)
-                .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
-                .SelectMany(group => group.Select(x => x.entry))
+                .Select(group => new DuplicateGroup { Key = group.First().key, Entries = group.Select(x => x.entry).ToList() })
+                .OrderBy(group => group.Key.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(group => group.Key.CompareText, StringComparer.Ordinal)
                 .ToList();
+        }
+
+        /// <summary>The entries of every group, with the members of a group next to each other.</summary>
+        public static IList<ApplicationUninstallerEntry> Apply(IEnumerable<ApplicationUninstallerEntry> entries) =>
+            FindGroups(entries).SelectMany(group => group.Entries).ToList();
+
+        /// <summary>Heading of a group in the text output.</summary>
+        public static string Describe(DuplicateGroup group)
+        {
+            var key = group.Key;
+            return $"{key.Name} | publisher: {(key.Publisher.Length == 0 ? "(none)" : key.Publisher)} | architecture: " +
+                   $"{(key.Architecture.Length == 0 ? "unknown" : key.Architecture)} | kind: {key.Kind} | entries: {group.Entries.Count} | " +
+                   $"versions: {string.Join(", ", group.Versions.Select(x => x.Length == 0 ? "(none)" : x))}";
         }
     }
 
