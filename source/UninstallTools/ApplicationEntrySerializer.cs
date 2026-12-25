@@ -127,6 +127,7 @@ namespace UninstallTools
                 x.SystemComponent,
                 x.RegistryKeyName,
                 x.RegistryPath,
+                x.RegistryDisplayName,
                 x.ParentKeyName,
                 BundleProviderKey = x.BundleProviderKey == Guid.Empty ? null : x.BundleProviderKey.ToString(),
                 x.QuietUninstallPossible,

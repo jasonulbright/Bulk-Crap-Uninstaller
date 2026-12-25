@@ -108,16 +108,21 @@ namespace BCU_console
             return true;
         }
 
+        /// <remarks>
+        ///     A name is compared with the listed name and with the DisplayName value of the uninstall key.
+        ///     The two differ when the scan replaced the registry name with a longer name of the same application.
+        /// </remarks>
         public bool Matches(ApplicationUninstallerEntry entry)
         {
             if (entry == null)
                 return false;
 
-            if (_name != null && !TextMatches(entry.DisplayName, _name))
+            if (_name != null && !TextMatches(entry.DisplayName, _name) && !TextMatches(entry.RegistryDisplayName, _name))
                 return false;
             if (_publisher != null && !TextMatches(entry.Publisher, _publisher))
                 return false;
-            if (_regex != null && !SafeIsMatch(entry.DisplayName))
+            if (_regex != null && !SafeIsMatch(entry.DisplayName) &&
+                (string.IsNullOrEmpty(entry.RegistryDisplayName) || !SafeIsMatch(entry.RegistryDisplayName)))
                 return false;
             if (_key != null && !KeyMatches(entry))
                 return false;

@@ -99,10 +99,11 @@ Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHe
 
 Selection options (list, uninstall and junk scan; all that are given must match; a value is written
  --name=text or --name text):
- --name <text>            - Display name contains the text, not case sensitive.
+ --name <text>            - Display name contains the text, not case sensitive. The name in the list and
+                            the DisplayName value of the uninstall key are both compared.
  --publisher <text>       - Publisher contains the text.
  --exact                  - Name and publisher must equal the text instead of containing it.
- --regex <pattern>        - Display name matches the regular expression.
+ --regex <pattern>        - Display name matches the regular expression (the same two names).
  --guid <guid>            - Registry key or bundle provider key equals the GUID (MSI product code).
  --key <name-or-path>     - Registry key name or registry path equals the text.
  --source <kind>          - Kind of uninstaller: Msiexec, InnoSetup, Steam, Nsis, InstallShield,

@@ -359,6 +359,13 @@ namespace UninstallTools
         public string RegistryKeyName { get; set; }
 
         /// <summary>
+        ///     The DisplayName value of the uninstall key, as the installer wrote it. Null when the entry has no
+        ///     uninstall key or the key has no such value. <see cref="DisplayName" /> can be another text: a longer
+        ///     name from the program files of the application replaces it when the scan results are merged.
+        /// </summary>
+        public string RegistryDisplayName { get; set; }
+
+        /// <summary>
         ///     Full registry path of this entry
         /// </summary>
         [LocalisedName(typeof(Localisation), nameof(Localisation.RegistryPath))]

@@ -53,6 +53,7 @@ namespace BCU_console
                 var publisher = (app.PublisherTrimmed ?? string.Empty).ToLower();
                 Add(app, app.DisplayName, publisher, seen);
                 Add(app, app.DisplayNameTrimmed, publisher, seen);
+                Add(app, app.RegistryDisplayName, publisher, seen);
                 Add(app, app.Publisher, string.Empty, seen);
                 Add(app, app.PublisherTrimmed, string.Empty, seen);
 
