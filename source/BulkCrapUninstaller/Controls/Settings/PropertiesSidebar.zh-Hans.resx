@@ -192,4 +192,13 @@
   <data name="groupBox1.Text" xml:space="preserve">
     <value>列表视图设置</value>
   </data>
+  <data name="checkBoxCertTest.Text" xml:space="preserve">
+    <value>突出显示已认证卸载程序</value>
+  </data>
+  <data name="checkBoxCertTest.ToolTip" xml:space="preserve">
+    <value>使用颜色标识已认证的卸载程序。
+如果证书验证成功，使用绿色，否则使用蓝色。
+
+警告：验证可能需要很长时间才能完成。</value>
+  </data>
 </root>
