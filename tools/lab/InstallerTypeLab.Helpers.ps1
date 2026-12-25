@@ -1050,9 +1050,12 @@ function Test-UninstallResult {
     # .DESCRIPTION
     # An uninstall is verified when the exit code of the real run is 0, the
     # uninstall key of the target is gone, no program with the name of the
-    # target is registered, no install folder of the target is left, and every
-    # program and folder that was present before the install is still there.
-    # The function reads nothing itself: the caller passes the readings.
+    # target is registered, no install folder of the target still holds a
+    # file, and every program and folder that was present before the install
+    # is still there. An install folder that still exists but holds no file
+    # anywhere below it does not fail the verification: it is reported in
+    # Info as 'EmptyFolderLeft'. The function reads nothing itself: the caller
+    # passes the readings.
     #
     # .PARAMETER TargetEntry
     # The uninstall entry of the program under test, as it was after the
@@ -1068,8 +1071,10 @@ function Test-UninstallResult {
     # .PARAMETER RealExitCode
     # The exit code of the real BCU-console run.
     #
-    # .PARAMETER RemainingFolder
-    # The install folders of the target that still exist.
+    # .PARAMETER FolderState
+    # The install folders of the target that still exist, as
+    # Get-InstallFolderState returns them: Path, FileCount, FirstFiles,
+    # IsVendorParent and InstallLocation.
     #
     # .PARAMETER MissingProtectedFolder
     # The folders that were present before the install and are gone.
@@ -1081,19 +1086,23 @@ function Test-UninstallResult {
     # # empty when the program is gone and nothing else changed.
     #
     # .EXAMPLE
-    # $objVerification = Test-UninstallResult -TargetEntry $objTarget -EntryAfter $arrAfter -ProtectedEntry $arrBefore -RealExitCode 0 -RemainingFolder @('C:\Program Files\Contoso')
+    # $objVerification = Test-UninstallResult -TargetEntry $objTarget -EntryAfter $arrAfter -ProtectedEntry $arrBefore -RealExitCode 0 -FolderState $arrFolderStates
     #
+    # # When a folder of $arrFolderStates holds files,
     # # $objVerification.Verified is $false and $objVerification.Leftovers
-    # # holds 'install folder: C:\Program Files\Contoso'.
+    # # names the folder and its first five files. When the folders are
+    # # empty, Verified is $true and $objVerification.Info holds one
+    # # 'EmptyFolderLeft: <path>' line for each folder.
     #
     # .INPUTS
     # None. You can't pipe objects to this function.
     #
     # .OUTPUTS
     # [pscustomobject] An object with Verified ([bool]), Leftovers
-    # ([string[]], one line for each problem) and MissingProtected
-    # ([string[]], the names or key paths of protected programs that are no
-    # longer registered).
+    # ([string[]], one line for each problem), Info ([string[]], notes that
+    # do not fail the verification) and MissingProtected ([string[]], the
+    # names or key paths of protected programs that are no longer
+    # registered).
     #
     # .NOTES
     # PRIVATE/INTERNAL HELPER - This function is not part of the public API
@@ -1102,7 +1111,7 @@ function Test-UninstallResult {
     #
     # This function does not support positional parameters.
     #
-    # Version: 1.0.20261224.0
+    # Version: 1.1.20261224.0
     [CmdletBinding(PositionalBinding = $false)]
     [OutputType([pscustomobject])]
     param (
@@ -1119,7 +1128,7 @@ function Test-UninstallResult {
         [int]$RealExitCode,
 
         [AllowEmptyCollection()]
-        [string[]]$RemainingFolder = @(),
+        [object[]]$FolderState = @(),
 
         [AllowEmptyCollection()]
         [string[]]$MissingProtectedFolder = @()
@@ -1129,6 +1138,7 @@ function Test-UninstallResult {
 
     $listLeftovers = New-Object -TypeName 'System.Collections.Generic.List[string]'
     $listMissingProtected = New-Object -TypeName 'System.Collections.Generic.List[string]'
+    $listInfo = New-Object -TypeName 'System.Collections.Generic.List[string]'
 
     if ($RealExitCode -ne 0) {
         $listLeftovers.Add(('exit code: {0}' -f $RealExitCode))
@@ -1149,8 +1159,16 @@ function Test-UninstallResult {
         }
     }
 
-    foreach ($strFolder in $RemainingFolder) {
-        $listLeftovers.Add(('install folder: {0}' -f $strFolder))
+    foreach ($objFolderState in $FolderState) {
+        if ([int]$objFolderState.FileCount -gt 0) {
+            $listLeftovers.Add(('install folder: {0} still holds {1} file(s): {2}' -f $objFolderState.Path, $objFolderState.FileCount, (@($objFolderState.FirstFiles) -join ', ')))
+        } elseif ($objFolderState.IsVendorParent) {
+            # An empty folder is not a leftover file. Some uninstallers keep
+            # the vendor folder above the folder that they remove.
+            $listInfo.Add(("EmptyFolderLeft: {0} (vendor folder above the install folder '{1}', which is gone)" -f $objFolderState.Path, $objFolderState.InstallLocation))
+        } else {
+            $listInfo.Add(('EmptyFolderLeft: {0}' -f $objFolderState.Path))
+        }
     }
 
     foreach ($objEntry in $ProtectedEntry) {
@@ -1172,6 +1190,7 @@ function Test-UninstallResult {
     return [pscustomobject]@{
         Verified = ($listLeftovers.Count -eq 0)
         Leftovers = [string[]]$listLeftovers.ToArray()
+        Info = [string[]]$listInfo.ToArray()
         MissingProtected = [string[]]$listMissingProtected.ToArray()
     }
 }
@@ -1253,6 +1272,88 @@ function Get-InstallFolderCandidate {
         }
         $hashtableEmitted[$strKey] = $true
         $strCandidate
+    }
+}
+
+
+function Get-InstallFolderState {
+    # .SYNOPSIS
+    # Reads what is left in the install folders of a case.
+    #
+    # .DESCRIPTION
+    # Returns one object for each folder of Folder that still exists. The
+    # object holds the number of files anywhere below the folder and the full
+    # paths of the first five. Program files (.exe) are listed first, so an
+    # uninstaller or a main executable that is left is named. A folder that
+    # holds only folders has the file count 0. A folder is a vendor parent
+    # when it is above the InstallLocation, for example 'VideoLAN' above
+    # 'VideoLAN\VLC'. The function only reads.
+    #
+    # .PARAMETER Folder
+    # The folders that the install created.
+    #
+    # .PARAMETER InstallLocation
+    # The InstallLocation of the uninstall entry of the program, or an empty
+    # string.
+    #
+    # .EXAMPLE
+    # $arrStates = @(Get-InstallFolderState -Folder @('C:\Program Files\VideoLAN') -InstallLocation 'C:\Program Files\VideoLAN\VLC')
+    #
+    # # For an empty folder, $arrStates[0].FileCount is 0 and
+    # # $arrStates[0].IsVendorParent is $true.
+    #
+    # .EXAMPLE
+    # $arrStates = @(Get-InstallFolderState -Folder @('C:\Program Files\Gone'))
+    #
+    # # $arrStates.Count is 0: a folder that does not exist gives no output.
+    #
+    # .INPUTS
+    # None. You can't pipe objects to this function.
+    #
+    # .OUTPUTS
+    # [pscustomobject] One object for each existing folder, with Path
+    # ([string]), FileCount ([int]), FirstFiles ([string[]], at most five),
+    # IsVendorParent ([bool]) and InstallLocation ([string]).
+    #
+    # .NOTES
+    # PRIVATE/INTERNAL HELPER - This function is not part of the public API
+    # surface. Parameters, return shape, and positional contract may change
+    # without notice. A folder that cannot be read throws: an unreadable
+    # folder must not count as empty.
+    #
+    # This function does not support positional parameters.
+    #
+    # Version: 1.0.20261224.0
+    [CmdletBinding(PositionalBinding = $false)]
+    [OutputType([pscustomobject])]
+    param (
+        [AllowEmptyCollection()]
+        [string[]]$Folder = @(),
+
+        [AllowEmptyString()]
+        [string]$InstallLocation = ''
+    )
+
+    Set-StrictMode -Version Latest
+
+    $strInstallLocation = $InstallLocation.Trim().Trim('"').TrimEnd('\')
+    foreach ($strFolder in $Folder) {
+        if ([string]::IsNullOrEmpty($strFolder) -or (-not (Test-Path -LiteralPath $strFolder -PathType Container))) {
+            continue
+        }
+        $strPath = $strFolder.TrimEnd('\')
+        $arrFiles = @(Get-ChildItem -LiteralPath $strPath -Recurse -File -Force -ErrorAction Stop |
+                Sort-Object -Property @{ Expression = { $_.Extension -ne '.exe' } }, FullName)
+        $arrFirstFiles = [string[]]@($arrFiles | Select-Object -First 5 | ForEach-Object { [string]$_.FullName })
+        $boolIsVendorParent = ((-not [string]::IsNullOrEmpty($strInstallLocation)) -and $strInstallLocation.StartsWith(($strPath + '\'), [System.StringComparison]::OrdinalIgnoreCase))
+
+        [pscustomobject]@{
+            Path = [string]$strPath
+            FileCount = [int]$arrFiles.Count
+            FirstFiles = $arrFirstFiles
+            IsVendorParent = [bool]$boolIsVendorParent
+            InstallLocation = [string]$strInstallLocation
+        }
     }
 }
 

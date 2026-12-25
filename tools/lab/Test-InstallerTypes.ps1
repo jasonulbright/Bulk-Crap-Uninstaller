@@ -58,8 +58,8 @@
 # None. The script prints a table to the console and writes the JSON report.
 # The report holds one object for each case, with Case, WingetId,
 # InstallerType, BcuName, InstallExit, DryRunExit, DryRunMatches, RealExit,
-# Verified, Leftovers, RebootRequested, RebootEntries, RebootInfo, Seconds,
-# Status and Reason. Status is 'Passed', 'Failed', 'Skipped' or 'Aborted'.
+# Verified, Leftovers, Info, RebootRequested, RebootEntries, RebootInfo,
+# Seconds, Status and Reason. Status is 'Passed', 'Failed', 'Skipped' or 'Aborted'.
 #
 # The exit code is 0 when no case failed or was aborted, 1 when a case failed
 # or was aborted, and 2 when the script refused to run.
@@ -69,7 +69,7 @@
 #
 # This script does not support positional parameters.
 #
-# Version: 1.0.20261224.1
+# Version: 1.0.20261224.2
 [CmdletBinding(PositionalBinding = $false)]
 [OutputType([void])]
 param (
@@ -195,7 +195,7 @@ function Get-PendingRebootState {
     #
     # This function has no parameters.
     #
-    # Version: 1.0.20261224.1
+    # Version: 1.0.20261224.2
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param ()
@@ -292,7 +292,7 @@ function Invoke-InstallerTypeCase {
     # .OUTPUTS
     # [pscustomobject] The result of the case, with Case, WingetId,
     # InstallerType, BcuName, InstallExit, DryRunExit, DryRunMatches,
-    # RealExit, Verified, Leftovers, RebootRequested, RebootEntries,
+    # RealExit, Verified, Leftovers, Info, RebootRequested, RebootEntries,
     # RebootInfo, Seconds, Status and Reason.
     #
     # .NOTES
@@ -302,7 +302,7 @@ function Invoke-InstallerTypeCase {
     #
     # This function does not support positional parameters.
     #
-    # Version: 1.0.20261224.1
+    # Version: 1.0.20261224.2
     [CmdletBinding(PositionalBinding = $false)]
     [OutputType([pscustomobject])]
     param (
@@ -331,6 +331,7 @@ function Invoke-InstallerTypeCase {
         RealExit = $null
         Verified = $false
         Leftovers = [string[]]@()
+        Info = [string[]]@()
         RebootRequested = $false
         RebootEntries = [string[]]@()
         RebootInfo = [string[]]@()
@@ -453,9 +454,9 @@ function Invoke-InstallerTypeCase {
         $objVerification = $null
         while ($true) {
             $arrEntriesAfter = @(Get-UninstallEntry)
-            $arrRemainingFolders = @($arrInstallFolders | Where-Object { Test-Path -LiteralPath $_ })
+            $arrFolderStates = @(Get-InstallFolderState -Folder $arrInstallFolders -InstallLocation ([string]$objTarget.InstallLocation))
             $arrMissingFolders = @($arrFoldersBefore | Where-Object { -not (Test-Path -LiteralPath $_) })
-            $objVerification = Test-UninstallResult -TargetEntry $objTarget -EntryAfter $arrEntriesAfter -ProtectedEntry $arrEntriesBefore -RealExitCode $objReal.ExitCode -RemainingFolder $arrRemainingFolders -MissingProtectedFolder $arrMissingFolders
+            $objVerification = Test-UninstallResult -TargetEntry $objTarget -EntryAfter $arrEntriesAfter -ProtectedEntry $arrEntriesBefore -RealExitCode $objReal.ExitCode -FolderState $arrFolderStates -MissingProtectedFolder $arrMissingFolders
             if ($objVerification.Verified -or ([System.DateTime]::UtcNow -ge $objDeadline)) {
                 break
             }
@@ -474,6 +475,7 @@ function Invoke-InstallerTypeCase {
         }
 
         $hashtableResult['Leftovers'] = [string[]]$listLeftovers.ToArray()
+        $hashtableResult['Info'] = [string[]]$objVerification.Info
         $hashtableResult['Verified'] = ($listLeftovers.Count -eq 0)
         $hashtableResult['Status'] = Get-CaseStatus -DryRunExitCode $objDryRun.ExitCode -DryRunMatchCount $intMatchCount -RealExitCode $objReal.ExitCode -Verified $hashtableResult['Verified']
         if ($hashtableResult['Status'] -ne 'Passed') {
@@ -550,6 +552,9 @@ Write-Host $strTable
 foreach ($objResult in $listResults) {
     if (-not [string]::IsNullOrEmpty($objResult.Reason)) {
         Write-Host ('{0}: {1}' -f $objResult.Case, $objResult.Reason)
+    }
+    foreach ($strInfo in @($objResult.Info)) {
+        Write-Host ('{0}: {1}' -f $objResult.Case, $strInfo)
     }
 }
 Write-Host ('Report: {0}' -f $strReportPath)

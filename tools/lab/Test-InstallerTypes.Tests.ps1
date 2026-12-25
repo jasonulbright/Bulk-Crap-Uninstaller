@@ -2,7 +2,8 @@
 #
 # These tests install nothing, uninstall nothing and start no program. They
 # read no registry key: the one function that reads the uninstall registry is
-# replaced by a mock. Test-InstallerTypes.ps1 itself is parsed, never run.
+# replaced by a mock. The folder tests create files only in the Pester
+# TestDrive. Test-InstallerTypes.ps1 itself is parsed, never run.
 
 BeforeAll {
     . (Join-Path -Path $PSScriptRoot -ChildPath 'InstallerTypeLab.Helpers.ps1')
@@ -696,14 +697,120 @@ Describe 'Test-UninstallResult' {
         $objVerification.Leftovers[0] | Should -BeLike 'uninstall key with the same name: *Target_is1'
     }
 
-    It 'reports an install folder that is left' {
+    It 'passes with an info line when an install folder is left but empty' {
+        # Arrange
+        $strFolder = Join-Path -Path $TestDrive -ChildPath 'EmptyLeft'
+        [void](New-Item -Path $strFolder -ItemType Directory)
+        $arrStates = @(Get-InstallFolderState -Folder @($strFolder) -InstallLocation $strFolder)
+
         # Act
-        $objVerification = Test-UninstallResult -TargetEntry $script:objTarget -EntryAfter $script:arrProtected -ProtectedEntry $script:arrProtected -RealExitCode 0 -RemainingFolder @('C:\Program Files\Contoso Editor')
+        $objVerification = Test-UninstallResult -TargetEntry $script:objTarget -EntryAfter $script:arrProtected -ProtectedEntry $script:arrProtected -RealExitCode 0 -FolderState $arrStates
+
+        # Assert
+        $arrStates.Count | Should -Be 1
+        $objVerification.Verified | Should -BeTrue
+        $objVerification.Leftovers.Count | Should -Be 0
+        $objVerification.Info.Count | Should -Be 1
+        $objVerification.Info[0] | Should -BeExactly ('EmptyFolderLeft: {0}' -f $strFolder)
+        Get-CaseStatus -DryRunExitCode 0 -DryRunMatchCount 1 -RealExitCode 0 -Verified $objVerification.Verified | Should -BeExactly 'Passed'
+    }
+
+    It 'passes when the folder holds only nested empty folders' {
+        # Arrange
+        $strFolder = Join-Path -Path $TestDrive -ChildPath 'NestedEmpty'
+        [void](New-Item -Path (Join-Path -Path $strFolder -ChildPath 'a\b\c') -ItemType Directory -Force)
+        [void](New-Item -Path (Join-Path -Path $strFolder -ChildPath 'd') -ItemType Directory -Force)
+        $arrStates = @(Get-InstallFolderState -Folder @($strFolder))
+
+        # Act
+        $objVerification = Test-UninstallResult -TargetEntry $script:objTarget -EntryAfter $script:arrProtected -ProtectedEntry $script:arrProtected -RealExitCode 0 -FolderState $arrStates
+
+        # Assert
+        $arrStates.Count | Should -Be 1
+        $arrStates[0].FileCount | Should -Be 0
+        $objVerification.Verified | Should -BeTrue
+        $objVerification.Info.Count | Should -Be 1
+        $objVerification.Info[0] | Should -BeExactly ('EmptyFolderLeft: {0}' -f $strFolder)
+    }
+
+    It 'says that an empty folder is the vendor folder above the install folder' {
+        # Arrange: VideoLAN is left and empty, VideoLAN\VLC is gone.
+        $strVendor = Join-Path -Path $TestDrive -ChildPath 'VideoLAN'
+        $strInstall = Join-Path -Path $strVendor -ChildPath 'VLC'
+        [void](New-Item -Path $strVendor -ItemType Directory)
+        $arrStates = @(Get-InstallFolderState -Folder @($strInstall, $strVendor) -InstallLocation ($strInstall + '\'))
+
+        # Act
+        $objVerification = Test-UninstallResult -TargetEntry $script:objTarget -EntryAfter $script:arrProtected -ProtectedEntry $script:arrProtected -RealExitCode 0 -FolderState $arrStates
+
+        # Assert
+        $arrStates.Count | Should -Be 1
+        $arrStates[0].IsVendorParent | Should -BeTrue
+        $objVerification.Verified | Should -BeTrue
+        $objVerification.Info.Count | Should -Be 1
+        $objVerification.Info[0] | Should -BeExactly ("EmptyFolderLeft: {0} (vendor folder above the install folder '{1}', which is gone)" -f $strVendor, $strInstall)
+    }
+
+    It 'fails when the folder still holds a file and names the file' {
+        # Arrange
+        $strFolder = Join-Path -Path $TestDrive -ChildPath 'OneFile'
+        [void](New-Item -Path (Join-Path -Path $strFolder -ChildPath 'sub') -ItemType Directory -Force)
+        $strFile = Join-Path -Path $strFolder -ChildPath 'sub\settings.ini'
+        [System.IO.File]::WriteAllText($strFile, 'x')
+        $arrStates = @(Get-InstallFolderState -Folder @($strFolder))
+
+        # Act
+        $objVerification = Test-UninstallResult -TargetEntry $script:objTarget -EntryAfter $script:arrProtected -ProtectedEntry $script:arrProtected -RealExitCode 0 -FolderState $arrStates
 
         # Assert
         $objVerification.Verified | Should -BeFalse
+        $objVerification.Info.Count | Should -Be 0
         $objVerification.Leftovers.Count | Should -Be 1
-        $objVerification.Leftovers[0] | Should -BeExactly 'install folder: C:\Program Files\Contoso Editor'
+        $objVerification.Leftovers[0] | Should -BeExactly ('install folder: {0} still holds 1 file(s): {1}' -f $strFolder, $strFile)
+        Get-CaseStatus -DryRunExitCode 0 -DryRunMatchCount 1 -RealExitCode 0 -Verified $objVerification.Verified | Should -BeExactly 'Failed'
+    }
+
+    It 'names only the first five files and puts a program file first' {
+        # Arrange
+        $strFolder = Join-Path -Path $TestDrive -ChildPath 'ManyFiles'
+        [void](New-Item -Path $strFolder -ItemType Directory)
+        foreach ($strName in @('a.txt', 'b.txt', 'c.txt', 'd.txt', 'e.txt', 'f.txt', 'unins000.exe')) {
+            [System.IO.File]::WriteAllText((Join-Path -Path $strFolder -ChildPath $strName), 'x')
+        }
+
+        # Act
+        $arrStates = @(Get-InstallFolderState -Folder @($strFolder))
+        $objVerification = Test-UninstallResult -TargetEntry $script:objTarget -EntryAfter $script:arrProtected -ProtectedEntry $script:arrProtected -RealExitCode 0 -FolderState $arrStates
+
+        # Assert
+        $arrStates.Count | Should -Be 1
+        $arrStates[0].FileCount | Should -Be 7
+        $arrStates[0].FirstFiles.Count | Should -Be 5
+        $arrStates[0].FirstFiles[0] | Should -BeLike '*\unins000.exe'
+        $objVerification.Verified | Should -BeFalse
+        $objVerification.Leftovers.Count | Should -Be 1
+        $objVerification.Leftovers[0] | Should -BeLike '*still holds 7 file(s): *unins000.exe, *a.txt, *b.txt, *c.txt, *d.txt'
+        $objVerification.Leftovers[0] | Should -Not -BeLike '*e.txt*'
+    }
+
+    It 'counts a hidden file as a file' {
+        # Arrange
+        $strFolder = Join-Path -Path $TestDrive -ChildPath 'HiddenFile'
+        [void](New-Item -Path $strFolder -ItemType Directory)
+        $strFile = Join-Path -Path $strFolder -ChildPath 'hidden.dat'
+        [System.IO.File]::WriteAllText($strFile, 'x')
+        [System.IO.File]::SetAttributes($strFile, [System.IO.FileAttributes]::Hidden)
+
+        # Act
+        $arrStates = @(Get-InstallFolderState -Folder @($strFolder))
+
+        # Assert
+        $arrStates.Count | Should -Be 1
+        $arrStates[0].FileCount | Should -Be 1
+    }
+
+    It 'gives no folder state for a folder that is gone' {
+        @(Get-InstallFolderState -Folder @((Join-Path -Path $TestDrive -ChildPath 'Gone'), '')).Count | Should -Be 0
     }
 
     It 'reports an exit code that is not 0, also when nothing is left' {
@@ -748,6 +855,7 @@ Describe 'Test-UninstallResult' {
 
         # Assert
         , $objVerification.Leftovers | Should -BeOfType ([string[]])
+        , $objVerification.Info | Should -BeOfType ([string[]])
         , $objVerification.MissingProtected | Should -BeOfType ([string[]])
     }
 }

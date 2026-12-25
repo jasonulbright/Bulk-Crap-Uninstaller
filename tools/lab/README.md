@@ -63,7 +63,7 @@ The name in the table is not used for the uninstall. After the install the scrip
 5. Find the new uninstall entry by the name pattern of the case, or by its publisher. Stop if no entry or more than one name matches, if the name is in the protected list of the case, or if a program with the same name was registered before.
 6. Dry run: `BCU-console.exe uninstall --name <name> --exact /N --format=json --quiet`. It must exit with 0 and match exactly 1 application. If not, nothing is uninstalled.
 7. Real run: `BCU-console.exe uninstall --name <name> --exact /Q /U /J=VeryGood --format=json --quiet`.
-8. Verify: the exit code is 0, the uninstall key is gone, no key with the same name is left, the install folder is gone, the uninstall left no restart pending, and every program and folder of step 1 is still there.
+8. Verify: the exit code is 0, the uninstall key is gone, no key with the same name is left, no install folder still holds a file, the uninstall left no restart pending, and every program and folder of step 1 is still there.
 
 A failed case does not stop the other cases.
 
@@ -80,6 +80,7 @@ The script prints a table and writes a JSON report. The report is rewritten afte
 | `RealExit` | The exit code of the real run. |
 | `Verified` | `true` when nothing is left and nothing protected changed. |
 | `Leftovers` | One line for each problem that the verification found. |
+| `Info` | Notes that do not fail the case, for example `EmptyFolderLeft: <path>`. |
 | `RebootRequested` | `true` when the install or the uninstall of the case asked for a restart. |
 | `RebootEntries` | The flags and the pending file rename entries that the step added and that need a restart. |
 | `RebootInfo` | The pending file rename entries that the case added for temporary files. They are information only. |
@@ -88,6 +89,14 @@ The script prints a table and writes a JSON report. The report is rewritten afte
 | `Reason` | Why the case did not pass. |
 
 A case with the status `Failed` or `Aborted` can leave its program installed. The reason says so. Restore the VM before the next run.
+
+## Install folder check
+
+The install folders of a case are the `InstallLocation` of its uninstall entry and the top-level Program Files folders that the install created.
+
+- A folder that still holds a file anywhere below it fails the case. The reason names the number of files and the first five, with program files (`.exe`) first, so an uninstaller or a main executable that is left is named.
+- A folder that still exists but holds no file anywhere below it does not fail the case. It is recorded in `Info` as `EmptyFolderLeft: <path>`. Nested empty folders count as empty.
+- When the empty folder is a vendor folder above the install folder (for example `VideoLAN` above `VideoLAN\VLC`), the info line says so.
 
 ## Restart checks
 
