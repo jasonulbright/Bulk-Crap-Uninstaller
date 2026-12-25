@@ -652,7 +652,7 @@
     <value>Programs that run from the folders of the selected applications</value>
   </data>
   <data name="Confirm_ProcessHint" xml:space="preserve">
-    <value>Close these programs and start again, or confirm that you continue. This program stops no program.</value>
+    <value>Close these programs and start again, or confirm that you continue. A simulation stops no program.</value>
   </data>
   <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
     <value>Continue while these programs run</value>
@@ -670,7 +670,7 @@
     <value>Check for running programs first</value>
   </data>
   <data name="Options_CheckProcessesHint" xml:space="preserve">
-    <value>Lists the programs that run from the folders of the selected applications. It stops no program.</value>
+    <value>Lists the programs that run from the folders of the selected applications. It stops a program only when you ask for it.</value>
   </data>
   <data name="Options_StoreScope" xml:space="preserve">
     <value>Remove Store apps for</value>
@@ -775,10 +775,10 @@
     <value>Publisher</value>
   </data>
   <data name="Sort_Size" xml:space="preserve">
-    <value>Size, largest first</value>
+    <value>Size</value>
   </data>
   <data name="Sort_InstallDate" xml:space="preserve">
-    <value>Install date, newest first</value>
+    <value>Install date</value>
   </data>
   <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
     <value>Group headers are shown when the list is sorted by name</value>
@@ -806,5 +806,242 @@
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Windows did not start the command.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Stop these programs</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>Stop the {0} listed programs? Work in them that is not saved is lost.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Stop the programs</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Do not stop</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>Stopping the programs</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>{0} programs were stopped. No program runs from the folders now.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>{0} programs were stopped. {1} programs still run.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Programs that were not stopped</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (process {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>This is the program that you use now.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>The program is not in the list of the last check.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>The program is in the Windows folder.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>The Steam client is needed to remove a Steam application.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>The process number belongs to another program now.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>The program did not end.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>The stop was cancelled.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Ended before</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Not stopped</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Close these programs and start again, let this program stop them, or confirm that you continue. A stopped program loses the work that is not saved.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Programs that run from the selected leftovers</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>{0} programs run from the selected files and folders</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Restart as administrator</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>A real uninstall needs administrator rights. The program can close and start again with these rights.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Close the program and start it again with administrator rights? The check marks of the list are not kept. Windows can ask you to allow the start.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Do not restart</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>The program started again with administrator rights. This window closes.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>The program did not start again: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>The start was not allowed at the prompt of Windows.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>The program file was not found.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>The program already has administrator rights.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>The application has no install folder.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>The install folder is not a folder on a local drive, so it is not opened.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>The install folder does not exist.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>The file manager of Windows was not found.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>The application has no registry key.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>The registry key is not below a registry root of Windows, so it is not opened.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Opened the install folder of {0}</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Opened the registry key of {0}</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: not opened. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>No file was named.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>None of the applications is in the current list. Reload the list and export again.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>{0} applications were not in the current list and were not written.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Sample data: no file was written.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>Write the {0} checked applications to a JSON or CSV file</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>Write the {0} applications of the list to a JSON or CSV file. Check applications to write only them.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>The export failed: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Exported {0} applications to {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Export the list of applications</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>applications</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>JSON file</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>CSV file (comma separated)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>Copied the details of {0}</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>The details were not copied: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>The clipboard is not available.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>Export the list to a file</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Registry key</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Copy details</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Copy the details of this application as text</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Open install folder</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Show the install folder in File Explorer. Available for a folder on a local drive.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Open registry key</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Show the uninstall registry key in Registry Editor. Registry Editor needs administrator rights.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, not sorted. Use it to sort the list by this column.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, sorted, lowest first. Use it to turn the order around.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, sorted, highest first. Use it to turn the order around.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Certificate</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Reverse order</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Name, publisher, certificate and version start with the lowest value. Size and install date start with the highest value. An application with no value is always last.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>The program only loaded a file from the folder, or it is a program that is never stopped.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>The start time of the program is not known.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(loaded a file from the folder; not stopped)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(not stopped by this program)</value>
   </data>
 </root>

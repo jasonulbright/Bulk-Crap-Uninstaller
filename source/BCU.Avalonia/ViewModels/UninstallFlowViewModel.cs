@@ -68,6 +68,20 @@ namespace BCU.AvaloniaUI.ViewModels
         private readonly RelayCommand _selectVeryGoodCommand;
         private readonly RelayCommand _selectGoodCommand;
         private readonly RelayCommand _selectNoneCommand;
+        private readonly RelayCommand _requestStopCommand;
+        private readonly RelayCommand _confirmStopCommand;
+        private readonly RelayCommand _cancelStopCommand;
+        private readonly RelayCommand _requestRestartCommand;
+        private readonly RelayCommand _confirmRestartCommand;
+        private readonly RelayCommand _cancelRestartCommand;
+
+        private bool _isStoppingProcesses;
+        private bool _isStopConfirmVisible;
+        private string _processStopText = string.Empty;
+        private IReadOnlyList<string> _processStopNotes = Array.Empty<string>();
+        private bool _canRestartElevated;
+        private bool _isRestartConfirmVisible;
+        private string _restartMessage = string.Empty;
 
         private FlowStep _step;
         private IReadOnlyList<ApplicationInfo> _applications = Array.Empty<ApplicationInfo>();
@@ -115,16 +129,29 @@ namespace BCU.AvaloniaUI.ViewModels
             _service = service;
 
             _startCommand = new RelayCommand(() => _ = StartAsync(),
-                () => Step == FlowStep.Confirm && RunnableCount > 0 && !_isCheckingProcesses);
+                () => Step == FlowStep.Confirm && RunnableCount > 0 && !IsProcessWorkRunning);
             _cancelCommand = new RelayCommand(Cancel, () => CanCancel);
             _closeCommand = new RelayCommand(Close, () => CanClose);
             _findLeftoversCommand = new RelayCommand(() => _ = FindLeftoversAsync(), () => CanFindLeftovers);
             _removeLeftoversCommand = new RelayCommand(() => _ = RemoveLeftoversAsync(),
-                () => Step == FlowStep.Leftovers && CanRemoveLeftovers);
+                () => Step == FlowStep.Leftovers && CanRemoveLeftovers && !IsProcessWorkRunning);
             _selectVeryGoodCommand = new RelayCommand(() => SelectLeftovers(LeftoverConfidence.VeryGood), () => CanSelectLeftovers);
             _selectGoodCommand = new RelayCommand(() => SelectLeftovers(LeftoverConfidence.Good), () => CanSelectLeftovers);
             _selectNoneCommand = new RelayCommand(() => SelectLeftovers(null), () => CanSelectLeftovers);
+
+            _requestStopCommand = new RelayCommand(() => IsStopConfirmVisible = true, () => CanOfferStop);
+            _confirmStopCommand = new RelayCommand(() => _ = StopProcessesAsync(), () => _isStopConfirmVisible && CanOfferStop);
+            _cancelStopCommand = new RelayCommand(() => IsStopConfirmVisible = false, () => _isStopConfirmVisible);
+            _requestRestartCommand = new RelayCommand(() => IsRestartConfirmVisible = true, () => CanRestartElevated);
+            _confirmRestartCommand = new RelayCommand(ConfirmRestart, () => _isRestartConfirmVisible && CanRestartElevated);
+            _cancelRestartCommand = new RelayCommand(() => IsRestartConfirmVisible = false, () => _isRestartConfirmVisible);
         }
+
+        /// <summary>Raised before the program is started again with administrator rights, so that the owner can save its state.</summary>
+        public event Action? RestartStarting;
+
+        /// <summary>Raised after the program started again with administrator rights. This program must close.</summary>
+        public event Action? RestartStarted;
 
         /// <summary>Raised when the flow closes. The argument is true when an uninstall or a removal ran.</summary>
         public event Action<bool>? Closed;
@@ -149,6 +176,22 @@ namespace BCU.AvaloniaUI.ViewModels
         public ICommand SelectGoodCommand => _selectGoodCommand;
         public ICommand SelectNoneCommand => _selectNoneCommand;
 
+        /// <summary>Shows the question whether the listed programs are stopped. It stops nothing.</summary>
+        public ICommand RequestStopProcessesCommand => _requestStopCommand;
+
+        /// <summary>The answer "yes" to the question of <see cref="RequestStopProcessesCommand" />: stops the listed programs.</summary>
+        public ICommand ConfirmStopProcessesCommand => _confirmStopCommand;
+
+        public ICommand CancelStopProcessesCommand => _cancelStopCommand;
+
+        /// <summary>Shows the question whether the program starts again with administrator rights. It starts nothing.</summary>
+        public ICommand RequestRestartCommand => _requestRestartCommand;
+
+        /// <summary>The answer "yes" to the question of <see cref="RequestRestartCommand" />.</summary>
+        public ICommand ConfirmRestartCommand => _confirmRestartCommand;
+
+        public ICommand CancelRestartCommand => _cancelRestartCommand;
+
         public FlowStep Step
         {
             get => _step;
@@ -166,7 +209,9 @@ namespace BCU.AvaloniaUI.ViewModels
             nameof(IsOpen), nameof(IsBusy), nameof(IsConfirm), nameof(IsRunning), nameof(IsResults), nameof(IsLeftoverScan),
             nameof(IsLeftovers), nameof(IsLeftoverRemoval), nameof(IsLeftoverResults), nameof(Title), nameof(CanCancel),
             nameof(CanClose), nameof(CanFindLeftovers), nameof(ShowsStatusRows), nameof(ShowsProgress), nameof(CancelText),
-            nameof(CanSelectLeftovers), nameof(ShowsLeftoverSelection), nameof(ShowsRunNotes)
+            nameof(CanSelectLeftovers), nameof(ShowsLeftoverSelection), nameof(ShowsRunNotes), nameof(CanOfferStop),
+            nameof(ShowsStopOffer), nameof(ShowsRunningProcessWarning), nameof(RunningProcessHint), nameof(RunningProcessListName), nameof(CanRestartElevated),
+            nameof(ShowsRestartOffer)
         };
 
         public bool IsOpen => _step != FlowStep.Closed;
@@ -294,6 +339,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 if (_realRunBlockedReason != null) value = true;
                 if (!SetProperty(ref _simulate, value)) return;
                 OnPropertyChanged(nameof(StartText));
+                // A simulation changes nothing, so it stops no program
+                IsStopConfirmVisible = false;
+                RaiseStopState();
             }
         }
 
@@ -406,8 +454,166 @@ namespace BCU.AvaloniaUI.ViewModels
             get => _isCheckingProcesses;
             private set
             {
-                if (SetProperty(ref _isCheckingProcesses, value)) _startCommand.RaiseCanExecuteChanged();
+                if (!SetProperty(ref _isCheckingProcesses, value)) return;
+                _startCommand.RaiseCanExecuteChanged();
+                _removeLeftoversCommand.RaiseCanExecuteChanged();
             }
+        }
+
+        /// <summary>True while the listed programs are stopped. No run and no removal starts then.</summary>
+        public bool IsStoppingProcesses
+        {
+            get => _isStoppingProcesses;
+            private set
+            {
+                if (!SetProperty(ref _isStoppingProcesses, value)) return;
+                _startCommand.RaiseCanExecuteChanged();
+                _removeLeftoversCommand.RaiseCanExecuteChanged();
+                RaiseStopState();
+            }
+        }
+
+        private bool IsProcessWorkRunning => _isCheckingProcesses || _isStoppingProcesses;
+
+        /// <summary>A real run or a real removal is prepared. A simulation and a preview stop no program.</summary>
+        private bool StopAllowedInStep => (_step == FlowStep.Confirm && !_simulate) ||
+                                          (_step == FlowStep.Leftovers && !_isLeftoverPreview);
+
+        /// <summary>The warning lists programs and the user can ask to stop them.</summary>
+        public bool CanOfferStop => _hasRunningProcessWarning && StoppableCount > 0 && !_isStoppingProcesses &&
+                                    StopAllowedInStep;
+
+        /// <summary>The listed programs that can be stopped. A program that only loaded a file from a folder is not one.</summary>
+        private int StoppableCount => _runningProcesses.Count(x => x.CanStop);
+
+        /// <summary>The button that asks to stop the programs is shown. It is hidden while its question is shown.</summary>
+        public bool ShowsStopOffer => CanOfferStop && !_isStopConfirmVisible;
+
+        /// <summary>The question whether the listed programs are stopped is shown. Nothing is stopped before the answer.</summary>
+        public bool IsStopConfirmVisible
+        {
+            get => _isStopConfirmVisible;
+            private set
+            {
+                if (SetProperty(ref _isStopConfirmVisible, value && CanOfferStop)) RaiseStopState();
+            }
+        }
+
+        public string StopConfirmText => string.Format(CultureInfo.CurrentCulture, Strings.Stop_Confirm, StoppableCount);
+
+        /// <summary>What the last stop did, when no listed program runs any more. Empty when there is nothing to say.</summary>
+        public string ProcessStopText
+        {
+            get => _processStopText;
+            private set
+            {
+                if (SetProperty(ref _processStopText, value)) OnPropertyChanged(nameof(HasProcessStopText));
+            }
+        }
+
+        public bool HasProcessStopText => !string.IsNullOrEmpty(_processStopText);
+
+        /// <summary>One line for each program that the last stop did not stop, with the reason.</summary>
+        public IReadOnlyList<string> ProcessStopNotes
+        {
+            get => _processStopNotes;
+            private set
+            {
+                if (SetProperty(ref _processStopNotes, value)) OnPropertyChanged(nameof(HasProcessStopNotes));
+            }
+        }
+
+        public bool HasProcessStopNotes => _processStopNotes.Count > 0;
+
+        public string RunningProcessHint => StopAllowedInStep && StoppableCount > 0
+            ? Strings.Confirm_ProcessHintStop
+            : Strings.Confirm_ProcessHint;
+
+        public string RunningProcessListName => _step == FlowStep.Leftovers ? Strings.Leftovers_ProcessList : Strings.Confirm_ProcessList;
+
+        private void RaiseStopState()
+        {
+            OnPropertyChanged(nameof(CanOfferStop));
+            OnPropertyChanged(nameof(ShowsStopOffer));
+            OnPropertyChanged(nameof(StopConfirmText));
+            OnPropertyChanged(nameof(RunningProcessHint));
+            _requestStopCommand.RaiseCanExecuteChanged();
+            _confirmStopCommand.RaiseCanExecuteChanged();
+            _cancelStopCommand.RaiseCanExecuteChanged();
+        }
+
+        // ---- A start of the program with administrator rights ----
+
+        /// <summary>
+        ///     Only a simulation can run, and the service can start the program again with administrator rights.
+        /// </summary>
+        public bool CanRestartElevated => _step == FlowStep.Confirm && _canRestartElevated;
+
+        public bool ShowsRestartOffer => CanRestartElevated && !_isRestartConfirmVisible;
+
+        /// <summary>The question whether the program starts again is shown. Nothing starts before the answer.</summary>
+        public bool IsRestartConfirmVisible
+        {
+            get => _isRestartConfirmVisible;
+            private set
+            {
+                if (!SetProperty(ref _isRestartConfirmVisible, value && CanRestartElevated)) return;
+                RaiseRestartState();
+            }
+        }
+
+        /// <summary>Why the program did not start again. Empty when there is nothing to say.</summary>
+        public string RestartMessage
+        {
+            get => _restartMessage;
+            private set
+            {
+                if (SetProperty(ref _restartMessage, value)) OnPropertyChanged(nameof(HasRestartMessage));
+            }
+        }
+
+        public bool HasRestartMessage => !string.IsNullOrEmpty(_restartMessage);
+
+        private void RaiseRestartState()
+        {
+            OnPropertyChanged(nameof(CanRestartElevated));
+            OnPropertyChanged(nameof(ShowsRestartOffer));
+            _requestRestartCommand.RaiseCanExecuteChanged();
+            _confirmRestartCommand.RaiseCanExecuteChanged();
+            _cancelRestartCommand.RaiseCanExecuteChanged();
+        }
+
+        /// <summary>
+        ///     Starts the program again with administrator rights after the user answered "yes". The applications
+        ///     that are checked now are not checked in the new program.
+        /// </summary>
+        private void ConfirmRestart()
+        {
+            if (!_isRestartConfirmVisible || !CanRestartElevated) return;
+
+            RestartStarting?.Invoke();
+            ElevationRestartResult result;
+            try
+            {
+                result = _service!.RestartElevated();
+            }
+            catch (Exception ex)
+            {
+                result = new ElevationRestartResult(false, ex.Message);
+            }
+
+            IsRestartConfirmVisible = false;
+            if (!result.Started)
+            {
+                RestartMessage = string.Format(CultureInfo.CurrentCulture, Strings.Restart_Failed, result.Message);
+                return;
+            }
+
+            // One new program is enough
+            _canRestartElevated = false;
+            RestartMessage = Strings.Restart_Started;
+            RaiseRestartState();
+            RestartStarted?.Invoke();
         }
 
         /// <summary>
@@ -417,8 +623,16 @@ namespace BCU.AvaloniaUI.ViewModels
         public bool HasRunningProcessWarning
         {
             get => _hasRunningProcessWarning;
-            private set => SetProperty(ref _hasRunningProcessWarning, value);
+            private set
+            {
+                if (!SetProperty(ref _hasRunningProcessWarning, value)) return;
+                OnPropertyChanged(nameof(ShowsRunningProcessWarning));
+                RaiseStopState();
+            }
         }
+
+        /// <summary>The warning is shown in the step that it belongs to: the confirmation or the leftovers.</summary>
+        public bool ShowsRunningProcessWarning => _hasRunningProcessWarning && (IsConfirm || IsLeftovers);
 
         public string RunningProcessText
         {
@@ -429,7 +643,10 @@ namespace BCU.AvaloniaUI.ViewModels
         public IReadOnlyList<RunningProcessRowViewModel> RunningProcesses
         {
             get => _runningProcesses;
-            private set => SetProperty(ref _runningProcesses, value);
+            private set
+            {
+                if (SetProperty(ref _runningProcesses, value)) RaiseStopState();
+            }
         }
 
         /// <summary>The user starts the run although the programs run. It is only kept while the warning is shown.</summary>
@@ -439,12 +656,16 @@ namespace BCU.AvaloniaUI.ViewModels
             set => SetProperty(ref _runningProcessesAcknowledged, value && _hasRunningProcessWarning);
         }
 
-        private void ClearRunningProcessWarning()
+        /// <param name="keepStopText">The text about the last stop stays. It describes why there is no warning.</param>
+        private void ClearRunningProcessWarning(bool keepStopText = false)
         {
+            IsStopConfirmVisible = false;
             RunningProcesses = Array.Empty<RunningProcessRowViewModel>();
             RunningProcessText = string.Empty;
             HasRunningProcessWarning = false;
             RunningProcessesAcknowledged = false;
+            ProcessStopNotes = Array.Empty<string>();
+            if (!keepStopText) ProcessStopText = string.Empty;
         }
 
         // ---- Progress and results ----
@@ -579,6 +800,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 OnPropertyChanged(nameof(Title));
                 OnPropertyChanged(nameof(CancelText));
                 RaiseCommands();
+                RaiseStopState();
             }
         }
 
@@ -624,6 +846,7 @@ namespace BCU.AvaloniaUI.ViewModels
             // Without the rights for a real uninstall the flow still opens: a simulation changes nothing.
             _realRunBlockedReason = _service.GetUnavailableReason();
             _simulate = _realRunBlockedReason != null;
+            _canRestartElevated = _realRunBlockedReason != null && _service.CanRestartElevated();
             foreach (var name in OptionProperties) OnPropertyChanged(name);
 
             BuildPlan();
@@ -650,9 +873,34 @@ namespace BCU.AvaloniaUI.ViewModels
         ///     Looks for running programs when the choice is on and the user did not confirm a warning.
         /// </summary>
         /// <returns>True when the run can start now.</returns>
-        private async Task<bool> CheckRunningProcessesAsync(UninstallPlan plan)
+        private Task<bool> CheckRunningProcessesAsync(UninstallPlan plan)
         {
-            if (!_checkRunningProcesses || _runningProcessesAcknowledged) return true;
+            if (!_checkRunningProcesses) return Task.FromResult(true);
+            return CheckProcessesAsync(FlowStep.Confirm, () => _service!.FindRunningProcessesAsync(plan, CancellationToken.None));
+        }
+
+        /// <summary>
+        ///     Looks for the programs that run from the selected leftover files and folders, as the Windows
+        ///     Forms window does before it deletes leftovers. The check has no switch.
+        /// </summary>
+        /// <returns>True when the removal can start now.</returns>
+        private Task<bool> CheckLeftoverProcessesAsync(LeftoverScanResult scan, IReadOnlyList<LeftoverItem> selected)
+        {
+            return CheckProcessesAsync(FlowStep.Leftovers,
+                () => _service!.FindLeftoverProcessesAsync(scan, selected, CancellationToken.None));
+        }
+
+        private string ProcessesFoundText(FlowStep step, int count)
+        {
+            return string.Format(CultureInfo.CurrentCulture,
+                step == FlowStep.Leftovers ? Strings.Leftovers_ProcessesFound : Strings.Confirm_ProcessesFound, count);
+        }
+
+        /// <summary>Runs one check for running programs in a step and shows the warning when it finds programs or fails.</summary>
+        /// <returns>True when the step can go on: no program was found, or the user confirmed the warning before.</returns>
+        private async Task<bool> CheckProcessesAsync(FlowStep step, Func<Task<IReadOnlyList<RunningProcessInfo>>> find)
+        {
+            if (_runningProcessesAcknowledged) return true;
 
             var version = _planVersion;
             IReadOnlyList<RunningProcessInfo> found = Array.Empty<RunningProcessInfo>();
@@ -660,7 +908,7 @@ namespace BCU.AvaloniaUI.ViewModels
             IsCheckingProcesses = true;
             try
             {
-                found = await _service!.FindRunningProcessesAsync(plan, CancellationToken.None);
+                found = await find();
             }
             catch (Exception ex)
             {
@@ -671,31 +919,109 @@ namespace BCU.AvaloniaUI.ViewModels
                 IsCheckingProcesses = false;
             }
 
-            // The flow was closed or the list changed while the check ran
-            if (_step != FlowStep.Confirm || version != _planVersion) return false;
+            // The flow was closed, or the list or the selection changed while the check ran
+            if (_step != step || version != _planVersion) return false;
             if (failure == null && found.Count == 0)
             {
                 ClearRunningProcessWarning();
                 return true;
             }
 
+            ProcessStopText = string.Empty;
+            ProcessStopNotes = Array.Empty<string>();
             RunningProcessesAcknowledged = false;
             RunningProcesses = found.Select(x => new RunningProcessRowViewModel(x)).ToList();
             RunningProcessText = failure != null
                 ? string.Format(CultureInfo.CurrentCulture, Strings.Confirm_ProcessCheckFailed, failure)
-                : string.Format(CultureInfo.CurrentCulture, Strings.Confirm_ProcessesFound, found.Count);
+                : ProcessesFoundText(step, found.Count);
             HasRunningProcessWarning = true;
             return false;
         }
 
+        /// <summary>
+        ///     Stops the programs of the warning after the user answered "yes" to the question, then looks
+        ///     again. The run or the removal does not start by itself afterwards.
+        /// </summary>
+        public async Task StopProcessesAsync()
+        {
+            if (!_isStopConfirmVisible || !CanOfferStop) return;
+
+            var step = _step;
+            var version = _planVersion;
+            var targets = _runningProcesses.Where(x => x.CanStop).Select(x => x.Process).ToList();
+            IsStopConfirmVisible = false;
+
+            IReadOnlyList<ProcessStopResult> results = Array.Empty<ProcessStopResult>();
+            IReadOnlyList<RunningProcessInfo> remaining = Array.Empty<RunningProcessInfo>();
+            string? failure = null;
+            IsStoppingProcesses = true;
+            try
+            {
+                results = await _service!.StopProcessesAsync(targets, CancellationToken.None);
+                remaining = await FindProcessesOfStepAsync(step);
+            }
+            catch (Exception ex)
+            {
+                failure = ex.Message;
+            }
+            finally
+            {
+                IsStoppingProcesses = false;
+            }
+
+            // The flow was closed, or the list or the selection changed while the programs were stopped
+            if (_step != step || version != _planVersion) return;
+
+            var culture = CultureInfo.CurrentCulture;
+            var stopped = results.Count(x => x.Outcome is ProcessStopOutcome.Stopped or ProcessStopOutcome.AlreadyEnded);
+            var notes = results
+                .Where(x => x.Outcome is not (ProcessStopOutcome.Stopped or ProcessStopOutcome.AlreadyEnded))
+                .Select(x => string.Format(culture, Strings.Stop_ResultLine, x.Process.Name, x.Process.Id,
+                    UninstallText.StopOutcome(x.Outcome), x.Message).TrimEnd())
+                .ToList();
+
+            if (failure == null && remaining.Count == 0)
+            {
+                ClearRunningProcessWarning(true);
+                ProcessStopText = string.Format(culture, Strings.Stop_AllStopped, stopped);
+                return;
+            }
+
+            RunningProcessesAcknowledged = false;
+            ProcessStopText = string.Empty;
+            ProcessStopNotes = notes;
+            if (failure != null)
+            {
+                // The programs that still run are not known, so the list stays as it was
+                RunningProcessText = string.Format(culture, Strings.Confirm_ProcessCheckFailed, failure);
+                return;
+            }
+
+            RunningProcesses = remaining.Select(x => new RunningProcessRowViewModel(x)).ToList();
+            RunningProcessText = string.Format(culture, Strings.Stop_SomeRemain, stopped, remaining.Count);
+        }
+
+        private Task<IReadOnlyList<RunningProcessInfo>> FindProcessesOfStepAsync(FlowStep step)
+        {
+            return step == FlowStep.Leftovers
+                ? _service!.FindLeftoverProcessesAsync(_scanResult!, CheckedLeftovers(), CancellationToken.None)
+                : _service!.FindRunningProcessesAsync(new UninstallPlan(_plan!.Items, CurrentOptions()), CancellationToken.None);
+        }
+
+        private List<LeftoverItem> CheckedLeftovers()
+        {
+            return _leftoverItems.Where(x => x.IsChecked && x.CanSelect).Select(x => x.Item).ToList();
+        }
+
         public async Task StartAsync()
         {
-            if (_step != FlowStep.Confirm || _plan == null || RunnableCount == 0 || _isCheckingProcesses) return;
+            if (_step != FlowStep.Confirm || _plan == null || RunnableCount == 0 || IsProcessWorkRunning) return;
 
             // The rows that the user confirmed, with the options as they are now
             var plan = new UninstallPlan(_plan.Items, CurrentOptions());
             if (!await CheckRunningProcessesAsync(plan)) return;
 
+            ProcessStopText = string.Empty;
             var cancellation = BeginStep();
             IsSimulatedRun = plan.Options.Simulate;
             RunNotes = Array.Empty<string>();
@@ -845,6 +1171,10 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private void UpdateLeftoverSelection()
         {
+            // A check for running programs describes the selection that it was made for
+            _planVersion++;
+            ClearRunningProcessWarning();
+
             var lowCount = LowConfidenceSelectedCount;
             if (lowCount != _lowConfidenceCount)
             {
@@ -866,9 +1196,11 @@ namespace BCU.AvaloniaUI.ViewModels
             if (_step != FlowStep.Leftovers || _scanResult == null || _scanResult.IsPreview) return;
 
             var scan = _scanResult;
-            var selected = _leftoverItems.Where(x => x.IsChecked && x.CanSelect).Select(x => x.Item).ToList();
-            if (selected.Count == 0 || !CanRemoveLeftovers) return;
+            var selected = CheckedLeftovers();
+            if (selected.Count == 0 || !CanRemoveLeftovers || IsProcessWorkRunning) return;
+            if (!await CheckLeftoverProcessesAsync(scan, selected)) return;
 
+            ProcessStopText = string.Empty;
             var cancellation = BeginStep();
             ProgressText = string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_Removing, selected.Count);
             Message = string.Empty;
@@ -966,6 +1298,10 @@ namespace BCU.AvaloniaUI.ViewModels
             _machineChanged = false;
             _planVersion++;
             _realRunBlockedReason = null;
+            _canRestartElevated = false;
+            _isRestartConfirmVisible = false;
+            OnPropertyChanged(nameof(IsRestartConfirmVisible));
+            RestartMessage = string.Empty;
             _simulate = false;
             _createRestorePoint = false;
             _checkRunningProcesses = true;
@@ -1069,6 +1405,8 @@ namespace BCU.AvaloniaUI.ViewModels
             _selectVeryGoodCommand.RaiseCanExecuteChanged();
             _selectGoodCommand.RaiseCanExecuteChanged();
             _selectNoneCommand.RaiseCanExecuteChanged();
+            RaiseStopState();
+            RaiseRestartState();
         }
     }
 }

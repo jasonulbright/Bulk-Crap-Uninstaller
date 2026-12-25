@@ -1,0 +1,252 @@
+# Avalonia window: parity with the Windows Forms main window
+
+This page compares the Avalonia window (`source/BCU.Avalonia`) with the main window of the Windows Forms application (`source/BulkCrapUninstaller`). It lists each feature of the Windows Forms main window, the status in the Avalonia window, and the engine code that an implementation must reuse.
+
+The Windows Forms application stays the supported user interface. This page is a work list, not a plan with dates.
+
+## Status values
+
+| Status | Meaning |
+|---|---|
+| Done | The Avalonia window has the feature. Differences are named. |
+| Partial | A part of the feature is there. The row names the missing part. |
+| Missing | The Avalonia window does not have the feature. |
+
+"Reuse" names the class that holds the logic today. A class in `BulkCrapUninstaller` (the Windows Forms project) cannot be referenced from the Avalonia project. Such a class must first move into `UninstallTools` or `KlocTools` without a change of behavior, as `ExternalCommands.ResolveFile` did.
+
+## Rules for each new feature
+
+- The window reaches the engine only through an interface in `Services` (`IApplicationSource`, `IUninstallService`, `IApplicationTools`, `ISettingsStore`). Each interface has a fake for the tests and for `--sample-data`.
+- A feature that changes the computer asks first, lists what it changes, and refuses in the service also.
+- Each text is in `Properties/Strings.resx`. Each control has an accessible name. A row is a closed rounded outline. A state is a text, not only a color.
+
+## Toolbar
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Reload uninstallers | Done. | `ApplicationUninstallerFactory` through `EngineApplicationSource` |
+| Select all, Deselect all | Done. They act on the shown rows. | none |
+| Invert selection | Missing. | none (view model only) |
+| Uninstall, Uninstall quietly | Done. One flow with a quiet switch. | `UninstallManager.CreateBulkUninstallTask`, `UninstallTargets`, `UninstallWait` |
+| Modify | Missing. | `ApplicationUninstallerEntry.ModifyPath`, `AppUninstaller.Modify` (Windows Forms project, must move) |
+| Properties | Partial. The details pane shows 15 values. The certificate details and the full property list are missing. | `AppPropertiesGatherer` (Windows Forms project, must move) |
+| Uninstall by window, directory, or file | Missing. | `AppUninstaller.GetApplicationsFromProcess`, `AppUninstaller.GetApplicationsFromDirectories` (must move), `DirectoryFactory` |
+| Settings | Partial. See "Settings". | `Properties.Settings` values, `UninstallToolsGlobalConfig` |
+| Help | Missing. | none |
+| Search box | Done. It searches name, publisher and the other texts of a row. | none |
+| Advanced filtering | Missing. | `UninstallTools.Lists.UninstallList`, `Filter`, `FilterCondition` |
+
+## List and columns
+
+The Windows Forms list has 21 columns. The Avalonia list has six columns. The details pane shows more values for the selected application.
+
+| Windows Forms column | Avalonia | Reuse |
+|---|---|---|
+| Name | Done (column, sort). | `ApplicationUninstallerEntry.DisplayName` |
+| Publisher | Done (column, sort). | `Publisher` |
+| Certificate | Done (column, sort, text badge, quick filter). | `IsCertificateValid`, `GetCertificate` |
+| Version | Done (column, sort by the numbers of the parts). | `DisplayVersion` |
+| Install date | Done (column, sort). | `InstallDate` |
+| Size | Done (column, sort, size map). | `EstimatedSize` |
+| Startup | Partial. Details pane only: the count of startup entries. | `StartupEntries` |
+| 64bit | Partial. Details pane only. | `Is64Bit` |
+| Uninstall command | Partial. Details pane only. | `UninstallString` |
+| About URL | Partial. Details pane only, as text. It is not opened. | `AboutUrl` |
+| Install source | Partial. Details pane only. | `InstallSource` |
+| Install location | Partial. Details pane only. "Open install folder" opens it. | `InstallLocation` |
+| Uninstaller kind | Partial. Details pane only. | `UninstallerKind` |
+| Registry key | Partial. Details pane only: the full path. "Open registry key" opens it. | `RegistryPath`, `RegistryKeyName` |
+| Quiet uninstall command | Partial. The details pane says whether a quiet uninstall is possible. The command is not shown. | `QuietUninstallString`, `QuietUninstallPossible` |
+| User rating | Missing. The rating service of the Windows Forms window is not used. | `Functions/Ratings` (Windows Forms project) |
+| System component | Missing as a value. A switch shows or hides these applications. | `SystemComponent` |
+| Integrity | Missing. | `ApplicationUninstallerEntry` integrity value |
+| Protected | Missing as a value. A switch shows or hides these applications, and the uninstall flow shows them as Skipped. | `IsProtected` |
+| Product code | Missing. | `BundleProviderKey` |
+| Custom note | Missing. | `CustomNotesManager` |
+
+| Windows Forms list feature | Avalonia | Reuse |
+|---|---|---|
+| Sort by a click on a column header | Done for the six columns. A second use turns the order around. The header says the state as text for a screen reader and shows a mark. | none |
+| Sort order kept between runs | Done (`Sort`, `ReverseSort` in the settings file). | `ISettingsStore` |
+| Choice, order and width of columns | Missing. The six columns are fixed. | none |
+| Auto-resize all columns | Missing. The widths follow the window. | none |
+| Groups | Partial. Groups by first letter for the order by name. The Windows Forms groups follow the sorted column. | none |
+| Check boxes | Done. Always on. The Windows Forms setting that turns them off is missing. | none |
+| Color legend, row colors | Done in another form: the certificate state is a text badge in each row. | none |
+| Tree map | Partial. The size map shows one bar for each application. Nested rectangles are missing. | `EstimatedSize` |
+| Double click action | Missing. | `UninstallerListDoubleClickAction` |
+| Status bar: counts and total size | Done. | none |
+
+## Filters (View and Quick filters menus)
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Hide Microsoft applications | Done. | `ApplicationUninstallerEntry.Publisher` test of `UninstallerListViewUpdater` |
+| Show system components, protected, tweaks, Store apps, unregistered | Done (switches of the "Show in list" pane). | entry values |
+| Show updates | Partial. The scan uses the engine defaults, which include Windows updates. The window has no switch and no text badge for them. | `WindowsUpdateFactory`, `UninstallToolsGlobalConfig.ScanWinUpdates`, `ApplicationUninstallerEntry.IsUpdate` |
+| Show Windows features | Partial. The scan uses the engine defaults, which include Windows features. The window has no switch and no text badge for them. | `WindowsFeatureFactory`, `UninstallToolsGlobalConfig.ScanWinFeatures` |
+| View invalid | Missing as a filter. An invalid uninstaller is shown as Skipped in the flow. | `IsValid` |
+| Quick filters: default, only basic applications, only system components, everything, only started automatically, only web browsers | Missing. The certificate chips are a different set of quick filters. | `UninstallerListViewUpdater` filter presets (Windows Forms project), `StartupEntries`, `IsWebBrowser` |
+| Certificate filter | Done (chips). The Windows Forms window has no such filter. | none |
+| Show toolbar, settings sidebar, status bar | Missing. The panes are always shown. | none |
+| Use system theme | Done in another form: light, dark and system theme, Mica or solid background. | none |
+
+## File menu
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Reload uninstallers | Done. | see "Toolbar" |
+| Open uninstall list (`.bcul`) | Missing. | `UninstallTools.Lists.UninstallList` |
+| Export data of selected uninstallers (XML) | Done in another form: "Export" writes the checked applications, or the shown ones, as JSON or CSV. The JSON is the text that the console writes for `export <file> /F=json`. The XML form of the Windows Forms window is not written. | `ApplicationEntrySerializer.SerializeApplicationEntriesToJson`, `ApplicationEntrySerializer.ToJsonModel` |
+| Export to a batch uninstall script | Missing. | `AppUninstaller` export code (Windows Forms project, must move) |
+| Create a PowerShell remove script for Store apps | Missing. | `StoreAppFactory`, export code of the Windows Forms project (must move) |
+| Exit | Done (window close). | none |
+
+## Context menu and Basic operations menu
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Uninstall, Uninstall quietly | Done in the command bar. Not in the context menu. | see "Toolbar" |
+| Uninstall manually | Missing. | `AppUninstaller.AdvancedUninstall` (Windows Forms project, must move), `JunkManager` |
+| MsiExec: install or configure, uninstall, quiet uninstall | Missing. | `UninstallManager.UninstallUsingMsi`, `MsiUninstallModes` |
+| Copy to clipboard: full information | Done. "Copy details" copies the values of the details pane as text, one line for each value. | `ApplicationRowViewModel.DetailsText` |
+| Copy to clipboard: program name, product code, full registry path, uninstall string | Missing as separate commands. "Copy details" has the name, the registry path and the uninstall command. | entry values |
+| Copy to clipboard: Advanced | Missing. | `AdvancedClipboardCopy` control (Windows Forms project) |
+| Open in Explorer: install location | Done. "Open install folder". Only a folder on a local drive that exists is opened. A network path is refused: this is an intended difference. | `SafeLauncher`, `ApplicationUninstallerEntry.InstallLocation` |
+| Open in Explorer: uninstaller location, source location | Missing. | `SafeLauncher` with `UninstallerLocation`, `InstallSource` |
+| Open web page | Missing. The URL comes from the registry of the application, so it needs a check before it is opened. | `ApplicationUninstallerEntry.AboutUrl` |
+| Search online | Missing. | `Settings.MiscSearchEngineUrl` |
+| Rate | Missing. | `Functions/Ratings` |
+| Properties | Partial. See "Toolbar". | `AppPropertiesGatherer` |
+| Exclude, Include (advanced filtering) | Missing. | `UninstallList` |
+| Run | Missing. | `ApplicationUninstallerEntry.SortedExecutables` |
+
+## Advanced operations menu
+
+Each of these changes the computer. None is in the Avalonia window.
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Rename | Missing. | `UninstallManager.Rename` |
+| Disable autostart | Missing. | `StartupManager`, the `Disabled` value of the startup entry kinds |
+| Delete registry key | Missing. | `ApplicationUninstallerEntry.OpenRegKey`, registry backup code of `JunkExecutor` |
+| Create backup | Missing. | `RegistryTools.ExportRegistry` |
+| Open key in Regedit | Done. "Open registry key", for a path below one of the five registry roots. | `RegistryTools.OpenRegKeyInRegedit` |
+| Take ownership | Missing. | `MainWindow.TakeOwnership` (Windows Forms project) |
+
+## Tools menu
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Startup manager | Missing. | `UninstallTools.Startup.StartupManager`, `StartupEntryBase` and its kinds (Normal, Task, Service, Browser) |
+| Clean up "Program Files" folders | Missing. The console has the same scan as `junk scan --orphans`. | `ProgramFilesOrphans`, `JunkExecutor` |
+| Uninstall by window, directory, or file; Uninstall from directory | Missing. | see "Toolbar" |
+| Troubleshoot uninstallation problems, Start Disk Cleanup, Install .NET 3.5, Open "Programs and Features", Open "System Recovery" | Missing. Each starts a Windows tool. | `SafeLauncher` pattern with a fixed full path |
+| Create a new restore point | Partial. An option of the uninstall flow. No separate command. | `Klocman.IO.SysRestore` through `IRestorePoints` |
+| Settings | Partial. See "Settings". | |
+
+## Windows features and Store apps
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Store apps in the list | Done. Switch, chip, text badge. | `StoreAppFactory`, `StoreAppScan` |
+| Store app removal: this user, all users, deprovision | Done in the uninstall flow. | `StoreApps.RemovalPlanner.Plan`, `StoreAppFactory.SetRemovalScope` |
+| Store app scan options: all users, components | Missing. The engine defaults apply. | `UninstallToolsGlobalConfig.ScanStoreAppsAllUsers`, `ScanStoreAppComponents` |
+| Windows features in the list, and their removal | Partial. The scan uses the engine defaults, which include Windows features. The window has no switch, no text badge and no test for them. | `WindowsFeatureFactory`, `UninstallToolsGlobalConfig.ScanWinFeatures` |
+| Windows updates in the list | Partial. See "Filters". | `WindowsUpdateFactory` |
+
+## Uninstall flow and advanced uninstall options
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Confirmation of the list before the run | Done. | `UninstallTargets.InitialStatus` |
+| Simulate | Done (option of the flow, not saved). | `BulkUninstallConfiguration.Simulate` |
+| Create a restore point | Done. Where Windows refuses the restore point, nothing starts. The Windows Forms window asks the user. | `Klocman.IO.SysRestore` |
+| Check for running programs before the uninstall | Done. | `ProcessPathFilter`, `RunningProcessCheck` |
+| Check for running programs before leftovers are deleted | Done. The filters are the selected files and folders, the rule of `CheckForRunningProcessesBeforeCleanup`. The check has no switch. | `ProcessPathFilter`, `FileSystemJunk.Path` |
+| Stop the running programs | Done. The window lists the programs, asks, and stops only programs of its last check, each by process number, file and start time. A program in the Windows folder, a program that only loaded a file from the folder, the Steam client and the program itself are never stopped. The Windows Forms control also stops the child processes of a program. The Avalonia window does not: it stops only what it listed. | `Klocman.Extensions.ProcessExtensions.Kill` (the call of `ProcessWaiterControl`), `ProcessPathFilter` |
+| Administrator rights | Done in another form. The Windows Forms program always starts with administrator rights (its manifest). The Avalonia program starts without them, opens the flow for a simulation only, and offers "Restart as administrator" with a question first. | no Windows Forms code exists for a restart; `ElevatedStarter` |
+| Run commands before and after the uninstall | Done (option of the flow, not saved). | `ExternalCommands.ResolveFile` |
+| Progress with a status for each application, skip, cancel | Partial. Cancel is there. "Skip" of one application and "Run now" are missing. | `BulkUninstallTask`, `BulkUninstallEntry` |
+| Concurrent uninstallers: on or off, maximum count, one loud at a time, collision protection | Missing. The engine defaults apply. | `BulkUninstallConfiguration`, `UninstallConcurrency*` settings |
+| Intelligent uninstaller sorting | Missing. | `AppUninstaller.SortIntelligently` (must move) |
+| Quiet: retry a failed uninstaller once, stop a stuck uninstaller | Done as fixed values (both on). No setting. | `BulkUninstallConfiguration` |
+| Quiet: automation of loud uninstallers, automation daemon | Missing. | `QuietAutomatization`, `QuietUseDaemon` settings; `UninstallerAutomatizer` project |
+| Prevent shutdown during an uninstall | Missing. | `UninstallPreventShutdown` setting; Windows Forms code |
+| Close the progress window automatically | Missing. The results step always shows. | none |
+| Disable the protection of entries | Missing on purpose. Protection is always on. | `AdvancedDisableProtection` setting |
+| Winget: prefer for portable applications, accept source agreements | Missing. The engine defaults apply. | `WingetPreferForPortable`, `WingetAcceptSourceAgreements` |
+
+## Junk (leftover) scan options
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Leftover scan after an uninstall | Done. Only for a completed and verified uninstall (the rule of the console). | `JunkManager.FindJunk`, `UninstallVerifier.UninstalledEntries` |
+| Items grouped by confidence, selection by confidence | Done. Good and Very good are selected at the start. | `JunkExecutor.Scan`, `ConfidenceLevel` |
+| Registry backup before the removal | Done. Always on, to `%LOCALAPPDATA%\BCU\leftover-backup`. The settings "ask", "always", "never" and the choice of the folder are missing. | `JunkExecutor.Run`; `BackupLeftovers`, `BackupLeftoversDirectory` settings |
+| Show all items of bad confidence | Done in another form: Bad and Unknown items are always shown and are never deleted. | `MessagesShowAllBadJunk` |
+| Open the item in Explorer or Regedit, copy its path, item details | Missing. | `SafeLauncher`, `RegistryTools.OpenRegKeyInRegedit`, `IJunkResult.Open` |
+| Export the list of items | Missing. | `IJunkResult.GetDisplayName` |
+| Leftover scan without an uninstall ("Clean up Program Files") | Missing. | `ProgramFilesOrphans` |
+
+## Settings
+
+The Windows Forms settings are in the settings sidebar and in the Settings window (tabs: General, Interface, Uninstallation, Application detection, Folders, External, Miscellaneous).
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Window size and state | Done. The position is not saved. | `ISettingsStore` |
+| Theme | Done. | none |
+| List filters and sort order | Done. | `ISettingsStore` |
+| Language | Missing. The texts are English. | `Strings.<language>.resx` files |
+| Messages: restore points, remove leftovers, loud uninstallers (ask, always, never) | Missing. The flow asks each time with its own steps. | `MessagesRestorePoints`, `MessagesRemoveJunk`, `MessagesAskRemoveLoudItems` |
+| Uninstallation tab | Missing. See "Uninstall flow". | |
+| Application detection: scan registry, drives, predefined; Steam, Oculus, Chocolatey, Scoop, winget, Store apps, Windows features, Windows updates | Missing. The engine defaults apply. | `UninstallToolsGlobalConfig` scan values, `Sources` of the console |
+| Folders: custom program folders, excluded folders, automatic detection, removable drives | Missing. | `UninstallToolsGlobalConfig.CustomProgramFiles`, `AutoDetectCustomProgramFiles` |
+| Caches: certificates, application information | Missing. The engine defaults apply. | `ApplicationUninstallerFactoryCache`, `CacheCertificates`, `CacheAppInfo` |
+| External commands (saved) | Missing on purpose. A command is typed for one run and is never read from a file. | `ExternalCommands` |
+| Miscellaneous: update check, statistics, ratings, search engine, colorblind mode, DPI | Missing. The update check, the statistics and the ratings contact a server and are not planned. | Windows Forms project code |
+| Reset settings | Missing. | `ISettingsStore` |
+| Setup wizard on the first start | Missing. | none |
+
+## Help menu
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Open help, About | Missing. | `doc/BCU_manual.html`, assembly version |
+| Check for updates, Submit feedback, Uninstall BCUninstaller, debug window | Missing. | Windows Forms project code |
+
+## Command line arguments
+
+| Program | Arguments |
+|---|---|
+| Windows Forms window (`BCUninstaller.exe`) | One argument: the path of a `.bcul` uninstall list, which the window loads as its filter (`StartupArgumentTools`). |
+| Avalonia window (`BCU.Avalonia.exe`) | `--sample-data`: the fixed sample list and services that change nothing. No other argument. The restart with administrator rights passes no argument. |
+| Console (`BCU-console.exe`) | The complete command line: `list`, `uninstall`, `junk scan`, `junk remove`, `export`. See `doc/console.md`. The console is the supported interface for scripts. |
+
+| Windows Forms | Avalonia | Reuse |
+|---|---|---|
+| Load a `.bcul` list from the command line | Missing. | `UninstallList`, `StartupArgumentTools` (Windows Forms project) |
+
+## What this change added
+
+| Feature | Where |
+|---|---|
+| Check for running programs before leftovers are deleted | `IUninstallService.FindLeftoverProcessesAsync` |
+| Stop of the listed programs, with a question first | `IUninstallService.StopProcessesAsync`, `ProcessStopper` |
+| Restart with administrator rights, with a question first | `IUninstallService.CanRestartElevated`, `RestartElevated`, `ElevatedStarter` |
+| Export of the list to JSON or CSV | `IApplicationTools.Export`, `ListCsv` |
+| Copy details | `ApplicationRowViewModel.DetailsText` |
+| Open install folder, open registry key | `IApplicationTools`, `SafeLauncher` |
+| Sort by a column header, reverse order, sort by certificate and version | `ColumnHeaderViewModel`, `VersionTextComparer` |
+
+## Cheapest missing features that only read
+
+These need no change of the computer and no new engine code. They are the next candidates.
+
+1. Invert selection.
+2. Copy of one value (name, registry path, uninstall command).
+3. Open the uninstaller folder and the source folder with `SafeLauncher`.
+4. More columns (uninstaller kind, 64bit, startup, install location) with a column chooser.
+5. Quick filter presets (only system components, only started automatically).
+6. An About text with the version.

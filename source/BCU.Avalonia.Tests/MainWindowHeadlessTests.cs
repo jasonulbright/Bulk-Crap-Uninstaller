@@ -31,7 +31,7 @@ namespace BCU.AvaloniaUI.Tests
     ///     XAML that compiles but fails when it loads: a missing resource, a wrong selector or a bad path geometry.
     /// </summary>
     [TestClass]
-    public class MainWindowHeadlessTests
+    public partial class MainWindowHeadlessTests
     {
         private static HeadlessUnitTestSession? _session;
 

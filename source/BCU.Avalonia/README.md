@@ -2,17 +2,18 @@
 
 The Avalonia user interface of Bulk Crap Uninstaller. It is a work in progress on the `feature/avalonia-ui` branch. The Windows Forms application stays the supported user interface.
 
-The design is in `doc/design/avalonia-main-window/`.
+The design is in `doc/design/avalonia-main-window/`. The comparison with the Windows Forms main window, feature by feature, is in `doc/design/avalonia-parity.md`.
 
 ## What it does now
 
 - Shows the installed applications in one window: search, quick filters by certificate state, "Show in list" switches, a details pane.
 - Reads the list from the `UninstallTools` engine. It only reads.
 - Has a light, a dark and a system theme, and a Mica or solid window background. Mica needs Windows 11. The window uses the solid background when the system has no Mica.
-- Sorts the list by name, publisher, size or install date.
+- Sorts the list by name, publisher, certificate, version, install date or size. A column name sorts by its column. See "Sort".
+- Exports the list to a JSON or CSV file, copies the details of an application, and opens its install folder or its registry key. See "List tools".
 - Shows a size map in place of the list. See "Size map".
 - Keeps the theme, the window background, the filters, the sort order, the size map switch and the window size between runs. See "Saved settings".
-- Uninstalls the checked applications and removes their leftovers, with a simulation, a restore point, a check for running programs, the removal scope of Store apps, and commands before and after the uninstall. See "Uninstall".
+- Uninstalls the checked applications and removes their leftovers, with a simulation, a restore point, a check for running programs with a stop on request, the removal scope of Store apps, and commands before and after the uninstall. See "Uninstall".
 
 The uninstall code was not run against real applications. The tests use a fake service, or the engine service with every access to the system replaced. Check it on a test machine before any use.
 
@@ -21,22 +22,57 @@ The uninstall code was not run against real applications. The tests use a fake s
 | Folder | Content |
 |---|---|
 | `Models` | `ApplicationInfo`, the data of one application as the window shows it. `AppSettings`, the saved settings. `UninstallOptions` and the other data of an uninstall. No reference to the engine. |
-| `Services` | `IApplicationSource` and its two implementations. `EngineApplicationSource` calls the engine. `FakeApplicationSource` returns a fixed list for the designer, the tests and the sample data switch. `IUninstallService` and its two implementations: `EngineUninstallService` calls the engine, `FakeUninstallService` acts out an uninstall and changes nothing. `EngineSession` holds the applications of the last scan for both engine services. `EngineSeams` holds the parts of the uninstall service that reach the system outside the uninstall task: restore points, external commands, the process list. `ISettingsStore` and its two implementations: `JsonSettingsStore` reads and writes the settings file, `InMemorySettingsStore` keeps the settings for one run. |
+| `Services` | `IApplicationSource` and its two implementations. `EngineApplicationSource` calls the engine. `FakeApplicationSource` returns a fixed list for the designer, the tests and the sample data switch. `IUninstallService` and its two implementations: `EngineUninstallService` calls the engine, `FakeUninstallService` acts out an uninstall and changes nothing. `EngineSession` holds the applications of the last scan for both engine services. `EngineSeams` holds the parts of the uninstall service that reach the system outside the uninstall task: restore points, external commands, the process list, the stop of a program and the start with administrator rights. `IApplicationTools` and its two implementations: `EngineApplicationTools` writes the export and starts the file manager and Registry Editor, `FakeApplicationTools` records the requests and does nothing. `SafeLauncher` checks a folder and a registry path before anything starts. `ToolSeams` holds the file write and the two starts. `ISettingsStore` and its two implementations: `JsonSettingsStore` reads and writes the settings file, `InMemorySettingsStore` keeps the settings for one run. |
 | `ViewModels` | The logic of the window: filters, groups, selection, status texts, and the uninstall flow (`UninstallFlowViewModel`). No Avalonia types. |
 | `Views` | The XAML of the window and the code that applies the theme, the window material and the saved window size. `FractionPanel` gives a bar of the size map its length. |
 | `Properties` | `Strings.resx`, all texts of the user interface. |
 
-The user interface reaches the engine only through `IApplicationSource` and `IUninstallService`, and the settings file only through `ISettingsStore`.
+The user interface reaches the engine only through `IApplicationSource`, `IUninstallService` and `IApplicationTools`, and the settings file only through `ISettingsStore`.
 
 ## Saved settings
 
-The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the window background, the quick filter, the "Show in list" switches, the sort order, the size map switch, the window size and the maximized state. Each change is saved at once. The window size is saved when the window closes.
+The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the window background, the quick filter, the "Show in list" switches, the sort order and its direction, the size map switch, the window size and the maximized state. Each change is saved at once. The window size is saved when the window closes.
 
 - A file that is missing, damaged, not readable or larger than 64 KiB gives the defaults. A value that is out of range gives the default of that value.
 - A save that fails does not stop the program. The settings then stay for this run only.
 - The file holds no search text, no uninstall option and no command. A command runs with the rights of the program, so it is never read from a file.
 - `--sample-data` uses `InMemorySettingsStore`: it reads and writes no file.
 - The position of the window is not saved.
+
+## Sort
+
+The "Sort by" box of the "List view" pane and the column names above the list set the same value.
+
+- A column name is a button. The first use sorts by the column. A second use turns the order around. The button shows a mark, and its accessible name says the state as text ("Size, sorted, highest first").
+- Name, publisher, certificate and version start with the lowest value. Size and install date start with the highest value. "Reverse order" turns the order around.
+- An application with no size, no install date or no version is last in both directions.
+- Version compares the parts of the text as numbers where both are numbers, so 2.10 is after 2.5.
+- Groups by first letter are shown for the order by name only.
+
+## List tools
+
+These commands only read. They are in the command bar, in the details pane and in the menu of the list (right click, or the menu key).
+
+| Command | What it does |
+|---|---|
+| Export | Writes the checked applications to a file. When none is checked, it writes the applications that the list shows. The save dialog of the system gives the file. A file name that ends in `.csv` gives CSV, any other name gives JSON. |
+| Copy details | Copies the values of the details pane as text, one line for each value. |
+| Open install folder | Shows the install folder in File Explorer. |
+| Open registry key | Shows the uninstall registry key in Registry Editor. |
+
+Export:
+
+- The JSON text is the text of `ApplicationEntrySerializer.SerializeApplicationEntriesToJson`, the writer of the console command `export <file> /F=json`. The file is UTF-8 without a byte order mark.
+- The CSV file has the same fields in the same order (`ApplicationEntrySerializer.ToJsonModel`), one line for each application, UTF-8 with a byte order mark, lines that end with CR LF.
+- A CSV cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets an apostrophe in front, so a spreadsheet program does not read a name from the registry as a formula. A number stays a number.
+- The export takes each application from the last scan by its id. An application that is not in the last scan is not written, and the status line gives the count.
+
+Open:
+
+- The folder and the registry path come from the entry of the last scan, not from the text of the row.
+- A folder is opened only when it is a full path on a drive letter and it exists. A network path (`\\server\share`), a device path (`\\?\`), a relative path, a shell name and a text with a quote or a control character are refused. The Windows Forms window opens a network path. `explorer.exe` is started by its full path in the Windows folder, without the shell, with the folder as its one argument in quotes.
+- A registry path is opened only when it is below one of the five registry roots (`HKEY_LOCAL_MACHINE` and the others) and has at most 1024 characters. `RegistryTools.OpenRegKeyInRegedit` of the engine opens it, the code of the Windows Forms window. That code writes the path to the `LastKey` value of Registry Editor for the current user and starts `regedit.exe`. Registry Editor needs administrator rights, so the command reports an error when the program runs without them.
+- `--sample-data` uses `FakeApplicationTools`: no file is written and no program starts. The status line says so for an export.
 
 ## Size map
 
@@ -67,7 +103,7 @@ The options are in the confirmation step. They return to their defaults each tim
 |---|---|---|
 | Simulate | Off | Runs the simulation of the engine, the same as the console switch `/N` (`BulkUninstallConfiguration.Simulate`). No uninstaller starts, no restore point is made and no command runs. The results name what a real run does. The leftovers step is a preview: it scans for the applications of the simulation, selects nothing and deletes nothing, and the service refuses a removal. A simulation needs no administrator rights. |
 | Create a restore point | Off | Uses `Klocman.IO.SysRestore`, the code that the Windows Forms window uses. The restore point starts before the commands and the uninstall, and ends after the commands that follow the uninstall. When system restore is not available or Windows refuses the restore point, nothing starts: each application is reported as Skipped with the reason. The Windows Forms window asks the user in this case. That code sets the Windows value `SystemRestorePointCreationFrequency` to 3 minutes, the value of the Windows Forms window. |
-| Check for running programs | On | Before the start, lists the programs that run from the install folder or the uninstaller folder of an application that the plan runs, and the programs that loaded a file from these folders. The filter rules are `ProcessPathFilter` of the engine. The window lists the programs and does not start until the user closes them and starts again, or checks the confirmation line. The window never stops a program. |
+| Check for running programs | On | Before the start, lists the programs that run from the install folder or the uninstaller folder of an application that the plan runs, and the programs that loaded a file from these folders. The filter rules are `ProcessPathFilter` of the engine. The window lists the programs and does not start until the user closes them and starts again, lets the window stop them (see "Running programs"), or checks the confirmation line. |
 | Store removal scope | This user | Shown when a Store app is selected. "This user" or "All users", and with "All users" the choice to deprovision. `StoreApps.RemovalPlanner.Plan` decides for each Store app with the package records of the scan. An app that the planner refuses for the scope is shown as Skipped with the reason and is not run. `StoreAppFactory.SetRemovalScope` writes the scope into the command of the app when the run starts. |
 | Commands | Off | One command for each line, before and after the uninstall. The program of a command is found with `ExternalCommands.ResolveFile`, the rule of the Windows Forms window: a full path, or a name in the system folders or a full path entry of PATH. The current folder is never searched. A command that fails gets a note and the run continues, as in the Windows Forms window. A cancel while a command before the uninstall runs starts no uninstaller. The commands after the uninstall do not run after a cancel or when an uninstaller still runs. A command is never stopped. |
 
@@ -89,18 +125,50 @@ The results step lists notes: the restore point, each command, and what a simula
 | Leftover scan | `JunkManager.FindJunk` with the complete list of installed applications, then `JunkExecutor.Scan` to mark the protected items. No leftovers are offered when a source of installed applications failed (`JunkExecutor.IncompleteScanProblem`). |
 | Leftover removal | `JunkExecutor.Run` on the selected items at or above the confidence Questionable, with the guards for installed applications and system folders, a backup of registry items to `%LOCALAPPDATA%\BCU\leftover-backup`, and files to the Recycle Bin. |
 
+### Running programs
+
+The check runs at two places:
+
+- Before the uninstall, when "Check for running programs" is on: the programs in the install folder or the uninstaller folder of an application that the plan runs.
+- Before leftovers are deleted, always: the programs in the selected leftover files and folders. This is the rule of the Windows Forms window (`CheckForRunningProcessesBeforeCleanup`). A preview after a simulation runs no check.
+
+A warning lists each program with its name, its process number and its file. A program that is never stopped has a note in its line. "Stop these programs" is offered only when the list has a program that can be stopped, and the question counts only those. The user then has three choices: close the programs and start again, check the confirmation line and continue, or use "Stop these programs".
+
+"Stop these programs":
+
+1. The window asks first. The question gives the count, and the list of programs stays above it. Nothing stops before the answer "Stop the programs".
+2. The service stops only a program that its last check listed. It compares the process number, the file and the start time with the list, so a text from another place cannot name a program.
+3. Before the stop, the program is opened by its process number and compared again: the same file and the same start time. Windows gives the number of a program that ended to a new program. A number that now belongs to another program is not stopped. No program is found by its name.
+4. Never stopped: the program itself, a program in the Windows folder (this includes `System32`, `SysWOW64` and `explorer.exe`), a program that only loaded a file from the folder (for example File Explorer with a shell extension), a program whose start time is not known, and the Steam client (the rule of the Windows Forms window, which needs the client to remove a Steam application).
+5. The stop is `Process.Kill` through `Klocman.Extensions.ProcessExtensions.Kill`, the call of the Windows Forms control `ProcessWaiterControl`. It does not stop the child processes. The program gets 5 seconds to end.
+6. The check runs again. A program that still runs stays in the list with the reason. The uninstall or the removal does not start by itself: the user starts it.
+
+A stop is not offered for a simulation or a preview. The service refuses a stop without administrator rights.
+
+The Windows Forms control stops all listed programs with their child processes after one click, without a second question. The Avalonia window asks first and stops only what it listed.
+
+### Administrator rights
+
 An uninstall needs administrator rights. The program starts without elevation, so the flow then opens for a simulation only: the simulation switch is on and locked, and the confirmation step gives the reason. The service also refuses a real run without the rights.
+
+"Restart as administrator" is in the confirmation step in this case:
+
+1. The window asks first. The question says that the check marks of the list are not kept.
+2. After "Restart now" the settings are saved. Then the program file is started again with the Windows verb `runas`, which shows the prompt of Windows for administrator rights where the system has one. No argument is passed on.
+3. When the new program started, this window closes. When the start fails or the user answers "No" at the prompt of Windows, the window stays and shows the reason.
+
+The restart is offered only when the process file is the program itself (`BCU.Avalonia.exe`). It is not offered when a host such as `dotnet.exe` runs the program.
+
+The Windows Forms program has no such code: its manifest asks for administrator rights at each start. `ElevatedStarter` in `EngineSeams.cs` is new code.
 
 ### Not built yet
 
-- The check for running programs before leftovers are deleted. The check runs before the uninstall only.
-- Stopping the running programs from the window. The user closes them.
-- A restart of the program with administrator rights from the window.
 - The count of concurrent uninstallers and the other uninstall settings of the Windows Forms window. The engine defaults apply.
 - Saved uninstall options and saved commands.
 - A tree map with nested rectangles, and sizes of single folders. The size map uses the size that the engine gives for each application.
 - Translations. The new texts are in `Strings.resx` in English only.
 - Texts of the engine (errors, refusal reasons, reasons that an uninstall is not verified) are shown as the engine gives them. Some name switches of the console.
+- The other features of the Windows Forms main window. `doc/design/avalonia-parity.md` lists them.
 
 ## Texts
 
@@ -123,7 +191,9 @@ dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj -c Release
 
 The tests need no display. The view model tests use the fake source, the fake uninstall service and the settings store in memory. The window tests load the XAML on the Avalonia headless platform. The settings file tests write only below `%TEMP%\bcu-fixtures\avalonia-settings` and remove the folder afterwards.
 
-The tests of `EngineUninstallService` use entries that the tests make, with uninstall commands of files that do not exist. They replace the restore points, the commands and the process list through `EngineSeams`. A test starts an uninstall task in two ways only: as a simulation of the engine, which starts no process, or with `StopStarting` set before the start, so that the engine skips every waiting entry. No test starts an uninstaller, makes a restore point, runs a command or removes a leftover.
+The tests of `EngineUninstallService` use entries that the tests make, with uninstall commands of files that do not exist. They replace the restore points, the commands, the process list, the stop of a program and the start with administrator rights through `EngineSeams`. A test starts an uninstall task in two ways only: as a simulation of the engine, which starts no process, or with `StopStarting` set before the start, so that the engine skips every waiting entry. No test starts an uninstaller, makes a restore point, runs a command or removes a leftover.
+
+No test stops a program. The tests of `ProcessStopper` pass their own stop action, which only records the call, and use the test process itself as the listed program. No test starts a program with administrator rights, the file manager or Registry Editor: the tests check the start data and replace the start through `EngineSeams` and `ToolSeams`. The export tests write only below `%TEMP%\bcu-fixtures\avalonia4` and remove the folder afterwards.
 
 The workflow `.github/workflows/avalonia.yml` builds both projects for x64 and runs the tests on each push to `feature/avalonia-ui` and on each pull request to it. It publishes nothing.
 

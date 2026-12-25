@@ -19,7 +19,13 @@ namespace BCU.AvaloniaUI.Models
         Size,
 
         /// <summary>The newest install date first. An application with no date comes last.</summary>
-        InstallDate
+        InstallDate,
+
+        /// <summary>By the text of the certificate state.</summary>
+        Certificate,
+
+        /// <summary>The lowest version first. An application with no version comes last.</summary>
+        Version
     }
 
     /// <summary>
@@ -47,6 +53,9 @@ namespace BCU.AvaloniaUI.Models
         public bool ShowStoreApps { get; init; } = true;
         public bool ShowGroups { get; init; } = true;
         public SortOrder Sort { get; init; }
+
+        /// <summary>Turn the order of <see cref="Sort" /> around. An application with no value still comes last.</summary>
+        public bool ReverseSort { get; init; }
         public bool ShowSizeMap { get; init; }
 
         /// <summary>The size of the window when it is not maximized. Null for the size of the design.</summary>

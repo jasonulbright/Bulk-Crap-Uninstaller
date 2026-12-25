@@ -1239,6 +1239,17 @@ namespace BCU.AvaloniaUI.Tests
 
         public string? GetUnavailableReason() => null;
 
+        public Task<IReadOnlyList<RunningProcessInfo>> FindLeftoverProcessesAsync(LeftoverScanResult scan,
+            IReadOnlyList<LeftoverItem> selected, CancellationToken cancellationToken) =>
+            _inner.FindLeftoverProcessesAsync(scan, selected, cancellationToken);
+
+        public Task<IReadOnlyList<ProcessStopResult>> StopProcessesAsync(IReadOnlyList<RunningProcessInfo> processes,
+            CancellationToken cancellationToken) => _inner.StopProcessesAsync(processes, cancellationToken);
+
+        public bool CanRestartElevated() => _inner.CanRestartElevated();
+
+        public ElevationRestartResult RestartElevated() => _inner.RestartElevated();
+
         public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
             _inner.CreatePlan(applications, options);
 
@@ -1297,6 +1308,17 @@ namespace BCU.AvaloniaUI.Tests
 
         public string? GetUnavailableReason() => null;
 
+        public Task<IReadOnlyList<RunningProcessInfo>> FindLeftoverProcessesAsync(LeftoverScanResult scan,
+            IReadOnlyList<LeftoverItem> selected, CancellationToken cancellationToken) =>
+            _inner.FindLeftoverProcessesAsync(scan, selected, cancellationToken);
+
+        public Task<IReadOnlyList<ProcessStopResult>> StopProcessesAsync(IReadOnlyList<RunningProcessInfo> processes,
+            CancellationToken cancellationToken) => _inner.StopProcessesAsync(processes, cancellationToken);
+
+        public bool CanRestartElevated() => _inner.CanRestartElevated();
+
+        public ElevationRestartResult RestartElevated() => _inner.RestartElevated();
+
         public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
             _inner.CreatePlan(applications, options);
 
@@ -1328,6 +1350,17 @@ namespace BCU.AvaloniaUI.Tests
         public bool ScanThrows { get; set; } = true;
 
         public string? GetUnavailableReason() => null;
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindLeftoverProcessesAsync(LeftoverScanResult scan,
+            IReadOnlyList<LeftoverItem> selected, CancellationToken cancellationToken) =>
+            _inner.FindLeftoverProcessesAsync(scan, selected, cancellationToken);
+
+        public Task<IReadOnlyList<ProcessStopResult>> StopProcessesAsync(IReadOnlyList<RunningProcessInfo> processes,
+            CancellationToken cancellationToken) => _inner.StopProcessesAsync(processes, cancellationToken);
+
+        public bool CanRestartElevated() => _inner.CanRestartElevated();
+
+        public ElevationRestartResult RestartElevated() => _inner.RestartElevated();
 
         public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
             _inner.CreatePlan(applications, options);
@@ -1368,6 +1401,17 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         public string? GetUnavailableReason() => null;
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindLeftoverProcessesAsync(LeftoverScanResult scan,
+            IReadOnlyList<LeftoverItem> selected, CancellationToken cancellationToken) =>
+            _inner.FindLeftoverProcessesAsync(scan, selected, cancellationToken);
+
+        public Task<IReadOnlyList<ProcessStopResult>> StopProcessesAsync(IReadOnlyList<RunningProcessInfo> processes,
+            CancellationToken cancellationToken) => _inner.StopProcessesAsync(processes, cancellationToken);
+
+        public bool CanRestartElevated() => _inner.CanRestartElevated();
+
+        public ElevationRestartResult RestartElevated() => _inner.RestartElevated();
 
         public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
             _inner.CreatePlan(applications, options);

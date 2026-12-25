@@ -687,6 +687,17 @@ namespace BCU.AvaloniaUI.Tests
 
         public string? GetUnavailableReason() => null;
 
+        public Task<IReadOnlyList<RunningProcessInfo>> FindLeftoverProcessesAsync(LeftoverScanResult scan,
+            IReadOnlyList<LeftoverItem> selected, CancellationToken cancellationToken) =>
+            Inner.FindLeftoverProcessesAsync(scan, selected, cancellationToken);
+
+        public Task<IReadOnlyList<ProcessStopResult>> StopProcessesAsync(IReadOnlyList<RunningProcessInfo> processes,
+            CancellationToken cancellationToken) => Inner.StopProcessesAsync(processes, cancellationToken);
+
+        public bool CanRestartElevated() => Inner.CanRestartElevated();
+
+        public ElevationRestartResult RestartElevated() => Inner.RestartElevated();
+
         public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options) =>
             Inner.CreatePlan(applications, options);
 

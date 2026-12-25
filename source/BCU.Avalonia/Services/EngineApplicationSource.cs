@@ -135,6 +135,7 @@ namespace BCU.AvaloniaUI.Services
                 InstallLocation = entry.InstallLocation ?? string.Empty,
                 InstallSource = entry.InstallSource ?? string.Empty,
                 UninstallCommand = entry.UninstallString ?? string.Empty,
+                RegistryPath = entry.RegistryPath ?? string.Empty,
                 AboutUrl = entry.AboutUrl ?? string.Empty,
                 Architecture = entry.Is64Bit == MachineType.Unknown ? string.Empty : entry.Is64Bit.ToString(),
                 StartupEntryCount = entry.StartupEntries?.Count() ?? 0

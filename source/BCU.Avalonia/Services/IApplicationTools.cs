@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+using BCU.AvaloniaUI.Models;
+
+namespace BCU.AvaloniaUI.Services
+{
+    public enum ExportFormat
+    {
+        Json = 0,
+        Csv
+    }
+
+    /// <summary>The answer to an export of the list.</summary>
+    /// <param name="Count">The count of the applications that were written.</param>
+    /// <param name="Message">The reason of a failure, or a note about a success. Empty when there is none.</param>
+    public sealed record ExportResult(bool Success, int Count, string Message);
+
+    /// <summary>
+    ///     Actions on the list that change no application: an export of the list, and a look at the folder or
+    ///     the registry key of one application. The user interface reaches the engine and the other programs of
+    ///     Windows for these actions only through this interface.
+    /// </summary>
+    public interface IApplicationTools
+    {
+        /// <summary>Writes the applications to the file. A file that exists is replaced.</summary>
+        ExportResult Export(IReadOnlyList<ApplicationInfo> applications, string file, ExportFormat format);
+
+        /// <summary>True when the application has an install folder that <see cref="OpenInstallFolder" /> accepts.</summary>
+        bool CanOpenInstallFolder(ApplicationInfo application);
+
+        /// <summary>Shows the install folder of the application in the file manager of Windows.</summary>
+        /// <returns>Null when the file manager started. The reason when it did not.</returns>
+        string? OpenInstallFolder(ApplicationInfo application);
+
+        /// <summary>True when the application has a registry key that <see cref="OpenRegistryKey" /> accepts.</summary>
+        bool CanOpenRegistryKey(ApplicationInfo application);
+
+        /// <summary>Shows the uninstall registry key of the application in the registry editor of Windows.</summary>
+        /// <returns>Null when the registry editor started. The reason when it did not.</returns>
+        string? OpenRegistryKey(ApplicationInfo application);
+    }
+}
