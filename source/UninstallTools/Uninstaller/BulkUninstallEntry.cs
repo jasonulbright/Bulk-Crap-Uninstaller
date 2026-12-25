@@ -440,6 +440,20 @@ namespace UninstallTools.Uninstaller
         /// <summary>Exit code of the folder delete helper when one or more items are left.</summary>
         internal const int SimpleDeleteFailedCode = 161;
 
+        /// <summary>
+        /// True when a non-zero exit code is the success code of the entry's own uninstaller: 19 from the installer
+        /// of Chromium. False when winget ran the uninstall, because the code is then the code of winget, and for
+        /// a code that has a general meaning (restart needed, stopped by the user).
+        /// </summary>
+        internal static bool IsSuccessCodeOfOwnUninstaller(ApplicationUninstallerEntry entry, int exitCode, bool wingetRan)
+        {
+            if (wingetRan || entry == null || exitCode == TerminatedByUser || GetRestartNote(exitCode) != null)
+                return false;
+
+            return exitCode == Factory.InfoAdders.PredefinedAppQuietUninstallStringGenerator.ChromiumUninstallSuccessful
+                   && Factory.InfoAdders.PredefinedAppQuietUninstallStringGenerator.IsChromiumUninstallCommand(entry.UninstallString);
+        }
+
         // The status text holds this many items. FailedItems holds all of them.
         internal const int ShownFailedItems = 5;
 
@@ -595,8 +609,8 @@ namespace UninstallTools.Uninstaller
                         {
                             // The exit code of winget comes first. The rules for the kind of the entry describe
                             // the entry's own uninstaller, which did not run here.
-                            if (exitVar != TerminatedByUser &&
-                                (usedWinget || (UninstallerEntry.UninstallerKind == UninstallerType.Winget && !_skipWinget)))
+                            var wingetRan = usedWinget || (UninstallerEntry.UninstallerKind == UninstallerType.Winget && !_skipWinget);
+                            if (exitVar != TerminatedByUser && wingetRan)
                             {
                                 if (WingetExitCodes.IsSuccess(exitVar))
                                 {
@@ -671,8 +685,7 @@ namespace UninstallTools.Uninstaller
                                 // 1 - Installation aborted by user (cancel button)
                                 _skipLevel = SkipCurrentLevel.Skip;
                             }
-                            else if (exitVar == Factory.InfoAdders.PredefinedAppQuietUninstallStringGenerator.ChromiumUninstallSuccessful &&
-                                     Factory.InfoAdders.PredefinedAppQuietUninstallStringGenerator.IsChromiumUninstallCommand(UninstallerEntry.UninstallString))
+                            else if (IsSuccessCodeOfOwnUninstaller(UninstallerEntry, exitVar, wingetRan))
                             {
                                 // The installer of Chromium returns 19 (UNINSTALL_SUCCESSFUL) after a good uninstall
                             }
