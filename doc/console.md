@@ -203,6 +203,12 @@ An item that is gone when its turn comes is not a failure, and a link to a folde
 
 `/U` without `/Q` still starts the own dialogs of an uninstaller. They can wait without end when nobody can answer them, for example in session 0. Use `/Q` for unattended runs.
 
+### Uninstallers that end with no result
+Two cases are reported as `Failed`, with the reason in `Error`. They count as a failed uninstaller for the exit code (2 or 3).
+
+- **An MSI package that Windows Installer did not remove.** `msiexec /X` returns the exit code 0 when a check of the package skips the removal, for example for an MSI package that an installed bundle still needs (a package of a .NET runtime bundle). BCU reads the list of installed MSI products after the run. When the product is still in the list, the status is `Failed` and the error says that the product is still installed. When the list cannot be read, the uninstall key of the entry decides. Uninstall the product that needs the package (the bundle) first. This applies to the BCU window also.
+- **An uninstaller that waits for the application to close.** A quiet uninstaller can wait without end while the application runs. The quiet uninstallers of Opera and Opera Air do that while a browser window or a background process of the browser is open. BCU stops an uninstaller that did no work for the time of the stall limit, and the error is `Uninstaller timed out`. When programs from the install folder of the application ran before the uninstaller started and still run, the error names them: `Uninstaller timed out. The application is still running from "<folder>": opera.exe (16 processes). Close the application and run the uninstall again.` BCU stops only the uninstaller and the processes that the uninstaller started. It does not stop the processes of the application, and it finds them by the folder of their program file, not by their name. Close the application, or end its processes, then run the uninstall again. A program that was started as another user can be missing from the list when BCU cannot read its path.
+
 ## Dry run
 `/N` or `--dry-run` runs the whole command in simulation. It scans, selects and prints which applications would be uninstalled and the command each one would run. With `/J` it also lists the leftovers that would be removed. Nothing is uninstalled and nothing is deleted. It needs no administrator rights.
 
