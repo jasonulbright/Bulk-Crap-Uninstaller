@@ -124,6 +124,8 @@ After the uninstall, BCU offers the folder `%LocalAppData%\<App>` as a leftover 
 
 A registered quiet command that names a different folder than the uninstall command stops the rule.
 
+Squirrel also writes the folder as the install location of the entry, so the install location scanner finds the same folder. For an entry of the kind `Squirrel` that scanner applies the conditions above too. When one of them fails, neither scanner offers the folder, and nothing is listed for a Squirrel application that is still installed. When they pass, the folder is listed once, by the Squirrel rule, with one explicit connection (4 points, `Good`). An install location inside the folder, for example `app-<version>`, is listed as its own item under the same conditions. An install location outside the folder is not offered. Other scanners that find the same folder, for example by a name match, add their points to the item, so the level can be higher than `Good`.
+
 ## The leftover window
 After an uninstall BCU offers to search for leftovers and shows the window.
 

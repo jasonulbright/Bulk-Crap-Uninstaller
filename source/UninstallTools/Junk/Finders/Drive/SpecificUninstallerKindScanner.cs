@@ -49,15 +49,11 @@ namespace UninstallTools.Junk.Finders.Drive
                 yield break;
             }
 
-            var squirrelFolder = SquirrelApplicationFolder.GetOwnedFolder(target, TrustEnvironment ?? InstallLocationTrustEnvironment.Current, LocalAppData);
-            if (squirrelFolder != null)
+            if (target.UninstallerKind == UninstallerType.Squirrel)
             {
-                // While the uninstall key exists the folder holds the application
-                if (target.IsStillPresent() || UninstallerFolderOwnership.IsUsedByOtherEntry(target, squirrelFolder, AllUninstallers))
-                    yield break;
-
-                // A junction or symbolic link leads to the files of something else
-                if (!SquirrelApplicationFolder.IsRealFolder(squirrelFolder) || SquirrelApplicationFolder.HoldsAnotherApplication(squirrelFolder))
+                var squirrelFolder = SquirrelApplicationFolder.GetOfferableFolder(target,
+                    TrustEnvironment ?? InstallLocationTrustEnvironment.Current, LocalAppData, AllUninstallers);
+                if (squirrelFolder == null)
                     yield break;
 
                 var squirrelJunk = GetJunkNodeFromLocation(GetOtherInstallLocations(target), squirrelFolder, target);

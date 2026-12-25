@@ -10,6 +10,7 @@ using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders;
 using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Uninstaller;
 
@@ -85,6 +86,107 @@ namespace BulkCrapUninstallerTests.Junk
             var scanner = new SpecificUninstallerKindScanner { TrustEnvironment = _env, LocalAppData = _local };
             scanner.Setup(new[] { target }.Concat(others).ToList());
             return JunkManager.CleanUpResults(scanner.FindJunk(target).ToList(), _ => 0, _env).ToList();
+        }
+
+        /// <summary>
+        /// The scan of both scanners that can offer the folder, merged as a real scan merges them. Squirrel writes
+        /// the folder of the application as the install location, so the install location scanner sees it too.
+        /// </summary>
+        private List<IJunkResult> ScanWithInstallLocation(ApplicationUninstallerEntry target, params ApplicationUninstallerEntry[] others)
+        {
+            target.InstallLocation ??= _appFolder;
+            var all = new[] { target }.Concat(others).ToList();
+            InstallLocationTrustClassifier.Prepare(all, all);
+            var results = new List<IJunkResult>();
+            foreach (var scanner in new JunkCreatorBase[]
+                     {
+                         new InstallLocationScanner { TrustEnvironment = _env, LocalAppData = _local },
+                         new SpecificUninstallerKindScanner { TrustEnvironment = _env, LocalAppData = _local }
+                     })
+            {
+                scanner.Setup(all);
+                results.AddRange(scanner.FindJunk(target));
+            }
+
+            return JunkManager.CleanUpResults(results, _ => 0, _env).ToList();
+        }
+
+        [TestMethod]
+        public void WithInstallLocation_TheFolderIsOfferedOnce_AndIsGood()
+        {
+            var result = (FileSystemJunk)ScanWithInstallLocation(App()).Single();
+
+            Assert.AreEqual(_appFolder, result.Path.FullName);
+            Assert.AreEqual(1, result.Confidence.ConfidenceParts.Count(x => x == ConfidenceRecords.ExplicitConnection));
+            Assert.AreEqual(ConfidenceLevel.Good, result.Confidence.GetConfidence());
+        }
+
+        [TestMethod]
+        public void WithInstallLocation_FolderThatIsAJunction_IsNotOffered()
+        {
+            Directory.Delete(_appFolder, true);
+            CreateJunction(_appFolder, _siblingFolder);
+
+            Assert.AreEqual(0, ScanWithInstallLocation(App()).Count);
+        }
+
+        [TestMethod]
+        public void WithInstallLocation_FolderThatHoldsAnotherSquirrelApplication_IsNotOffered()
+        {
+            var other = Path.Combine(_appFolder, "OtherChat");
+            Directory.CreateDirectory(other);
+            File.WriteAllText(Path.Combine(other, "Update.exe"), "x");
+
+            Assert.AreEqual(0, ScanWithInstallLocation(App()).Count);
+        }
+
+        [TestMethod]
+        public void WithInstallLocation_ApplicationThatIsStillInstalled_GetsNothing()
+        {
+            Assert.AreEqual(0, ScanWithInstallLocation(App(registryPath: ExistingRegistryPath)).Count);
+        }
+
+        [TestMethod]
+        public void WithInstallLocation_FolderThatAnotherEntryUses_GetsNothing()
+        {
+            var inside = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Example Plugin", RegistryPath = ExistingRegistryPath,
+                InstallLocation = Path.Combine(_appFolder, "plugin")
+            };
+
+            Assert.AreEqual(0, ScanWithInstallLocation(App(), inside).Count);
+        }
+
+        [TestMethod]
+        public void WithInstallLocation_VersionFolderAsInstallLocation_IsOfferedOnlyWhenTheChecksPass()
+        {
+            var version = Path.Combine(_appFolder, "app-1.2.3");
+            Directory.CreateDirectory(version);
+            var target = App();
+            target.InstallLocation = version;
+
+            var paths = ScanWithInstallLocation(target).Cast<FileSystemJunk>().Select(x => x.Path.FullName).ToList();
+            CollectionAssert.Contains(paths, _appFolder);
+            Assert.IsTrue(paths.All(x => x == _appFolder || x == version));
+
+            var other = Path.Combine(_appFolder, "OtherChat");
+            Directory.CreateDirectory(other);
+            File.WriteAllText(Path.Combine(other, "Update.exe"), "x");
+            var second = App();
+            second.InstallLocation = version;
+            Assert.AreEqual(0, ScanWithInstallLocation(second).Count);
+        }
+
+        [TestMethod]
+        public void WithInstallLocation_OutsideTheFolderOfTheCommand_IsNotOffered()
+        {
+            var target = App();
+            target.InstallLocation = _siblingFolder;
+
+            var paths = ScanWithInstallLocation(target).Cast<FileSystemJunk>().Select(x => x.Path.FullName).ToList();
+
+            CollectionAssert.DoesNotContain(paths, _siblingFolder);
         }
 
         [TestMethod]

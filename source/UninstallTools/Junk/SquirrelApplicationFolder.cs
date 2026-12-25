@@ -64,6 +64,27 @@ namespace UninstallTools.Junk
         }
 
         /// <summary>
+        /// The folder of the application when it can be offered as a leftover, or null: the folder is the
+        /// application's own (see <see cref="GetOwnedFolder" />), the uninstall key is gone, no other entry uses the
+        /// folder, it is a real folder and it holds no other application. Reads the registry and the file system.
+        /// Every scanner that offers a folder of a Squirrel entry asks here, so that no scanner offers what another refuses.
+        /// </summary>
+        internal static string GetOfferableFolder(ApplicationUninstallerEntry entry, InstallLocationTrustEnvironment env,
+            string localAppData, System.Collections.Generic.IEnumerable<ApplicationUninstallerEntry> allEntries)
+        {
+            var folder = GetOwnedFolder(entry, env, localAppData);
+            if (folder == null)
+                return null;
+
+            // While the uninstall key exists the folder holds the application
+            if (entry.IsStillPresent() || UninstallerFolderOwnership.IsUsedByOtherEntry(entry, folder, allEntries))
+                return null;
+
+            // A junction or symbolic link leads to the files of something else
+            return IsRealFolder(folder) && !HoldsAnotherApplication(folder) ? folder : null;
+        }
+
+        /// <summary>
         /// False if the folder is a junction or symbolic link, or the path leads to another place when links are
         /// followed. Such a folder holds the files of something else. Reads the file system.
         /// </summary>
