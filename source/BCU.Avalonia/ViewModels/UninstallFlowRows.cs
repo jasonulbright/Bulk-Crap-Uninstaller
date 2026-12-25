@@ -72,6 +72,17 @@ namespace BCU.AvaloniaUI.ViewModels
             }
         }
 
+        public static string StopOutcome(ProcessStopOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case ProcessStopOutcome.Stopped: return Strings.StopOutcome_Stopped;
+                case ProcessStopOutcome.AlreadyEnded: return Strings.StopOutcome_AlreadyEnded;
+                case ProcessStopOutcome.Refused: return Strings.StopOutcome_Refused;
+                default: return Strings.Outcome_Failed;
+            }
+        }
+
         internal static string Join(params string[] parts)
         {
             return string.Join(", ", parts.Where(x => !string.IsNullOrWhiteSpace(x)));

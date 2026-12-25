@@ -53,6 +53,35 @@ namespace BCU.AvaloniaUI.Services
         /// </summary>
         Task<LeftoverRemovalResult> RemoveLeftoversAsync(LeftoverScanResult scan, IReadOnlyList<LeftoverItem> selected,
             CancellationToken cancellationToken);
+
+        /// <summary>
+        ///     The programs that run from the selected leftover files and folders of <paramref name="scan" />.
+        ///     It only reads and stops no program.
+        /// </summary>
+        Task<IReadOnlyList<RunningProcessInfo>> FindLeftoverProcessesAsync(LeftoverScanResult scan,
+            IReadOnlyList<LeftoverItem> selected, CancellationToken cancellationToken);
+
+        /// <summary>
+        ///     Stops programs that <see cref="FindRunningProcessesAsync" /> or
+        ///     <see cref="FindLeftoverProcessesAsync" /> returned. The caller asks the user first. A program is
+        ///     found by its process number, and it is stopped only when its file and its start time are still the
+        ///     listed ones. A program is never looked up by its name. A program that the service did not list is
+        ///     refused. The result has one entry for each program, in the same order.
+        /// </summary>
+        Task<IReadOnlyList<ProcessStopResult>> StopProcessesAsync(IReadOnlyList<RunningProcessInfo> processes,
+            CancellationToken cancellationToken);
+
+        /// <summary>
+        ///     True when <see cref="RestartElevated" /> can help: the program has no administrator rights and
+        ///     the service can start it again.
+        /// </summary>
+        bool CanRestartElevated();
+
+        /// <summary>
+        ///     Starts the program again with administrator rights. The caller asks the user first and closes
+        ///     this program when the result says that the new one started. Windows can ask the user once more.
+        /// </summary>
+        ElevationRestartResult RestartElevated();
     }
 
     public static class UninstallServiceExtensions

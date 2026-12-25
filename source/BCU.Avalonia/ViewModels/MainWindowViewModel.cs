@@ -32,6 +32,11 @@ namespace BCU.AvaloniaUI.ViewModels
         private readonly IApplicationSource _source;
         private readonly IUninstallService? _uninstallService;
         private readonly ISettingsStore? _settingsStore;
+        private readonly IApplicationTools? _tools;
+        private readonly RelayCommand _exportCommand;
+        private readonly RelayCommand _copyDetailsCommand;
+        private readonly RelayCommand _openInstallFolderCommand;
+        private readonly RelayCommand _openRegistryKeyCommand;
         private readonly RelayCommand _uninstallCommand;
         private readonly RelayCommand _uninstallQuietlyCommand;
         private readonly RelayCommand _reloadCommand;
@@ -64,6 +69,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private ThemeOption _selectedTheme;
         private bool _useMica = true;
         private SortOption _selectedSort;
+        private bool _reverseSort;
         private bool _showSizeMap;
         private IReadOnlyList<SizeBarViewModel> _sizeBars = Array.Empty<SizeBarViewModel>();
         private SizeBarViewModel? _selectedSizeBar;
@@ -74,15 +80,20 @@ namespace BCU.AvaloniaUI.ViewModels
 
         /// <param name="uninstallService">Null for a window that only shows the list. The uninstall commands are then disabled.</param>
         /// <param name="settingsStore">Null for a window that keeps no settings.</param>
+        /// <param name="tools">Null for a window without the export and without the commands that show a folder or a registry key.</param>
         public MainWindowViewModel(IApplicationSource source, IUninstallService? uninstallService = null,
-            ISettingsStore? settingsStore = null)
+            ISettingsStore? settingsStore = null, IApplicationTools? tools = null)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
             _uninstallService = uninstallService;
             _settingsStore = settingsStore;
+            _tools = tools;
             Flow = new UninstallFlowViewModel(uninstallService);
             Flow.StateChanged += OnFlowStateChanged;
             Flow.Closed += OnFlowClosed;
+            // The new program reads the settings file when it starts, so the file is written before it starts
+            Flow.RestartStarting += () => SaveSettings();
+            Flow.RestartStarted += () => CloseRequested?.Invoke();
 
             Chips = new[]
             {
@@ -106,8 +117,18 @@ namespace BCU.AvaloniaUI.ViewModels
                 new SortOption(SortOrder.Name, Strings.Sort_Name),
                 new SortOption(SortOrder.Publisher, Strings.Sort_Publisher),
                 new SortOption(SortOrder.Size, Strings.Sort_Size),
-                new SortOption(SortOrder.InstallDate, Strings.Sort_InstallDate)
+                new SortOption(SortOrder.InstallDate, Strings.Sort_InstallDate),
+                new SortOption(SortOrder.Certificate, Strings.Sort_Certificate),
+                new SortOption(SortOrder.Version, Strings.Sort_Version)
             };
+
+            NameColumn = new ColumnHeaderViewModel(SortOrder.Name, Strings.Column_Name, SortByColumn);
+            PublisherColumn = new ColumnHeaderViewModel(SortOrder.Publisher, Strings.Column_Publisher, SortByColumn);
+            CertificateColumn = new ColumnHeaderViewModel(SortOrder.Certificate, Strings.Column_Certificate, SortByColumn);
+            VersionColumn = new ColumnHeaderViewModel(SortOrder.Version, Strings.Column_Version, SortByColumn);
+            InstalledColumn = new ColumnHeaderViewModel(SortOrder.InstallDate, Strings.Column_Installed, SortByColumn);
+            SizeColumn = new ColumnHeaderViewModel(SortOrder.Size, Strings.Column_Size, SortByColumn);
+            Columns = new[] { NameColumn, PublisherColumn, CertificateColumn, VersionColumn, InstalledColumn, SizeColumn };
 
             // The saved settings are applied before the first list is built, so nothing is saved back here.
             var settings = (settingsStore?.Load() ?? new AppSettings()).Sanitized();
@@ -123,6 +144,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _showStoreApps = settings.ShowStoreApps;
             _showGroups = settings.ShowGroups;
             _selectedSort = SortOptions.First(x => x.Value == settings.Sort);
+            _reverseSort = settings.ReverseSort;
             _showSizeMap = settings.ShowSizeMap;
             _windowWidth = settings.WindowWidth;
             _windowHeight = settings.WindowHeight;
@@ -136,7 +158,174 @@ namespace BCU.AvaloniaUI.ViewModels
             _uninstallCommand = new RelayCommand(() => BeginUninstall(false), CanBeginUninstall);
             _uninstallQuietlyCommand = new RelayCommand(() => BeginUninstall(true), CanBeginUninstall);
 
+            _exportCommand = new RelayCommand(() => _ = ExportAsync(), CanExport);
+            _copyDetailsCommand = new RelayCommand(() => _ = CopyDetailsAsync(), () => _current != null);
+            _openInstallFolderCommand = new RelayCommand(OpenInstallFolder, () => CanOpenInstallFolder);
+            _openRegistryKeyCommand = new RelayCommand(OpenRegistryKey, () => CanOpenRegistryKey);
+
+            UpdateColumns();
             UpdateTexts();
+        }
+
+        /// <summary>Raised when the window must close, for example after the program started again with administrator rights.</summary>
+        public event Action? CloseRequested;
+
+        /// <summary>
+        ///     Asks the user for the file of an export. It returns null when the user cancels. The window sets
+        ///     it. Without it the export does nothing.
+        /// </summary>
+        public Func<Task<string?>>? PickExportFile { get; set; }
+
+        /// <summary>Puts a text on the clipboard. The window sets it.</summary>
+        public Func<string, Task>? CopyText { get; set; }
+
+        public ColumnHeaderViewModel NameColumn { get; }
+        public ColumnHeaderViewModel PublisherColumn { get; }
+        public ColumnHeaderViewModel CertificateColumn { get; }
+        public ColumnHeaderViewModel VersionColumn { get; }
+        public ColumnHeaderViewModel InstalledColumn { get; }
+        public ColumnHeaderViewModel SizeColumn { get; }
+
+        /// <summary>The names of the columns of the list, from left to right.</summary>
+        public IReadOnlyList<ColumnHeaderViewModel> Columns { get; }
+
+        /// <summary>
+        ///     Writes the checked applications to a file that the user picks, or the applications that the list
+        ///     shows when none is checked. The extension .csv gives comma separated text, any other gives JSON.
+        /// </summary>
+        public ICommand ExportCommand => _exportCommand;
+
+        /// <summary>Puts the details of the current application on the clipboard as text.</summary>
+        public ICommand CopyDetailsCommand => _copyDetailsCommand;
+
+        public ICommand OpenInstallFolderCommand => _openInstallFolderCommand;
+        public ICommand OpenRegistryKeyCommand => _openRegistryKeyCommand;
+
+        public bool CanOpenInstallFolder => _tools != null && _current != null && _tools.CanOpenInstallFolder(_current.Info);
+        public bool CanOpenRegistryKey => _tools != null && _current != null && _tools.CanOpenRegistryKey(_current.Info);
+
+        /// <summary>Tooltip of the export button. It says what is written, or why the button is disabled.</summary>
+        public string ExportTooltip
+        {
+            get
+            {
+                if (_tools == null) return Strings.Command_NotAvailableTooltip;
+                var checkedCount = CheckedCount;
+                return checkedCount > 0
+                    ? string.Format(CultureInfo.CurrentCulture, Strings.Export_TooltipChecked, checkedCount)
+                    : string.Format(CultureInfo.CurrentCulture, Strings.Export_TooltipShown, _visibleRows.Count);
+            }
+        }
+
+        /// <summary>The checked applications, or the shown ones when none is checked, in the order of the list.</summary>
+        public IReadOnlyList<ApplicationInfo> ExportTargets()
+        {
+            var checkedRows = _allRows.Where(x => x.IsChecked)
+                .OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+            return (checkedRows.Count > 0 ? checkedRows : _visibleRows).Select(x => x.Info).ToList();
+        }
+
+        private bool CanExport()
+        {
+            return _tools != null && !IsLoading && !Flow.IsOpen && (_visibleRows.Count > 0 || _allRows.Any(x => x.IsChecked));
+        }
+
+        public static ExportFormat FormatOfFile(string file)
+        {
+            return file != null && file.EndsWith(".csv", StringComparison.OrdinalIgnoreCase) ? ExportFormat.Csv : ExportFormat.Json;
+        }
+
+        public async Task ExportAsync()
+        {
+            if (!CanExport() || PickExportFile == null) return;
+
+            var applications = ExportTargets();
+            string? file;
+            try
+            {
+                file = await PickExportFile();
+            }
+            catch (Exception ex)
+            {
+                StatusText = string.Format(CultureInfo.CurrentCulture, Strings.Export_Failed, ex.Message);
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(file)) return;
+
+            ExportResult result;
+            try
+            {
+                result = _tools!.Export(applications, file, FormatOfFile(file));
+            }
+            catch (Exception ex)
+            {
+                result = new ExportResult(false, 0, ex.Message);
+            }
+
+            var culture = CultureInfo.CurrentCulture;
+            var text = result.Success
+                ? string.Format(culture, Strings.Export_Done, result.Count, file)
+                : string.Format(culture, Strings.Export_Failed, result.Message);
+            StatusText = result.Success && !string.IsNullOrEmpty(result.Message) ? text + " " + result.Message : text;
+        }
+
+        public async Task CopyDetailsAsync()
+        {
+            var row = _current;
+            if (row == null || CopyText == null) return;
+
+            try
+            {
+                await CopyText(row.DetailsText());
+                StatusText = string.Format(CultureInfo.CurrentCulture, Strings.Copy_Done, row.Name);
+            }
+            catch (Exception ex)
+            {
+                StatusText = string.Format(CultureInfo.CurrentCulture, Strings.Copy_Failed, ex.Message);
+            }
+        }
+
+        private void OpenInstallFolder()
+        {
+            if (!CanOpenInstallFolder) return;
+            ReportOpen(() => _tools!.OpenInstallFolder(_current!.Info), Strings.Open_FolderDone);
+        }
+
+        private void OpenRegistryKey()
+        {
+            if (!CanOpenRegistryKey) return;
+            ReportOpen(() => _tools!.OpenRegistryKey(_current!.Info), Strings.Open_RegistryKeyDone);
+        }
+
+        private void ReportOpen(Func<string?> open, string doneText)
+        {
+            var name = _current!.Name;
+            string? problem;
+            try
+            {
+                problem = open();
+            }
+            catch (Exception ex)
+            {
+                problem = ex.Message;
+            }
+
+            var culture = CultureInfo.CurrentCulture;
+            StatusText = problem == null
+                ? string.Format(culture, doneText, name)
+                : string.Format(culture, Strings.Open_Failed, name, problem);
+        }
+
+        private void RaiseToolCommands()
+        {
+            _exportCommand.RaiseCanExecuteChanged();
+            _copyDetailsCommand.RaiseCanExecuteChanged();
+            _openInstallFolderCommand.RaiseCanExecuteChanged();
+            _openRegistryKeyCommand.RaiseCanExecuteChanged();
+            OnPropertyChanged(nameof(CanOpenInstallFolder));
+            OnPropertyChanged(nameof(CanOpenRegistryKey));
+            OnPropertyChanged(nameof(ExportTooltip));
         }
 
         public IReadOnlyList<FilterChipViewModel> Chips { get; }
@@ -235,7 +424,49 @@ namespace BCU.AvaloniaUI.ViewModels
             set
             {
                 // A list control sets null while its items change. The order then stays as it is.
-                if (value != null && SetProperty(ref _selectedSort, value)) RebuildAndSave();
+                if (value == null || !SetProperty(ref _selectedSort, value)) return;
+                UpdateColumns();
+                RebuildAndSave();
+            }
+        }
+
+        /// <summary>
+        ///     Turn the order around. The first order of name, publisher, certificate and version has the lowest
+        ///     value first. The first order of size and install date has the highest value first. An application
+        ///     with no value comes last in both orders.
+        /// </summary>
+        public bool ReverseSort
+        {
+            get => _reverseSort;
+            set
+            {
+                if (!SetProperty(ref _reverseSort, value)) return;
+                UpdateColumns();
+                RebuildAndSave();
+            }
+        }
+
+        /// <summary>A column name was used: sort by the column, or turn the order around when the list is sorted by it.</summary>
+        private void SortByColumn(ColumnHeaderViewModel column)
+        {
+            if (_selectedSort.Value == column.Order)
+            {
+                ReverseSort = !_reverseSort;
+                return;
+            }
+
+            // One change of the list for both values
+            _reverseSort = false;
+            OnPropertyChanged(nameof(ReverseSort));
+            SelectedSort = SortOptions.First(x => x.Value == column.Order);
+        }
+
+        private void UpdateColumns()
+        {
+            foreach (var column in Columns)
+            {
+                column.Update(column.Order == _selectedSort.Value,
+                    ColumnHeaderViewModel.StartsAscending(column.Order) != _reverseSort);
             }
         }
 
@@ -327,6 +558,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 ShowStoreApps = _showStoreApps,
                 ShowGroups = _showGroups,
                 Sort = _selectedSort.Value,
+                ReverseSort = _reverseSort,
                 ShowSizeMap = _showSizeMap,
                 WindowWidth = _windowWidth,
                 WindowHeight = _windowHeight,
@@ -363,7 +595,9 @@ namespace BCU.AvaloniaUI.ViewModels
             get => _current;
             private set
             {
-                if (SetProperty(ref _current, value)) OnPropertyChanged(nameof(HasCurrent));
+                if (!SetProperty(ref _current, value)) return;
+                OnPropertyChanged(nameof(HasCurrent));
+                RaiseToolCommands();
             }
         }
 
@@ -379,6 +613,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 OnPropertyChanged(nameof(IsSizeMapEmpty));
                 _reloadCommand.RaiseCanExecuteChanged();
                 RaiseUninstallCommands();
+                RaiseToolCommands();
             }
         }
 
@@ -440,6 +675,7 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             _reloadCommand.RaiseCanExecuteChanged();
             RaiseUninstallCommands();
+            RaiseToolCommands();
         }
 
         private void OnFlowClosed(bool machineChanged)
@@ -594,18 +830,29 @@ namespace BCU.AvaloniaUI.ViewModels
             var sort = _selectedSort.Value;
             var showGroups = _showGroups && sort == SortOrder.Name;
             var byName = StringComparer.CurrentCultureIgnoreCase;
+            var descending = ColumnHeaderViewModel.StartsAscending(sort) == _reverseSort;
 
             // With groups the group is the first sort key. A name such as "(R) Tool" is in group R, but its
             // text sorts before all letters, so a sort by name alone can split a group.
+            // An application with no size, no date or no version comes last in both orders.
             var sorted = (sort switch
                 {
-                    SortOrder.Publisher => visible.OrderBy(x => x.Row.Info.Publisher, byName).ThenBy(x => x.Row.Name, byName),
-                    SortOrder.Size => visible.OrderByDescending(x => x.Row.Info.SizeBytes).ThenBy(x => x.Row.Name, byName),
-                    SortOrder.InstallDate => visible.OrderByDescending(x => x.Row.Info.InstallDate ?? DateTime.MinValue)
+                    SortOrder.Publisher => Ordered(visible, x => x.Row.Info.Publisher, byName, descending)
+                        .ThenBy(x => x.Row.Name, byName),
+                    SortOrder.Certificate => Ordered(visible, x => x.Row.CertificateText, byName, descending)
+                        .ThenBy(x => x.Row.Name, byName),
+                    SortOrder.Version => Then(visible.OrderBy(x => string.IsNullOrWhiteSpace(x.Row.Info.Version)),
+                            x => x.Row.Info.Version, VersionTextComparer.Instance, descending)
+                        .ThenBy(x => x.Row.Name, byName),
+                    SortOrder.Size => Then(visible.OrderBy(x => x.Row.Info.SizeBytes <= 0),
+                            x => x.Row.Info.SizeBytes, Comparer<long>.Default, descending)
+                        .ThenBy(x => x.Row.Name, byName),
+                    SortOrder.InstallDate => Then(visible.OrderBy(x => !x.Row.Info.InstallDate.HasValue),
+                            x => x.Row.Info.InstallDate ?? DateTime.MinValue, Comparer<DateTime>.Default, descending)
                         .ThenBy(x => x.Row.Name, byName),
                     _ => showGroups
-                        ? visible.OrderBy(x => x.Group, GroupKey.Comparer).ThenBy(x => x.Row.Name, byName)
-                        : visible.OrderBy(x => x.Row.Name, byName)
+                        ? Then(Ordered(visible, x => x.Group, GroupKey.Comparer, descending), x => x.Row.Name, byName, descending)
+                        : Ordered(visible, x => x.Row.Name, byName, descending)
                 })
                 .ToList();
 
@@ -635,6 +882,18 @@ namespace BCU.AvaloniaUI.ViewModels
             _selectNoneCommand.RaiseCanExecuteChanged();
             _invertSelectionCommand.RaiseCanExecuteChanged();
             UpdateTexts();
+        }
+
+        private static IOrderedEnumerable<T> Ordered<T, TKey>(IEnumerable<T> items, Func<T, TKey> key, IComparer<TKey> comparer,
+            bool descending)
+        {
+            return descending ? items.OrderByDescending(key, comparer) : items.OrderBy(key, comparer);
+        }
+
+        private static IOrderedEnumerable<T> Then<T, TKey>(IOrderedEnumerable<T> items, Func<T, TKey> key, IComparer<TKey> comparer,
+            bool descending)
+        {
+            return descending ? items.ThenByDescending(key, comparer) : items.ThenBy(key, comparer);
         }
 
         private void RebuildSizeBars()
@@ -700,6 +959,8 @@ namespace BCU.AvaloniaUI.ViewModels
             OnPropertyChanged(nameof(UninstallTooltip));
             OnPropertyChanged(nameof(UninstallQuietlyTooltip));
             RaiseUninstallCommands();
+            _exportCommand.RaiseCanExecuteChanged();
+            OnPropertyChanged(nameof(ExportTooltip));
         }
     }
 }

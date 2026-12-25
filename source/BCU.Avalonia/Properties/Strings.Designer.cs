@@ -2129,5 +2129,680 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Commands_NotStarted", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop these programs.
+        /// </summary>
+        public static string Stop_Offer {
+            get {
+                return ResourceManager.GetString("Stop_Offer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the {0} listed programs? Work in them that is not saved is lost..
+        /// </summary>
+        public static string Stop_Confirm {
+            get {
+                return ResourceManager.GetString("Stop_Confirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the programs.
+        /// </summary>
+        public static string Stop_Yes {
+            get {
+                return ResourceManager.GetString("Stop_Yes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do not stop.
+        /// </summary>
+        public static string Stop_No {
+            get {
+                return ResourceManager.GetString("Stop_No", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stopping the programs.
+        /// </summary>
+        public static string Stop_Running {
+            get {
+                return ResourceManager.GetString("Stop_Running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} programs were stopped. No program runs from the folders now..
+        /// </summary>
+        public static string Stop_AllStopped {
+            get {
+                return ResourceManager.GetString("Stop_AllStopped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} programs were stopped. {1} programs still run..
+        /// </summary>
+        public static string Stop_SomeRemain {
+            get {
+                return ResourceManager.GetString("Stop_SomeRemain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Programs that were not stopped.
+        /// </summary>
+        public static string Stop_NotesName {
+            get {
+                return ResourceManager.GetString("Stop_NotesName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} (process {1}): {2}. {3}.
+        /// </summary>
+        public static string Stop_ResultLine {
+            get {
+                return ResourceManager.GetString("Stop_ResultLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is the program that you use now..
+        /// </summary>
+        public static string Stop_OwnProgram {
+            get {
+                return ResourceManager.GetString("Stop_OwnProgram", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program is not in the list of the last check..
+        /// </summary>
+        public static string Stop_NotListed {
+            get {
+                return ResourceManager.GetString("Stop_NotListed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program is in the system folder of Windows..
+        /// </summary>
+        public static string Stop_SystemProgram {
+            get {
+                return ResourceManager.GetString("Stop_SystemProgram", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Steam client is needed to remove a Steam application..
+        /// </summary>
+        public static string Stop_Steam {
+            get {
+                return ResourceManager.GetString("Stop_Steam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The process number belongs to another program now..
+        /// </summary>
+        public static string Stop_OtherProgram {
+            get {
+                return ResourceManager.GetString("Stop_OtherProgram", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program did not end..
+        /// </summary>
+        public static string Stop_StillRuns {
+            get {
+                return ResourceManager.GetString("Stop_StillRuns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The stop was cancelled..
+        /// </summary>
+        public static string Stop_Cancelled {
+            get {
+                return ResourceManager.GetString("Stop_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped.
+        /// </summary>
+        public static string StopOutcome_Stopped {
+            get {
+                return ResourceManager.GetString("StopOutcome_Stopped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ended before.
+        /// </summary>
+        public static string StopOutcome_AlreadyEnded {
+            get {
+                return ResourceManager.GetString("StopOutcome_AlreadyEnded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not stopped.
+        /// </summary>
+        public static string StopOutcome_Refused {
+            get {
+                return ResourceManager.GetString("StopOutcome_Refused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close these programs and start again, let this program stop them, or confirm that you continue. A stopped program loses the work that is not saved..
+        /// </summary>
+        public static string Confirm_ProcessHintStop {
+            get {
+                return ResourceManager.GetString("Confirm_ProcessHintStop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Programs that run from the selected leftovers.
+        /// </summary>
+        public static string Leftovers_ProcessList {
+            get {
+                return ResourceManager.GetString("Leftovers_ProcessList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} programs run from the selected files and folders.
+        /// </summary>
+        public static string Leftovers_ProcessesFound {
+            get {
+                return ResourceManager.GetString("Leftovers_ProcessesFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restart as administrator.
+        /// </summary>
+        public static string Restart_Offer {
+            get {
+                return ResourceManager.GetString("Restart_Offer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A real uninstall needs administrator rights. The program can close and start again with these rights..
+        /// </summary>
+        public static string Restart_Hint {
+            get {
+                return ResourceManager.GetString("Restart_Hint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close the program and start it again with administrator rights? The check marks of the list are not kept. Windows can ask you to allow the start..
+        /// </summary>
+        public static string Restart_Question {
+            get {
+                return ResourceManager.GetString("Restart_Question", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restart now.
+        /// </summary>
+        public static string Restart_Yes {
+            get {
+                return ResourceManager.GetString("Restart_Yes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do not restart.
+        /// </summary>
+        public static string Restart_No {
+            get {
+                return ResourceManager.GetString("Restart_No", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program started again with administrator rights. This window closes..
+        /// </summary>
+        public static string Restart_Started {
+            get {
+                return ResourceManager.GetString("Restart_Started", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program did not start again: {0}.
+        /// </summary>
+        public static string Restart_Failed {
+            get {
+                return ResourceManager.GetString("Restart_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The start was not allowed at the prompt of Windows..
+        /// </summary>
+        public static string Restart_Cancelled {
+            get {
+                return ResourceManager.GetString("Restart_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program file was not found..
+        /// </summary>
+        public static string Restart_NoProgramFile {
+            get {
+                return ResourceManager.GetString("Restart_NoProgramFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program already has administrator rights..
+        /// </summary>
+        public static string Restart_AlreadyElevated {
+            get {
+                return ResourceManager.GetString("Restart_AlreadyElevated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no install folder..
+        /// </summary>
+        public static string Open_NoFolder {
+            get {
+                return ResourceManager.GetString("Open_NoFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The install folder is not a folder on a local drive, so it is not opened..
+        /// </summary>
+        public static string Open_FolderRefused {
+            get {
+                return ResourceManager.GetString("Open_FolderRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The install folder does not exist..
+        /// </summary>
+        public static string Open_FolderMissing {
+            get {
+                return ResourceManager.GetString("Open_FolderMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file manager of Windows was not found..
+        /// </summary>
+        public static string Open_NoExplorer {
+            get {
+                return ResourceManager.GetString("Open_NoExplorer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no registry key..
+        /// </summary>
+        public static string Open_NoRegistryKey {
+            get {
+                return ResourceManager.GetString("Open_NoRegistryKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The registry key is not below a registry root of Windows, so it is not opened..
+        /// </summary>
+        public static string Open_RegistryKeyRefused {
+            get {
+                return ResourceManager.GetString("Open_RegistryKeyRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opened the install folder of {0}.
+        /// </summary>
+        public static string Open_FolderDone {
+            get {
+                return ResourceManager.GetString("Open_FolderDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opened the registry key of {0}.
+        /// </summary>
+        public static string Open_RegistryKeyDone {
+            get {
+                return ResourceManager.GetString("Open_RegistryKeyDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: not opened. {1}.
+        /// </summary>
+        public static string Open_Failed {
+            get {
+                return ResourceManager.GetString("Open_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No file was named..
+        /// </summary>
+        public static string Export_NoFile {
+            get {
+                return ResourceManager.GetString("Export_NoFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None of the applications is in the current list. Reload the list and export again..
+        /// </summary>
+        public static string Export_Nothing {
+            get {
+                return ResourceManager.GetString("Export_Nothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} applications were not in the current list and were not written..
+        /// </summary>
+        public static string Export_Skipped {
+            get {
+                return ResourceManager.GetString("Export_Skipped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sample data: no file was written..
+        /// </summary>
+        public static string Export_SampleNote {
+            get {
+                return ResourceManager.GetString("Export_SampleNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Write the {0} checked applications to a JSON or CSV file.
+        /// </summary>
+        public static string Export_TooltipChecked {
+            get {
+                return ResourceManager.GetString("Export_TooltipChecked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Write the {0} applications of the list to a JSON or CSV file. Check applications to write only them..
+        /// </summary>
+        public static string Export_TooltipShown {
+            get {
+                return ResourceManager.GetString("Export_TooltipShown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The export failed: {0}.
+        /// </summary>
+        public static string Export_Failed {
+            get {
+                return ResourceManager.GetString("Export_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Exported {0} applications to {1}.
+        /// </summary>
+        public static string Export_Done {
+            get {
+                return ResourceManager.GetString("Export_Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export the list of applications.
+        /// </summary>
+        public static string Export_DialogTitle {
+            get {
+                return ResourceManager.GetString("Export_DialogTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to applications.
+        /// </summary>
+        public static string Export_FileName {
+            get {
+                return ResourceManager.GetString("Export_FileName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to JSON file.
+        /// </summary>
+        public static string Export_TypeJson {
+            get {
+                return ResourceManager.GetString("Export_TypeJson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CSV file (comma separated).
+        /// </summary>
+        public static string Export_TypeCsv {
+            get {
+                return ResourceManager.GetString("Export_TypeCsv", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copied the details of {0}.
+        /// </summary>
+        public static string Copy_Done {
+            get {
+                return ResourceManager.GetString("Copy_Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The details were not copied: {0}.
+        /// </summary>
+        public static string Copy_Failed {
+            get {
+                return ResourceManager.GetString("Copy_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The clipboard is not available..
+        /// </summary>
+        public static string Copy_NoClipboard {
+            get {
+                return ResourceManager.GetString("Copy_NoClipboard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export.
+        /// </summary>
+        public static string Command_Export {
+            get {
+                return ResourceManager.GetString("Command_Export", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export the list to a file.
+        /// </summary>
+        public static string Command_ExportAccessibleName {
+            get {
+                return ResourceManager.GetString("Command_ExportAccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registry key.
+        /// </summary>
+        public static string Details_RegistryKey {
+            get {
+                return ResourceManager.GetString("Details_RegistryKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string Details_CopyLine {
+            get {
+                return ResourceManager.GetString("Details_CopyLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details.
+        /// </summary>
+        public static string Details_Copy {
+            get {
+                return ResourceManager.GetString("Details_Copy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy the details of this application as text.
+        /// </summary>
+        public static string Details_CopyTooltip {
+            get {
+                return ResourceManager.GetString("Details_CopyTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open install folder.
+        /// </summary>
+        public static string Details_OpenFolder {
+            get {
+                return ResourceManager.GetString("Details_OpenFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show the install folder in File Explorer. Available for a folder on a local drive..
+        /// </summary>
+        public static string Details_OpenFolderTooltip {
+            get {
+                return ResourceManager.GetString("Details_OpenFolderTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open registry key.
+        /// </summary>
+        public static string Details_OpenRegistryKey {
+            get {
+                return ResourceManager.GetString("Details_OpenRegistryKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show the uninstall registry key in Registry Editor. Registry Editor needs administrator rights..
+        /// </summary>
+        public static string Details_OpenRegistryKeyTooltip {
+            get {
+                return ResourceManager.GetString("Details_OpenRegistryKeyTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ▲.
+        /// </summary>
+        public static string Column_MarkAscending {
+            get {
+                return ResourceManager.GetString("Column_MarkAscending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ▼.
+        /// </summary>
+        public static string Column_MarkDescending {
+            get {
+                return ResourceManager.GetString("Column_MarkDescending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, not sorted. Use it to sort the list by this column..
+        /// </summary>
+        public static string Column_NotSorted {
+            get {
+                return ResourceManager.GetString("Column_NotSorted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, sorted, lowest first. Use it to turn the order around..
+        /// </summary>
+        public static string Column_SortedAscending {
+            get {
+                return ResourceManager.GetString("Column_SortedAscending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, sorted, highest first. Use it to turn the order around..
+        /// </summary>
+        public static string Column_SortedDescending {
+            get {
+                return ResourceManager.GetString("Column_SortedDescending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Certificate.
+        /// </summary>
+        public static string Sort_Certificate {
+            get {
+                return ResourceManager.GetString("Sort_Certificate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version.
+        /// </summary>
+        public static string Sort_Version {
+            get {
+                return ResourceManager.GetString("Sort_Version", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reverse order.
+        /// </summary>
+        public static string Sort_Reverse {
+            get {
+                return ResourceManager.GetString("Sort_Reverse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name, publisher, certificate and version start with the lowest value. Size and install date start with the highest value. An application with no value is always last..
+        /// </summary>
+        public static string Sort_ReverseTooltip {
+            get {
+                return ResourceManager.GetString("Sort_ReverseTooltip", resourceCulture);
+            }
+        }
     }
 }

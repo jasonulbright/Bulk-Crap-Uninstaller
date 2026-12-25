@@ -11,7 +11,7 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             get
             {
-                var viewModel = new MainWindowViewModel(new FakeApplicationSource());
+                var viewModel = new MainWindowViewModel(new FakeApplicationSource(), null, null, new FakeApplicationTools());
                 // The fake source completes at once, so the list is filled when this call returns.
                 _ = viewModel.ReloadAsync();
                 return viewModel;

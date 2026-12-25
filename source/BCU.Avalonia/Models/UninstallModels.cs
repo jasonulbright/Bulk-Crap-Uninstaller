@@ -101,7 +101,34 @@ namespace BCU.AvaloniaUI.Models
     }
 
     /// <summary>A program that runs from the folder of an application that is to be uninstalled.</summary>
-    public sealed record RunningProcessInfo(int Id, string Name, string Path);
+    public sealed record RunningProcessInfo(int Id, string Name, string Path)
+    {
+        /// <summary>
+        ///     When the program started, or null when it is not known. Windows gives the number of a program that
+        ///     ended to a new program. The start time tells the two apart.
+        /// </summary>
+        public DateTime? StartTime { get; init; }
+    }
+
+    public enum ProcessStopOutcome
+    {
+        Stopped = 0,
+
+        /// <summary>The program was not there any more when its turn came.</summary>
+        AlreadyEnded,
+
+        /// <summary>The service did not try: the program is not one that it listed, or it must not be stopped.</summary>
+        Refused,
+        Failed
+    }
+
+    /// <summary>What happened to one program that the user asked to stop.</summary>
+    public sealed record ProcessStopResult(RunningProcessInfo Process, ProcessStopOutcome Outcome, string Message);
+
+    /// <summary>The answer to a request to start the program again with administrator rights.</summary>
+    /// <param name="Started">The new program started. This program must close now.</param>
+    /// <param name="Message">Why the new program did not start. Empty when it started.</param>
+    public sealed record ElevationRestartResult(bool Started, string Message);
 
     public enum UninstallOutcome
     {

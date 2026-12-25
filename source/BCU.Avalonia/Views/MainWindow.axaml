@@ -95,6 +95,16 @@
       <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
+    <!-- A column name is a button that sorts the list. It looks like the text that it replaces. -->
+    <Style Selector="Button.header">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="Margin" Value="-4,0,6,0" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="Rectangle.separator">
       <Setter Property="Width" Value="1" />
       <Setter Property="Height" Value="22" />
@@ -376,6 +386,12 @@
                 Content="{x:Static p:Strings.Command_UninstallQuietly}"
                 ToolTip.Tip="{Binding UninstallQuietlyTooltip}"
                 ToolTip.ShowOnDisabled="True" />
+        <Rectangle Classes="separator" />
+        <Button Name="ExportButton" Classes="command flat" Command="{Binding ExportCommand}"
+                Content="{x:Static p:Strings.Command_Export}"
+                ToolTip.Tip="{Binding ExportTooltip}"
+                ToolTip.ShowOnDisabled="True"
+                AutomationProperties.Name="{x:Static p:Strings.Command_ExportAccessibleName}" />
         <TextBlock Name="SelectedCount" Classes="secondary" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0"
                    Text="{Binding SelectionText}" />
       </StackPanel>
@@ -419,7 +435,7 @@
 
               <StackPanel>
                 <TextBlock Classes="section" Text="{x:Static p:Strings.Pane_ListView}" />
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
                   <TextBlock Grid.Row="0" Text="{x:Static p:Strings.Toggle_ShowGroups}" VerticalAlignment="Center" TextWrapping="Wrap"
                              ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}" />
                   <ToggleSwitch Grid.Row="0" Grid.Column="1" OnContent="{x:Null}" OffContent="{x:Null}"
@@ -443,6 +459,13 @@
                       </DataTemplate>
                     </ComboBox.ItemTemplate>
                   </ComboBox>
+                  <TextBlock Grid.Row="3" Text="{x:Static p:Strings.Sort_Reverse}" VerticalAlignment="Center" TextWrapping="Wrap"
+                             ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}" />
+                  <ToggleSwitch Grid.Row="3" Grid.Column="1" Name="ReverseSortSwitch" OnContent="{x:Null}" OffContent="{x:Null}"
+                                HorizontalAlignment="Right"
+                                IsChecked="{Binding ReverseSort, Mode=TwoWay}"
+                                ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}"
+                                AutomationProperties.Name="{x:Static p:Strings.Sort_Reverse}" />
                 </Grid>
               </StackPanel>
 
@@ -506,13 +529,55 @@
 
             <!-- Column names -->
             <Grid Grid.Row="1" Margin="17,0" ColumnDefinitions="36,2.5*,1.6*,124,96,92,80" IsVisible="{Binding ShowList}">
-              <TextBlock Grid.Column="1" Classes="columnHeader" Text="{x:Static p:Strings.Column_Name}" />
-              <TextBlock Grid.Column="2" Classes="columnHeader" Text="{x:Static p:Strings.Column_Publisher}" />
-              <TextBlock Grid.Column="3" Classes="columnHeader" Text="{x:Static p:Strings.Column_Certificate}" />
-              <TextBlock Grid.Column="4" Classes="columnHeader" Text="{x:Static p:Strings.Column_Version}" />
-              <TextBlock Grid.Column="5" Classes="columnHeader" Text="{x:Static p:Strings.Column_Installed}" />
-              <TextBlock Grid.Column="6" Classes="columnHeader" Text="{x:Static p:Strings.Column_Size}"
-                         HorizontalAlignment="Right" Margin="0,0,10,0" />
+              <Button Grid.Column="1" Name="NameHeader" Classes="header" Command="{Binding NameColumn.SortCommand}"
+                      ToolTip.Tip="{Binding NameColumn.AccessibleName}"
+                      AutomationProperties.Name="{Binding NameColumn.AccessibleName}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Classes="columnHeader" Text="{Binding NameColumn.Label}" />
+                  <TextBlock Classes="columnHeader" Text="{Binding NameColumn.DirectionMark}" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="2" Name="PublisherHeader" Classes="header" Command="{Binding PublisherColumn.SortCommand}"
+                      ToolTip.Tip="{Binding PublisherColumn.AccessibleName}"
+                      AutomationProperties.Name="{Binding PublisherColumn.AccessibleName}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Classes="columnHeader" Text="{Binding PublisherColumn.Label}" />
+                  <TextBlock Classes="columnHeader" Text="{Binding PublisherColumn.DirectionMark}" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="3" Name="CertificateHeader" Classes="header" Command="{Binding CertificateColumn.SortCommand}"
+                      ToolTip.Tip="{Binding CertificateColumn.AccessibleName}"
+                      AutomationProperties.Name="{Binding CertificateColumn.AccessibleName}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Classes="columnHeader" Text="{Binding CertificateColumn.Label}" />
+                  <TextBlock Classes="columnHeader" Text="{Binding CertificateColumn.DirectionMark}" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="4" Name="VersionHeader" Classes="header" Command="{Binding VersionColumn.SortCommand}"
+                      ToolTip.Tip="{Binding VersionColumn.AccessibleName}"
+                      AutomationProperties.Name="{Binding VersionColumn.AccessibleName}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Classes="columnHeader" Text="{Binding VersionColumn.Label}" />
+                  <TextBlock Classes="columnHeader" Text="{Binding VersionColumn.DirectionMark}" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="5" Name="InstalledHeader" Classes="header" Command="{Binding InstalledColumn.SortCommand}"
+                      ToolTip.Tip="{Binding InstalledColumn.AccessibleName}"
+                      AutomationProperties.Name="{Binding InstalledColumn.AccessibleName}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Classes="columnHeader" Text="{Binding InstalledColumn.Label}" />
+                  <TextBlock Classes="columnHeader" Text="{Binding InstalledColumn.DirectionMark}" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="6" Name="SizeHeader" Classes="header" Command="{Binding SizeColumn.SortCommand}"
+                      HorizontalAlignment="Right" Margin="0,0,6,0"
+                      ToolTip.Tip="{Binding SizeColumn.AccessibleName}"
+                      AutomationProperties.Name="{Binding SizeColumn.AccessibleName}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Classes="columnHeader" Text="{Binding SizeColumn.Label}" />
+                  <TextBlock Classes="columnHeader" Text="{Binding SizeColumn.DirectionMark}" />
+                </StackPanel>
+              </Button>
             </Grid>
 
             <!-- Rows. The list box keeps only the visible rows as controls. -->
@@ -522,6 +587,16 @@
                      SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
                      SelectionMode="Single"
                      AutomationProperties.Name="{x:Static p:Strings.List_AccessibleName}">
+              <!-- The commands act on the selected application. The details pane has the same commands as buttons. -->
+              <ListBox.ContextMenu>
+                <ContextMenu Name="RowMenu">
+                  <MenuItem Header="{x:Static p:Strings.Details_Copy}" Command="{Binding CopyDetailsCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Details_OpenFolder}" Command="{Binding OpenInstallFolderCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Details_OpenRegistryKey}" Command="{Binding OpenRegistryKeyCommand}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static p:Strings.Command_ExportAccessibleName}" Command="{Binding ExportCommand}" />
+                </ContextMenu>
+              </ListBox.ContextMenu>
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                   <VirtualizingStackPanel />
@@ -651,7 +726,7 @@
                                VerticalAlignment="Center" />
                   </Border>
                 </WrapPanel>
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                   <TextBlock Grid.Row="0" Classes="detailLabel" Text="{x:Static p:Strings.Details_Version}" />
                   <TextBlock Grid.Row="0" Grid.Column="1" Classes="detailValue" Text="{Binding Current.Version}" />
                   <TextBlock Grid.Row="1" Classes="detailLabel" Text="{x:Static p:Strings.Details_Installed}" />
@@ -672,9 +747,24 @@
                   <TextBlock Grid.Row="8" Grid.Column="1" Classes="detailValue" Text="{Binding Current.InstallSource}" />
                   <TextBlock Grid.Row="9" Classes="detailLabel" Text="{x:Static p:Strings.Details_UninstallCommand}" />
                   <TextBlock Grid.Row="9" Grid.Column="1" Classes="detailValue" Text="{Binding Current.UninstallCommand}" />
-                  <TextBlock Grid.Row="10" Classes="detailLabel" Text="{x:Static p:Strings.Details_Website}" />
-                  <TextBlock Grid.Row="10" Grid.Column="1" Classes="detailValue" Text="{Binding Current.AboutUrl}" />
+                  <TextBlock Grid.Row="10" Classes="detailLabel" Text="{x:Static p:Strings.Details_RegistryKey}" />
+                  <TextBlock Grid.Row="10" Grid.Column="1" Name="DetailsRegistryKey" Classes="detailValue" Text="{Binding Current.RegistryPath}" />
+                  <TextBlock Grid.Row="11" Classes="detailLabel" Text="{x:Static p:Strings.Details_Website}" />
+                  <TextBlock Grid.Row="11" Grid.Column="1" Classes="detailValue" Text="{Binding Current.AboutUrl}" />
                 </Grid>
+                <WrapPanel Name="DetailsActions">
+                  <Button Name="CopyDetailsButton" Classes="command" Margin="0,0,8,8" Command="{Binding CopyDetailsCommand}"
+                          Content="{x:Static p:Strings.Details_Copy}"
+                          ToolTip.Tip="{x:Static p:Strings.Details_CopyTooltip}" />
+                  <Button Name="OpenFolderButton" Classes="command" Margin="0,0,8,8" Command="{Binding OpenInstallFolderCommand}"
+                          Content="{x:Static p:Strings.Details_OpenFolder}"
+                          ToolTip.Tip="{x:Static p:Strings.Details_OpenFolderTooltip}"
+                          ToolTip.ShowOnDisabled="True" />
+                  <Button Name="OpenRegistryKeyButton" Classes="command" Margin="0,0,8,8" Command="{Binding OpenRegistryKeyCommand}"
+                          Content="{x:Static p:Strings.Details_OpenRegistryKey}"
+                          ToolTip.Tip="{x:Static p:Strings.Details_OpenRegistryKeyTooltip}"
+                          ToolTip.ShowOnDisabled="True" />
+                </WrapPanel>
               </StackPanel>
             </ScrollViewer>
             <Button Grid.Row="1" Name="UninstallSelectedButton" Classes="command accent" Height="38" Margin="0,12,0,0"
@@ -691,7 +781,9 @@
       <Border Grid.Row="3" Classes="bar" BorderThickness="0" />
       <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*,Auto" Margin="16,0">
         <TextBlock Grid.Column="0" Name="StatusLabel" Classes="secondary" FontSize="12" VerticalAlignment="Center"
-                   Text="{Binding StatusText}" Margin="0,0,18,0" />
+                   Text="{Binding StatusText}" Margin="0,0,18,0" TextTrimming="CharacterEllipsis" MaxWidth="760"
+                   ToolTip.Tip="{Binding StatusText}"
+                   AutomationProperties.LiveSetting="Polite" />
         <TextBlock Grid.Column="1" Classes="secondary" FontSize="12" VerticalAlignment="Center"
                    Text="{Binding SelectionText}" />
         <TextBlock Grid.Column="3" Classes="secondary" FontSize="12" VerticalAlignment="Center"
@@ -737,6 +829,26 @@
                               IsEnabled="{Binding CanChangeSimulate}"
                               AutomationProperties.Name="{x:Static p:Strings.Confirm_Simulate}" />
               </Grid>
+              <Border Name="RestartGroup" Classes="optionGroup" IsVisible="{Binding CanRestartElevated}"
+                      AutomationProperties.Name="{x:Static p:Strings.Restart_Offer}">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Restart_Hint}" TextWrapping="Wrap" />
+                  <Button Name="RestartButton" Classes="command" IsVisible="{Binding ShowsRestartOffer}"
+                          Command="{Binding RequestRestartCommand}" Content="{x:Static p:Strings.Restart_Offer}" />
+                  <StackPanel Spacing="6" IsVisible="{Binding IsRestartConfirmVisible}">
+                    <TextBlock Name="RestartQuestion" FontWeight="SemiBold" Text="{x:Static p:Strings.Restart_Question}"
+                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Name="RestartConfirmButton" Classes="command accent" Command="{Binding ConfirmRestartCommand}"
+                              Content="{x:Static p:Strings.Restart_Yes}" />
+                      <Button Name="RestartCancelButton" Classes="command" Command="{Binding CancelRestartCommand}"
+                              Content="{x:Static p:Strings.Restart_No}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <TextBlock Name="RestartMessage" FontWeight="SemiBold" Text="{Binding RestartMessage}" TextWrapping="Wrap"
+                         IsVisible="{Binding HasRestartMessage}" AutomationProperties.LiveSetting="Polite" />
               <Expander Name="OptionsExpander" Header="{x:Static p:Strings.Options_Header}" HorizontalAlignment="Stretch"
                         AutomationProperties.Name="{x:Static p:Strings.Options_Header}">
                 <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto">
@@ -801,35 +913,65 @@
                   </StackPanel>
                 </ScrollViewer>
               </Expander>
-              <Border Name="RunningProcessWarning" Classes="optionGroup" IsVisible="{Binding HasRunningProcessWarning}"
-                      AutomationProperties.Name="{x:Static p:Strings.Confirm_ProcessList}">
-                <StackPanel Spacing="6">
-                  <TextBlock Name="RunningProcessText" FontWeight="SemiBold" Text="{Binding RunningProcessText}" TextWrapping="Wrap"
-                             AutomationProperties.LiveSetting="Assertive" />
-                  <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl Name="RunningProcessList" ItemsSource="{Binding RunningProcesses}"
-                                  AutomationProperties.Name="{x:Static p:Strings.Confirm_ProcessList}">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:RunningProcessRowViewModel">
-                          <TextBlock FontSize="12" TextWrapping="Wrap" AutomationProperties.Name="{Binding AccessibleName}">
-                            <Run Text="{Binding Name}" FontWeight="SemiBold" /><Run Text=" - " /><Run Text="{Binding IdText}" /><Run Text=" - " /><Run Text="{Binding Path}" />
-                          </TextBlock>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </ScrollViewer>
-                  <TextBlock Classes="secondary" FontSize="12" Text="{x:Static p:Strings.Confirm_ProcessHint}" TextWrapping="Wrap" />
-                  <CheckBox Name="RunningProcessAcknowledge" IsChecked="{Binding RunningProcessesAcknowledged, Mode=TwoWay}"
-                            Content="{x:Static p:Strings.Confirm_ProcessAcknowledge}"
-                            AutomationProperties.Name="{x:Static p:Strings.Confirm_ProcessAcknowledge}" />
-                </StackPanel>
-              </Border>
               <TextBlock Name="ConfirmSummary" FontWeight="SemiBold" Text="{Binding ConfirmSummary}" />
               <TextBlock Text="{x:Static p:Strings.Confirm_NothingToRun}" TextWrapping="Wrap"
                          IsVisible="{Binding HasNothingToRun}" />
             </StackPanel>
 
             <TextBlock Text="{x:Static p:Strings.Leftovers_Intro}" TextWrapping="Wrap" IsVisible="{Binding CanSelectLeftovers}" />
+
+            <!--
+              Programs that run from the folders of the applications, or from the leftovers that are to be
+              deleted. The programs are listed before the question to stop them, and nothing stops before the answer.
+            -->
+            <Border Name="RunningProcessWarning" Classes="optionGroup" IsVisible="{Binding ShowsRunningProcessWarning}"
+                    AutomationProperties.Name="{Binding RunningProcessListName}">
+              <StackPanel Spacing="6">
+                <TextBlock Name="RunningProcessText" FontWeight="SemiBold" Text="{Binding RunningProcessText}" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Assertive" />
+                <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
+                  <ItemsControl Name="RunningProcessList" ItemsSource="{Binding RunningProcesses}"
+                                AutomationProperties.Name="{Binding RunningProcessListName}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:RunningProcessRowViewModel">
+                        <TextBlock FontSize="12" TextWrapping="Wrap" AutomationProperties.Name="{Binding AccessibleName}">
+                          <Run Text="{Binding Name}" FontWeight="SemiBold" /><Run Text=" - " /><Run Text="{Binding IdText}" /><Run Text=" - " /><Run Text="{Binding Path}" />
+                        </TextBlock>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <ItemsControl Name="ProcessStopNoteList" ItemsSource="{Binding ProcessStopNotes}"
+                              IsVisible="{Binding HasProcessStopNotes}"
+                              AutomationProperties.Name="{x:Static p:Strings.Stop_NotesName}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock FontSize="12" Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Name="RunningProcessHint" Classes="secondary" FontSize="12" Text="{Binding RunningProcessHint}" TextWrapping="Wrap" />
+                <TextBlock Name="StoppingText" FontSize="12" Text="{x:Static p:Strings.Stop_Running}"
+                           IsVisible="{Binding IsStoppingProcesses}" AutomationProperties.LiveSetting="Polite" />
+                <Button Name="StopProcessesButton" Classes="command" IsVisible="{Binding ShowsStopOffer}"
+                        Command="{Binding RequestStopProcessesCommand}" Content="{x:Static p:Strings.Stop_Offer}" />
+                <StackPanel Spacing="6" IsVisible="{Binding IsStopConfirmVisible}">
+                  <TextBlock Name="StopQuestion" FontWeight="SemiBold" Text="{Binding StopConfirmText}" TextWrapping="Wrap"
+                             AutomationProperties.LiveSetting="Assertive" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Name="StopConfirmButton" Classes="command accent" Command="{Binding ConfirmStopProcessesCommand}"
+                            Content="{x:Static p:Strings.Stop_Yes}" />
+                    <Button Name="StopCancelButton" Classes="command" Command="{Binding CancelStopProcessesCommand}"
+                            Content="{x:Static p:Strings.Stop_No}" />
+                  </StackPanel>
+                </StackPanel>
+                <CheckBox Name="RunningProcessAcknowledge" IsChecked="{Binding RunningProcessesAcknowledged, Mode=TwoWay}"
+                          Content="{x:Static p:Strings.Confirm_ProcessAcknowledge}"
+                          AutomationProperties.Name="{x:Static p:Strings.Confirm_ProcessAcknowledge}" />
+              </StackPanel>
+            </Border>
+            <TextBlock Name="ProcessStopText" Text="{Binding ProcessStopText}" TextWrapping="Wrap"
+                       IsVisible="{Binding HasProcessStopText}" AutomationProperties.LiveSetting="Polite" />
 
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding ShowsProgress}"
                          AutomationProperties.Name="{Binding Title}" />

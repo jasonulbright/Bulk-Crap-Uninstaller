@@ -1,10 +1,13 @@
 using System.ComponentModel;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.Styling;
 using BCU.AvaloniaUI.Models;
+using BCU.AvaloniaUI.Properties;
 using BCU.AvaloniaUI.ViewModels;
 
 namespace BCU.AvaloniaUI.Views
@@ -79,17 +82,47 @@ namespace BCU.AvaloniaUI.Views
             {
                 _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
                 _viewModel.Flow.PropertyChanged -= OnFlowPropertyChanged;
+                _viewModel.CloseRequested -= Close;
+                _viewModel.PickExportFile = null;
+                _viewModel.CopyText = null;
             }
             _viewModel = viewModel;
             if (_viewModel != null)
             {
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
                 _viewModel.Flow.PropertyChanged += OnFlowPropertyChanged;
+                _viewModel.CloseRequested += Close;
+                _viewModel.PickExportFile = PickExportFileAsync;
+                _viewModel.CopyText = CopyTextAsync;
             }
 
             ApplyTheme();
             ApplyMaterial();
             ApplyWindowState();
+        }
+
+        /// <summary>Asks for the file of an export with the save dialog of the system. Null when the user cancels.</summary>
+        private async Task<string?> PickExportFileAsync()
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = Strings.Export_DialogTitle,
+                SuggestedFileName = Strings.Export_FileName,
+                DefaultExtension = "json",
+                ShowOverwritePrompt = true,
+                FileTypeChoices = new[]
+                {
+                    new FilePickerFileType(Strings.Export_TypeJson) { Patterns = new[] { "*.json" } },
+                    new FilePickerFileType(Strings.Export_TypeCsv) { Patterns = new[] { "*.csv" } }
+                }
+            });
+            return file?.TryGetLocalPath();
+        }
+
+        private Task CopyTextAsync(string text)
+        {
+            var clipboard = Clipboard ?? throw new System.InvalidOperationException(Strings.Copy_NoClipboard);
+            return clipboard.SetTextAsync(text);
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

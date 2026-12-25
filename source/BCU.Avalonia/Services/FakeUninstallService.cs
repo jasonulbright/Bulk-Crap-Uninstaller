@@ -58,7 +58,81 @@ namespace BCU.AvaloniaUI.Services
         public List<UninstallRunResult> LeftoverScans { get; } = new();
         public List<IReadOnlyList<LeftoverItem>> Removals { get; } = new();
 
+        /// <summary>The programs that the check before a removal of leftovers finds.</summary>
+        public List<RunningProcessInfo> LeftoverProcesses { get; } = new();
+
+        /// <summary>The count of the checks for running programs before a removal of leftovers.</summary>
+        public int LeftoverProcessChecks { get; private set; }
+
+        /// <summary>Each list of programs that the service was asked to stop.</summary>
+        public List<IReadOnlyList<RunningProcessInfo>> StopRequests { get; } = new();
+
+        /// <summary>Outcome of the stop of a program by its process number. A program that is not listed here is stopped.</summary>
+        public Dictionary<int, ProcessStopResult> StopOutcomes { get; } = new();
+
+        /// <summary>When set, a stop waits for it.</summary>
+        public TaskCompletionSource<bool>? StopGate { get; set; }
+
+        /// <summary>Returned by <see cref="CanRestartElevated" />.</summary>
+        public bool RestartPossible { get; set; }
+
+        /// <summary>Returned by <see cref="RestartElevated" />. Null reports a start.</summary>
+        public string? RestartProblem { get; set; }
+
+        /// <summary>The count of the calls of <see cref="RestartElevated" />.</summary>
+        public int RestartRequests { get; private set; }
+
         public string? GetUnavailableReason() => UnavailableReason;
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindLeftoverProcessesAsync(LeftoverScanResult scan,
+            IReadOnlyList<LeftoverItem> selected, CancellationToken cancellationToken)
+        {
+            if (scan == null) throw new ArgumentNullException(nameof(scan));
+            if (selected == null) throw new ArgumentNullException(nameof(selected));
+            LeftoverProcessChecks++;
+
+            if (ProcessCheckError != null)
+                return Task.FromException<IReadOnlyList<RunningProcessInfo>>(new InvalidOperationException(ProcessCheckError));
+            return Task.FromResult<IReadOnlyList<RunningProcessInfo>>(LeftoverProcesses.ToList());
+        }
+
+        /// <summary>Acts the stop out: a stopped program leaves the lists of running programs. No program is touched.</summary>
+        public async Task<IReadOnlyList<ProcessStopResult>> StopProcessesAsync(IReadOnlyList<RunningProcessInfo> processes,
+            CancellationToken cancellationToken)
+        {
+            if (processes == null) throw new ArgumentNullException(nameof(processes));
+            StopRequests.Add(processes.ToList());
+            await WaitFor(StopGate, cancellationToken).ConfigureAwait(false);
+
+            var results = new List<ProcessStopResult>(processes.Count);
+            foreach (var process in processes)
+            {
+                if (!RunningProcesses.Contains(process) && !LeftoverProcesses.Contains(process))
+                {
+                    results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, Strings.Stop_NotListed));
+                    continue;
+                }
+
+                var result = StopOutcomes.TryGetValue(process.Id, out var outcome)
+                    ? outcome with { Process = process }
+                    : new ProcessStopResult(process, ProcessStopOutcome.Stopped, string.Empty);
+                if (result.Outcome is ProcessStopOutcome.Stopped or ProcessStopOutcome.AlreadyEnded)
+                {
+                    RunningProcesses.Remove(process);
+                    LeftoverProcesses.Remove(process);
+                }
+                results.Add(result);
+            }
+            return results;
+        }
+
+        public bool CanRestartElevated() => RestartPossible;
+
+        public ElevationRestartResult RestartElevated()
+        {
+            RestartRequests++;
+            return new ElevationRestartResult(RestartProblem == null, RestartProblem ?? string.Empty);
+        }
 
         public UninstallPlan CreatePlan(IReadOnlyList<ApplicationInfo> applications, UninstallOptions options)
         {

@@ -35,6 +35,9 @@ namespace BCU.AvaloniaUI.Models
         public string InstallLocation { get; init; } = string.Empty;
         public string InstallSource { get; init; } = string.Empty;
         public string UninstallCommand { get; init; } = string.Empty;
+
+        /// <summary>The registry key that holds the uninstall data of the application. Empty when it has none.</summary>
+        public string RegistryPath { get; init; } = string.Empty;
         public string AboutUrl { get; init; } = string.Empty;
 
         /// <summary>Processor architecture of the application, empty when it is not known.</summary>

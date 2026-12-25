@@ -89,6 +89,10 @@ namespace BCU.AvaloniaUI.Services
                 QuietUninstallPossible = quiet,
                 InstallLocation = installLocation,
                 UninstallCommand = uninstallCommand,
+                // A sample with an uninstall command stands for an application that the registry lists
+                RegistryPath = string.IsNullOrEmpty(uninstallCommand)
+                    ? string.Empty
+                    : @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + name,
                 AboutUrl = aboutUrl,
                 Architecture = architecture,
                 StartupEntryCount = startupEntryCount,

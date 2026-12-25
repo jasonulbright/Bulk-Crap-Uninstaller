@@ -66,6 +66,32 @@ namespace BCU.AvaloniaUI.ViewModels
         public string InstallSource => OrEmptyMark(Info.InstallSource);
         public string UninstallCommand => OrEmptyMark(Info.UninstallCommand);
         public string AboutUrl => OrEmptyMark(Info.AboutUrl);
+        public string RegistryPath => OrEmptyMark(Info.RegistryPath);
+
+        /// <summary>The details of the application as text, one line for each value, for the clipboard.</summary>
+        public string DetailsText()
+        {
+            var lines = new[]
+            {
+                (Strings.Column_Name, Name),
+                (Strings.Column_Publisher, Publisher),
+                (Strings.Column_Certificate, CertificateText),
+                (Strings.Details_Version, Version),
+                (Strings.Details_Installed, InstallDate),
+                (Strings.Details_Size, Size),
+                (Strings.Details_Uninstaller, Kind),
+                (Strings.Details_QuietMode, QuietMode),
+                (Strings.Details_Architecture, Architecture),
+                (Strings.Details_Startup, Startup),
+                (Strings.Details_InstallLocation, InstallLocation),
+                (Strings.Details_InstallSource, InstallSource),
+                (Strings.Details_UninstallCommand, UninstallCommand),
+                (Strings.Details_RegistryKey, RegistryPath),
+                (Strings.Details_Website, AboutUrl)
+            };
+            return string.Join(Environment.NewLine,
+                Array.ConvertAll(lines, x => string.Format(CultureInfo.CurrentCulture, Strings.Details_CopyLine, x.Item1, x.Item2)));
+        }
 
         public override string AccessibleName => string.Join(", ", Name, CertificateText, Publisher, Version, Size);
 

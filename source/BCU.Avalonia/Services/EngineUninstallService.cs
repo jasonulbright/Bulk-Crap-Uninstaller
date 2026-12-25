@@ -32,6 +32,7 @@ namespace BCU.AvaloniaUI.Services
         private readonly Func<bool> _isElevated;
         private readonly Action<BulkUninstallTask> _startTask;
         private readonly EngineSeams _seams;
+        private readonly Dictionary<int, RunningProcessInfo> _listedProcesses = new();
 
         public EngineUninstallService(EngineSession session) : this(session, IsAdministrator, task => task.Start())
         {
@@ -154,12 +155,107 @@ namespace BCU.AvaloniaUI.Services
                 folders.Add(entry.UninstallerLocation);
             }
 
+            return FindProcessesIn(folders, cancellationToken);
+        }
+
+        private IReadOnlyList<RunningProcessInfo> FindProcessesIn(IEnumerable<string?> folders, CancellationToken cancellationToken)
+        {
             var processes = _seams.ListProcesses().Select(x =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 return x;
             });
-            return RunningProcessCheck.Match(folders, processes, Environment.ProcessId, Environment.SystemDirectory);
+            var found = RunningProcessCheck.Match(folders, processes, Environment.ProcessId, Environment.SystemDirectory);
+
+            // Only a program of the last check can be stopped
+            lock (_listedProcesses)
+            {
+                _listedProcesses.Clear();
+                foreach (var process in found) _listedProcesses[process.Id] = process;
+            }
+            return found;
+        }
+
+        public Task<IReadOnlyList<RunningProcessInfo>> FindLeftoverProcessesAsync(LeftoverScanResult scan,
+            IReadOnlyList<LeftoverItem> selected, CancellationToken cancellationToken)
+        {
+            if (scan is not EngineLeftoverScan) throw new ArgumentException("The scan is not a scan of this service.", nameof(scan));
+            if (selected == null) throw new ArgumentNullException(nameof(selected));
+
+            // The rule of the Windows Forms window: the files and folders that are to be deleted are the filters
+            var paths = selected.OfType<EngineLeftoverItem>()
+                .Where(x => scan.Items.Contains(x))
+                .Select(x => x.Junk)
+                .OfType<FileSystemJunk>()
+                .Select(x => (string?)x.Path?.FullName)
+                .ToList();
+            return Task.Run(() => FindProcessesIn(paths, cancellationToken), cancellationToken);
+        }
+
+        public Task<IReadOnlyList<ProcessStopResult>> StopProcessesAsync(IReadOnlyList<RunningProcessInfo> processes,
+            CancellationToken cancellationToken)
+        {
+            if (processes == null) throw new ArgumentNullException(nameof(processes));
+
+            return Task.Run(() => StopProcesses(processes, cancellationToken), CancellationToken.None);
+        }
+
+        private IReadOnlyList<ProcessStopResult> StopProcesses(IReadOnlyList<RunningProcessInfo> processes, CancellationToken cancellationToken)
+        {
+            // A program is stopped to prepare an uninstall or a removal, and neither runs without the rights
+            var unavailable = GetUnavailableReason();
+            var results = new List<ProcessStopResult>(processes.Count);
+            foreach (var process in processes)
+            {
+                if (unavailable != null)
+                    results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, unavailable));
+                else if (cancellationToken.IsCancellationRequested)
+                    results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, Strings.Stop_Cancelled));
+                else if (!IsListed(process))
+                    results.Add(new ProcessStopResult(process, ProcessStopOutcome.Refused, Strings.Stop_NotListed));
+                else
+                    results.Add(Stop(process));
+            }
+            return results;
+        }
+
+        private bool IsListed(RunningProcessInfo process)
+        {
+            lock (_listedProcesses)
+                return process != null && _listedProcesses.TryGetValue(process.Id, out var listed) && listed == process;
+        }
+
+        private ProcessStopResult Stop(RunningProcessInfo process)
+        {
+            try
+            {
+                return _seams.StopProcess(process);
+            }
+            catch (Exception ex)
+            {
+                return new ProcessStopResult(process, ProcessStopOutcome.Failed, ex.Message);
+            }
+        }
+
+        public bool CanRestartElevated() => !_isElevated() && _seams.OwnProgramPath() != null;
+
+        public ElevationRestartResult RestartElevated()
+        {
+            if (_isElevated()) return new ElevationRestartResult(false, Strings.Restart_AlreadyElevated);
+
+            var path = _seams.OwnProgramPath();
+            if (path == null) return new ElevationRestartResult(false, Strings.Restart_NoProgramFile);
+
+            string? problem;
+            try
+            {
+                problem = _seams.StartElevated(path);
+            }
+            catch (Exception ex)
+            {
+                problem = ex.Message;
+            }
+            return new ElevationRestartResult(problem == null, problem ?? string.Empty);
         }
 
         internal static UninstallMethod GetMethod(UninstallerType kind, bool wingetPortable, bool quietPossible, bool preferQuiet)
