@@ -1,11 +1,15 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Threading;
 using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Properties;
 using BCU.AvaloniaUI.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Junk.Confidence;
+using UninstallTools.Junk.Containers;
 using UninstallTools.Uninstaller;
 
 namespace BCU.AvaloniaUI.Tests
@@ -130,6 +134,228 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsFalse(session.TryGet(string.Empty, out _));
             Assert.IsTrue(session.TryGet("scan2-0", out found));
             Assert.AreSame(second, found);
+        }
+
+        // ---- Refusals. The session holds entries that the tests make. No uninstaller and no deletion starts. ----
+
+        private static readonly string FixtureRoot =
+            Path.Combine(Path.GetTempPath(), "bcu-fixtures", "avalonia-uninstall", Guid.NewGuid().ToString("N"));
+
+        [ClassCleanup]
+        public static void RemoveFixtures()
+        {
+            if (Directory.Exists(FixtureRoot)) Directory.Delete(FixtureRoot, true);
+        }
+
+        private static ApplicationUninstallerEntry Entry(string name, bool isProtected = false, bool isValid = true)
+        {
+            return new ApplicationUninstallerEntry
+            {
+                DisplayName = name, IsProtected = isProtected, IsValid = isValid,
+                UninstallString = @"C:\bcu-fixture-that-does-not-exist\" + name + @"\uninstall.exe"
+            };
+        }
+
+        private static EngineUninstallService Service(EngineSession session, bool elevated, List<BulkUninstallTask> started)
+        {
+            return new EngineUninstallService(session, () => elevated, started.Add);
+        }
+
+        private static EngineSession Session(params ApplicationUninstallerEntry[] entries)
+        {
+            var session = new EngineSession();
+            session.SetScan(entries.Select((_, i) => "scan-" + i).ToList(), entries, Array.Empty<UninstallTools.Factory.FactoryFailure>());
+            return session;
+        }
+
+        private static ApplicationInfo Info(string id, string name) => new() { Id = id, Name = name };
+
+        private static UninstallRunResult RunPlan(EngineUninstallService service, params ApplicationInfo[] applications)
+        {
+            var run = service.RunAsync(new UninstallPlan(
+                applications.Select(x => new UninstallPlanItem { Application = x, Method = UninstallMethod.Loud, State = PlanState.WillRun }).ToList(),
+                false), null, CancellationToken.None);
+            Assert.IsTrue(run.Wait(TimeSpan.FromSeconds(30)), "the run did not end");
+            return run.Result;
+        }
+
+        [TestMethod]
+        public void Run_refuses_without_administrator_rights_and_starts_nothing()
+        {
+            var started = new List<BulkUninstallTask>();
+            var service = Service(Session(Entry("Git")), false, started);
+
+            Assert.AreEqual(Strings.Uninstall_NeedsAdministrator, service.GetUnavailableReason());
+            var error = Assert.ThrowsExactly<InvalidOperationException>(() =>
+                service.RunAsync(new UninstallPlan(new[]
+                {
+                    new UninstallPlanItem { Application = Info("scan-0", "Git"), Method = UninstallMethod.Loud, State = PlanState.WillRun }
+                }, false), null, CancellationToken.None));
+
+            Assert.AreEqual(Strings.Uninstall_NeedsAdministrator, error.Message);
+            Assert.AreEqual(0, started.Count);
+        }
+
+        [TestMethod]
+        public void Run_does_not_start_a_protected_entry_that_a_plan_marks_as_runnable()
+        {
+            var started = new List<BulkUninstallTask>();
+            var service = Service(Session(Entry("Edge", isProtected: true)), true, started);
+
+            var plan = service.CreatePlan(new[] { Info("scan-0", "Edge") }, false);
+            Assert.AreEqual(PlanState.Protected, plan.Items.Single().State);
+            Assert.AreEqual(Strings.Reason_Protected, plan.Items.Single().Reason);
+
+            var result = RunPlan(service, Info("scan-0", "Edge"));
+
+            var item = result.Items.Single();
+            Assert.AreEqual(UninstallOutcome.Protected, item.Outcome);
+            Assert.AreEqual(Strings.Reason_Protected, item.Message);
+            Assert.AreEqual("scan-0", item.Id);
+            Assert.AreEqual(0, started.Count);
+        }
+
+        [TestMethod]
+        public void Run_does_not_start_an_entry_with_an_invalid_uninstaller()
+        {
+            var started = new List<BulkUninstallTask>();
+            var service = Service(Session(Entry("Broken", isValid: false)), true, started);
+
+            var result = RunPlan(service, Info("scan-0", "Broken"));
+
+            Assert.AreEqual(UninstallOutcome.Invalid, result.Items.Single().Outcome);
+            Assert.AreEqual(Strings.Reason_Invalid, result.Items.Single().Message);
+            Assert.AreEqual(0, started.Count);
+        }
+
+        [TestMethod]
+        public void Run_skips_an_entry_of_a_foreign_scan()
+        {
+            var started = new List<BulkUninstallTask>();
+            var service = Service(Session(Entry("Edge", isProtected: true)), true, started);
+
+            var result = RunPlan(service, Info("other-scan-0", "Git"), Info("scan-0", "Edge"), Info(string.Empty, "No id"));
+
+            CollectionAssert.AreEquivalent(new[] { "other-scan-0", "scan-0", string.Empty }, result.Items.Select(x => x.Id).ToArray());
+            var foreign = result.Items.Single(x => x.Id == "other-scan-0");
+            Assert.AreEqual(UninstallOutcome.Skipped, foreign.Outcome);
+            Assert.AreEqual(Strings.Reason_NotInList, foreign.Message);
+            Assert.AreEqual(UninstallOutcome.Skipped, result.Items.Single(x => x.Name == "No id").Outcome);
+            Assert.AreEqual(UninstallOutcome.Protected, result.Items.Single(x => x.Id == "scan-0").Outcome);
+            Assert.AreEqual(0, started.Count);
+        }
+
+        [TestMethod]
+        public void An_entry_of_the_scan_before_is_skipped_after_a_new_scan()
+        {
+            var started = new List<BulkUninstallTask>();
+            var session = Session(Entry("Git"));
+            var service = Service(session, true, started);
+            session.SetScan(new[] { "next-0" }, new[] { Entry("Edge", isProtected: true) }, Array.Empty<UninstallTools.Factory.FactoryFailure>());
+
+            var result = RunPlan(service, Info("scan-0", "Git"));
+
+            Assert.AreEqual(UninstallOutcome.Skipped, result.Items.Single().Outcome);
+            Assert.AreEqual(0, started.Count);
+        }
+
+        /// <summary>A folder of the test below the temporary folder, as a leftover item. The test checks that it stays.</summary>
+        private static EngineUninstallService.EngineLeftoverItem Junk(string name, LeftoverConfidence confidence, bool isProtected = false)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(FixtureRoot, name));
+            return new EngineUninstallService.EngineLeftoverItem(new FileSystemJunk(folder, Entry("Git"), null))
+            {
+                Path = folder.FullName, Application = "Git", Kind = "Folder", Confidence = confidence, IsProtected = isProtected,
+                ProtectedReason = isProtected ? "shared folder" : string.Empty
+            };
+        }
+
+        private static EngineUninstallService.EngineLeftoverScan Scan(params LeftoverItem[] items)
+        {
+            return new EngineUninstallService.EngineLeftoverScan(items, Array.Empty<string>(), Array.Empty<ApplicationUninstallerEntry>());
+        }
+
+        private static LeftoverRemovalResult Remove(EngineUninstallService service, LeftoverScanResult scan, params LeftoverItem[] selected)
+        {
+            var removal = service.RemoveLeftoversAsync(scan, selected, CancellationToken.None);
+            Assert.IsTrue(removal.Wait(TimeSpan.FromSeconds(30)), "the removal did not end");
+            return removal.Result;
+        }
+
+        [TestMethod]
+        public void Removal_refuses_without_administrator_rights()
+        {
+            var service = Service(new EngineSession(), false, new List<BulkUninstallTask>());
+            var item = Junk("not-elevated", LeftoverConfidence.VeryGood);
+
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
+                service.RemoveLeftoversAsync(Scan(item), new LeftoverItem[] { item }, CancellationToken.None));
+
+            Assert.IsTrue(Directory.Exists(item.Path));
+        }
+
+        [TestMethod]
+        public void Removal_refuses_a_scan_that_is_not_a_scan_of_the_service()
+        {
+            var service = Service(new EngineSession(), true, new List<BulkUninstallTask>());
+            var item = Junk("foreign-scan-type", LeftoverConfidence.VeryGood);
+
+            Assert.ThrowsExactly<ArgumentException>(() =>
+                service.RemoveLeftoversAsync(new LeftoverScanResult(new LeftoverItem[] { item }), new LeftoverItem[] { item }, CancellationToken.None));
+
+            Assert.IsTrue(Directory.Exists(item.Path));
+        }
+
+        [TestMethod]
+        public void Removal_keeps_a_protected_item()
+        {
+            var service = Service(new EngineSession(), true, new List<BulkUninstallTask>());
+            var item = Junk("protected", LeftoverConfidence.VeryGood, isProtected: true);
+
+            var result = Remove(service, Scan(item), item);
+
+            Assert.AreEqual(LeftoverOutcome.Protected, result.Items.Single().Outcome);
+            Assert.AreEqual("shared folder", result.Items.Single().Message);
+            Assert.IsNull(result.BackupDirectory);
+            Assert.IsTrue(Directory.Exists(item.Path));
+        }
+
+        [TestMethod]
+        public void Removal_keeps_an_item_of_a_foreign_scan()
+        {
+            var service = Service(new EngineSession(), true, new List<BulkUninstallTask>());
+            var own = Junk("own", LeftoverConfidence.VeryGood, isProtected: true);
+            var foreign = Junk("foreign", LeftoverConfidence.VeryGood);
+            var plain = new LeftoverItem { Path = Path.Combine(FixtureRoot, "plain"), Confidence = LeftoverConfidence.VeryGood };
+
+            var result = Remove(service, Scan(own), foreign, plain);
+
+            Assert.AreEqual(2, result.Items.Count);
+            Assert.IsTrue(result.Items.All(x => x.Outcome == LeftoverOutcome.Protected));
+            Assert.IsTrue(Directory.Exists(foreign.Path));
+        }
+
+        [TestMethod]
+        public void Removal_keeps_an_item_below_the_floor_of_Questionable()
+        {
+            var service = Service(new EngineSession(), true, new List<BulkUninstallTask>());
+            var bad = Junk("bad", LeftoverConfidence.Bad);
+            var unknown = Junk("unknown", LeftoverConfidence.Unknown);
+            // The item says Very good, and the engine item behind it has no confidence record: the lower level counts.
+            var mismatch = Junk("mismatch", LeftoverConfidence.VeryGood);
+
+            var result = Remove(service, Scan(bad, unknown, mismatch), bad, unknown, mismatch);
+
+            Assert.AreEqual(3, result.Items.Count);
+            Assert.IsTrue(result.Items.All(x => x.Outcome == LeftoverOutcome.Protected));
+            Assert.IsTrue(result.Items.All(x => x.Message == Strings.Leftovers_TooUncertain));
+            Assert.IsTrue(Directory.Exists(bad.Path) && Directory.Exists(unknown.Path) && Directory.Exists(mismatch.Path));
+        }
+
+        [TestMethod]
+        public void The_engine_never_deletes_below_Questionable()
+        {
+            Assert.AreEqual(LeftoverItem.RemovalFloor, EngineUninstallService.ToConfidence(EngineUninstallService.MinimumRemovalLevel));
         }
 
         [TestMethod]

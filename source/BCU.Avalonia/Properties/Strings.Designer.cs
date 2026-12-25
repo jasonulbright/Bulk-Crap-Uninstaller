@@ -1384,6 +1384,24 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Confidence too low, never deleted.
+        /// </summary>
+        public static string Leftovers_TooUncertain {
+            get {
+                return ResourceManager.GetString("Leftovers_TooUncertain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I examined the {0} selected items with a confidence below Good. Delete them also..
+        /// </summary>
+        public static string Leftovers_ConfirmLow {
+            get {
+                return ResourceManager.GetString("Leftovers_ConfirmLow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Protected, never deleted.
         /// </summary>
         public static string Leftovers_ProtectedNoReason {

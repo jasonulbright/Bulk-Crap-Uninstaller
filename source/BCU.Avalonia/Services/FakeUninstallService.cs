@@ -158,7 +158,7 @@ namespace BCU.AvaloniaUI.Services
                 cancelled = cancelled || cancellationToken.IsCancellationRequested;
                 if (cancelled)
                     results.Add(new LeftoverItemResult(item, LeftoverOutcome.NotReached, string.Empty));
-                else if (item.IsProtected || !scan.Items.Contains(item))
+                else if (item.IsProtected || item.IsBelowRemovalFloor || !scan.Items.Contains(item))
                     results.Add(new LeftoverItemResult(item, LeftoverOutcome.Protected, item.ProtectedReason));
                 else if (RemovalOutcomes.TryGetValue(item.Path, out var outcome))
                     results.Add(outcome with { Item = item });

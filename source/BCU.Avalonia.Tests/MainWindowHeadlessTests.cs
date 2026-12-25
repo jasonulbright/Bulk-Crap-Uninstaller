@@ -398,6 +398,43 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public Task A_selected_Questionable_leftover_shows_a_confirmation_line_that_gates_the_removal()
+        {
+            return RunWithService(new FakeUninstallService(), (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                WaitFor(viewModel.Flow.StartAsync());
+                WaitFor(viewModel.Flow.FindLeftoversAsync());
+
+                var confirm = window.FindControl<CheckBox>("LowConfidenceConfirm")!;
+                var remove = window.FindControl<Button>("FlowRemoveLeftoversButton")!;
+                Assert.IsFalse(confirm.IsEffectivelyVisible);
+                Assert.IsTrue(remove.IsEffectivelyEnabled);
+
+                viewModel.Flow.LeftoverItems.First(x => x.Confidence == LeftoverConfidence.Questionable).IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(confirm.IsEffectivelyVisible);
+                Assert.AreEqual(string.Format(Strings.Leftovers_ConfirmLow, 1), confirm.Content);
+                Assert.AreEqual(confirm.Content, Avalonia.Automation.AutomationProperties.GetName(confirm));
+                Assert.AreNotEqual(true, confirm.IsChecked);
+                Assert.IsFalse(remove.IsEffectivelyEnabled);
+
+                confirm.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(viewModel.Flow.LowConfidenceConfirmed);
+                Assert.IsTrue(remove.IsEffectivelyEnabled);
+
+                // An item below the floor shows the reason as text and has a disabled check box.
+                var list = window.FindControl<ItemsControl>("LeftoverList")!;
+                Assert.IsTrue(list.GetVisualDescendants().OfType<TextBlock>()
+                    .Any(x => x.Text == Strings.Leftovers_TooUncertain && x.IsEffectivelyVisible));
+            });
+        }
+
+        [TestMethod]
         public Task Window_stays_open_and_asks_for_a_cancel_while_an_uninstall_runs()
         {
             var service = new FakeUninstallService { RunGate = new TaskCompletionSource<bool>() };

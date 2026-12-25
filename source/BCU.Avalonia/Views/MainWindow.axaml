@@ -717,6 +717,11 @@
                       Content="{x:Static p:Strings.Leftovers_SelectNone}" />
               <TextBlock Name="LeftoverSelectionText" Text="{Binding LeftoverSelectionText}" VerticalAlignment="Center"
                          FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+              <CheckBox Name="LowConfidenceConfirm" Margin="12,0,0,4" MinWidth="0"
+                        IsVisible="{Binding NeedsLowConfidenceConfirmation}"
+                        IsChecked="{Binding LowConfidenceConfirmed, Mode=TwoWay}"
+                        Content="{Binding LowConfidenceConfirmText}"
+                        AutomationProperties.Name="{Binding LowConfidenceConfirmText}" />
             </WrapPanel>
             <TextBlock Grid.Row="2" Classes="secondary" Text="{x:Static p:Strings.Leftovers_None}" TextWrapping="Wrap"
                        IsVisible="{Binding HasNoLeftovers}" />
@@ -742,7 +747,7 @@
                                     <Run Text="{Binding Kind}" /><Run Text=" - " /><Run Text="{Binding Application}" />
                                   </TextBlock>
                                   <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding ProtectedText}" TextWrapping="Wrap"
-                                             IsVisible="{Binding IsProtected}" />
+                                             IsVisible="{Binding IsBlocked}" />
                                 </StackPanel>
                                 <Border Grid.Column="2" Classes="outlineBadge" Margin="10,0,0,0" VerticalAlignment="Top">
                                   <TextBlock Text="{Binding ConfidenceText}" FontSize="11" FontWeight="SemiBold"

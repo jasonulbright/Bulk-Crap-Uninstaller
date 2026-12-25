@@ -26,19 +26,29 @@ namespace BCU.AvaloniaUI.Services
     public sealed class EngineUninstallService : IUninstallService
     {
         private readonly EngineSession _session;
+        private readonly Func<bool> _isElevated;
+        private readonly Action<BulkUninstallTask> _startTask;
 
-        public EngineUninstallService(EngineSession session)
+        public EngineUninstallService(EngineSession session) : this(session, IsAdministrator, task => task.Start())
+        {
+        }
+
+        /// <param name="isElevated">The check for administrator rights.</param>
+        /// <param name="startTask">Starts the uninstall task. It is called only when an application waits to run.</param>
+        internal EngineUninstallService(EngineSession session, Func<bool> isElevated, Action<BulkUninstallTask> startTask)
         {
             _session = session ?? throw new ArgumentNullException(nameof(session));
+            _isElevated = isElevated ?? throw new ArgumentNullException(nameof(isElevated));
+            _startTask = startTask ?? throw new ArgumentNullException(nameof(startTask));
         }
 
-        public string? GetUnavailableReason()
+        private static bool IsAdministrator()
         {
             using var identity = WindowsIdentity.GetCurrent();
-            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)
-                ? null
-                : Strings.Uninstall_NeedsAdministrator;
+            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
         }
+
+        public string? GetUnavailableReason() => _isElevated() ? null : Strings.Uninstall_NeedsAdministrator;
 
         /// <summary>
         ///     A person attends a run of the window, so the run is never quiet-only: an application without a quiet
@@ -195,8 +205,6 @@ namespace BCU.AvaloniaUI.Services
                 return new EngineRunResult(missing, cancellationToken.IsCancellationRequested, Array.Empty<BulkUninstallEntry>());
 
             var targets = UninstallTargets.Create(entries, false, quietOnly);
-            var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(false, plan.PreferQuiet, false, true, true) { QuietOnly = quietOnly });
 
             IReadOnlyList<UninstallItemStatus> Snapshot(IReadOnlyCollection<BulkUninstallEntry> stillRunning)
             {
@@ -207,6 +215,13 @@ namespace BCU.AvaloniaUI.Services
                 return statuses;
             }
 
+            // No task exists when nothing waits to run, so nothing can start
+            if (targets.All(x => x.CurrentStatus != UninstallStatus.Waiting))
+                return new EngineRunResult(Snapshot(Array.Empty<BulkUninstallEntry>()), cancellationToken.IsCancellationRequested, targets);
+
+            var task = UninstallManager.CreateBulkUninstallTask(targets,
+                new BulkUninstallConfiguration(false, plan.PreferQuiet, false, true, true) { QuietOnly = quietOnly });
+
             using var done = new ManualResetEventSlim(false);
             task.OnStatusChanged += (_, _) =>
             {
@@ -214,7 +229,7 @@ namespace BCU.AvaloniaUI.Services
                 if (task.Finished) done.Set();
             };
 
-            task.Start();
+            _startTask(task);
             var stillRunning = UninstallWait.Run(task, done, () => cancellationToken.IsCancellationRequested,
                 UninstallWait.DefaultGrace, TimeSpan.FromMilliseconds(200));
 
@@ -319,22 +334,28 @@ namespace BCU.AvaloniaUI.Services
         {
             var results = new List<LeftoverItemResult>(selected.Count);
 
-            // Only an unprotected item of this scan goes to the engine. The engine checks each item again.
+            // Only an unprotected item of this scan, at or above the removal floor, goes to the engine. The
+            // engine checks each item again.
             var accepted = new List<EngineLeftoverItem>();
             foreach (var item in selected)
             {
-                if (item is EngineLeftoverItem engineItem && !item.IsProtected && scan.Items.Contains(item))
-                    accepted.Add(engineItem);
-                else
+                if (item is not EngineLeftoverItem engineItem || item.IsProtected || !scan.Items.Contains(item))
                     results.Add(new LeftoverItemResult(item, LeftoverOutcome.Protected, item.ProtectedReason));
+                else if (item.IsBelowRemovalFloor || engineItem.Junk.Confidence.GetConfidence() < MinimumRemovalLevel)
+                    results.Add(new LeftoverItemResult(item, LeftoverOutcome.Protected, Strings.Leftovers_TooUncertain));
+                else
+                    accepted.Add(engineItem);
             }
+
+            if (accepted.Count == 0)
+                return new LeftoverRemovalResult(results, cancellationToken.IsCancellationRequested, null);
 
             // Commands run before files and keys are deleted, and a service is unregistered before its file goes
             accepted = accepted.OrderByDescending(x => x.Junk is RunProcessJunk).ThenByDescending(x => x.Junk is StartupJunkNode).ToList();
 
             var options = new JunkRunOptions
             {
-                MinimumLevel = ConfidenceLevel.Unknown,
+                MinimumLevel = MinimumRemovalLevel,
                 DryRun = false,
                 Backup = true,
                 BackupDirectory = BackupDirectory(DateTime.Now),
@@ -354,6 +375,9 @@ namespace BCU.AvaloniaUI.Services
             return new LeftoverRemovalResult(results, cancelled, backedUp ? options.BackupDirectory : null);
         }
 
+        /// <summary>The engine level of <see cref="LeftoverItem.RemovalFloor" />. Bad and Unknown items are never deleted.</summary>
+        internal const ConfidenceLevel MinimumRemovalLevel = ConfidenceLevel.Questionable;
+
         /// <summary>One time stamped folder for each removal, for the backups of the registry items.</summary>
         internal static string BackupDirectory(DateTime now)
         {
@@ -361,7 +385,7 @@ namespace BCU.AvaloniaUI.Services
                 "BCU", "leftover-backup", now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture));
         }
 
-        private sealed class EngineRunResult : UninstallRunResult
+        internal sealed class EngineRunResult : UninstallRunResult
         {
             public EngineRunResult(IReadOnlyList<UninstallItemStatus> items, bool cancelled, IReadOnlyList<BulkUninstallEntry> entries)
                 : base(items, cancelled)
@@ -372,7 +396,7 @@ namespace BCU.AvaloniaUI.Services
             public IReadOnlyList<BulkUninstallEntry> Entries { get; }
         }
 
-        private sealed class EngineLeftoverItem : LeftoverItem
+        internal sealed class EngineLeftoverItem : LeftoverItem
         {
             public EngineLeftoverItem(IJunkResult junk)
             {
@@ -382,7 +406,7 @@ namespace BCU.AvaloniaUI.Services
             public IJunkResult Junk { get; }
         }
 
-        private sealed class EngineLeftoverScan : LeftoverScanResult
+        internal sealed class EngineLeftoverScan : LeftoverScanResult
         {
             public EngineLeftoverScan(IReadOnlyList<LeftoverItem> items, IReadOnlyList<string> notes,
                 IReadOnlyCollection<ApplicationUninstallerEntry> stillInstalled) : base(items, notes)

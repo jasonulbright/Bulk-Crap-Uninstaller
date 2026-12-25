@@ -111,6 +111,12 @@ namespace BCU.AvaloniaUI.Models
     /// <summary>One leftover file, folder, registry item or other item of an application that was uninstalled.</summary>
     public class LeftoverItem
     {
+        /// <summary>The lowest confidence that is ever deleted. An item below it is only shown.</summary>
+        public const LeftoverConfidence RemovalFloor = LeftoverConfidence.Questionable;
+
+        /// <summary>The lowest confidence that is deleted without one more confirmation.</summary>
+        public const LeftoverConfidence NoConfirmationLevel = LeftoverConfidence.Good;
+
         public string Path { get; init; } = string.Empty;
         public string Application { get; init; } = string.Empty;
 
@@ -123,6 +129,11 @@ namespace BCU.AvaloniaUI.Models
         public bool IsProtected { get; init; }
 
         public string ProtectedReason { get; init; } = string.Empty;
+
+        /// <summary>The confidence is below <see cref="RemovalFloor" />. The item is never deleted.</summary>
+        public bool IsBelowRemovalFloor => Confidence < RemovalFloor;
+
+        public bool NeedsConfirmation => !IsBelowRemovalFloor && Confidence < NoConfirmationLevel;
     }
 
     public class LeftoverScanResult

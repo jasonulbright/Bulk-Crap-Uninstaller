@@ -174,16 +174,27 @@ namespace BCU.AvaloniaUI.ViewModels
         public LeftoverConfidence Confidence => Item.Confidence;
         public string ConfidenceText => UninstallText.Confidence(Item.Confidence);
 
-        /// <summary>False for an item that the guards keep. Its check box is off and stays off.</summary>
-        public bool CanSelect => !Item.IsProtected;
+        /// <summary>
+        ///     False for an item that the guards keep and for an item below the removal floor. Its check box is off
+        ///     and stays off.
+        /// </summary>
+        public bool CanSelect => !Item.IsProtected && !Item.IsBelowRemovalFloor;
 
         public bool IsProtected => Item.IsProtected;
 
-        public string ProtectedText => !Item.IsProtected
-            ? string.Empty
-            : string.IsNullOrWhiteSpace(Item.ProtectedReason)
+        /// <summary>The item can not be selected. <see cref="ProtectedText" /> gives the reason.</summary>
+        public bool IsBlocked => !CanSelect;
+
+        /// <summary>The item is checked and its confidence is below Good.</summary>
+        public bool NeedsConfirmation => _isChecked && Item.NeedsConfirmation;
+
+        public string ProtectedText => Item.IsProtected
+            ? string.IsNullOrWhiteSpace(Item.ProtectedReason)
                 ? Strings.Leftovers_ProtectedNoReason
-                : string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_ProtectedReason, Item.ProtectedReason);
+                : string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_ProtectedReason, Item.ProtectedReason)
+            : Item.IsBelowRemovalFloor
+                ? Strings.Leftovers_TooUncertain
+                : string.Empty;
 
         public bool IsChecked
         {

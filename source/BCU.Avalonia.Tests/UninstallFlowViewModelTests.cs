@@ -1014,6 +1014,190 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsFalse(flow.HasMessage);
         }
 
+        [TestMethod]
+        public void Bad_and_Unknown_items_are_never_selected_and_never_sent_to_the_service()
+        {
+            var service = new FakeUninstallService();
+            var flow = AtLeftovers(service,
+                Leftover(@"C:\b", LeftoverConfidence.Good),
+                Leftover(@"C:\d", LeftoverConfidence.Bad),
+                Leftover(@"C:\e", LeftoverConfidence.Unknown));
+
+            foreach (var item in flow.LeftoverItems.Where(x => x.Confidence < LeftoverConfidence.Questionable))
+            {
+                Assert.IsFalse(item.CanSelect);
+                Assert.IsTrue(item.IsBlocked);
+                Assert.AreEqual(Strings.Leftovers_TooUncertain, item.ProtectedText);
+                StringAssert.Contains(item.AccessibleName, Strings.Leftovers_TooUncertain);
+
+                item.IsChecked = true;
+                Assert.IsFalse(item.IsChecked);
+            }
+
+            Finish(flow.RemoveLeftoversAsync());
+
+            CollectionAssert.AreEqual(new[] { @"C:\b" }, service.Removals.Single().Select(x => x.Path).ToArray());
+        }
+
+        [TestMethod]
+        public void The_removal_floor_is_Questionable_and_the_level_without_confirmation_is_Good()
+        {
+            Assert.IsTrue(Leftover(@"C:\d", LeftoverConfidence.Bad).IsBelowRemovalFloor);
+            Assert.IsTrue(Leftover(@"C:\e", LeftoverConfidence.Unknown).IsBelowRemovalFloor);
+            Assert.IsFalse(Leftover(@"C:\c", LeftoverConfidence.Questionable).IsBelowRemovalFloor);
+            Assert.IsTrue(Leftover(@"C:\c", LeftoverConfidence.Questionable).NeedsConfirmation);
+            Assert.IsFalse(Leftover(@"C:\b", LeftoverConfidence.Good).NeedsConfirmation);
+            Assert.IsFalse(Leftover(@"C:\a", LeftoverConfidence.VeryGood).NeedsConfirmation);
+            Assert.IsFalse(Leftover(@"C:\d", LeftoverConfidence.Bad).NeedsConfirmation);
+        }
+
+        [TestMethod]
+        public void A_selected_Questionable_item_needs_one_more_confirmation_before_the_removal()
+        {
+            var service = new FakeUninstallService();
+            var flow = AtLeftovers(service,
+                Leftover(@"C:\b", LeftoverConfidence.Good),
+                Leftover(@"C:\c", LeftoverConfidence.Questionable));
+            Assert.IsFalse(flow.NeedsLowConfidenceConfirmation);
+            Assert.IsTrue(flow.RemoveLeftoversCommand.CanExecute(null));
+
+            flow.LeftoverItems.Single(x => x.Path == @"C:\c").IsChecked = true;
+
+            Assert.IsTrue(flow.NeedsLowConfidenceConfirmation);
+            Assert.AreEqual(1, flow.LowConfidenceSelectedCount);
+            Assert.AreEqual(string.Format(Strings.Leftovers_ConfirmLow, 1), flow.LowConfidenceConfirmText);
+            Assert.IsFalse(flow.LowConfidenceConfirmed);
+            Assert.IsFalse(flow.RemoveLeftoversCommand.CanExecute(null));
+
+            flow.RemoveLeftoversCommand.Execute(null);
+            Finish(flow.RemoveLeftoversAsync());
+            Assert.AreEqual(FlowStep.Leftovers, flow.Step);
+            Assert.AreEqual(0, service.Removals.Count);
+
+            flow.LowConfidenceConfirmed = true;
+            Assert.IsTrue(flow.RemoveLeftoversCommand.CanExecute(null));
+            Finish(flow.RemoveLeftoversAsync());
+
+            CollectionAssert.AreEqual(new[] { @"C:\b", @"C:\c" }, service.Removals.Single().Select(x => x.Path).ToArray());
+        }
+
+        [TestMethod]
+        public void The_confirmation_is_cleared_when_the_count_of_Questionable_items_changes()
+        {
+            var flow = AtLeftovers(new FakeUninstallService(),
+                Leftover(@"C:\c1", LeftoverConfidence.Questionable),
+                Leftover(@"C:\c2", LeftoverConfidence.Questionable));
+            flow.LeftoverItems[0].IsChecked = true;
+            flow.LowConfidenceConfirmed = true;
+            Assert.IsTrue(flow.RemoveLeftoversCommand.CanExecute(null));
+
+            flow.LeftoverItems[1].IsChecked = true;
+
+            Assert.IsFalse(flow.LowConfidenceConfirmed);
+            Assert.AreEqual(string.Format(Strings.Leftovers_ConfirmLow, 2), flow.LowConfidenceConfirmText);
+            Assert.IsFalse(flow.RemoveLeftoversCommand.CanExecute(null));
+
+            flow.LowConfidenceConfirmed = true;
+            flow.SelectNoneCommand.Execute(null);
+
+            Assert.IsFalse(flow.NeedsLowConfidenceConfirmation);
+            Assert.IsFalse(flow.LowConfidenceConfirmed);
+        }
+
+        [TestMethod]
+        public void The_confirmation_can_not_be_set_when_no_Questionable_item_is_selected()
+        {
+            var flow = AtLeftovers(new FakeUninstallService(),
+                Leftover(@"C:\b", LeftoverConfidence.Good), Leftover(@"C:\c", LeftoverConfidence.Questionable));
+
+            flow.LowConfidenceConfirmed = true;
+            Assert.IsFalse(flow.LowConfidenceConfirmed);
+
+            // A confirmation that is given early does not cover an item that is selected later.
+            flow.LeftoverItems.Single(x => x.Path == @"C:\c").IsChecked = true;
+            Assert.IsFalse(flow.RemoveLeftoversCommand.CanExecute(null));
+        }
+
+        // ---- Status rows ----
+
+        [TestMethod]
+        public void Status_rows_keep_their_order_when_the_statuses_come_in_another_order()
+        {
+            var service = new HoldingUninstallService();
+            var flow = new UninstallFlowViewModel(service);
+            flow.Open(new[] { TestData.App("Git"), TestData.App("Editor"), TestData.App("Zip") }, false);
+            var run = flow.StartAsync();
+
+            service.Progress!.Report(new[]
+            {
+                new UninstallItemStatus { Id = "Zip", Name = "Zip", Outcome = UninstallOutcome.Running },
+                new UninstallItemStatus { Id = "Git", Name = "Git", Outcome = UninstallOutcome.Completed }
+            });
+
+            CollectionAssert.AreEqual(new[] { "Git", "Editor", "Zip" }, flow.StatusRows.Select(x => x.Name).ToArray());
+            CollectionAssert.AreEqual(
+                new[] { UninstallOutcome.Completed, UninstallOutcome.Waiting, UninstallOutcome.Running },
+                flow.StatusRows.Select(x => x.Outcome).ToArray());
+
+            service.Complete(new UninstallRunResult(new[]
+            {
+                new UninstallItemStatus { Id = "Editor", Name = "Editor", Outcome = UninstallOutcome.Failed, Message = "exit code 3" },
+                new UninstallItemStatus { Id = "Zip", Name = "Zip", Outcome = UninstallOutcome.Completed },
+                new UninstallItemStatus { Id = "Git", Name = "Git", Outcome = UninstallOutcome.Completed }
+            }, false));
+            Finish(run);
+
+            CollectionAssert.AreEqual(new[] { "Git", "Editor", "Zip" }, flow.StatusRows.Select(x => x.Name).ToArray());
+            CollectionAssert.AreEqual(
+                new[] { UninstallOutcome.Completed, UninstallOutcome.Failed, UninstallOutcome.Completed },
+                flow.StatusRows.Select(x => x.Outcome).ToArray());
+            Assert.AreEqual("exit code 3", flow.StatusRows[1].Message);
+        }
+
+        [TestMethod]
+        public void A_status_with_an_unknown_id_is_added_at_the_end_and_changes_no_row()
+        {
+            var service = new HoldingUninstallService();
+            var flow = new UninstallFlowViewModel(service);
+            flow.Open(new[] { TestData.App("Git"), TestData.App("Editor") }, false);
+            var run = flow.StartAsync();
+
+            service.Complete(new UninstallRunResult(new[]
+            {
+                new UninstallItemStatus { Id = "stale", Name = "Git", Outcome = UninstallOutcome.Skipped, Message = "not in the list" },
+                new UninstallItemStatus { Id = "Editor", Name = "Editor", Outcome = UninstallOutcome.Completed }
+            }, false));
+            Finish(run);
+
+            CollectionAssert.AreEqual(new[] { "Git", "Editor", "Git" }, flow.StatusRows.Select(x => x.Name).ToArray());
+            CollectionAssert.AreEqual(
+                new[] { UninstallOutcome.Waiting, UninstallOutcome.Completed, UninstallOutcome.Skipped },
+                flow.StatusRows.Select(x => x.Outcome).ToArray());
+            Assert.AreEqual("Git", flow.StatusRows[0].Id);
+        }
+
+        [TestMethod]
+        public void Two_applications_with_the_same_name_keep_their_own_rows()
+        {
+            var first = new ApplicationInfo { Id = "scan-0", Name = "Runtime" };
+            var second = new ApplicationInfo { Id = "scan-1", Name = "Runtime" };
+            var service = new HoldingUninstallService();
+            var flow = new UninstallFlowViewModel(service);
+            flow.Open(new[] { first, second }, false);
+            var run = flow.StartAsync();
+
+            service.Complete(new UninstallRunResult(new[]
+            {
+                new UninstallItemStatus { Id = "scan-1", Name = "Runtime", Outcome = UninstallOutcome.Failed },
+                new UninstallItemStatus { Id = "scan-0", Name = "Runtime", Outcome = UninstallOutcome.Completed }
+            }, false));
+            Finish(run);
+
+            CollectionAssert.AreEqual(new[] { "scan-0", "scan-1" }, flow.StatusRows.Select(x => x.Id).ToArray());
+            CollectionAssert.AreEqual(new[] { UninstallOutcome.Completed, UninstallOutcome.Failed },
+                flow.StatusRows.Select(x => x.Outcome).ToArray());
+        }
+
         // ---- The fake service ----
 
         [TestMethod]
@@ -1103,6 +1287,7 @@ namespace BCU.AvaloniaUI.Tests
         private readonly TaskCompletionSource<UninstallRunResult> _completion = new();
 
         public CancellationToken Token { get; private set; }
+        public IProgress<IReadOnlyList<UninstallItemStatus>>? Progress { get; private set; }
 
         public string? GetUnavailableReason() => null;
 
@@ -1113,6 +1298,7 @@ namespace BCU.AvaloniaUI.Tests
             CancellationToken cancellationToken)
         {
             Token = cancellationToken;
+            Progress = progress;
             return _completion.Task;
         }
 

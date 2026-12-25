@@ -558,6 +558,12 @@
   <data name="Leftovers_ProtectedReason" xml:space="preserve">
     <value>Protected, never deleted: {0}</value>
   </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Confidence too low, never deleted</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>I examined the {0} selected items with a confidence below Good. Delete them also.</value>
+  </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Protected, never deleted</value>
   </data>

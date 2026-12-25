@@ -77,6 +77,8 @@ namespace BCU.AvaloniaUI.ViewModels
         private CancellationTokenSource? _cancellation;
         private bool _machineChanged;
         private bool _updatingChecks;
+        private bool _lowConfidenceConfirmed;
+        private int _lowConfidenceCount;
 
         private bool _preferQuiet;
         private bool _isCancelRequested;
@@ -99,7 +101,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _closeCommand = new RelayCommand(Close, () => CanClose);
             _findLeftoversCommand = new RelayCommand(() => _ = FindLeftoversAsync(), () => CanFindLeftovers);
             _removeLeftoversCommand = new RelayCommand(() => _ = RemoveLeftoversAsync(),
-                () => Step == FlowStep.Leftovers && SelectedLeftoverCount > 0);
+                () => Step == FlowStep.Leftovers && CanRemoveLeftovers);
             _selectVeryGoodCommand = new RelayCommand(() => SelectLeftovers(LeftoverConfidence.VeryGood), () => Step == FlowStep.Leftovers);
             _selectGoodCommand = new RelayCommand(() => SelectLeftovers(LeftoverConfidence.Good), () => Step == FlowStep.Leftovers);
             _selectNoneCommand = new RelayCommand(() => SelectLeftovers(null), () => Step == FlowStep.Leftovers);
@@ -326,6 +328,31 @@ namespace BCU.AvaloniaUI.ViewModels
         public string LeftoverSelectionText => string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_Selection,
             SelectedLeftoverCount, _leftoverItems.Count);
 
+        /// <summary>The count of the checked items whose confidence is below Good.</summary>
+        public int LowConfidenceSelectedCount => _leftoverItems.Count(x => x.NeedsConfirmation);
+
+        public bool NeedsLowConfidenceConfirmation => LowConfidenceSelectedCount > 0;
+
+        public string LowConfidenceConfirmText => string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_ConfirmLow,
+            LowConfidenceSelectedCount);
+
+        /// <summary>
+        ///     The user confirmed the checked items whose confidence is below Good. A change of the count of these
+        ///     items clears it.
+        /// </summary>
+        public bool LowConfidenceConfirmed
+        {
+            get => _lowConfidenceConfirmed;
+            set
+            {
+                if (value && !NeedsLowConfidenceConfirmation) value = false;
+                if (SetProperty(ref _lowConfidenceConfirmed, value)) _removeLeftoversCommand.RaiseCanExecuteChanged();
+            }
+        }
+
+        public bool CanRemoveLeftovers =>
+            SelectedLeftoverCount > 0 && (!NeedsLowConfidenceConfirmation || _lowConfidenceConfirmed);
+
         public string RemoveLeftoversText => string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_Delete, SelectedLeftoverCount);
 
         public IReadOnlyList<LeftoverResultRowViewModel> LeftoverResults
@@ -518,6 +545,16 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private void UpdateLeftoverSelection()
         {
+            var lowCount = LowConfidenceSelectedCount;
+            if (lowCount != _lowConfidenceCount)
+            {
+                _lowConfidenceCount = lowCount;
+                _lowConfidenceConfirmed = false;
+                OnPropertyChanged(nameof(LowConfidenceConfirmed));
+                OnPropertyChanged(nameof(LowConfidenceSelectedCount));
+                OnPropertyChanged(nameof(NeedsLowConfidenceConfirmation));
+                OnPropertyChanged(nameof(LowConfidenceConfirmText));
+            }
             OnPropertyChanged(nameof(SelectedLeftoverCount));
             OnPropertyChanged(nameof(LeftoverSelectionText));
             OnPropertyChanged(nameof(RemoveLeftoversText));
@@ -530,7 +567,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
             var scan = _scanResult;
             var selected = _leftoverItems.Where(x => x.IsChecked && x.CanSelect).Select(x => x.Item).ToList();
-            if (selected.Count == 0) return;
+            if (selected.Count == 0 || !CanRemoveLeftovers) return;
 
             var cancellation = BeginStep();
             ProgressText = string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_Removing, selected.Count);
@@ -658,19 +695,32 @@ namespace BCU.AvaloniaUI.ViewModels
         }
 
         /// <summary>
-        ///     Updates the rows by position. A list of another length does not describe the applications of this
-        ///     run, so it replaces the rows.
+        ///     Updates each row with the status of the same application: the same id, or the same name for a
+        ///     status that has no id. The rows keep their order, whatever the order of the statuses is. A row with
+        ///     no status keeps its state. A status with no row is added at the end.
         /// </summary>
         private void ApplyStatuses(IReadOnlyList<UninstallItemStatus> statuses)
         {
-            if (statuses.Count != _statusRows.Count)
+            var free = _statusRows.ToList();
+            var added = new List<StatusRowViewModel>();
+            foreach (var status in statuses)
             {
-                StatusRows = statuses.Select(x => new StatusRowViewModel(x)).ToList();
-                return;
+                var hasId = !string.IsNullOrEmpty(status.Id);
+                var row = free.FirstOrDefault(x => hasId
+                    ? string.Equals(x.Id, status.Id, StringComparison.Ordinal)
+                    : string.Equals(x.Name, status.Name, StringComparison.Ordinal));
+                if (row == null)
+                {
+                    added.Add(new StatusRowViewModel(status));
+                    continue;
+                }
+
+                // A row takes one status, so two applications with the same name do not share a row
+                free.Remove(row);
+                row.Update(status);
             }
 
-            for (var i = 0; i < statuses.Count; i++)
-                _statusRows[i].Update(statuses[i]);
+            if (added.Count > 0) StatusRows = _statusRows.Concat(added).ToList();
         }
 
         private string RunProgress()
