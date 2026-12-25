@@ -425,39 +425,188 @@ Describe 'ConvertFrom-BcuConsoleOutput and Get-BcuMatchCount' {
     }
 }
 
-Describe 'Test-RebootRequested and Test-RebootPending' {
+Describe 'Test-RebootPending' {
     BeforeAll {
         function New-TestRebootState {
-            param ([bool]$Cbs = $false, [bool]$WindowsUpdate = $false, [int]$Renames = 0)
-            return [pscustomobject]@{ CbsRebootPending = $Cbs; WindowsUpdateRebootRequired = $WindowsUpdate; PendingFileRenameCount = $Renames }
+            param ([bool]$Cbs = $false, [bool]$WindowsUpdate = $false, [string[]]$Renames = @())
+            return [pscustomobject]@{ CbsRebootPending = $Cbs; WindowsUpdateRebootRequired = $WindowsUpdate; PendingFileRenameEntries = [string[]]$Renames }
         }
     }
 
-    It 'is false when nothing changed' {
-        Test-RebootRequested -Before (New-TestRebootState) -After (New-TestRebootState) | Should -BeFalse
-    }
-
-    It 'is true when the servicing flag appears' {
-        Test-RebootRequested -Before (New-TestRebootState) -After (New-TestRebootState -Cbs $true) | Should -BeTrue
-    }
-
-    It 'is true when the Windows Update flag appears' {
-        Test-RebootRequested -Before (New-TestRebootState) -After (New-TestRebootState -WindowsUpdate $true) | Should -BeTrue
-    }
-
-    It 'is true when the pending file renames grow' {
-        Test-RebootRequested -Before (New-TestRebootState -Renames 2) -After (New-TestRebootState -Renames 4) | Should -BeTrue
-    }
-
-    It 'is false when the pending file renames shrink' {
-        Test-RebootRequested -Before (New-TestRebootState -Renames 2) -After (New-TestRebootState -Renames 0) | Should -BeFalse
-    }
-
-    It 'reports a pending restart for each flag' {
+    It 'is false on a computer with no flag and no rename entry' {
         Test-RebootPending -State (New-TestRebootState) | Should -BeFalse
+    }
+
+    It 'is true when the servicing flag is set' {
         Test-RebootPending -State (New-TestRebootState -Cbs $true) | Should -BeTrue
+    }
+
+    It 'is true when the Windows Update flag is set' {
         Test-RebootPending -State (New-TestRebootState -WindowsUpdate $true) | Should -BeTrue
-        Test-RebootPending -State (New-TestRebootState -Renames 1) | Should -BeTrue
+    }
+
+    It 'is false for temp rename entries that earlier uninstallers left' {
+        # Arrange: the kind of entries found on a VM after Inno Setup and NSIS uninstalls.
+        $arrRenames = @(
+            '\??\C:\Users\labadmin\AppData\Local\Temp\iu-14D2N.tmp\_unins.tmp',
+            '\??\C:\Users\labadmin\AppData\Local\Temp\iu-14D2N.tmp',
+            '\??\C:\Users\labadmin\AppData\Local\Temp\~nsu1.tmp\Un.exe'
+        )
+
+        # Act and assert
+        Test-RebootPending -State (New-TestRebootState -Renames $arrRenames) | Should -BeFalse
+    }
+
+    It 'is false for a rename entry outside the temp folders that was present before' {
+        Test-RebootPending -State (New-TestRebootState -Renames @('\??\C:\Program Files\Contoso\old.dll')) | Should -BeFalse
+    }
+}
+
+Describe 'Test-TemporaryRenamePath' {
+    It 'is true for <Path>' -TestCases @(
+        @{ Path = '\??\C:\Users\labadmin\AppData\Local\Temp\iu-14D2N.tmp\_unins.tmp' }
+        @{ Path = '\??\C:\Users\labadmin\AppData\Local\Temp\~nsu1.tmp\Un.exe' }
+        @{ Path = '\??\C:\Users\LABADM~1\AppData\Local\Temp\file.tmp' }
+        @{ Path = '\??\D:\Scratch\~nsu1.tmp\Un.exe' }
+        @{ Path = '\??\D:\Scratch\~nsu1.tmp' }
+        @{ Path = '\??\D:\Scratch\iu-ABCDE.tmp\_unins.tmp' }
+        @{ Path = '\??\C:\Windows\Temp\setup.tmp' }
+        @{ Path = '!\??\C:\Windows\Temp\setup.tmp' }
+        @{ Path = 'E:\CustomTemp\a\b.tmp' }
+    ) {
+        param ($Path)
+        Test-TemporaryRenamePath -Path $Path -TempRoot @('C:\Windows\Temp', 'E:\CustomTemp\') | Should -BeTrue
+    }
+
+    It 'is false for <Path>' -TestCases @(
+        @{ Path = '\??\C:\Program Files\Contoso\contoso.dll' }
+        @{ Path = '\??\C:\Windows\System32\drivers\contoso.sys' }
+        @{ Path = '\??\C:\Windows\Temporary\file.tmp' }
+        @{ Path = '\??\C:\Program Files\iu-tools\file.tmp' }
+        @{ Path = '\??\E:\CustomTemp' }
+        @{ Path = '' }
+    ) {
+        param ($Path)
+        Test-TemporaryRenamePath -Path $Path -TempRoot @('C:\Windows\Temp', 'E:\CustomTemp\') | Should -BeFalse
+    }
+
+    It 'is false for a path outside the temp folders when no temp root is given' {
+        Test-TemporaryRenamePath -Path '\??\C:\Program Files\Contoso\contoso.dll' | Should -BeFalse
+    }
+}
+
+Describe 'Get-RebootRequest' {
+    BeforeAll {
+        function New-TestRebootState {
+            param ([bool]$Cbs = $false, [bool]$WindowsUpdate = $false, [string[]]$Renames = @())
+            return [pscustomobject]@{ CbsRebootPending = $Cbs; WindowsUpdateRebootRequired = $WindowsUpdate; PendingFileRenameEntries = [string[]]$Renames }
+        }
+
+        $script:arrTempRoots = @('C:\Users\labadmin\AppData\Local\Temp', 'C:\Windows\Temp')
+        $script:arrOldTempEntries = @(
+            '\??\C:\Users\labadmin\AppData\Local\Temp\iu-14D2N.tmp\_unins.tmp',
+            '\??\C:\Users\labadmin\AppData\Local\Temp\~nsu1.tmp\Un.exe'
+        )
+    }
+
+    It 'requests nothing when nothing changed' {
+        # Act
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState) -After (New-TestRebootState) -TempRoot $script:arrTempRoots
+
+        # Assert
+        $objRequest.Requested | Should -BeFalse
+        $objRequest.Flags.Count | Should -Be 0
+        $objRequest.AddedEntries.Count | Should -Be 0
+        $objRequest.IgnoredEntries.Count | Should -Be 0
+    }
+
+    It 'requests nothing for entries that were pending before the step' {
+        # Arrange: also an entry outside the temp folders that was present before.
+        $arrOld = @($script:arrOldTempEntries) + @('\??\C:\Program Files\Contoso\old.dll')
+
+        # Act
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState -Renames $arrOld) -After (New-TestRebootState -Renames $arrOld) -TempRoot $script:arrTempRoots
+
+        # Assert
+        $objRequest.Requested | Should -BeFalse
+        $objRequest.AddedEntries.Count | Should -Be 0
+        $objRequest.IgnoredEntries.Count | Should -Be 0
+    }
+
+    It 'reports RebootRequested for an added entry outside the temp folders and lists it' {
+        # Arrange
+        $arrAfter = @($script:arrOldTempEntries) + @('\??\C:\Program Files\Contoso\contoso.dll')
+
+        # Act
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState -Renames $script:arrOldTempEntries) -After (New-TestRebootState -Renames $arrAfter) -TempRoot $script:arrTempRoots
+
+        # Assert
+        $objRequest.Requested | Should -BeTrue
+        $objRequest.AddedEntries.Count | Should -Be 1
+        $objRequest.AddedEntries[0] | Should -BeExactly '\??\C:\Program Files\Contoso\contoso.dll'
+        $objRequest.IgnoredEntries.Count | Should -Be 0
+    }
+
+    It 'records an added temp entry as information and requests nothing' {
+        # Arrange
+        $arrAfter = @($script:arrOldTempEntries) + @('\??\C:\Users\labadmin\AppData\Local\Temp\~nsu2.tmp\Un.exe', '\??\D:\Scratch\iu-ABCDE.tmp\_unins.tmp')
+
+        # Act
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState -Renames $script:arrOldTempEntries) -After (New-TestRebootState -Renames $arrAfter) -TempRoot $script:arrTempRoots
+
+        # Assert
+        $objRequest.Requested | Should -BeFalse
+        $objRequest.AddedEntries.Count | Should -Be 0
+        $objRequest.IgnoredEntries.Count | Should -Be 2
+        $objRequest.IgnoredEntries[0] | Should -BeLike '*~nsu2.tmp\Un.exe'
+    }
+
+    It 'separates added temp entries from added entries that need a restart' {
+        # Arrange
+        $arrAfter = @('\??\C:\Windows\Temp\setup.tmp', '\??\C:\Windows\System32\contoso.dll', '\??\C:\Windows\System32\CONTOSO.dll')
+
+        # Act
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState) -After (New-TestRebootState -Renames $arrAfter) -TempRoot $script:arrTempRoots
+
+        # Assert
+        $objRequest.Requested | Should -BeTrue
+        $objRequest.AddedEntries.Count | Should -Be 1
+        $objRequest.IgnoredEntries.Count | Should -Be 1
+    }
+
+    It 'reports RebootRequested when the servicing flag appears' {
+        # Act
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState) -After (New-TestRebootState -Cbs $true) -TempRoot $script:arrTempRoots
+
+        # Assert
+        $objRequest.Requested | Should -BeTrue
+        $objRequest.Flags.Count | Should -Be 1
+        $objRequest.Flags[0] | Should -BeExactly 'CbsRebootPending'
+    }
+
+    It 'reports RebootRequested when the Windows Update flag appears' {
+        # Act
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState) -After (New-TestRebootState -WindowsUpdate $true) -TempRoot $script:arrTempRoots
+
+        # Assert
+        $objRequest.Requested | Should -BeTrue
+        $objRequest.Flags.Count | Should -Be 1
+        $objRequest.Flags[0] | Should -BeExactly 'WindowsUpdateRebootRequired'
+    }
+
+    It 'requests nothing when rename entries disappear' {
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState -Renames $script:arrOldTempEntries) -After (New-TestRebootState) -TempRoot $script:arrTempRoots
+        $objRequest.Requested | Should -BeFalse
+    }
+
+    It 'returns string arrays, also when they are empty' {
+        # Act
+        $objRequest = Get-RebootRequest -Before (New-TestRebootState) -After (New-TestRebootState)
+
+        # Assert
+        , $objRequest.Flags | Should -BeOfType ([string[]])
+        , $objRequest.AddedEntries | Should -BeOfType ([string[]])
+        , $objRequest.IgnoredEntries | Should -BeOfType ([string[]])
     }
 }
 
@@ -659,6 +808,17 @@ Describe 'Files of the lab tool' {
         $intRefusal | Should -BeGreaterThan 0
         $intFirstCase | Should -BeGreaterThan $intRefusal
         $intReportWrite | Should -BeGreaterThan $intRefusal
+    }
+
+    It 'gates the install on the Windows restart flags and compares rename entries per step' {
+        # Arrange: the script is read as text. It is not run.
+        $strText = [System.IO.File]::ReadAllText((Join-Path -Path $PSScriptRoot -ChildPath 'Test-InstallerTypes.ps1'))
+
+        # Assert
+        $strText | Should -Match 'if \(Test-RebootPending -State \$objRebootBefore\)'
+        $strText | Should -Match 'Get-RebootRequest -Before \$objRebootBefore -After \$objRebootInstalled'
+        $strText | Should -Match 'Get-RebootRequest -Before \$objRebootInstalled -After \(Get-PendingRebootState\)'
+        $strText | Should -Not -Match 'PendingFileRenameCount'
     }
 
     It 'never cuts the BCU-console pipeline short' {

@@ -58,8 +58,8 @@
 # None. The script prints a table to the console and writes the JSON report.
 # The report holds one object for each case, with Case, WingetId,
 # InstallerType, BcuName, InstallExit, DryRunExit, DryRunMatches, RealExit,
-# Verified, Leftovers, Seconds, Status and Reason. Status is 'Passed',
-# 'Failed', 'Skipped' or 'Aborted'.
+# Verified, Leftovers, RebootRequested, RebootEntries, RebootInfo, Seconds,
+# Status and Reason. Status is 'Passed', 'Failed', 'Skipped' or 'Aborted'.
 #
 # The exit code is 0 when no case failed or was aborted, 1 when a case failed
 # or was aborted, and 2 when the script refused to run.
@@ -69,7 +69,7 @@
 #
 # This script does not support positional parameters.
 #
-# Version: 1.0.20261224.0
+# Version: 1.0.20261224.1
 [CmdletBinding(PositionalBinding = $false)]
 [OutputType([void])]
 param (
@@ -172,7 +172,7 @@ function Get-PendingRebootState {
     #
     # .DESCRIPTION
     # Reads the servicing flag, the Windows Update flag and the pending file
-    # rename operations from the registry. The function only reads.
+    # rename entries from the registry. The function only reads.
     #
     # .EXAMPLE
     # $objState = Get-PendingRebootState
@@ -185,7 +185,8 @@ function Get-PendingRebootState {
     #
     # .OUTPUTS
     # [pscustomobject] An object with CbsRebootPending ([bool]),
-    # WindowsUpdateRebootRequired ([bool]) and PendingFileRenameCount ([int]).
+    # WindowsUpdateRebootRequired ([bool]) and PendingFileRenameEntries
+    # ([string[]], the strings of the value that are not empty).
     #
     # .NOTES
     # PRIVATE/INTERNAL HELPER - This function is not part of the public API
@@ -194,24 +195,24 @@ function Get-PendingRebootState {
     #
     # This function has no parameters.
     #
-    # Version: 1.0.20261224.0
+    # Version: 1.0.20261224.1
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param ()
 
-    $intRenameCount = 0
+    $arrRenameEntries = [string[]]@()
     $objSessionManager = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -ErrorAction SilentlyContinue
     if ($null -ne $objSessionManager) {
         $objRenameProperty = $objSessionManager.PSObject.Properties['PendingFileRenameOperations']
         if ($null -ne $objRenameProperty) {
-            $intRenameCount = @($objRenameProperty.Value | Where-Object { -not [string]::IsNullOrEmpty($_) }).Count
+            $arrRenameEntries = [string[]]@($objRenameProperty.Value | Where-Object { -not [string]::IsNullOrEmpty($_) })
         }
     }
 
     return [pscustomobject]@{
         CbsRebootPending = [bool](Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')
         WindowsUpdateRebootRequired = [bool](Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')
-        PendingFileRenameCount = [int]$intRenameCount
+        PendingFileRenameEntries = [string[]]$arrRenameEntries
     }
 }
 
@@ -291,7 +292,8 @@ function Invoke-InstallerTypeCase {
     # .OUTPUTS
     # [pscustomobject] The result of the case, with Case, WingetId,
     # InstallerType, BcuName, InstallExit, DryRunExit, DryRunMatches,
-    # RealExit, Verified, Leftovers, Seconds, Status and Reason.
+    # RealExit, Verified, Leftovers, RebootRequested, RebootEntries,
+    # RebootInfo, Seconds, Status and Reason.
     #
     # .NOTES
     # PRIVATE/INTERNAL HELPER - This function is not part of the public API
@@ -300,7 +302,7 @@ function Invoke-InstallerTypeCase {
     #
     # This function does not support positional parameters.
     #
-    # Version: 1.0.20261224.0
+    # Version: 1.0.20261224.1
     [CmdletBinding(PositionalBinding = $false)]
     [OutputType([pscustomobject])]
     param (
@@ -329,10 +331,16 @@ function Invoke-InstallerTypeCase {
         RealExit = $null
         Verified = $false
         Leftovers = [string[]]@()
+        RebootRequested = $false
+        RebootEntries = [string[]]@()
+        RebootInfo = [string[]]@()
         Seconds = 0
         Status = 'Failed'
         Reason = ''
     }
+
+    $arrTempRoots = [string[]]@($env:TEMP, $env:TMP, [System.IO.Path]::GetTempPath(), (Join-Path -Path $env:SystemRoot -ChildPath 'Temp'))
+    $listRebootInfo = New-Object -TypeName 'System.Collections.Generic.List[string]'
 
     try {
         # State before the install. Everything in it is protected.
@@ -342,7 +350,7 @@ function Invoke-InstallerTypeCase {
 
         if (Test-RebootPending -State $objRebootBefore) {
             $hashtableResult['Status'] = 'Aborted'
-            $hashtableResult['Reason'] = 'A restart is pending before the install. Restart the VM and run the case again.'
+            $hashtableResult['Reason'] = 'Windows reports a pending restart before the install (servicing or Windows Update). Restart the VM and run the case again.'
             return
         }
 
@@ -383,6 +391,7 @@ function Invoke-InstallerTypeCase {
         }
         if ($strOutcome -eq 'RebootRequested') {
             $hashtableResult['Status'] = 'Aborted'
+            $hashtableResult['RebootRequested'] = $true
             $hashtableResult['Reason'] = ('The installer asked for a restart (winget exit {0}). The program can still be installed.' -f $hashtableResult['InstallExit'])
             return
         }
@@ -393,9 +402,17 @@ function Invoke-InstallerTypeCase {
 
         $arrEntriesInstalled = @(Get-UninstallEntry)
         $arrFoldersInstalled = @(Get-ProgramFolder)
-        if (Test-RebootRequested -Before $objRebootBefore -After (Get-PendingRebootState)) {
+        # Only what the install added counts. An entry that was pending before
+        # the install never aborts the case.
+        $objRebootInstalled = Get-PendingRebootState
+        $objInstallRequest = Get-RebootRequest -Before $objRebootBefore -After $objRebootInstalled -TempRoot $arrTempRoots
+        $listRebootInfo.AddRange([string[]]$objInstallRequest.IgnoredEntries)
+        $hashtableResult['RebootInfo'] = [string[]]$listRebootInfo.ToArray()
+        if ($objInstallRequest.Requested) {
             $hashtableResult['Status'] = 'Aborted'
-            $hashtableResult['Reason'] = 'The installer left a restart pending. The program is still installed.'
+            $hashtableResult['RebootRequested'] = $true
+            $hashtableResult['RebootEntries'] = [string[]]@(@($objInstallRequest.Flags) + @($objInstallRequest.AddedEntries))
+            $hashtableResult['Reason'] = ('RebootRequested: the installer left a restart pending ({0}). The program is still installed.' -f ($hashtableResult['RebootEntries'] -join '; '))
             return
         }
 
@@ -447,8 +464,13 @@ function Invoke-InstallerTypeCase {
 
         $listLeftovers = New-Object -TypeName 'System.Collections.Generic.List[string]'
         $listLeftovers.AddRange([string[]]$objVerification.Leftovers)
-        if (Test-RebootRequested -Before $objRebootBefore -After (Get-PendingRebootState)) {
-            $listLeftovers.Add('restart pending after the uninstall')
+        $objUninstallRequest = Get-RebootRequest -Before $objRebootInstalled -After (Get-PendingRebootState) -TempRoot $arrTempRoots
+        $listRebootInfo.AddRange([string[]]$objUninstallRequest.IgnoredEntries)
+        $hashtableResult['RebootInfo'] = [string[]]$listRebootInfo.ToArray()
+        if ($objUninstallRequest.Requested) {
+            $hashtableResult['RebootRequested'] = $true
+            $hashtableResult['RebootEntries'] = [string[]]@(@($objUninstallRequest.Flags) + @($objUninstallRequest.AddedEntries))
+            $listLeftovers.Add(('RebootRequested: the uninstall left a restart pending ({0})' -f ($hashtableResult['RebootEntries'] -join '; ')))
         }
 
         $hashtableResult['Leftovers'] = [string[]]$listLeftovers.ToArray()

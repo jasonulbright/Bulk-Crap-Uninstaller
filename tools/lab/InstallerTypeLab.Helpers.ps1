@@ -810,32 +810,41 @@ function Get-BcuMatchCount {
 }
 
 
-function Test-RebootRequested {
+function Test-TemporaryRenamePath {
     # .SYNOPSIS
-    # Tests whether a restart became pending between two readings.
+    # Tests whether a pending file rename entry names a temporary file.
     #
     # .DESCRIPTION
-    # Compares two pending-restart states. A restart was requested when the
-    # servicing flag or the Windows Update flag changed from false to true, or
-    # when the number of pending file rename operations grew.
+    # An uninstaller that removes its own program file schedules the delete of
+    # a copy in a temporary folder for the next restart. Such an entry needs no
+    # restart. The entry is temporary when its path is under one of the
+    # TempRoot folders, under an AppData\Local\Temp folder, or inside a folder
+    # that the NSIS uninstaller (~nsu*) or the Inno Setup uninstaller
+    # (iu-*.tmp) creates. The prefixes '\??\' and '!' of the registry value
+    # are ignored.
     #
-    # .PARAMETER Before
-    # The state before the step, with CbsRebootPending,
-    # WindowsUpdateRebootRequired and PendingFileRenameCount.
+    # .PARAMETER Path
+    # One string of the PendingFileRenameOperations value.
     #
-    # .PARAMETER After
-    # The state after the step.
+    # .PARAMETER TempRoot
+    # The temporary folders of the computer, for example the values of TEMP
+    # and of the Temp folder of Windows.
     #
     # .EXAMPLE
-    # $boolRequested = Test-RebootRequested -Before $objStateBefore -After $objStateAfter
+    # $boolTemporary = Test-TemporaryRenamePath -Path '\??\C:\Users\labadmin\AppData\Local\Temp\~nsu1.tmp\Un.exe' -TempRoot @('C:\Users\labadmin\AppData\Local\Temp')
     #
-    # # $boolRequested is $true when the installer asked for a restart.
+    # # $boolTemporary is $true.
+    #
+    # .EXAMPLE
+    # $boolTemporary = Test-TemporaryRenamePath -Path '\??\C:\Program Files\Contoso\contoso.dll' -TempRoot @('C:\Windows\Temp')
+    #
+    # # $boolTemporary is $false.
     #
     # .INPUTS
     # None. You can't pipe objects to this function.
     #
     # .OUTPUTS
-    # [bool] $true when a restart became pending, $false otherwise.
+    # [bool] $true when the entry names a temporary file, $false otherwise.
     #
     # .NOTES
     # PRIVATE/INTERNAL HELPER - This function is not part of the public API
@@ -848,41 +857,164 @@ function Test-RebootRequested {
     [CmdletBinding(PositionalBinding = $false)]
     [OutputType([bool])]
     param (
-        [Parameter(Mandatory = $true)]
-        [object]$Before,
+        [AllowEmptyString()]
+        [string]$Path = '',
 
-        [Parameter(Mandatory = $true)]
-        [object]$After
+        [AllowEmptyCollection()]
+        [string[]]$TempRoot = @()
     )
 
     Set-StrictMode -Version Latest
 
-    if ((-not $Before.CbsRebootPending) -and $After.CbsRebootPending) {
+    $strPath = $Path.Trim()
+    if ($strPath.StartsWith('!')) {
+        $strPath = $strPath.Substring(1)
+    }
+    if ($strPath.StartsWith('\??\')) {
+        $strPath = $strPath.Substring(4)
+    }
+    if ([string]::IsNullOrEmpty($strPath)) {
+        return $false
+    }
+
+    foreach ($strRoot in $TempRoot) {
+        if ([string]::IsNullOrEmpty($strRoot)) {
+            continue
+        }
+        $strPrefix = $strRoot.TrimEnd('\') + '\'
+        if ($strPath.StartsWith($strPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+            return $true
+        }
+    }
+
+    if ($strPath -match '(?i)\\AppData\\Local\\Temp\\') {
         return $true
+    }
+    return ($strPath -match '(?i)\\(~nsu[^\\]*|iu-[^\\]*\.tmp)(\\|$)')
+}
+
+
+function Get-RebootRequest {
+    # .SYNOPSIS
+    # Decides whether a step asked for a restart, from two readings.
+    #
+    # .DESCRIPTION
+    # Compares the pending-restart state before and after one install or one
+    # uninstall. The step asked for a restart when the servicing flag or the
+    # Windows Update flag changed from false to true, or when the step added a
+    # pending file rename entry that is not a temporary file. An entry that
+    # was present before the step never counts. An added entry that names a
+    # temporary file does not count either: it is returned as information.
+    #
+    # .PARAMETER Before
+    # The state before the step, with CbsRebootPending,
+    # WindowsUpdateRebootRequired and PendingFileRenameEntries.
+    #
+    # .PARAMETER After
+    # The state after the step.
+    #
+    # .PARAMETER TempRoot
+    # The temporary folders of the computer.
+    #
+    # .EXAMPLE
+    # $objRequest = Get-RebootRequest -Before $objStateBefore -After $objStateAfter -TempRoot @($env:TEMP)
+    #
+    # # $objRequest.Requested is $true when the step asked for a restart.
+    # # $objRequest.AddedEntries lists the entries that need the restart.
+    #
+    # .INPUTS
+    # None. You can't pipe objects to this function.
+    #
+    # .OUTPUTS
+    # [pscustomobject] An object with Requested ([bool]), Flags ([string[]],
+    # the names of the flags that the step set), AddedEntries ([string[]], the
+    # added rename entries that need a restart) and IgnoredEntries
+    # ([string[]], the added rename entries that name temporary files).
+    #
+    # .NOTES
+    # PRIVATE/INTERNAL HELPER - This function is not part of the public API
+    # surface. Parameters, return shape, and positional contract may change
+    # without notice.
+    #
+    # This function does not support positional parameters.
+    #
+    # Version: 1.0.20261224.0
+    [CmdletBinding(PositionalBinding = $false)]
+    [OutputType([pscustomobject])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [object]$Before,
+
+        [Parameter(Mandatory = $true)]
+        [object]$After,
+
+        [AllowEmptyCollection()]
+        [string[]]$TempRoot = @()
+    )
+
+    Set-StrictMode -Version Latest
+
+    $listFlags = New-Object -TypeName 'System.Collections.Generic.List[string]'
+    $listAdded = New-Object -TypeName 'System.Collections.Generic.List[string]'
+    $listIgnored = New-Object -TypeName 'System.Collections.Generic.List[string]'
+
+    if ((-not $Before.CbsRebootPending) -and $After.CbsRebootPending) {
+        $listFlags.Add('CbsRebootPending')
     }
     if ((-not $Before.WindowsUpdateRebootRequired) -and $After.WindowsUpdateRebootRequired) {
-        return $true
+        $listFlags.Add('WindowsUpdateRebootRequired')
     }
-    return ([int]$After.PendingFileRenameCount -gt [int]$Before.PendingFileRenameCount)
+
+    $hashtableBefore = @{}
+    foreach ($strEntry in @($Before.PendingFileRenameEntries)) {
+        if (-not [string]::IsNullOrEmpty($strEntry)) {
+            $hashtableBefore[$strEntry.ToLowerInvariant()] = $true
+        }
+    }
+    $hashtableSeen = @{}
+    foreach ($strEntry in @($After.PendingFileRenameEntries)) {
+        if ([string]::IsNullOrEmpty($strEntry)) {
+            continue
+        }
+        $strKey = $strEntry.ToLowerInvariant()
+        if ($hashtableBefore.ContainsKey($strKey) -or $hashtableSeen.ContainsKey($strKey)) {
+            continue
+        }
+        $hashtableSeen[$strKey] = $true
+        if (Test-TemporaryRenamePath -Path $strEntry -TempRoot $TempRoot) {
+            $listIgnored.Add($strEntry)
+        } else {
+            $listAdded.Add($strEntry)
+        }
+    }
+
+    return [pscustomobject]@{
+        Requested = (($listFlags.Count -gt 0) -or ($listAdded.Count -gt 0))
+        Flags = [string[]]$listFlags.ToArray()
+        AddedEntries = [string[]]$listAdded.ToArray()
+        IgnoredEntries = [string[]]$listIgnored.ToArray()
+    }
 }
 
 
 function Test-RebootPending {
     # .SYNOPSIS
-    # Tests whether a pending-restart state shows a pending restart.
+    # Tests whether Windows itself reports a pending restart.
     #
     # .DESCRIPTION
-    # A restart is pending when the servicing flag is set, the Windows Update
-    # flag is set, or a file rename operation waits for the next restart.
+    # A restart is pending when the servicing flag or the Windows Update flag
+    # is set. Pending file rename entries do not count here: uninstallers of
+    # earlier runs leave harmless entries for temporary files. Those entries
+    # are compared before and after each step with Get-RebootRequest.
     #
     # .PARAMETER State
-    # The state, with CbsRebootPending, WindowsUpdateRebootRequired and
-    # PendingFileRenameCount.
+    # The state, with CbsRebootPending and WindowsUpdateRebootRequired.
     #
     # .EXAMPLE
     # $boolPending = Test-RebootPending -State $objState
     #
-    # # $boolPending is $false on a computer that needs no restart.
+    # # $boolPending is $false on a computer that needs no restart, also when
+    # # pending file rename entries exist.
     #
     # .INPUTS
     # None. You can't pipe objects to this function.
@@ -897,7 +1029,7 @@ function Test-RebootPending {
     #
     # This function does not support positional parameters.
     #
-    # Version: 1.0.20261224.0
+    # Version: 1.0.20261224.1
     [CmdletBinding(PositionalBinding = $false)]
     [OutputType([bool])]
     param (
@@ -907,7 +1039,7 @@ function Test-RebootPending {
 
     Set-StrictMode -Version Latest
 
-    return ([bool]$State.CbsRebootPending -or [bool]$State.WindowsUpdateRebootRequired -or ([int]$State.PendingFileRenameCount -gt 0))
+    return ([bool]$State.CbsRebootPending -or [bool]$State.WindowsUpdateRebootRequired)
 }
 
 
