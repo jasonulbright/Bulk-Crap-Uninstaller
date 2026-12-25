@@ -109,7 +109,7 @@ input::placeholder{color:var(--text2)}
 <div style="height:30px;display:flex;align-items:flex-end;padding-bottom:3px;color:var(--accent);font-weight:700;font-size:12px;border-bottom:1px solid var(--stroke)">{{r.letter}}</div>
 </sc-if>
 <sc-if value="{{r.isItem}}" hint-placeholder-val="{{ true }}">
-<div class="row" onClick="{{r.pick}}" style="display:grid;grid-template-columns:36px minmax(0,2.5fr) minmax(0,1.6fr) 108px 96px 92px 80px;align-items:center;height:40px;cursor:pointer;border-radius:6px;background:{{r.bg}};box-shadow:inset 3px 0 0 {{r.strip}}">
+<div class="row" onClick="{{r.pick}}" style="display:grid;grid-template-columns:36px minmax(0,2.5fr) minmax(0,1.6fr) 108px 96px 92px 80px;align-items:center;height:40px;box-sizing:border-box;margin:2px 0;cursor:pointer;border-radius:6px;border:1px solid {{r.border}};background:{{r.bg}}">
 <div style="display:flex;align-items:center;justify-content:center"><div style="width:16px;height:16px;border-radius:4px;box-sizing:border-box;border:1.5px solid {{r.cbBorder}};background:{{r.cbBg}};display:flex;align-items:center;justify-content:center" aria-hidden="true"><sc-if value="{{r.sel}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="var(--onaccent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2.1 2.1L8 3"/></svg></sc-if></div></div>
 <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:24px;height:24px;border-radius:6px;background:{{r.tile}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none" aria-hidden="true">{{r.initial}}</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500">{{r.name}}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--text2)">{{r.kind}}</div></div></div>
 <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px">{{r.publisher}}</div>
@@ -153,7 +153,7 @@ input::placeholder{color:var(--text2)}
 </div>
 </div>
 <div style="flex:1"></div>
-<div style="font-size:11px;color:var(--text2);line-height:1.5">Color key: the left strip marks the certificate state. Green, verified. Blue, unverified. Orange, unregistered. Teal, Windows Store app.</div>
+<div style="font-size:11px;color:var(--text2);line-height:1.5">Certificate state is shown by the badge on each row and by the dots on the filter chips: green, verified. Blue, unverified. Orange, unregistered. Teal, Windows Store app.</div>
 <button style="height:38px;border:0;border-radius:6px;background:var(--accent);color:var(--onaccent);font-weight:600;cursor:pointer">Uninstall {{selCountText}}</button>
 </div>
 </div>
@@ -203,7 +203,7 @@ class Component extends DCLogic {
       rows.push({
         isHeader:false,isItem:true,sel,
         pick: () => { const s = {...this.state.sel}; if (s[a.id]) delete s[a.id]; else s[a.id]=true; this.setState({sel:s,last:a.id}); },
-        bg: sel ? (dark?'#233a4d':'#dcebf8') : 'transparent', strip: c.dot,
+        bg: sel ? (dark?'#233a4d':'#dcebf8') : 'transparent', border: sel ? accent : 'transparent',
         cbBorder: sel ? accent : (dark?'#8a8a8a':'#6b6b6b'), cbBg: sel ? accent : 'transparent',
         tile: a.tile, initial: a.initial, name:a.name, kind:a.kind, publisher:a.publisher||'—',
         cert:c.name, certBg:c.bg, certFg:c.fg, version:a.version||'—', date:a.date||'—', size:a.sizeText
