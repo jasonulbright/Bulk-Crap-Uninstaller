@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
@@ -20,6 +22,12 @@ namespace UninstallTools.Uninstaller
     {
         public const string NoFullPathReason =
             "The folder of the application is not a full path, so it was not deleted.";
+
+        public const string LocalShareReason =
+            "The folder of the application is given as a share of this computer, so the local folder is not known and it was not deleted.";
+
+        public const string StreamReason =
+            "The folder of the application is given with the name of a data stream (a colon after the drive letter), so it was not deleted.";
 
         public const string DriveRootReason =
             "The folder of the application is the root of a drive or of a share, so it was not deleted.";
@@ -96,6 +104,18 @@ namespace UninstallTools.Uninstaller
                 var location = RemoveDevicePrefix(installLocation?.Trim().Trim('"').Trim().Replace('/', '\\'));
                 if (string.IsNullOrEmpty(location))
                     return NoFullPathReason;
+
+                // A share of this computer is another name of a local folder
+                if (TryGetLocalShare(location, out var localPath))
+                {
+                    if (localPath == null)
+                        return LocalShareReason;
+                    location = localPath;
+                }
+
+                // A colon after the drive letter names a data stream of the folder, not another folder
+                if (location.IndexOf(':', location.Length > 1 && location[1] == ':' ? 2 : 0) >= 0)
+                    return StreamReason;
 
                 // First, because "C:" and "\\" are roots that are not full paths
                 if (PathTools.IsDriveRoot(location))
@@ -186,6 +206,51 @@ namespace UninstallTools.Uninstaller
             }
 
             return path;
+        }
+
+        /// <summary>
+        ///     True for a share path whose server is this computer. The local path is set for an
+        ///     administrative share of a drive ("\\\\localhost\\C$\\Folder" is "C:\\Folder"), and null for another share.
+        /// </summary>
+        private static bool TryGetLocalShare(string path, out string localPath)
+        {
+            localPath = null;
+            if (!path.StartsWith(@"\\", StringComparison.Ordinal))
+                return false;
+
+            var parts = path.Substring(2).Split('\\', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0 || !IsThisComputer(parts[0]))
+                return false;
+
+            if (parts.Length >= 2 && parts[1].Length == 2 && char.IsLetter(parts[1][0]) && parts[1][1] == '$')
+                localPath = parts[1][0] + ":\\" + string.Join("\\", parts.Skip(2));
+            return true;
+        }
+
+        private static bool IsThisComputer(string server)
+        {
+            var name = server.Trim().TrimEnd('.');
+            if (name == "." || name.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("::1", StringComparison.Ordinal) || name.Equals("[::1]", StringComparison.Ordinal) ||
+                name.Equals("--1.ipv6-literal.net", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (IPAddress.TryParse(name, out var address) && IPAddress.IsLoopback(address))
+                return true;
+
+            try
+            {
+                var properties = IPGlobalProperties.GetIPGlobalProperties();
+                var hostName = properties.HostName;
+                var fullName = string.IsNullOrEmpty(properties.DomainName) ? hostName : hostName + "." + properties.DomainName;
+                return name.Equals(hostName, StringComparison.OrdinalIgnoreCase) ||
+                       name.Equals(fullName, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception ex) when (ex is NetworkInformationException or PlatformNotSupportedException)
+            {
+                return false;
+            }
         }
 
         /// <summary>Replaces 8.3 short names with the long names. A path that does not exist stays as it is.</summary>

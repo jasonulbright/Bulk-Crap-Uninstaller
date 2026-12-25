@@ -270,6 +270,62 @@ namespace BulkCrapUninstallerTests.Uninstaller
                 Assert.AreEqual(SimpleDeleteGuard.DriveRootReason, SimpleDeleteGuard.GetRefusalReason(form), form);
         }
 
+        private static IEnumerable<string> NamesOfThisComputer()
+        {
+            yield return "localhost";
+            yield return "LOCALHOST";
+            yield return "127.0.0.1";
+            yield return "::1";
+            yield return Environment.MachineName;
+            var properties = System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties();
+            yield return properties.HostName;
+            if (!string.IsNullOrEmpty(properties.DomainName))
+                yield return properties.HostName + "." + properties.DomainName;
+        }
+
+        private static string AsShare(string server, string folder) =>
+            "\\\\" + server + "\\" + folder[0] + "$" + folder.Substring(2);
+
+        [TestMethod]
+        public void GetRefusalReason_ShareOfThisComputer_IsCheckedAsTheLocalFolder()
+        {
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var container = CreatePortableApps();
+            var application = CreateSingleApplication();
+
+            foreach (var server in NamesOfThisComputer())
+            {
+                Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.GetRefusalReason(AsShare(server, profile)), server);
+                Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason,
+                    SimpleDeleteGuard.GetRefusalReason("\\\\?\\UNC\\" + AsShare(server, profile).Substring(2)), server);
+                Assert.AreEqual(SimpleDeleteGuard.SharedFolderReason,
+                    SimpleDeleteGuard.GetRefusalReason(AsShare(server, profile) + "\\Desktop\\..\\."), server);
+                Assert.AreEqual(SimpleDeleteGuard.DriveRootReason, SimpleDeleteGuard.GetRefusalReason("\\\\" + server + "\\C$"), server);
+                Assert.AreEqual(SimpleDeleteGuard.DriveRootReason, SimpleDeleteGuard.GetRefusalReason("\\\\" + server + "\\C$\\"), server);
+                StringAssert.Contains(SimpleDeleteGuard.GetRefusalReason(AsShare(server, container)), "7-ZipPortable", server);
+                Assert.IsNull(SimpleDeleteGuard.GetRefusalReason(AsShare(server, application)), server);
+                Assert.AreEqual(SimpleDeleteGuard.LocalShareReason,
+                    SimpleDeleteGuard.GetRefusalReason("\\\\" + server + "\\Users\\Public\\Tool"), server);
+            }
+        }
+
+        [TestMethod]
+        public void GetRefusalReason_PathWithADataStreamName_IsRefused()
+        {
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var application = CreateSingleApplication();
+
+            foreach (var folder in new[] { profile, application })
+            foreach (var form in new[]
+                     {
+                         folder + "::$DATA", folder + "::$INDEX_ALLOCATION", folder + ":$I30:$INDEX_ALLOCATION",
+                         folder + ":stream", "\\\\?\\" + folder + "::$INDEX_ALLOCATION",
+                         AsShare("localhost", folder) + "::$INDEX_ALLOCATION",
+                         "\\\\server\\share\\Tool::$INDEX_ALLOCATION"
+                     })
+                Assert.AreEqual(SimpleDeleteGuard.StreamReason, SimpleDeleteGuard.GetRefusalReason(form), form);
+        }
+
         [TestMethod]
         public void GetRefusalReason_ShortNameOfAFolderOfWindows_IsRefused()
         {
