@@ -295,11 +295,14 @@ namespace UninstallTools.Factory
             });
         }
 
+        private const int DeepestScanLevel = 2;
+
         private static void CreateFromDirectoryHelper(ICollection<ApplicationUninstallerEntry> results,
-            DirectoryInfo directory, int level, ICollection<string> dirsToSkip, bool isSeparateApplication = false)
+            DirectoryInfo directory, int level, ICollection<string> dirsToSkip, bool isSeparateApplication = false,
+            int deepestLevel = DeepestScanLevel)
         {
             // Level 0 is for the pf folder itself. First subfolder is level 1.
-            if (level > 2 || dirsToSkip.Any(x => directory.FullName.Contains(x, StringComparison.InvariantCultureIgnoreCase)))
+            if (level > deepestLevel || dirsToSkip.Any(x => directory.FullName.Contains(x, StringComparison.InvariantCultureIgnoreCase)))
                 return;
 
             // The folder that the caller asks for is always read. Excluded folders below it are not.
@@ -329,15 +332,18 @@ namespace UninstallTools.Factory
             var anyFiles = result.ExecutableFiles.Any();
             if (anyFiles && IsApplicationContainer(directory, result))
             {
+                // The applications of a container at the deepest level are one level below it. They are
+                // read as well, because the container itself is not listed and they would be lost.
+                var containerDepth = Math.Max(deepestLevel, Math.Min(level + 1, DeepestScanLevel + 1));
                 foreach (var dir in result.BinSubdirs)
-                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip, true);
+                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip, true, containerDepth);
                 foreach (var dir in result.OtherSubdirs)
-                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip);
+                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip, false, containerDepth);
             }
             else if (UninstallToolsGlobalConfig.IsKnownFolder(directory) || !anyFiles && !result.BinSubdirs.Any())
             {
                 foreach (var dir in result.OtherSubdirs)
-                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip);
+                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip, false, deepestLevel);
             }
             else if (anyFiles)
             {

@@ -114,5 +114,28 @@ namespace BulkCrapUninstallerTests.Factory
 
             AssertSamePaths(new[] { application }, GetInstallLocations(application));
         }
+
+        [TestMethod]
+        public void TryCreateFromDirectory_FolderOfApplicationsAtTheDeepestLevel_GivesOneEntryForEachApplication()
+        {
+            // Level 0 is the scanned folder, so the folder of the applications is at level 2
+            var container = Path.Combine(_tempDir, "Scanned", "Vendor", "PortableApps");
+            var md5 = CreateApplication(container, "WinMd5SumPortable", "winMd5SumPortable.exe");
+            var merge = CreateApplication(container, "WinMergePortable", "WinMergePortable.exe");
+            var zip = CreateApplication(container, "7-ZipPortable", "7-ZipPortable.exe");
+            // One level below the applications is still not read
+            CreateApplication(Path.Combine(zip, "Extras"), "Deep", "deep.exe");
+
+            AssertSamePaths(new[] { md5, merge, zip }, GetInstallLocations(Path.Combine(_tempDir, "Scanned")));
+        }
+
+        [TestMethod]
+        public void TryCreateFromDirectory_SingleApplicationBelowTheDeepestLevel_IsStillNotRead()
+        {
+            var scanned = Path.Combine(_tempDir, "Scanned");
+            CreateApplication(Path.Combine(scanned, "Vendor", "Group", "Empty"), "Editor", "editor.exe");
+
+            Assert.IsEmpty(GetInstallLocations(scanned));
+        }
     }
 }
