@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BCU main window, Avalonia mockup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;color:inherit}
+.row:hover{background:var(--hover)}
+.btn:hover{background:var(--hover)}
+.chip:hover{background:var(--hover)}
+input::placeholder{color:var(--text2)}
+</style>
+</helmet>
+<div style="{{vars}} width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:13px;overflow:hidden;border:1px solid var(--stroke);border-radius:8px">
+
+<!-- title bar -->
+<div style="height:44px;display:flex;align-items:center;gap:12px;padding:0 0 0 14px;background:var(--bar);border-bottom:1px solid var(--stroke);flex:none">
+<div style="width:22px;height:22px;border-radius:6px;background:var(--accent);color:var(--onaccent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">B</div>
+<div style="font-size:12px;color:var(--text2);width:210px">Bulk Crap Uninstaller</div>
+<label style="flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border:1px solid var(--stroke);border-bottom-color:var(--accent);border-radius:6px;background:var(--surface);box-sizing:border-box">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--text2)" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+<input type="text" aria-label="Search programs" placeholder="Search by name, publisher or version" value="{{q}}" onInput="{{onSearch}}" style="flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit;min-width:0">
+<span style="font-size:11px;color:var(--text2)">Contains any · All properties</span>
+</label>
+<div style="width:210px"></div>
+<div style="display:flex;height:44px">
+<div style="width:46px;display:flex;align-items:center;justify-content:center" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" stroke="var(--text)" fill="none"><path d="M0 5h10"/></svg></div>
+<div style="width:46px;display:flex;align-items:center;justify-content:center" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" stroke="var(--text)" fill="none"><rect x=".5" y=".5" width="9" height="9"/></svg></div>
+<div style="width:46px;display:flex;align-items:center;justify-content:center;border-top-right-radius:7px" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" stroke="var(--text)" fill="none"><path d="M0 0l10 10M10 0L0 10"/></svg></div>
+</div>
+</div>
+
+<!-- command bar -->
+<div style="height:56px;display:flex;align-items:center;gap:4px;padding:0 14px;border-bottom:1px solid var(--stroke);background:var(--bg);flex:none">
+<button class="btn" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:0;background:transparent;border-radius:6px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg>Reload</button>
+<div style="width:1px;height:22px;background:var(--stroke);margin:0 6px"></div>
+<button class="btn" aria-label="Select all" style="width:36px;height:36px;border:0;background:transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8.2l2 2 4-4.4"/></svg></button>
+<button class="btn" aria-label="Select none" style="width:36px;height:36px;border:0;background:transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/></svg></button>
+<button class="btn" aria-label="Invert selection" style="width:36px;height:36px;border:0;background:transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h9l-2-2M13 11H4l2 2"/></svg></button>
+<div style="width:1px;height:22px;background:var(--stroke);margin:0 6px"></div>
+<button style="display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:0;background:var(--accent);color:var(--onaccent);border-radius:6px;font-weight:600;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8h5.8l.6-8"/></svg>Uninstall</button>
+<button class="btn" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--stroke);background:var(--surface);border-radius:6px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 1.5L3.5 9h4l-.8 5.5L12.5 7h-4z"/></svg>Uninstall quietly</button>
+<button class="btn" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:0;background:transparent;border-radius:6px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.2V11M8 5v.1"/></svg>Properties</button>
+<button class="btn" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:0;background:transparent;border-radius:6px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l3.2-.9 7-7-2.3-2.3-7 7zM9 4.7l2.3 2.3"/></svg>Custom note</button>
+<div style="flex:1"></div>
+<button class="btn" aria-label="Settings" style="width:36px;height:36px;border:0;background:transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg></button>
+<button class="btn" aria-label="About" style="width:36px;height:36px;border:0;background:transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3M8 11.6v.1"/></svg></button>
+</div>
+
+<!-- body -->
+<div style="flex:1;display:flex;min-height:0">
+
+<!-- filter pane -->
+<div style="width:250px;flex:none;border-right:1px solid var(--stroke);background:var(--bar);padding:16px 14px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:18px">
+<div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-bottom:8px">Search options</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 10px;border:1px solid var(--stroke);border-radius:6px;background:var(--surface)"><span style="color:var(--text2)">Match</span><span>Contains any</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 10px;border:1px solid var(--stroke);border-radius:6px;background:var(--surface)"><span style="color:var(--text2)">In</span><span>All properties</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;height:28px"><span>Invert results</span><div style="width:38px;height:20px;border-radius:10px;border:1px solid var(--text2);box-sizing:border-box;position:relative"><div style="position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--text2)"></div></div></div>
+<button class="btn" style="height:32px;border:1px solid var(--stroke);background:var(--surface);border-radius:6px;cursor:pointer">Advanced filtering…</button>
+</div>
+</div>
+<div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Show in list</div>
+<sc-for list="{{showToggles}}" as="t" hint-placeholder-count="6">
+<div style="display:flex;justify-content:space-between;align-items:center;height:30px"><span>{{t.label}}</span>
+<sc-if value="{{t.on}}" hint-placeholder-val="{{ true }}"><div style="width:38px;height:20px;border-radius:10px;background:var(--accent);position:relative" role="img" aria-label="On"><div style="position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:6px;background:var(--onaccent)"></div></div></sc-if>
+<sc-if value="{{t.off}}" hint-placeholder-val="{{ false }}"><div style="width:38px;height:20px;border-radius:10px;border:1px solid var(--text2);box-sizing:border-box;position:relative" role="img" aria-label="Off"><div style="position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--text2)"></div></div></sc-if>
+</div>
+</sc-for>
+</div>
+<div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-bottom:6px">List view</div>
+<sc-for list="{{viewToggles}}" as="t" hint-placeholder-count="4">
+<div style="display:flex;justify-content:space-between;align-items:center;height:30px"><span>{{t.label}}</span>
+<sc-if value="{{t.on}}" hint-placeholder-val="{{ true }}"><div style="width:38px;height:20px;border-radius:10px;background:var(--accent);position:relative" role="img" aria-label="On"><div style="position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:6px;background:var(--onaccent)"></div></div></sc-if>
+<sc-if value="{{t.off}}" hint-placeholder-val="{{ false }}"><div style="width:38px;height:20px;border-radius:10px;border:1px solid var(--text2);box-sizing:border-box;position:relative" role="img" aria-label="Off"><div style="position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:5px;background:var(--text2)"></div></div></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+
+<!-- list column -->
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+
+<!-- quick filter chips -->
+<div style="display:flex;align-items:center;gap:8px;padding:12px 16px 8px 16px;flex:none">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<button class="chip" onClick="{{c.pick}}" style="display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;cursor:pointer;border:1px solid {{c.border}};background:{{c.bg}};color:{{c.fg}}"><span style="width:8px;height:8px;border-radius:4px;background:{{c.dot}}"></span>{{c.label}}<span style="color:{{c.count}};font-size:12px">{{c.n}}</span></button>
+</sc-for>
+</div>
+
+<!-- header -->
+<div style="display:grid;grid-template-columns:36px minmax(0,2.5fr) minmax(0,1.6fr) 108px 96px 92px 80px;align-items:center;height:34px;padding:0 16px;border-bottom:1px solid var(--stroke);color:var(--text2);font-size:12px;font-weight:600;flex:none">
+<span></span><span>Name ↑</span><span>Publisher</span><span>Certificate</span><span>Version</span><span>Installed</span><span style="text-align:right">Size</span>
+</div>
+
+<!-- rows -->
+<div style="flex:1;min-height:0;overflow:hidden;padding:0 16px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+<sc-if value="{{r.isHeader}}" hint-placeholder-val="{{ false }}">
+<div style="height:30px;display:flex;align-items:flex-end;padding-bottom:3px;color:var(--accent);font-weight:700;font-size:12px;border-bottom:1px solid var(--stroke)">{{r.letter}}</div>
+</sc-if>
+<sc-if value="{{r.isItem}}" hint-placeholder-val="{{ true }}">
+<div class="row" onClick="{{r.pick}}" style="display:grid;grid-template-columns:36px minmax(0,2.5fr) minmax(0,1.6fr) 108px 96px 92px 80px;align-items:center;height:40px;cursor:pointer;border-radius:6px;background:{{r.bg}};box-shadow:inset 3px 0 0 {{r.strip}}">
+<div style="display:flex;align-items:center;justify-content:center"><div style="width:16px;height:16px;border-radius:4px;box-sizing:border-box;border:1.5px solid {{r.cbBorder}};background:{{r.cbBg}};display:flex;align-items:center;justify-content:center" aria-hidden="true"><sc-if value="{{r.sel}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="var(--onaccent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2.1 2.1L8 3"/></svg></sc-if></div></div>
+<div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:24px;height:24px;border-radius:6px;background:{{r.tile}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none" aria-hidden="true">{{r.initial}}</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500">{{r.name}}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--text2)">{{r.kind}}</div></div></div>
+<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px">{{r.publisher}}</div>
+<div><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:600;background:{{r.certBg}};color:{{r.certFg}}">{{r.cert}}</span></div>
+<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;color:var(--text2)">{{r.version}}</div>
+<div style="color:var(--text2)">{{r.date}}</div>
+<div style="text-align:right;font-variant-numeric:tabular-nums">{{r.size}}</div>
+</div>
+</sc-if>
+</sc-for>
+</div>
+
+<!-- size map -->
+<div style="flex:none;padding:8px 16px 10px 16px;border-top:1px solid var(--stroke)">
+<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:6px"><span style="font-weight:600;letter-spacing:.06em;text-transform:uppercase">Size map</span><span>Block area is proportional to installed size</span></div>
+<div style="display:flex;gap:2px;height:84px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="20">
+<div title="{{t.title}}" style="flex:{{t.grow}} 1 0;min-width:3px;background:{{t.bg}};border-radius:3px;opacity:{{t.op}}"></div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<!-- details pane -->
+<div style="width:318px;flex:none;border-left:1px solid var(--stroke);background:var(--bar);padding:18px 18px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;border-radius:10px;background:{{d.tile}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700" aria-hidden="true">{{d.initial}}</div><div style="min-width:0"><div style="font-size:16px;font-weight:600;line-height:1.25">{{d.name}}</div><div style="color:var(--text2);margin-top:2px">{{d.publisher}}</div></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:600;background:{{d.certBg}};color:{{d.certFg}}">{{d.cert}}</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:600;border:1px solid var(--stroke);color:var(--text2)">{{d.kind}}</span></div>
+<div style="display:grid;grid-template-columns:96px 1fr;row-gap:10px;column-gap:10px;font-size:12px">
+<span style="color:var(--text2)">Version</span><span>{{d.version}}</span>
+<span style="color:var(--text2)">Installed</span><span>{{d.date}}</span>
+<span style="color:var(--text2)">Size</span><span>{{d.size}}</span>
+<span style="color:var(--text2)">Uninstaller</span><span>{{d.kind}}</span>
+<span style="color:var(--text2)">Quiet mode</span><span>{{d.quiet}}</span>
+</div>
+<div style="border-top:1px solid var(--stroke);padding-top:12px">
+<div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-bottom:8px">After uninstall</div>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+<div style="display:flex;justify-content:space-between"><span>Scan for leftovers</span><span style="color:var(--text2)">Very good matches only</span></div>
+<div style="display:flex;justify-content:space-between"><span>Move leftovers to</span><span style="color:var(--text2)">Recycle Bin</span></div>
+<div style="display:flex;justify-content:space-between"><span>Create restore point</span><span style="color:var(--text2)">On</span></div>
+</div>
+</div>
+<div style="flex:1"></div>
+<div style="font-size:11px;color:var(--text2);line-height:1.5">Color key: the left strip marks the certificate state. Green, verified. Blue, unverified. Orange, unregistered. Teal, Windows Store app.</div>
+<button style="height:38px;border:0;border-radius:6px;background:var(--accent);color:var(--onaccent);font-weight:600;cursor:pointer">Uninstall {{selCountText}}</button>
+</div>
+</div>
+
+<!-- status bar -->
+<div style="height:30px;flex:none;display:flex;align-items:center;gap:18px;padding:0 16px;border-top:1px solid var(--stroke);background:var(--bar);font-size:12px;color:var(--text2)">
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#2e9e5b"></span>Ready</span>
+<span>{{selText}}</span>
+<span style="flex:1"></span>
+<span>{{totalText}}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","default":"dark","options":["dark","light"],"section":"Look"},"accent":{"editor":"color","default":"","section":"Look"},"$preview":{"width":1440,"height":900}}'>
+const DATA = (function(){const d={"items": [{"id": 0, "name": "7-Zip 26.06 (x64)", "publisher": "Igor Pavlov", "version": "26.06", "date": "11/22/2026", "bytes": 5899264, "sizeText": "5.63 MB", "state": "unverified", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#5b6ee1", "initial": "7"}, {"id": 1, "name": "App Packager Desktop", "publisher": "Contoso Software", "version": "2026.1222.84", "date": "12/24/2026", "bytes": 48567296, "sizeText": "46.32 MB", "state": "verified", "kind": "NSIS", "quiet": "Supported", "tile": "#2f9e8f", "initial": "A"}, {"id": 2, "name": "AV1 Video Extension", "publisher": "Microsoft Corporation", "version": "2.0.35.0", "date": "10/19/2026", "bytes": 4347904, "sizeText": "4.15 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#c2570c", "initial": "A"}, {"id": 3, "name": "AVC Encoder Video Extension", "publisher": "Microsoft Corporation", "version": "1.1.57.0", "date": "11/14/2026", "bytes": 4631552, "sizeText": "4.42 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#8a5cc2", "initial": "A"}, {"id": 4, "name": "Copilot", "publisher": "Microsoft Corporation", "version": "159.0.4402.78", "date": "12/22/2026", "bytes": 4088205312, "sizeText": "3.81 GB", "state": "verified", "kind": "Custom uninstaller", "quiet": "Not available (interactive only)", "tile": "#3b82a6", "initial": "C"}, {"id": 5, "name": "Decreased Wallpaper quality (high compression)", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#b0457a", "initial": "D"}, {"id": 6, "name": "Dev Home", "publisher": "Microsoft Corporation", "version": "0.0.0.0", "date": "9/7/2026", "bytes": 1380352, "sizeText": "1.32 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#6b8e23", "initial": "D"}, {"id": 7, "name": "Easy Access Keyboard Shortcuts", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#a0522d", "initial": "E"}, {"id": 8, "name": "Feedback Hub", "publisher": "Microsoft Corporation", "version": "2.2610.301.0", "date": "11/30/2026", "bytes": 84828160, "sizeText": "80.90 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#5b6ee1", "initial": "F"}, {"id": 9, "name": "Game Bar", "publisher": "Microsoft Corporation", "version": "7.326.11042.0", "date": "11/12/2026", "bytes": 35236864, "sizeText": "33.60 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#2f9e8f", "initial": "G"}, {"id": 10, "name": "Game Speech Window", "publisher": "Microsoft Corporation", "version": "1.97.17002.0", "date": "9/7/2026", "bytes": 835584, "sizeText": "816 KB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#c2570c", "initial": "G"}, {"id": 11, "name": "Get Help", "publisher": "Microsoft Corporation", "version": "10.2409.42652.0", "date": "11/6/2026", "bytes": 285473792, "sizeText": "272.2 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#8a5cc2", "initial": "G"}, {"id": 12, "name": "Git", "publisher": "The Git Development Community", "version": "2.56.1.2", "date": "12/20/2026", "bytes": 399705088, "sizeText": "381.2 MB", "state": "unverified", "kind": "Inno Setup", "quiet": "Supported", "tile": "#3b82a6", "initial": "G"}, {"id": 13, "name": "GPLGS", "publisher": "", "version": "", "date": "10/13/2026", "bytes": 14001152, "sizeText": "13.35 MB", "state": "unregistered", "kind": "Folder removal", "quiet": "Supported", "tile": "#b0457a", "initial": "G"}, {"id": 14, "name": "HashTools", "publisher": "Binary Fortress Software", "version": "4.8.4.0", "date": "9/9/2026", "bytes": 79532032, "sizeText": "75.85 MB", "state": "unverified", "kind": "Inno Setup", "quiet": "Supported", "tile": "#6b8e23", "initial": "H"}, {"id": 15, "name": "HEIF Image Extension", "publisher": "Microsoft Corporation", "version": "1.2.70.0", "date": "12/11/2026", "bytes": 15840256, "sizeText": "15.11 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#a0522d", "initial": "H"}, {"id": 16, "name": "HEVC Video Extensions from Device Manufacturer", "publisher": "Microsoft Corporation", "version": "2.5.55.0", "date": "12/18/2026", "bytes": 10309632, "sizeText": "9.83 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#5b6ee1", "initial": "H"}, {"id": 17, "name": "Microsoft (R) Windows (R) Operating System", "publisher": "Microsoft Corporation", "version": "10.0.26100.7019", "date": "11/26/2026", "bytes": 18379776, "sizeText": "17.53 MB", "state": "unregistered", "kind": "Folder removal", "quiet": "Supported", "tile": "#2f9e8f", "initial": "M"}, {"id": 18, "name": "Microsoft (R) Windows (R) Operating System", "publisher": "Microsoft Corporation", "version": "10.0.26100.5074", "date": "11/26/2026", "bytes": 145408, "sizeText": "142 KB", "state": "unregistered", "kind": "Folder removal", "quiet": "Supported", "tile": "#c2570c", "initial": "M"}, {"id": 19, "name": "Microsoft Bing", "publisher": "Microsoft Corporation", "version": "1.2.177.0", "date": "12/5/2026", "bytes": 22478848, "sizeText": "21.44 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#8a5cc2", "initial": "M"}, {"id": 20, "name": "Microsoft Clipchamp", "publisher": "Microsoft Corp.", "version": "4.8.10320.0", "date": "12/18/2026", "bytes": 67371008, "sizeText": "64.25 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#3b82a6", "initial": "M"}, {"id": 21, "name": "Microsoft Configuration Manager", "publisher": "Microsoft Corporation", "version": "5.2603.1035.1000", "date": "11/6/2026", "bytes": 394768384, "sizeText": "376.5 MB", "state": "unregistered", "kind": "Folder removal", "quiet": "Supported", "tile": "#b0457a", "initial": "M"}, {"id": 22, "name": "Microsoft Configuration Manager Console", "publisher": "Microsoft Corporation", "version": "5.2603.1035.1000", "date": "11/6/2026", "bytes": 187582464, "sizeText": "178.9 MB", "state": "unverified", "kind": "Windows Installer (MSI)", "quiet": "Supported", "tile": "#6b8e23", "initial": "M"}, {"id": 23, "name": "Microsoft Edge", "publisher": "Microsoft Corporation", "version": "157.0.4341.46", "date": "11/10/2026", "bytes": 58368, "sizeText": "57 KB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#a0522d", "initial": "M"}, {"id": 24, "name": "Microsoft News", "publisher": "Microsoft Corporation", "version": "1.0.2.0", "date": "9/7/2026", "bytes": 932864, "sizeText": "911 KB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#5b6ee1", "initial": "M"}, {"id": 25, "name": "Microsoft OneDrive", "publisher": "Microsoft Corporation", "version": "26.228.1122.0005", "date": "12/23/2026", "bytes": 633491456, "sizeText": "604.1 MB", "state": "unverified", "kind": "Custom uninstaller", "quiet": "Not available (interactive only)", "tile": "#2f9e8f", "initial": "M"}, {"id": 26, "name": "Microsoft Sticky Notes", "publisher": "Microsoft Corporation", "version": "4.0.6104.0", "date": "9/7/2026", "bytes": 926720, "sizeText": "905 KB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#c2570c", "initial": "M"}, {"id": 27, "name": "Microsoft Teams", "publisher": "Microsoft", "version": "26304.1207.5384.858", "date": "11/29/2026", "bytes": 388173824, "sizeText": "370.2 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#8a5cc2", "initial": "M"}, {"id": 28, "name": "Microsoft To Do", "publisher": "Microsoft Corporation", "version": "0.182.9283.0", "date": "12/2/2026", "bytes": 1006592, "sizeText": "983 KB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#3b82a6", "initial": "M"}, {"id": 29, "name": "Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37029", "publisher": "Microsoft Corporation", "version": "14.52.37029.0", "date": "12/14/2026", "bytes": 21977088, "sizeText": "20.96 MB", "state": "unverified", "kind": "Windows Installer (MSI)", "quiet": "Supported", "tile": "#b0457a", "initial": "M"}, {"id": 30, "name": "Microsoft Visual C++ v14 Redistributable (x86) - 14.52.37029", "publisher": "Microsoft Corporation", "version": "14.52.37029.0", "date": "12/14/2026", "bytes": 19395584, "sizeText": "18.50 MB", "state": "unverified", "kind": "Windows Installer (MSI)", "quiet": "Supported", "tile": "#6b8e23", "initial": "M"}, {"id": 31, "name": "Microsoft Windows Application Compatibility Fix Database", "publisher": "", "version": "", "date": "11/11/2026", "bytes": 0, "sizeText": "Empty", "state": "unverified", "kind": "Compatibility shim", "quiet": "Not available (interactive only)", "tile": "#a0522d", "initial": "M"}, {"id": 32, "name": "Microsoft Windows Desktop Runtime 10.0.15 (x64)", "publisher": "Microsoft Corporation", "version": "10.0.15.50000", "date": "11/11/2026", "bytes": 301102080, "sizeText": "287.2 MB", "state": "unverified", "kind": "Windows Installer (MSI)", "quiet": "Supported", "tile": "#5b6ee1", "initial": "M"}, {"id": 33, "name": "MicrosoftÂ® WindowsÂ® Operating System", "publisher": "Microsoft Corporation", "version": "10.0.26100.9818", "date": "11/11/2026", "bytes": 0, "sizeText": "Empty", "state": "unverified", "kind": "Custom uninstaller", "quiet": "Not available (interactive only)", "tile": "#2f9e8f", "initial": "M"}, {"id": 34, "name": "Mobile devices", "publisher": "Microsoft Windows", "version": "0.26102.73.0", "date": "12/8/2026", "bytes": 2502656, "sizeText": "2.39 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#c2570c", "initial": "M"}, {"id": 35, "name": "Mouse Acceleration", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#8a5cc2", "initial": "M"}, {"id": 36, "name": "MPEG-2 Video Extension", "publisher": "Microsoft Corporation", "version": "1.2.32.0", "date": "9/7/2026", "bytes": 1885184, "sizeText": "1.80 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#3b82a6", "initial": "M"}, {"id": 37, "name": "MSN Weather", "publisher": "Microsoft Corporation", "version": "4.54.63057.0", "date": "12/17/2026", "bytes": 30866432, "sizeText": "29.44 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#b0457a", "initial": "M"}, {"id": 38, "name": "Notepad++", "publisher": "Notepad++", "version": "1.0.0.0", "date": "9/29/2026", "bytes": 63488, "sizeText": "62 KB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#6b8e23", "initial": "N"}, {"id": 39, "name": "Outlook for Windows", "publisher": "Microsoft Corporation", "version": "1.2026.1103.200", "date": "12/1/2026", "bytes": 80833536, "sizeText": "77.09 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#a0522d", "initial": "O"}, {"id": 40, "name": "Paint", "publisher": "Microsoft Corporation", "version": "11.2609.441.0", "date": "11/18/2026", "bytes": 457705472, "sizeText": "436.5 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#5b6ee1", "initial": "P"}, {"id": 41, "name": "Phone Link", "publisher": "Microsoft Corporation", "version": "1.26112.114.0", "date": "12/18/2026", "bytes": 186219520, "sizeText": "177.6 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#2f9e8f", "initial": "P"}, {"id": 42, "name": "Photos", "publisher": "Microsoft Corporation", "version": "26.228.1122.0005", "date": "12/23/2026", "bytes": 633491456, "sizeText": "604.1 MB", "state": "unverified", "kind": "Custom uninstaller", "quiet": "Not available (interactive only)", "tile": "#c2570c", "initial": "P"}, {"id": 43, "name": "Power Automate", "publisher": "Microsoft Corporation", "version": "1.0.2182.0", "date": "12/17/2026", "bytes": 526336, "sizeText": "514 KB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#8a5cc2", "initial": "P"}, {"id": 44, "name": "PowerShell 7-x64", "publisher": "Microsoft Corporation", "version": "7.6.11.0", "date": "12/20/2026", "bytes": 298844160, "sizeText": "285.0 MB", "state": "unverified", "kind": "Windows Installer (MSI)", "quiet": "Supported", "tile": "#3b82a6", "initial": "P"}, {"id": 45, "name": "Quick Assist", "publisher": "Microsoft Corp.", "version": "2.0.29.0", "date": "9/7/2026", "bytes": 3782656, "sizeText": "3.61 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#b0457a", "initial": "Q"}, {"id": 46, "name": "Raw Image Extension", "publisher": "Microsoft Corporation", "version": "2.5.49.0", "date": "12/5/2026", "bytes": 3354624, "sizeText": "3.20 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#6b8e23", "initial": "R"}, {"id": 47, "name": "Showing Desktop under This PC", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#a0522d", "initial": "S"}, {"id": 48, "name": "Showing Documents under This PC", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#5b6ee1", "initial": "S"}, {"id": 49, "name": "Showing Downloads under This PC", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#2f9e8f", "initial": "S"}, {"id": 50, "name": "Showing Music under This PC", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#c2570c", "initial": "S"}, {"id": 51, "name": "Showing Pictures under This PC", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#8a5cc2", "initial": "S"}, {"id": 52, "name": "Showing Videos under This PC", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#3b82a6", "initial": "S"}, {"id": 53, "name": "Snipping Tool", "publisher": "Microsoft Corporation", "version": "11.2610.26.0", "date": "12/17/2026", "bytes": 613020672, "sizeText": "584.6 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#b0457a", "initial": "S"}, {"id": 54, "name": "Solitaire & Casual Games", "publisher": "Microsoft Studios", "version": "4.28.11180.0", "date": "12/2/2026", "bytes": 83982336, "sizeText": "80.09 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#6b8e23", "initial": "S"}, {"id": 55, "name": "Start Experiences App", "publisher": "Microsoft Corporation", "version": "1.398.10.0", "date": "12/15/2026", "bytes": 3842048, "sizeText": "3.66 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#a0522d", "initial": "S"}, {"id": 56, "name": "Store Experience Host", "publisher": "Microsoft Corporation", "version": "22611.1401.2.0", "date": "12/15/2026", "bytes": 59385856, "sizeText": "56.63 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#5b6ee1", "initial": "S"}, {"id": 57, "name": "Subscribed content (Auto-install suggested apps)", "publisher": "Microsoft Corporation", "version": "", "date": "", "bytes": 0, "sizeText": "Empty", "state": "unregistered", "kind": "Custom uninstaller", "quiet": "Supported", "tile": "#2f9e8f", "initial": "S"}, {"id": 58, "name": "VP9 Video Extensions", "publisher": "Microsoft Corporation", "version": "1.2.48.0", "date": "12/5/2026", "bytes": 6213632, "sizeText": "5.93 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#c2570c", "initial": "V"}, {"id": 59, "name": "Web Media Extensions", "publisher": "Microsoft Corporation", "version": "2.1.51.0", "date": "9/8/2026", "bytes": 5173248, "sizeText": "4.93 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#8a5cc2", "initial": "W"}, {"id": 60, "name": "WebP Image Extension", "publisher": "Microsoft Corporation", "version": "1.2.47.0", "date": "11/25/2026", "bytes": 942080, "sizeText": "920 KB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#3b82a6", "initial": "W"}, {"id": 61, "name": "Widgets Platform Runtime", "publisher": "Microsoft Corporation", "version": "1.6.23.0", "date": "12/1/2026", "bytes": 3033088, "sizeText": "2.89 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#b0457a", "initial": "W"}, {"id": 62, "name": "Windows Application Compatibility Enhancements", "publisher": "Microsoft Corporation", "version": "1.2511.9.0", "date": "9/7/2026", "bytes": 2906112, "sizeText": "2.77 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#6b8e23", "initial": "W"}, {"id": 63, "name": "Windows Calculator", "publisher": "Microsoft Corporation", "version": "11.2607.0.0", "date": "9/8/2026", "bytes": 19273728, "sizeText": "18.38 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#a0522d", "initial": "W"}, {"id": 64, "name": "Windows Camera", "publisher": "Microsoft Corporation", "version": "2026.2610.4.0", "date": "12/4/2026", "bytes": 24256512, "sizeText": "23.13 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#5b6ee1", "initial": "W"}, {"id": 65, "name": "Windows Clock", "publisher": "Microsoft Corporation", "version": "1.1.197.0", "date": "12/10/2026", "bytes": 1379328, "sizeText": "1.32 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#2f9e8f", "initial": "W"}, {"id": 66, "name": "Windows Media Player", "publisher": "Microsoft Corporation", "version": "11.2610.16.0", "date": "12/18/2026", "bytes": 38141952, "sizeText": "36.38 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#c2570c", "initial": "W"}, {"id": 67, "name": "Windows Notepad", "publisher": "Microsoft Corporation", "version": "11.2609.11.0", "date": "11/13/2026", "bytes": 18538496, "sizeText": "17.68 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#8a5cc2", "initial": "W"}, {"id": 68, "name": "Windows Package Manager Source (winget) V2", "publisher": "Microsoft Corporation", "version": "2026.1225.251.27", "date": "12/24/2026", "bytes": 9802752, "sizeText": "9.35 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#3b82a6", "initial": "W"}, {"id": 69, "name": "Windows Photo Viewer", "publisher": "Microsoft Corporation", "version": "2608.1401.21.0", "date": "12/2/2026", "bytes": 552625152, "sizeText": "527.0 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#b0457a", "initial": "W"}, {"id": 70, "name": "Windows Security", "publisher": "Microsoft Corporation", "version": "1000.29680.1000.0", "date": "11/11/2026", "bytes": 28531712, "sizeText": "27.21 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#6b8e23", "initial": "W"}, {"id": 71, "name": "Windows Sound Recorder", "publisher": "Microsoft Corporation", "version": "1.1.136.0", "date": "12/4/2026", "bytes": 1072128, "sizeText": "1.02 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#a0522d", "initial": "W"}, {"id": 72, "name": "Windows Terminal", "publisher": "Microsoft Corporation", "version": "1.25.3551.0", "date": "12/22/2026", "bytes": 19438592, "sizeText": "18.54 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#5b6ee1", "initial": "W"}, {"id": 73, "name": "XBOX", "publisher": "Microsoft Corporation", "version": "2701.1001.48.0", "date": "12/19/2026", "bytes": 374407168, "sizeText": "357.1 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#2f9e8f", "initial": "X"}, {"id": 74, "name": "Xbox Identity Provider", "publisher": "Microsoft Corporation", "version": "12.130.16001.0", "date": "9/7/2026", "bytes": 18406400, "sizeText": "17.55 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#c2570c", "initial": "X"}, {"id": 75, "name": "Xbox TCUI", "publisher": "Microsoft Corporation", "version": "1.24.10001.0", "date": "9/7/2026", "bytes": 12050432, "sizeText": "11.49 MB", "state": "store", "kind": "Windows Store app", "quiet": "Supported", "tile": "#8a5cc2", "initial": "X"}], "defaultId": 12};d.fmt=function(b){const kb=b/1024;if(kb<1000)return Math.round(kb)+' KB';if(kb<1024*1000)return (kb/1024).toFixed(1)+' MB';return (kb/1048576).toFixed(1)+' GB'};return d})();
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { q:'', sel:{}, last:null, chip:'all' }; }
+  renderVals(){
+    const dark = (this.props.theme||'dark') === 'dark';
+    const accent = this.props.accent || (dark ? '#4cc2ff' : '#0067c0');
+    const vars = dark
+      ? `--bg:#1f1f1f;--bar:#262626;--surface:#2d2d2d;--stroke:#3d3d3d;--text:#f5f5f5;--text2:#c4c4c4;--hover:#333333;--accent:${accent};--onaccent:#06223a;`
+      : `--bg:#f7f7f7;--bar:#efefef;--surface:#ffffff;--stroke:#dcdcdc;--text:#1a1a1a;--text2:#545454;--hover:#e8e8e8;--accent:${accent};--onaccent:#ffffff;`;
+    const C = {
+      verified:  {name:'Verified',   dot:'#2e9e5b', bg: dark?'#173a27':'#d9f0e2', fg: dark?'#7fe0a8':'#14532d'},
+      unverified:{name:'Unverified', dot:'#3b82f6', bg: dark?'#16304f':'#dbe8fd', fg: dark?'#9cc3ff':'#1e3a8a'},
+      unregistered:{name:'Unregistered', dot:'#e8803a', bg: dark?'#4a2a14':'#fde6d4', fg: dark?'#ffb784':'#7c2d12'},
+      store:     {name:'Store app',  dot:'#14b8c4', bg: dark?'#0f3a40':'#d2f1f4', fg: dark?'#6fe0ea':'#0e4a52'}
+    };
+    const q = (this.state.q||'').toLowerCase();
+    const chip = this.state.chip;
+    const all = DATA.items;
+    const vis = all.filter(a => (chip==='all' || a.state===chip) && (!q || (a.name+' '+a.publisher+' '+a.version).toLowerCase().includes(q)));
+    const rows = []; let cur = '';
+    vis.forEach(a => {
+      const L = (a.name.match(/[A-Za-z0-9]/)||['#'])[0].toUpperCase();
+      if (L !== cur) { cur = L; rows.push({isHeader:true,isItem:false,letter:/[0-9]/.test(L)?'0–9':L}); }
+      const sel = !!this.state.sel[a.id];
+      const c = C[a.state];
+      rows.push({
+        isHeader:false,isItem:true,sel,
+        pick: () => { const s = {...this.state.sel}; if (s[a.id]) delete s[a.id]; else s[a.id]=true; this.setState({sel:s,last:a.id}); },
+        bg: sel ? (dark?'#233a4d':'#dcebf8') : 'transparent', strip: c.dot,
+        cbBorder: sel ? accent : (dark?'#8a8a8a':'#6b6b6b'), cbBg: sel ? accent : 'transparent',
+        tile: a.tile, initial: a.initial, name:a.name, kind:a.kind, publisher:a.publisher||'—',
+        cert:c.name, certBg:c.bg, certFg:c.fg, version:a.version||'—', date:a.date||'—', size:a.sizeText
+      });
+    });
+    const countOf = k => all.filter(a=>a.state===k).length;
+    const mk = (id,label,n,dot) => { const on = chip===id; return {label,n,pick:()=>this.setState({chip:id}),dot,
+      bg: on ? (dark?'#233a4d':'#dcebf8') : 'transparent', border: on ? accent : (dark?'#4a4a4a':'#c4c4c4'), fg:'var(--text)', count:'var(--text2)'}; };
+    const chips = [mk('all','All',all.length,'var(--text2)'), mk('verified','Verified',countOf('verified'),C.verified.dot), mk('unverified','Unverified',countOf('unverified'),C.unverified.dot), mk('unregistered','Unregistered',countOf('unregistered'),C.unregistered.dot), mk('store','Store apps',countOf('store'),C.store.dot)];
+    const big = [...all].sort((x,y)=>y.bytes-x.bytes);
+    const top = big.slice(0,36); const rest = big.slice(36).reduce((s,a)=>s+a.bytes,0);
+    const tiles = top.map(a=>({grow:Math.max(a.bytes,1), bg:C[a.state].dot, op: dark?0.85:0.9, title:a.name+' – '+a.sizeText}));
+    if (rest>0) tiles.push({grow:rest,bg:dark?'#555':'#aaa',op:1,title:'Other programs'});
+    const ids = Object.keys(this.state.sel);
+    const selBytes = all.filter(a=>this.state.sel[a.id]).reduce((s,a)=>s+a.bytes,0);
+    const dd = all.find(a=>a.id===(this.state.last||DATA.defaultId)) || all[0];
+    const dc = C[dd.state];
+    const toggles = (arr)=>arr.map(([label,on])=>({label,on,off:!on}));
+    return {
+      vars, q:this.state.q, onSearch:(e)=>this.setState({q:e.target.value}),
+      showToggles: toggles([['Hide published by Microsoft',false],['Show unregistered applications',true],['Show system components',false],['Show protected items',false],['Show tweaks',true],['Show Windows Store apps',true]]),
+      viewToggles: toggles([['Select using checkboxes',true],['Show items in groups',true],['Highlight certified uninstallers',true],['Highlight special uninstallers',true]]),
+      chips, rows, tiles,
+      d:{tile:dd.tile,initial:dd.initial,name:dd.name,publisher:dd.publisher||'—',cert:dc.name,certBg:dc.bg,certFg:dc.fg,kind:dd.kind,version:dd.version||'—',date:dd.date||'—',size:dd.sizeText,quiet:dd.quiet},
+      selCountText: ids.length ? '('+ids.length+')' : 'selected',
+      selText: ids.length ? ids.length+' uninstallers selected, '+DATA.fmt(selBytes) : 'No uninstallers selected',
+      totalText: all.length+' uninstallers in total, '+DATA.fmt(all.reduce((s,a)=>s+a.bytes,0))
+    };
+  }
+}
+</script>
+</body>
+</html>
