@@ -50,9 +50,15 @@ namespace BCU.AvaloniaUI.Tests
             public System.Collections.Generic.IReadOnlyList<BCU.AvaloniaUI.Models.ApplicationInfo> Applications { get; set; } =
                 BCU.AvaloniaUI.Services.FakeApplicationSource.CreateDemoData();
 
-            public Task<BCU.AvaloniaUI.Services.ApplicationScanResult> GetApplicationsAsync(System.IProgress<string>? progress,
-                System.Threading.CancellationToken cancellationToken) =>
-                Task.FromResult(new BCU.AvaloniaUI.Services.ApplicationScanResult(Applications, System.Array.Empty<string>()));
+            /// <summary>When set, the scan waits for it.</summary>
+            public TaskCompletionSource<bool>? Gate { get; set; }
+
+            public async Task<BCU.AvaloniaUI.Services.ApplicationScanResult> GetApplicationsAsync(System.IProgress<string>? progress,
+                System.Threading.CancellationToken cancellationToken)
+            {
+                if (Gate != null) await Gate.Task;
+                return new BCU.AvaloniaUI.Services.ApplicationScanResult(Applications, System.Array.Empty<string>());
+            }
         }
 
         [TestMethod]
@@ -80,6 +86,41 @@ namespace BCU.AvaloniaUI.Tests
                     Dispatcher.UIThread.RunJobs();
 
                     Assert.IsInstanceOfType<ListBoxItem>(FocusedIn(window), "the focus is not on a row of the list");
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }, System.Threading.CancellationToken.None);
+        }
+
+        [TestMethod]
+        public Task A_place_that_the_user_chooses_while_the_reload_runs_keeps_the_focus()
+        {
+            return _session!.Dispatch(() =>
+            {
+                var source = new ChangingSource();
+                var viewModel = new MainWindowViewModel(source, new BCU.AvaloniaUI.Services.FakeUninstallService());
+                viewModel.ReloadAsync().GetAwaiter().GetResult();
+                var window = new MainWindow { DataContext = viewModel, Width = 1440, Height = 900 };
+                window.Show();
+                try
+                {
+                    Dispatcher.UIThread.RunJobs();
+                    ContainerOf(window, viewModel.VisibleRows.First(x => x.Name == "Beacon Mail")).Focus();
+                    Dispatcher.UIThread.RunJobs();
+                    source.Gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    var reload = viewModel.ReloadAsync();
+                    Assert.IsTrue(viewModel.IsLoading);
+
+                    // The user goes to the search box while the scan runs
+                    var search = window.FindControl<TextBox>("SearchBox")!;
+                    search.Focus();
+                    Dispatcher.UIThread.RunJobs();
+                    source.Gate.SetResult(true);
+                    WaitFor(reload);
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.AreSame(search, FocusedIn(window), "the end of the scan took the focus from the search box");
                 }
                 finally
                 {

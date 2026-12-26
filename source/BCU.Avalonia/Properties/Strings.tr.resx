@@ -1920,4 +1920,7 @@
   <data name="Dialog_CloseNamed" xml:space="preserve">
     <value>{0} öğesini kapat</value>
   </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Uygulama ayrıntıları</value>
+  </data>
 </root>

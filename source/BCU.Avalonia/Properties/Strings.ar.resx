@@ -1920,4 +1920,7 @@
   <data name="Dialog_CloseNamed" xml:space="preserve">
     <value>إغلاق {0}</value>
   </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>تفاصيل التطبيق</value>
+  </data>
 </root>

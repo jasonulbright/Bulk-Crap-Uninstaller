@@ -120,7 +120,7 @@ namespace BCU.AvaloniaUI.Tests
                 AssertWindowTree(window, "main with a selection", null);
                 var names = AssertEveryScrollBarIsNamed(window, "main with a selection");
                 CollectionAssert.Contains(names, "Programs vertical scroll bar");
-                CollectionAssert.Contains(names, "Details vertical scroll bar");
+                CollectionAssert.Contains(names, "Application details vertical scroll bar");
                 CollectionAssert.Contains(names, "Filters and view vertical scroll bar");
             });
         }

@@ -5450,5 +5450,14 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Dialog_CloseNamed", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Application details.
+        /// </summary>
+        public static string Details_ScrollName {
+            get {
+                return ResourceManager.GetString("Details_ScrollName", resourceCulture);
+            }
+        }
     }
 }

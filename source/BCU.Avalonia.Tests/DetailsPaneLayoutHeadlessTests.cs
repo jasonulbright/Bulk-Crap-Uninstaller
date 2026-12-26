@@ -4,6 +4,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -99,6 +101,45 @@ namespace BCU.AvaloniaUI.Tests
                 CheckDetailsActionsReachable(window, viewModel, "Beacon Mail");
                 var more = viewModel.VisibleRows.First(x => x.Info.ProductCode.Length > 0 && x.Info.CustomNote.Length > 0).Name;
                 CheckDetailsActionsReachable(window, viewModel, more);
+            });
+        }
+
+        [TestMethod]
+        public Task The_values_of_the_details_pane_scroll_with_the_keyboard_at_the_smallest_size()
+        {
+            return RunScaled(1040, 560, 1.5, (window, viewModel) =>
+            {
+                viewModel.SelectedEntry = viewModel.VisibleRows.First(x => x.Name == "Beacon Mail");
+                Dispatcher.UIThread.RunJobs();
+                var details = window.FindControl<ScrollViewer>("DetailsView")!;
+                Assert.IsTrue(details.Extent.Height > details.Viewport.Height + 1, "the values need a scroll");
+                Assert.IsTrue(details.Focusable && details.IsTabStop);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(Avalonia.Automation.AutomationProperties.GetName(details)));
+
+                // Tab reaches the scroll area from the row above it in the order of the keys
+                var list = window.FindControl<ListBox>("ProgramList")!;
+                var reached = false;
+                var start = window.GetVisualDescendants().OfType<ListBoxItem>().First(x => x.IsEffectivelyVisible);
+                start.Focus();
+                for (var i = 0; i < 40 && !reached; i++)
+                {
+                    window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+                    Dispatcher.UIThread.RunJobs();
+                    reached = details.IsKeyboardFocusWithin && ReferenceEquals(window.FocusManager!.GetFocusedElement(), details);
+                }
+                Assert.IsTrue(reached, "Tab does not reach the scroll area of the details");
+
+                var before = details.Offset.Y;
+                window.KeyPressQwerty(PhysicalKey.PageDown, RawInputModifiers.None);
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(details.Offset.Y > before, "Page down does not scroll");
+                var afterPage = details.Offset.Y;
+                window.KeyPressQwerty(PhysicalKey.ArrowUp, RawInputModifiers.None);
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(details.Offset.Y < afterPage, "Arrow up does not scroll");
+                window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(afterPage, details.Offset.Y, 0.5);
             });
         }
     }

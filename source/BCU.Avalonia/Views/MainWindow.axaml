@@ -388,6 +388,8 @@
             <TextBlock Classes="secondary" Text="{x:Static p:Strings.Details_NothingSelected}" TextWrapping="Wrap"
                        IsVisible="{Binding !HasCurrent}" />
             <ScrollViewer Name="DetailsView" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasCurrent}"
+                          Focusable="True" IsTabStop="True"
+                          AutomationProperties.Name="{x:Static p:Strings.Details_ScrollName}"
                           Margin="{StaticResource MarginScrollEdge}">
               <!-- The right side stays free for the scroll bar, which lies over the content. -->
               <StackPanel Spacing="{StaticResource SpaceLG}" Margin="{StaticResource PadRightMD}">

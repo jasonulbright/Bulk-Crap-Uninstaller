@@ -1920,4 +1920,7 @@
   <data name="Dialog_CloseNamed" xml:space="preserve">
     <value>Tutup {0}</value>
   </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Detail aplikasi</value>
+  </data>
 </root>

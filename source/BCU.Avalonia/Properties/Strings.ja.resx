@@ -1920,4 +1920,7 @@
   <data name="Dialog_CloseNamed" xml:space="preserve">
     <value>{0}を閉じる</value>
   </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>アプリケーションの詳細</value>
+  </data>
 </root>

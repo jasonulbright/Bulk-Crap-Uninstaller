@@ -1914,4 +1914,7 @@
   <data name="Dialog_CloseNamed" xml:space="preserve">
     <value>Close {0}</value>
   </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Application details</value>
+  </data>
 </root>

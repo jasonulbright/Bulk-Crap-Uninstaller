@@ -1920,4 +1920,7 @@
   <data name="Dialog_CloseNamed" xml:space="preserve">
     <value>{0} bezárása</value>
   </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Az alkalmazás adatai</value>
+  </data>
 </root>
