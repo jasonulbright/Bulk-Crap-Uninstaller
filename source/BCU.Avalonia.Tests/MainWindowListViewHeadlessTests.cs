@@ -297,6 +297,33 @@ namespace BCU.AvaloniaUI.Tests
         // ---- Columns ----
 
         [TestMethod]
+        public Task Each_trimmed_cell_of_a_row_has_a_tooltip_with_its_full_text()
+        {
+            return RunList(1440, 900, (window, viewModel, _) =>
+            {
+                var list = window.FindControl<ListBox>("ProgramList")!;
+                var rows = list.GetVisualDescendants().OfType<ListBoxItem>().Where(x => x.DataContext is ApplicationRowViewModel).ToList();
+                Assert.IsTrue(rows.Count > 0);
+                var item = rows[0];
+                var row = (ApplicationRowViewModel)item.DataContext!;
+                var grid = item.GetVisualDescendants().OfType<ColumnGrid>().Single();
+                var texts = grid.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsVisible && x.IsEffectivelyVisible && !string.IsNullOrEmpty(x.Text)).ToList();
+
+                // Name, kind under the name, publisher, certificate, version, installed, size
+                foreach (var expected in new[] { row.Name, row.Kind, row.Publisher, row.CertificateText, row.Version, row.InstallDate, row.Size })
+                {
+                    var cell = texts.FirstOrDefault(x => x.Text == expected && ToolTip.GetTip(x) is string);
+                    Assert.IsNotNull(cell, "no cell with a tooltip for '" + expected + "'");
+                    Assert.AreEqual(expected, ToolTip.GetTip(cell!), "tooltip of '" + expected + "'");
+                }
+
+                // A cell that shows text never has a tooltip of other text
+                foreach (var text in texts.Where(x => ToolTip.GetTip(x) is string))
+                    Assert.AreEqual(text.Text, ToolTip.GetTip(text));
+            });
+        }
+
+        [TestMethod]
         public Task Columns_of_the_user_show_in_the_names_and_in_each_row_in_one_layout()
         {
             return RunList(1440, 900, (window, viewModel, _) =>
