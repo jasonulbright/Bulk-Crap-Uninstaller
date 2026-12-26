@@ -1,6 +1,8 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using BCU.AvaloniaUI.Properties;
 using BCU.AvaloniaUI.Services;
 using BCU.AvaloniaUI.ViewModels;
 using BCU.AvaloniaUI.Views;
@@ -22,11 +24,13 @@ namespace BCU.AvaloniaUI
                 IUninstallService uninstallService;
                 ISettingsStore settings;
                 IApplicationTools tools;
-                if (Program.UseSampleData)
+                if (Program.UsesFakeServices)
                 {
-                    // The sample data never reaches the engine: the uninstall of a sample application is acted out.
+                    // The built-in data never reaches the engine: the uninstall of such an application is acted out.
                     // It also writes no settings file.
-                    source = new FakeApplicationSource();
+                    source = Program.UseDemoData
+                        ? new FakeApplicationSource(FakeApplicationSource.CreateDemoData())
+                        : new FakeApplicationSource();
                     uninstallService = new FakeUninstallService();
                     settings = new InMemorySettingsStore();
                     tools = new FakeApplicationTools();
@@ -41,7 +45,10 @@ namespace BCU.AvaloniaUI
                 }
 
                 var viewModel = new MainWindowViewModel(source, uninstallService, settings, tools);
-                desktop.MainWindow = new MainWindow { DataContext = viewModel };
+                var window = new MainWindow { DataContext = viewModel };
+                if (Program.UseDemoData)
+                    window.Title = string.Format(CultureInfo.CurrentCulture, Strings.App_TitleDemo, Strings.App_Title);
+                desktop.MainWindow = window;
                 _ = viewModel.ReloadAsync();
             }
 

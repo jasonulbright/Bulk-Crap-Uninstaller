@@ -699,7 +699,7 @@ namespace BCU.AvaloniaUI.Tests
                     LeftoverConfidence.Bad, LeftoverConfidence.Unknown
                 },
                 flow.LeftoverGroups.Select(x => x.Confidence).ToArray());
-            Assert.AreEqual(string.Format(Strings.Leftovers_GroupTitle, Strings.Confidence_Good, 2), flow.LeftoverGroups[1].Title);
+            Assert.AreEqual(Strings.Confidence_Good, flow.LeftoverGroups[1].Title);
             CollectionAssert.AreEqual(new[] { @"C:\b1", @"C:\b2" }, flow.LeftoverGroups[1].Items.Select(x => x.Path).ToArray());
             Assert.AreEqual(6, flow.LeftoverItems.Count);
         }

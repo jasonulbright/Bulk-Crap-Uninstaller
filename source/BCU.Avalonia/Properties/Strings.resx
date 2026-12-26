@@ -162,6 +162,12 @@
   <data name="Chip_StoreApps" xml:space="preserve">
     <value>Store apps</value>
   </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - demo data</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Commands</value>
+  </data>
   <data name="Chips_AccessibleName" xml:space="preserve">
     <value>Quick filters</value>
   </data>
@@ -535,7 +541,7 @@
     <value>Leftovers not offered</value>
   </data>
   <data name="Leftovers_GroupTitle" xml:space="preserve">
-    <value>{0} ({1})</value>
+    <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
     <value>{0} of {1} items selected</value>

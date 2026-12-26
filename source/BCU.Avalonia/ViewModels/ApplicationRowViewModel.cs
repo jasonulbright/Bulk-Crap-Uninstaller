@@ -7,10 +7,8 @@ namespace BCU.AvaloniaUI.ViewModels
 {
     public sealed class ApplicationRowViewModel : ListEntryViewModel
     {
-        private static readonly string[] TileColors =
-        {
-            "#5B6EE1", "#2F9E8F", "#C2570C", "#8A5CC2", "#3B82A6", "#B0457A", "#6B8E23", "#A0522D"
-        };
+        /// <summary>Number of colors for the letter tiles. The token file of the window has one brush for each.</summary>
+        public const int TileCount = 8;
 
         private readonly Action<ApplicationRowViewModel>? _checkedChanged;
         private bool _isChecked;
@@ -45,8 +43,8 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public string Initial => GroupKey.FirstLetterOrDigit(Info.Name)?.ToUpper(CultureInfo.CurrentCulture) ?? Strings.Group_Other;
 
-        /// <summary>Color of the letter tile, as #RRGGBB. The same name always gets the same color.</summary>
-        public string TileColor => TileColors[StableIndex(Info.Name, TileColors.Length)];
+        /// <summary>Number of the color of the letter tile, from 0. The same name always gets the same number.</summary>
+        public int TileIndex => StableIndex(Info.Name, TileCount);
 
         public CertificateState Certificate => Info.Certificate;
         public string CertificateText => DisplayFormat.CertificateName(Info.Certificate);

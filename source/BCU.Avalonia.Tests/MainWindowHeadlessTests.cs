@@ -22,7 +22,10 @@ namespace BCU.AvaloniaUI.Tests
     {
         public static AppBuilder BuildAvaloniaApp()
         {
-            return AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+            // The design captures need real drawing. Every other run uses the headless drawing, which is faster.
+            return DesignCaptureSettings.IsRequested
+                ? AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+                : AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
         }
     }
 
