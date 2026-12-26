@@ -33,13 +33,23 @@ namespace BCU.AvaloniaUI.Tests
             SimpleDeleteGuard.NoFullPathReason, SimpleDeleteGuard.LocalShareReason, SimpleDeleteGuard.StreamReason,
             SimpleDeleteGuard.DriveRootReason, SimpleDeleteGuard.SharedFolderReason, SimpleDeleteGuard.LinkReason,
             SimpleDeleteGuard.UnreadableReason,
-            "The system cannot find the file specified. Indicates that the file can not be found in specified location.",
-            "The system cannot find the path specified. Indicates that the specified path can not be found.",
-            "Access is denied. Indicates that user has no access right to specified resource.",
-            "Program is not recognized as an internal or external command, operable program or batch file.",
-            "0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis.",
-            "The uninstaller did not start."
+            BulkUninstallEntry.ExitCodeFileNotFoundMessage, BulkUninstallEntry.ExitCodePathNotFoundMessage,
+            BulkUninstallEntry.ExitCodeAccessDeniedMessage, BulkUninstallEntry.ExitCodeNotRecognizedMessage,
+            BulkUninstallEntry.ExitCodePerUserWindowsAppMessage, BulkUninstallEntry.NotStartedMessage
         };
+
+        [TestMethod]
+        public void The_exit_code_texts_of_the_engine_are_pinned()
+        {
+            // The engine throws these texts and the window maps them by the constants. A change of a text is a change here too.
+            Assert.AreEqual("The system cannot find the file specified. Indicates that the file can not be found in specified location.", BulkUninstallEntry.ExitCodeFileNotFoundMessage);
+            Assert.AreEqual("The system cannot find the path specified. Indicates that the specified path can not be found.", BulkUninstallEntry.ExitCodePathNotFoundMessage);
+            Assert.AreEqual("Access is denied. Indicates that user has no access right to specified resource.", BulkUninstallEntry.ExitCodeAccessDeniedMessage);
+            Assert.AreEqual("Program is not recognized as an internal or external command, operable program or batch file.", BulkUninstallEntry.ExitCodeNotRecognizedMessage);
+            Assert.AreEqual("0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis.", BulkUninstallEntry.ExitCodePerUserWindowsAppMessage);
+            Assert.AreEqual("The uninstaller did not start.", BulkUninstallEntry.NotStartedMessage);
+            Assert.AreEqual("The folder holds other applications ({0}), so it was not deleted. Delete the folder of the single application by hand.", SimpleDeleteGuard.ContainerReasonFormat);
+        }
 
         [TestMethod]
         public void Each_known_text_of_the_engine_shows_in_German()

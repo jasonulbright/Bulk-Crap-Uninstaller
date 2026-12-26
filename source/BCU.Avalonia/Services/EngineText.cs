@@ -14,8 +14,9 @@ namespace BCU.AvaloniaUI.Services
     /// </summary>
     internal static class EngineText
     {
-        private const string FolderContainerPrefix = "The folder holds other applications (";
-        private const string FolderContainerSuffix = "), so it was not deleted. Delete the folder of the single application by hand.";
+        // The text before and after the names, taken from the format of the engine so a change there reaches this class
+        private static readonly string FolderContainerPrefix = SimpleDeleteGuard.ContainerReasonFormat.Substring(0, SimpleDeleteGuard.ContainerReasonFormat.IndexOf("{0}", StringComparison.Ordinal));
+        private static readonly string FolderContainerSuffix = SimpleDeleteGuard.ContainerReasonFormat.Substring(SimpleDeleteGuard.ContainerReasonFormat.IndexOf("{0}", StringComparison.Ordinal) + 3);
 
         private static readonly Dictionary<string, Func<string>> Known = new(StringComparer.Ordinal)
         {
@@ -27,12 +28,12 @@ namespace BCU.AvaloniaUI.Services
             [SimpleDeleteGuard.SharedFolderReason] = () => Strings.Engine_FolderShared,
             [SimpleDeleteGuard.LinkReason] = () => Strings.Engine_FolderLink,
             [SimpleDeleteGuard.UnreadableReason] = () => Strings.Engine_FolderUnreadable,
-            ["The system cannot find the file specified. Indicates that the file can not be found in specified location."] = () => Strings.Engine_ExitFileNotFound,
-            ["The system cannot find the path specified. Indicates that the specified path can not be found."] = () => Strings.Engine_ExitPathNotFound,
-            ["Access is denied. Indicates that user has no access right to specified resource."] = () => Strings.Engine_ExitAccessDenied,
-            ["Program is not recognized as an internal or external command, operable program or batch file."] = () => Strings.Engine_ExitNotRecognized,
-            ["0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis."] = () => Strings.Engine_ExitPerUserWindowsApp,
-            ["The uninstaller did not start."] = () => Strings.Engine_NotStarted
+            [BulkUninstallEntry.ExitCodeFileNotFoundMessage] = () => Strings.Engine_ExitFileNotFound,
+            [BulkUninstallEntry.ExitCodePathNotFoundMessage] = () => Strings.Engine_ExitPathNotFound,
+            [BulkUninstallEntry.ExitCodeAccessDeniedMessage] = () => Strings.Engine_ExitAccessDenied,
+            [BulkUninstallEntry.ExitCodeNotRecognizedMessage] = () => Strings.Engine_ExitNotRecognized,
+            [BulkUninstallEntry.ExitCodePerUserWindowsAppMessage] = () => Strings.Engine_ExitPerUserWindowsApp,
+            [BulkUninstallEntry.NotStartedMessage] = () => Strings.Engine_NotStarted
         };
 
         /// <summary>The text in the language of the window, or the text itself when the case is not known.</summary>

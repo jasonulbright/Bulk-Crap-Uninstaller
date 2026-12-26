@@ -22,6 +22,20 @@ namespace UninstallTools.Uninstaller
 {
     public class BulkUninstallEntry
     {
+        // The texts of the errors that the engine reports in English. The user interface shows them in its own
+        // language by these constants.
+        public const string NotStartedMessage = "The uninstaller did not start.";
+        public const string ExitCodeFileNotFoundMessage =
+            "The system cannot find the file specified. Indicates that the file can not be found in specified location.";
+        public const string ExitCodePathNotFoundMessage =
+            "The system cannot find the path specified. Indicates that the specified path can not be found.";
+        public const string ExitCodeAccessDeniedMessage =
+            "Access is denied. Indicates that user has no access right to specified resource.";
+        public const string ExitCodeNotRecognizedMessage =
+            "Program is not recognized as an internal or external command, operable program or batch file.";
+        public const string ExitCodePerUserWindowsAppMessage =
+            "0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis.";
+
         private static readonly string[] NamesOfIgnoredProcesses =
             WindowsTools.GetInstalledWebBrowsers().Select(s =>
             {
@@ -499,7 +513,7 @@ namespace UninstallTools.Uninstaller
                         // Null is expected during simulation. A command that the shell handed to a running
                         // process also gives no process, so the registry decides whether the uninstall happened.
                         if (options.Simulate || WasRemovedAfterUnknownStart(UninstallerEntry)) return;
-                        throw new IOException("The uninstaller did not start.");
+                        throw new IOException(NotStartedMessage);
                     }
                     started = true;
                     runProcess = uninstaller;
@@ -708,15 +722,15 @@ namespace UninstallTools.Uninstaller
                                 switch (exitVar)
                                 {
                                     case 2:
-                                        throw new Exception("The system cannot find the file specified. Indicates that the file can not be found in specified location.");
+                                        throw new Exception(ExitCodeFileNotFoundMessage);
                                     case 3:
-                                        throw new Exception("The system cannot find the path specified. Indicates that the specified path can not be found.");
+                                        throw new Exception(ExitCodePathNotFoundMessage);
                                     case 5:
-                                        throw new Exception("Access is denied. Indicates that user has no access right to specified resource.");
+                                        throw new Exception(ExitCodeAccessDeniedMessage);
                                     case 9009:
-                                        throw new Exception("Program is not recognized as an internal or external command, operable program or batch file.");
+                                        throw new Exception(ExitCodeNotRecognizedMessage);
                                     case -2147024846:
-                                        throw new Exception("0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis.");
+                                        throw new Exception(ExitCodePerUserWindowsAppMessage);
 
                                     default:
                                         if (options.RetryFailedQuiet || (UninstallerEntry.UninstallerKind == UninstallerType.Nsis && !options.PreferQuiet))
