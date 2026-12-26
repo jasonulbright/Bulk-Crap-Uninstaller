@@ -335,6 +335,9 @@ namespace BCU.AvaloniaUI.Tests
                 OpenConfirm(viewModel);
                 Dispatcher.UIThread.RunJobs();
                 Assert.AreEqual("FlowStartButton", Accent(dialog).Single().Name);
+                // The uninstall is destructive: no button of the confirmation is the default, Cancel has the focus
+                Assert.IsFalse(dialog.GetVisualDescendants().OfType<Button>().Any(x => x.IsDefault), "a default button in the confirmation");
+                Assert.AreEqual("FlowCancelButton", window.FocusManager?.GetFocusedElement() is Control focused ? focused.Name : null);
 
                 WaitFor(viewModel.Flow.StartAsync());
                 Dispatcher.UIThread.RunJobs();

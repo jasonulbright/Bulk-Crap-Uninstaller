@@ -64,7 +64,7 @@
         <Button Name="ColumnsResetButton" Classes="dialogAction" Command="{Binding ResetCommand}"
                 Content="{x:Static p:Strings.Columns_Reset}"
                 ToolTip.Tip="{x:Static p:Strings.Columns_ResetTooltip}" />
-        <Button Grid.Column="2" Name="ColumnsApplyButton" Classes="accent dialogAction" Command="{Binding ApplyCommand}"
+        <Button Grid.Column="2" Name="ColumnsApplyButton" Classes="accent dialogAction" IsDefault="True" Command="{Binding ApplyCommand}"
                 Content="{x:Static p:Strings.Dialog_Apply}" />
         <Button Grid.Column="3" Name="DialogCancelButton" Classes="dialogAction" Command="{Binding CancelCommand}"
                 Content="{x:Static p:Strings.Dialog_Cancel}" />

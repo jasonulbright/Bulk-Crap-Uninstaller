@@ -145,7 +145,7 @@
                 Content="{x:Static p:Strings.Filter_Clear}"
                 ToolTip.Tip="{x:Static p:Strings.Filter_ClearTooltip}"
                 ToolTip.ShowOnDisabled="True" />
-        <Button Grid.Column="2" Name="FilterApplyButton" Classes="accent dialogAction" Command="{Binding ApplyCommand}"
+        <Button Grid.Column="2" Name="FilterApplyButton" Classes="accent dialogAction" IsDefault="True" Command="{Binding ApplyCommand}"
                 Content="{x:Static p:Strings.Dialog_Apply}" />
         <Button Grid.Column="3" Name="DialogCancelButton" Classes="dialogAction" Command="{Binding CancelCommand}"
                 Content="{x:Static p:Strings.Dialog_Cancel}" />

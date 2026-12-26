@@ -62,6 +62,9 @@ namespace BCU.AvaloniaUI.Views
             // that uninstalls. The focus outline shows from the first key on, not when the window opens.
             Opened += (_, _) => (ListTarget() ?? SearchBox).Focus();
             AddHandler(KeyDownEvent, OnRegionKey, RoutingStrategies.Tunnel);
+            // The command bar has more than five buttons, so it is one tab stop and the arrow keys move in it
+            CommandBar.AddHandler(KeyDownEvent, OnCommandBarKey, RoutingStrategies.Bubble);
+            CommandBar.AddHandler(GotFocusEvent, OnCommandBarFocus, RoutingStrategies.Bubble);
             // A focus change of the user while a scan runs is not undone when the scan ends
             AddHandler(GotFocusEvent, (_, e) =>
             {
@@ -157,6 +160,47 @@ namespace BCU.AvaloniaUI.Views
                 Gesture = gesture,
                 Command = new RelayCommand(() => command(_viewModel!).Execute(null), CanRun)
             });
+        }
+
+        /// <summary>The buttons of the command bar that take the focus, in visual order.</summary>
+        internal List<Button> CommandBarButtons()
+        {
+            return CommandBar.GetVisualDescendants().OfType<Button>()
+                .Where(x => x.Focusable && x.IsEffectivelyVisible && x.IsEffectivelyEnabled && !IsInFlyout(x))
+                .ToList();
+        }
+
+        private static bool IsInFlyout(Visual visual) => visual.FindAncestorOfType<PopupRoot>() != null;
+
+        /// <summary>The bar is one tab stop: Tab comes back to the button that had the focus last.</summary>
+        private void OnCommandBarFocus(object? sender, GotFocusEventArgs e)
+        {
+            if (e.Source is Button button && CommandBarButtons().Contains(button))
+                KeyboardNavigation.SetTabOnceActiveElement(CommandBar, button);
+        }
+
+        /// <summary>Left and Right move between the buttons of the command bar, Home and End go to the first and the last.</summary>
+        private void OnCommandBarKey(object? sender, KeyEventArgs e)
+        {
+            if (e.Handled || e.KeyModifiers != KeyModifiers.None) return;
+            if (e.Key is not (Key.Left or Key.Right or Key.Home or Key.End)) return;
+            if (e.Source is not Button current) return;
+
+            var buttons = CommandBarButtons();
+            var index = buttons.IndexOf(current);
+            if (index < 0) return;
+
+            // In a right to left window the Left key goes forward
+            var forward = e.Key == Key.Right;
+            if (FlowDirection == Avalonia.Media.FlowDirection.RightToLeft && (e.Key is Key.Left or Key.Right)) forward = !forward;
+            int next = e.Key switch
+            {
+                Key.Home => 0,
+                Key.End => buttons.Count - 1,
+                _ => Math.Clamp(index + (forward ? 1 : -1), 0, buttons.Count - 1)
+            };
+            buttons[next].Focus(NavigationMethod.Directional);
+            e.Handled = true;
         }
 
         private void OnRegionKey(object? sender, KeyEventArgs e)

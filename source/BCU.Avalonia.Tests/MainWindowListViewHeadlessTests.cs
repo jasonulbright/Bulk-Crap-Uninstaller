@@ -267,6 +267,84 @@ namespace BCU.AvaloniaUI.Tests
             });
         }
 
+        private static void PressKey(MainWindow window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
+        {
+            window.KeyPressQwerty(key, modifiers);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [TestMethod]
+        public Task Tab_goes_through_the_regions_in_visual_order_and_the_command_bar_is_one_stop()
+        {
+            return RunList(1440, 900, (window, viewModel, _) =>
+            {
+                viewModel.SelectedEntry = viewModel.VisibleRows.First();
+                Dispatcher.UIThread.RunJobs();
+                var regions = new[] { "TitleBar", "CommandBarRegion", "FilterPane", "ListCard", "DetailsPane", "StatusBar" };
+                var containers = regions.Select(x => window.FindControl<Control>(x)!).ToList();
+                string? RegionOf(Control? focused) => focused == null ? null : regions.Where((_, i) => ReferenceEquals(containers[i], focused) || containers[i].IsVisualAncestorOf(focused)).FirstOrDefault();
+
+                window.FindControl<TextBox>("SearchBox")!.Focus();
+                Dispatcher.UIThread.RunJobs();
+                var stops = new List<(string? Region, Control? Control)> { (RegionOf(FocusedIn(window)), FocusedIn(window)) };
+                for (var i = 0; i < 120; i++)
+                {
+                    PressKey(window, PhysicalKey.Tab);
+                    var focused = FocusedIn(window);
+                    var region = RegionOf(focused);
+                    stops.Add((region, focused));
+                    // One round: the walk ends when the focus is back in the title bar
+                    if (region == "TitleBar" || region == null) break;
+                }
+
+                // The regions in the order of first appearance
+                stops.RemoveAt(stops.Count - 1);
+                var order = stops.Select(x => x.Region).Where(x => x != null).Distinct().ToList();
+                CollectionAssert.AreEqual(new[] { "TitleBar", "CommandBarRegion", "FilterPane", "ListCard", "DetailsPane" }, order.Take(5).ToArray(), string.Join(" > ", stops.Select(x => x.Region + ":" + x.Control?.Name)));
+                // A region is one run of stops: after it left, it does not come back
+                var collapsed = stops.Select(x => x.Region).Aggregate(new List<string?>(), (list, r) => { if (list.Count == 0 || list[^1] != r) list.Add(r); return list; });
+                CollectionAssert.AreEqual(collapsed.Distinct().ToArray(), collapsed.ToArray(), "a region comes back: " + string.Join(" > ", collapsed));
+                // The command bar with its buttons is one stop
+                Assert.AreEqual(1, stops.Count(x => x.Region == "CommandBarRegion"), "the command bar has more than one tab stop");
+            });
+        }
+
+        private static bool IsInside(Control container, Control? focused) =>
+            focused != null && (ReferenceEquals(container, focused) || container.IsVisualAncestorOf(focused));
+
+        [TestMethod]
+        public Task The_arrow_keys_move_in_the_command_bar_and_Tab_comes_back_to_the_last_button()
+        {
+            return RunList(1440, 900, (window, viewModel, _) =>
+            {
+                var bar = window.FindControl<Grid>("CommandBar")!;
+                var buttons = window.CommandBarButtons();
+                Assert.IsTrue(buttons.Count >= 6, "the bar has more than five buttons");
+
+                buttons[0].Focus();
+                Dispatcher.UIThread.RunJobs();
+                PressKey(window, PhysicalKey.ArrowRight);
+                Assert.AreSame(buttons[1], FocusedIn(window));
+                PressKey(window, PhysicalKey.ArrowLeft);
+                Assert.AreSame(buttons[0], FocusedIn(window));
+                PressKey(window, PhysicalKey.End);
+                Assert.AreSame(buttons[^1], FocusedIn(window));
+                PressKey(window, PhysicalKey.ArrowRight);
+                Assert.AreSame(buttons[^1], FocusedIn(window), "the last button stays");
+                PressKey(window, PhysicalKey.Home);
+                Assert.AreSame(buttons[0], FocusedIn(window));
+
+                // Tab leaves the bar, Shift+Tab comes back to the button that had the focus last
+                PressKey(window, PhysicalKey.ArrowRight);
+                PressKey(window, PhysicalKey.ArrowRight);
+                var last = FocusedIn(window);
+                PressKey(window, PhysicalKey.Tab);
+                Assert.IsFalse(IsInside(bar, FocusedIn(window)), "Tab stays in the command bar");
+                PressKey(window, PhysicalKey.Tab, RawInputModifiers.Shift);
+                Assert.AreSame(last, FocusedIn(window));
+            });
+        }
+
         [TestMethod]
         public Task Window_opens_with_the_saved_regions_columns_and_list_options()
         {
@@ -420,6 +498,9 @@ namespace BCU.AvaloniaUI.Tests
 
                 Assert.AreEqual("DialogCancelButton", FocusedIn(window)?.Name);
                 Assert.AreEqual("ColumnsApplyButton", AccentButtons(dialog).Single().Name);
+                // Enter confirms the choice of the columns, which changes nothing that is lost; Cancel has the focus
+                Assert.IsTrue(AccentButtons(dialog).Single().IsDefault, "Apply is the default button");
+                Assert.IsFalse(dialog.GetVisualDescendants().OfType<Button>().Any(x => x.IsDefault && x.Name != "ColumnsApplyButton"));
                 var buttons = dialog.GetVisualDescendants().OfType<Button>().Where(x => x.Classes.Contains("dialogAction") && x.IsEffectivelyVisible).ToList();
                 Assert.AreEqual("DialogCancelButton", buttons.OrderBy(x => x.TranslatePoint(new Point(0, 0), dialog)!.Value.X).Last().Name, "Cancel is the last button");
                 foreach (var button in buttons)
@@ -514,6 +595,7 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreEqual("DialogCancelButton", FocusedIn(window)?.Name);
                 Assert.AreEqual("FilterApplyButton", AccentButtons(dialog).Single().Name);
                 Assert.IsTrue(dialog.GetVisualDescendants().OfType<Control>().Single(x => x.Name == "FilterEmpty").IsEffectivelyVisible);
+                Assert.IsTrue(AccentButtons(dialog).Single().IsDefault, "Apply is the default button");
 
                 var first = filters.AddRule();
                 first.AddConditionCommand.Execute(null);
