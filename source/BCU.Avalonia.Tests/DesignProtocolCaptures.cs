@@ -87,6 +87,9 @@ namespace BCU.AvaloniaUI.Tests
         {
             yield return new MainState("rest", (_, _, _) => { });
             yield return new MainState("row-selected", (_, viewModel, _) => SelectLongRow(viewModel));
+            // DF1: the actions of the details pane stay below the values and in view
+            yield return new MainState("details-actions", (_, viewModel, _) =>
+                viewModel.SelectedEntry = viewModel.VisibleRows.First(x => x.Name == "Beacon Mail"));
             yield return new MainState("combo-sort-open", (window, _, _) => OpenCombo(window, "SortBox"));
             yield return new MainState("dialog-confirm", (_, viewModel, _) => OpenConfirm(viewModel));
 

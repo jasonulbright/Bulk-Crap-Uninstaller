@@ -3,6 +3,7 @@
              xmlns:p="using:BCU.AvaloniaUI.Properties"
              xmlns:vm="using:BCU.AvaloniaUI.ViewModels"
              xmlns:m="using:BCU.AvaloniaUI.Models"
+             xmlns:v="using:BCU.AvaloniaUI.Views"
              x:Class="BCU.AvaloniaUI.Views.AdvancedFilterView"
              x:DataType="vm:AdvancedFilterViewModel">
   <!--
@@ -11,8 +12,9 @@
     Themes/AppStyles.axaml: this file sets no color, no radius, no font size and no control height.
   -->
   <Border Name="FilterDialog" Classes="dialog form wide"
-          KeyboardNavigation.TabNavigation="Cycle"
-          AutomationProperties.Name="{x:Static p:Strings.Filter_Title}">
+          KeyboardNavigation.TabNavigation="Cycle">
+    <!-- The dialog for UI Automation: a window with its title as its name (O2). -->
+    <v:DialogRegion Name="FilterRegion" AutomationProperties.Name="{x:Static p:Strings.Filter_Title}">
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
       <TextBlock Grid.Row="0" Name="FilterTitle" Classes="subtitle" Text="{x:Static p:Strings.Filter_Title}"
                  AutomationProperties.HeadingLevel="1" />
@@ -149,5 +151,6 @@
                 Content="{x:Static p:Strings.Dialog_Cancel}" />
       </Grid>
     </Grid>
+    </v:DialogRegion>
   </Border>
 </UserControl>

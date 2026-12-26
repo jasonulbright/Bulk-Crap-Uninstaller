@@ -450,32 +450,38 @@
                   <TextBlock Grid.Row="17" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_CustomNote}" />
                   <TextBlock Grid.Row="17" Grid.Column="1" Name="DetailsCustomNote" Classes="caption detailValue" Text="{Binding Current.CustomNote}" />
                 </Grid>
-                <WrapPanel Name="DetailsActions">
-                  <Button Name="CopyDetailsButton" Margin="{StaticResource PadWrapItem}" Command="{Binding CopyDetailsCommand}"
-                          Content="{x:Static p:Strings.Details_Copy}"
-                          ToolTip.Tip="{x:Static p:Strings.Details_CopyTooltip}" />
-                  <Button Name="OpenFolderButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenInstallFolderCommand}"
-                          Content="{x:Static p:Strings.Details_OpenFolder}"
-                          ToolTip.Tip="{x:Static p:Strings.Details_OpenFolderTooltip}"
-                          ToolTip.ShowOnDisabled="True" />
-                  <Button Name="OpenRegistryKeyButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenRegistryKeyCommand}"
-                          Content="{x:Static p:Strings.Details_OpenRegistryKey}"
-                          ToolTip.Tip="{x:Static p:Strings.Details_OpenRegistryKeyTooltip}"
-                          ToolTip.ShowOnDisabled="True" />
-                  <Button Name="OpenWebsiteButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenWebsiteCommand}"
-                          Content="{x:Static p:Strings.Details_OpenWebsite}"
-                          ToolTip.Tip="{x:Static p:Strings.Details_OpenWebsiteTooltip}"
-                          ToolTip.ShowOnDisabled="True" />
-                </WrapPanel>
               </StackPanel>
             </ScrollViewer>
-            <!-- A standard button: the accent button of the window is in the command bar. -->
-            <Button Grid.Row="1" Name="UninstallSelectedButton" Margin="{StaticResource PadTopMD}"
-                    HorizontalAlignment="Stretch"
-                    Command="{Binding UninstallCommand}"
-                    Content="{Binding UninstallButtonText}"
-                    ToolTip.Tip="{Binding UninstallTooltip}"
+            <!--
+              The actions of the application stay below the scroll area, so that they are always in view and
+              never cut by the edge of the scroll area (DF1). Only the values scroll.
+            -->
+            <StackPanel Grid.Row="1" Margin="{StaticResource PadTopMD}">
+          <WrapPanel Name="DetailsActions" IsVisible="{Binding HasCurrent}">
+            <Button Name="CopyDetailsButton" Margin="{StaticResource PadWrapItem}" Command="{Binding CopyDetailsCommand}"
+                    Content="{x:Static p:Strings.Details_Copy}"
+                    ToolTip.Tip="{x:Static p:Strings.Details_CopyTooltip}" />
+            <Button Name="OpenFolderButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenInstallFolderCommand}"
+                    Content="{x:Static p:Strings.Details_OpenFolder}"
+                    ToolTip.Tip="{x:Static p:Strings.Details_OpenFolderTooltip}"
                     ToolTip.ShowOnDisabled="True" />
+            <Button Name="OpenRegistryKeyButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenRegistryKeyCommand}"
+                    Content="{x:Static p:Strings.Details_OpenRegistryKey}"
+                    ToolTip.Tip="{x:Static p:Strings.Details_OpenRegistryKeyTooltip}"
+                    ToolTip.ShowOnDisabled="True" />
+            <Button Name="OpenWebsiteButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenWebsiteCommand}"
+                    Content="{x:Static p:Strings.Details_OpenWebsite}"
+                    ToolTip.Tip="{x:Static p:Strings.Details_OpenWebsiteTooltip}"
+                    ToolTip.ShowOnDisabled="True" />
+          </WrapPanel>
+              <!-- A standard button: the accent button of the window is in the command bar. -->
+              <Button Name="UninstallSelectedButton"
+                      HorizontalAlignment="Stretch"
+                      Command="{Binding UninstallCommand}"
+                      Content="{Binding UninstallButtonText}"
+                      ToolTip.Tip="{Binding UninstallTooltip}"
+                      ToolTip.ShowOnDisabled="True" />
+            </StackPanel>
           </Grid>
         </Border>
 
@@ -872,9 +878,11 @@
         <Border Grid.Row="1" Classes="smoke" />
       </Grid>
       <Border Name="FlowDialog" Classes="dialog flow" DataContext="{Binding Flow}"
-              KeyboardNavigation.TabNavigation="Cycle"
-              AutomationProperties.Name="{x:Static p:Strings.Flow_AccessibleName}">
-        <Grid x:DataType="vm:UninstallFlowViewModel" RowDefinitions="Auto,*,Auto">
+              KeyboardNavigation.TabNavigation="Cycle">
+        <!-- The dialog for UI Automation: a window with the title of the step as its name (O2). -->
+        <v:DialogRegion Name="FlowRegion" x:DataType="vm:UninstallFlowViewModel"
+                        AutomationProperties.Name="{Binding Title}">
+        <Grid RowDefinitions="Auto,*,Auto">
 
           <TextBlock Grid.Row="0" Name="FlowTitle" Text="{Binding Title}" Classes="subtitle"
                      AutomationProperties.HeadingLevel="1" />
@@ -1065,7 +1073,7 @@
                            IsVisible="{Binding IsLeftoverResults}" />
                 <StackPanel Spacing="{StaticResource SpaceXS}" IsVisible="{Binding ShowsRunNotes}">
                   <TextBlock Classes="bodyStrong" Text="{x:Static p:Strings.Results_Notes}" />
-                  <ScrollViewer MaxHeight="{StaticResource NoteListMaxHeight}" VerticalScrollBarVisibility="Auto">
+                  <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Results_Notes}" MaxHeight="{StaticResource NoteListMaxHeight}" VerticalScrollBarVisibility="Auto">
                     <ItemsControl Name="RunNoteList" ItemsSource="{Binding RunNotes}"
                                   AutomationProperties.Name="{x:Static p:Strings.Results_Notes}">
                       <ItemsControl.ItemTemplate>
@@ -1081,7 +1089,7 @@
 
             <Panel>
               <!-- Confirmation: each application with its method and its state -->
-              <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsConfirm}">
+              <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Confirm_List}" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsConfirm}">
                 <ItemsControl Name="PlanList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding PlanRows}"
                               AutomationProperties.Name="{x:Static p:Strings.Confirm_List}">
                   <ItemsControl.ItemTemplate>
@@ -1107,7 +1115,7 @@
               </ScrollViewer>
 
               <!-- Progress and results: the status of each application -->
-              <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowsStatusRows}">
+              <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Results_List}" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowsStatusRows}">
                 <ItemsControl Name="StatusList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding StatusRows}"
                               AutomationProperties.Name="{x:Static p:Strings.Results_List}">
                   <ItemsControl.ItemTemplate>
@@ -1182,7 +1190,7 @@
                 </WrapPanel>
                 <TextBlock Grid.Row="2" Classes="secondary" Text="{x:Static p:Strings.Leftovers_None}" TextWrapping="Wrap"
                            IsVisible="{Binding HasNoLeftovers}" />
-                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !HasNoLeftovers}">
+                <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Leftovers_List}" Grid.Row="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !HasNoLeftovers}">
                   <ItemsControl Name="LeftoverList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding LeftoverGroups}"
                                 AutomationProperties.Name="{x:Static p:Strings.Leftovers_List}">
                     <ItemsControl.ItemTemplate>
@@ -1222,7 +1230,7 @@
               </Grid>
 
               <!-- Leftover results -->
-              <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsLeftoverResults}">
+              <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.LeftoverResults_List}" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsLeftoverResults}">
                 <ItemsControl Name="LeftoverResultList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding LeftoverResults}"
                               AutomationProperties.Name="{x:Static p:Strings.LeftoverResults_List}">
                   <ItemsControl.ItemTemplate>
@@ -1262,9 +1270,11 @@
             <Button Name="FlowCancelButton" Classes="dialogAction" IsVisible="{Binding !CanClose}"
                     Command="{Binding CancelCommand}" Content="{Binding CancelText}" />
             <Button Name="FlowCloseButton" Classes="dialogAction" IsVisible="{Binding CanClose}"
-                    Command="{Binding CloseCommand}" Content="{x:Static p:Strings.Flow_Close}" />
+                    Command="{Binding CloseCommand}" Content="{x:Static p:Strings.Flow_Close}"
+                    AutomationProperties.Name="{Binding Title, StringFormat={x:Static p:Strings.Dialog_CloseNamed}}" />
           </StackPanel>
         </Grid>
+        </v:DialogRegion>
       </Border>
     </Panel>
 
@@ -1310,8 +1320,9 @@
       </Grid>
       <Panel DataContext="{Binding Dialog}">
         <Border Name="ToolDialog" x:DataType="vm:ToolDialogViewModel" Classes="dialog tool" Classes.wide="{Binding IsWide}"
-                KeyboardNavigation.TabNavigation="Cycle"
-                AutomationProperties.Name="{x:Static p:Strings.Tool_AccessibleName}">
+                KeyboardNavigation.TabNavigation="Cycle">
+          <!-- The dialog for UI Automation: a window with its title as its name (O2). -->
+          <v:DialogRegion Name="ToolRegion" AutomationProperties.Name="{Binding Title}">
           <Grid RowDefinitions="Auto,*,Auto">
 
             <TextBlock Grid.Row="0" Name="ToolTitle" Text="{Binding Title}" Classes="subtitle" TextWrapping="Wrap"
@@ -1464,10 +1475,12 @@
                 <Button Name="ToolCancelButton" Classes="dialogAction" IsVisible="{Binding !CanClose}"
                         Command="{Binding CancelCommand}" Content="{Binding CancelText}" />
                 <Button Name="ToolCloseButton" Classes="dialogAction" IsVisible="{Binding CanClose}"
-                        Command="{Binding CloseCommand}" Content="{x:Static p:Strings.Flow_Close}" />
+                        Command="{Binding CloseCommand}" Content="{x:Static p:Strings.Flow_Close}"
+                        AutomationProperties.Name="{Binding Title, StringFormat={x:Static p:Strings.Dialog_CloseNamed}}" />
               </StackPanel>
             </Grid>
           </Grid>
+          </v:DialogRegion>
         </Border>
       </Panel>
     </Panel>

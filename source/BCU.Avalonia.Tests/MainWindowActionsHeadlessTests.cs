@@ -205,7 +205,7 @@ namespace BCU.AvaloniaUI.Tests
 
                 Assert.IsTrue(overlay.IsVisible);
                 Assert.IsFalse(content.IsEnabled, "the window behind the dialog takes no input");
-                Assert.AreEqual(Strings.Tool_AccessibleName, NameOf(dialog));
+                Assert.AreEqual(window.FindControl<TextBlock>("ToolTitle")!.Text, NameOf(window.FindControl<DialogRegion>("ToolRegion")!));
                 Assert.AreEqual(KeyboardNavigationMode.Cycle, KeyboardNavigation.GetTabNavigation(dialog));
                 Assert.AreEqual(string.Format(Strings.Modify_Title, row.Name), window.FindControl<TextBlock>("ToolTitle")!.Text);
                 Assert.AreEqual(row.Info.ModifyCommand, window.FindControl<TextBlock>("ActionCommandLine")!.Text);

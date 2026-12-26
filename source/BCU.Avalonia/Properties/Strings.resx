@@ -1905,4 +1905,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>On a row of the list: the action of a double click, as the setting "Double click on a row" gives it.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0} vertical scroll bar</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0} horizontal scroll bar</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Close {0}</value>
+  </data>
 </root>

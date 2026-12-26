@@ -43,6 +43,12 @@ namespace BCU.AvaloniaUI.Views
         private bool _syncingSelection;
         private Control? _dialogOpener;
 
+        static MainWindow()
+        {
+            // The scroll bars get the names of their regions (O3)
+            ScrollBarAutomation.Register();
+        }
+
         public MainWindow()
         {
             InitializeComponent();
@@ -543,6 +549,7 @@ namespace BCU.AvaloniaUI.Views
         {
             // The controls of the new state are shown after the bindings ran, so the focus moves afterwards.
             Dispatcher.UIThread.Post(MoveFocusForDialog, DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() => ScrollBarAutomation.Refresh(this), DispatcherPriority.Background);
         }
 
         /// <summary>
@@ -580,13 +587,93 @@ namespace BCU.AvaloniaUI.Views
             else if (e.PropertyName == nameof(MainWindowViewModel.UseMica)) ApplyMaterial();
             else if (e.PropertyName is nameof(MainWindowViewModel.ColumnStates) or nameof(MainWindowViewModel.ShowCheckBoxes)) ApplyColumnRules();
             else if (e.PropertyName == nameof(MainWindowViewModel.ActiveDialog)) OnActiveDialogChanged();
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsLoading)) OnLoadingChanged();
+        }
+
+        private bool _listHadFocusBeforeLoad;
+        private string? _focusedRowKey;
+
+        /// <summary>The row that has the focus in a list, or null.</summary>
+        private ApplicationRowViewModel? FocusedRow()
+        {
+            if (FocusManager?.GetFocusedElement() is not Visual focused) return null;
+
+            var list = SizeMapList.IsVisible ? (Visual)SizeMapList : ProgramList;
+            if (!ReferenceEquals(focused, list) && !list.IsVisualAncestorOf(focused)) return null;
+            var item = focused as ListBoxItem ?? focused.FindAncestorOfType<ListBoxItem>();
+            return item?.DataContext as ApplicationRowViewModel ?? (item?.DataContext as SizeBarViewModel)?.Row;
+        }
+
+        /// <summary>True when the focus is on a row of a list, or on a list.</summary>
+        private bool FocusIsInList()
+        {
+            return FocusManager?.GetFocusedElement() is Visual focused &&
+                   (ProgramList.IsVisualAncestorOf(focused) || SizeMapList.IsVisualAncestorOf(focused) ||
+                    ReferenceEquals(focused, ProgramList) || ReferenceEquals(focused, SizeMapList));
+        }
+
+        /// <summary>
+        ///     A reload replaces the rows, so the row that has the focus is removed and the focus falls to the window
+        ///     (O1). When the focus was in the list, it returns to the list when the scan ends: to the row of the same
+        ///     application if the scan finds it again, or else to the first row. The focus stays where it is when the
+        ///     user moved it meanwhile.
+        /// </summary>
+        private void OnLoadingChanged()
+        {
+            if (_viewModel == null) return;
+
+            if (_viewModel.IsLoading)
+            {
+                _listHadFocusBeforeLoad = FocusIsInList();
+                _focusedRowKey = FocusedRow()?.SameApplicationKey;
+                return;
+            }
+
+            if (!_listHadFocusBeforeLoad) return;
+            _listHadFocusBeforeLoad = false;
+            var key = _focusedRowKey;
+            _focusedRowKey = null;
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_viewModel == null || _viewModel.IsOverlayOpen) return;
+                var focused = FocusManager?.GetFocusedElement();
+                var lost = focused == null || ReferenceEquals(focused, this) || focused is not Visual visual ||
+                           !visual.IsAttachedToVisualTree() || FocusIsInList();
+                if (!lost) return;
+
+                (FocusTargetOfRow(key) ?? ListTarget() ?? SearchBox).Focus();
+            }, DispatcherPriority.Background);
+        }
+
+        /// <summary>The control of the row of the application with the key in the list that shows, or null.</summary>
+        private Control? FocusTargetOfRow(string? key)
+        {
+            if (key == null || _viewModel == null) return null;
+
+            var list = SizeMapList.IsVisible ? SizeMapList : ProgramList;
+            var index = -1;
+            for (var i = 0; i < list.ItemCount; i++)
+            {
+                var item = list.Items[i];
+                var row = item as ApplicationRowViewModel ?? (item as SizeBarViewModel)?.Row;
+                if (row?.SameApplicationKey != key) continue;
+                index = i;
+                break;
+            }
+
+            if (index < 0) return null;
+            list.ScrollIntoView(index);
+            return list.ContainerFromIndex(index);
         }
 
         private void OnFlowPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // The controls of the new step are shown after the bindings ran, so the focus moves afterwards.
             if (e.PropertyName == nameof(UninstallFlowViewModel.Step))
+            {
                 Dispatcher.UIThread.Post(MoveFocusForFlowStep, DispatcherPriority.Background);
+                Dispatcher.UIThread.Post(() => ScrollBarAutomation.Refresh(this), DispatcherPriority.Background);
+            }
         }
 
         /// <summary>

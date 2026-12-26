@@ -34,6 +34,14 @@ namespace BCU.AvaloniaUI.ViewModels
             }
         }
 
+        /// <summary>
+        ///     What makes a row the row of the same application in two scans. The key of a scan changes with each scan,
+        ///     so this is the registry path, or the name, the version and the install location without one.
+        /// </summary>
+        public string SameApplicationKey => string.IsNullOrEmpty(Info.RegistryPath)
+            ? string.Join("\u0001", Info.Name, Info.Version, Info.InstallLocation)
+            : Info.RegistryPath;
+
         public string Name => Info.Name;
         public string Kind => OrEmptyMark(Info.UninstallerKind);
         public string Publisher => OrEmptyMark(Info.Publisher);
