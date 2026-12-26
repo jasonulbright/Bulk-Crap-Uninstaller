@@ -387,13 +387,18 @@ namespace BCU.AvaloniaUI.Tests
                 var grid = item.GetVisualDescendants().OfType<ColumnGrid>().Single();
                 var texts = grid.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsVisible && x.IsEffectivelyVisible && !string.IsNullOrEmpty(x.Text)).ToList();
 
-                // Name, kind under the name, publisher, certificate, version, installed, size
-                foreach (var expected in new[] { row.Name, row.Kind, row.Publisher, row.CertificateText, row.Version, row.InstallDate, row.Size })
+                // Name, kind under the name, publisher and version can be cut
+                foreach (var expected in new[] { row.Name, row.Kind, row.Publisher, row.Version })
                 {
                     var cell = texts.FirstOrDefault(x => x.Text == expected && ToolTip.GetTip(x) is string);
                     Assert.IsNotNull(cell, "no cell with a tooltip for '" + expected + "'");
                     Assert.AreEqual(expected, ToolTip.GetTip(cell!), "tooltip of '" + expected + "'");
                 }
+
+                // A cell that is never cut has no tooltip: certificate badge, install date and size
+                foreach (var expected in new[] { row.CertificateText, row.InstallDate, row.Size })
+                    foreach (var cell in texts.Where(x => x.Text == expected && x.Text != row.Name && x.Text != row.Kind && x.Text != row.Publisher && x.Text != row.Version))
+                        Assert.IsNull(ToolTip.GetTip(cell), "tooltip on '" + expected + "'");
 
                 // A cell that shows text never has a tooltip of other text
                 foreach (var text in texts.Where(x => ToolTip.GetTip(x) is string))

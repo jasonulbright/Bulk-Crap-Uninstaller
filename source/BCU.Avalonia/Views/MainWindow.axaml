@@ -684,23 +684,23 @@
                               Classes.success="{Binding IsVerified}"
                               Classes.caution="{Binding IsUnverified}"
                               Classes.attention="{Binding IsUnregistered}">
-                        <TextBlock Text="{Binding CertificateText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CertificateText}" />
+                        <TextBlock Text="{Binding CertificateText}" TextTrimming="CharacterEllipsis" />
                       </Border>
                       <TextBlock v:ColumnGrid.Key="Version" Classes="cell secondary" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" />
-                      <TextBlock v:ColumnGrid.Key="Installed" Classes="cell secondary" Text="{Binding InstallDate}" ToolTip.Tip="{Binding InstallDate}" />
-                      <TextBlock v:ColumnGrid.Key="Size" Classes="cell" Text="{Binding Size}" ToolTip.Tip="{Binding Size}" HorizontalAlignment="Right" />
+                      <TextBlock v:ColumnGrid.Key="Installed" Classes="cell secondary" Text="{Binding InstallDate}" />
+                      <TextBlock v:ColumnGrid.Key="Size" Classes="cell" Text="{Binding Size}" HorizontalAlignment="Right" />
                       <TextBlock v:ColumnGrid.Key="Kind" Classes="cell secondary" Text="{Binding Kind}" ToolTip.Tip="{Binding Kind}" />
-                      <TextBlock v:ColumnGrid.Key="Architecture" Classes="cell secondary" Text="{Binding Architecture}" ToolTip.Tip="{Binding Architecture}" />
-                      <TextBlock v:ColumnGrid.Key="Startup" Classes="cell secondary" Text="{Binding Startup}" ToolTip.Tip="{Binding Startup}" />
+                      <TextBlock v:ColumnGrid.Key="Architecture" Classes="cell secondary" Text="{Binding Architecture}" />
+                      <TextBlock v:ColumnGrid.Key="Startup" Classes="cell secondary" Text="{Binding Startup}" />
                       <TextBlock v:ColumnGrid.Key="InstallLocation" Classes="cell secondary" Text="{Binding InstallLocation}" ToolTip.Tip="{Binding InstallLocation}" />
                       <TextBlock v:ColumnGrid.Key="InstallSource" Classes="cell secondary" Text="{Binding InstallSource}" ToolTip.Tip="{Binding InstallSource}" />
                       <TextBlock v:ColumnGrid.Key="UninstallCommand" Classes="cell secondary" Text="{Binding UninstallCommand}" ToolTip.Tip="{Binding UninstallCommand}" />
                       <TextBlock v:ColumnGrid.Key="QuietUninstallCommand" Classes="cell secondary" Text="{Binding QuietUninstallCommand}" ToolTip.Tip="{Binding QuietUninstallCommand}" />
                       <TextBlock v:ColumnGrid.Key="RegistryKey" Classes="cell secondary" Text="{Binding RegistryPath}" ToolTip.Tip="{Binding RegistryPath}" />
                       <TextBlock v:ColumnGrid.Key="Website" Classes="cell secondary" Text="{Binding AboutUrl}" ToolTip.Tip="{Binding AboutUrl}" />
-                      <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="cell secondary" Text="{Binding SystemComponent}" ToolTip.Tip="{Binding SystemComponent}" />
-                      <TextBlock v:ColumnGrid.Key="Integrity" Classes="cell secondary" Text="{Binding Integrity}" ToolTip.Tip="{Binding Integrity}" />
-                      <TextBlock v:ColumnGrid.Key="Protected" Classes="cell secondary" Text="{Binding Protected}" ToolTip.Tip="{Binding Protected}" />
+                      <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="cell secondary" Text="{Binding SystemComponent}" />
+                      <TextBlock v:ColumnGrid.Key="Integrity" Classes="cell secondary" Text="{Binding Integrity}" />
+                      <TextBlock v:ColumnGrid.Key="Protected" Classes="cell secondary" Text="{Binding Protected}" />
                       <TextBlock v:ColumnGrid.Key="ProductCode" Classes="cell secondary" Text="{Binding ProductCode}" ToolTip.Tip="{Binding ProductCode}" />
                       <TextBlock v:ColumnGrid.Key="CustomNote" Classes="cell secondary" Text="{Binding CustomNote}" ToolTip.Tip="{Binding CustomNote}" />
                     </v:ColumnGrid>
