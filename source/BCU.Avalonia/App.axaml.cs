@@ -32,6 +32,7 @@ namespace BCU.AvaloniaUI
                 IUninstallService uninstallService;
                 ISettingsStore settings;
                 IApplicationTools tools;
+                IListFilterService listFilters;
                 IApplicationActions actions;
                 IWindowPicker windowPicker;
                 if (Program.UsesFakeServices)
@@ -43,6 +44,8 @@ namespace BCU.AvaloniaUI
                     uninstallService = new FakeUninstallService();
                     settings = new InMemorySettingsStore();
                     tools = new FakeApplicationTools();
+                    // The filters test the built-in data with the code of the engine. They read nothing from the computer.
+                    listFilters = new UninstallListFilterService();
                     // No program starts, no script is written and the list of windows is a fixed list
                     actions = new FakeApplicationActions { Known = data };
                     windowPicker = new FakeWindowPicker();
@@ -54,12 +57,15 @@ namespace BCU.AvaloniaUI
                     uninstallService = new EngineUninstallService(session);
                     settings = new JsonSettingsStore();
                     tools = new EngineApplicationTools(session);
+                    listFilters = new UninstallListFilterService(session);
                     actions = new EngineApplicationActions(session);
                     windowPicker = new SystemWindowPicker();
                 }
 
-                var viewModel = new MainWindowViewModel(source, uninstallService, settings, tools, actions, windowPicker);
+                var filePicker = new WindowFilePicker();
+                var viewModel = new MainWindowViewModel(source, uninstallService, settings, tools, actions, windowPicker, listFilters, filePicker);
                 var window = new MainWindow { DataContext = viewModel };
+                filePicker.Owner = window;
                 if (Program.UseDemoData)
                     window.Title = string.Format(CultureInfo.CurrentCulture, Strings.App_TitleDemo, Strings.App_Title);
                 desktop.MainWindow = window;

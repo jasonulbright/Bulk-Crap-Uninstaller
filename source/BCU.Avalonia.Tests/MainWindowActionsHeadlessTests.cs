@@ -154,11 +154,18 @@ namespace BCU.AvaloniaUI.Tests
                 Dispatcher.UIThread.RunJobs();
                 var moreButton = window.FindControl<Button>("MoreButton")!;
                 var more = (MenuFlyout)moreButton.Flyout!;
-                // The command bar and the details pane have these four as buttons
+                // The command bar and the details pane have these as buttons
                 var elsewhere = new HashSet<object>
                 {
-                    viewModel.CopyDetailsCommand, viewModel.OpenInstallFolderCommand, viewModel.OpenRegistryKeyCommand, viewModel.ExportCommand
+                    viewModel.CopyDetailsCommand, viewModel.OpenInstallFolderCommand, viewModel.OpenRegistryKeyCommand, viewModel.ExportCommand,
+                    viewModel.OpenWebsiteCommand, viewModel.ReloadCommand, viewModel.SelectAllCommand, viewModel.SelectNoneCommand,
+                    viewModel.InvertSelectionCommand
                 };
+                foreach (var command in elsewhere)
+                {
+                    Assert.IsTrue(Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(window).OfType<Button>().Any(x => ReferenceEquals(x.Command, command)),
+                        "a button of the window has each of these commands");
+                }
                 var listCommands = Leaves(menu.Items.OfType<MenuItem>()).Select(x => (x.Header, x.Command)).ToList();
                 menu.Close();
 
@@ -444,7 +451,11 @@ namespace BCU.AvaloniaUI.Tests
                 var list = window.FindControl<ListBox>("HelpList")!;
                 Assert.AreEqual(Strings.Help_List, NameOf(list));
                 var items = list.GetVisualDescendants().OfType<ListBoxItem>().ToList();
-                Assert.AreEqual(viewModel.Dialog.HelpItems.Count, items.Count);
+                // The list makes the rows that are in view. It has each item, and the user scrolls to the others.
+                Assert.AreEqual(viewModel.Dialog.HelpItems.Count, list.ItemCount);
+                Assert.IsTrue(items.Count > 0 && items.Count <= list.ItemCount);
+                CollectionAssert.IsSubsetOf(new[] { "F1", "Alt+Enter", "F5", "Ctrl+A", "Ctrl+Shift+A", "Ctrl+I" },
+                    viewModel.Dialog.HelpItems.OfType<HelpRow>().Select(x => x.Subject).ToArray(), "each key of the window is on the help page");
                 foreach (var item in items)
                     Assert.AreEqual(item.DataContext is HelpHeader, item.Classes.Contains("header"));
                 AssertDialogButtons(window, "help", 0);

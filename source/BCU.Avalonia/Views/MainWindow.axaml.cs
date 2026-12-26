@@ -33,7 +33,15 @@ namespace BCU.AvaloniaUI.Views
         public static readonly StyledProperty<bool> ShowInstalledColumnProperty =
             AvaloniaProperty.Register<MainWindow, bool>(nameof(ShowInstalledColumn), true);
 
+        public static readonly StyledProperty<ColumnLayout?> ListLayoutProperty =
+            AvaloniaProperty.Register<MainWindow, ColumnLayout?>(nameof(ListLayout));
+
+        public static readonly StyledProperty<bool> ShowsCheckBoxesProperty =
+            AvaloniaProperty.Register<MainWindow, bool>(nameof(ShowsCheckBoxes), true);
+
         private MainWindowViewModel? _viewModel;
+        private bool _syncingSelection;
+        private Control? _dialogOpener;
 
         public MainWindow()
         {
@@ -46,6 +54,7 @@ namespace BCU.AvaloniaUI.Views
             // that uninstalls. The focus outline shows from the first key on, not when the window opens.
             Opened += (_, _) => (ListTarget() ?? SearchBox).Focus();
             AddHandler(KeyDownEvent, OnRegionKey, RoutingStrategies.Tunnel);
+            AddListKeys();
             // The columns follow the width of the list card, from its first layout on
             ListCard.PropertyChanged += (_, e) =>
             {
@@ -89,6 +98,38 @@ namespace BCU.AvaloniaUI.Views
             (DetailsPane, CopyDetailsButton)
         };
 
+        /// <summary>
+        ///     The keys of the commands of the command bar, so each command has a keyboard path while the bar does not
+        ///     show: F5 reloads, Ctrl+A marks all applications of the list, Ctrl+Shift+A marks none and Ctrl+I inverts
+        ///     the marks. A key does nothing while the uninstall flow or a dialog is open. The three keys that change
+        ///     the marks do nothing for the list while a text box has the focus, so a key that the user presses while
+        ///     typing does not change the marks. There Ctrl+A keeps its own function: it selects the text. F5 reloads
+        ///     from each place.
+        /// </summary>
+        private void AddListKeys()
+        {
+            AddListKey(new KeyGesture(Key.F5), x => x.ReloadCommand, false);
+            AddListKey(new KeyGesture(Key.A, KeyModifiers.Control), x => x.SelectAllCommand, true);
+            AddListKey(new KeyGesture(Key.A, KeyModifiers.Control | KeyModifiers.Shift), x => x.SelectNoneCommand, true);
+            AddListKey(new KeyGesture(Key.I, KeyModifiers.Control), x => x.InvertSelectionCommand, true);
+        }
+
+        private void AddListKey(KeyGesture gesture, Func<MainWindowViewModel, System.Windows.Input.ICommand> command, bool notInTextBox)
+        {
+            bool CanRun()
+            {
+                if (_viewModel == null || !_viewModel.IsMainEnabled) return false;
+                if (notInTextBox && FocusManager?.GetFocusedElement() is TextBox) return false;
+                return command(_viewModel).CanExecute(null);
+            }
+
+            KeyBindings.Add(new KeyBinding
+            {
+                Gesture = gesture,
+                Command = new RelayCommand(() => command(_viewModel!).Execute(null), CanRun)
+            });
+        }
+
         private void OnRegionKey(object? sender, KeyEventArgs e)
         {
             // While the uninstall flow or a dialog is open the focus stays in it
@@ -130,12 +171,143 @@ namespace BCU.AvaloniaUI.Views
             private set => SetValue(ShowInstalledColumnProperty, value);
         }
 
+        /// <summary>
+        ///     The columns of the list as the column names and each row lay them out: the columns that the user
+        ///     chose, less those that the width of the list card has no room for. See <see cref="ListColumnRules" />.
+        /// </summary>
+        public ColumnLayout? ListLayout
+        {
+            get => GetValue(ListLayoutProperty);
+            private set => SetValue(ListLayoutProperty, value);
+        }
+
+        /// <summary>Each row has a check box. Without them the selected rows are the marked applications.</summary>
+        public bool ShowsCheckBoxes
+        {
+            get => GetValue(ShowsCheckBoxesProperty);
+            private set => SetValue(ShowsCheckBoxesProperty, value);
+        }
+
         private void ApplyColumnRules()
         {
-            var rules = ListColumnRules.ForWidth(ListCard.Bounds.Width);
-            ShowPublisherColumn = rules.ShowPublisher;
-            ShowVersionColumn = rules.ShowVersion;
-            ShowInstalledColumn = rules.ShowInstalled;
+            var showCheckBoxes = _viewModel?.ShowCheckBoxes ?? true;
+            var layout = ListColumnRules.Layout(ListCard.Bounds.Width, _viewModel?.ColumnStates, showCheckBoxes);
+            if (!layout.Equals(ListLayout)) ListLayout = layout;
+
+            ShowPublisherColumn = layout.Shows(nameof(ListColumn.Publisher));
+            ShowVersionColumn = layout.Shows(nameof(ListColumn.Version));
+            ShowInstalledColumn = layout.Shows(nameof(ListColumn.Installed));
+            ShowsCheckBoxes = showCheckBoxes;
+
+            // Without check boxes the selection is the set of marked applications, so it can hold more than one row
+            var mode = showCheckBoxes ? SelectionMode.Single : SelectionMode.Multiple;
+            if (ProgramList.SelectionMode != mode) ProgramList.SelectionMode = mode;
+        }
+
+        private void OnProgramSelectionChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            if (_viewModel == null || _syncingSelection || _viewModel.ShowCheckBoxes || _viewModel.IsRebuilding) return;
+
+            var rows = ProgramList.SelectedItems?.OfType<ApplicationRowViewModel>().ToList();
+            if (rows != null) _viewModel.SetSelectedRows(rows);
+        }
+
+        /// <summary>
+        ///     Without check boxes: the view model changed the marks (select all, a filter, a double click), so
+        ///     the list selects the marked rows.
+        /// </summary>
+        private void OnChecksReplaced()
+        {
+            if (_viewModel == null || _viewModel.ShowCheckBoxes || _syncingSelection) return;
+
+            _syncingSelection = true;
+            try
+            {
+                var selection = ProgramList.Selection;
+                var entries = _viewModel.Entries;
+                selection.BeginBatchUpdate();
+                try
+                {
+                    selection.Clear();
+                    for (var i = 0; i < entries.Count; i++)
+                    {
+                        if (entries[i] is ApplicationRowViewModel { IsChecked: true }) selection.Select(i);
+                    }
+                }
+                finally
+                {
+                    selection.EndBatchUpdate();
+                }
+            }
+            finally
+            {
+                _syncingSelection = false;
+            }
+        }
+
+        /// <summary>The row of the list that an input event came from. Null for a group header and for the check box of a row.</summary>
+        private static ApplicationRowViewModel? RowOf(object? source)
+        {
+            if (source is not Visual visual) return null;
+            if (visual is CheckBox || visual.FindAncestorOfType<CheckBox>() != null) return null;
+
+            var item = visual as ListBoxItem ?? visual.FindAncestorOfType<ListBoxItem>();
+            return item?.DataContext as ApplicationRowViewModel;
+        }
+
+        private void OnProgramDoubleTapped(object? sender, TappedEventArgs e)
+        {
+            if (RowOf(e.Source) is { } row) _viewModel?.ActivateRow(row);
+        }
+
+        /// <summary>Enter on a row is the keyboard path of a double click.</summary>
+        private void OnProgramKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || e.Handled) return;
+            if (RowOf(e.Source) is not { } row) return;
+
+            _viewModel?.ActivateRow(row);
+            e.Handled = true;
+        }
+
+        /// <summary>The user asked for the details of the application: the focus goes to the details pane.</summary>
+        private void OnDetailsRequested()
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_viewModel is not { IsMainEnabled: true }) return;
+                DetailsView.Offset = default;
+                if (CopyDetailsButton.IsEffectivelyVisible && CopyDetailsButton.IsEffectivelyEnabled)
+                    CopyDetailsButton.Focus(NavigationMethod.Tab);
+            }, DispatcherPriority.Background);
+        }
+
+        /// <summary>
+        ///     Keeps the keyboard focus in a dialog while it is open: on the button that changes nothing. The focus
+        ///     returns to the control that opened the dialog when it closes.
+        /// </summary>
+        private void OnActiveDialogChanged()
+        {
+            if (_viewModel == null) return;
+
+            if (_viewModel.ActiveDialog != null)
+            {
+                _dialogOpener ??= FocusManager?.GetFocusedElement() as Control;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    var cancel = DialogHost.GetVisualDescendants().OfType<Button>().FirstOrDefault(x => x.Name == "DialogCancelButton");
+                    if (cancel is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true }) cancel.Focus();
+                }, DispatcherPriority.Background);
+                return;
+            }
+
+            var opener = _dialogOpener;
+            _dialogOpener = null;
+            Dispatcher.UIThread.Post(() =>
+            {
+                Control?[] targets = { opener, ViewOptionsButton, ListTarget(), SearchBox };
+                targets.FirstOrDefault(x => x is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } && x.IsAttachedToVisualTree())?.Focus();
+            }, DispatcherPriority.Background);
         }
 
         private void OnClosing(object? sender, WindowClosingEventArgs e)
@@ -208,6 +380,8 @@ namespace BCU.AvaloniaUI.Views
                 _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
                 _viewModel.Flow.PropertyChanged -= OnFlowPropertyChanged;
                 _viewModel.CloseRequested -= Close;
+                _viewModel.ChecksReplaced -= OnChecksReplaced;
+                _viewModel.DetailsRequested -= OnDetailsRequested;
                 _viewModel.PickExportFile = null;
                 _viewModel.CopyText = null;
                 _viewModel.Dialog.StateChanged -= OnDialogStateChanged;
@@ -222,6 +396,8 @@ namespace BCU.AvaloniaUI.Views
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
                 _viewModel.Flow.PropertyChanged += OnFlowPropertyChanged;
                 _viewModel.CloseRequested += Close;
+                _viewModel.ChecksReplaced += OnChecksReplaced;
+                _viewModel.DetailsRequested += OnDetailsRequested;
                 _viewModel.PickExportFile = PickExportFileAsync;
                 _viewModel.CopyText = CopyTextAsync;
                 _viewModel.Dialog.StateChanged += OnDialogStateChanged;
@@ -230,6 +406,9 @@ namespace BCU.AvaloniaUI.Views
                 _viewModel.PickFolders = PickFoldersAsync;
                 _viewModel.PickProgramFile = PickProgramFileAsync;
             }
+
+            ApplyColumnRules();
+            OnChecksReplaced();
 
             ApplyTheme();
             ApplyMaterial();
@@ -343,6 +522,8 @@ namespace BCU.AvaloniaUI.Views
         {
             if (e.PropertyName == nameof(MainWindowViewModel.SelectedTheme)) ApplyTheme();
             else if (e.PropertyName == nameof(MainWindowViewModel.UseMica)) ApplyMaterial();
+            else if (e.PropertyName is nameof(MainWindowViewModel.ColumnStates) or nameof(MainWindowViewModel.ShowCheckBoxes)) ApplyColumnRules();
+            else if (e.PropertyName == nameof(MainWindowViewModel.ActiveDialog)) OnActiveDialogChanged();
         }
 
         private void OnFlowPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -374,6 +555,14 @@ namespace BCU.AvaloniaUI.Views
         {
             base.OnKeyDown(e);
             if (e.Handled || e.Key != Key.Escape || _viewModel == null) return;
+
+            // Escape closes a dialog of the list and changes nothing
+            if (_viewModel.ActiveDialog is { } listDialog)
+            {
+                listDialog.CancelCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
 
             // Escape closes a dialog of a command. It does not end the wait for a program that runs.
             var dialog = _viewModel.Dialog;

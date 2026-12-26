@@ -79,6 +79,8 @@ namespace BCU.AvaloniaUI.Tests
 
         [DataTestMethod]
         [DataRow("Views", "MainWindow.axaml")]
+        [DataRow("Views", "ColumnChooserView.axaml")]
+        [DataRow("Views", "AdvancedFilterView.axaml")]
         [DataRow("Themes", "AppStyles.axaml")]
         public void Window_has_no_fixed_spacing_size_radius_font_size_or_color(string folder, string file)
         {

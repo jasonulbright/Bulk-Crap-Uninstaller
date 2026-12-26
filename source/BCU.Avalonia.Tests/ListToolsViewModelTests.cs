@@ -163,7 +163,7 @@ namespace BCU.AvaloniaUI.Tests
 
             Assert.IsNotNull(copied);
             var lines = copied!.Split(Environment.NewLine);
-            Assert.AreEqual(15, lines.Length);
+            Assert.AreEqual(21, lines.Length);
             Assert.AreEqual(string.Format(Strings.Details_CopyLine, Strings.Column_Name, "Git"), lines[0]);
             CollectionAssert.Contains(lines, string.Format(Strings.Details_CopyLine, Strings.Column_Publisher, "The Git Team"));
             CollectionAssert.Contains(lines, string.Format(Strings.Details_CopyLine, Strings.Details_InstallLocation, @"C:\Program Files\Git"));

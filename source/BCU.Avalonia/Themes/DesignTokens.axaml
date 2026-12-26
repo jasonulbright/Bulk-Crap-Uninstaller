@@ -32,6 +32,13 @@
   <!-- The uninstall flow shows lists, so it is wider than a dialog of Metrics.axaml (DialogMaxWidth). -->
   <x:Double x:Key="FlowDialogMaxWidth">900</x:Double>
   <x:Double x:Key="DialogButtonMinWidth">96</x:Double>
+  <!-- The advanced filter dialog has three boxes side by side in each condition. -->
+  <x:Double x:Key="WideDialogMaxWidth">900</x:Double>
+  <!-- The view box of the list card, and the width box of a column in the columns dialog. -->
+  <x:Double x:Key="ViewBoxMaxWidth">240</x:Double>
+  <!-- The view box takes the free width of the view bar before the empty track after it does -->
+  <GridLength x:Key="ViewBoxTrack">1000*</GridLength>
+  <x:Double x:Key="ColumnWidthBoxWidth">96</x:Double>
   <x:Double x:Key="DetailsPaneWidth">320</x:Double>
   <!-- The column of the names in a list of names and values, in a dialog. -->
   <GridLength x:Key="PropertyNameTrack">220</GridLength>
@@ -54,24 +61,9 @@
   <GridLength x:Key="TitleSideTrack">236</GridLength>
   <GridLength x:Key="CheckColumnTrack">32</GridLength>
   <!--
-    The name takes the free width up to its largest width. The rest goes to an empty track after the size, so the
-    columns stay close together in a wide window.
+    The tracks of the list columns are not tokens: the user chooses the columns and their widths. The default
+    widths are in Models/ListColumns.cs and the rules are in Views/ListColumnRules.cs.
   -->
-  <GridLength x:Key="NameColumnTrack">1000*</GridLength>
-  <GridLength x:Key="FillColumnTrack">*</GridLength>
-  <x:Double x:Key="NameColumnMaxWidth">560</x:Double>
-  <!-- The name never gets less than this, so the name of the column and a short name are not cut. -->
-  <x:Double x:Key="NameColumnMinWidth">160</x:Double>
-  <GridLength x:Key="CertificateColumnTrack">112</GridLength>
-  <GridLength x:Key="SizeColumnTrack">72</GridLength>
-  <!-- A column that a narrow window hides has a fixed width. Its cell is 8 less: the gap to the next column. -->
-  <x:Double x:Key="PublisherColumnWidth">160</x:Double>
-  <x:Double x:Key="PublisherCellWidth">152</x:Double>
-  <x:Double x:Key="VersionColumnWidth">96</x:Double>
-  <x:Double x:Key="VersionCellWidth">88</x:Double>
-  <x:Double x:Key="InstalledColumnWidth">96</x:Double>
-  <x:Double x:Key="InstalledCellWidth">88</x:Double>
-
   <!-- Padding and margin. The name gives the sides and the step of the spacing ramp. -->
   <Thickness x:Key="PadXS">4</Thickness>
   <Thickness x:Key="PadXL">24</Thickness>
@@ -104,6 +96,11 @@
   <Thickness x:Key="PadRegionRight">8,8,0,0</Thickness>
   <!-- The quick filters start at the left edge of a row of the list. -->
   <Thickness x:Key="PadChips">4,4,0,0</Thickness>
+  <!-- The view bar and the bar of the advanced filter, below the chips in the list card. -->
+  <Thickness x:Key="PadViewBar">4,0,4,8</Thickness>
+  <Thickness x:Key="PadVerticalSM">0,8</Thickness>
+  <!-- The text below the title of a dialog. -->
+  <Thickness x:Key="PadDialogLead">0,8,0,16</Thickness>
   <!-- The padding of a list box in ListBox.axaml. The column names take it too, so that they line up with the cells. -->
   <Thickness x:Key="PadListInset">4,0</Thickness>
   <!--

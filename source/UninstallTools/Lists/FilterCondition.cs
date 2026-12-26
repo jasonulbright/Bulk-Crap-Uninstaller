@@ -7,6 +7,8 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Xml.Serialization;
 using Klocman.Extensions;
 using Klocman.IO;
 using UninstallTools.Properties;
@@ -118,7 +120,9 @@ namespace UninstallTools.Lists
                             break;
 
                         case ComparisonMethod.Regex:
-                            result = Regex.IsMatch(target, FilterText, RegexOptions.CultureInvariant);
+                            // After too many timeouts the pattern is not run again: it counts as no match
+                            if (MaxRegexTimeouts > 0 && RegexTimeouts >= MaxRegexTimeouts) break;
+                            result = FilterRegex.Get(FilterText).IsMatch(target);
                             break;
 
                         default:
@@ -128,6 +132,11 @@ namespace UninstallTools.Lists
                 catch (InvalidOperationException)
                 {
                     throw;
+                }
+                catch (RegexMatchTimeoutException)
+                {
+                    // As for a pattern that is not valid: this value gives no result
+                    Interlocked.Increment(ref _regexTimeouts);
                 }
                 catch
                 {
@@ -140,6 +149,69 @@ namespace UninstallTools.Lists
 
             if (!result.HasValue) return null;
             return InvertResults ? !result.Value : result.Value;
+        }
+
+        private int _regexTimeouts;
+
+        /// <summary>
+        ///     The longest time that one test of a regular expression against one value takes. A pattern from an
+        ///     uninstall list file can need a time that grows with each character of the value. After this time the
+        ///     test of the value ends without a result, as for a pattern that is not valid.
+        /// </summary>
+        public static readonly TimeSpan RegexMatchTimeout = TimeSpan.FromMilliseconds(250);
+
+        /// <summary>The number of tests of this condition that ended because of <see cref="RegexMatchTimeout" />.</summary>
+        [XmlIgnore]
+        public int RegexTimeouts => Volatile.Read(ref _regexTimeouts);
+
+        /// <summary>
+        ///     When this is more than 0 and <see cref="RegexTimeouts" /> reached it, the regular expression is not
+        ///     run again and gives no result. 0, the default, sets no limit.
+        /// </summary>
+        [XmlIgnore]
+        public int MaxRegexTimeouts { get; set; }
+
+        /// <summary>
+        ///     The compiled regular expressions of the conditions. A pattern is run without backtracking where the
+        ///     pattern permits it, so the time of a test grows only in proportion to the length of the value. A
+        ///     pattern with a construct that needs backtracking (a backreference, a lookaround) is run with
+        ///     backtracking. Both have <see cref="RegexMatchTimeout" />. The result of a match is the same.
+        /// </summary>
+        private static class FilterRegex
+        {
+            // A list has few different patterns. The limit only keeps a long session from holding each pattern that it ever saw.
+            private const int MaximumCount = 256;
+            private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Regex> Cache = new(StringComparer.Ordinal);
+
+            public static Regex Get(string pattern)
+            {
+                ArgumentNullException.ThrowIfNull(pattern);
+                if (Cache.TryGetValue(pattern, out var known)) return known;
+
+                // A pattern that is not valid throws here each time, as Regex.IsMatch did
+                var created = Create(pattern);
+                // At the limit one other pattern goes, not all of them: the patterns of the list in use stay compiled
+                if (Cache.Count >= MaximumCount)
+                {
+                    foreach (var key in Cache.Keys)
+                    {
+                        if (Cache.TryRemove(key, out _)) break;
+                    }
+                }
+                return Cache.GetOrAdd(pattern, created);
+            }
+
+            private static Regex Create(string pattern)
+            {
+                try
+                {
+                    return new Regex(pattern, RegexOptions.CultureInvariant | RegexOptions.NonBacktracking, RegexMatchTimeout);
+                }
+                catch (NotSupportedException)
+                {
+                    return new Regex(pattern, RegexOptions.CultureInvariant, RegexMatchTimeout);
+                }
+            }
         }
 
         /// <summary>

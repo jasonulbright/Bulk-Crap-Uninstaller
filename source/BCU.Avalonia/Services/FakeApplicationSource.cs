@@ -168,7 +168,16 @@ namespace BCU.AvaloniaUI.Services
                         : @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + name,
                     AboutUrl = i % 3 == 0 ? "https://example.com/" + i : string.Empty,
                     Architecture = isStore || isTweak ? string.Empty : i % 6 == 0 ? "X86" : "X64",
-                    StartupEntryCount = i % 10 == 2 ? 1 + i % 3 : 0
+                    StartupEntryCount = i % 10 == 2 ? 1 + i % 3 : 0,
+                    IsRegistered = !isUnregistered,
+                    IsWebBrowser = name is "Microsoft Edge" or "Willow Web Browser",
+                    ProductCode = !isStore && !isTweak && !isUnregistered && i % kinds.Length == 2
+                        ? "{" + new Guid(i + 1, 0x4bc0, 0x11f0, 0x90, 0x01, 0x00, 0x15, 0x5d, 0x00, 0x00, (byte)i).ToString("D").ToUpperInvariant() + "}"
+                        : string.Empty,
+                    QuietUninstallCommand = isStore || isTweak || isUnregistered || i % 4 == 3
+                        ? string.Empty
+                        : "\"" + folder + "\\uninstall.exe\" /S",
+                    CustomNote = i % 17 == 3 ? "Needed for the scanner in room 2" : string.Empty
                 });
             }
 

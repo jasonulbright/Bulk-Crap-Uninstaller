@@ -564,7 +564,10 @@ namespace BCU.AvaloniaUI.Tests
                 // The cancel arrives while the scan runs, and the scan still gives a result
                 FindInDirectories = (_, _, _, _) =>
                 {
-                    cancellation.Cancel();
+                    // The cancel runs on a different thread. A cancel on this thread can run the rest of the test
+                    // in its call, and the test then waits for a scan that cannot go on.
+                    _ = Task.Run(cancellation.Cancel);
+                    SpinWait.SpinUntil(() => cancellation.IsCancellationRequested);
                     scanEnded.Set();
                     return new[] { found };
                 }

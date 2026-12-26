@@ -50,5 +50,19 @@ namespace BCU.AvaloniaUI.Models
         public string Architecture { get; init; } = string.Empty;
 
         public int StartupEntryCount { get; init; }
+
+        /// <summary>False when the application is on the drive but not in the lists of installed applications.</summary>
+        public bool IsRegistered { get; init; } = true;
+
+        /// <summary>True when Windows lists the application as a web browser.</summary>
+        public bool IsWebBrowser { get; init; }
+
+
+
+        /// <summary>The command of a quiet uninstall. Empty when the application has none.</summary>
+        public string QuietUninstallCommand { get; init; } = string.Empty;
+
+        /// <summary>The note that the user wrote for the application in the Windows Forms window. Empty when there is none.</summary>
+        public string CustomNote { get; init; } = string.Empty;
     }
 }

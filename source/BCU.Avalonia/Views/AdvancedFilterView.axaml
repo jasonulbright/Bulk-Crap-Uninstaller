@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:BCU.AvaloniaUI.Properties"
+             xmlns:vm="using:BCU.AvaloniaUI.ViewModels"
+             xmlns:m="using:BCU.AvaloniaUI.Models"
+             x:Class="BCU.AvaloniaUI.Views.AdvancedFilterView"
+             x:DataType="vm:AdvancedFilterViewModel">
+  <!--
+    The advanced filter dialog: the filters of an uninstall list (.bcul). Each filter is a card with its name, its
+    kind and its conditions. Each condition is a closed round row. The look comes from Themes/Fluent2 and
+    Themes/AppStyles.axaml: this file sets no color, no radius, no font size and no control height.
+  -->
+  <Border Name="FilterDialog" Classes="dialog form wide"
+          KeyboardNavigation.TabNavigation="Cycle"
+          AutomationProperties.Name="{x:Static p:Strings.Filter_Title}">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+      <TextBlock Grid.Row="0" Name="FilterTitle" Classes="subtitle" Text="{x:Static p:Strings.Filter_Title}"
+                 AutomationProperties.HeadingLevel="1" />
+      <TextBlock Grid.Row="1" Classes="secondary" Text="{x:Static p:Strings.Filter_Lead}" TextWrapping="Wrap"
+                 Margin="{StaticResource PadDialogLead}" />
+
+      <WrapPanel Grid.Row="2" Name="FilterFileActions">
+        <Button Name="AddFilterButton" Margin="{StaticResource PadWrapItem}" Command="{Binding AddRuleCommand}"
+                Content="{x:Static p:Strings.Filter_AddFilter}" />
+        <Button Name="OpenListButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenListCommand}"
+                Content="{x:Static p:Strings.Filter_OpenList}"
+                ToolTip.Tip="{x:Static p:Strings.Filter_OpenListTooltip}" />
+        <Button Name="SaveListButton" Margin="{StaticResource PadWrapItem}" Command="{Binding SaveListCommand}"
+                Content="{x:Static p:Strings.Filter_SaveList}"
+                ToolTip.Tip="{x:Static p:Strings.Filter_SaveListTooltip}" />
+      </WrapPanel>
+
+      <!-- The result of the last file action. The icon and the text give the kind of the message. -->
+      <Border Grid.Row="3" Name="FilterMessageBar" Classes="infoBar" Classes.critical="{Binding HasProblem}"
+              Classes.success="{Binding !HasProblem}"
+              IsVisible="{Binding HasMessage}" Margin="{StaticResource PadBottomSM}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceMD}">
+          <Panel VerticalAlignment="Center">
+            <TextBlock Classes="icon" Text="&#xEA39;" IsVisible="{Binding HasProblem}" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Classes="icon success" Text="&#xE73E;" IsVisible="{Binding !HasProblem}" AutomationProperties.AccessibilityView="Raw" />
+          </Panel>
+          <TextBlock Grid.Column="1" Name="FilterMessage" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center"
+                     Margin="{StaticResource PadVerticalSM}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+      </Border>
+
+      <Panel Grid.Row="4">
+        <TextBlock Name="FilterEmpty" Classes="secondary" Text="{x:Static p:Strings.Filter_None}" TextWrapping="Wrap"
+                   IsVisible="{Binding HasNoRules}" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding !HasNoRules}">
+          <ItemsControl Name="FilterList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding Rules}"
+                        AutomationProperties.Name="{x:Static p:Strings.Filter_List}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilterRuleViewModel">
+                <Border Classes="card inner" Margin="{StaticResource PadBottomSM}" AutomationProperties.Name="{Binding GroupName}">
+                  <StackPanel Spacing="{StaticResource SpaceSM}">
+                    <Grid ColumnDefinitions="2*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}" RowSpacing="{StaticResource SpaceXS}">
+                      <TextBlock Name="FilterNameLabel" Classes="label" Text="{x:Static p:Strings.Filter_NameLabel}" />
+                      <TextBox Grid.Row="1" Name="FilterNameBox" Text="{Binding Name, Mode=TwoWay}"
+                               AutomationProperties.LabeledBy="{Binding #FilterNameLabel}"
+                               AutomationProperties.Name="{x:Static p:Strings.Filter_NameLabel}" />
+                      <TextBlock Grid.Column="1" Name="FilterKindLabel" Classes="label" Text="{x:Static p:Strings.Filter_KindLabel}" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" Name="FilterKindBox" HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind, Mode=TwoWay}"
+                                ToolTip.Tip="{x:Static p:Strings.Filter_KindTooltip}"
+                                AutomationProperties.LabeledBy="{Binding #FilterKindLabel}"
+                                AutomationProperties.Name="{x:Static p:Strings.Filter_KindLabel}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:FilterKindOption">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <Button Grid.Row="1" Grid.Column="2" Name="RemoveFilterButton" Classes="subtle icon" Command="{Binding RemoveCommand}"
+                              ToolTip.Tip="{x:Static p:Strings.Filter_RemoveFilter}"
+                              AutomationProperties.Name="{x:Static p:Strings.Filter_RemoveFilter}">
+                        <TextBlock Classes="icon" Text="&#xE74D;" />
+                      </Button>
+                    </Grid>
+
+                    <ItemsControl Name="ConditionList" ItemsSource="{Binding Conditions}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Filter_Conditions}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilterConditionViewModel">
+                          <Border Classes="row static">
+                            <Grid ColumnDefinitions="3*,3*,4*,Auto,Auto" RowDefinitions="Auto,Auto"
+                                  ColumnSpacing="{StaticResource SpaceSM}" RowSpacing="{StaticResource SpaceXS}">
+                              <TextBlock Name="PropertyLabel" Classes="label" Text="{x:Static p:Strings.Filter_PropertyLabel}" />
+                              <ComboBox Grid.Row="1" Name="PropertyBox" HorizontalAlignment="Stretch"
+                                        ItemsSource="{Binding Properties}" SelectedItem="{Binding Property, Mode=TwoWay}"
+                                        AutomationProperties.LabeledBy="{Binding #PropertyLabel}"
+                                        AutomationProperties.Name="{x:Static p:Strings.Filter_PropertyLabel}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="m:FilterProperty">
+                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <TextBlock Grid.Column="1" Name="ComparisonLabel" Classes="label" Text="{x:Static p:Strings.Filter_ComparisonLabel}" />
+                              <ComboBox Grid.Row="1" Grid.Column="1" Name="ComparisonBox" HorizontalAlignment="Stretch"
+                                        ItemsSource="{Binding Comparisons}" SelectedItem="{Binding Comparison, Mode=TwoWay}"
+                                        AutomationProperties.LabeledBy="{Binding #ComparisonLabel}"
+                                        AutomationProperties.Name="{x:Static p:Strings.Filter_ComparisonLabel}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:ComparisonOption">
+                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <TextBlock Grid.Column="2" Name="ValueLabel" Classes="label" Text="{x:Static p:Strings.Filter_TextLabel}" />
+                              <TextBox Grid.Row="1" Grid.Column="2" Name="ValueBox" Text="{Binding Text, Mode=TwoWay}"
+                                       Watermark="{Binding ValueHint}"
+                                       AutomationProperties.LabeledBy="{Binding #ValueLabel}"
+                                       AutomationProperties.Name="{x:Static p:Strings.Filter_TextLabel}" />
+                              <CheckBox Grid.Row="1" Grid.Column="3" Name="InvertCheck" IsChecked="{Binding Invert, Mode=TwoWay}"
+                                        Content="{x:Static p:Strings.Filter_Invert}"
+                                        ToolTip.Tip="{x:Static p:Strings.Filter_InvertTooltip}"
+                                        AutomationProperties.Name="{x:Static p:Strings.Filter_InvertTooltip}" />
+                              <Button Grid.Row="1" Grid.Column="4" Name="RemoveConditionButton" Classes="subtle icon" Command="{Binding RemoveCommand}"
+                                      ToolTip.Tip="{x:Static p:Strings.Filter_RemoveCondition}"
+                                      AutomationProperties.Name="{x:Static p:Strings.Filter_RemoveCondition}">
+                                <TextBlock Classes="icon" Text="&#xE711;" />
+                              </Button>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Name="AddConditionButton" Command="{Binding AddConditionCommand}"
+                            Content="{x:Static p:Strings.Filter_AddCondition}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+
+      <!-- Actions. The button that changes nothing comes last and takes the focus when the dialog opens. -->
+      <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopLG}">
+        <Button Name="FilterClearButton" Classes="dialogAction" Command="{Binding ClearCommand}"
+                Content="{x:Static p:Strings.Filter_Clear}"
+                ToolTip.Tip="{x:Static p:Strings.Filter_ClearTooltip}"
+                ToolTip.ShowOnDisabled="True" />
+        <Button Grid.Column="2" Name="FilterApplyButton" Classes="accent dialogAction" Command="{Binding ApplyCommand}"
+                Content="{x:Static p:Strings.Dialog_Apply}" />
+        <Button Grid.Column="3" Name="DialogCancelButton" Classes="dialogAction" Command="{Binding CancelCommand}"
+                Content="{x:Static p:Strings.Dialog_Cancel}" />
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>
