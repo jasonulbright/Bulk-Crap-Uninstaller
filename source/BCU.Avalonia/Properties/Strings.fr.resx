@@ -1102,7 +1102,7 @@
     <value>Non valide, hors registre</value>
   </data>
   <data name="Details_QuietUninstallCommand" xml:space="preserve">
-    <value>Commande silencieuse</value>
+    <value>Commande de désinstallation silencieuse</value>
   </data>
   <data name="Details_SystemComponent" xml:space="preserve">
     <value>Composant système</value>

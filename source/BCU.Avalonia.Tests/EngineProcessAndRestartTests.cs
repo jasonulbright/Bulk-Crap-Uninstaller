@@ -530,7 +530,7 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public void The_start_data_asks_for_administrator_rights_for_a_full_path_and_passes_no_arguments()
+        public void The_start_data_asks_for_administrator_rights_for_a_full_path_and_passes_no_arguments_without_the_switch()
         {
             var file = typeof(EngineProcessAndRestartTests).Assembly.Location;
 
@@ -542,6 +542,36 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual(string.Empty, info.Arguments);
             Assert.AreEqual(0, info.ArgumentList.Count);
             Assert.AreEqual(Path.GetDirectoryName(file), info.WorkingDirectory);
+        }
+
+        [TestMethod]
+        public void The_start_data_passes_the_language_switch_on_only_when_the_window_was_started_with_it()
+        {
+            var file = typeof(EngineProcessAndRestartTests).Assembly.Location;
+            var previous = System.Globalization.CultureInfo.CurrentUICulture;
+            var previousDefault = System.Globalization.CultureInfo.DefaultThreadCurrentUICulture;
+            try
+            {
+                UiLanguage.ApplySwitch(new[] { "--culture=pt-BR" });
+                var info = ElevatedStarter.CreateStartInfo(file);
+                Assert.AreEqual("--culture=pt-BR", info.Arguments);
+                Assert.IsTrue(info.UseShellExecute);
+                Assert.AreEqual(0, info.ArgumentList.Count);
+
+                // A wrong name is not passed on
+                UiLanguage.ApplySwitch(new[] { "--culture=xx" });
+                Assert.AreEqual(string.Empty, ElevatedStarter.CreateStartInfo(file).Arguments);
+
+                UiLanguage.ApplySwitch(Array.Empty<string>());
+                Assert.IsNull(UiLanguage.ExplicitName);
+                Assert.AreEqual(string.Empty, ElevatedStarter.CreateStartInfo(file).Arguments);
+            }
+            finally
+            {
+                UiLanguage.ApplySwitch(Array.Empty<string>());
+                System.Globalization.CultureInfo.CurrentUICulture = previous;
+                System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = previousDefault;
+            }
         }
 
         [TestMethod]

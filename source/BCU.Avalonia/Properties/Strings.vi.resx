@@ -148,7 +148,7 @@
     <value>Gỡ cài đặt</value>
   </data>
   <data name="Command_UninstallQuietly" xml:space="preserve">
-    <value>Gỡ yên lặng</value>
+    <value>Gỡ cài đặt yên lặng</value>
   </data>
   <data name="Command_NotAvailableTooltip" xml:space="preserve">
     <value>Chưa có trong bản xem trước này</value>
@@ -1438,7 +1438,7 @@
     <value>Gỡ cài đặt</value>
   </data>
   <data name="Command_MsiQuietUninstall" xml:space="preserve">
-    <value>Gỡ yên lặng</value>
+    <value>Gỡ cài đặt yên lặng</value>
   </data>
   <data name="Command_ManualUninstall" xml:space="preserve">
     <value>Gỡ thủ công</value>

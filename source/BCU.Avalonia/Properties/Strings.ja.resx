@@ -148,7 +148,7 @@
     <value>アンインストール</value>
   </data>
   <data name="Command_UninstallQuietly" xml:space="preserve">
-    <value>サイレント削除</value>
+    <value>サイレントアンインストール</value>
   </data>
   <data name="Command_NotAvailableTooltip" xml:space="preserve">
     <value>このプレビューではまだ使えません</value>
@@ -1438,7 +1438,7 @@
     <value>アンインストール</value>
   </data>
   <data name="Command_MsiQuietUninstall" xml:space="preserve">
-    <value>サイレント削除</value>
+    <value>サイレントアンインストール</value>
   </data>
   <data name="Command_ManualUninstall" xml:space="preserve">
     <value>手動でアンインストール</value>

@@ -218,6 +218,32 @@ namespace BCU.AvaloniaUI.Tests
             }
         }
 
+        [TestMethod]
+        [DataRow("ar", FlowDirection.RightToLeft)]
+        [DataRow("de", FlowDirection.LeftToRight)]
+        public Task Menus_and_flyouts_follow_the_flow_direction_and_stay_inside_the_window(string culture, FlowDirection direction)
+        {
+            return InCulture(culture, () => RunDemo(1440, 900, (window, viewModel, _) =>
+            {
+                viewModel.SelectedEntry = viewModel.VisibleRows.First(x => x.Info.ProductCode.Length > 0 && !x.Info.IsProtected);
+                Dispatcher.UIThread.RunJobs();
+                foreach (var name in new[] { "MoreButton", "ViewOptionsButton" })
+                {
+                    var button = window.FindControl<Button>(name)!;
+                    button.Flyout!.ShowAt(button);
+                    Dispatcher.UIThread.RunJobs();
+                    var presenter = window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Cast<Control>().FirstOrDefault(x => x.IsEffectivelyVisible);
+                    Assert.IsNotNull(presenter, culture + " " + name + ": the flyout is not in the window");
+                    Assert.AreEqual(direction, presenter!.FlowDirection, culture + " " + name);
+                    var rect = RectIn(window, presenter);
+                    Assert.IsTrue(rect.Left >= -0.5 && rect.Right <= window.Bounds.Width + 0.5 && rect.Bottom <= window.Bounds.Height + 0.5,
+                        culture + " " + name + " flyout " + rect + " in a window of " + window.Bounds.Size);
+                    button.Flyout!.Hide();
+                    Dispatcher.UIThread.RunJobs();
+                }
+            }));
+        }
+
         /// <summary>
         ///     Captures of the main window and of the confirmation dialog in other languages, light theme at 100%.
         ///     The folder is BCU_DESIGN_SHOTS and gets a subfolder for each culture. BCU_LOCALE_SHOTS gives the
@@ -230,7 +256,9 @@ namespace BCU.AvaloniaUI.Tests
             var folder = DesignCaptureSettings.Folder;
             if (folder == null) Assert.Inconclusive("Set " + DesignCaptureSettings.Variable + " to a folder to make the captures.");
             var cultures = (Environment.GetEnvironmentVariable("BCU_LOCALE_SHOTS") ?? "de,ja,ar,ru").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var states = MainStates(full: false).Where(x => x.Name is "rest" or "row-selected" or "dialog-confirm").ToList();
+            var states = MainStates(full: true).Concat(ListViewStates())
+                .Where(x => x.Name is "rest" or "row-selected" or "dialog-confirm" or "menu-more-open" or "view-options-menu")
+                .GroupBy(x => x.Name).Select(x => x.First()).OrderBy(x => x.Name != "rest").ToList();
             foreach (var culture in cultures)
             {
                 var target = System.IO.Path.Combine(folder!, culture);

@@ -310,7 +310,7 @@ namespace BCU.AvaloniaUI.Services
 
         /// <summary>
         ///     The start data: the full path of the program file with the verb that asks Windows for
-        ///     administrator rights. No arguments are passed on.
+        ///     administrator rights. The only argument is the language switch, and only when the window was started with it.
         /// </summary>
         /// <exception cref="IOException">The path is not a full path of a file that exists.</exception>
         internal static ProcessStartInfo CreateStartInfo(string programPath)
@@ -322,6 +322,8 @@ namespace BCU.AvaloniaUI.Services
             {
                 UseShellExecute = true,
                 Verb = "runas",
+                // The name was checked by UiLanguage.Find, so it holds no space or quote
+                Arguments = UiLanguage.ExplicitName is { } name ? UiLanguage.CultureSwitch + "=" + name : string.Empty,
                 WorkingDirectory = Path.GetDirectoryName(programPath) ?? string.Empty
             };
         }

@@ -13,16 +13,30 @@ namespace BCU.AvaloniaUI.Services
     {
         internal const string CultureSwitch = "--culture";
 
+        /// <summary>The languages that have a file Strings.&lt;culture&gt;.resx. English is the neutral text.</summary>
+        internal static readonly string[] Shipped =
+        {
+            "ar", "cs", "de", "el", "es", "fr", "hu", "id", "it", "ja", "ko", "nl", "pl", "pt-BR", "pt", "ru", "sl", "sv", "tr", "uk", "vi",
+            "zh-Hans", "zh-Hant"
+        };
+
         /// <summary>
-        ///     The culture that the arguments name, as "--culture=de" or "--culture de". Null when the switch is not
-        ///     there, when it has no value or when the name is not a culture.
+        ///     The name of the culture that the switch gave, or null when the window uses the language of Windows. The
+        ///     restart with administrator rights passes it on.
+        /// </summary>
+        internal static string? ExplicitName { get; private set; }
+
+        /// <summary>
+        ///     The culture that the arguments name, as "--culture=de" or "--culture de". When the switch is there more
+        ///     than once, the last valid name counts. Null when no valid name is there.
         /// </summary>
         internal static CultureInfo? ReadCulture(string[] args)
         {
-            string? name = null;
+            CultureInfo? found = null;
             for (var i = 0; i < args.Length; i++)
             {
                 var argument = args[i];
+                string? name = null;
                 if (argument.StartsWith(CultureSwitch + "=", StringComparison.OrdinalIgnoreCase))
                 {
                     name = argument.Substring(CultureSwitch.Length + 1);
@@ -31,26 +45,44 @@ namespace BCU.AvaloniaUI.Services
                 {
                     name = args[i + 1];
                 }
+
+                found = Find(name) ?? found;
             }
 
-            return Find(name);
+            return found;
         }
 
-        /// <summary>The culture of a name such as "de" or "pt-BR". Null for an empty name or an unknown name.</summary>
+        /// <summary>
+        ///     The culture of a name such as "de", "pt-BR" or "zh" (Simplified Chinese). Null for an empty name, a name
+        ///     that is not a culture, and a name with no file of texts and no English text (for example "xx").
+        /// </summary>
         internal static CultureInfo? Find(string? name)
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
 
+            name = name.Trim();
+            if (string.Equals(name, "zh", StringComparison.OrdinalIgnoreCase)) name = "zh-Hans";
             try
             {
-                var culture = CultureInfo.GetCultureInfo(name.Trim());
-                // The invariant culture has the name "": it is not a language.
-                return culture.Name.Length == 0 ? null : culture;
+                var culture = CultureInfo.GetCultureInfo(name);
+                return HasTexts(culture) ? culture : null;
             }
             catch (CultureNotFoundException)
             {
                 return null;
             }
+        }
+
+        /// <summary>True when the culture or a parent of it is English or has a file of texts.</summary>
+        private static bool HasTexts(CultureInfo culture)
+        {
+            for (var current = culture; current.Name.Length > 0; current = current.Parent)
+            {
+                if (current.TwoLetterISOLanguageName == "en" && current.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return true;
+                if (Shipped.Contains(current.Name, StringComparer.OrdinalIgnoreCase)) return true;
+            }
+
+            return false;
         }
 
         /// <summary>Sets the UI culture of this thread and of the threads that start later.</summary>
@@ -64,6 +96,7 @@ namespace BCU.AvaloniaUI.Services
         internal static CultureInfo ApplySwitch(string[] args)
         {
             var culture = ReadCulture(args);
+            ExplicitName = culture?.Name;
             if (culture != null) Apply(culture);
             return CultureInfo.CurrentUICulture;
         }

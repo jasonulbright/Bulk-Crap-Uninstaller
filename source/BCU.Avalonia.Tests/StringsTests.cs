@@ -220,6 +220,38 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsNull(UiLanguage.ReadCulture(new[] { "--culture" }));
             Assert.IsNull(UiLanguage.ReadCulture(new[] { "--culture=" }));
             Assert.IsNull(UiLanguage.ReadCulture(new[] { "--culture=not a culture!" }));
+            // Well formed names with no texts are ignored
+            Assert.IsNull(UiLanguage.ReadCulture(new[] { "--culture=xx" }));
+            Assert.IsNull(UiLanguage.ReadCulture(new[] { "--culture=qq-ZZ" }));
+            // Chinese without a script is Simplified Chinese; a region falls back to its language
+            Assert.AreEqual("zh-Hans", UiLanguage.ReadCulture(new[] { "--culture=zh" })!.Name);
+            Assert.AreEqual("zh-Hant", UiLanguage.ReadCulture(new[] { "--culture=zh-Hant" })!.Name);
+            Assert.AreEqual("de-AT", UiLanguage.ReadCulture(new[] { "--culture=de-AT" })!.Name);
+            Assert.AreEqual("en-GB", UiLanguage.ReadCulture(new[] { "--culture=en-GB" })!.Name);
+            // The last valid name counts
+            Assert.AreEqual("de", UiLanguage.ReadCulture(new[] { "--culture=de", "--culture=zz!" })!.Name);
+            Assert.AreEqual("fr", UiLanguage.ReadCulture(new[] { "--culture=de", "--culture", "fr" })!.Name);
+            CollectionAssert.AreEqual(Cultures, UiLanguage.Shipped);
+        }
+
+        [TestMethod]
+        public void The_switch_sets_the_name_for_the_restart_only_for_a_valid_name()
+        {
+            var previous = CultureInfo.CurrentUICulture;
+            var previousDefault = CultureInfo.DefaultThreadCurrentUICulture;
+            try
+            {
+                UiLanguage.ApplySwitch(new[] { "--culture=de" });
+                Assert.AreEqual("de", UiLanguage.ExplicitName);
+                UiLanguage.ApplySwitch(new[] { "--culture=qq" });
+                Assert.IsNull(UiLanguage.ExplicitName);
+            }
+            finally
+            {
+                UiLanguage.ApplySwitch(Array.Empty<string>());
+                CultureInfo.CurrentUICulture = previous;
+                CultureInfo.DefaultThreadCurrentUICulture = previousDefault;
+            }
         }
 
         [TestMethod]
