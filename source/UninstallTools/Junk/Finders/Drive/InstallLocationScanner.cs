@@ -29,7 +29,7 @@ namespace UninstallTools.Junk.Finders.Drive
             {
                 // The folder of a Squirrel application passes the same checks whichever scanner offers it
                 var squirrelFolder = SquirrelApplicationFolder.GetOfferableFolder(target,
-                    TrustEnvironment ?? InstallLocationTrustEnvironment.Current, LocalAppData, AllUninstallers);
+                    TrustEnvironment ?? InstallLocationTrustEnvironment.Current, LocalAppData, AllUninstallers, TargetIsInstalled);
 
                 // The folder itself is offered by the scanner of the uninstaller kind. Two items for one folder would add up their scores
                 if (squirrelFolder == null || PathTools.PathsEqual(squirrelFolder, target.InstallLocation)

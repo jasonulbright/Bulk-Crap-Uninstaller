@@ -156,7 +156,7 @@ namespace BCU_console
                 return null;
 
             var canonical = InstalledGuard.Canonical(name);
-            var generic = ConfidenceGenerators.IsGenericName(name.Replace('_', ' '));
+            var generic = InstalledGuard.IsGenericWord(name);
 
             var first = InstalledGuard.FirstWord(name);
             if (sameFirstWord && first != null && _firstWords.TryGetValue(first, out var sameVendor))

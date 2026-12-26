@@ -142,6 +142,19 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        public void InstalledProduct_CallerStatesThatItIsNotInstalled_GetsTheFolderOfTheScanAfterTheUninstall()
+        {
+            // A dry run of an uninstall scans the product while its uninstall key exists
+            var target = Product(@"HKEY_CURRENT_USER\Software");
+            var scanner = new SpecificUninstallerKindScanner { TrustEnvironment = _env, TargetsAreNotInstalled = true };
+            scanner.Setup([target]);
+
+            var found = JunkManager.CleanUpResults(scanner.FindJunk(target).ToList(), _ => 0, _env).ToList();
+
+            Assert.AreEqual(_productFolder, ((FileSystemJunk)found.Single()).Path.FullName);
+        }
+
+        [TestMethod]
         public void InstalledProduct_GetsNothing()
         {
             File.WriteAllText(Path.Combine(_productFolder, "setup.exe"), "x");

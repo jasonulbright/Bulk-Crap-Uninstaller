@@ -44,6 +44,22 @@ namespace BCU_console
         public static bool IsProtected(ApplicationUninstallerEntry app) => app != null && (app.IsProtected || app.SystemComponent);
 
         /// <summary>
+        ///     The application as the uninstall result lists it in Matched. IsProtected is the answer of
+        ///     <see cref="IsProtected" />, as in the output of the list command (<see cref="FieldSelection.Model" />).
+        /// </summary>
+        public static MatchedApplication Describe(ApplicationUninstallerEntry app, bool preferQuiet, bool quietOnly) => new()
+        {
+            DisplayName = app.DisplayName,
+            DisplayVersion = app.DisplayVersion,
+            Publisher = app.Publisher,
+            RegistryKeyName = app.RegistryKeyName,
+            UninstallerKind = app.UninstallerKind.ToString(),
+            IsProtected = IsProtected(app),
+            IsValid = app.IsValid,
+            Command = CommandToRun(app, preferQuiet, quietOnly)
+        };
+
+        /// <summary>
         ///     A run with /Q that nobody attends (/U, or standard input is redirected) starts quiet uninstallers only.
         /// </summary>
         public static bool IsQuietOnly(bool preferQuiet, bool unattended, bool inputRedirected) =>

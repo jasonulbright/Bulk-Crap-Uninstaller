@@ -8,6 +8,7 @@ using System.Text;
 using Microsoft.Win32.SafeHandles;
 using UninstallTools;
 using UninstallTools.Junk;
+using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 
 namespace BCU_console
@@ -133,9 +134,30 @@ namespace BCU_console
         }
 
         /// <summary>
+        ///     True for a word that says what kind of thing an item is and names no product: "app", "apps",
+        ///     "program", "data", "update" and the other words of <see cref="ConfidenceGenerators.IsGenericName" />.
+        ///     Many applications have a folder, a file or a value with such a name, and many product names start
+        ///     with one ("App Resolver", "Data Lifeguard"). A version at the end makes no difference: "app-1.2.3"
+        ///     is the version folder of every Squirrel application.
+        /// </summary>
+        public static bool IsGenericWord(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return false;
+
+            var words = name.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)
+                .SelectMany(x => x.Split('_', '-', '.')).Where(x => x.Length > 0).Select(x => x.ToLowerInvariant()).ToList();
+            var count = words.Count;
+            while (count > 1 && words[count - 1].All(char.IsLetterOrDigit) && IsVersionToken(words[count - 1]))
+                count--;
+            return ConfidenceGenerators.IsGenericName(string.Join(" ", words.Take(count)));
+        }
+
+        /// <summary>
         ///     A folder or key name that is, or starts with, the name or publisher of an installed application, or
         ///     the other way round ("Scooter Software" for "Scooter Software Inc.", "DBeaverData" for "DBeaver 26.3.1",
-        ///     "spectrapdf" for "Spectra PDF").
+        ///     "spectrapdf" for "Spectra PDF"). A generic word (<see cref="IsGenericWord" />) is the name of an
+        ///     installed application only when the two names are equal: "app" is not "App Resolver".
         /// </summary>
         public static bool NameLooksLike(string segment, string installedName)
         {
@@ -143,6 +165,8 @@ namespace BCU_console
             var right = NormalizeName(installedName);
             if (left.Length < MinimumNameLength || right.Length < MinimumNameLength)
                 return false;
+            if (IsGenericWord(segment))
+                return left == right;
             if (left == right ||
                 right.StartsWith(left + " ", StringComparison.Ordinal) ||
                 left.StartsWith(right + " ", StringComparison.Ordinal))

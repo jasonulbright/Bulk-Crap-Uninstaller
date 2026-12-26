@@ -77,6 +77,94 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual("Protected, will run: Zq Runtime Host - 8.0 (x64)", run);
         }
 
+        private static System.Text.Json.JsonElement Listed(ApplicationUninstallerEntry app) =>
+            System.Text.Json.JsonSerializer.SerializeToElement(FieldSelection.Model([app]))[0];
+
+        [TestMethod]
+        public void ListAndUninstall_SystemComponent_BothReportIsProtected()
+        {
+            // Reproduction: "list --format=json" gave IsProtected false for an entry that "uninstall" gave
+            // IsProtected true in Matched and did not run
+            var component = App("Zq Runtime Host - 8.0 (x64)");
+            component.SystemComponent = true;
+            component.UninstallerKind = UninstallerType.Msiexec;
+
+            var listed = Listed(component);
+            var matched = UninstallTargets.Describe(component, true, true);
+
+            Assert.IsFalse(component.IsProtected);
+            Assert.IsTrue(listed.GetProperty("SystemComponent").GetBoolean());
+            Assert.IsTrue(listed.GetProperty("IsProtected").GetBoolean());
+            Assert.IsTrue(matched.IsProtected);
+            Assert.AreEqual(UninstallStatus.Protected, UninstallTargets.InitialStatus(component, false));
+        }
+
+        [TestMethod]
+        public void ListAndUninstall_GiveTheSameIsProtected_ForEveryKindOfEntry()
+        {
+            var component = App("component");
+            component.SystemComponent = true;
+            var both = App("both", isProtected: true);
+            both.SystemComponent = true;
+
+            foreach (var app in new[] { App("ordinary"), App("marked", isProtected: true), component, both, App("invalid", isValid: false) })
+            {
+                var matched = UninstallTargets.Describe(app, false, false);
+
+                Assert.AreEqual(matched.IsProtected, Listed(app).GetProperty("IsProtected").GetBoolean(), app.DisplayName);
+                Assert.AreEqual(UninstallTargets.IsProtected(app), matched.IsProtected, app.DisplayName);
+            }
+
+            Assert.IsFalse(Listed(App("ordinary")).GetProperty("IsProtected").GetBoolean());
+        }
+
+        [TestMethod]
+        public void List_FieldsOutput_SystemComponent_IsProtected()
+        {
+            var component = App("Zq Runtime Host - 8.0 (x64)");
+            component.SystemComponent = true;
+
+            var row = FieldSelection.Project([component, App("ordinary")], ["DisplayName", "IsProtected"]);
+
+            Assert.IsTrue(row[0]["IsProtected"].GetBoolean());
+            Assert.IsFalse(row[1]["IsProtected"].GetBoolean());
+            CollectionAssert.Contains(FieldSelection.AllFields().ToList(), "IsProtected");
+        }
+
+        [TestMethod]
+        public void Describe_FillsTheFieldsOfMatched()
+        {
+            var app = App("Zq Tool");
+            app.DisplayVersion = "1.2";
+            app.Publisher = "Zq Vendor";
+            app.RegistryKeyName = "ZqTool";
+            app.QuietUninstallString = "cmd /c exit 0 /quiet";
+
+            var matched = UninstallTargets.Describe(app, true, false);
+
+            Assert.AreEqual("Zq Tool", matched.DisplayName);
+            Assert.AreEqual("1.2", matched.DisplayVersion);
+            Assert.AreEqual("Zq Vendor", matched.Publisher);
+            Assert.AreEqual("ZqTool", matched.RegistryKeyName);
+            Assert.AreEqual("Unknown", matched.UninstallerKind);
+            Assert.IsFalse(matched.IsProtected);
+            Assert.IsTrue(matched.IsValid);
+            Assert.AreEqual(UninstallTargets.CommandToRun(app, true, false), matched.Command);
+        }
+
+        [TestMethod]
+        public void ExportModel_KeepsTheValueOfTheScan()
+        {
+            // The export file is a record of the entries. Only the list command applies the rule of the console
+            var component = App("component");
+            component.SystemComponent = true;
+
+            var exported = System.Text.Json.JsonSerializer.SerializeToElement(ApplicationEntrySerializer.ToJsonModel([component]))[0];
+
+            Assert.IsFalse(exported.GetProperty("IsProtected").GetBoolean());
+            Assert.IsTrue(exported.GetProperty("SystemComponent").GetBoolean());
+        }
+
         [TestMethod]
         public void IsProtected_OrdinaryApplication_IsNot()
         {
