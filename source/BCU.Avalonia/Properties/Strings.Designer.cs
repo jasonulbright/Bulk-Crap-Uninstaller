@@ -4183,11 +4183,101 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to These items belong to the applications that you selected. The items with the confidence Good and Very good are selected. A protected item is never deleted..
+        ///   Looks up a localized string similar to These items belong to the applications that you selected. No item is selected at the start. Select each item that you want to delete. A protected item is never deleted..
         /// </summary>
         public static string Manual_Intro {
             get {
                 return ResourceManager.GetString("Manual_Intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the search.
+        /// </summary>
+        public static string Lookup_Cancel {
+            get {
+                return ResourceManager.GetString("Lookup_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the search for the application. Key: Esc.
+        /// </summary>
+        public static string Lookup_CancelTooltip {
+            get {
+                return ResourceManager.GetString("Lookup_CancelTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search for the application was stopped. Nothing was found and nothing changed..
+        /// </summary>
+        public static string Lookup_Cancelled {
+            get {
+                return ResourceManager.GetString("Lookup_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Still installed: {0}. I want to delete the selected items..
+        /// </summary>
+        public static string Manual_ConfirmInstalled {
+            get {
+                return ResourceManager.GetString("Manual_ConfirmInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The batch script will have the uninstall commands of {0} applications. This program writes the file and does not run it..
+        /// </summary>
+        public static string Script_AboutBatch {
+            get {
+                return ResourceManager.GetString("Script_AboutBatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The PowerShell script will have the remove commands of {0} Store apps. This program writes the file and does not run it..
+        /// </summary>
+        public static string Script_AboutStore {
+            get {
+                return ResourceManager.GetString("Script_AboutStore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save a batch uninstall script with {0} commands (this program does not run it).
+        /// </summary>
+        public static string Script_DialogTitleBatchCount {
+            get {
+                return ResourceManager.GetString("Script_DialogTitleBatchCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save a PowerShell remove script with {0} commands (this program does not run it).
+        /// </summary>
+        public static string Script_DialogTitleStoreCount {
+            get {
+                return ResourceManager.GetString("Script_DialogTitleStoreCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A command has a character that code page {0} of the command prompt does not have. The script was not written..
+        /// </summary>
+        public static string Script_NotInCodePage {
+            get {
+                return ResourceManager.GetString("Script_NotInCodePage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No file was selected. No script was written..
+        /// </summary>
+        public static string Script_Cancelled {
+            get {
+                return ResourceManager.GetString("Script_Cancelled", resourceCulture);
             }
         }
     }

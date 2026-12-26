@@ -325,6 +325,7 @@ namespace BCU.AvaloniaUI.Tests
             public Task<ActionResult> ModifyAsync(ApplicationInfo application, CancellationToken cancellationToken) => throw new NotSupportedException();
             public ActionCheck CheckMsi(ApplicationInfo application, MsiMode mode) => throw new NotSupportedException();
             public Task<ActionResult> RunMsiAsync(ApplicationInfo application, MsiMode mode, CancellationToken cancellationToken) => throw new NotSupportedException();
+            public ScriptCheck CheckScript(IReadOnlyList<ApplicationInfo> applications, ScriptKind kind) => throw new NotSupportedException();
             public ExportResult ExportScript(IReadOnlyList<ApplicationInfo> applications, string file, ScriptKind kind) => throw new NotSupportedException();
             public Task<LookupResult> FindApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) => throw new NotSupportedException();
             public bool CanOpenManual => false;
@@ -436,6 +437,87 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsFalse(rig.ViewModel.Flow.IsOpen);
         }
 
+        [TestMethod]
+        public async Task A_lookup_that_does_not_end_can_be_cancelled_and_the_commands_work_again()
+        {
+            var rig = new Rig(Plain("Git", @"C:\Program Files\Git"));
+            // The search blocks until it is cancelled
+            rig.Actions.LookupGate = new TaskCompletionSource<bool>();
+            rig.Select("Git");
+            Assert.IsFalse(rig.ViewModel.CancelLookupCommand.CanExecute(null));
+
+            var lookup = rig.ViewModel.FindAndOpenAsync(new[] { @"C:\Program Files\Git\bin\git.exe" });
+
+            Assert.IsFalse(lookup.IsCompleted);
+            Assert.IsTrue(rig.ViewModel.IsLookingUp);
+            Assert.AreEqual(Strings.Lookup_Searching, rig.ViewModel.StatusText);
+            Assert.IsTrue(rig.ViewModel.CancelLookupCommand.CanExecute(null));
+            Assert.IsFalse(rig.ViewModel.PropertiesCommand.CanExecute(null), "the commands wait for the search");
+            Assert.IsFalse(rig.ViewModel.FindByFolderCommand.CanExecute(null));
+
+            rig.ViewModel.CancelLookupCommand.Execute(null);
+            await lookup;
+
+            Assert.IsFalse(rig.ViewModel.IsLookingUp);
+            Assert.AreEqual(Strings.Lookup_Cancelled, rig.ViewModel.StatusText);
+            Assert.IsFalse(rig.ViewModel.Flow.IsOpen, "a cancelled search opens no confirmation");
+            Assert.IsTrue(rig.ViewModel.PropertiesCommand.CanExecute(null));
+            Assert.IsTrue(rig.ViewModel.FindByFolderCommand.CanExecute(null));
+            Assert.IsFalse(rig.ViewModel.CancelLookupCommand.CanExecute(null));
+
+            // The next search works
+            rig.Actions.LookupGate = null;
+            await rig.ViewModel.FindAndOpenAsync(new[] { @"C:\Program Files\Git\bin\git.exe" });
+            Assert.IsTrue(rig.ViewModel.Flow.IsConfirm);
+        }
+
+        [TestMethod]
+        public async Task A_cancel_ends_the_wait_for_a_lookup_service_that_does_not_end_at_a_cancel()
+        {
+            var never = new TaskCompletionSource<LookupResult>();
+            var actions = new StuckLookup(never);
+            var viewModel = new MainWindowViewModel(new FakeApplicationSource(new[] { Plain("Git") }), new FakeUninstallService(), null,
+                new FakeApplicationTools(), actions, null);
+            await viewModel.ReloadAsync();
+
+            var lookup = viewModel.FindAndOpenAsync(new[] { @"C:\Program Files\Git" });
+            Assert.IsTrue(viewModel.IsLookingUp);
+            viewModel.CancelLookup();
+            await lookup;
+
+            Assert.IsFalse(viewModel.IsLookingUp);
+            Assert.AreEqual(Strings.Lookup_Cancelled, viewModel.StatusText);
+
+            // The result of the search that was left arrives later. It is dropped.
+            never.SetResult(new LookupResult(new[] { Plain("Git") }, Array.Empty<string>()));
+            await Task.Yield();
+            Assert.IsFalse(viewModel.Flow.IsOpen);
+            Assert.AreEqual(Strings.Lookup_Cancelled, viewModel.StatusText);
+        }
+
+        private sealed class StuckLookup : IApplicationActions
+        {
+            private readonly TaskCompletionSource<LookupResult> _result;
+
+            public StuckLookup(TaskCompletionSource<LookupResult> result)
+            {
+                _result = result;
+            }
+
+            // The token is not used: this stands for a scan of the engine that reads one large directory
+            public Task<LookupResult> FindApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) => _result.Task;
+
+            public ActionCheck CheckModify(ApplicationInfo application) => throw new NotSupportedException();
+            public Task<ActionResult> ModifyAsync(ApplicationInfo application, CancellationToken cancellationToken) => throw new NotSupportedException();
+            public ActionCheck CheckMsi(ApplicationInfo application, MsiMode mode) => throw new NotSupportedException();
+            public Task<ActionResult> RunMsiAsync(ApplicationInfo application, MsiMode mode, CancellationToken cancellationToken) => throw new NotSupportedException();
+            public Task<IReadOnlyList<PropertyRow>> GetPropertiesAsync(ApplicationInfo application, PropertyPage page, CancellationToken cancellationToken) => throw new NotSupportedException();
+            public ScriptCheck CheckScript(IReadOnlyList<ApplicationInfo> applications, ScriptKind kind) => throw new NotSupportedException();
+            public ExportResult ExportScript(IReadOnlyList<ApplicationInfo> applications, string file, ScriptKind kind) => throw new NotSupportedException();
+            public bool CanOpenManual => false;
+            public string? OpenManual() => throw new NotSupportedException();
+        }
+
         // ---- Scripts ----
 
         [TestMethod]
@@ -443,9 +525,13 @@ namespace BCU.AvaloniaUI.Tests
         {
             var rig = new Rig(Plain("Alpha"), Plain("Beta"), Store("Calculator"));
             var files = new List<ScriptKind>();
-            rig.ViewModel.PickScriptFile = kind =>
+            var counts = new List<int>();
+            var statusAtPick = new List<string>();
+            rig.ViewModel.PickScriptFile = (kind, count) =>
             {
                 files.Add(kind);
+                counts.Add(count);
+                statusAtPick.Add(rig.ViewModel.StatusText);
                 return Task.FromResult<string?>(kind == ScriptKind.StoreAppRemove ? @"C:\out\remove.ps1" : @"C:\out\uninstall.bat");
             };
 
@@ -466,6 +552,37 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual(ScriptKind.StoreAppRemove, rig.Actions.Scripts.Last().Kind);
             StringAssert.StartsWith(rig.ViewModel.StatusText, string.Format(Strings.Script_Done, 1, @"C:\out\remove.ps1"));
             CollectionAssert.AreEqual(new[] { ScriptKind.BatchUninstall, ScriptKind.StoreAppRemove }, files);
+
+            // Before the save dialog the status line says what the script will have and that it is only written
+            CollectionAssert.AreEqual(new[] { 1, 1 }, counts);
+            CollectionAssert.AreEqual(
+                new[] { string.Format(Strings.Script_AboutBatch, 1), string.Format(Strings.Script_AboutStore, 1) }, statusAtPick);
+            StringAssert.Contains(Strings.Script_AboutBatch, "does not run it");
+            StringAssert.Contains(Strings.Script_AboutStore, "does not run it");
+        }
+
+        [TestMethod]
+        public async Task A_script_that_is_not_possible_asks_for_no_file_and_says_why()
+        {
+            var noCommand = TestData.App("No command") with { UninstallCommand = string.Empty };
+            var rig = new Rig(noCommand, Plain("Alpha"));
+            var asked = 0;
+            rig.ViewModel.PickScriptFile = (_, _) =>
+            {
+                asked++;
+                return Task.FromResult<string?>(@"C:\out\x.bat");
+            };
+
+            rig.Select("No command");
+            await rig.ViewModel.ExportScriptAsync(ScriptKind.BatchUninstall);
+            Assert.AreEqual(string.Format(Strings.Export_Failed, Strings.Script_NoCommands), rig.ViewModel.StatusText);
+
+            rig.Select("Alpha");
+            await rig.ViewModel.ExportScriptAsync(ScriptKind.StoreAppRemove);
+            Assert.AreEqual(string.Format(Strings.Export_Failed, Strings.Script_NoStoreApps), rig.ViewModel.StatusText);
+
+            Assert.AreEqual(0, asked, "the file dialog did not open");
+            Assert.AreEqual(0, rig.Actions.Scripts.Count);
         }
 
         [TestMethod]
@@ -474,11 +591,12 @@ namespace BCU.AvaloniaUI.Tests
             var rig = new Rig(Plain("Alpha"));
             rig.Select("Alpha");
 
-            rig.ViewModel.PickScriptFile = _ => Task.FromResult<string?>(null);
+            rig.ViewModel.PickScriptFile = (_, _) => Task.FromResult<string?>(null);
             await rig.ViewModel.ExportScriptAsync(ScriptKind.BatchUninstall);
             Assert.AreEqual(0, rig.Actions.Scripts.Count);
+            Assert.AreEqual(Strings.Script_Cancelled, rig.ViewModel.StatusText);
 
-            rig.ViewModel.PickScriptFile = _ => Task.FromResult<string?>(@"C:\out\uninstall.bat");
+            rig.ViewModel.PickScriptFile = (_, _) => Task.FromResult<string?>(@"C:\out\uninstall.bat");
             rig.Actions.ScriptProblem = "the disk is full";
             await rig.ViewModel.ExportScriptAsync(ScriptKind.BatchUninstall);
             Assert.AreEqual(string.Format(Strings.Export_Failed, "the disk is full"), rig.ViewModel.StatusText);
@@ -508,8 +626,33 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsTrue(flow.LeftoverItems.Count > 0);
             Assert.AreEqual(0, rig.Service.Removals.Count, "nothing is deleted before the user confirms");
 
-            // The removal is the one of the leftovers: the selected items, with the same guards
+            // The applications are still installed: no item is checked at the start
+            Assert.AreEqual(0, flow.SelectedLeftoverCount);
+            Assert.IsTrue(flow.LeftoverItems.All(x => !x.IsChecked));
+            Assert.IsFalse(flow.NeedsInstalledConfirmation);
+            Assert.IsFalse(flow.CanRemoveLeftovers);
+
+            // One checked item asks for the confirmation that names its application
+            var first = flow.LeftoverItems.First(x => x.CanSelect && x.Item.Application == "Alpha" && x.Confidence == LeftoverConfidence.VeryGood);
+            first.IsChecked = true;
+            Assert.IsTrue(flow.NeedsInstalledConfirmation);
+            Assert.AreEqual(string.Format(Strings.Manual_ConfirmInstalled, "Alpha"), flow.InstalledConfirmText);
+            Assert.IsFalse(flow.CanRemoveLeftovers);
+            await flow.RemoveLeftoversAsync();
+            Assert.AreEqual(0, rig.Service.Removals.Count, "nothing is deleted without the confirmation");
+            Assert.IsTrue(flow.IsLeftovers);
+
+            flow.InstalledConfirmed = true;
+            Assert.IsTrue(flow.CanRemoveLeftovers);
+
+            // An item of another application changes the names, so the confirmation is asked again
             flow.SelectLeftovers(LeftoverConfidence.VeryGood);
+            Assert.AreEqual(string.Format(Strings.Manual_ConfirmInstalled, "Alpha, Beta"), flow.InstalledConfirmText);
+            Assert.IsFalse(flow.InstalledConfirmed);
+            Assert.IsFalse(flow.CanRemoveLeftovers);
+
+            // The removal is the one of the leftovers: the selected items, with the same guards
+            flow.InstalledConfirmed = true;
             await flow.RemoveLeftoversAsync();
             Assert.AreEqual(1, rig.Service.Removals.Count);
             Assert.IsTrue(rig.Service.Removals[0].All(x => x.Confidence == LeftoverConfidence.VeryGood));

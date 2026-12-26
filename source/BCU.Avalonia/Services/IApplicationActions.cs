@@ -43,6 +43,15 @@ namespace BCU.AvaloniaUI.Services
     /// <param name="Notes">One line for each path in which no application was found.</param>
     public sealed record LookupResult(IReadOnlyList<ApplicationInfo> Applications, IReadOnlyList<string> Notes);
 
+    /// <summary>What a script export would write, before a file is asked for.</summary>
+    /// <param name="Count">The count of the commands of the script. Zero when no script is possible.</param>
+    /// <param name="Skipped">The count of the applications that have no command in the script.</param>
+    /// <param name="Problem">Why no script is possible. Empty when one is.</param>
+    public sealed record ScriptCheck(int Count, int Skipped, string Problem)
+    {
+        public bool Possible => Count > 0 && string.IsNullOrEmpty(Problem);
+    }
+
     /// <summary>The kind of a script that the export writes.</summary>
     public enum ScriptKind
     {
@@ -83,6 +92,9 @@ namespace BCU.AvaloniaUI.Services
         Task<IReadOnlyList<PropertyRow>> GetPropertiesAsync(ApplicationInfo application, PropertyPage page,
             CancellationToken cancellationToken);
 
+        /// <summary>Counts the commands that a script for the applications would have. It writes nothing.</summary>
+        ScriptCheck CheckScript(IReadOnlyList<ApplicationInfo> applications, ScriptKind kind);
+
         /// <summary>
         ///     Writes a script for the applications to the file. A file that exists is replaced. It runs
         ///     nothing. <see cref="ExportResult.Count" /> is the count of the commands in the script.
@@ -91,7 +103,8 @@ namespace BCU.AvaloniaUI.Services
 
         /// <summary>
         ///     Finds the applications of folders and files. A file stands for its folder. A folder that belongs
-        ///     to no listed application is scanned for an application. It only reads.
+        ///     to no listed application is scanned for an application. It only reads. A cancel ends the wait at
+        ///     once with an <see cref="OperationCanceledException" />, and the result of the search is dropped.
         /// </summary>
         Task<LookupResult> FindApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken);
 

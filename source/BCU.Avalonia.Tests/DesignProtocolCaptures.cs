@@ -69,7 +69,9 @@ namespace BCU.AvaloniaUI.Tests
 
         // ---- Main window ----
 
-        private sealed record MainState(string Name, Action<MainWindow, MainWindowViewModel, FakeUninstallService> Arrange, bool Loading = false);
+        /// <param name="Actions">Changes the sample actions before the window opens, for a state that needs a gate.</param>
+        private sealed record MainState(string Name, Action<MainWindow, MainWindowViewModel, FakeUninstallService> Arrange, bool Loading = false,
+            Action<FakeApplicationActions>? Actions = null);
 
         private static IEnumerable<MainState> MainStates(bool full)
         {
@@ -120,6 +122,17 @@ namespace BCU.AvaloniaUI.Tests
                 SelectMsiRow(viewModel);
                 WaitFor(viewModel.Flow.OpenManualAsync(viewModel.ActionTargets()));
             });
+            yield return new MainState("dialog-manual-uninstall-confirm", (_, viewModel, _) =>
+            {
+                SelectMsiRow(viewModel);
+                WaitFor(viewModel.Flow.OpenManualAsync(viewModel.ActionTargets()));
+                viewModel.Flow.LeftoverItems.First(x => x.CanSelect).IsChecked = true;
+            });
+            yield return new MainState("lookup-running", (_, viewModel, _) =>
+            {
+                var lookup = viewModel.FindAndOpenAsync(new[] { @"C:\Program Files\Atlas Map Studio" });
+                Assert.IsFalse(lookup.IsCompleted);
+            }, Actions: actions => actions.LookupGate = new TaskCompletionSource<bool>());
             if (!full) yield break;
 
             yield return new MainState("row-hover", (window, viewModel, _) =>
@@ -206,8 +219,9 @@ namespace BCU.AvaloniaUI.Tests
                     : new FakeApplicationSource(FakeApplicationSource.CreateDemoData());
                 // The lookup of the sample actions knows the applications of the list
                 var data = FakeApplicationSource.CreateDemoData();
-                var viewModel = new MainWindowViewModel(source, service, null, new FakeApplicationTools(),
-                    new FakeApplicationActions { Known = data }, new FakeWindowPicker());
+                var actions = new FakeApplicationActions { Known = data };
+                state.Actions?.Invoke(actions);
+                var viewModel = new MainWindowViewModel(source, service, null, new FakeApplicationTools(), actions, new FakeWindowPicker());
                 var load = viewModel.ReloadAsync();
                 if (!state.Loading) load.GetAwaiter().GetResult();
                 var window = new MainWindow { DataContext = viewModel, Width = width * scale, Height = height * scale };
@@ -234,6 +248,8 @@ namespace BCU.AvaloniaUI.Tests
 
                     // A run that waits at its gate is let go, so that the window can close
                     service.RunGate?.TrySetResult(true);
+                    // A search that waits at its gate is stopped
+                    viewModel.CancelLookup();
                     Dispatcher.UIThread.RunJobs();
                 }
                 finally

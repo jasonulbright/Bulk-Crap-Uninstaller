@@ -153,6 +153,11 @@
                   </MenuFlyout>
                 </Button.Flyout>
               </Button>
+              <!-- Shows only while the search for an application by window, folder or file runs -->
+              <Button Name="CancelLookupButton" Classes="subtle" IsVisible="{Binding IsLookingUp}"
+                      Command="{Binding CancelLookupCommand}"
+                      Content="{x:Static p:Strings.Lookup_Cancel}"
+                      ToolTip.Tip="{x:Static p:Strings.Lookup_CancelTooltip}" />
               <TextBlock Name="SelectedCount" Classes="caption secondary" VerticalAlignment="Center" Margin="{StaticResource PadLeftSM}"
                          Text="{Binding SelectionText}" />
             </StackPanel>
@@ -982,6 +987,12 @@
                             IsChecked="{Binding LowConfidenceConfirmed, Mode=TwoWay}"
                             Content="{Binding LowConfidenceConfirmText}"
                             AutomationProperties.Name="{Binding LowConfidenceConfirmText}" />
+                  <!-- Uninstall manually: the applications of the checked items are still installed -->
+                  <CheckBox Name="InstalledConfirm" Margin="{StaticResource PadWrapItem}"
+                            IsVisible="{Binding NeedsInstalledConfirmation}"
+                            IsChecked="{Binding InstalledConfirmed, Mode=TwoWay}"
+                            Content="{Binding InstalledConfirmText}"
+                            AutomationProperties.Name="{Binding InstalledConfirmText}" />
                 </WrapPanel>
                 <TextBlock Grid.Row="2" Classes="secondary" Text="{x:Static p:Strings.Leftovers_None}" TextWrapping="Wrap"
                            IsVisible="{Binding HasNoLeftovers}" />

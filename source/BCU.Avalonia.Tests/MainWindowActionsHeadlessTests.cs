@@ -374,6 +374,64 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public Task A_search_for_an_application_shows_a_button_that_stops_it_and_Escape_stops_it_too()
+        {
+            return RunWithActions((window, viewModel, actions, _) =>
+            {
+                var button = window.FindControl<Button>("CancelLookupButton")!;
+                Assert.IsFalse(button.IsVisible);
+
+                foreach (var useKey in new[] { false, true })
+                {
+                    actions.LookupGate = new TaskCompletionSource<bool>();
+                    var lookup = viewModel.FindAndOpenAsync(new[] { @"C:\Program Files\Git\bin\git.exe" });
+                    Dispatcher.UIThread.RunJobs();
+
+                    Assert.IsTrue(button.IsEffectivelyVisible);
+                    Assert.IsTrue(button.IsEffectivelyEnabled);
+                    Assert.AreEqual(Strings.Lookup_Cancel, button.Content);
+                    Assert.AreEqual(Strings.Lookup_CancelTooltip, ToolTip.GetTip(button));
+                    Assert.IsTrue(button.Classes.Contains("subtle"));
+                    Assert.AreEqual(Strings.Lookup_Searching, window.FindControl<TextBlock>("StatusLabel")!.Text);
+                    Assert.IsTrue(window.FindControl<Grid>("MainContent")!.IsEnabled, "the window is not locked while the search runs");
+
+                    if (useKey)
+                    {
+                        window.FindControl<ListBox>("ProgramList")!.Focus();
+                        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+                    }
+                    else
+                    {
+                        button.Command!.Execute(null);
+                    }
+                    WaitFor(lookup);
+
+                    Assert.IsFalse(button.IsVisible);
+                    Assert.AreEqual(Strings.Lookup_Cancelled, window.FindControl<TextBlock>("StatusLabel")!.Text);
+                    Assert.IsFalse(viewModel.Flow.IsOpen);
+                }
+            });
+        }
+
+        [TestMethod]
+        public Task A_window_closes_at_once_while_a_search_for_an_application_runs()
+        {
+            return RunWithActions((window, viewModel, actions, _) =>
+            {
+                actions.LookupGate = new TaskCompletionSource<bool>();
+                var lookup = viewModel.FindAndOpenAsync(new[] { @"C:\Program Files\Git\bin\git.exe" });
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(viewModel.IsLookingUp);
+
+                window.Close();
+
+                Assert.IsFalse(window.IsVisible, "the window waited for the search");
+                WaitFor(lookup);
+                Assert.IsFalse(viewModel.IsLookingUp);
+            });
+        }
+
+        [TestMethod]
         public Task Help_opens_with_F1_and_lists_its_groups_as_headers()
         {
             return RunWithActions((window, viewModel, actions, _) =>
@@ -453,6 +511,26 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.IsTrue(viewModel.Flow.IsLeftovers);
                 Assert.AreEqual(Strings.Manual_Title, viewModel.Flow.Title);
                 Assert.AreEqual(0, service.Runs.Count);
+                Assert.AreEqual(0, service.Removals.Count);
+
+                // No item is checked, so the line that names the application does not show and nothing can be deleted
+                var confirm = window.FindControl<CheckBox>("InstalledConfirm")!;
+                var delete = window.FindControl<Button>("FlowRemoveLeftoversButton")!;
+                Assert.AreEqual(Strings.Manual_Intro, window.FindControl<TextBlock>("LeftoversIntro")!.Text);
+                Assert.IsFalse(confirm.IsVisible);
+                Assert.IsFalse(delete.IsEffectivelyEnabled);
+
+                viewModel.Flow.LeftoverItems.First(x => x.CanSelect).IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+                var expected = string.Format(Strings.Manual_ConfirmInstalled, ((ApplicationRowViewModel)viewModel.SelectedEntry!).Name);
+                Assert.IsTrue(confirm.IsEffectivelyVisible);
+                Assert.AreEqual(expected, confirm.Content);
+                Assert.AreEqual(expected, NameOf(confirm));
+                Assert.IsFalse(delete.IsEffectivelyEnabled, "the removal waits for the confirmation");
+
+                confirm.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(delete.IsEffectivelyEnabled);
                 Assert.AreEqual(0, service.Removals.Count);
                 var flow = window.FindControl<Border>("FlowDialog")!;
                 var accents = flow.GetVisualDescendants().OfType<Button>()

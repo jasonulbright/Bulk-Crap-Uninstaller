@@ -198,25 +198,39 @@ namespace BCU.AvaloniaUI.Services
             return rows;
         }
 
+        public ScriptCheck CheckScript(IReadOnlyList<ApplicationInfo> applications, ScriptKind kind)
+        {
+            if (applications == null) throw new ArgumentNullException(nameof(applications));
+
+            var count = kind == ScriptKind.StoreAppRemove
+                ? applications.Count(x => x.Certificate == CertificateState.StoreApp)
+                : applications.Count(x => !string.IsNullOrEmpty(x.UninstallCommand));
+            return count == 0
+                ? new ScriptCheck(0, applications.Count, kind == ScriptKind.StoreAppRemove ? Strings.Script_NoStoreApps : Strings.Script_NoCommands)
+                : new ScriptCheck(count, applications.Count - count, string.Empty);
+        }
+
         public ExportResult ExportScript(IReadOnlyList<ApplicationInfo> applications, string file, ScriptKind kind)
         {
             if (applications == null) throw new ArgumentNullException(nameof(applications));
             Scripts.Add(new ScriptRequest(applications.ToList(), file, kind));
             if (ScriptProblem != null) return new ExportResult(false, 0, ScriptProblem);
 
-            var count = kind == ScriptKind.StoreAppRemove
-                ? applications.Count(x => x.Certificate == CertificateState.StoreApp)
-                : applications.Count(x => !string.IsNullOrEmpty(x.UninstallCommand));
-            if (count == 0)
-                return new ExportResult(false, 0, kind == ScriptKind.StoreAppRemove ? Strings.Script_NoStoreApps : Strings.Script_NoCommands);
-
-            return new ExportResult(true, count, Strings.Export_SampleNote);
+            var check = CheckScript(applications, kind);
+            return check.Possible
+                ? new ExportResult(true, check.Count, Strings.Export_SampleNote)
+                : new ExportResult(false, 0, check.Problem);
         }
 
-        public Task<LookupResult> FindApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+        /// <summary>When set, a lookup waits for it. A test completes it, or cancels the lookup.</summary>
+        public TaskCompletionSource<bool>? LookupGate { get; set; }
+
+        public async Task<LookupResult> FindApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
         {
             if (paths == null) throw new ArgumentNullException(nameof(paths));
             Lookups.Add(paths.ToList());
+            var gate = LookupGate;
+            if (gate != null) await gate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
 
             var found = new List<ApplicationInfo>();
             var notes = new List<string>();
@@ -229,7 +243,7 @@ namespace BCU.AvaloniaUI.Services
                 found.AddRange(matches.Where(x => !found.Contains(x)));
             }
 
-            return Task.FromResult(new LookupResult(found, notes));
+            return new LookupResult(found, notes);
         }
 
         public bool CanOpenManual => HasManual;

@@ -157,6 +157,8 @@ namespace BCU.AvaloniaUI.Views
                 return;
             }
 
+            // A search for an application only reads. The window does not wait for it.
+            _viewModel?.CancelLookup();
             _viewModel?.CancelLoad();
             SaveWindowState();
         }
@@ -253,13 +255,14 @@ namespace BCU.AvaloniaUI.Views
         }
 
         /// <summary>Asks for the file of a script with the save dialog of the system. Null when the user cancels.</summary>
-        private async Task<string?> PickScriptFileAsync(ScriptKind kind)
+        private async Task<string?> PickScriptFileAsync(ScriptKind kind, int commandCount)
         {
             var isStore = kind == ScriptKind.StoreAppRemove;
             var extension = isStore ? "ps1" : "bat";
             var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = isStore ? Strings.Script_DialogTitleStore : Strings.Script_DialogTitleBatch,
+                Title = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    isStore ? Strings.Script_DialogTitleStoreCount : Strings.Script_DialogTitleBatchCount, commandCount),
                 SuggestedFileName = isStore ? Strings.Script_FileNameStore : Strings.Script_FileNameBatch,
                 DefaultExtension = extension,
                 ShowOverwritePrompt = true,
@@ -383,7 +386,16 @@ namespace BCU.AvaloniaUI.Views
                 return;
             }
 
-            if (!_viewModel.Flow.IsOpen) return;
+            if (!_viewModel.Flow.IsOpen)
+            {
+                // Escape stops a search for an application by window, folder or file
+                if (_viewModel.IsLookingUp)
+                {
+                    _viewModel.CancelLookup();
+                    e.Handled = true;
+                }
+                return;
+            }
 
             // Escape closes a step that only shows a choice or a result. It does not stop an uninstall that runs.
             var flow = _viewModel.Flow;

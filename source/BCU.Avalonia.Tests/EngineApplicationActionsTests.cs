@@ -45,7 +45,10 @@ namespace BCU.AvaloniaUI.Tests
             public bool Elevated { get; set; } = true;
             public List<ApplicationUninstallerEntry> Modified { get; } = new();
             public List<(ApplicationUninstallerEntry Entry, MsiUninstallModes Mode)> MsiRuns { get; } = new();
-            public List<(string File, string[] Lines)> Written { get; } = new();
+            public List<(string File, string[] Lines, System.Text.Encoding Encoding)> Written { get; } = new();
+            public int OemCodePage { get; set; } = 850;
+            public Func<CancellationToken, bool>? ScanBlock { get; set; }
+            public int ScanCount;
             public List<ProcessStartInfo> Started { get; } = new();
             public HashSet<string> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
             public Func<int> Run { get; set; } = () => 0;
@@ -71,10 +74,17 @@ namespace BCU.AvaloniaUI.Tests
                         MsiRuns.Add((entry, mode));
                         return Run();
                     },
-                    WriteLines = (file, lines) =>
+                    WriteLines = (file, lines, encoding) =>
                     {
                         if (WriteThrows != null) throw WriteThrows;
-                        Written.Add((file, lines));
+                        Written.Add((file, lines, encoding));
+                    },
+                    OemCodePage = () => OemCodePage,
+                    FindInDirectories = (all, directories, nothingFound, token) =>
+                    {
+                        Interlocked.Increment(ref ScanCount);
+                        ScanBlock?.Invoke(token);
+                        return ApplicationLookup.GetApplicationsFromDirectories(all, directories, nothingFound, token);
                     },
                     FileExists = path => Files.Contains(path) || File.Exists(path),
                     ProgramFolder = @"C:\Program Files\BCU",
@@ -368,7 +378,188 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual("no access", failed.Message);
         }
 
+        [TestMethod]
+        public void CheckScript_counts_the_commands_and_writes_nothing()
+        {
+            static ApplicationUninstallerEntry Store(string name, string package)
+            {
+                return new ApplicationUninstallerEntry { DisplayName = name, UninstallerKind = UninstallerType.StoreApp, Comment = package };
+            }
+
+            var app = Entry("App");
+            app.UninstallString = @"""C:\A\unins.exe""";
+            var rig = new Rig(app, Entry("None"), Store("Calculator", "Microsoft.WindowsCalculator_11.2607.0.0_x64__8wekyb3d8bbwe"),
+                Store("Bad", "Name_1.0; calc"));
+            var all = Enumerable.Range(0, 4).Select(rig.Info).ToList();
+
+            var batch = rig.Actions.CheckScript(all, ScriptKind.BatchUninstall);
+            Assert.IsTrue(batch.Possible);
+            Assert.AreEqual(1, batch.Count);
+            Assert.AreEqual(3, batch.Skipped);
+
+            var store = rig.Actions.CheckScript(all, ScriptKind.StoreAppRemove);
+            Assert.IsTrue(store.Possible);
+            Assert.AreEqual(1, store.Count);
+            Assert.AreEqual(3, store.Skipped);
+
+            var none = rig.Actions.CheckScript(new[] { rig.Info(1) }, ScriptKind.BatchUninstall);
+            Assert.IsFalse(none.Possible);
+            Assert.AreEqual(Strings.Script_NoCommands, none.Problem);
+            var noStore = rig.Actions.CheckScript(new[] { rig.Info(0), rig.Info(3) }, ScriptKind.StoreAppRemove);
+            Assert.IsFalse(noStore.Possible);
+            Assert.AreEqual(Strings.Script_NoStoreApps, noStore.Problem);
+            Assert.AreEqual(0, rig.Written.Count);
+        }
+
+        [TestMethod]
+        public void A_package_name_that_ends_with_a_line_break_is_not_written_to_the_script()
+        {
+            var rig = new Rig(
+                new ApplicationUninstallerEntry { DisplayName = "Newline", UninstallerKind = UninstallerType.StoreApp, Comment = "Good_1.0_x64__abc\n" },
+                new ApplicationUninstallerEntry { DisplayName = "Good", UninstallerKind = UninstallerType.StoreApp, Comment = "Good_1.0_x64__abc" });
+            var file = Path.Combine(FixtureRoot, "newline.ps1");
+
+            Assert.AreEqual(Strings.Script_NoStoreApps, rig.Actions.CheckScript(new[] { rig.Info(0) }, ScriptKind.StoreAppRemove).Problem);
+            var result = rig.Actions.ExportScript(new[] { rig.Info(0), rig.Info(1) }, file, ScriptKind.StoreAppRemove);
+
+            Assert.AreEqual(1, result.Count);
+            CollectionAssert.AreEqual(new[] { "Remove-AppxPackage -package Good_1.0_x64__abc -confirm:$false" }, rig.Written.Single().Lines);
+        }
+
+        [TestMethod]
+        public void A_command_with_a_line_break_is_not_a_command_of_the_batch_script_and_is_not_counted()
+        {
+            var bad = Entry("Bad");
+            bad.UninstallString = "\"C:\\A\\unins.exe\"\r\ncalc";
+            var good = Entry("Good");
+            good.UninstallString = @"""C:\B\unins.exe""";
+            var rig = new Rig(bad, good);
+            var file = Path.Combine(FixtureRoot, "breaks.bat");
+
+            Assert.AreEqual(Strings.Script_NoCommands, rig.Actions.CheckScript(new[] { rig.Info(0) }, ScriptKind.BatchUninstall).Problem);
+            Assert.IsFalse(rig.Actions.ExportScript(new[] { rig.Info(0) }, file, ScriptKind.BatchUninstall).Success);
+            Assert.AreEqual(0, rig.Written.Count);
+
+            var result = rig.Actions.ExportScript(new[] { rig.Info(0), rig.Info(1) }, file, ScriptKind.BatchUninstall);
+
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual(string.Format(Strings.Script_Skipped, 1), result.Message);
+            var lines = rig.Written.Single().Lines;
+            Assert.AreEqual(6, lines.Length);
+            StringAssert.StartsWith(lines[2], UninstallScriptExport.BatchSkippedPrefix + "Bad");
+            Assert.IsFalse(lines.Any(x => x.Contains("calc")));
+        }
+
+        [TestMethod]
+        public void A_batch_script_is_written_in_the_OEM_code_page_and_a_PowerShell_script_in_UTF8_with_a_mark()
+        {
+            var app = Entry("Caf\u00e9");
+            app.UninstallString = "\"C:\\Program Files\\Caf\u00e9 M\u00fcller\\unins.exe\"";
+            var store = new ApplicationUninstallerEntry { DisplayName = "Store", UninstallerKind = UninstallerType.StoreApp, Comment = "Good_1.0_x64__abc" };
+            var rig = new Rig(app, store) { OemCodePage = 850 };
+
+            Assert.IsTrue(rig.Actions.ExportScript(new[] { rig.Info(0) }, Path.Combine(FixtureRoot, "oem.bat"), ScriptKind.BatchUninstall).Success);
+            var batch = rig.Written.Single();
+            Assert.AreEqual(850, batch.Encoding.CodePage);
+            Assert.AreEqual(0, batch.Encoding.GetPreamble().Length);
+            // In code page 850 the letter e with an acute accent is the byte 82 and u with a diaeresis is 81
+            var bytes = batch.Encoding.GetBytes(batch.Lines[2]);
+            CollectionAssert.Contains(bytes, (byte)0x82);
+            CollectionAssert.Contains(bytes, (byte)0x81);
+            Assert.AreEqual(batch.Lines[2].Length, bytes.Length, "one byte for each character");
+            Assert.AreEqual(batch.Lines[2], batch.Encoding.GetString(bytes));
+
+            Assert.IsTrue(rig.Actions.ExportScript(new[] { rig.Info(1) }, Path.Combine(FixtureRoot, "store.ps1"), ScriptKind.StoreAppRemove).Success);
+            var script = rig.Written[1];
+            Assert.AreEqual(65001, script.Encoding.CodePage);
+            CollectionAssert.AreEqual(new byte[] { 0xEF, 0xBB, 0xBF }, script.Encoding.GetPreamble());
+        }
+
+        [TestMethod]
+        public void A_batch_script_with_a_character_that_the_OEM_code_page_does_not_have_is_not_written()
+        {
+            var app = Entry("Kanji");
+            app.UninstallString = "\"C:\\Apps\\\u65e5\u672c\\unins.exe\"";
+            var rig = new Rig(app) { OemCodePage = 850 };
+            var expected = string.Format(Strings.Script_NotInCodePage, 850);
+
+            var check = rig.Actions.CheckScript(new[] { rig.Info(0) }, ScriptKind.BatchUninstall);
+            Assert.IsFalse(check.Possible);
+            Assert.AreEqual(expected, check.Problem);
+            var result = rig.Actions.ExportScript(new[] { rig.Info(0) }, Path.Combine(FixtureRoot, "kanji.bat"), ScriptKind.BatchUninstall);
+            Assert.IsFalse(result.Success);
+            Assert.AreEqual(expected, result.Message);
+            Assert.AreEqual(0, rig.Written.Count);
+
+            // With the UTF-8 code page as the OEM code page the script is written, with no byte order mark
+            rig.OemCodePage = 65001;
+            Assert.IsTrue(rig.Actions.ExportScript(new[] { rig.Info(0) }, Path.Combine(FixtureRoot, "kanji.bat"), ScriptKind.BatchUninstall).Success);
+            Assert.AreEqual(0, rig.Written.Single().Encoding.GetPreamble().Length);
+        }
+
+        [TestMethod]
+        public void The_default_write_of_a_batch_script_puts_the_OEM_bytes_in_the_file()
+        {
+            var app = Entry("Caf\u00e9");
+            app.UninstallString = "\"C:\\Caf\u00e9\\unins.exe\"";
+            var session = new EngineSession();
+            session.SetScan(new[] { "scan-0" }, new[] { app }, Array.Empty<UninstallTools.Factory.FactoryFailure>());
+            var actions = new EngineApplicationActions(session, new ActionSeams { OemCodePage = () => 850 });
+            var file = Path.Combine(Folder("write"), "real.bat");
+
+            var result = actions.ExportScript(new[] { new ApplicationInfo { Id = "scan-0", Name = "x" } }, file, ScriptKind.BatchUninstall);
+
+            Assert.IsTrue(result.Success, result.Message);
+            var bytes = File.ReadAllBytes(file);
+            Assert.AreEqual((byte)'@', bytes[0], "no byte order mark");
+            CollectionAssert.Contains(bytes, (byte)0x82);
+            CollectionAssert.DoesNotContain(bytes, (byte)0xC3);
+        }
+
         // ---- Lookup ----
+
+        [TestMethod]
+        public async Task A_cancel_of_a_lookup_ends_the_wait_at_once_and_the_scan_that_still_runs_adds_nothing()
+        {
+            var folder = Folder(@"lookup-cancel\Portable");
+            File.WriteAllText(Path.Combine(folder, "tool.exe"), string.Empty);
+            var rig = new Rig(Entry("Listed"));
+            using var release = new ManualResetEventSlim();
+            using var started = new ManualResetEventSlim();
+            // The scan of the engine takes no cancel while it reads a directory: it blocks here until the test lets it go
+            rig.ScanBlock = _ =>
+            {
+                started.Set();
+                release.Wait(TimeSpan.FromSeconds(30));
+                return true;
+            };
+            using var cancellation = new CancellationTokenSource();
+
+            var lookup = rig.Actions.FindApplicationsAsync(new[] { folder }, cancellation.Token);
+            Assert.IsTrue(started.Wait(TimeSpan.FromSeconds(30)));
+            cancellation.Cancel();
+
+            await Assert.ThrowsAsync<OperationCanceledException>(() => lookup);
+            Assert.IsFalse(release.IsSet, "the wait ended while the scan still ran");
+
+            // The scan goes on and ends. It gives no application a key in the session.
+            release.Set();
+            SpinWait.SpinUntil(() => false, 200);
+            Assert.IsFalse(rig.Session.TryGet("found-0", out _));
+            Assert.IsFalse(rig.Session.TryGet("found-1", out _));
+        }
+
+        [TestMethod]
+        public void The_lookup_of_the_engine_stops_before_the_next_directory_after_a_cancel()
+        {
+            using var cancellation = new CancellationTokenSource();
+            cancellation.Cancel();
+            var folder = new DirectoryInfo(Folder(@"lookup-cancel2\A"));
+
+            Assert.ThrowsExactly<OperationCanceledException>(() => ApplicationLookup.GetApplicationsFromDirectories(
+                Array.Empty<ApplicationUninstallerEntry>(), new[] { folder }, null, cancellation.Token));
+        }
 
         [TestMethod]
         public async Task Lookup_finds_a_listed_application_by_its_folder_by_a_folder_in_it_and_by_a_file()
@@ -429,7 +620,7 @@ namespace BCU.AvaloniaUI.Tests
             session.SetScan(new[] { "scan-0" }, new[] { listed }, Array.Empty<UninstallTools.Factory.FactoryFailure>());
             var actions = new EngineApplicationActions(session, new ActionSeams
             {
-                FindInDirectories = (_, _, _) => new[] { found, listed }
+                FindInDirectories = (_, _, _, _) => new[] { found, listed }
             });
 
             var result = await actions.FindApplicationsAsync(new[] { folder }, CancellationToken.None);

@@ -6,7 +6,9 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,13 +40,23 @@ namespace BCU.AvaloniaUI.Services
         public Func<ApplicationUninstallerEntry, MsiUninstallModes, int> RunMsi { get; init; } =
             (entry, mode) => entry.UninstallUsingMsi(mode, false);
 
-        public Action<string, string[]> WriteLines { get; init; } = File.WriteAllLines;
+        /// <summary>Writes the lines of a script to the file with the encoding.</summary>
+        public Action<string, string[], Encoding> WriteLines { get; init; } = File.WriteAllLines;
+
+        /// <summary>
+        ///     The OEM code page of Windows. The command prompt reads a batch file with it, so a batch script is
+        ///     written with it.
+        /// </summary>
+        public Func<int> OemCodePage { get; init; } = () => (int)GetOEMCP();
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetOEMCP();
 
         public Func<string, bool> DirectoryExists { get; init; } = Directory.Exists;
         public Func<string, bool> FileExists { get; init; } = File.Exists;
 
         /// <summary>The lookup of the engine. The last argument receives each directory with no application.</summary>
-        public Func<IEnumerable<ApplicationUninstallerEntry>, ICollection<DirectoryInfo>, Action<DirectoryInfo>,
+        public Func<IEnumerable<ApplicationUninstallerEntry>, ICollection<DirectoryInfo>, Action<DirectoryInfo>, CancellationToken,
             ICollection<ApplicationUninstallerEntry>> FindInDirectories { get; init; } = ApplicationLookup.GetApplicationsFromDirectories;
 
         public Func<ApplicationUninstallerEntry, InfoType, AppPropertiesText, DataTable> GetInfo { get; init; } = AppPropertiesGatherer.GetInfo;
@@ -68,7 +80,7 @@ namespace BCU.AvaloniaUI.Services
         public const string ManualFileName = "BCU_manual.html";
 
         /// <summary>The characters of a package full name. A name with another character is not written to a script.</summary>
-        private static readonly Regex PackageFullName = new(@"^[A-Za-z0-9][A-Za-z0-9._~\-]*$", RegexOptions.CultureInvariant);
+        private static readonly Regex PackageFullName = new(@"\A[A-Za-z0-9][A-Za-z0-9._~\-]*\z", RegexOptions.CultureInvariant);
 
         private readonly EngineSession _session;
         private readonly ActionSeams _seams;
@@ -235,6 +247,65 @@ namespace BCU.AvaloniaUI.Services
 
         // ---- Scripts ----
 
+        /// <summary>The lines of the script and the count of its commands. The count is zero when no script is possible.</summary>
+        private (string[] Lines, int Count) BuildScript(IReadOnlyList<ApplicationInfo> applications, ScriptKind kind)
+        {
+            var entries = applications.Select(Find).Where(x => x != null).Select(x => x!).ToList();
+            if (kind == ScriptKind.StoreAppRemove)
+            {
+                // The name of the package is in the comment of a Store app entry. It becomes a part of a command.
+                var storeApps = entries
+                    .Where(x => x.UninstallerKind == UninstallerType.StoreApp && PackageFullName.IsMatch(x.Comment ?? string.Empty))
+                    .ToList();
+                var commands = StoreAppFactory.ToPowerShellRemoveCommands(storeApps);
+                return (commands, commands.Count(x => !UninstallScriptExport.IsSkippedLine(x)));
+            }
+
+            var lines = UninstallScriptExport.ToBatchUninstallScript(entries);
+            // The script has two lines before the commands and two after them. A line in the place of a command
+            // that the engine did not write is not a command.
+            return (lines, Math.Max(0, lines.Count(x => !UninstallScriptExport.IsSkippedLine(x)) - 4));
+        }
+
+        public ScriptCheck CheckScript(IReadOnlyList<ApplicationInfo> applications, ScriptKind kind)
+        {
+            if (applications == null) throw new ArgumentNullException(nameof(applications));
+
+            var (lines, count) = BuildScript(applications, kind);
+            if (count == 0)
+                return new ScriptCheck(0, applications.Count, kind == ScriptKind.StoreAppRemove ? Strings.Script_NoStoreApps : Strings.Script_NoCommands);
+
+            var problem = kind == ScriptKind.BatchUninstall ? EncodingProblem(lines, BatchEncoding()) : string.Empty;
+            return new ScriptCheck(count, Math.Max(0, applications.Count - count), problem);
+        }
+
+        /// <summary>
+        ///     The encoding of a batch script: the OEM code page, which the command prompt reads a batch file
+        ///     with. A character that the code page does not have is an error, not a question mark.
+        /// </summary>
+        private Encoding BatchEncoding()
+        {
+            var codePage = _seams.OemCodePage();
+            // A byte order mark at the start of a batch file is read as a part of the first command
+            if (codePage == Encoding.UTF8.CodePage) return new UTF8Encoding(false, true);
+
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding(codePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        }
+
+        private static string EncodingProblem(string[] lines, Encoding encoding)
+        {
+            try
+            {
+                foreach (var line in lines) encoding.GetByteCount(line);
+                return string.Empty;
+            }
+            catch (EncoderFallbackException)
+            {
+                return string.Format(CultureInfo.CurrentCulture, Strings.Script_NotInCodePage, encoding.CodePage);
+            }
+        }
+
         public ExportResult ExportScript(IReadOnlyList<ApplicationInfo> applications, string file, ScriptKind kind)
         {
             if (applications == null) throw new ArgumentNullException(nameof(applications));
@@ -242,31 +313,21 @@ namespace BCU.AvaloniaUI.Services
             if (string.IsNullOrWhiteSpace(file) || !Path.IsPathFullyQualified(file))
                 return new ExportResult(false, 0, Strings.Export_NoFile);
 
-            var entries = applications.Select(Find).Where(x => x != null).Select(x => x!).ToList();
-
-            string[] lines;
-            int count;
-            if (kind == ScriptKind.StoreAppRemove)
-            {
-                // The name of the package is in the comment of a Store app entry. It becomes a part of a command.
-                var storeApps = entries
-                    .Where(x => x.UninstallerKind == UninstallerType.StoreApp && PackageFullName.IsMatch(x.Comment ?? string.Empty))
-                    .ToList();
-                lines = StoreAppFactory.ToPowerShellRemoveCommands(storeApps);
-                count = lines.Length;
-                if (count == 0) return new ExportResult(false, 0, Strings.Script_NoStoreApps);
-            }
-            else
-            {
-                lines = UninstallScriptExport.ToBatchUninstallScript(entries);
-                // The script has two lines before the commands and two after them
-                count = lines.Length - 4;
-                if (count <= 0) return new ExportResult(false, 0, Strings.Script_NoCommands);
-            }
+            var (lines, count) = BuildScript(applications, kind);
+            if (count == 0)
+                return new ExportResult(false, 0, kind == ScriptKind.StoreAppRemove ? Strings.Script_NoStoreApps : Strings.Script_NoCommands);
 
             try
             {
-                _seams.WriteLines(file, lines);
+                // Windows PowerShell reads a script without a byte order mark in the ANSI code page
+                var encoding = kind == ScriptKind.StoreAppRemove ? new UTF8Encoding(true) : BatchEncoding();
+                if (kind == ScriptKind.BatchUninstall)
+                {
+                    var problem = EncodingProblem(lines, encoding);
+                    if (problem.Length > 0) return new ExportResult(false, 0, problem);
+                }
+
+                _seams.WriteLines(file, lines, encoding);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException
                                            or ArgumentException or System.Security.SecurityException)
@@ -286,7 +347,11 @@ namespace BCU.AvaloniaUI.Services
         {
             if (paths == null) throw new ArgumentNullException(nameof(paths));
 
-            return Task.Run(() => FindApplications(paths, cancellationToken), cancellationToken);
+            // The scan of one directory by the engine takes no cancel. A cancel ends the wait here, and the scan
+            // that still runs changes nothing: it adds no application to the session after the cancel.
+            var scan = Task.Run(() => FindApplications(paths, cancellationToken), cancellationToken);
+            _ = scan.ContinueWith(x => x.Exception, TaskScheduler.Default);
+            return scan.WaitAsync(cancellationToken);
         }
 
         private LookupResult FindApplications(IReadOnlyList<string> paths, CancellationToken cancellationToken)
@@ -315,7 +380,7 @@ namespace BCU.AvaloniaUI.Services
             if (directories.Count == 0) return new LookupResult(Array.Empty<ApplicationInfo>(), notes);
 
             var found = _seams.FindInDirectories(_session.Installed, directories,
-                directory => notes.Add(string.Format(culture, Strings.Lookup_NothingIn, directory.FullName)));
+                directory => notes.Add(string.Format(culture, Strings.Lookup_NothingIn, directory.FullName)), cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
 
             var applications = new List<ApplicationInfo>(found.Count);

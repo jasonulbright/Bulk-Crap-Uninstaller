@@ -30,7 +30,7 @@ The Windows Forms application stays the supported user interface. This page is a
 | Uninstall, Uninstall quietly | Done. One flow with a quiet switch. | `UninstallManager.CreateBulkUninstallTask`, `UninstallTargets`, `UninstallWait` |
 | Modify | Done. "More commands" menu and context menu. A dialog shows the command line and asks first. The command needs administrator rights, and a protected application is refused. The Windows Forms window first looks for running uninstallers. The Avalonia window does not. | `SingleEntryActions.CheckModify`, `UninstallManager.Modify` |
 | Properties | Done. A dialog with four pages: overview (the full property list), uninstaller file, certificate, registry. "Copy" copies the rows of a page. Key: Alt+Enter. | `UninstallTools.AppPropertiesGatherer`, `CertificateProperties` |
-| Uninstall by window, directory, or file | Done in another form. Three commands. "By window" shows a list of the open windows with their program files. The Windows Forms window uses a target that the user drags onto a window. The application that is found goes to the confirmation of the uninstall flow. A drive and a system folder are not searched. | `ApplicationLookup.GetApplicationsFromDirectories`, `GetApplicationsFromFile`, `DirectoryFactory` |
+| Uninstall by window, directory, or file | Done in another form. Three commands. "By window" shows a list of the open windows with their program files. The Windows Forms window uses a target that the user drags onto a window. The application that is found goes to the confirmation of the uninstall flow. A drive and a system folder are not searched. While the search runs, "Stop the search" in the command bar and Escape end the wait at once, and the window closes without a wait. The engine checks the cancel before each folder. The scan of one folder is not interrupted: its result is dropped. | `ApplicationLookup.GetApplicationsFromDirectories`, `GetApplicationsFromFile`, `DirectoryFactory` |
 | Settings | Partial. See "Settings". | `Properties.Settings` values, `UninstallToolsGlobalConfig` |
 | Help | Done. A page with the keys and the commands, and a button that opens the manual. Key: F1. | `doc/BCU_manual.html` |
 | Search box | Done. It searches name, publisher and the other texts of a row. | none |
@@ -98,8 +98,8 @@ The Windows Forms list has 21 columns. The Avalonia list has six columns. The de
 | Reload uninstallers | Done. | see "Toolbar" |
 | Open uninstall list (`.bcul`) | Missing. | `UninstallTools.Lists.UninstallList` |
 | Export data of selected uninstallers (XML) | Done in another form: "Export" writes the checked applications, or the shown ones, as JSON or CSV. The JSON is the text that the console writes for `export <file> /F=json`. The XML form of the Windows Forms window is not written. | `ApplicationEntrySerializer.SerializeApplicationEntriesToJson`, `ApplicationEntrySerializer.ToJsonModel` |
-| Export to a batch uninstall script | Done. The script has the lines of the Windows Forms window. The status line says how many applications have no command. | `UninstallScriptExport.ToBatchUninstallScript` |
-| Create a PowerShell remove script for Store apps | Done. One `Remove-AppxPackage` line for each checked Store app. A package name with a character that is not a letter, a digit, `.`, `_`, `~` or `-` is not written: this is an intended difference. | `StoreAppFactory.ToPowerShellRemoveCommands` |
+| Export to a batch uninstall script | Done. The script has the lines of the Windows Forms window. The window counts the commands before it asks for a file, and the status line and the title of the save dialog say that the program does not run the file. Intended differences: the file has the OEM code page, which the command prompt reads a batch file with (the Windows Forms window writes UTF-8). A script with a character that the code page does not have is not written. In both windows a command with a line break is not written, and a REM line names its application. | `UninstallScriptExport.ToBatchUninstallScript` |
+| Create a PowerShell remove script for Store apps | Done. One `Remove-AppxPackage` line for each checked Store app. A package name with a character that is not a letter, a digit, `.`, `_`, `~` or `-` is not written: this is an intended difference. The file is UTF-8 with a byte order mark. The window counts the commands before it asks for a file. | `StoreAppFactory.ToPowerShellRemoveCommands` |
 | Exit | Done (window close). | none |
 
 ## Context menu and Basic operations menu
@@ -107,7 +107,7 @@ The Windows Forms list has 21 columns. The Avalonia list has six columns. The de
 | Windows Forms | Avalonia | Reuse |
 |---|---|---|
 | Uninstall, Uninstall quietly | Done in the command bar. Not in the context menu. | see "Toolbar" |
-| Uninstall manually | Done. The leftover steps of the uninstall flow list the items of the checked applications with a warning. No uninstaller runs. Without administrator rights the list is a preview. A protected application is not searched. Nothing is offered after an incomplete scan of the list. The Windows Forms window can also remove the entry of the application from the list. The Avalonia window does not. | `JunkManager.FindJunk`, `ApplicationLookup.GetEntriesThatProtectFolders`, `JunkExecutor` |
+| Uninstall manually | Done. The leftover steps of the uninstall flow list the items of the checked applications with a warning. No uninstaller runs. No item is selected at the start, and the removal needs a confirmation that names the applications as still installed. Without administrator rights the list is a preview. A protected application is not searched. Nothing is offered after an incomplete scan of the list. The Windows Forms window can also remove the entry of the application from the list. The Avalonia window does not. | `JunkManager.FindJunk`, `ApplicationLookup.GetEntriesThatProtectFolders`, `JunkExecutor` |
 | MsiExec: install or configure, uninstall, quiet uninstall | Done. A dialog shows the command line and asks first. The commands need administrator rights, and a protected application is refused. | `SingleEntryActions.CheckMsi`, `GetMsiCommandLine`, `UninstallManager.UninstallUsingMsi`, `MsiUninstallModes` |
 | Copy to clipboard: full information | Done. "Copy details" copies the values of the details pane as text, one line for each value. | `ApplicationRowViewModel.DetailsText` |
 | Copy to clipboard: program name, product code, full registry path, uninstall string | Missing as separate commands. "Copy details" has the name, the registry path and the uninstall command. | entry values |
@@ -242,7 +242,7 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Modify; MsiExec install or configure, uninstall, quiet uninstall | `IApplicationActions.CheckModify`, `ModifyAsync`, `CheckMsi`, `RunMsiAsync`; `ToolDialogViewModel` |
 | Properties with the certificate and the full property list | `IApplicationActions.GetPropertiesAsync` |
 | Uninstall by window, folder or file | `IWindowPicker`, `IApplicationActions.FindApplicationsAsync` |
-| Batch uninstall script, PowerShell remove script for Store apps | `IApplicationActions.ExportScript` |
+| Batch uninstall script, PowerShell remove script for Store apps | `IApplicationActions.CheckScript`, `ExportScript` |
 | Uninstall manually | `IUninstallService.FindItemsOfInstalledAsync`, `UninstallFlowViewModel.OpenManualAsync` |
 | Help and About | `ToolDialogViewModel.OpenHelp`, `OpenAbout`, `IApplicationActions.OpenManual` |
 

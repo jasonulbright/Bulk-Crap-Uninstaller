@@ -20,6 +20,8 @@ namespace BCU.AvaloniaUI.ViewModels
         private IApplicationActions? _actions;
         private IWindowPicker? _windowPicker;
         private bool _isLookingUp;
+        private CancellationTokenSource? _lookupCancellation;
+        private RelayCommand _cancelLookupCommand = null!;
         private RelayCommand _modifyCommand = null!;
         private RelayCommand _propertiesCommand = null!;
         private RelayCommand _manualUninstallCommand = null!;
@@ -58,13 +60,14 @@ namespace BCU.AvaloniaUI.ViewModels
                 () => _actions != null && CanUseTools && ActionTargets().Count > 0);
             _exportStoreScriptCommand = new RelayCommand(() => _ = ExportScriptAsync(ScriptKind.StoreAppRemove),
                 () => _actions != null && CanUseTools && ActionTargets().Any(x => x.Certificate == CertificateState.StoreApp));
+            _cancelLookupCommand = new RelayCommand(CancelLookup, () => _isLookingUp);
             _helpCommand = new RelayCommand(() => Dialog.OpenHelp(), () => !IsOverlayOpen);
             _aboutCommand = new RelayCommand(() => Dialog.OpenAbout(), () => !IsOverlayOpen);
             _actionCommands = new[]
             {
                 _modifyCommand, _propertiesCommand, _manualUninstallCommand, _msiInstallCommand, _msiUninstallCommand,
                 _msiQuietUninstallCommand, _findByWindowCommand, _findByFolderCommand, _findByFileCommand,
-                _exportBatchScriptCommand, _exportStoreScriptCommand, _helpCommand, _aboutCommand
+                _exportBatchScriptCommand, _exportStoreScriptCommand, _helpCommand, _aboutCommand, _cancelLookupCommand
             };
         }
 
@@ -77,7 +80,8 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <summary>
         ///     Asks the user for the file of a script. It returns null when the user cancels. The window sets it.
         /// </summary>
-        public Func<ScriptKind, Task<string?>>? PickScriptFile { get; set; }
+        /// <remarks>The second argument is the count of the commands that the script will have.</remarks>
+        public Func<ScriptKind, int, Task<string?>>? PickScriptFile { get; set; }
 
         /// <summary>Asks the user for folders. It returns an empty list when the user cancels. The window sets it.</summary>
         public Func<Task<IReadOnlyList<string>>>? PickFolders { get; set; }
@@ -107,6 +111,21 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public ICommand FindByFolderCommand => _findByFolderCommand;
         public ICommand FindByFileCommand => _findByFileCommand;
+
+        /// <summary>Stops the search for an application by window, folder or file. Nothing was changed by it.</summary>
+        public ICommand CancelLookupCommand => _cancelLookupCommand;
+
+        /// <summary>True while the search for an application by window, folder or file runs.</summary>
+        public bool IsLookingUp => _isLookingUp;
+
+        /// <summary>
+        ///     Ends the wait for the search for an application. The other commands work again at once, and the
+        ///     result of the search is dropped.
+        /// </summary>
+        public void CancelLookup()
+        {
+            _lookupCancellation?.Cancel();
+        }
 
         /// <summary>Writes a batch file with the uninstall command of each target application. It runs nothing.</summary>
         public ICommand ExportBatchScriptCommand => _exportBatchScriptCommand;
@@ -160,6 +179,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private void SetLookingUp(bool value)
         {
             _isLookingUp = value;
+            OnPropertyChanged(nameof(IsLookingUp));
             RaiseActionCommands();
         }
 
@@ -210,12 +230,20 @@ namespace BCU.AvaloniaUI.ViewModels
             if (!CanFind || paths == null || paths.Count == 0) return;
 
             var culture = CultureInfo.CurrentCulture;
+            var cancellation = new CancellationTokenSource();
+            _lookupCancellation = cancellation;
             SetLookingUp(true);
             StatusText = Strings.Lookup_Searching;
             LookupResult result;
             try
             {
-                result = await _actions!.FindApplicationsAsync(paths, CancellationToken.None);
+                // A service that does not end at a cancel must not keep the window, so the wait ends here too
+                result = await _actions!.FindApplicationsAsync(paths, cancellation.Token).WaitAsync(cancellation.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                StatusText = Strings.Lookup_Cancelled;
+                return;
             }
             catch (Exception ex)
             {
@@ -224,6 +252,8 @@ namespace BCU.AvaloniaUI.ViewModels
             }
             finally
             {
+                if (ReferenceEquals(_lookupCancellation, cancellation)) _lookupCancellation = null;
+                cancellation.Dispose();
                 SetLookingUp(false);
             }
 
@@ -253,17 +283,43 @@ namespace BCU.AvaloniaUI.ViewModels
             if (applications.Count == 0) return;
 
             var culture = CultureInfo.CurrentCulture;
-            string? file;
+
+            // The check comes before the question for a file: a script with no command is not offered
+            ScriptCheck check;
             try
             {
-                file = await PickScriptFile(kind);
+                check = _actions.CheckScript(applications, kind);
             }
             catch (Exception ex)
             {
                 StatusText = string.Format(culture, Strings.Export_Failed, ex.Message);
                 return;
             }
-            if (string.IsNullOrWhiteSpace(file)) return;
+            if (!check.Possible)
+            {
+                StatusText = string.Format(culture, Strings.Export_Failed, check.Problem);
+                return;
+            }
+
+            // What the script will have and that it is only written, before the save dialog opens
+            StatusText = string.Format(culture,
+                kind == ScriptKind.StoreAppRemove ? Strings.Script_AboutStore : Strings.Script_AboutBatch, check.Count);
+
+            string? file;
+            try
+            {
+                file = await PickScriptFile(kind, check.Count);
+            }
+            catch (Exception ex)
+            {
+                StatusText = string.Format(culture, Strings.Export_Failed, ex.Message);
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(file))
+            {
+                StatusText = Strings.Script_Cancelled;
+                return;
+            }
 
             ExportResult result;
             try

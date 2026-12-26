@@ -791,7 +791,44 @@ namespace BCU.AvaloniaUI.ViewModels
         }
 
         public bool CanRemoveLeftovers =>
-            !_isLeftoverPreview && SelectedLeftoverCount > 0 && (!NeedsLowConfidenceConfirmation || _lowConfidenceConfirmed);
+            !_isLeftoverPreview && SelectedLeftoverCount > 0 && (!NeedsLowConfidenceConfirmation || _lowConfidenceConfirmed) &&
+            (!NeedsInstalledConfirmation || _installedConfirmed);
+
+        private bool _installedConfirmed;
+        private string _installedNames = string.Empty;
+
+        /// <summary>The applications of the checked items of an uninstall by hand, in the order of their names.</summary>
+        private string CheckedInstalledNames()
+        {
+            if (!_isManual) return string.Empty;
+            return string.Join(", ", _leftoverItems.Where(x => x.IsChecked && x.CanSelect)
+                .Select(x => x.Item.Application)
+                .Where(x => !string.IsNullOrEmpty(x))
+                .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase));
+        }
+
+        /// <summary>
+        ///     True in an uninstall by hand while an item is checked: the items belong to applications that are
+        ///     still installed, so the removal needs one more confirmation that names them.
+        /// </summary>
+        public bool NeedsInstalledConfirmation => _isManual && !_isLeftoverPreview && SelectedLeftoverCount > 0;
+
+        public string InstalledConfirmText => string.Format(CultureInfo.CurrentCulture, Strings.Manual_ConfirmInstalled, _installedNames);
+
+        /// <summary>
+        ///     The user confirmed the removal of items of the named applications, which are still installed. A
+        ///     change of the applications of the checked items clears it.
+        /// </summary>
+        public bool InstalledConfirmed
+        {
+            get => _installedConfirmed;
+            set
+            {
+                if (value && !NeedsInstalledConfirmation) value = false;
+                if (SetProperty(ref _installedConfirmed, value)) _removeLeftoversCommand.RaiseCanExecuteChanged();
+            }
+        }
 
         /// <summary>The items follow a simulation. They are shown and none can be selected or deleted.</summary>
         public bool IsLeftoverPreview
@@ -1197,7 +1234,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 ? (scan.IsPreview ? Strings.Manual_PreviewNote : Strings.Manual_Warning)
                 : (scan.IsPreview ? Strings.Leftovers_PreviewNote : string.Empty));
             ProgressText = string.Empty;
-            SelectLeftovers(scan.IsPreview ? null : DefaultSelectionLevel);
+            // After an uninstall the likely leftovers are checked. In an uninstall by hand the application is still
+            // installed, so nothing is checked and the user checks each item.
+            SelectLeftovers(scan.IsPreview || _isManual ? null : DefaultSelectionLevel);
             Step = FlowStep.Leftovers;
         }
 
@@ -1245,6 +1284,15 @@ namespace BCU.AvaloniaUI.ViewModels
                 OnPropertyChanged(nameof(NeedsLowConfidenceConfirmation));
                 OnPropertyChanged(nameof(LowConfidenceConfirmText));
             }
+            var installedNames = CheckedInstalledNames();
+            if (!string.Equals(installedNames, _installedNames, StringComparison.Ordinal))
+            {
+                _installedNames = installedNames;
+                _installedConfirmed = false;
+            }
+            OnPropertyChanged(nameof(InstalledConfirmed));
+            OnPropertyChanged(nameof(NeedsInstalledConfirmation));
+            OnPropertyChanged(nameof(InstalledConfirmText));
             OnPropertyChanged(nameof(SelectedLeftoverCount));
             OnPropertyChanged(nameof(LeftoverSelectionText));
             OnPropertyChanged(nameof(RemoveLeftoversText));

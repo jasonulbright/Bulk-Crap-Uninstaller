@@ -1492,6 +1492,36 @@
     <value>PowerShell script</value>
   </data>
   <data name="Manual_Intro" xml:space="preserve">
-    <value>These items belong to the applications that you selected. The items with the confidence Good and Very good are selected. A protected item is never deleted.</value>
+    <value>These items belong to the applications that you selected. No item is selected at the start. Select each item that you want to delete. A protected item is never deleted.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Stop the search</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Stop the search for the application. Key: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>The search for the application was stopped. Nothing was found and nothing changed.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Still installed: {0}. I want to delete the selected items.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>The batch script will have the uninstall commands of {0} applications. This program writes the file and does not run it.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>The PowerShell script will have the remove commands of {0} Store apps. This program writes the file and does not run it.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Save a batch uninstall script with {0} commands (this program does not run it)</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Save a PowerShell remove script with {0} commands (this program does not run it)</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>A command has a character that code page {0} of the command prompt does not have. The script was not written.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>No file was selected. No script was written.</value>
   </data>
 </root>
