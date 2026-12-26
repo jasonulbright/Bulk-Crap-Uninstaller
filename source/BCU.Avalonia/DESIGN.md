@@ -42,17 +42,17 @@ Rules:
 
 The workflow of the `frontend-design` skill applies to every change of this window. The skill in `doc/design/skill/` is its Avalonia implementation layer.
 
-Baseline items that are not yet at the stock value in the code are tracked in section 8. The layout of the group headers (slim, letter only) is queued as Q-2: the current layout stays until the queue is reviewed after the baseline.
+Baseline items that are not yet at the stock value in the code are tracked in section 8. The post-baseline queue was reviewed on 2026-12-26: Q-1 is satisfied by the baseline, Q-2 and Q-3 are accepted as deviations D-1 and D-2, Q-4 is closed because no owner instruction exists, and Q-5 is accepted (see the queue).
 
 ### Earlier items recorded as owner rules
 
 | Earlier item | Record | Exact dated owner quote? | Status |
 |---|---|---|---|
-| Rows and bars are closed rounded rectangles; no left-edge color strips; no open-sided bars | Vault session note, 2026-12-24, "Owner rule for the Avalonia design (W-32)" (agent paraphrase) | No | Withdrawn as a rule. In the post-baseline feedback queue. |
-| Corner radius 6 | Mockup value, matched in PR 177 (agent record) | No | Withdrawn. Baseline 4. |
-| Control height 36 | Mockup value, matched in PR 177 (agent record) | No | Withdrawn. Baseline 32. |
-| Fixed accent `#0078D4` | `DESIGN.md` at PR 179 (agent record) | No | Withdrawn. Baseline: system accent. |
-| Slim letter group headers, no counts | Recorded as part of the approved mockup (agent record) | No | Withdrawn as a rule. In the post-baseline feedback queue. |
+| Rows and bars are closed rounded rectangles; no left-edge color strips; no open-sided bars | Vault session note, 2026-12-24, "Owner rule for the Avalonia design (W-32)" (agent paraphrase) | No (the exact quote is in Q-1) | Withdrawn as a rule. Reviewed as Q-1: the baseline satisfies the quote. |
+| Corner radius 6 | Mockup value, matched in PR 177 (agent record) | No (the sign-off quote is in Q-3) | Withdrawn as a baseline value. Accepted as deviation D-2: the Comfortable density level. |
+| Control height 36 | Mockup value, matched in PR 177 (agent record) | No (the sign-off quote is in Q-3) | Withdrawn as a baseline value. Accepted as deviation D-2: the Comfortable density level. |
+| Fixed accent `#0078D4` | `DESIGN.md` at PR 179 (agent record) | No | Withdrawn. Q-4 is closed: no owner instruction exists. Baseline: system accent. |
+| Slim letter group headers, no counts | Recorded as part of the approved mockup (agent record) | No (the exact quotes are in Q-2) | Withdrawn as a rule. Accepted as deviation D-1. |
 | Certificate state as a text badge | Mockup intent (agent record) | No | Kept as an accessibility requirement: a state is never shown by color alone (WCAG 1.4.1). |
 | Light and dark with Mica | Mockup approved by the owner, 2026-12-24 and 2026-12-25 (agent record) | No exact quote | Kept: light and dark themes with Mica are stock Windows 11. |
 
@@ -60,7 +60,8 @@ Baseline items that are not yet at the stock value in the code are tracked in se
 
 | Id | Deviation | Dated owner quote | Date | Status |
 |---|---|---|---|---|
-| (none) | No deviation is accepted. Every value is the baseline. | | | |
+| D-1 (Q-2) | Group headers of the list are slim (24 high), show the letter only, and show no count. The stock baseline has no slim, letter-only group header, so this is a deviation. | "what value do these letter rows provide? are they in the og current ui?" then "slimmer only. no one cares about letter count." | 2026-12-24 | Accepted. In the code now (`TextBlock.groupHeader`, `Themes/Fluent2/Controls/Surfaces.axaml`). It stays when the density level changes. |
+| D-2 (Q-3) | Corner radius 6 and control height 36 are accepted values of the signed-off mockup. They are the Comfortable density level (control 36, row 44, control radius 6). The default level is Standard (the stock baseline). | "i'll sign off on that" (the final mockup, which used corner radius 6 and control height 36) | 2026-12-24 | Accepted. Built as a density level by Q-5 (PR "Add a density setting"). The owner can choose the default level after seeing it. See Q-5. |
 
 ### Post-baseline feedback queue
 
@@ -68,15 +69,27 @@ Reviewed only after the stock baseline is finished on every view and meets the t
 
 | Id | Feedback, as recorded | Date recorded | Source | Status |
 |---|---|---|---|---|
-| Q-1 | "no left-edge color strips and no open-sided bars; rows are fully enclosed rounded rectangles in the Fluent style" (agent paraphrase in the vault session note; not an exact owner quote) | 2026-12-24 | Vault `raw/sessions/2026-12/2026-12-24/2026-12-24-bulk-crap-uninstaller-final-merge.md` | queued |
-| Q-2 | Slim letter group headers, no counts (agent record of the approved mockup) | 2026-12-24 | `doc/design/avalonia-main-window/README.md` | queued |
-| Q-3 | Corner radius 6 and control height 36, the values of the mockup (agent record) | 2026-12-25 | `doc/design/avalonia-main-window/README.md` | queued |
-| Q-4 | One fixed accent color, not the accent color of Windows (agent record) | 2026-12-25 | `doc/design/avalonia-main-window/README.md` | queued |
-| Q-5 | Owner, 2026-12-26 13:46 ET: a request for a display scaling slider with density effects, so that the user can run the default density or a leaner, slimmer UI. Accepted by the owner, 2026-12-26 13:47 ET: "Yeah do that please." | 2026-12-26 | Owner, chat | queued |
+| Q-1 | Owner, 2026-12-24, about the left-edge color strip of a row: "this is banned. this is not avalonia. their bars function like windows and run as fully enclosed rounded corner rectangles. not heavy paranthesis left side and bars that run to infinity with no right side ending line. avalonia has standard border drawings for rows that look windows 11 native etc." | 2026-12-24 | Owner, chat | Closed 2026-12-26 as satisfied by the baseline. No deviation. See the decision below. |
+| Q-2 | Owner, 2026-12-24: "what value do these letter rows provide? are they in the og current ui?" then "slimmer only. no one cares about letter count." | 2026-12-24 | Owner, chat | Accepted 2026-12-26 as D-1. |
+| Q-3 | Owner, 2026-12-24, about the final mockup (corner radius 6, control height 36): "i'll sign off on that" | 2026-12-24 | Owner, chat | Accepted 2026-12-26 as D-2, as the Comfortable density level (Q-5). |
+| Q-4 | One fixed accent color `#0078D4`, not the accent color of Windows. The entry was an agent record of the mockup. No owner message asks for a fixed accent. | 2026-12-25 (agent record) | `doc/design/avalonia-main-window/README.md` | Closed 2026-12-26: no owner instruction exists. The stock system accent stays. Not built, and not a deviation. See the decision below. |
+| Q-5 | Owner, 2026-12-26 13:46 ET: a request for a display scaling slider with density effects, so that the user can run the default density or a leaner, slimmer UI. Accepted by the owner, 2026-12-26 13:47 ET: "Yeah do that please." | 2026-12-26 | Owner, chat | Accepted. Built in the pull request "Add a density setting". See "Q-5 approach and status". |
 
-#### Q-5 proposed approach
+#### Review of Q-1 to Q-4 (2026-12-26)
 
-Recorded with Q-5. It is not applied during the baseline.
+Q-1. The quote bans two shapes: a "heavy" left-side mark that looks like a parenthesis, and bars that run on with no right end. The strip of the mockup was `box-shadow: inset 3px 0 0` in the color of the certificate state. It ran along the full height of the row, followed the corner radius of the row, and had no counterpart on the right side (mockup commit `319edaa8` removed it). The owner also names the positive target: "avalonia has standard border drawings for rows that look windows 11 native". The baseline has these facts, which a read of the theme files shows (`Themes/Fluent2/Controls/ListBox.axaml`, `Surfaces.axaml`):
+
+- A row is a fully enclosed rounded rectangle (radius on all four corners, a 1 px outline that is transparent at rest). `Border.bar` is a rounded rectangle too. No style uses a one-sided `BorderThickness`.
+- The only mark on the left edge is the stock WinUI selection indicator: 3 x 16, radius 1.5, in the middle of the row height (16 of 40, so 40% of the height), shown only on the selected row, with the fill as the second sign. It is not a strip that runs along the row, it carries no certificate state, and it does not look like a parenthesis. It is the standard Windows 11 drawing that the quote asks for.
+- No bar runs open-ended: the size map bar is a rounded bar with all four sides.
+
+Decision: the stock pill does not violate the quote, so the selected row does not change to an accent outline. Q-1 is closed as satisfied. If the owner sees the pill and wants the accent outline instead, that is a new instruction and starts a new queue item.
+
+Q-4. The vault records a fixed accent only as an agent record of the mockup. No message of the owner asks for it. Q-4 is therefore not owner feedback and cannot be a deviation. It is closed with the reason "no owner instruction exists; stock system accent stays". Nothing is built. The accent follows the accent color of Windows. The Windows accent setting is not changed by this work.
+
+#### Q-5 approach and status
+
+Recorded with Q-5. Status 2026-12-26: accepted, the review of the queue is done, and the build is in the pull request "Add a density setting".
 
 - A user-facing density setting in discrete steps, such as Comfortable, Standard (stock baseline, the default), and Compact. Use steps instead of a continuous slider, because Fluent uses a 4 px grid and in-between values give fractional, misaligned layout.
 - Compact follows WinUI's official Compact density (about 24 px control height). Avalonia FluentTheme supports `DensityStyle="Compact"`.
@@ -103,7 +116,7 @@ Recorded with Q-5. It is not applied during the baseline.
 | Hidden regions | The command bar, the settings pane and the status bar can be hidden. The list card and the details pane take the room. |
 | Message bar | While the status bar is hidden, a status text that reports a failure shows in a `Border.infoBar.critical` in the place of the status bar: the text (live region, assertive) and a subtle icon button "Close the message". It goes away with the next status text, when the user closes it, or when the status bar shows again. A text `StatusAnnouncer` with no opacity and no hit test keeps the status text in the accessible tree as a polite live region while the status bar is hidden. It is empty while the message bar shows, so a failure is announced one time. |
 | Row | 40 high, radius 4, no space between rows. The item of the list box is the row. At rest it has no fill and no outline. |
-| Group header | Current layout from the mockup: slim, letter only, Regular weight, no count. It takes no focus and no pointer input. This is queued as Q-2, not a baseline rule and not an owner rule. Keep the current layout until the queue is reviewed after the baseline. |
+| Group header | Slim (24 high), letter only, Regular weight, no count. It takes no focus and no pointer input. This is the accepted deviation D-1 (Q-2). |
 | List dialog | The Columns dialog and the Advanced filter dialog are a `Border.dialog` over the smoke layer, as the flow dialog: the window below is disabled, Tab stays in the dialog, the buttons are 96 wide or more, one is the accent button (Apply), and Cancel is the last button and has the focus when the dialog opens. Escape cancels. The focus returns to the control that opened the dialog. Columns: one `Border.row.static` for each column with a check box, the buttons Move up and Move down, and a width box of 96. Advanced filter: one `Border.card.inner` for each filter with its name, its kind (include or exclude) and one `Border.row.static` for each condition; 900 wide at most. A message of a file is a `Border.infoBar`. |
 | Flow dialog | `Border.dialog`: radius 8, shadow, padding 24, 900 wide at most, over the smoke layer on the whole window. The notes scroll and leave 120 or more to the list. The buttons stay in view, are 96 wide or more, and one is the accent button. An item of a plan or a result list is a `Border.row.static`. A group of options is a `Border.card.inner`. |
 | Command dialog | `Border.dialog.tool`: the dialog of one command (Modify, MsiExec, properties, the list of windows, help, about), over the same smoke layer. A confirmation and the about page are 548 wide at most. A dialog with a list has the class `wide` and the size of the flow dialog. The command dialog and the flow dialog are never open together. |
