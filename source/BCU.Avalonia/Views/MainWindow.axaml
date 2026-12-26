@@ -1231,7 +1231,7 @@
                                         <TextBlock Text="{Binding ConfidenceText}" />
                                       </Border>
                                     </Grid>
-                                    <Border Classes="selectionIndicator" AutomationProperties.AccessibilityView="Raw" />
+                                    <Border Classes="selectionIndicator" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
                                   </Panel>
                                 </Border>
                               </DataTemplate>
