@@ -21,7 +21,7 @@ namespace BCU.AvaloniaUI.Themes
         /// <summary>True while the application shows the contrast theme.</summary>
         public static bool IsContrast(Application app)
         {
-            return Equals(app.RequestedThemeVariant?.Key, Fluent2HighContrast.Variant.Key);
+            return Fluent2HighContrast.IsContrastVariant(app.RequestedThemeVariant);
         }
 
         /// <summary>

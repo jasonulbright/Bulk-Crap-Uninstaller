@@ -21,8 +21,24 @@ public sealed record SystemPalette(
 /// </summary>
 public static class Fluent2HighContrast
 {
-    /// <summary>The variant of the contrast theme. It takes each value that it does not set from dark or from light.</summary>
-    public static ThemeVariant Variant { get; private set; } = new("HighContrast", ThemeVariant.Dark);
+    /// <summary>The key of the variant of a dark contrast theme.</summary>
+    public const string DarkKey = "HighContrastDark";
+
+    /// <summary>The key of the variant of a light contrast theme.</summary>
+    public const string LightKey = "HighContrastLight";
+
+    /// <summary>
+    ///     The variant of the contrast theme. It takes each value that it does not set from dark or from light.
+    ///     A dark and a light contrast theme have different keys: a variant object with the key of the variant that
+    ///     is on would keep its base variant, and a change from a dark to a light contrast theme would not reach the controls.
+    /// </summary>
+    public static ThemeVariant Variant { get; private set; } = new(DarkKey, ThemeVariant.Dark);
+
+    /// <summary>True when the variant is the variant of a contrast theme, dark or light.</summary>
+    public static bool IsContrastVariant(ThemeVariant? variant)
+    {
+        return variant != null && (Equals(variant.Key, DarkKey) || Equals(variant.Key, LightKey));
+    }
 
     // The brushes of Palette.axaml, by the system color that each takes.
     private static readonly Dictionary<string, string[]> Map = new()
@@ -77,10 +93,24 @@ public static class Fluent2HighContrast
 
         // A light contrast theme takes the other values from the light variant, a dark one from the dark variant.
         var isDark = Luminance(palette.Window) < 0.5;
-        var variant = new ThemeVariant("HighContrast", isDark ? ThemeVariant.Dark : ThemeVariant.Light);
+        var variant = new ThemeVariant(isDark ? DarkKey : LightKey, isDark ? ThemeVariant.Dark : ThemeVariant.Light);
         app.Resources.ThemeDictionaries.Remove(Variant);
         Variant = variant;
         app.Resources.ThemeDictionaries[variant] = dictionary;
+    }
+
+    /// <summary>
+    ///     Makes the brushes of the palette and sets the contrast variant, also while a contrast theme is on already.
+    ///     A palette of the same darkness reuses the variant, so the variant goes through the other base variant
+    ///     first and the controls read the new brushes.
+    /// </summary>
+    public static void Activate(Application app, SystemPalette palette)
+    {
+        var before = app.RequestedThemeVariant;
+        Apply(app, palette);
+        if (before != null && Equals(before.Key, Variant.Key))
+            app.RequestedThemeVariant = Equals(Variant.InheritVariant, ThemeVariant.Dark) ? ThemeVariant.Light : ThemeVariant.Dark;
+        app.RequestedThemeVariant = Variant;
     }
 
     /// <summary>
@@ -96,8 +126,7 @@ public static class Fluent2HighContrast
         {
             if (values.ContrastPreference == ColorContrastPreference.High)
             {
-                Apply(app, ReadSystemPalette());
-                app.RequestedThemeVariant = Variant;
+                Activate(app, ReadSystemPalette());
             }
             else
             {

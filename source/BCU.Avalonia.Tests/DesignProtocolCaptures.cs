@@ -442,8 +442,7 @@ namespace BCU.AvaloniaUI.Tests
             if (theme.StartsWith("hc-", StringComparison.Ordinal))
             {
                 // The method of the skill for a test: the colors of the contrast theme are given, not read from Windows
-                Fluent2HighContrast.Apply(app, ContrastPalette(theme));
-                app.RequestedThemeVariant = Fluent2HighContrast.Variant;
+                Fluent2HighContrast.Activate(app, ContrastPalette(theme));
             }
             else
             {

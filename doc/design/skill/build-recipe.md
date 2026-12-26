@@ -441,9 +441,10 @@ The order has a function. `Expander.axaml` is after `ToggleButton.axaml` because
 
 ## 7. High contrast
 
-`FluentTheme` accepts the variants light and dark only. `Fluent2HighContrast` makes a third variant named `HighContrast`. The variant takes each resource that it does not define from dark or from light, by the brightness of the `Window` color. Then:
+`FluentTheme` accepts the variants light and dark only. `Fluent2HighContrast` makes a third variant, `HighContrastDark` or `HighContrastLight`, by the brightness of the `Window` color. The two keys differ on purpose: a variant object with the key of the variant that is on keeps its old base variant, and a change from a dark to a light contrast theme while the application runs would not reach the controls. The variant takes each resource that it does not define from dark or from light, by the same brightness. Then:
 - `ReadSystemPalette` reads the eight colors of the contrast theme with `GetSysColor`.
 - `Apply` makes one brush per token and puts the dictionary in `Application.Resources.ThemeDictionaries`.
+- `Activate` calls `Apply` and sets `RequestedThemeVariant`. A palette of the same darkness as the one that is on goes through the other base variant first, so the controls read the new brushes.
 - `Follow` reads `PlatformSettings.GetColorValues().ContrastPreference`, sets `RequestedThemeVariant`, and does this again on `ColorValuesChanged` (the user changes the theme while the application runs).
 
 The map in the file must have each key of `Palette.axaml`. When you add a token to the palette, add it to the map in the same change. A token that is not in the map keeps its dark or light value in a contrast theme, and that is a defect.
@@ -472,8 +473,14 @@ public sealed record SystemPalette(
 /// </summary>
 public static class Fluent2HighContrast
 {
+    public const string DarkKey = "HighContrastDark";
+    public const string LightKey = "HighContrastLight";
+
     /// <summary>The variant of the contrast theme. It takes each value that it does not set from dark or from light.</summary>
-    public static ThemeVariant Variant { get; private set; } = new("HighContrast", ThemeVariant.Dark);
+    public static ThemeVariant Variant { get; private set; } = new(DarkKey, ThemeVariant.Dark);
+
+    public static bool IsContrastVariant(ThemeVariant? variant) =>
+        variant != null && (Equals(variant.Key, DarkKey) || Equals(variant.Key, LightKey));
 
     // The brushes of Palette.axaml, by the system color that each takes.
     private static readonly Dictionary<string, string[]> Map = new()
@@ -528,10 +535,19 @@ public static class Fluent2HighContrast
 
         // A light contrast theme takes the other values from the light variant, a dark one from the dark variant.
         var isDark = Luminance(palette.Window) < 0.5;
-        var variant = new ThemeVariant("HighContrast", isDark ? ThemeVariant.Dark : ThemeVariant.Light);
+        var variant = new ThemeVariant(isDark ? DarkKey : LightKey, isDark ? ThemeVariant.Dark : ThemeVariant.Light);
         app.Resources.ThemeDictionaries.Remove(Variant);
         Variant = variant;
         app.Resources.ThemeDictionaries[variant] = dictionary;
+    }
+
+    public static void Activate(Application app, SystemPalette palette)
+    {
+        var before = app.RequestedThemeVariant;
+        Apply(app, palette);
+        if (before != null && Equals(before.Key, Variant.Key))
+            app.RequestedThemeVariant = Equals(Variant.InheritVariant, ThemeVariant.Dark) ? ThemeVariant.Light : ThemeVariant.Dark;
+        app.RequestedThemeVariant = Variant;
     }
 
     /// <summary>
@@ -547,8 +563,7 @@ public static class Fluent2HighContrast
         {
             if (values.ContrastPreference == ColorContrastPreference.High)
             {
-                Apply(app, ReadSystemPalette());
-                app.RequestedThemeVariant = Variant;
+                Activate(app, ReadSystemPalette());
             }
             else
             {
@@ -697,7 +712,7 @@ public static class Fluent2Backdrop
         void Update() => window.Classes.Set(
             "mica",
             window.ActualTransparencyLevel == WindowTransparencyLevel.Mica
-            && window.ActualThemeVariant != Fluent2HighContrast.Variant);
+            && !Fluent2HighContrast.IsContrastVariant(window.ActualThemeVariant));
 
         window.PropertyChanged += (_, e) =>
         {

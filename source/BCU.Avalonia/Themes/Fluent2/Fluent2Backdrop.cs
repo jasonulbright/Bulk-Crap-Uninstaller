@@ -17,7 +17,7 @@ public static class Fluent2Backdrop
         void Update() => window.Classes.Set(
             "mica",
             window.ActualTransparencyLevel == WindowTransparencyLevel.Mica
-            && window.ActualThemeVariant != Fluent2HighContrast.Variant);
+            && !Fluent2HighContrast.IsContrastVariant(window.ActualThemeVariant));
 
         window.PropertyChanged += (_, e) =>
         {

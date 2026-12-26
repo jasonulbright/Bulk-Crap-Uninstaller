@@ -118,7 +118,7 @@ static (Bitmap? image, string values) RenderState(Func<Control> create, string s
 Rules for the state sheet:
 - Do not load `Motion.axaml`. A transition makes the measured brush a value between two states.
 - For a part in a popup (the list of a combo box), set `IsDropDownOpen = true`, run the jobs, and read the part from `comboBox.GetTemplateChildren()`. For an item, use `ContainerFromIndex`.
-- For high contrast, call `Fluent2HighContrast.Apply(app, palette)` with a fixed test palette and set `RequestedThemeVariant` to `Fluent2HighContrast.Variant`. Use one dark and one light test palette. Do not read the palette of the test machine.
+- For high contrast, call `Fluent2HighContrast.Activate(app, palette)` with a fixed test palette. Use one dark and one light test palette, and run both in one test (dark, then light) to prove that the change reaches the controls while the window is open. Do not read the palette of the test machine.
 - Compare the measured values with the card. A value that is not in the card is a finding.
 
 Reference values of this skill for the light theme (measured with the files of this skill):
