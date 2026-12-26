@@ -583,6 +583,15 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Select {0}.
+        /// </summary>
+        public static string List_SelectRowNamed {
+            get {
+                return ResourceManager.GetString("List_SelectRowNamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Appearance.
         /// </summary>
         public static string Pane_Appearance {
@@ -705,6 +714,15 @@ namespace BCU.AvaloniaUI.Properties {
         public static string Status_Selected {
             get {
                 return ResourceManager.GetString("Status_Selected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Helper files are missing next to the program: {0}. The applications of the sources that use them are not listed. Publish the program again as README.md describes.
+        /// </summary>
+        public static string Status_HelpersMissing {
+            get {
+                return ResourceManager.GetString("Status_HelpersMissing", resourceCulture);
             }
         }
         

@@ -70,7 +70,8 @@ namespace BCU.AvaloniaUI
                     window.Title = string.Format(CultureInfo.CurrentCulture, Strings.App_TitleDemo, Strings.App_Title);
                 desktop.MainWindow = window;
                 // The window is gone: the process must end too, also when the message loop or a thread waits
-                window.Closed += (_, _) => ShutdownGuard.ForProcess(0).Start();
+                window.ClosingGuardFactory = busy => ShutdownGuard.ForProcess(0, ShutdownGuard.ClosingGrace, busy);
+                window.Closed += (_, _) => ShutdownGuard.ForProcess(0, ShutdownGuard.DefaultGrace, () => window.IsWorkRunning).Start();
                 _ = viewModel.ReloadAsync();
             }
 

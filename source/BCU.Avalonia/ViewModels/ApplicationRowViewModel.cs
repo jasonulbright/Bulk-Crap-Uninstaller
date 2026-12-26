@@ -147,6 +147,12 @@ namespace BCU.AvaloniaUI.ViewModels
                 Array.ConvertAll(lines, x => string.Format(CultureInfo.CurrentCulture, Strings.Details_CopyLine, x.Item1, x.Item2)));
         }
 
+        /// <summary>
+        ///     The name of the check box of the row. It comes from the name of the application, which never changes,
+        ///     so the binding raises no change event for a screen reader.
+        /// </summary>
+        public string SelectName => string.Format(CultureInfo.CurrentCulture, Strings.List_SelectRowNamed, Name);
+
         public override string AccessibleName => string.Join(", ", Name, CertificateText, Publisher, Version, Size);
 
         private static string YesNo(bool value) => value ? Strings.Value_Yes : Strings.Value_No;

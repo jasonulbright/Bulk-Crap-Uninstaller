@@ -321,6 +321,23 @@ namespace BCU.AvaloniaUI.Views
             }, DispatcherPriority.Background);
         }
 
+        /// <summary>
+        ///     True while an uninstall, the removal of leftovers, a restore point, a command or the run of a setup
+        ///     program that this window started is in progress. The shutdown guard ends nothing while it is true.
+        /// </summary>
+        internal bool IsWorkRunning => _viewModel != null && (_viewModel.Flow.IsBusy || _viewModel.Dialog.IsBusy);
+
+        /// <summary>
+        ///     Makes the guard that starts at the first request to close the window. The application sets it. A test
+        ///     window has none, so a test never ends its own process.
+        /// </summary>
+        internal Func<Func<bool>, ShutdownGuard>? ClosingGuardFactory { get; set; }
+
+        private ShutdownGuard? _closingGuard;
+
+        /// <summary>The guard of the first close request, or null before that request or when the window has no factory.</summary>
+        internal ShutdownGuard? ClosingGuard => _closingGuard;
+
         private void OnClosing(object? sender, WindowClosingEventArgs e)
         {
             // Closing the window ends the process. An uninstall that is cut off half way leaves no result to show,
@@ -344,6 +361,15 @@ namespace BCU.AvaloniaUI.Views
             _viewModel?.CancelLookup();
             _viewModel?.CancelLoad();
             SaveWindowState();
+
+            // The window closes now. Closing the window ends the process, but with a UI Automation client attached
+            // the UI thread can stall before the Closed event, and the guard that starts there never runs. This
+            // guard starts at the request, with a longer time, and it waits while work runs (IsWorkRunning).
+            if (!e.Cancel && _closingGuard == null && ClosingGuardFactory != null)
+            {
+                _closingGuard = ClosingGuardFactory(() => IsWorkRunning);
+                _closingGuard.Start();
+            }
         }
 
         /// <summary>The size of the window while it was not maximized. A maximized window reports the size of the screen.</summary>

@@ -19,8 +19,15 @@
 		<Nullable>enable</Nullable>
 		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 
-		<!-- Not part of a release yet: the solution publish and publish.bat skip this project. -->
-		<IsPublishable>false</IsPublishable>
+		<!--
+			publish.bat and the solution publish of the release workflow skip this project (the property
+			AvaloniaAppOutputType above keeps its output type out of the text search of publish.bat). Publish it
+			with its own command, which README.md gives: the helper programs are published into the same folder
+			by the target PublishHelperPrograms below.
+			A publish with no runtime identifier, such as the solution publish of the release workflow, publishes
+			nothing for this project. The command of the README gives -r.
+		-->
+		<IsPublishable Condition="'$(RuntimeIdentifier)' == ''">false</IsPublishable>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -36,6 +43,24 @@
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
 		<!-- The uninstall service uses the target, wait and leftover guard code of the console program. -->
 		<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!--
+			The programs that the engine factories start. The engine looks for them next to the program, so a
+			published folder without them lists fewer applications. ReferenceOutputAssembly is false because no
+			code is shared with them: the references only make the build and the restore reach them.
+			HelperPrograms.cs and a test keep this list equal to the list of files that the engine looks for.
+		-->
+		<ProjectReference Include="..\ScriptHelper\ScriptHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+		<ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+		<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+		<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+		<ProjectReference Include="..\WinUpdateHelper\WinUpdateHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+		<ProjectReference Include="..\UninstallerAutomatizer\UninstallerAutomatizer.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+		<ProjectReference Include="..\UniversalUninstaller\UniversalUninstaller.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+		<!-- Its own folder and its own target framework (see WingetHelper.csproj). It publishes into the subfolder WingetHelper. -->
+		<ProjectReference Include="..\WingetHelper\WingetHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -69,4 +94,17 @@
 			<LastGenOutput>Strings.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
 	</ItemGroup>
+
+	<!--
+		dotnet publish of this project publishes the helper programs into the same folder, with the same
+		runtime identifier and self-contained setting, as publish.bat does for the Windows Forms release.
+		WingetHelper.csproj appends its own subfolder to the publish folder.
+	-->
+	<Target Name="PublishHelperPrograms" AfterTargets="Publish" Condition="'$(IsPublishable)' != 'false' and '$(NoBuild)' != 'true' and '$(PublishHelpers)' != 'false'">
+		<ItemGroup>
+			<_HelperProject Include="@(ProjectReference)" Condition="'%(ProjectReference.ReferenceOutputAssembly)' == 'false'" />
+		</ItemGroup>
+		<MSBuild Projects="@(_HelperProject)" Targets="Publish" BuildInParallel="false"
+		         Properties="PublishDir=$(PublishDir);PublishProtocol=FileSystem;_IsPublishing=true" />
+	</Target>
 </Project>

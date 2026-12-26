@@ -14,16 +14,35 @@ namespace BCU.AvaloniaUI.Services
         /// <summary>The time that the normal end has before the guard ends the process.</summary>
         public static readonly TimeSpan DefaultGrace = TimeSpan.FromSeconds(3);
 
+        /// <summary>
+        ///     The time for the normal end when the guard starts at the first request to close the window. The close
+        ///     itself and the work after it take part of this time, so it is longer than <see cref="DefaultGrace" />.
+        /// </summary>
+        public static readonly TimeSpan ClosingGrace = TimeSpan.FromSeconds(10);
+
+        /// <summary>How often a guard that waits for running work looks at it again.</summary>
+        public static readonly TimeSpan BusyPoll = TimeSpan.FromMilliseconds(250);
+
         private readonly TimeSpan _grace;
         private readonly Action _exit;
         private readonly Action _kill;
+        private readonly Func<bool>? _isBusy;
+        private readonly TimeSpan _busyPoll;
         private int _started;
 
         /// <param name="grace">The time for the normal end, and after it the time for <paramref name="exit" />.</param>
         /// <param name="exit">Ends the process in the normal way, with the exit handlers.</param>
         /// <param name="kill">Ends the process at once. It runs only when <paramref name="exit" /> does not return in time.</param>
-        public ShutdownGuard(TimeSpan grace, Action exit, Action kill)
+        /// <param name="isBusy">
+        ///     True while an uninstall, the removal of leftovers, a restore point or a command runs. The guard ends
+        ///     nothing while it is true: it waits, and it ends the process only after the work has finished. It is
+        ///     called on the thread of the guard, so it reads a state and starts nothing.
+        /// </param>
+        /// <param name="busyPoll">How often the guard calls <paramref name="isBusy" /> while it waits. The default is <see cref="BusyPoll" />.</param>
+        public ShutdownGuard(TimeSpan grace, Action exit, Action kill, Func<bool>? isBusy = null, TimeSpan? busyPoll = null)
         {
+            _isBusy = isBusy;
+            _busyPoll = busyPoll ?? BusyPoll;
             _grace = grace;
             _exit = exit ?? throw new ArgumentNullException(nameof(exit));
             _kill = kill ?? throw new ArgumentNullException(nameof(kill));
@@ -32,7 +51,13 @@ namespace BCU.AvaloniaUI.Services
         /// <summary>The guard of the application: <c>Environment.Exit</c>, and then the end of the process without exit handlers.</summary>
         public static ShutdownGuard ForProcess(int exitCode)
         {
-            return new ShutdownGuard(DefaultGrace, () => Environment.Exit(exitCode), () => System.Diagnostics.Process.GetCurrentProcess().Kill());
+            return ForProcess(exitCode, DefaultGrace, null);
+        }
+
+        /// <summary>The guard of the application with its own time and its own test for running work.</summary>
+        public static ShutdownGuard ForProcess(int exitCode, TimeSpan grace, Func<bool>? isBusy)
+        {
+            return new ShutdownGuard(grace, () => Environment.Exit(exitCode), () => System.Diagnostics.Process.GetCurrentProcess().Kill(), isBusy);
         }
 
         /// <summary>True after the first call of <see cref="Start" />.</summary>
@@ -51,14 +76,38 @@ namespace BCU.AvaloniaUI.Services
             return thread;
         }
 
+        private void WaitWhileBusy()
+        {
+            if (_isBusy == null) return;
+            while (IsBusy()) Thread.Sleep(_busyPoll);
+        }
+
+        private bool IsBusy()
+        {
+            try
+            {
+                return _isBusy!();
+            }
+            catch (Exception)
+            {
+                // A test that fails is a state that is not known. The guard then does not end a process that may work.
+                return true;
+            }
+        }
+
         private void Run()
         {
             Thread.Sleep(_grace);
+            WaitWhileBusy();
 
             // The exit can wait too, on an exit handler or on a foreground thread. It gets the same time.
             var exit = new Thread(() => _exit()) { IsBackground = true, Name = "Shutdown guard exit" };
             exit.Start();
-            if (!exit.Join(_grace)) _kill();
+            if (exit.Join(_grace)) return;
+
+            // Work can start between the request for the exit and the end of the wait
+            WaitWhileBusy();
+            _kill();
         }
     }
 }

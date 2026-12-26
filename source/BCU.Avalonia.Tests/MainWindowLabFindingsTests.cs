@@ -1,0 +1,134 @@
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using BCU.AvaloniaUI.Properties;
+using BCU.AvaloniaUI.Services;
+using BCU.AvaloniaUI.ViewModels;
+using BCU.AvaloniaUI.Views;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace BCU.AvaloniaUI.Tests
+{
+    public partial class MainWindowHeadlessTests
+    {
+        [TestMethod]
+        public Task The_first_close_request_starts_the_shutdown_guard()
+        {
+            return Run((window, viewModel) =>
+            {
+                Func<bool>? busy = null;
+                window.ClosingGuardFactory = isBusy =>
+                {
+                    busy = isBusy;
+                    // A long time: the test process must not end
+                    return new ShutdownGuard(TimeSpan.FromMinutes(5), () => { }, () => { }, isBusy);
+                };
+                Assert.IsNull(window.ClosingGuard);
+
+                window.Close();
+
+                Assert.IsNotNull(window.ClosingGuard);
+                Assert.IsTrue(window.ClosingGuard!.IsStarted);
+                Assert.IsNotNull(busy);
+                Assert.IsFalse(busy!(), "no work runs");
+            });
+        }
+
+        [TestMethod]
+        public Task A_window_without_a_guard_factory_closes_without_a_guard()
+        {
+            return Run((window, viewModel) =>
+            {
+                window.Close();
+
+                Assert.IsNull(window.ClosingGuard);
+            });
+        }
+
+        [TestMethod]
+        public Task A_close_request_during_an_uninstall_starts_no_guard_and_the_guard_test_sees_the_work()
+        {
+            var service = new FakeUninstallService { RunGate = new TaskCompletionSource<bool>() };
+            return RunWithService(service, (window, viewModel) =>
+            {
+                var started = 0;
+                window.ClosingGuardFactory = isBusy =>
+                {
+                    started++;
+                    return new ShutdownGuard(TimeSpan.FromMinutes(5), () => { }, () => { }, isBusy);
+                };
+                Assert.IsFalse(window.IsWorkRunning);
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                var run = viewModel.Flow.StartAsync();
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(window.IsWorkRunning, "the guard test must see a running uninstall");
+
+                window.Close();
+
+                Assert.AreEqual(0, started, "the first request only asks the uninstall to stop");
+                Assert.IsNull(window.ClosingGuard);
+                WaitFor(run);
+                Assert.IsFalse(window.IsWorkRunning);
+
+                // The next request closes the window and starts the guard
+                viewModel.Flow.Close();
+                window.Close();
+                Assert.AreEqual(1, started);
+                Assert.IsNotNull(window.ClosingGuard);
+            });
+        }
+
+        [TestMethod]
+        public Task The_check_boxes_of_the_rows_have_the_name_of_their_application()
+        {
+            return Run((window, viewModel) =>
+            {
+                var boxes = window.FindControl<ListBox>("ProgramList")!.GetVisualDescendants().OfType<CheckBox>().ToList();
+                Assert.IsTrue(boxes.Count > 5);
+                foreach (var box in boxes)
+                {
+                    var row = (ApplicationRowViewModel)box.DataContext!;
+                    Assert.AreEqual(string.Format(Strings.List_SelectRowNamed, row.Name), AutomationProperties.GetName(box));
+                }
+                Assert.AreEqual(boxes.Count, boxes.Select(x => AutomationProperties.GetName(x)).Distinct().Count());
+            });
+        }
+
+        [TestMethod]
+        public Task The_progress_bar_of_a_scan_keeps_its_name_while_the_status_changes()
+        {
+            return _session!.Dispatch(() =>
+            {
+                var source = new PendingSource();
+                var viewModel = new MainWindowViewModel(source);
+                _ = viewModel.ReloadAsync();
+                var window = new MainWindow { DataContext = viewModel };
+                window.Show();
+                try
+                {
+                    Dispatcher.UIThread.RunJobs();
+                    var bar = window.GetVisualDescendants().OfType<ProgressBar>().First(x => x.IsEffectivelyVisible);
+                    Assert.AreEqual(Strings.Status_Loading, AutomationProperties.GetName(bar));
+
+                    viewModel.ProgressInterval = TimeSpan.Zero;
+                    source.Progress!.Report("Scanning the registry");
+                    Thread.Sleep(100);
+                    Dispatcher.UIThread.RunJobs();
+
+                    Assert.AreEqual("Scanning the registry", viewModel.StatusText);
+                    Assert.AreEqual(Strings.Status_Loading, AutomationProperties.GetName(bar));
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }, CancellationToken.None);
+        }
+    }
+}
