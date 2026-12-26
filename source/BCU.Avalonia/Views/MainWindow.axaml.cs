@@ -65,6 +65,7 @@ namespace BCU.AvaloniaUI.Views
             // The command bar has more than five buttons, so it is one tab stop and the arrow keys move in it
             CommandBar.AddHandler(KeyDownEvent, OnCommandBarKey, RoutingStrategies.Bubble);
             CommandBar.AddHandler(GotFocusEvent, OnCommandBarFocus, RoutingStrategies.Bubble);
+            AddHandler(KeyDownEvent, OnTabKey, RoutingStrategies.Tunnel);
             // A focus change of the user while a scan runs is not undone when the scan ends
             AddHandler(GotFocusEvent, (_, e) =>
             {
@@ -171,6 +172,18 @@ namespace BCU.AvaloniaUI.Views
         }
 
         private static bool IsInFlyout(Visual visual) => visual.FindAncestorOfType<PopupRoot>() != null;
+
+        /// <summary>
+        ///     The button that the bar remembers can become disabled (Uninstall after the selection clears). Tab and
+        ///     Shift+Tab then go to the first button that takes the focus, not to a disabled one.
+        /// </summary>
+        private void OnTabKey(object? sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Tab) return;
+            if (KeyboardNavigation.GetTabOnceActiveElement(CommandBar) is not Control active) return;
+            if (active.IsEffectivelyVisible && active.IsEffectivelyEnabled && active.Focusable) return;
+            KeyboardNavigation.SetTabOnceActiveElement(CommandBar, CommandBarButtons().FirstOrDefault());
+        }
 
         /// <summary>The bar is one tab stop: Tab comes back to the button that had the focus last.</summary>
         private void OnCommandBarFocus(object? sender, GotFocusEventArgs e)

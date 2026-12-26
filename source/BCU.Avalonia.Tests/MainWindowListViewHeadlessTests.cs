@@ -309,6 +309,42 @@ namespace BCU.AvaloniaUI.Tests
             });
         }
 
+        [TestMethod]
+        public Task Tab_into_the_command_bar_lands_on_an_enabled_button_when_the_last_one_is_disabled()
+        {
+            return RunList(1440, 900, (window, viewModel, _) =>
+            {
+                var bar = window.FindControl<Grid>("CommandBar")!;
+                var remembered = window.FindControl<Button>("ExportButton")!;
+                var search = window.FindControl<TextBox>("SearchBox")!;
+
+                // A button of the bar has the focus last, then it becomes disabled (Uninstall after the selection clears)
+                remembered.Focus();
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreSame(remembered, FocusedIn(window));
+                remembered.IsEnabled = false;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsFalse(window.CommandBarButtons().Contains(remembered));
+
+                // Tab from the search box goes into the bar, on an enabled button
+                search.Focus();
+                Dispatcher.UIThread.RunJobs();
+                PressKey(window, PhysicalKey.Tab);
+                var focused = FocusedIn(window);
+                Assert.IsTrue(IsInside(bar, focused), "Tab does not reach the command bar: " + focused?.Name);
+                Assert.IsTrue(focused!.IsEffectivelyEnabled, "the focus is on a disabled button");
+                Assert.AreSame(window.CommandBarButtons().First(), focused, "the first enabled button takes the focus");
+
+                // Shift+Tab from the filter pane comes back to an enabled button too
+                window.FindControl<ToggleSwitch>("HideMicrosoftSwitch")!.Focus();
+                Dispatcher.UIThread.RunJobs();
+                PressKey(window, PhysicalKey.Tab, RawInputModifiers.Shift);
+                focused = FocusedIn(window);
+                Assert.IsTrue(IsInside(bar, focused), "Shift+Tab does not reach the command bar: " + focused?.Name);
+                Assert.IsTrue(focused!.IsEffectivelyEnabled);
+            });
+        }
+
         private static bool IsInside(Control container, Control? focused) =>
             focused != null && (ReferenceEquals(container, focused) || container.IsVisualAncestorOf(focused));
 
