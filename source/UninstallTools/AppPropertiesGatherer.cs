@@ -10,18 +10,15 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using BulkCrapUninstaller.Functions.Tools;
-using BulkCrapUninstaller.Properties;
 using Klocman.Extensions;
 using Klocman.IO;
 using Klocman.Localising;
-using UninstallTools;
 
-namespace BulkCrapUninstaller.Functions
+namespace UninstallTools
 {
     using SingleProperty = KeyValuePair<string, object>;
 
-    internal enum InfoType
+    public enum InfoType
     {
         Invalid = 0,
         Overview,
@@ -30,25 +27,55 @@ namespace BulkCrapUninstaller.Functions
         Registry
     }
 
-    internal static class AppPropertiesGatherer
+    /// <summary>
+    ///     The texts of a property table. The user interface supplies them, so that this assembly needs no
+    ///     resources of a user interface.
+    /// </summary>
+    public sealed class AppPropertiesText
     {
-        public static DataTable GetInfo(ApplicationUninstallerEntry entry, InfoType infoType)
+        /// <summary>Name of the first column.</summary>
+        public string Name { get; set; } = "Name";
+
+        /// <summary>Name of the second column.</summary>
+        public string Value { get; set; } = "Value";
+
+        /// <summary>Name of the row that holds an error text.</summary>
+        public string Error { get; set; } = "Error";
+
+        public string ErrorNoCertificate { get; set; } = string.Empty;
+        public string ErrorMissingUninstaller { get; set; } = string.Empty;
+        public string ErrorMsi { get; set; } = string.Empty;
+        public string ErrorDoesntExist { get; set; } = string.Empty;
+        public string ErrorMissingRegistry { get; set; } = string.Empty;
+
+        /// <summary>
+        ///     The shown name of a property of <see cref="CertificateProperties" />. The argument is the name of
+        ///     the property in the code.
+        /// </summary>
+        public Func<string, string> CertificatePropertyName { get; set; } = name => name;
+    }
+
+    public static class AppPropertiesGatherer
+    {
+        public static DataTable GetInfo(ApplicationUninstallerEntry entry, InfoType infoType, AppPropertiesText text)
         {
+            if (text == null) throw new ArgumentNullException(nameof(text));
+
             try
             {
                 switch (infoType)
                 {
                     case InfoType.Overview:
-                        return ExtractOverview(entry);
+                        return ExtractOverview(entry, text);
 
                     case InfoType.FileInfo:
-                        return ExtractFileInfo(entry);
+                        return ExtractFileInfo(entry, text);
 
                     case InfoType.Registry:
-                        return ExtractRegistryInfo(entry);
+                        return ExtractRegistryInfo(entry, text);
 
                     case InfoType.Certificate:
-                        return ExtractCertificateInfo(entry);
+                        return ExtractCertificateInfo(entry, text);
 
                     default:
                         throw new InvalidOperationException("Selected tab is invalid or not supported.");
@@ -56,7 +83,7 @@ namespace BulkCrapUninstaller.Functions
             }
             catch (Exception ex)
             {
-                return GetError(ex.Message);
+                return GetError(ex.Message, text);
             }
         }
 
@@ -72,12 +99,12 @@ namespace BulkCrapUninstaller.Functions
 
                 if (kvp.Value is DateTime time && time.IsDefault())
                     continue;
-                
+
                 if ((kvp.Value as Version)?.IsZeroOrNull() ?? false)
                     continue;
 
                 string result;
-                
+
                 if (kvp.Value is bool b)
                     result = b.ToYesNo();
                 else if (kvp.Value is Enum e)
@@ -92,66 +119,66 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        private static DataTable ExtractCertificateInfo(ApplicationUninstallerEntry tag)
+        private static DataTable ExtractCertificateInfo(ApplicationUninstallerEntry tag, AppPropertiesText text)
         {
             var cert = tag.GetCertificate();
 
             if (cert == null)
-                return GetError(Localisable.PropertiesWindow_Table_ErrorNoCertificate);
+                return GetError(text.ErrorNoCertificate, text);
 
-            var localizedCert = new LocalizedX509Certificate2(cert);
+            var localizedCert = new CertificateProperties(cert);
 
             // Extract required data
-            var lq = from property in typeof(LocalizedX509Certificate2).GetProperties()
-                     select new SingleProperty(property.GetLocalisedName(), property.GetValue(localizedCert, new object[] { }));
+            var lq = from property in typeof(CertificateProperties).GetProperties()
+                     select new SingleProperty(text.CertificatePropertyName(property.Name), property.GetValue(localizedCert, new object[] { }));
 
             // Create and return the table
-            var dt = GetCleanDataTable();
+            var dt = GetCleanDataTable(text);
             ConvertPropertiesIntoDataTable(lq.ToList(), dt);
             return dt;
         }
 
-        private static DataTable ExtractFileInfo(ApplicationUninstallerEntry tag)
+        private static DataTable ExtractFileInfo(ApplicationUninstallerEntry tag, AppPropertiesText text)
         {
             if (string.IsNullOrEmpty(tag.UninstallerFullFilename))
-                throw new InvalidOperationException(Localisable.PropertiesWindow_Table_ErrorMissingUninstaller);
+                throw new InvalidOperationException(text.ErrorMissingUninstaller);
 
             if (!File.Exists(tag.UninstallerFullFilename))
             {
                 if (tag.UninstallerKind == UninstallerType.Msiexec)
-                    throw new NotSupportedException(Localisable.PropertiesWindow_Table_ErrorMsi);
-                throw new IOException(Localisable.PropertiesWindow_Table_ErrorDoesntExist);
+                    throw new NotSupportedException(text.ErrorMsi);
+                throw new IOException(text.ErrorDoesntExist);
             }
-            
+
             var fi = AdvancedFileInfo.FromPath(tag.UninstallerFullFilename);
-            
+
             var lq = from property in typeof(AdvancedFileInfo).GetProperties()
                      select new SingleProperty(property.GetLocalisedName(), property.GetValue(fi, new object[] { }));
 
             // Create and return the table
-            var dt = GetCleanDataTable();
+            var dt = GetCleanDataTable(text);
             ConvertPropertiesIntoDataTable(lq, dt);
             return dt;
         }
 
-        private static DataTable ExtractOverview(ApplicationUninstallerEntry tag)
+        private static DataTable ExtractOverview(ApplicationUninstallerEntry tag, AppPropertiesText text)
         {
             var lq = from property in typeof(ApplicationUninstallerEntry).GetProperties()
                      select new SingleProperty(property.GetLocalisedName(), property.GetValue(tag, new object[] { }));
 
             // Create and return the table
-            var dt = GetCleanDataTable();
+            var dt = GetCleanDataTable(text);
             ConvertPropertiesIntoDataTable(lq, dt);
             return dt;
         }
 
-        private static DataTable ExtractRegistryInfo(ApplicationUninstallerEntry tag)
+        private static DataTable ExtractRegistryInfo(ApplicationUninstallerEntry tag, AppPropertiesText text)
         {
             if (!tag.IsRegistered)
-                throw new InvalidOperationException(Localisable.PropertiesWindow_Table_ErrorMissingRegistry);
+                throw new InvalidOperationException(text.ErrorMissingRegistry);
 
             var targetKey = tag.OpenRegKey();
-            var dt = GetCleanDataTable();
+            var dt = GetCleanDataTable(text);
 
             var valueNames = targetKey.GetValueNames();
             foreach (var valueName in valueNames)
@@ -163,22 +190,22 @@ namespace BulkCrapUninstaller.Functions
             return dt;
         }
 
-        private static DataTable GetCleanDataTable()
+        private static DataTable GetCleanDataTable(AppPropertiesText text)
         {
             var dt = new DataTable {Locale = CultureInfo.InvariantCulture};
-            dt.Columns.Add(Localisable.PropertiesWindow_Table_Name, typeof(string));
-            dt.Columns.Add(Localisable.PropertiesWindow_Table_Value, typeof(string));
+            dt.Columns.Add(text.Name, typeof(string));
+            dt.Columns.Add(text.Value, typeof(string));
             return dt;
         }
 
-        private static DataTable GetError(string message)
+        private static DataTable GetError(string message, AppPropertiesText text)
         {
-            return GetMessage(Localisable.PropertiesWindow_Table_Error, message);
+            return GetMessage(text.Error, message, text);
         }
 
-        private static DataTable GetMessage(string name, string message)
+        private static DataTable GetMessage(string name, string message, AppPropertiesText text)
         {
-            var dt = GetCleanDataTable();
+            var dt = GetCleanDataTable(text);
             dt.Rows.Add(name, message);
             return dt;
         }

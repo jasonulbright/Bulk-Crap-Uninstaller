@@ -22,7 +22,6 @@ using Klocman.Native;
 using Klocman.Tools;
 using UninstallTools;
 using UninstallTools.Factory;
-using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Uninstaller;
@@ -105,18 +104,7 @@ namespace BulkCrapUninstaller.Functions
         public static IEnumerable<ApplicationUninstallerEntry> GetApplicationsFromProcess(
             IEnumerable<ApplicationUninstallerEntry> allApplications, Process targetProcess)
         {
-            if (targetProcess == null) throw new ArgumentNullException(nameof(targetProcess));
-            if (targetProcess.MainModule?.FileName == null) throw new ArgumentException("MainModule is null");
-
-            var mainFilename = targetProcess.MainModule.FileName;
-            return from app in allApplications
-                   where
-                       (app.IsInstallLocationValid() &&
-                        mainFilename.Contains(app.InstallLocation, StringComparison.InvariantCultureIgnoreCase))
-                       ||
-                       (!string.IsNullOrEmpty(app.UninstallerLocation) &&
-                        mainFilename.Contains(app.UninstallerLocation, StringComparison.InvariantCultureIgnoreCase))
-                   select app;
+            return ApplicationLookup.GetApplicationsFromProcess(allApplications, targetProcess);
         }
 
         internal static bool CheckForRunningProcesses(string[] filters, bool doNotKillSteam, Form parentForm = null)
@@ -405,9 +393,7 @@ namespace BulkCrapUninstaller.Functions
         internal static List<ApplicationUninstallerEntry> GetEntriesThatProtectFolders(
             IEnumerable<ApplicationUninstallerEntry> allUninstallers, IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            var removedNow = new HashSet<ApplicationUninstallerEntry>(selectedUninstallers);
-            return allUninstallers.Where(y => y.IsStillPresent()
-                                              && !(string.IsNullOrEmpty(y.RegistryPath) && removedNow.Contains(y))).ToList();
+            return ApplicationLookup.GetEntriesThatProtectFolders(allUninstallers, selectedUninstallers);
         }
 
         /// <summary>
@@ -579,27 +565,9 @@ namespace BulkCrapUninstaller.Functions
             {
                 _lockApplication(true);
 
-                var results = selectedUninstallers.Take(2).ToList();
-
-                if (results.Count != 1)
-                {
-                    MessageBoxes.CanSelectOnlyOneItemInfo();
+                var problem = SingleEntryActions.CheckMsi(selectedUninstallers, _settings.AdvancedDisableProtection, out var selected);
+                if (ShowSingleEntryProblem(problem, selected))
                     return;
-                }
-
-                var selected = results.First();
-
-                if (!_settings.AdvancedDisableProtection && selected.IsProtected)
-                {
-                    MessageBoxes.ProtectedItemError(selected.DisplayName);
-                    return;
-                }
-
-                if (selected.BundleProviderKey.IsEmpty())
-                {
-                    MessageBoxes.UninstallMsiGuidMissing();
-                    return;
-                }
 
                 if (!CheckForRunningProcessesBeforeUninstall(new[] { selected }, true))
                     return;
@@ -792,93 +760,47 @@ namespace BulkCrapUninstaller.Functions
         public static ICollection<ApplicationUninstallerEntry> GetApplicationsFromDirectories(
             IEnumerable<ApplicationUninstallerEntry> allUninstallers, ICollection<DirectoryInfo> results)
         {
-            var output = new List<ApplicationUninstallerEntry>();
-            var processed = new List<DirectoryInfo>();
-            foreach (var dir in results.Distinct(PathTools.PathsEqual).OrderBy(x => x.FullName))
-            {
-                if (processed.Any(x => x.FullName.Contains(dir.FullName, StringComparison.InvariantCultureIgnoreCase)))
-                    continue;
-
-                processed.Add(dir);
-            }
-
-            var exceptions = allUninstallers.Where(x => x.InstallLocation != null).ToList();
-
-            var infoAdder = new InfoAdderManager();
-            foreach (var dir in processed)
-            {
-                var items = FindEntriesForDirectory(exceptions, dir.FullName);
-
-                if (items.Count > 0)
-                {
-                    output.AddRange(items);
-                    continue;
-                }
-
-                var res = DirectoryFactory.TryCreateFromDirectory(dir, exceptions).ToList();
-                if (res.Count == 0)
-                {
-                    MessageBox.Show(
-                        string.Format(Localisable.Uninstaller_GetApplicationsFromDirectories_NothingFound_Message,
-                            dir.FullName), Localisable.Uninstaller_GetApplicationsFromDirectories_NothingFound_Title,
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    continue;
-                }
-
-                foreach (var result in res)
-                {
-                    infoAdder.AddMissingInformation(result);
-                    output.Add(result);
-                }
-            }
-
-            return output;
+            return ApplicationLookup.GetApplicationsFromDirectories(allUninstallers, results, dir =>
+                MessageBox.Show(
+                    string.Format(Localisable.Uninstaller_GetApplicationsFromDirectories_NothingFound_Message,
+                        dir.FullName), Localisable.Uninstaller_GetApplicationsFromDirectories_NothingFound_Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning));
         }
 
         /// <summary>
-        /// Find the listed applications that a directory belongs to. Only whole path segments match.
-        /// Applications installed in the directory or below it are returned first. If there are none, the directory can be
-        /// a subfolder of an application (for example "bin\64bit"), and the application with the closest install location is returned.
-        /// A drive root matches nothing. An install location counts as containing the directory only if it is the folder of
-        /// that application alone: not a system or shared folder, and not a folder that holds other listed applications.
+        /// Find the listed applications that a directory belongs to. See <see cref="ApplicationLookup.FindEntriesForDirectory" />.
         /// </summary>
         internal static List<ApplicationUninstallerEntry> FindEntriesForDirectory(
             IEnumerable<ApplicationUninstallerEntry> entries, string directory)
         {
-            if (!PathTools.IsUsableInstallLocation(directory))
-                return new List<ApplicationUninstallerEntry>();
-
-            var candidates = entries.Where(x => PathTools.IsUsableInstallLocation(x.InstallLocation)).ToList();
-
-            var inside = candidates
-                .Where(x => PathTools.SubPathIsInsideBasePath(directory, x.InstallLocation, true, true))
-                .ToList();
-            if (inside.Count > 0)
-                return inside;
-
-            // The install location must be a folder of that application alone. A system folder, a shared folder
-            // or a folder that holds other listed applications says nothing about which application owns the directory.
-            var containing = candidates
-                .Where(x => PathTools.IsPathInsideInstallLocation(x.InstallLocation, directory) && IsOwnFolderOfEntry(x, candidates))
-                .ToList();
-            if (containing.Count <= 1)
-                return containing;
-
-            var closest = containing.Max(x => PathTools.NormalizePath(x.InstallLocation).Length);
-            return containing.Where(x => PathTools.NormalizePath(x.InstallLocation).Length == closest).ToList();
+            return ApplicationLookup.FindEntriesForDirectory(entries, directory);
         }
 
-        private static bool IsOwnFolderOfEntry(ApplicationUninstallerEntry entry, IEnumerable<ApplicationUninstallerEntry> allEntries)
+        /// <summary>
+        ///     Shows the message of a problem that <see cref="SingleEntryActions" /> found.
+        /// </summary>
+        /// <returns>True when there is a problem, so the action must not start.</returns>
+        private static bool ShowSingleEntryProblem(SingleEntryActionProblem problem, ApplicationUninstallerEntry selected)
         {
-            if (!entry.IsInstallLocationValid()
-                || !Directory.Exists(entry.InstallLocation)
-                || UninstallToolsGlobalConfig.IsSystemDirectory(entry.InstallLocation)
-                || entry.GetInstallLocationTrust() == InstallLocationTrust.None)
-                return false;
-
-            // The remembered trust knows the other entries only after a leftover scan, so check for a container here too
-            return !allEntries.Any(x => !ReferenceEquals(x, entry)
-                                        && PathTools.SubPathIsInsideBasePath(entry.InstallLocation, x.InstallLocation, true, false));
+            switch (problem)
+            {
+                case SingleEntryActionProblem.None:
+                    return false;
+                case SingleEntryActionProblem.NotSingleEntry:
+                    MessageBoxes.CanSelectOnlyOneItemInfo();
+                    return true;
+                case SingleEntryActionProblem.ProtectedEntry:
+                    MessageBoxes.ProtectedItemError(selected.DisplayName);
+                    return true;
+                case SingleEntryActionProblem.ModifyCommandMissing:
+                    MessageBoxes.ModifyCommandMissing();
+                    return true;
+                case SingleEntryActionProblem.MsiGuidMissing:
+                    MessageBoxes.UninstallMsiGuidMissing();
+                    return true;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(problem), problem, null);
+            }
         }
 
         public void Modify(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
@@ -890,27 +812,9 @@ namespace BulkCrapUninstaller.Functions
             {
                 _lockApplication(true);
 
-                var results = selectedUninstallers.Take(2).ToList();
-
-                if (results.Count != 1)
-                {
-                    MessageBoxes.CanSelectOnlyOneItemInfo();
+                var problem = SingleEntryActions.CheckModify(selectedUninstallers, _settings.AdvancedDisableProtection, out var selected);
+                if (ShowSingleEntryProblem(problem, selected))
                     return;
-                }
-
-                var selected = results.First();
-
-                if (!_settings.AdvancedDisableProtection && selected.IsProtected)
-                {
-                    MessageBoxes.ProtectedItemError(selected.DisplayName);
-                    return;
-                }
-
-                if (string.IsNullOrEmpty(selected.ModifyPath))
-                {
-                    MessageBoxes.ModifyCommandMissing();
-                    return;
-                }
 
                 if (!CheckForRunningProcessesBeforeUninstall(new[] { selected }, true))
                     return;

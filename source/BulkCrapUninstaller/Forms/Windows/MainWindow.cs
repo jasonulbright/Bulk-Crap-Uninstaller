@@ -1799,12 +1799,7 @@ namespace BulkCrapUninstaller.Forms
                 {
                     try
                     {
-                        File.WriteAllLines(d.FileName,
-                            new[] { "@echo off", "echo BCU Generated batch uninstall script" }.Concat(
-                            _listView.SelectedUninstallers
-                                .Select(x => x.QuietUninstallPossible ? x.QuietUninstallString : x.UninstallString)
-                                .Where(x => !string.IsNullOrEmpty(x))
-                            ).Concat(new[] { "pause", "exit" }).ToArray());
+                        File.WriteAllLines(d.FileName, UninstallScriptExport.ToBatchUninstallScript(_listView.SelectedUninstallers));
                     }
                     catch (SystemException ex)
                     {
