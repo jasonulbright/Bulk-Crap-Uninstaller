@@ -95,7 +95,7 @@ Recorded with Q-5. It is not applied during the baseline.
 | Command bar | 48 high. The commands are subtle buttons (no outline at rest). One primary button (accent) at the right edge: Uninstall. The commands that are used less are in the menu of the "More commands" button (`Button.subtle.icon` with a flyout). A command of the context menu of the list is also in the command bar, in that menu or in the details pane. While a search for an application by window, folder or file runs, the command bar shows the subtle button "Stop the search"; Escape does the same. |
 | Body | Three regions: filter pane 256, list card (free width), details pane 320. |
 | Details pane | The values (name, badges, rows of values) are in a scroll area (`DetailsView`). The actions of the application (Copy details, Open install folder, Open registry key, Open website) and the Uninstall button are below the scroll area, in a block that does not scroll, so an action is never cut by the edge of the scroll area and stays reachable at 1040 x 560 and at 150%. `Details_actions_are_reachable_for_each_size_and_scale` measures it. The scroll area takes the keyboard focus (Tab, with the focus outline of the skill, and the name "Application details"), and Page up, Page down, Home, End and the arrow keys scroll it, so a keyboard user reaches the last values at 1040 x 560 and 150%. Enter on Copy details replaces the text on the clipboard with the details text of the application, as the button says, and does nothing else. |
-| Filter pane | Each setting is a row of height 32: the label takes the free width and has one line, and the switch is at the right edge. All switches are in one column. A label has one line and a tooltip, and it is short, because the state text "On" or "Off" after the track takes part of the width. A combo box has its label above it and takes the width of the pane. The scroll bar is in the padding of the card, not over the switches. |
+| Filter pane | Each setting is a row of minimum height 32: the label takes the free width and the switch is at the right edge. The switch shows the state text "On" or "Off" after the track, so the label has the 172 less the gap of 12 and the width of the state text. A label has two lines at most (class `label wrap`), then an ellipsis, and a tooltip with the whole text; the row grows to 40 for two lines. All switches are in one column, with the track and the state text at the same place in each row. A combo box has its label above it and takes the width of the pane. The scroll bar is in the padding of the card, not over the switches. |
 | Status bar | 32 high. |
 | List card | It holds the quick filter chips, the view bar, the bar of an active advanced filter, the column names and the rows. |
 | View bar | One line below the chips: the label "View", the view box (240 wide at most), and two subtle icon buttons at the right edge: Advanced filter and List options. List options opens a menu with the commands Columns, Advanced filter and Open uninstall list, and four check items: Check boxes, Command bar, Settings pane, Status bar. The view bar is in the list card, so it stays when the settings pane is hidden. |
@@ -249,51 +249,72 @@ Checklist for a change:
 5. Each view is checked at 1040 x 560 and 1440 x 900, at 100%, 125%, 150% and 200%, in light, dark and high contrast.
 6. Each screenshot matches the baseline in section 2, plus each accepted deviation.
 
-## 8. Code values that still deviate from the baseline (defects to fix)
+## 8. Code values that deviated from the baseline (fixed)
 
-The code on `feature/avalonia-ui` still has the withdrawn values. Each item below is a defect to fix, not a decision. Paths are relative to `source/BCU.Avalonia/` unless they start with `source/`.
+Each item below was a defect of the code on `feature/avalonia-ui`: a withdrawn value in place of the baseline. Each one is fixed; the Status column gives the commit. Paths are relative to `source/BCU.Avalonia/` unless they start with `source/`. The column "File and line" and the column "Current value" give the state before the fix.
 
-| # | File and line | Current value | Baseline value |
-|---|---|---|---|
-| 1 | `Themes/Fluent2/Metrics.axaml:6` | Comment: "Owner values that differ from Fluent 2: ControlHeight 36 ... ControlCornerRadius 6" | Comment: baseline values |
-| 2 | `Themes/Fluent2/Metrics.axaml:36` | `ControlCornerRadius` 6 | 4 |
-| 3 | `Themes/Fluent2/Metrics.axaml:41` | `ChipCornerRadius` 18 | 16 (half of the control height 32) |
-| 4 | `Themes/Fluent2/Metrics.axaml:44` | `CheckBoxMinHeight` 36 | 32 |
-| 5 | `Themes/Fluent2/Metrics.axaml:48` | `ControlHeight` 36 | 32 |
-| 6 | `Themes/Fluent2/Metrics.axaml:50` | `MenuItemHeight` 36 | 32 (`MenuFlyoutThemeMinHeight`) |
-| 7 | `Themes/Fluent2/Metrics.axaml:63` | `RowGap` 0,2 (4 between rows) | 0 (no space between rows) |
-| 8 | `Themes/DesignTokens.axaml` | No `Thickness` resources for view margins (`MarginTopSM`, `MarginTopMD`, `MarginTopXL`, `PadSM`, `PadMD`, `PadLG`, `MarginRegionLeft`, `PadTopLGSM`) | Add these keys to `Themes/DesignTokens.axaml` (the file for tokens of this application), with the values in `doc/design/skill/build-recipe.md`, section Metrics |
-| 9 | `Themes/Fluent2/Palette.axaml:36-38` (light) | Accent fill `#0078D4`, `#E60078D4`, `#006CBE` (PR 190 changed the pressed fill from `#CC0078D4` to `#006CBE`) | `SystemAccentColorDark1`, the same at 90%, the same at 80% |
-| 10 | `Themes/Fluent2/Palette.axaml:40` (light) | `AccentStrokeColorOnSelectionBrush` `#0078D4` | `SystemAccentColorDark1` |
-| 11 | `Themes/Fluent2/Palette.axaml:60` (light) | `SystemFillColorAttentionBrush` `#0078D4` | `SystemAccentColor` |
-| 12 | `Themes/Fluent2/Palette.axaml:90` (light) | Focused text box bottom edge `#0078D4` | `SystemAccentColorDark1` |
-| 13 | `Themes/Fluent2/Palette.axaml:125-127` (dark) | Accent fill `#0078D4`, `#E60078D4`, `#CC0078D4` | `SystemAccentColorLight2`, the same at 90%, the same at 80% |
-| 14 | `Themes/Fluent2/Palette.axaml:129` (dark) | `AccentStrokeColorOnSelectionBrush` `#0078D4` | `SystemAccentColorLight2` |
-| 15 | `Themes/Fluent2/Palette.axaml:105-106` (dark) | Text on accent `#FFFFFF`, `#FFFFFF` (PR 190 changed the secondary from `#B3FFFFFF` to `#FFFFFF`) | `#000000`, `#80000000` (WinUI 3 dark) |
-| 16 | `Themes/Fluent2/Palette.axaml:178` (dark) | Focused text box bottom edge `#0078D4` | `SystemAccentColorLight2` |
-| 17 | `App.axaml:21` | Comment: "The accent color is fixed in Palette.axaml." | Comment: the accent is the system accent |
-| 18 | `Themes/Fluent2/Controls/ListBox.axaml:31-49` | Selected row: accent outline on all four sides | Selected row: fill and the accent selection indicator on the left edge |
-| 19 | `Themes/Fluent2/Controls/ComboBox.axaml:102-115` | Selected item: accent outline on all sides | Selected item: fill and the accent selection indicator on the left edge |
-| 20 | `Themes/Fluent2/Controls/Surfaces.axaml:34-37` and `58-61` | `Border.row.selected` and `Border.row.static.selected`: accent outline | Fill and the accent selection indicator on the left edge; `Border.row.static.selected` also sets `BorderBrush` to `SubtleFillColorTransparentBrush` (no card outline when selected). The pill has the left margin -13 so that it sits on the row edge |
-| 21 | `Themes/Fluent2/Controls/Surfaces.axaml:5-9` | `Border.bar`: outline on all sides | No outline of its own (stock Windows 11 command bar) |
-| 22 | `Themes/Fluent2/Controls/ToggleButton.axaml:66-68` | Chip focus outline radii 21 and 19 (chip radius 18) | 19 and 17 (chip radius 16) |
-| 23 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:148` | Test name `Corner_radius_is_6_for_a_control_and_8_for_an_overlay` | Name with 4 |
-| 24 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:152` | Asserts `ControlCornerRadius` "6" | "4" |
-| 25 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:180` | Asserts `ControlHeight` 36 | 32 |
-| 26 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:272-275` | Test `Accent_color_is_fixed_in_both_themes` asserts `#0078D4` | Assert that the accent brushes follow the system accent |
-| 27 | `source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:500` | Asserts `row.CornerRadius.TopLeft` 6 | 4 |
-| 28 | `Themes/Fluent2/Palette.axaml:17` (light) | `TextOnAccentFillColorSecondaryBrush` `#FFFFFF` (PR 190) | `#B3FFFFFF` (WinUI 3 light) |
-| 29 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:256-269` | Test `Accent_pressed_state_has_the_contrast_of_text_and_fill` requires the PR 190 pressed colors (O-32) | Assert the stock pressed accent: accent at 80%, and secondary text `#B3FFFFFF` in light and `#80000000` in dark |
-| 30 | `source/BCU.Avalonia.Tests/Fluent2ThemeHeadlessTests.cs:303,306` | Asserts the combo box height 36 and `CornerRadius(6)` | 32 and 4 |
-| 31 | `source/BCU.Avalonia.Tests/Fluent2ThemeHeadlessTests.cs:364,367` | Selected row: asserts the accent `BorderBrush` and `CornerRadius(6)` | Assert the fill and the visible selection indicator (no outline); radius 4 |
-| 32 | `source/BCU.Avalonia.Tests/MainWindowHeadlessTests.cs:92,96` | Asserts the row and the `PART_ContentPresenter` radius 6 | 4 |
-| 33 | `source/BCU.Avalonia.Tests/MainWindowListViewHeadlessTests.cs:557,669` | Asserts the row radius 6 | 4 |
-| 34 | `source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:360` | Asserts a row height of 36 or more | 32 or more (`ControlHeight`) |
-| 35 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:237-238,265-266` | The accent contrast tests parse hex values of the accent brushes from `Palette.axaml` | Resolve the `SystemAccent*` keys with a known test accent (set the shades of one accent in the test), then compute the ratios |
-| 36 | `Themes/Fluent2/Palette.axaml:15,104,149` | Fixed accent-derived values: `AccentTextFillColorPrimaryBrush` `#005FB8` (light) and `#60CDFF` (dark), `SystemFillColorAttentionBrush` `#60CDFF` (dark) | `SystemAccentColorDark2` (light text), `SystemAccentColorLight3` (dark text), `SystemAccentColorLight2` (dark attention) |
-| 37 | `Themes/AppStyles.axaml:77-78` | `Border.sizeBar`: an accent outline and an accent fill | Reviewed against stock: not stock. The stock accent bar (the progress bar indicator) is an accent fill with no outline of its own. Fix: the fill is `AccentFillColorDefaultBrush` (the system accent), and the outline shows only on a pointer-over or selected row in a contrast theme, where the fill of the bar equals the fill of the row |
-| 38 | `Themes/Fluent2/Controls/ToggleSwitch.axaml:10-15,111-115` and `source/BCU.Avalonia.Tests/Fluent2ThemeHeadlessTests.cs:246-249` | `OnContent` and `OffContent` are null, the margin `0,0,-12,0` removes the column after the track, the class `stateText` is the opt-in, and the test asserts that there is no state text | Stock Windows 11 shows the text "On" or "Off" after the track: keep `OnContent` and `OffContent` of the template, remove the margin and the class `stateText`, give the focus adorner the margin `-3`, and assert the state text |
-| 39 | `Themes/Fluent2/Controls/Base.axaml:28,31` | Default focus adorner radii 9 and 7 (computed from radius 6) | 7 and 5 (control radius 4 plus 3 and plus 1). No test locks these radii (a search of `source/BCU.Avalonia.Tests` finds no assertion on them): add one |
-| 40 | `Themes/Fluent2/Controls/ToggleButton.axaml:86,91` | `ToggleButton.chip:checked` and `:checked:pointerover` have an accent outline | Stock: checked = accent fill (`AccentFillColorDefault`, `AccentFillColorSecondary` on pointer over), `TextOnAccentFillColorPrimary` text, no outline. The skill card and the Chip row of section 5 follow this |
+| # | File and line | Current value | Baseline value | Status |
+|---|---|---|---|---|
+| 1 | `Themes/Fluent2/Metrics.axaml:6` | Comment: "Owner values that differ from Fluent 2: ControlHeight 36 ... ControlCornerRadius 6" | Comment: baseline values | Fixed in 2efa88ef |
+| 2 | `Themes/Fluent2/Metrics.axaml:36` | `ControlCornerRadius` 6 | 4 | Fixed in 2efa88ef |
+| 3 | `Themes/Fluent2/Metrics.axaml:41` | `ChipCornerRadius` 18 | 16 (half of the control height 32) | Fixed in 2efa88ef |
+| 4 | `Themes/Fluent2/Metrics.axaml:44` | `CheckBoxMinHeight` 36 | 32 | Fixed in 2efa88ef |
+| 5 | `Themes/Fluent2/Metrics.axaml:48` | `ControlHeight` 36 | 32 | Fixed in 2efa88ef |
+| 6 | `Themes/Fluent2/Metrics.axaml:50` | `MenuItemHeight` 36 | 32 (`MenuFlyoutThemeMinHeight`) | Fixed in 2efa88ef |
+| 7 | `Themes/Fluent2/Metrics.axaml:63` | `RowGap` 0,2 (4 between rows) | 0 (no space between rows) | Fixed in 2efa88ef |
+| 8 | `Themes/DesignTokens.axaml` | No `Thickness` resources for view margins (`MarginTopSM`, `MarginTopMD`, `MarginTopXL`, `PadSM`, `PadMD`, `PadLG`, `MarginRegionLeft`, `PadTopLGSM`) | Add these keys to `Themes/DesignTokens.axaml` (the file for tokens of this application), with the values in `doc/design/skill/build-recipe.md`, section Metrics | Fixed in 2efa88ef |
+| 9 | `Themes/Fluent2/Palette.axaml:36-38` (light) | Accent fill `#0078D4`, `#E60078D4`, `#006CBE` (PR 190 changed the pressed fill from `#CC0078D4` to `#006CBE`) | `SystemAccentColorDark1`, the same at 90%, the same at 80% | Fixed in 97659a5d |
+| 10 | `Themes/Fluent2/Palette.axaml:40` (light) | `AccentStrokeColorOnSelectionBrush` `#0078D4` | `SystemAccentColorDark1` | Fixed in 97659a5d |
+| 11 | `Themes/Fluent2/Palette.axaml:60` (light) | `SystemFillColorAttentionBrush` `#0078D4` | `SystemAccentColor` | Fixed in 97659a5d |
+| 12 | `Themes/Fluent2/Palette.axaml:90` (light) | Focused text box bottom edge `#0078D4` | `SystemAccentColorDark1` | Fixed in 97659a5d |
+| 13 | `Themes/Fluent2/Palette.axaml:125-127` (dark) | Accent fill `#0078D4`, `#E60078D4`, `#CC0078D4` | `SystemAccentColorLight2`, the same at 90%, the same at 80% | Fixed in 97659a5d |
+| 14 | `Themes/Fluent2/Palette.axaml:129` (dark) | `AccentStrokeColorOnSelectionBrush` `#0078D4` | `SystemAccentColorLight2` | Fixed in 97659a5d |
+| 15 | `Themes/Fluent2/Palette.axaml:105-106` (dark) | Text on accent `#FFFFFF`, `#FFFFFF` (PR 190 changed the secondary from `#B3FFFFFF` to `#FFFFFF`) | `#000000`, `#80000000` (WinUI 3 dark) | Fixed in 97659a5d |
+| 16 | `Themes/Fluent2/Palette.axaml:178` (dark) | Focused text box bottom edge `#0078D4` | `SystemAccentColorLight2` | Fixed in 97659a5d |
+| 17 | `App.axaml:21` | Comment: "The accent color is fixed in Palette.axaml." | Comment: the accent is the system accent | Fixed in 97659a5d |
+| 18 | `Themes/Fluent2/Controls/ListBox.axaml:31-49` | Selected row: accent outline on all four sides | Selected row: fill and the accent selection indicator on the left edge | Fixed in c2f39f31 |
+| 19 | `Themes/Fluent2/Controls/ComboBox.axaml:102-115` | Selected item: accent outline on all sides | Selected item: fill and the accent selection indicator on the left edge | Fixed in c2f39f31 |
+| 20 | `Themes/Fluent2/Controls/Surfaces.axaml:34-37` and `58-61` | `Border.row.selected` and `Border.row.static.selected`: accent outline | Fill and the accent selection indicator on the left edge; `Border.row.static.selected` also sets `BorderBrush` to `SubtleFillColorTransparentBrush` (no card outline when selected). The pill has the left margin -13 so that it sits on the row edge | Fixed in c2f39f31 |
+| 21 | `Themes/Fluent2/Controls/Surfaces.axaml:5-9` | `Border.bar`: outline on all sides | No outline of its own (stock Windows 11 command bar) | Fixed in c2f39f31 |
+| 22 | `Themes/Fluent2/Controls/ToggleButton.axaml:66-68` | Chip focus outline radii 21 and 19 (chip radius 18) | 19 and 17 (chip radius 16) | Fixed in c2f39f31 |
+| 23 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:148` | Test name `Corner_radius_is_6_for_a_control_and_8_for_an_overlay` | Name with 4 | Fixed in 32f1f3d1 |
+| 24 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:152` | Asserts `ControlCornerRadius` "6" | "4" | Fixed in 32f1f3d1 |
+| 25 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:180` | Asserts `ControlHeight` 36 | 32 | Fixed in 32f1f3d1 |
+| 26 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:272-275` | Test `Accent_color_is_fixed_in_both_themes` asserts `#0078D4` | Assert that the accent brushes follow the system accent | Fixed in 32f1f3d1 |
+| 27 | `source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:500` | Asserts `row.CornerRadius.TopLeft` 6 | 4 | Fixed in 32f1f3d1 |
+| 28 | `Themes/Fluent2/Palette.axaml:17` (light) | `TextOnAccentFillColorSecondaryBrush` `#FFFFFF` (PR 190) | `#B3FFFFFF` (WinUI 3 light) | Fixed in 97659a5d |
+| 29 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:256-269` | Test `Accent_pressed_state_has_the_contrast_of_text_and_fill` requires the PR 190 pressed colors (O-32) | Assert the stock pressed accent: accent at 80%, and secondary text `#B3FFFFFF` in light and `#80000000` in dark | Fixed in 32f1f3d1 |
+| 30 | `source/BCU.Avalonia.Tests/Fluent2ThemeHeadlessTests.cs:303,306` | Asserts the combo box height 36 and `CornerRadius(6)` | 32 and 4 | Fixed in 32f1f3d1 |
+| 31 | `source/BCU.Avalonia.Tests/Fluent2ThemeHeadlessTests.cs:364,367` | Selected row: asserts the accent `BorderBrush` and `CornerRadius(6)` | Assert the fill and the visible selection indicator (no outline); radius 4 | Fixed in 32f1f3d1 |
+| 32 | `source/BCU.Avalonia.Tests/MainWindowHeadlessTests.cs:92,96` | Asserts the row and the `PART_ContentPresenter` radius 6 | 4 | Fixed in 32f1f3d1 |
+| 33 | `source/BCU.Avalonia.Tests/MainWindowListViewHeadlessTests.cs:557,669` | Asserts the row radius 6 | 4 | Fixed in 32f1f3d1 |
+| 34 | `source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:360` | Asserts a row height of 36 or more | 32 or more (`ControlHeight`) | Fixed in 32f1f3d1 |
+| 35 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:237-238,265-266` | The accent contrast tests parse hex values of the accent brushes from `Palette.axaml` | Resolve the `SystemAccent*` keys with a known test accent (set the shades of one accent in the test), then compute the ratios | Fixed in 32f1f3d1 |
+| 36 | `Themes/Fluent2/Palette.axaml:15,104,149` | Fixed accent-derived values: `AccentTextFillColorPrimaryBrush` `#005FB8` (light) and `#60CDFF` (dark), `SystemFillColorAttentionBrush` `#60CDFF` (dark) | `SystemAccentColorDark2` (light text), `SystemAccentColorLight3` (dark text), `SystemAccentColorLight2` (dark attention) | Fixed in 97659a5d |
+| 37 | `Themes/AppStyles.axaml:77-78` | `Border.sizeBar`: an accent outline and an accent fill | Reviewed against stock: not stock. The stock accent bar (the progress bar indicator) is an accent fill with no outline of its own. Fix: the fill is `AccentFillColorDefaultBrush` (the system accent), and the outline shows only on a pointer-over or selected row in a contrast theme, where the fill of the bar equals the fill of the row | Fixed in c2f39f31 |
+| 38 | `Themes/Fluent2/Controls/ToggleSwitch.axaml:10-15,111-115` and `source/BCU.Avalonia.Tests/Fluent2ThemeHeadlessTests.cs:246-249` | `OnContent` and `OffContent` are null, the margin `0,0,-12,0` removes the column after the track, the class `stateText` is the opt-in, and the test asserts that there is no state text | Stock Windows 11 shows the text "On" or "Off" after the track: keep `OnContent` and `OffContent` of the template, remove the margin and the class `stateText`, give the focus adorner the margin `-3`, and assert the state text | Fixed in 6ed0a3a4 (code), 32f1f3d1 (test) |
+| 39 | `Themes/Fluent2/Controls/Base.axaml:28,31` | Default focus adorner radii 9 and 7 (computed from radius 6) | 7 and 5 (control radius 4 plus 3 and plus 1). No test locks these radii (a search of `source/BCU.Avalonia.Tests` finds no assertion on them): add one | Fixed in c2f39f31 (code), 32f1f3d1 (test) |
+| 40 | `Themes/Fluent2/Controls/ToggleButton.axaml:86,91` | `ToggleButton.chip:checked` and `:checked:pointerover` have an accent outline | Stock: checked = accent fill (`AccentFillColorDefault`, `AccentFillColorSecondary` on pointer over), `TextOnAccentFillColorPrimary` text, no outline. The skill card and the Chip row of section 5 follow this | Fixed in c2f39f31 |
 
-`source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:501` ("no strip on the left") checks only that the left and right borders are equal. Review it when items 18 to 20 are fixed, because the stock selection indicator is on the left edge.
+`source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:501` ("no strip on the left") checks that the left and right borders of a static About row are equal. Reviewed after items 18 to 20: a static row at rest keeps a closed outline, and only a selected row shows the pill, so the check stays and its message says so. The pill itself is tested in `Selected_row_has_a_fill_and_the_accent_selection_indicator_on_the_left_edge`.
+
+## 9. Open observations (measured, 2026-12-26)
+
+These are measured numbers of the baseline. They are recorded and not changed here: a change of a rule needs an owner instruction (section 2). The accent keys of the palette are resolved in `DesignTokenTests` with a known accent: the Windows default accent (#0078D4, the fallback when no accent is read) with the Windows 11 shades, and a second accent (Violet, #744DA9). The shades of an accent other than the default are made in the test from its hue and saturation with the steps of lightness of the default accent. Windows makes its own shades, so the numbers of an accent other than the default show the trend, not the value of a given PC.
+
+| Pair | Windows default, light | Windows default, dark | Violet, light | Violet, dark | Rule |
+|---|---|---|---|---|---|
+| Text on the accent fill | 6.31 | 10.47 | 7.40 | 8.60 | 4.5 (test) |
+| Text on the hover fill (accent at 90%) | 5.23 | 8.82 | 5.92 | 7.36 | 4.5 (test) |
+| Primary text on the pressed fill (accent at 80%) | 4.32 | 7.34 | 4.70 | 6.15 | 3 (test); 4.5 not met in light, see 1 |
+| Secondary text on the pressed fill (stock `#B3FFFFFF` light, `#80000000` dark) | 2.95 | 3.00 | 3.21 | 2.81 | not met, see 1 |
+| Selection pill on the selected row | 5.63 | 5.93 | 6.61 | 4.88 | 3 (test) |
+| Selection pill on the card | 6.10 | 7.06 | 7.15 | 5.80 | 3 (test) |
+| Accent fill on the window | 5.68 | 8.12 | 6.67 | 6.67 | 3 (test) |
+
+In a contrast theme the pill and the text on the highlight are HighlightText on Highlight: 7.89:1 in Aquatic and 7.00:1 in Desert (test `Contrast_theme_gives_text_on_the_accent_and_the_selection_indicator_enough_contrast`).
+
+1. The stock pressed accent has less than 4.5:1 in light: the primary text is 4.32:1 on the Windows default accent, and the secondary text of the stock values is 2.95:1 (light) and 3.00:1 (dark) on it. PR 190 had changed these colors to reach 4.5:1 (open point O-32). The baseline uses the stock values, so this is open. A change needs an owner instruction.
+2. Accents that are light in Windows give less than the rules in light: with the derived shades, Gold has text on the accent 2.20:1, the pill on the selected row 1.97:1 and the accent text on a card 3.01:1, and Orange has 2.95:1, 2.64:1 and 3.95:1. Red, Green and Teal pass in light and dark; Gold and Orange pass in dark. The text on the accent and the pill follow the stock rule (white on `SystemAccentColorDark1`), so a user of such an accent gets the contrast that WinUI 3 gives. The tests cover the default accent and Violet. This is open.
+3. A bar (`Border.bar`) has no outline of its own, also in a contrast theme (stock Windows 11): in a contrast theme it is the window color on the window color, and only its commands show.
+4. The state text of the switches takes the gap of 12 and its own width from the 172 that a filter label had. The labels wrap to two lines at the minimum window width, and a switch row is 40 high for two lines. No label is cut in the capture tests of the 23 languages (section 7).
