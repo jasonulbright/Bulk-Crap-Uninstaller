@@ -77,7 +77,7 @@ Menu: control type Menu. Item: control type MenuItem. The name of an item is its
 
 ## Difference from the Avalonia default
 
-Avalonia default: menu radius 5, item with square corners and no margin, item padding 11,9,11,10 (the Fluent theme uses the narrow padding 11,4,11,5 for `MenuItem`), separator `#66000000`.
+Avalonia default: menu radius 5, item with square corners and no margin, item padding 11,4,11,7 (`MenuFlyoutItemThemePaddingNarrow`, the key that the `MenuItem` theme of 11.3.24 reads), separator `#66000000`.
 
 ## Use in a view
 

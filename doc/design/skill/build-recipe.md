@@ -57,7 +57,12 @@ The sequence is important:
 1. `Application.Resources` holds `Palette.axaml` and `Metrics.axaml`. Resources of the application come before the resources of `FluentTheme`, so `ControlCornerRadius` and the other keys of the Fluent theme get the values of this skill.
 2. `Application.Styles` holds `FluentTheme` first and `Fluent2.axaml` second. A later style wins.
 
-Replace `App` in each `avares://App/` with the assembly name of the application, here and in `Fluent2.axaml`. This is the only change that you make to a file of the theme.
+The assembly name of the application is in three places. Set each one:
+1. `Fluent2.axaml`: each `avares://App/` (16 lines). This is the only change that you make to a file of the theme.
+2. `App.axaml`: the two `ResourceInclude` lines and the `StyleInclude` line.
+3. `App.axaml.cs`: the second argument of `Fluent2Motion.Apply`. The example takes it from the assembly, so that it cannot be wrong.
+
+A wrong name in place 1 or 2 stops the application at start with a resource-not-found error. A wrong name in place 3 gives no error: the application has no motion.
 
 ```xml
 <!-- snippet: App.axaml -->
@@ -101,7 +106,7 @@ public partial class App : Application
         // Follows the contrast setting of Windows. The second argument gives the variant for the time when contrast is off:
         // ThemeVariant.Default follows the light or dark setting of Windows.
         Fluent2HighContrast.Follow(this, () => ThemeVariant.Default);
-        Fluent2Motion.Apply(this, "App");
+        Fluent2Motion.Apply(this, typeof(App).Assembly.GetName().Name!);
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow = new MainWindow();
@@ -387,7 +392,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
   <Thickness x:Key="StrokeFocus">2</Thickness>
   <Thickness x:Key="RowGap">0,2</Thickness>
 
-  <!-- Focus outline: 2 px outside the control and 1 px inside it. -->
+  <!-- Focus outline: an outer line of 2 px and an inner line of 1 px. Both are outside the control: the margin is -3. -->
   <Thickness x:Key="SystemControlFocusVisualMargin">-3</Thickness>
   <Thickness x:Key="SystemControlFocusVisualPrimaryThickness">2</Thickness>
   <Thickness x:Key="SystemControlFocusVisualSecondaryThickness">1</Thickness>
@@ -398,7 +403,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
 </ResourceDictionary>
 ```
 
-Five keys in this file are keys of the Fluent theme. They change the Fluent theme for each control, also for a control that has no card: `ControlCornerRadius`, `OverlayCornerRadius`, `ContentControlThemeFontFamily`, `ControlContentThemeFontSize`, and the focus keys `SystemControlFocusVisual*`. Three more change one template each: `CheckBoxMinHeight`, `TextControlPlaceholderOpacity`, `SliderTrackThemeHeight`. `ScrollBarSize` is in `Controls/ScrollBar.axaml`.
+These keys of the Fluent theme are in this file. They change the Fluent theme for each control, also for a control that has no card: `ControlCornerRadius`, `OverlayCornerRadius`, `ContentControlThemeFontFamily`, `ControlContentThemeFontSize`, and the focus keys `SystemControlFocusVisual*`. Three more change one template each: `CheckBoxMinHeight`, `TextControlPlaceholderOpacity`, `SliderTrackThemeHeight`. `ScrollBarSize` is in `Controls/ScrollBar.axaml`.
 
 ## 6. Fluent2.axaml
 
@@ -577,7 +582,7 @@ A window that sets its own `RequestedThemeVariant` does not follow the applicati
 <!-- file: Themes/Fluent2/Motion.axaml -->
 <!--
   State changes with motion. Fluent2Motion.Apply adds this file only when Windows shows animations.
-  Durations: 83 ms for a change of fill, 167 ms for a change of size or position.
+  Durations: 83 ms for a change of fill, 167 ms for a change of size or position, 250 ms for a dialog that opens.
   Curve: 0,0,0,1 (fast start, slow stop).
 -->
 <Styles xmlns="https://github.com/avaloniaui"
@@ -610,6 +615,22 @@ A window that sets its own `RequestedThemeVariant` does not follow the applicati
         <BrushTransition Property="Background" Duration="0:0:0.083" />
       </Transitions>
     </Setter>
+  </Style>
+  <!--
+    A dialog that opens: opacity from 0 to 1 in 250 ms.
+    The selector matches again each time IsVisible of the dialog changes to True, so the animation runs at each opening.
+  -->
+  <Style Selector="Border.dialog[IsVisible=True]">
+    <Style.Animations>
+      <Animation Duration="0:0:0.25" Easing="0,0,0,1">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
   </Style>
 </Styles>
 ```

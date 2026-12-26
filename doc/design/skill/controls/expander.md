@@ -15,7 +15,8 @@ Header: a card with an outline on all sides, the title on the left and a chevron
 | Property | Value |
 |---|---|
 | Header height | 48 |
-| Header padding | 16,0,0,0 (the value of the Fluent theme) |
+| Header padding | 16,0,0,0 (the value of the Fluent theme; Expander.axaml sets it again, because the `ToggleButton` style sets 12,0) |
+| Header text | Starts at the left, 16 from the outline; vertical centre |
 | Content padding | 16 |
 | Corner radius | 6; open: header 6,6,0,0 and content 0,0,6,6 |
 | Outline | 1 |
@@ -78,7 +79,7 @@ Avalonia default: header fill `#CCFFFFFF`, radius 3, chevron in a box that fills
 </Expander>
 ```
 
-The header is a `ToggleButton`, so the styles of `ToggleButton` apply to it. Expander.axaml is after ToggleButton.axaml in Fluent2.axaml and removes the accent fill of the checked state. Keep this order.
+The header is a `ToggleButton`, so the styles of `ToggleButton` apply to it. Expander.axaml is after ToggleButton.axaml in Fluent2.axaml and sets back three things that the `ToggleButton` style changes: the accent fill of the checked state, the centred content (`HorizontalContentAlignment="Stretch"`, `VerticalContentAlignment="Center"`) and the padding (16,0,0,0). Without the alignment setters the header text is in the centre of the header. Keep this order.
 
 ## Style file
 
@@ -103,6 +104,10 @@ The header is a `ToggleButton`, so the styles of `ToggleButton` apply to it. Exp
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="MinHeight" Value="48" />
+    <!-- The ToggleButton style centres its content and sets the button padding. The header text starts at the left. -->
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="16,0,0,0" />
   </Style>
   <!-- The header is a ToggleButton. These setters remove the fill that the ToggleButton styles give to its content. -->
   <Style Selector="Expander /template/ ToggleButton#ExpanderHeader:pointerover /template/ ContentPresenter#PART_ContentPresenter, Expander /template/ ToggleButton#ExpanderHeader:pressed /template/ ContentPresenter#PART_ContentPresenter, Expander /template/ ToggleButton#ExpanderHeader:disabled /template/ ContentPresenter#PART_ContentPresenter, Expander /template/ ToggleButton#ExpanderHeader:checked /template/ ContentPresenter#PART_ContentPresenter, Expander /template/ ToggleButton#ExpanderHeader:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter, Expander /template/ ToggleButton#ExpanderHeader:checked:pressed /template/ ContentPresenter#PART_ContentPresenter, Expander /template/ ToggleButton#ExpanderHeader:checked:disabled /template/ ContentPresenter#PART_ContentPresenter">

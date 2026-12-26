@@ -10,6 +10,7 @@ Use the chip variant for a filter that the user sets on and off. A chip is a `To
 ## Anatomy
 
 A `ToggleButton` has one template part, `PART_ContentPresenter`. A chip is a pill: the radius is half of the height.
+The style centres the content of each `ToggleButton` (`HorizontalContentAlignment="Center"`). The header of an `Expander` is also a `ToggleButton`; Expander.axaml sets its alignment back to `Stretch` (see [expander](expander.md)). Do the same for each other control whose template contains a `ToggleButton`.
 
 ## Sizes
 
@@ -42,7 +43,7 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 ## Focus
 
-The default focus outline. The chip has its own focus outline with the radius of a pill.
+The default focus outline (radii 9 and 7). The chip has its own focus outline with the radii of a pill: 21 (outer) and 19 (inner), the chip radius 18 plus 3 and plus 1.
 
 ## Motion
 

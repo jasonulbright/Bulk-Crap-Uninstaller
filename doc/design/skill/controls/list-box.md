@@ -24,7 +24,7 @@ A row is a closed round rectangle. A row has no fill and no outline at rest. Poi
 | List padding | 4,2 |
 | Text | 14; secondary text 12 |
 | Icon | 16; app icon 20 or 24 |
-| Group header | 24 high, one letter, 12 semibold, no count |
+| Group header | 24 high, one letter, 12, regular weight, no count |
 
 ## Tokens per state
 
@@ -32,10 +32,10 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 | State | Fill | Outline | Text |
 |---|---|---|---|
-| rest | `SubtleFillColorTransparent` | none | `TextFillColorPrimary` |
+| rest | `SubtleFillColorTransparent` | none | `TextFillColorPrimary`; secondary text `TextFillColorSecondary` |
 | pointer over | `SubtleFillColorSecondary` | none | `ControlTextFillColorActive` |
 | pressed | `SubtleFillColorTertiary` | none | `ControlTextFillColorActive` |
-| selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive` |
+| selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text (also on pointer over and pressed) `ControlGlyphFillColorActive` |
 | selected, pointer over | `SubtleFillColorTertiary` | `AccentFillColorDefault` | `ControlTextFillColorActive` |
 | disabled | `SubtleFillColorTransparent` | none | `TextFillColorDisabled` |
 
@@ -83,21 +83,29 @@ Avalonia default: row padding 12,9,12,12 (height from the text), square corners,
 
 ```xml
 <!-- snippet -->
-<ListBox Width="320" SelectedIndex="0" AutomationProperties.Name="Applications">
-  <ListBoxItem AutomationProperties.Name="7-Zip, verified">
-    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-      <TextBlock Text="7-Zip 24.08" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-      <Border Grid.Column="1" Classes="badge success"><TextBlock Text="Verified" /></Border>
+<ListBox Width="360" SelectedIndex="1" AutomationProperties.Name="Applications">
+  <ListBoxItem Classes="header"><TextBlock Classes="groupHeader" Text="7" /></ListBoxItem>
+  <ListBoxItem AutomationProperties.Name="7-Zip, 5.6 MB, verified">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+      <TextBlock Classes="label" Text="7-Zip 24.08" />
+      <TextBlock Grid.Column="1" Classes="caption secondary" Text="5.6 MB" VerticalAlignment="Center" />
+      <Border Grid.Column="2" Classes="badge success"><TextBlock Text="Verified" /></Border>
     </Grid>
   </ListBoxItem>
-  <ListBoxItem AutomationProperties.Name="Notepad++, not signed">
-    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-      <TextBlock Text="Notepad++ 8.6" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-      <Border Grid.Column="1" Classes="badge caution"><TextBlock Text="Not signed" /></Border>
+  <ListBoxItem Classes="header"><TextBlock Classes="groupHeader" Text="N" /></ListBoxItem>
+  <ListBoxItem AutomationProperties.Name="Notepad++, 14.2 MB, not signed">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+      <TextBlock Classes="label" Text="Notepad++ 8.6" />
+      <TextBlock Grid.Column="1" Classes="caption secondary" Text="14.2 MB" VerticalAlignment="Center" />
+      <Border Grid.Column="2" Classes="badge caution"><TextBlock Text="Not signed" /></Border>
     </Grid>
   </ListBoxItem>
 </ListBox>
 ```
+
+Group header in a list: a `ListBoxItem` with the class `header` that holds a `TextBlock.groupHeader`. The class sets `Focusable="False"`, `IsHitTestVisible="False"`, `MinHeight="0"`, `Padding="0"`, `Margin="0"` and `BorderThickness="0"`. Result: the header is 24 high (not 40, and with no second padding around the text), the pointer cannot select it, and the Up and Down keys go past it. When the list has an `ItemsSource`, add the class to the container in a handler of the `ContainerPrepared` event of the `ListBox`, and remove it in `ContainerClearing`, because the list uses a container again for another item.
+Limit: Ctrl+A in a list with `SelectionMode="Multiple"` selects each item, also a header item. The view model must ignore header items in its selection.
+Secondary text in a row has the classes `caption secondary` and no `Foreground` of its own. The row styles give it the color for each state.
 
 Give a row `HorizontalContentAlignment="Stretch"` when its content has columns. Keep the default `VirtualizingStackPanel` for a long list.
 Windows 11 shows an accent bar on the left edge of a selected row. The owner rule replaces it with the outline (see open-points.md, O-01).
@@ -155,6 +163,28 @@ Windows 11 puts no space between rows (the space is inside the row). This skill 
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+  </Style>
+  <!--
+    Secondary text in a row. The fill of these states is the highlight color in a contrast theme,
+    so the secondary text takes the color that goes with that fill.
+  -->
+  <Style Selector="ListBoxItem:pointerover TextBlock.secondary, ListBoxItem:pressed TextBlock.secondary, ListBoxItem:selected TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource ControlGlyphFillColorActiveBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:disabled TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+  </Style>
+  <!--
+    Header item: a group header that is an item of the list. It takes no focus, no pointer input and no selection,
+    and it has no row padding, so the TextBlock.groupHeader in it keeps its own height of 24.
+  -->
+  <Style Selector="ListBoxItem.header">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
   </Style>
   <Style Selector="ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />

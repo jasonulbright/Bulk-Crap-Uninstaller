@@ -30,7 +30,7 @@ Badge: a pill with a text. Info bar: an icon, a title (`bodyStrong`), a message,
 | Bar | height 48 (command bar) or 32 (status bar), radius 6, padding 8,0 |
 | Card | radius 8, padding 16 |
 | Row | minimum height 40, radius 6, padding 12,0, space 4 |
-| Group header | height 24, text 12 semibold |
+| Group header | height 24, text 12, regular weight |
 | Dialog | width 320 to 548, radius 8, padding 24 (set it on the content), shadow `ShadowDialog` |
 | Dialog title to body | 12 |
 | Dialog body to buttons | 24 |
@@ -47,9 +47,9 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 |---|---|---|---|
 | bar | `LayerFillColorDefault` | `CardStrokeColorDefault` | `TextFillColorPrimary` |
 | card | `CardBackgroundFillColorDefault` | `CardStrokeColorDefault` | `TextFillColorPrimary` |
-| row, rest | `SubtleFillColorTransparent` | none | `TextFillColorPrimary` |
-| row, pointer over | `SubtleFillColorSecondary` | none | `TextFillColorPrimary` |
-| row, selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `TextFillColorPrimary` |
+| row, rest | `SubtleFillColorTransparent` | none | `TextFillColorPrimary`; secondary text `TextFillColorSecondary` |
+| row, pointer over | `SubtleFillColorSecondary` | none | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
+| row, selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
 | smoke | `SmokeFillColorDefault` |  |  |
 | dialog | `SolidBackgroundFillColorQuarternary` | `SurfaceStrokeColorFlyout` | `TextFillColorPrimary` |
 | badge, neutral | `SystemFillColorNeutralBackground` | `ControlStrokeColorDefault` | `TextFillColorPrimary` |
@@ -63,7 +63,7 @@ A surface does not take the focus. A `Border.row` that the user can select must 
 
 ## Motion
 
-Dialog: opacity from 0 to 1 in 250 ms (optional, in `Motion.axaml` only). All other surfaces: none.
+Dialog: opacity from 0 to 1 in 250 ms with the curve 0,0,0,1. The rule is `Border.dialog[IsVisible=True]` in `Motion.axaml`, so it runs each time `IsVisible` of the dialog changes to `True`, and only when Windows shows animations. Show and hide the dialog with `IsVisible`. All other surfaces: none.
 
 ## Keyboard
 
@@ -173,13 +173,23 @@ A card in a card: the inner card has radius 6 and the fill `CardBackgroundFillCo
     <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
   </Style>
+  <!--
+    The fill of these states is the highlight color in a contrast theme, so the text of the row changes with it.
+    TextElement.Foreground gives the color to each text in the row that has no color of its own.
+  -->
   <Style Selector="Border.row:pointerover">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="Border.row.selected">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+  </Style>
+  <Style Selector="Border.row:pointerover TextBlock.secondary, Border.row.selected TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource ControlGlyphFillColorActiveBrush}" />
   </Style>
   <!-- Group header: slim, one letter, no count. -->
   <Style Selector="TextBlock.groupHeader">
@@ -187,7 +197,6 @@ A card in a card: the inner card has radius 6 and the fill `CardBackgroundFillCo
     <Setter Property="Padding" Value="12,4,0,0" />
     <Setter Property="FontFamily" Value="{DynamicResource FontFamilySmall}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
   </Style>
   <!-- Card: a pane or a group of content. Radius 8. -->

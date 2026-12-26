@@ -1,6 +1,6 @@
 # Open points
 
-Each point is a case that Microsoft does not specify for the desktop, or that Avalonia cannot do as Windows does. Each point is a decision with a reason. A lane follows the decision. A lane that finds a new case adds a point here in the same change.
+Each point is a case that Microsoft does not specify for the desktop, or that Avalonia cannot do as Windows does. Each point is a decision with a reason. The author of a view follows the decision. An author or a reviewer who finds a new case adds a point here in the same change.
 
 Status values: decided (follow it), assumption (follow it; the owner can change it with one value).
 
@@ -30,7 +30,7 @@ Status values: decided (follow it), assumption (follow it; the owner can change 
 | O-22 | A badge of a certificate state: Fluent 2 badges can be an icon or a color dot only. | A badge always has a text. Height 20, radius 10, text 12. The fill is the status background token; the text is `TextFillColorPrimary`. | Owner rule 4. The text has 11:1 or more on each status background. | decided |
 | O-23 | `Fluent2HighContrast` reads the system colors with `GetSysColor`. Avalonia gives `ContrastPreference` but not the eight colors. | Use `GetSysColor` on Windows. On another system the variant is not applied. | The colors of a contrast theme are a Windows concept. | decided |
 | O-24 | Segoe UI Variable is not on Windows 10. | The font keys list Segoe UI as fallback. The skill does not embed a font. | Segoe UI Variable is a system font and its licence does not permit distribution with an application. | decided |
-| O-25 | The accent in dark. Windows 11 uses a lighter accent (`#60CDFF`) with black text in dark. | `#0078D4` with white text in light and in dark. Links use `AccentTextFillColorPrimary` (`#005FB8` light, `#60CDFF` dark). | Owner rule 8. White on `#0078D4` is 4.5:1. `#0078D4` as an outline on the dark window color is 3.6:1. Link text in `#0078D4` on dark would be 3.6:1, so links keep the Windows 11 token. | decided |
+| O-25 | The accent in dark. Windows 11 uses a lighter accent (`SystemAccentColorLight2`) with black text in dark. | `#0078D4` with white text in light and in dark. Links use `AccentTextFillColorPrimary` (`#005FB8` light, `#60CDFF` dark). | Owner rule 8. White on `#0078D4` is 4.5:1. `#0078D4` as an outline on the dark window color is 3.6:1. Link text in `#0078D4` on dark would be 3.6:1, so links keep the Windows 11 token. | decided |
 | O-26 | A label that is too long for a pane. | One line, ellipsis (class `label`), a tooltip with the same text, and `AutomationProperties.LabeledBy` on the control, which gives the full text to a screen reader. First make the text shorter. | A second line breaks the row height and the column of switches. Smaller text is against the minimum. | decided |
 | O-27 | Dialog: Avalonia has no `ContentDialog`. | An overlay in the window: `Border.smoke` and `Border.dialog`. A modal `Window` is permitted for a dialog that must be movable. | The overlay gives the smoke layer and one window. See [controls/surfaces.md](controls/surfaces.md). | decided |
 | O-28 | Drawer: Fluent 2 has a Drawer component; Windows has no control of that name. | Use `SplitView` with `DisplayMode="Overlay"` and `PanePlacement="Right"` for a detail pane on a narrow window. | `SplitView` is the Avalonia control with this behavior. | decided |

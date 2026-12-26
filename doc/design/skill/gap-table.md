@@ -13,10 +13,10 @@ Cause of all color gaps: `FluentTheme` uses the Windows 10 resource set (`System
 | Control radius | 3 (`ControlCornerRadius`) | 4 | 6 | Owner value |
 | Overlay radius | 5 (`OverlayCornerRadius`) | 8 | 8 | 3 too small |
 | Control height | 32 | 32 | 36 | Owner value |
-| Accent | `#0078D7` | user accent; default `#0078D4` (light), `#60CDFF` (dark) | `#0078D4` | Old default blue |
+| Accent | `#0078D7` | The accent color of the user. `AccentFillColorDefault` is `SystemAccentColorDark1` in light and `SystemAccentColorLight2` in dark. The value changes with the accent that the user sets. | `#0078D4` in light and dark: the fixed accent, a documented difference (SKILL.md, section 4; open-points.md, O-25) | Old default blue; and the skill does not follow the user accent |
 | Font | The default font of the platform (Segoe UI on Windows), or Inter when the application calls `WithInterFont()` | Segoe UI Variable | Segoe UI Variable | Wrong typeface for Windows |
 | Body text | 14 | 14 / 20 | 14 / 20 | No line height set |
-| Focus outline | Black (light) or white (dark) rectangle, 2 px outer and 1 px inner, square corners, on the edge of the control | 2 px + 1 px, round corners, 3 px outside the control | 2 px + 1 px, radius 8 / 6, 3 px outside | Square, and it covers the outline of the control |
+| Focus outline | Black (light) or white (dark) rectangle, 2 px outer and 1 px inner, square corners, inside the edge of the control (margin 0) | 2 px + 1 px, round corners, outside the control | 2 px + 1 px, both outside the control (margin -3), radius 9 / 7 | Square, and it covers the outline of the control |
 | High contrast | No variant. The application stays light or dark. | Eight system colors | A third variant from the system colors | Not supported |
 | Motion setting of Windows | Not read | Animations stop when the user turns them off | `Motion.axaml` is not loaded | Not supported |
 | Window background | `SystemRegionColor`: white (light), black (dark) | Mica, or `#F3F3F3` (light), `#202020` (dark) | Mica with that fallback | Pure white and pure black |
@@ -43,13 +43,13 @@ Cause of all color gaps: `FluentTheme` uses the Windows 10 resource set (`System
 | TextBox, placeholder | `#99000000` at opacity 0.5: below 3:1 | `TextFillColorSecondary`, 6.0:1 | Windows 11 value | Contrast failure |
 | TextBox, disabled | Fill `#33000000`, text `#7A7A7A` | Fill `#4DF9F9F9`, text `#5C000000` | Windows 11 values | Grey block |
 | ComboBox, rest | Fill `#66FFFFFF`, outline `#99000000`, radius 3 | The button fill and outline | Windows 11 values | Heavy outline; not the same shape as a button |
-| ComboBox, disabled | Fill `#33000000`, flat grey | Fill `#4DF9F9F9`, outline stays, text `#5C000000` | Windows 11 values | Flat grey block (owner report) |
+| ComboBox, disabled | Fill `#33000000`, flat grey | Fill `#4DF9F9F9`, outline stays, text `#5C000000` | Windows 11 values | Flat grey block (reported during review of the first build) |
 | ComboBox, keyboard focus | The control fills with the accent at 40% | Focus outline | Outline of 2 px | Looks like a selection |
 | ComboBox list | Fill `#F2F2F2`, outline black at 14%, radius 5, no padding | Acrylic, outline `#0F000000`, radius 8, padding 0,4 | Solid `#F9F9F9`, radius 8, padding 0,2 | Not a Windows 11 flyout |
 | ComboBox item | Square, no margin, selected = accent fill at 40% | Radius 4, margin 5,2, selected = `#09000000` fill and accent bar | Radius 6, margin 4,2, selected = fill and accent outline | Blue block selection |
 | ListBox row | Padding 12,9,12,12 (height 40 from the text), square, no space | Height 40, radius 4, hover `#09000000`, selected fill and accent bar | Height 40, radius 6, space 4, selected fill and accent outline | Blue block selection (accent at 40%, 60%, 70%), square rows |
 | ContextMenu | Radius 5, fill `#F2F2F2` | Radius 8, acrylic, outline `#0F000000` | Radius 8, solid `#F9F9F9` | Radius and fill |
-| MenuItem | Square, no margin, padding 11,4,11,5 | Radius 4, margin 4,2, padding 11,8,11,9 | Radius 6, margin 4,2, height 36 | Square highlight from edge to edge |
+| MenuItem | Square, no margin, padding 11,4,11,7 (`MenuFlyoutItemThemePaddingNarrow`) | Radius 4, margin 4,2, padding 11,8,11,9 | Radius 6, margin 4,2, height 36 | Square highlight from edge to edge |
 | Separator | `#66000000` | `#14000000` (`DividerStrokeColorDefault`) | Windows 11 value | Too dark |
 | ToolTip | Radius 5, padding 8,5,8,7, fill `#F2F2F2`, outline black at 14%; no keyboard trigger | Radius 4, padding 9,6,9,8, max width 320 | Windows 11 values | Radius; keyboard (open point O-12) |
 | ProgressBar | Height 4, radius 3, track `#33000000` | Track 1, indicator 3, radius 1.5 | Height 4, radius 2, track `#18000000` | Dark track |

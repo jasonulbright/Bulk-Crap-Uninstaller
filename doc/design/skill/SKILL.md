@@ -5,10 +5,10 @@ description: Build and audit a Windows desktop user interface in Avalonia 11 at 
 
 # Fluent 2 desktop skill for Avalonia
 
-This skill tells a lane how to build and how to audit a Windows desktop user interface in Avalonia 11.3.
+This skill tells the author of a view how to build a Windows desktop user interface in Avalonia 11.3, and it tells the reviewer how to audit it. The author and the reviewer can be persons or automated agents.
 The result looks and behaves as a Windows 11 application does: Fluent 2 tokens, Windows 11 control shapes, light, dark and high contrast themes, full keyboard operation and correct UI Automation data.
 
-The skill replaces the web skill `frontend-design` for desktop work. That skill is for HTML and CSS. Do not use it for an Avalonia view.
+The skill replaces web design guidance for desktop work. Guidance for HTML and CSS does not apply to an Avalonia view. Do not use it for one.
 
 ## 1. The fact that makes this skill necessary
 
@@ -31,7 +31,7 @@ Do not add a theme package (for example FluentAvalonia) as a dependency. You can
 | [review-checklist.md](review-checklist.md) | The checks of an audit, and the screenshot protocol | Before you report a view as complete |
 | [open-points.md](open-points.md) | Each case that Microsoft does not specify for the desktop or for Avalonia, as a decision with a reason | When a card sends you there, and when you find a case with no rule |
 
-Each XAML and C# block in the skill that starts with a `file:` comment is a complete file. Copy it to the path in the comment. Make one change only: in `Fluent2.axaml`, replace `App` in each `avares://App/` with the assembly name of the application.
+Each XAML and C# block in the skill that starts with a `file:` comment is a complete file. Copy it to the path in the comment. Make one change only: in `Fluent2.axaml`, replace `App` in each `avares://App/` with the assembly name of the application. The assembly name is in three places in all: `Fluent2.axaml`, the two `ResourceInclude` lines and the `StyleInclude` line of `App.axaml`, and the call of `Fluent2Motion.Apply` in `App.axaml.cs` (see [build-recipe.md](build-recipe.md), section 3).
 Each block that starts with `snippet` is an example of use. Each block was loaded and rendered with Avalonia 11.3.24 before this skill was published.
 
 ## 3. Method
@@ -107,6 +107,8 @@ Use a token, never a hex value, in a view. A token is a brush resource: `{Dynami
 
 Text on a control that can have the highlight color in a contrast theme uses the control text tokens: `ControlTextFillColorPrimary` (rest), `ControlTextFillColorActive` (pointer over, selected), `ControlTextFillColorPressed`. In light and dark they have the values of `TextFillColorPrimary` and `TextFillColorSecondary`. In high contrast they change to `ButtonText` and `HighlightText`. If you use `TextFillColorPrimary` on a row that can be selected, the text has no contrast in a contrast theme.
 
+Text in a row: do not set a `Foreground` on a text in a `ListBoxItem`, a `ComboBoxItem` or a `Border.row`. A text with no class takes the text color of the row state. A text with the class `secondary` takes `TextFillColorSecondary` at rest and `ControlGlyphFillColorActive` when the row has the pointer over it or is selected. In light and dark the two have the same value; in a contrast theme the second is `HighlightText`, which is readable on the `Highlight` fill of the row.
+
 ### Type
 
 Font: Segoe UI Variable. It is on each Windows 11 system. Windows 10 does not have it; the font keys fall back to Segoe UI.
@@ -114,7 +116,7 @@ Segoe UI Variable has three family names in Avalonia, one per optical size. Use 
 
 | Class on `TextBlock` | Size / line height | Weight | Family key | Use |
 |---|---|---|---|---|
-| `caption` | 12 / 16 | Regular | `FontFamilySmall` | Secondary text in a row, a badge, a shortcut, a tooltip |
+| `caption` | 12 / 16 | Regular | `FontFamilySmall` | Secondary text in a row (with the class `secondary`), a badge, a shortcut, a tooltip |
 | `body` or none | 14 / 20 | Regular | `FontFamilyText` | All other text, labels, control text |
 | `bodyStrong` | 14 / 20 | Semibold | `FontFamilyText` | The title of a group, a column header |
 | `bodyLarge` | 18 / 24 | Semibold | `FontFamilyText` | The title of a pane |
@@ -129,16 +131,16 @@ Source: [Typography in Windows](https://learn.microsoft.com/windows/apps/design/
 
 Each distance is a multiple of 4. The keys `SpaceXS` 4, `SpaceSM` 8, `SpaceMD` 12, `SpaceLG` 16, `SpaceXL` 24 are numbers (`x:Double`): use them for `Spacing`, `ColumnSpacing` and `RowSpacing`. `Margin` and `Padding` are of the type `Thickness` and cannot take these keys: write the numbers there, from the same set (4, 8, 12, 16, 24).
 
-| Between | Distance |
-|---|---|
-| Two buttons; a control and its header | 8 |
-| Buttons in a command bar; rows of a list; setting rows of a pane | 4 |
-| A control and its label on the same line; two content areas; two cards | 12 |
-| The edge of a surface and its text | 16 |
-| The edge of a dialog and its content; two sections of a page | 24 |
-| An icon and its text | 8 |
+| Between | Distance | Source |
+|---|---|---|
+| Two buttons; a control and its header | 8 | Microsoft |
+| A control and its label on the same line; two content areas; two cards | 12 | Microsoft |
+| The edge of a surface and its text | 16 | Microsoft |
+| Buttons in a command bar; rows of a list; setting rows of a pane | 4 | This skill |
+| The edge of a dialog and its content; two sections of a page | 24 | This skill (24 is the dialog padding of WinUI 3) |
+| An icon and its text | 8 | This skill |
 
-Source: [Content layout and spacing](https://learn.microsoft.com/windows/apps/design/basics/content-basics).
+"Microsoft" means: the value is on the page [Content layout and spacing](https://learn.microsoft.com/windows/apps/design/basics/content-basics). "This skill" means: that page does not give the value, and the skill sets it.
 
 ### Shape
 
@@ -162,7 +164,7 @@ Source: [Mica material](https://learn.microsoft.com/windows/apps/design/style/mi
 
 ### Icons
 
-Use Segoe Fluent Icons (Windows 11) with Segoe MDL2 Assets as fallback (Windows 10): `<TextBlock Classes="icon" Text="&#xE72C;" />`. The two fonts share code points for the common glyphs.
+Use Segoe Fluent Icons (Windows 11) with Segoe MDL2 Assets as fallback (Windows 10): `<TextBlock Classes="icon" Text="&#xE72C;" />`. The fallback is not verified: the Microsoft pages do not say that the two fonts have the same glyph at each code point. Before you rely on the fallback for a glyph, find its code point in the list of each font.
 Size 16 in a control and a row. Take the code point from the [Segoe Fluent Icons list](https://learn.microsoft.com/windows/apps/design/style/segoe-fluent-icons-font) and check the glyph in a capture. Common glyphs: Refresh `E72C`, Delete `E74D`, More `E712`, Search `E721`, Settings `E713`, Copy `E8C8`, Save `E74E`, Add `E710`, Cancel `E711`, Check mark `E73E`, Filter `E71C`, Sort `E8CB`, Folder `E8B7`, Download `E896`, Information `E946`, Warning `E7BA`, Error `E783`, Chevron down `E70D`, Chevron right `E76C`.
 An icon that is the only content of a button needs an automation name and a tooltip. An icon that only decorates a text is not in the automation tree: `AutomationProperties.AccessibilityView="Raw"`.
 
@@ -172,13 +174,13 @@ An icon that is the only content of a button needs an automation name and a tool
 |---|---|---|
 | Fill of a control | 83 ms | linear |
 | Size or position of a part (knob, dot) | 167 ms | 0,0,0,1 |
-| A surface that opens (dialog) | 250 ms | 0,0,0,1 |
+| A dialog that opens: opacity from 0 to 1 (the rule `Border.dialog[IsVisible=True]` in `Motion.axaml`) | 250 ms | 0,0,0,1 |
 
 Motion is in one file, `Motion.axaml`. The application adds it only when Windows shows animations (Settings, Accessibility, Visual effects, Animation effects). Do not put a transition in a view or in another style file: a transition there does not stop when the user turns animations off.
 
 ### Focus
 
-Each control that takes the keyboard focus shows it: an outline of 2 px in `FocusStrokeColorOuter`, 3 px outside the control with a 1 px `FocusStrokeColorInner` line inside it. Text inputs show the accent bottom edge and the caret. Menu items and the items of an open list show the selected fill.
+Each control that takes the keyboard focus shows it with two lines, and both are outside the control. The outer line is 2 px in `FocusStrokeColorOuter` and is 1 px to 3 px from the edge of the control. The inner line is 1 px in `FocusStrokeColorInner` and is between the outer line and the edge of the control. The radius is the radius of the control plus 3 (outer) and plus 1 (inner). Text inputs show the accent bottom edge and the caret. Menu items and the items of an open list show the selected fill.
 The outline shows only for keyboard focus (`:focus-visible`), not after a click.
 
 ## 6. Desktop layout patterns
@@ -203,7 +205,7 @@ The bar is one tab stop when it has more than five buttons: set `KeyboardNavigat
 ### Navigation pane and filter pane (left)
 
 Width 256 (`Width="{DynamicResource PaneWidth}"`; the range is 240 to 320). A `Border.card` (padding 16, from the class) with its own vertical `ScrollViewer`.
-Content from the top: an optional pane title (`bodyLarge`), a search box (if the pane filters), then groups. A group has a `bodyStrong` title and rows of height 36 with a space of 4. Two groups have a space of 16 between them.
+Content from the top: an optional pane title (`bodyLarge`), a search box (if the pane filters), then groups. A group has a `bodyStrong` title and setting rows of height 36 (`ControlHeight`: a setting row holds a control and is not a list row) with a space of 4. Two groups have a space of 16 between them.
 
 A row that holds a switch is a `Grid ColumnDefinitions="*,Auto"` with `ColumnSpacing="12"` and `Height="{DynamicResource ControlHeight}"`: the label (`TextBlock.label`) on the left, the switch on the right.
 - The label has one line, an ellipsis (from the class `label`) and a tooltip with the same text. The tooltip has a function only when the label is cut.
@@ -213,16 +215,21 @@ A row that holds a switch is a `Grid ColumnDefinitions="*,Auto"` with `ColumnSpa
 
 A combo box or a text box in the pane has its label above it (space 8) and takes the full width of the pane (`HorizontalAlignment="Stretch"`). All combo boxes of the pane then have the same width.
 
-A navigation pane (pages) is a `ListBox` with rows of 36 or 40: icon 16, text, optional badge. The selected page has the selected row style. No accent bar on the left.
+A navigation pane (pages) is a `ListBox` with rows of 40 (`RowHeight`): icon 16, text, optional badge. The selected page has the selected row style. No accent bar on the left.
 
 ### List and detail
 
-The main list is in the centre and takes the width that is left. The detail pane is on the right, width 320 (range 280 to 400), a `Border.card`. When the window is narrower than 1200, the detail pane closes and opens over the list as a drawer (see [controls/other-controls.md](controls/other-controls.md), "Drawer").
+The main list is in the centre and takes the width that is left. The detail pane is on the right, width 320 (range 280 to 400), a `Border.card`.
+
+Narrow windows:
+- BCU: the project design page `source/BCU.Avalonia/DESIGN.md` is the rule and comes before this skill. The window keeps its three columns (filter pane 256, list card, details pane 320) down to the minimum width of 1040. The list hides columns by the width rules of that page. There is no drawer.
+- Generic rule, for an application that has no such design page: when the window is narrower than 1200, the detail pane closes and opens over the list as a drawer (see [controls/other-controls.md](controls/other-controls.md), `SplitView`).
 
 A table is a `ListBox` in which each row has a `Grid` with fixed column widths. A header row above the list has the same `Grid` columns, the same padding and `bodyStrong`, secondary text. A header that sorts is a `Button.subtle` with the column name and an arrow icon; its automation name says the sort direction.
 Do not draw lines between rows or columns. Right-align numbers. Put the unit in the header when all rows have the same unit.
 
-Group headers are `TextBlock.groupHeader`: 24 high, one letter, no count.
+Group headers are `TextBlock.groupHeader`: 24 high, one letter, regular weight, no count. A group header in a `ListBox` is a `ListBoxItem` with the class `header`: it takes no focus, no pointer input and no selection (see [controls/list-box.md](controls/list-box.md)).
+Rows are 40 high (`RowHeight`). Controls and the setting rows of a pane are 36 high (`ControlHeight`). Bars are 48 (command bar) and 32 (status bar).
 
 ### Status bar
 
@@ -313,7 +320,8 @@ The block is the content of a `Window` that has `Width="1440" Height="900" MinWi
   </Border>
 
   <Border Classes="card" Margin="0,8,0,0" Padding="8">
-    <ListBox SelectedIndex="1" AutomationProperties.Name="Applications">
+    <ListBox SelectedIndex="3" AutomationProperties.Name="Applications">
+      <ListBoxItem Classes="header"><TextBlock Classes="groupHeader" Text="7" /></ListBoxItem>
       <ListBoxItem>
         <Grid ColumnDefinitions="*,96,Auto" ColumnSpacing="{DynamicResource SpaceMD}">
           <TextBlock Classes="label" Text="7-Zip 24.08" />
@@ -321,6 +329,7 @@ The block is the content of a `Window` that has `Width="1440" Height="900" MinWi
           <Border Grid.Column="2" Classes="badge success"><TextBlock Text="Verified" /></Border>
         </Grid>
       </ListBoxItem>
+      <ListBoxItem Classes="header"><TextBlock Classes="groupHeader" Text="N" /></ListBoxItem>
       <ListBoxItem>
         <Grid ColumnDefinitions="*,96,Auto" ColumnSpacing="{DynamicResource SpaceMD}">
           <TextBlock Classes="label" Text="Notepad++ 8.6" />
@@ -335,7 +344,7 @@ The block is the content of a `Window` that has `Width="1440" Height="900" MinWi
 
 ## 7. How a style overrides the Fluent theme
 
-These four facts decide if a style has an effect. A lane that does not know them loses time.
+These four facts decide if a style has an effect.
 
 1. **A style with a state wins over a value of the template.** The value order in Avalonia is: animation, local value, style with a trigger, template, style with no trigger. A template part that has `Background="{DynamicResource X}"` in the template keeps that value against `Selector="ToggleSwitch /template/ Border#OuterBorder"`. Add a state to the selector: `ToggleSwitch:unchecked /template/ Border#OuterBorder`. For a part that has no state pseudo-class, use `:not(:disabled)` for the rest state and a second style for `:disabled`.
 2. **There is no specificity.** Between two styles of the same kind, the later one wins. The styles of the application come after the ControlTheme. In the application, the order of the files in `Fluent2.axaml` decides. A style for `Expander` that must win over a style for `ToggleButton` comes later.
@@ -359,25 +368,28 @@ When you write a style for a control that has no card, open its ControlTheme in 
 
 ```csharp
 // snippet: F6 and first focus (in the window class)
-// regions: the first control to focus in each region, in visual order, for example
-// new Control[] { RefreshButton, FirstFilterSwitch, AppList }
-private void EnableRegionKeys(Control[] regions, Control first)
+// Each region is a pair: the container of the region, and the control in the region that takes the focus.
+// The regions are in visual order, for example:
+// EnableRegionKeys(new (Control, Control)[] { (CommandBar, RefreshButton), (FilterPane, FirstFilterSwitch), (ListCard, AppList) }, AppList);
+private void EnableRegionKeys((Control Container, Control Target)[] regions, Control first)
 {
     Opened += (_, _) => first.Focus(NavigationMethod.Tab);
     AddHandler(KeyDownEvent, (_, e) =>
     {
         if (e.Key != Key.F6) return;
         var focused = FocusManager?.GetFocusedElement() as Visual;
-        var current = Array.FindIndex(regions, r => focused is not null && r.GetVisualParent() is { } parent && parent.IsVisualAncestorOf(focused));
-        var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1;
-        var next = regions[((current < 0 ? 0 : current + step) + regions.Length) % regions.Length];
-        next.Focus(NavigationMethod.Tab);
+        var current = Array.FindIndex(regions, r => focused is not null && (ReferenceEquals(r.Container, focused) || r.Container.IsVisualAncestorOf(focused)));
+        var back = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        var next = current < 0
+            ? (back ? regions.Length - 1 : 0)
+            : (current + (back ? -1 : 1) + regions.Length) % regions.Length;
+        regions[next].Target.Focus(NavigationMethod.Tab);
         e.Handled = true;
     }, RoutingStrategies.Tunnel);
 }
 ```
 
-The handler finds the region by the parent of each entry, so give each region its own panel. Usings: `Avalonia`, `Avalonia.Controls`, `Avalonia.Input`, `Avalonia.Interactivity`, `Avalonia.VisualTree`.
+The handler finds the current region with `Container.IsVisualAncestorOf(focused)`: the region whose container holds the control that has the focus. F6 gives the focus to the `Target` of the next region, and Shift+F6 to the `Target` of the region before. From the last region F6 goes to the first. Each region has its own container (the `Border` of the bar, the pane or the list card) and its own target. Usings: `Avalonia`, `Avalonia.Controls`, `Avalonia.Input`, `Avalonia.Interactivity`, `Avalonia.VisualTree`.
 
 Each card gives the keys and the control type of its control. Sources: [Keyboard interactions](https://learn.microsoft.com/windows/apps/develop/input/keyboard-interactions), [Keyboard accessibility](https://learn.microsoft.com/windows/apps/design/accessibility/keyboard-accessibility), [Accessibility checklist](https://learn.microsoft.com/windows/apps/design/accessibility/accessibility-checklist).
 

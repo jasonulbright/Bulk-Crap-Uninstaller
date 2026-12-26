@@ -1,6 +1,6 @@
 # Review checklist and screenshot protocol
 
-An audit lane runs this checklist for each view and for each control type in the view. A build lane runs it before it reports a view as complete.
+The reviewer runs this checklist for each view and for each control type in the view. The author runs it before the view is reported as complete.
 Sequence: code first, then measured values, then images. Look at an image only for a question that the code and the measured values cannot answer.
 
 Write the result as a table: check id, pass or fail, the file and line or the measured value, and the correction.

@@ -42,7 +42,7 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 ## Focus
 
-An outline of 2 px around the track, radius 13, 3 px away from the track. The style sets its own `FocusAdorner`.
+The two focus lines around the track, both outside it: the outer line of 2 px with radius 13 and the inner line of 1 px with radius 11 (the track radius 10 plus 3 and plus 1). The style sets its own `FocusAdorner`.
 
 ## Motion
 
@@ -66,7 +66,7 @@ Set `AutomationProperties.Name` to the text of the label, or set `AutomationProp
 |---|---|
 | Type | `Avalonia.Controls.ToggleSwitch` |
 | ControlTheme | `{x:Type ToggleSwitch}` in `Controls/ToggleSwitch.xaml` |
-| Template parts | `SwitchAreaGrid`, `OuterBorder`, `SwitchKnobBounds`, `SwitchKnob`, `PART_MovingKnobs`, `SwitchKnobOn`, `SwitchKnobOff`, `PART_ContentPresenter`, `PART_OnContentPresenter`, `PART_OffContentPresenter` |
+| Template parts | `SwitchAreaGrid`, `OuterBorder`, `SwitchKnobBounds`, `PART_SwitchKnob`, `PART_MovingKnobs`, `SwitchKnobOn`, `SwitchKnobOff`, `PART_ContentPresenter`, `PART_OnContentPresenter`, `PART_OffContentPresenter` |
 | Pseudo-classes | `:checked`, `:unchecked`, `:pointerover`, `:pressed`, `:disabled`, `:dragging` |
 | Properties | `IsChecked`, `OnContent`, `OffContent`, `KnobTransitions` |
 | Keys of the Fluent theme that the styles replace | `ToggleSwitchFillOff*`, `ToggleSwitchStrokeOff*`, `ToggleSwitchFillOn*`, `ToggleSwitchKnobFillOff*`, `ToggleSwitchKnobFillOn*` |

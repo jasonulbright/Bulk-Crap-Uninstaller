@@ -9,15 +9,16 @@ Each view gets these styles from the application. A view does not set a font fam
 
 ## Anatomy
 
-Focus outline: two nested borders in the adorner layer. The outer border is 2 px in `FocusStrokeColorOuter` and is 3 px outside the bounds of the control. The inner border is 1 px in `FocusStrokeColorInner`. The inner line makes the outline visible on a dark and on a light neighbor.
+Focus outline: two nested borders in the adorner layer. Both lines are outside the bounds of the control. The outer border is 2 px in `FocusStrokeColorOuter`: it starts 3 px outside the edge of the control and ends 1 px outside it. The inner border is 1 px in `FocusStrokeColorInner`: it fills the last pixel between the outer line and the edge of the control. The inner line makes the outline visible on a dark and on a light neighbor.
 
 ## Sizes
 
 | Property | Value |
 |---|---|
 | Focus outline | 2 outer + 1 inner |
-| Distance from the control | 3 (`SystemControlFocusVisualMargin` = -3): 1 px of space between the control and the inner line |
-| Radius of the focus outline | 8 outer, 6 inner (control radius 6 + 2) |
+| Position | `SystemControlFocusVisualMargin` = -3. Outer line: 3 px to 1 px outside the control. Inner line: 1 px to 0 px outside the control. Nothing is drawn inside the control. |
+| Radius of the focus outline | 9 outer, 7 inner: the radius of the control (6) plus 3 and plus 1 |
+| Other radii | Chip (radius 18): 21 and 19. Switch track (radius 10): 13 and 11. Each has its own `FocusAdorner`. |
 | Text classes | see SKILL.md, section 5, "Type" |
 
 ## Tokens per state
@@ -57,8 +58,8 @@ None. The focus outline shows and hides with no motion.
 |---|---|
 | Focus outline | `AdornerLayer.DefaultFocusAdorner` (a `FocusAdornerTemplate`). A control can set its own with the property `FocusAdorner`. |
 | Pseudo-class | `:focus-visible` is set for keyboard focus, `:focus` for each focus |
-| Keys of the Fluent theme | `SystemControlFocusVisualMargin`, `SystemControlFocusVisualPrimaryThickness`, `SystemControlFocusVisualSecondaryThickness`, `SystemControlFocusVisualPrimaryBrush`, `SystemControlFocusVisualSecondaryBrush` |
-| Window | `{x:Type Window}` in `Controls/Window.xaml`: background `SystemRegionBrush` |
+| Keys of the Fluent theme | `Controls/AdornerLayer.xaml` defines `SystemControlFocusVisualMargin` (0), `SystemControlFocusVisualPrimaryThickness` (2) and `SystemControlFocusVisualSecondaryThickness` (1), and its template reads the brushes `SystemControlFocusVisualPrimaryBrush` and `SystemControlFocusVisualSecondaryBrush`. The skill sets the three sizes in `Metrics.axaml` and replaces the template, so the two brush keys are not used. |
+| Window | `{x:Type Window}` in `Controls/Window.xaml`: background `SystemRegionBrush`, foreground `SystemControlForegroundBaseHighBrush`, font `ContentControlThemeFontFamily` at `ControlContentThemeFontSize` |
 
 ## Difference from the Avalonia default
 
@@ -79,7 +80,7 @@ Avalonia default: focus outline is a square rectangle on the edge of the control
 </StackPanel>
 ```
 
-A control with a radius other than 6 needs its own focus adorner with a radius of its radius plus 2 (see the chip in [toggle-button](toggle-button.md) and the switch in [toggle-switch](toggle-switch.md)).
+A control with a radius other than 6 needs its own focus adorner. Its radii are the radius of the control plus 3 (outer) and plus 1 (inner) (see the chip in [toggle-button](toggle-button.md) and the switch in [toggle-switch](toggle-switch.md)).
 
 ## Style file
 
@@ -101,8 +102,9 @@ A control with a radius other than 6 needs its own focus adorner with a radius o
   </Style>
 
   <!--
-    Keyboard focus: an outline of 2 px outside the control and of 1 px inside it, with round corners.
-    The outline is outside the bounds of the control, so the clip of the adorner is off.
+    Keyboard focus: two lines, both outside the control. The outer line is 2 px and is 1 px to 3 px from the edge
+    of the control. The inner line is 1 px and touches the edge of the control. Radius: the radius of the control
+    plus 3 (outer) and plus 1 (inner). The lines are outside the bounds of the control, so the clip of the adorner is off.
   -->
   <Style Selector="AdornerLayer">
     <Setter Property="DefaultFocusAdorner">
@@ -110,10 +112,10 @@ A control with a radius other than 6 needs its own focus adorner with a radius o
         <Border AdornerLayer.IsClipEnabled="False" Margin="{DynamicResource SystemControlFocusVisualMargin}"
                 BorderThickness="{DynamicResource SystemControlFocusVisualPrimaryThickness}"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
-                CornerRadius="8">
+                CornerRadius="9">
           <Border BorderThickness="{DynamicResource SystemControlFocusVisualSecondaryThickness}"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}"
-                  CornerRadius="6" />
+                  CornerRadius="7" />
         </Border>
       </FocusAdornerTemplate>
     </Setter>

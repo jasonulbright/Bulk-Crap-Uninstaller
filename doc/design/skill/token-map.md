@@ -119,13 +119,15 @@ The stops are in `Palette.axaml`.
 
 ### The fixed accent
 
-| Token | Windows 11 default | This skill, light and dark |
+Windows 11 takes the accent tokens from the accent color of the user. This skill uses the fixed value `#0078D4` in light and dark. This is a documented difference from Windows 11 (SKILL.md, section 4; open-points.md, O-25). The fixed value is the Windows default accent color itself (`SystemAccentColor`), not the shade that Windows 11 uses for the fill.
+
+| Token | Windows 11 | This skill, light and dark |
 |---|---|---|
 | `AccentFillColorDefault` | `SystemAccentColorDark1` (light), `SystemAccentColorLight2` (dark) | `#0078D4` |
 | `AccentFillColorSecondary` | the same at 90% | `#E60078D4` |
 | `AccentFillColorTertiary` | the same at 80% | `#CC0078D4` |
 | `TextOnAccentFillColorPrimary` | white (light), black (dark) | white |
-| `AccentTextFillColorPrimary` | `SystemAccentColorDark2` (light), `SystemAccentColorLight3` (dark) | `#005FB8` (light), `#60CDFF` (dark) |
+| `AccentTextFillColorPrimary` | `SystemAccentColorDark2` (light), `SystemAccentColorLight3` (dark) | `#005FB8` (light), `#60CDFF` (dark): fixed values |
 
 ## 2. Measured contrast
 
@@ -196,7 +198,7 @@ Computed from the palette values, composited on the window color (`#F3F3F3` ligh
 |---|---|---|---|
 | durationFaster (100 ms) | `ControlFasterAnimationDuration` (83 ms) | Fill of a control | 83 ms, linear |
 | durationFast (150 ms) | `ControlFastAnimationDuration` (167 ms) | Knob, dot, thumb size and position | 167 ms |
-| durationNormal (200 ms) | `ControlNormalAnimationDuration` (250 ms) | A dialog that opens | 250 ms |
+| durationNormal (200 ms) | `ControlNormalAnimationDuration` (250 ms) | A dialog that opens (`Border.dialog[IsVisible=True]`) | 250 ms |
 | curveDecelerateMax (0,0,0,1) | `ControlFastOutSlowInKeySpline` (0,0,0,1) | All size and position changes | `Easing="0,0,0,1"` |
 
 This skill uses the Windows 11 durations. Motion values are in `Motion.axaml` as literals, not as resources, because an Avalonia `Transition` in a style does not take a `DynamicResource` for its duration.
@@ -209,9 +211,9 @@ These keys exist in `Avalonia.Themes.Fluent`. The skill gives them a new value i
 |---|---|---|---|
 | `ControlCornerRadius` | 3 | 6 | `Metrics.axaml` |
 | `OverlayCornerRadius` | 5 | 8 | `Metrics.axaml` |
-| `ContentControlThemeFontFamily` | Inter when the application adds it, or the default font of the platform | Segoe UI Variable Text | `Metrics.axaml` |
+| `ContentControlThemeFontFamily` | `fonts:Inter#Inter, $Default`: Inter when the application adds it, or the default font of the platform | Segoe UI Variable Text | `Metrics.axaml` |
 | `ControlContentThemeFontSize` | 14 | 14 | `Metrics.axaml` |
-| `SystemControlFocusVisualMargin` | 0 | -3 | `Metrics.axaml` |
+| `SystemControlFocusVisualMargin` (defined in `Controls/AdornerLayer.xaml`) | 0 | -3 | `Metrics.axaml` |
 | `SystemControlFocusVisualPrimaryThickness` | 2 | 2 | `Metrics.axaml` |
 | `SystemControlFocusVisualSecondaryThickness` | 1 | 1 | `Metrics.axaml` |
 | `CheckBoxMinHeight` | 32 | 36 | `Metrics.axaml` |

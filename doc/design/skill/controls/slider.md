@@ -77,7 +77,8 @@ Avalonia default: track 2, thumb a flat accent circle of 20, track `#66000000`.
 </StackPanel>
 ```
 
-This is the one control for which the skill replaces a template: the thumb gets the ControlTheme `Fluent2SliderThumb`. The thumb of the Fluent theme has one layer, and the target has two.
+This is the one control for which the skill replaces a template: the thumb gets the ControlTheme `Fluent2SliderThumb`. The thumb of the Fluent theme (`FluentSliderThumbTheme`) has one layer, a `Border` with no name, and the target has two.
+`InnerThumb` is not a part of the Avalonia template. It is the name that this skill gives to the accent dot in its own thumb template. The selectors `Thumb /template/ Ellipse#InnerThumb` work only with `Fluent2SliderThumb`.
 
 ## Style file
 

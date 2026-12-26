@@ -229,6 +229,9 @@ The list style uses `ComboBox:dropdownopen /template/ Border#PopupBorder`. The c
     <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorPressedBrush}" />
   </Style>
+  <Style Selector="ComboBoxItem:pointerover TextBlock.secondary, ComboBoxItem:pressed TextBlock.secondary, ComboBoxItem:selected TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource ControlGlyphFillColorActiveBrush}" />
+  </Style>
   <Style Selector="ComboBoxItem:disabled /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
