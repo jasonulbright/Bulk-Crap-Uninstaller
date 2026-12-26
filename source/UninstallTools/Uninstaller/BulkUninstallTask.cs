@@ -159,22 +159,36 @@ namespace UninstallTools.Uninstaller
             UninstallToolsGlobalConfig.UseQuietUninstallDaemon && configuration.PreferQuiet && !configuration.Simulate &&
             targets.Any(x => x.IsSilentPossible);
 
+        /// <summary>True while the worker thread of the task runs. The thread can outlive <see cref="Finished" />.</summary>
+        internal bool IsWorkerAlive
+        {
+            get
+            {
+                var worker = _workerThread;
+                return worker != null && worker.IsAlive;
+            }
+        }
+
+        /// <summary>
+        ///     The body of the worker thread. No exception leaves it: an exception that is not handled on a thread
+        ///     ends the whole process, and the uninstallers that run would be left without a result.
+        /// </summary>
         private void UninstallWorkerThread()
         {
-            var targetList = AllUninstallersList;
-            var configuration = Configuration;
-            if (targetList == null || configuration == null)
-                throw new ArgumentException("BulkUninstallTask is incomplete, this should not have happened.");
-
-            // The container rule of the trust check needs to see all entries of the task
-            var entries = targetList.Select(x => x.UninstallerEntry).ToList();
-            Junk.InstallLocationTrustClassifier.Prepare(entries, entries);
-
-            if (ShouldStartAutomationDaemon(configuration, targetList))
-                StartAutomationDaemon();
-
             try
             {
+                var targetList = AllUninstallersList;
+                var configuration = Configuration;
+                if (targetList == null || configuration == null)
+                    throw new ArgumentException("BulkUninstallTask is incomplete, this should not have happened.");
+
+                // The container rule of the trust check needs to see all entries of the task
+                var entries = targetList.Select(x => x.UninstallerEntry).ToList();
+                Junk.InstallLocationTrustClassifier.Prepare(entries, entries);
+
+                if (ShouldStartAutomationDaemon(configuration, targetList))
+                    StartAutomationDaemon();
+
             StartOfLoop:
                 while (AllUninstallersList.Any(x => x.CurrentStatus == UninstallStatus.Waiting || x.IsRunning))
                 {
@@ -216,12 +230,21 @@ namespace UninstallTools.Uninstaller
 
                     if (result != null)
                     {
-                        result.RunUninstaller(
-                            new BulkUninstallEntry.RunUninstallerOptions(configuration.AutoKillStuckQuiet,
-                                configuration.RetryFailedQuiet, configuration.PreferQuiet, configuration.Simulate, this)
-                            {
-                                QuietOnly = configuration.QuietOnly
-                            });
+                        try
+                        {
+                            result.RunUninstaller(
+                                new BulkUninstallEntry.RunUninstallerOptions(configuration.AutoKillStuckQuiet,
+                                    configuration.RetryFailedQuiet, configuration.PreferQuiet, configuration.Simulate, this)
+                                {
+                                    QuietOnly = configuration.QuietOnly
+                                });
+                        }
+                        catch (Exception ex)
+                        {
+                            // The checks before the start failed. Only this entry fails, the others still run
+                            Trace.WriteLine($"Failed to start the uninstall of {result.UninstallerEntry?.DisplayName}: {ex}");
+                            result.FailIfNotStarted(ex);
+                        }
                         // Fire the event now so the interface can be updated
                         OnStatusChanged?.Invoke(this, EventArgs.Empty);
                     }
@@ -242,10 +265,56 @@ namespace UninstallTools.Uninstaller
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                Trace.WriteLine("The uninstall task stopped because of an error: " + ex);
+                FailRemainingEntries(ex);
+            }
             finally
             {
-                StopAutomationDaemon();
-                Finished = true;
+                try
+                {
+                    StopAutomationDaemon();
+                }
+                catch (Exception ex)
+                {
+                    Trace.WriteLine("Failed to stop the automatizer daemon: " + ex);
+                }
+
+                try
+                {
+                    Finished = true;
+                }
+                catch (Exception ex)
+                {
+                    // A subscriber of OnStatusChanged failed. The task is finished all the same
+                    Trace.WriteLine("A status handler of the uninstall task failed: " + ex);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     The entries that did not start get the error as their result. The entries that run are left to
+        ///     finish and report their own result, so that the task is not finished while an uninstaller runs.
+        /// </summary>
+        private void FailRemainingEntries(Exception error)
+        {
+            try
+            {
+                var entries = AllUninstallersList.Where(x => x != null).ToList();
+                foreach (var entry in entries)
+                    entry.FailIfNotStarted(error);
+
+                while (!Aborted && entries.Any(x => x.IsRunning))
+                    Thread.Sleep(100);
+
+                // An entry whose run ended without a result asks for another run, which nothing starts any more
+                foreach (var entry in entries)
+                    entry.FailIfNotStarted(error);
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine("Failed to mark the entries of the uninstall task as failed: " + ex);
             }
         }
 
@@ -453,6 +522,9 @@ namespace UninstallTools.Uninstaller
                 case UninstallerType.Nsis:
                 case UninstallerType.StoreApp:
                 case UninstallerType.SimpleDelete:
+                // OculusHelper deletes the files of one application. It also stops the Oculus client and restarts
+                // the Oculus service, so two of them must not run together. The check below compares the kinds
+                case UninstallerType.Oculus:
                     break;
 
                 default:

@@ -315,12 +315,34 @@ namespace UninstallTools.Uninstaller
                     _worker = new Thread(UninstallThread) { Name = "RunBulkUninstall_Worker", IsBackground = false };
                     _worker.Start(options);
                 }
-                catch
+                catch (Exception ex)
                 {
+                    // The caller is the worker thread of the task. The entry reports the failure, and the
+                    // task goes on with the other entries
                     CurrentStatus = UninstallStatus.Failed;
+                    CurrentError = ex;
                     Finished = true;
-                    throw;
                 }
+            }
+        }
+
+        /// <summary>
+        ///     Give an entry that waits for its run the result Failed with <paramref name="error" />. The task
+        ///     calls this when it stops because of an error. An entry that runs or has a result is not changed.
+        /// </summary>
+        internal void FailIfNotStarted(Exception error)
+        {
+            lock (_operationLock)
+            {
+                if (Finished || IsRunning)
+                    return;
+
+                if (CurrentStatus != UninstallStatus.Waiting && CurrentStatus != UninstallStatus.Paused)
+                    return;
+
+                CurrentStatus = UninstallStatus.Failed;
+                CurrentError = error;
+                Finished = true;
             }
         }
 
