@@ -550,6 +550,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 _updatingChecks = false;
             }
             UpdateTexts();
+            // The caller can be the size map and not the list, so the list selects the marked rows
+            ChecksReplaced?.Invoke();
         }
 
         /// <summary>A selection holds only rows that the list shows, so a row that a filter hides loses its mark.</summary>

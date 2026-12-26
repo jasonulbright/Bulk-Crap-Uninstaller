@@ -209,7 +209,18 @@ namespace BCU.AvaloniaUI.Views
             if (_viewModel == null || _syncingSelection || _viewModel.ShowCheckBoxes || _viewModel.IsRebuilding) return;
 
             var rows = ProgramList.SelectedItems?.OfType<ApplicationRowViewModel>().ToList();
-            if (rows != null) _viewModel.SetSelectedRows(rows);
+            if (rows == null) return;
+
+            // The list has the selection already, so the answer of the view model does not set it again
+            _syncingSelection = true;
+            try
+            {
+                _viewModel.SetSelectedRows(rows);
+            }
+            finally
+            {
+                _syncingSelection = false;
+            }
         }
 
         /// <summary>

@@ -567,6 +567,21 @@
                               IsChecked="{Binding ShowSettingsPane, Mode=TwoWay}" />
                     <MenuItem Header="{x:Static p:Strings.View_OptionsStatusBar}" ToggleType="CheckBox"
                               IsChecked="{Binding ShowStatusBar, Mode=TwoWay}" />
+                    <!-- The commands of the command bar that need no row. This menu shows also while the bar does not. -->
+                    <Separator />
+                    <MenuItem Name="ViewMoreCommandsMenuItem" Header="{x:Static p:Strings.Command_More}">
+                      <MenuItem Header="{x:Static p:Strings.Command_Reload}" InputGesture="F5" Command="{Binding ReloadCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_ExportAccessibleName}" Command="{Binding ExportCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_Uninstall}" Command="{Binding UninstallCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_UninstallQuietly}" Command="{Binding UninstallQuietlyCommand}" />
+                      <Separator />
+                      <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
+                      <Separator />
+                      <MenuItem Header="{x:Static p:Strings.Command_Help}" InputGesture="F1" Command="{Binding HelpCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_About}" Command="{Binding AboutCommand}" />
+                    </MenuItem>
                   </MenuFlyout>
                 </Button.Flyout>
               </Button>
@@ -718,6 +733,17 @@
                   <MenuItem Header="{x:Static p:Strings.Command_SelectNone}" Command="{Binding SelectNoneCommand}" InputGesture="Ctrl+Shift+A" />
                   <MenuItem Header="{x:Static p:Strings.Command_InvertSelection}" Command="{Binding InvertSelectionCommand}" InputGesture="Ctrl+I" />
                   <MenuItem Header="{x:Static p:Strings.Command_Reload}" Command="{Binding ReloadCommand}" InputGesture="F5" />
+                  <!-- The other commands of the command bar, so that each has a path while the bar does not show -->
+                  <Separator />
+                  <MenuItem Header="{x:Static p:Strings.Command_Uninstall}" Command="{Binding UninstallCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Command_UninstallQuietly}" Command="{Binding UninstallQuietlyCommand}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static p:Strings.Command_Help}" InputGesture="F1" Command="{Binding HelpCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Command_About}" Command="{Binding AboutCommand}" />
                 </ContextMenu>
               </ListBox.ContextMenu>
               <ListBox.ItemsPanel>

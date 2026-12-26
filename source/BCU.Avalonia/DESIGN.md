@@ -90,6 +90,10 @@ Keys of the window. The first six are `Window.KeyBindings`: F1 and Alt+Enter in 
 
 The help page (F1) lists these keys. A key of the first six rows does nothing while the uninstall flow, a command dialog or a list dialog is open.
 
+Hidden command bar: a hidden region is not in the accessible tree, so each command of the command bar has a second path. The row menu (`RowMenu`) has each command of the command bar and of its "More commands" menu. The menu of the view bar has a "More commands" submenu (`ViewMoreCommandsMenuItem`) with the commands that need no selected row: Reload, Export, Uninstall, Uninstall quietly, Uninstall by window, by folder and by file, Help and About. A command that is new in the command bar goes into the row menu too; a test checks this.
+
+Without check boxes the selection of the list is the set of marked applications. When the view model changes the marks (`ChecksReplaced`: select all, a filter, a bar of the size map), the list selects the marked rows. When the list changes the selection, the view model gets the rows and the list does not select again.
+
 ## 4. Tokens
 
 The values are in `Themes/Fluent2/Metrics.axaml` and `Themes/Fluent2/Palette.axaml`. The table of each token, with its Fluent 2 name and its value in light, dark and a contrast theme, is in `doc/design/skill/token-map.md`. This section gives the values that the owner set.

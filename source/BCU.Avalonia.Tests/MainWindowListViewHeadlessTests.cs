@@ -199,13 +199,14 @@ namespace BCU.AvaloniaUI.Tests
                         new object[]
                         {
                             Strings.View_OptionsColumns, Strings.View_OptionsAdvancedFilter, Strings.View_OptionsOpenList,
-                            Strings.View_OptionsCheckBoxes, Strings.View_OptionsToolbar, Strings.View_OptionsSettingsPane, Strings.View_OptionsStatusBar
+                            Strings.View_OptionsCheckBoxes, Strings.View_OptionsToolbar, Strings.View_OptionsSettingsPane, Strings.View_OptionsStatusBar,
+                            Strings.Command_More
                         },
                         items.Select(x => x.Header).ToArray());
                     Assert.AreSame(viewModel.OpenColumnsCommand, items[0].Command);
                     Assert.AreSame(viewModel.OpenAdvancedFilterCommand, items[1].Command);
                     Assert.AreSame(viewModel.OpenUninstallListCommand, items[2].Command);
-                    foreach (var toggle in items.Skip(3))
+                    foreach (var toggle in items.Skip(3).Take(4))
                     {
                         Assert.AreEqual(MenuItemToggleType.CheckBox, toggle.ToggleType, (string)toggle.Header!);
                         Assert.IsTrue(toggle.IsChecked, (string)toggle.Header!);
@@ -816,6 +817,125 @@ namespace BCU.AvaloniaUI.Tests
                 items.Single(x => Equals(x.Header, Strings.Command_SelectAll)).Command!.Execute(null);
                 Assert.AreEqual(viewModel.VisibleRows.Count, viewModel.CheckedCount);
                 menu.Close();
+            });
+        }
+
+        [TestMethod]
+        public Task With_the_command_bar_hidden_each_of_its_commands_is_in_the_row_menu_or_in_the_view_options()
+        {
+            return RunList(1440, 900, (window, viewModel, _) =>
+            {
+                static IEnumerable<MenuItem> Leaves(IEnumerable<MenuItem> items)
+                {
+                    foreach (var item in items)
+                    {
+                        var children = item.Items.OfType<MenuItem>().ToList();
+                        if (children.Count == 0) yield return item;
+                        else
+                            foreach (var child in Leaves(children))
+                                yield return child;
+                    }
+                }
+
+                // The commands of the command bar: its buttons and the menu of "More commands"
+                var bar = window.FindControl<Border>("CommandBarRegion")!;
+                var moreButton = window.FindControl<Button>("MoreButton")!;
+                var more = (MenuFlyout)moreButton.Flyout!;
+                more.ShowAt(moreButton);
+                Dispatcher.UIThread.RunJobs();
+                var barCommands = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(bar).OfType<Button>()
+                    .Where(x => x.Command != null)
+                    .Select(x => (Name: AutomationProperties.GetName(x) ?? x.Content?.ToString() ?? x.Name ?? string.Empty, Command: x.Command!))
+                    .Concat(Leaves(more.Items.OfType<MenuItem>()).Select(x => (Name: x.Header?.ToString() ?? string.Empty, Command: x.Command!)))
+                    // Escape stops a lookup. Its button shows only while the lookup runs.
+                    .Where(x => !ReferenceEquals(x.Command, viewModel.CancelLookupCommand))
+                    .ToList();
+                more.Hide();
+                Assert.IsTrue(barCommands.Count >= 20, "the command bar gave its commands");
+                Assert.IsTrue(barCommands.All(x => x.Command != null));
+
+                viewModel.ShowToolbar = false;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsFalse(bar.IsVisible);
+
+                var list = window.FindControl<ListBox>("ProgramList")!;
+                var rowMenu = list.ContextMenu!;
+                rowMenu.Open(list);
+                Dispatcher.UIThread.RunJobs();
+                // A menu has its data only while it is open, so the test reads the commands now
+                var rowItems = Leaves(rowMenu.Items.OfType<MenuItem>()).Select(x => (x.Header, x.Command)).ToList();
+                rowMenu.Close();
+
+                var optionsButton = window.FindControl<Button>("ViewOptionsButton")!;
+                Assert.IsTrue(optionsButton.IsEffectivelyVisible);
+                var options = (MenuFlyout)optionsButton.Flyout!;
+                options.ShowAt(optionsButton);
+                Dispatcher.UIThread.RunJobs();
+                var moreItem = options.Items.OfType<MenuItem>().Single(x => x.Name == "ViewMoreCommandsMenuItem");
+                Assert.AreEqual(Strings.Command_More, moreItem.Header);
+                Assert.AreSame(viewModel.OpenColumnsCommand, options.Items.OfType<MenuItem>().First().Command, "the menu is open and has its data");
+                var optionItems = Leaves(options.Items.OfType<MenuItem>()).Select(x => (x.Header, x.Command)).ToList();
+                var noRowItems = Leaves(new[] { moreItem }).Select(x => (x.Header, x.Command)).ToList();
+                options.Hide();
+
+                foreach (var item in rowItems.Concat(optionItems))
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(item.Header?.ToString()), "each menu item has a name");
+
+                var reachable = new HashSet<object>(rowItems.Concat(optionItems).Where(x => x.Command != null).Select(x => (object)x.Command!));
+                foreach (var (name, command) in barCommands)
+                    Assert.IsTrue(reachable.Contains(command), name + " has no path while the command bar is hidden");
+
+                // These need no row, so the menu of the view options has them
+                Assert.AreEqual(9, noRowItems.Count);
+                foreach (var item in noRowItems)
+                    Assert.IsNotNull(item.Command, item.Header?.ToString());
+                var noRow = new HashSet<object>(noRowItems.Select(x => (object)x.Command!));
+                foreach (var command in new System.Windows.Input.ICommand[]
+                         {
+                             viewModel.FindByWindowCommand, viewModel.FindByFolderCommand, viewModel.FindByFileCommand,
+                             viewModel.UninstallQuietlyCommand, viewModel.UninstallCommand, viewModel.AboutCommand, viewModel.HelpCommand
+                         })
+                {
+                    Assert.IsTrue(noRow.Contains(command));
+                    Assert.IsTrue(rowItems.Any(x => ReferenceEquals(x.Command, command)));
+                }
+
+                // An item of the menu runs its command
+                noRowItems.Single(x => Equals(x.Header, Strings.Command_About)).Command!.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(viewModel.Dialog.IsOpen);
+            });
+        }
+
+        [TestMethod]
+        public Task Without_check_boxes_a_bar_of_the_size_map_selects_its_row_in_the_list()
+        {
+            return RunList(1440, 900, (window, viewModel, _) =>
+            {
+                viewModel.ShowCheckBoxes = false;
+                viewModel.ShowSizeMap = true;
+                Dispatcher.UIThread.RunJobs();
+                var list = window.FindControl<ListBox>("ProgramList")!;
+                var first = viewModel.VisibleRows[0];
+                list.SelectedItem = first;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(first.IsChecked);
+
+                var bar = viewModel.SizeBars.First(x => !ReferenceEquals(x.Row, first) && viewModel.VisibleRows.Contains(x.Row));
+                viewModel.SelectedSizeBar = bar;
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(bar.Row.IsChecked);
+                Assert.IsFalse(first.IsChecked);
+                CollectionAssert.AreEqual(new[] { bar.Row }, list.SelectedItems!.OfType<ApplicationRowViewModel>().ToArray(),
+                    "the list shows the row of the bar as the selection");
+
+                // A selection in the list still gives the marks, and the list keeps that selection
+                list.SelectedItem = first;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(first.IsChecked);
+                Assert.IsFalse(bar.Row.IsChecked);
+                CollectionAssert.AreEqual(new[] { first }, list.SelectedItems!.OfType<ApplicationRowViewModel>().ToArray());
             });
         }
 

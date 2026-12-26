@@ -211,7 +211,10 @@ namespace BCU.AvaloniaUI.Tests
                         Strings.Command_Properties,
                         Strings.Command_Modify, Strings.Command_Msi, Strings.Command_ManualUninstall,
                         Strings.Command_ExportAccessibleName, Strings.Command_ExportBatchScript, Strings.Command_ExportStoreScript,
-                        Strings.Command_SelectAll, Strings.Command_SelectNone, Strings.Command_InvertSelection, Strings.Command_Reload
+                        Strings.Command_SelectAll, Strings.Command_SelectNone, Strings.Command_InvertSelection, Strings.Command_Reload,
+                        Strings.Command_Uninstall, Strings.Command_UninstallQuietly,
+                        Strings.Command_FindByWindow, Strings.Command_FindByFolder, Strings.Command_FindByFile,
+                        Strings.Command_Help, Strings.Command_About
                     },
                     items.Select(x => x.Header).ToArray());
                 Assert.AreSame(viewModel.CopyDetailsCommand, items[0].Command);

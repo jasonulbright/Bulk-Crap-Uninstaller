@@ -159,7 +159,7 @@ namespace BCU.AvaloniaUI.Tests
                 {
                     viewModel.CopyDetailsCommand, viewModel.OpenInstallFolderCommand, viewModel.OpenRegistryKeyCommand, viewModel.ExportCommand,
                     viewModel.OpenWebsiteCommand, viewModel.ReloadCommand, viewModel.SelectAllCommand, viewModel.SelectNoneCommand,
-                    viewModel.InvertSelectionCommand
+                    viewModel.InvertSelectionCommand, viewModel.UninstallCommand, viewModel.UninstallQuietlyCommand
                 };
                 foreach (var command in elsewhere)
                 {
