@@ -442,7 +442,7 @@
     <value>Serão executados: {0}, ignorados: {1}</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Desinstalar {0}</value>
+    <value>Desinstalar ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Nenhum aplicativo selecionado pode ser desinstalado.</value>
@@ -601,7 +601,7 @@
     <value>As sobras não são oferecidas, porque a lista de aplicativos instalados está incompleta. Os arquivos de um aplicativo que falta na lista pareceriam sobras. Origens que não puderam ser lidas: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>Excluindo {0} itens</value>
+    <value>Excluindo itens: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>A remoção das sobras falhou: {0}</value>
@@ -652,7 +652,7 @@
     <value>Prévia das sobras</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Simular {0}</value>
+    <value>Simular ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulação (teste)</value>
@@ -664,7 +664,7 @@
     <value>Agora só uma simulação pode ser executada. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} programas rodam a partir das pastas dos aplicativos selecionados</value>
+    <value>Programas que rodam a partir das pastas dos aplicativos selecionados: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>A verificação dos programas em execução falhou: {0}</value>
@@ -769,7 +769,7 @@
     <value>Os comandos depois da desinstalação não foram executados, porque a execução foi cancelada ou um desinstalador ainda roda.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: antes da desinstalação de {0} aplicativos</value>
+    <value>Bulk Crap Uninstaller: antes da desinstalação dos aplicativos ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>O programa do comando não foi encontrado. Informe o caminho completo dele, ou um nome que esteja em uma pasta do sistema ou em uma pasta do PATH.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} do tamanho mostrado</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} aplicativos com tamanho, {1} no total. {2} aplicativos não têm tamanho e não são mostrados.</value>
+    <value>Aplicativos com tamanho: {0}, {1} no total. Aplicativos sem tamanho não são mostrados: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Mapa de tamanho: aplicativos por tamanho, o maior primeiro</value>
@@ -832,7 +832,7 @@
     <value>Encerrar estes programas</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Encerrar os {0} programas listados? O trabalho não salvo neles será perdido.</value>
+    <value>Encerrar os programas listados ({0})? O trabalho não salvo neles será perdido.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Encerrar os programas</value>
@@ -844,10 +844,10 @@
     <value>Encerrando os programas</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} programas foram encerrados. Nenhum programa roda mais a partir das pastas.</value>
+    <value>Programas encerrados: {0}. Nenhum programa roda mais a partir das pastas.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} programas foram encerrados. {1} programas ainda rodam.</value>
+    <value>Programas encerrados: {0}. Programas que ainda rodam: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programas que não foram encerrados</value>
@@ -892,7 +892,7 @@
     <value>Programas que rodam a partir das sobras selecionadas</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} programas rodam a partir dos arquivos e pastas selecionados</value>
+    <value>Programas que rodam a partir dos arquivos e pastas selecionados: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Reiniciar como administrador</value>
@@ -958,22 +958,22 @@
     <value>Nenhum dos aplicativos está na lista atual. Recarregue a lista e exporte de novo.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} aplicativos não estavam na lista atual e não foram gravados.</value>
+    <value>Aplicativos que não estavam na lista atual e não foram gravados: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Dados de exemplo: nenhum arquivo foi gravado.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Grava os {0} aplicativos marcados em um arquivo JSON ou CSV</value>
+    <value>Grava os aplicativos marcados ({0}) em um arquivo JSON ou CSV</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Grava os {0} aplicativos da lista em um arquivo JSON ou CSV. Marque aplicativos para gravar só eles.</value>
+    <value>Grava os aplicativos da lista ({0}) em um arquivo JSON ou CSV. Marque aplicativos para gravar só eles.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>A exportação falhou: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>{0} aplicativos exportados para {1}</value>
+    <value>Aplicativos exportados: {0}, para {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Exportar a lista de aplicativos</value>
@@ -1576,7 +1576,7 @@
     <value>Copia as linhas desta página como texto</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} linhas estão na área de transferência.</value>
+    <value>Linhas na área de transferência: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Nome</value>
@@ -1837,7 +1837,7 @@
     <value>Aplicativos sem comando no script: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Um script com {0} comandos está em {1}.</value>
+    <value>Um script com os comandos ({0}) está em {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Exportar script em lote de desinstalação</value>

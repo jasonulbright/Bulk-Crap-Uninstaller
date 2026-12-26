@@ -442,7 +442,7 @@
     <value>سيتم تشغيل {0}، وتجاوز {1}</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>إلغاء تثبيت {0}</value>
+    <value>إلغاء تثبيت ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>لا يمكن إلغاء تثبيت أي تطبيق محدد.</value>
@@ -601,7 +601,7 @@
     <value>لا تُعرض الملفات المتبقية لأن قائمة التطبيقات المثبّتة غير مكتملة. ستبدو ملفات التطبيق المفقود من القائمة كأنها ملفات متبقية. المصادر التي تعذّرت قراءتها: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>جارٍ حذف {0} عنصر</value>
+    <value>جارٍ حذف العناصر: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>فشلت إزالة الملفات المتبقية: {0}</value>
@@ -652,7 +652,7 @@
     <value>معاينة الملفات المتبقية</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>محاكاة {0}</value>
+    <value>محاكاة ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>محاكاة (تشغيل تجريبي)</value>

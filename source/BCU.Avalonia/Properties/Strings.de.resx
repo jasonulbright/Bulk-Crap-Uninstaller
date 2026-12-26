@@ -319,7 +319,7 @@
     <value>Nicht verfügbar (nur interaktiv)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} Autostart-Einträge</value>
+    <value>Autostart-Einträge: {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>Keine</value>
@@ -370,7 +370,7 @@
     <value>Keine Uninstaller ausgewählt</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>{0} Uninstaller ausgewählt, {1}</value>
+    <value>Ausgewählte Uninstaller: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
     <value>{0} Uninstaller gesamt, {1}</value>
@@ -442,7 +442,7 @@
     <value>{0} werden ausgeführt, {1} übersprungen</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>{0} deinstallieren</value>
+    <value>Deinstallieren ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Keine ausgewählte Anwendung kann deinstalliert werden.</value>
@@ -601,7 +601,7 @@
     <value>Programmreste werden nicht angeboten, weil die Liste der installierten Anwendungen unvollständig ist. Dateien einer Anwendung, die in der Liste fehlt, sähen wie Programmreste aus. Quellen, die nicht gelesen werden konnten: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>{0} Elemente werden gelöscht</value>
+    <value>Elemente werden gelöscht: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>Das Entfernen der Programmreste ist fehlgeschlagen: {0}</value>
@@ -652,7 +652,7 @@
     <value>Vorschau der Programmreste</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>{0} simulieren</value>
+    <value>Simulieren ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulation (Testlauf)</value>
@@ -664,7 +664,7 @@
     <value>Jetzt ist nur eine Simulation möglich. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} Programme laufen aus den Ordnern der ausgewählten Anwendungen</value>
+    <value>Programme, die aus den Ordnern der ausgewählten Anwendungen laufen: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>Die Prüfung auf laufende Programme ist fehlgeschlagen: {0}</value>
@@ -769,7 +769,7 @@
     <value>Die Befehle nach der Deinstallation liefen nicht, weil der Lauf abgebrochen wurde oder noch ein Uninstaller läuft.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: vor der Deinstallation von {0} Anwendungen</value>
+    <value>Bulk Crap Uninstaller: vor der Deinstallation der Anwendungen ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>Das Programm des Befehls wurde nicht gefunden. Geben Sie seinen vollen Pfad an oder einen Namen, der in einem Systemordner oder in einem Ordner von PATH liegt.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} der gezeigten Größe</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} Anwendungen mit Größe, insgesamt {1}. {2} Anwendungen haben keine Größe und werden nicht gezeigt.</value>
+    <value>Anwendungen mit Größe: {0}, insgesamt {1}. Anwendungen ohne Größe werden nicht gezeigt: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Größenkarte: Anwendungen nach Größe, die größte zuerst</value>
@@ -832,7 +832,7 @@
     <value>Diese Programme beenden</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Die {0} aufgelisteten Programme beenden? Nicht gespeicherte Arbeit darin geht verloren.</value>
+    <value>Die aufgelisteten Programme beenden ({0})? Nicht gespeicherte Arbeit darin geht verloren.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Programme beenden</value>
@@ -844,10 +844,10 @@
     <value>Programme werden beendet</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} Programme wurden beendet. Jetzt läuft kein Programm aus den Ordnern.</value>
+    <value>Beendete Programme: {0}. Jetzt läuft kein Programm aus den Ordnern.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} Programme wurden beendet. {1} Programme laufen noch.</value>
+    <value>Beendete Programme: {0}. Programme, die noch laufen: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programme, die nicht beendet wurden</value>
@@ -892,7 +892,7 @@
     <value>Programme, die aus den ausgewählten Programmresten laufen</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} Programme laufen aus den ausgewählten Dateien und Ordnern</value>
+    <value>Programme, die aus den ausgewählten Dateien und Ordnern laufen: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Als Administrator neu starten</value>
@@ -958,22 +958,22 @@
     <value>Keine der Anwendungen steht in der aktuellen Liste. Laden Sie die Liste neu und exportieren Sie erneut.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} Anwendungen standen nicht in der aktuellen Liste und wurden nicht geschrieben.</value>
+    <value>Anwendungen, die nicht in der aktuellen Liste standen und nicht geschrieben wurden: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Beispieldaten: Es wurde keine Datei geschrieben.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Die {0} markierten Anwendungen in eine JSON- oder CSV-Datei schreiben</value>
+    <value>Die markierten Anwendungen ({0}) in eine JSON- oder CSV-Datei schreiben</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Die {0} Anwendungen der Liste in eine JSON- oder CSV-Datei schreiben. Markieren Sie Anwendungen, um nur diese zu schreiben.</value>
+    <value>Die Anwendungen der Liste ({0}) in eine JSON- oder CSV-Datei schreiben. Markieren Sie Anwendungen, um nur diese zu schreiben.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>Der Export ist fehlgeschlagen: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>{0} Anwendungen nach {1} exportiert</value>
+    <value>Exportierte Anwendungen: {0}, nach {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Liste der Anwendungen exportieren</value>
@@ -1576,7 +1576,7 @@
     <value>Die Zeilen dieser Seite als Text kopieren</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} Zeilen sind in der Zwischenablage.</value>
+    <value>Zeilen in der Zwischenablage: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Name</value>
@@ -1837,7 +1837,7 @@
     <value>Anwendungen ohne Befehl im Skript: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Ein Skript mit {0} Befehlen liegt in {1}.</value>
+    <value>Ein Skript mit den Befehlen ({0}) liegt in {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Batch-Skript für Deinstallation exportieren</value>

@@ -319,7 +319,7 @@
     <value>Non disponibile (solo interattiva)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} voci di avvio</value>
+    <value>Voci di avvio: {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>Nessuna</value>
@@ -370,7 +370,7 @@
     <value>Nessun disinstallatore selezionato</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>{0} disinstallatori selezionati, {1}</value>
+    <value>Disinstallatori selezionati: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
     <value>{0} disinstallatori in totale, {1}</value>
@@ -442,7 +442,7 @@
     <value>{0} verranno eseguite, {1} ignorate</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Disinstalla {0}</value>
+    <value>Disinstalla ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Nessuna applicazione selezionata può essere disinstallata.</value>
@@ -601,7 +601,7 @@
     <value>Gli oggetti residui non sono proposti, perché l'elenco delle applicazioni installate è incompleto. I file di un'applicazione assente dall'elenco sembrerebbero oggetti residui. Origini non leggibili: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>Eliminazione di {0} elementi</value>
+    <value>Eliminazione di elementi: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>La rimozione degli oggetti residui non è riuscita: {0}</value>
@@ -652,7 +652,7 @@
     <value>Anteprima oggetti residui</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Simula {0}</value>
+    <value>Simula ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulazione (prova)</value>
@@ -664,7 +664,7 @@
     <value>Ora può essere eseguita solo una simulazione. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} programmi sono in esecuzione dalle cartelle delle applicazioni selezionate</value>
+    <value>Programmi in esecuzione dalle cartelle delle applicazioni selezionate: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>Il controllo dei programmi in esecuzione non è riuscito: {0}</value>
@@ -769,7 +769,7 @@
     <value>I comandi dopo la disinstallazione non sono stati eseguiti, perché l'esecuzione è stata annullata o un disinstallatore è ancora in corso.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: prima della disinstallazione di {0} applicazioni</value>
+    <value>Bulk Crap Uninstaller: prima della disinstallazione delle applicazioni ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>Il programma del comando non è stato trovato. Indicare il percorso completo, oppure un nome presente in una cartella di sistema o in una cartella di PATH.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} della dimensione mostrata</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} applicazioni con una dimensione, {1} in totale. {2} applicazioni non hanno dimensione e non sono mostrate.</value>
+    <value>Applicazioni con una dimensione: {0}, {1} in totale. Le applicazioni senza dimensione non sono mostrate: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Mappa dimensioni: applicazioni per dimensione, la più grande per prima</value>
@@ -832,7 +832,7 @@
     <value>Arresta questi programmi</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Arrestare i {0} programmi elencati? Il lavoro non salvato in essi va perso.</value>
+    <value>Arrestare i programmi elencati ({0})? Il lavoro non salvato in essi va perso.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Arresta i programmi</value>
@@ -844,10 +844,10 @@
     <value>Arresto dei programmi</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} programmi sono stati arrestati. Ora nessun programma è in esecuzione dalle cartelle.</value>
+    <value>Programmi arrestati: {0}. Ora nessun programma è in esecuzione dalle cartelle.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} programmi sono stati arrestati. {1} programmi sono ancora in esecuzione.</value>
+    <value>Programmi arrestati: {0}. Programmi ancora in esecuzione: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programmi non arrestati</value>
@@ -892,7 +892,7 @@
     <value>Programmi in esecuzione dagli oggetti residui selezionati</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} programmi sono in esecuzione dai file e dalle cartelle selezionati</value>
+    <value>Programmi in esecuzione dai file e dalle cartelle selezionati: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Riavvia come amministratore</value>
@@ -958,22 +958,22 @@
     <value>Nessuna applicazione è nell'elenco corrente. Ricaricare l'elenco ed esportare di nuovo.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} applicazioni non erano nell'elenco corrente e non sono state scritte.</value>
+    <value>Applicazioni che non erano nell'elenco corrente e non sono state scritte: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Dati di esempio: nessun file scritto.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Scrive le {0} applicazioni selezionate in un file JSON o CSV</value>
+    <value>Scrive le applicazioni selezionate ({0}) in un file JSON o CSV</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Scrive le {0} applicazioni dell'elenco in un file JSON o CSV. Selezionare le applicazioni per scrivere solo quelle.</value>
+    <value>Scrive le applicazioni dell'elenco ({0}) in un file JSON o CSV. Selezionare le applicazioni per scrivere solo quelle.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>L'esportazione non è riuscita: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>Esportate {0} applicazioni in {1}</value>
+    <value>Applicazioni esportate: {0}, in {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Esporta l'elenco delle applicazioni</value>
@@ -1576,7 +1576,7 @@
     <value>Copia le righe di questa pagina come testo</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} righe sono negli appunti.</value>
+    <value>Righe negli appunti: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Nome</value>
@@ -1837,7 +1837,7 @@
     <value>Applicazioni senza comando nello script: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Uno script con {0} comandi è in {1}.</value>
+    <value>Uno script con i comandi ({0}) è in {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Esporta script batch di disinstallazione</value>

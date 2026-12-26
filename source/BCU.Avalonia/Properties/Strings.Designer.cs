@@ -466,7 +466,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} startup entries.
+        ///   Looks up a localized string similar to Startup entries: {0}.
         /// </summary>
         public static string Details_StartupCount {
             get {
@@ -709,7 +709,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} uninstallers selected, {1}.
+        ///   Looks up a localized string similar to Selected uninstallers: {0}, {1}.
         /// </summary>
         public static string Status_Selected {
             get {
@@ -1015,7 +1015,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Uninstall {0}.
+        ///   Looks up a localized string similar to Uninstall ({0}).
         /// </summary>
         public static string Confirm_Start {
             get {
@@ -1492,7 +1492,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Deleting {0} items.
+        ///   Looks up a localized string similar to Deleting items: {0}.
         /// </summary>
         public static string Leftovers_Removing {
             get {
@@ -1645,7 +1645,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Simulate {0}.
+        ///   Looks up a localized string similar to Simulate ({0}).
         /// </summary>
         public static string Confirm_StartSimulation {
             get {
@@ -1681,7 +1681,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} programs run from the folders of the selected applications.
+        ///   Looks up a localized string similar to Programs that run from the folders of the selected applications: {0}.
         /// </summary>
         public static string Confirm_ProcessesFound {
             get {
@@ -1996,7 +1996,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Bulk Crap Uninstaller: before the uninstall of {0} applications.
+        ///   Looks up a localized string similar to Bulk Crap Uninstaller: before the uninstall of the applications ({0}).
         /// </summary>
         public static string RestorePoint_Description {
             get {
@@ -2131,7 +2131,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} applications with a size, {1} in total. {2} applications have no size and are not shown..
+        ///   Looks up a localized string similar to Applications with a size: {0}, {1} in total. Applications with no size are not shown: {2}..
         /// </summary>
         public static string SizeMap_Summary {
             get {
@@ -2185,7 +2185,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Stop the {0} listed programs? Work in them that is not saved is lost..
+        ///   Looks up a localized string similar to Stop the listed programs ({0})? Work in them that is not saved is lost..
         /// </summary>
         public static string Stop_Confirm {
             get {
@@ -2221,7 +2221,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} programs were stopped. No program runs from the folders now..
+        ///   Looks up a localized string similar to Programs stopped: {0}. No program runs from the folders now..
         /// </summary>
         public static string Stop_AllStopped {
             get {
@@ -2230,7 +2230,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} programs were stopped. {1} programs still run..
+        ///   Looks up a localized string similar to Programs stopped: {0}. Programs that still run: {1}..
         /// </summary>
         public static string Stop_SomeRemain {
             get {
@@ -2365,7 +2365,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} programs run from the selected files and folders.
+        ///   Looks up a localized string similar to Programs that run from the selected files and folders: {0}.
         /// </summary>
         public static string Leftovers_ProcessesFound {
             get {
@@ -2563,7 +2563,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} applications were not in the current list and were not written..
+        ///   Looks up a localized string similar to Applications that were not in the current list and were not written: {0}..
         /// </summary>
         public static string Export_Skipped {
             get {
@@ -2581,7 +2581,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Write the {0} checked applications to a JSON or CSV file.
+        ///   Looks up a localized string similar to Write the checked applications ({0}) to a JSON or CSV file.
         /// </summary>
         public static string Export_TooltipChecked {
             get {
@@ -2590,7 +2590,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Write the {0} applications of the list to a JSON or CSV file. Check applications to write only them..
+        ///   Looks up a localized string similar to Write the applications of the list ({0}) to a JSON or CSV file. Check applications to write only them..
         /// </summary>
         public static string Export_TooltipShown {
             get {
@@ -2608,7 +2608,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Exported {0} applications to {1}.
+        ///   Looks up a localized string similar to Applications exported: {0}, to {1}.
         /// </summary>
         public static string Export_Done {
             get {
@@ -3355,7 +3355,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} rows are on the clipboard..
+        ///   Looks up a localized string similar to Rows on the clipboard: {0}..
         /// </summary>
         public static string Properties_Copied {
             get {
@@ -4138,7 +4138,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A script with {0} commands is in {1}..
+        ///   Looks up a localized string similar to A script with the commands ({0}) is in {1}..
         /// </summary>
         public static string Script_Done {
             get {

@@ -313,7 +313,7 @@
     <value>Not available (interactive only)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} startup entries</value>
+    <value>Startup entries: {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>None</value>
@@ -364,7 +364,7 @@
     <value>No uninstallers selected</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>{0} uninstallers selected, {1}</value>
+    <value>Selected uninstallers: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
     <value>{0} uninstallers in total, {1}</value>
@@ -436,7 +436,7 @@
     <value>{0} will run, {1} skipped</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Uninstall {0}</value>
+    <value>Uninstall ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>No selected application can be uninstalled.</value>
@@ -595,7 +595,7 @@
     <value>Leftovers are not offered, because the list of installed applications is incomplete. Files of an application that is missing from the list would look like leftovers. Sources that could not be read: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>Deleting {0} items</value>
+    <value>Deleting items: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>The removal of leftovers failed: {0}</value>
@@ -646,7 +646,7 @@
     <value>Leftover preview</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Simulate {0}</value>
+    <value>Simulate ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulation (dry run)</value>
@@ -658,7 +658,7 @@
     <value>Only a simulation can run now. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} programs run from the folders of the selected applications</value>
+    <value>Programs that run from the folders of the selected applications: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>The check for running programs failed: {0}</value>
@@ -763,7 +763,7 @@
     <value>The commands after the uninstall did not run, because the run was cancelled or an uninstaller still runs.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: before the uninstall of {0} applications</value>
+    <value>Bulk Crap Uninstaller: before the uninstall of the applications ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>The program of the command was not found. Give its full path, or a name that is in a system folder or in a folder of PATH.</value>
@@ -808,7 +808,7 @@
     <value>{0:P1} of the shown size</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} applications with a size, {1} in total. {2} applications have no size and are not shown.</value>
+    <value>Applications with a size: {0}, {1} in total. Applications with no size are not shown: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Size map: applications by size, the largest first</value>
@@ -826,7 +826,7 @@
     <value>Stop these programs</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Stop the {0} listed programs? Work in them that is not saved is lost.</value>
+    <value>Stop the listed programs ({0})? Work in them that is not saved is lost.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Stop the programs</value>
@@ -838,10 +838,10 @@
     <value>Stopping the programs</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} programs were stopped. No program runs from the folders now.</value>
+    <value>Programs stopped: {0}. No program runs from the folders now.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} programs were stopped. {1} programs still run.</value>
+    <value>Programs stopped: {0}. Programs that still run: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programs that were not stopped</value>
@@ -886,7 +886,7 @@
     <value>Programs that run from the selected leftovers</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} programs run from the selected files and folders</value>
+    <value>Programs that run from the selected files and folders: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Restart as administrator</value>
@@ -952,22 +952,22 @@
     <value>None of the applications is in the current list. Reload the list and export again.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} applications were not in the current list and were not written.</value>
+    <value>Applications that were not in the current list and were not written: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Sample data: no file was written.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Write the {0} checked applications to a JSON or CSV file</value>
+    <value>Write the checked applications ({0}) to a JSON or CSV file</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Write the {0} applications of the list to a JSON or CSV file. Check applications to write only them.</value>
+    <value>Write the applications of the list ({0}) to a JSON or CSV file. Check applications to write only them.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>The export failed: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>Exported {0} applications to {1}</value>
+    <value>Applications exported: {0}, to {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Export the list of applications</value>
@@ -1570,7 +1570,7 @@
     <value>Copy the rows of this page as text</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} rows are on the clipboard.</value>
+    <value>Rows on the clipboard: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Name</value>
@@ -1831,7 +1831,7 @@
     <value>Applications with no command in the script: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>A script with {0} commands is in {1}.</value>
+    <value>A script with the commands ({0}) is in {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Export a batch uninstall script</value>

@@ -319,7 +319,7 @@
     <value>Niet beschikbaar (alleen interactief)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} opstartitems</value>
+    <value>Opstartitems: {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>Geen</value>
@@ -370,7 +370,7 @@
     <value>Geen de-installatieprogramma's geselecteerd</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>{0} de-installatieprogramma's geselecteerd, {1}</value>
+    <value>Geselecteerde de-installatieprogramma's: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
     <value>{0} de-installer(s) in totaal, {1}</value>
@@ -442,7 +442,7 @@
     <value>{0} worden uitgevoerd, {1} overgeslagen</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>{0} de-installeren</value>
+    <value>De-installeren ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Geen enkele geselecteerde toepassing kan worden gede-installeerd.</value>
@@ -601,7 +601,7 @@
     <value>Restanten worden niet aangeboden, omdat de lijst met geïnstalleerde toepassingen onvolledig is. Bestanden van een toepassing die in de lijst ontbreekt, zouden op restanten lijken. Bronnen die niet konden worden gelezen: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>{0} items verwijderen</value>
+    <value>Items verwijderen: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>Het verwijderen van restanten is mislukt: {0}</value>
@@ -652,7 +652,7 @@
     <value>Voorbeeld van restanten</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>{0} simuleren</value>
+    <value>Simuleren ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulatie (proefrun)</value>
@@ -664,7 +664,7 @@
     <value>Nu kan alleen een simulatie worden uitgevoerd. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} programma's draaien vanuit de mappen van de geselecteerde toepassingen</value>
+    <value>Programma's die draaien vanuit de mappen van de geselecteerde toepassingen: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>De controle op actieve programma's is mislukt: {0}</value>
@@ -769,7 +769,7 @@
     <value>De opdrachten na de de-installatie zijn niet uitgevoerd, omdat de uitvoering is geannuleerd of een de-installatieprogramma nog draait.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: voor de de-installatie van {0} toepassingen</value>
+    <value>Bulk Crap Uninstaller: voor de de-installatie van de toepassingen ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>Het programma van de opdracht is niet gevonden. Geef het volledige pad op, of een naam die in een systeemmap of in een map van PATH staat.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} van de getoonde grootte</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} toepassingen met een grootte, {1} in totaal. {2} toepassingen hebben geen grootte en worden niet getoond.</value>
+    <value>Toepassingen met een grootte: {0}, {1} in totaal. Toepassingen zonder grootte worden niet getoond: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Groottekaart: toepassingen op grootte, de grootste eerst</value>
@@ -832,7 +832,7 @@
     <value>Deze programma's stoppen</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>De {0} genoemde programma's stoppen? Niet-opgeslagen werk daarin gaat verloren.</value>
+    <value>De genoemde programma's stoppen ({0})? Niet-opgeslagen werk daarin gaat verloren.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>De programma's stoppen</value>
@@ -844,10 +844,10 @@
     <value>De programma's worden gestopt</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} programma's zijn gestopt. Er draait nu geen programma meer vanuit de mappen.</value>
+    <value>Gestopte programma's: {0}. Er draait nu geen programma meer vanuit de mappen.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} programma's zijn gestopt. {1} programma's draaien nog.</value>
+    <value>Gestopte programma's: {0}. Programma's die nog draaien: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programma's die niet zijn gestopt</value>
@@ -892,7 +892,7 @@
     <value>Programma's die draaien vanuit de geselecteerde restanten</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} programma's draaien vanuit de geselecteerde bestanden en mappen</value>
+    <value>Programma's die draaien vanuit de geselecteerde bestanden en mappen: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Opnieuw starten als administrator</value>
@@ -958,22 +958,22 @@
     <value>Geen van de toepassingen staat in de huidige lijst. Vernieuw de lijst en exporteer opnieuw.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} toepassingen stonden niet in de huidige lijst en zijn niet geschreven.</value>
+    <value>Toepassingen die niet in de huidige lijst stonden en niet zijn geschreven: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Voorbeeldgegevens: er is geen bestand geschreven.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>De {0} aangevinkte toepassingen naar een JSON- of CSV-bestand schrijven</value>
+    <value>De aangevinkte toepassingen ({0}) naar een JSON- of CSV-bestand schrijven</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>De {0} toepassingen van de lijst naar een JSON- of CSV-bestand schrijven. Vink toepassingen aan om alleen die te schrijven.</value>
+    <value>De toepassingen van de lijst ({0}) naar een JSON- of CSV-bestand schrijven. Vink toepassingen aan om alleen die te schrijven.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>De export is mislukt: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>{0} toepassingen geëxporteerd naar {1}</value>
+    <value>Geëxporteerde toepassingen: {0}, naar {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>De lijst met toepassingen exporteren</value>
@@ -1576,7 +1576,7 @@
     <value>De rijen van deze pagina als tekst kopiëren</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} rijen staan op het klembord.</value>
+    <value>Rijen op het klembord: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Naam</value>
@@ -1837,7 +1837,7 @@
     <value>Toepassingen zonder opdracht in het script: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Een script met {0} opdrachten staat in {1}.</value>
+    <value>Een script met de opdrachten ({0}) staat in {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Batchscript voor de-installatie exporteren</value>
