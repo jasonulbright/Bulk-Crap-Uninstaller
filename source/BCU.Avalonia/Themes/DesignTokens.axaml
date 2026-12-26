@@ -66,6 +66,9 @@
   -->
   <!-- Padding and margin. The name gives the sides and the step of the spacing ramp. -->
   <Thickness x:Key="PadXS">4</Thickness>
+  <Thickness x:Key="PadSM">8</Thickness>
+  <Thickness x:Key="PadMD">12</Thickness>
+  <Thickness x:Key="PadLG">16</Thickness>
   <Thickness x:Key="PadXL">24</Thickness>
   <Thickness x:Key="PadHorizontalXS">4,0</Thickness>
   <Thickness x:Key="PadHorizontalSM">8,0</Thickness>
@@ -84,6 +87,11 @@
   <Thickness x:Key="PadTopMD">0,12,0,0</Thickness>
   <Thickness x:Key="PadTopLG">0,16,0,0</Thickness>
   <Thickness x:Key="PadBottomXS">0,0,0,4</Thickness>
+  <Thickness x:Key="PadTopLGSM">0,12,0,4</Thickness>
+  <Thickness x:Key="MarginTopSM">0,8,0,0</Thickness>
+  <Thickness x:Key="MarginTopMD">0,12,0,0</Thickness>
+  <Thickness x:Key="MarginTopXL">0,24,0,0</Thickness>
+  <Thickness x:Key="MarginRegionLeft">0,8,8,0</Thickness>
   <Thickness x:Key="PadBottomSM">0,0,0,8</Thickness>
   <Thickness x:Key="PadBottomMD">0,0,0,12</Thickness>
   <!-- An item of a wrapping row: the gap to the next item and to the next line. -->
