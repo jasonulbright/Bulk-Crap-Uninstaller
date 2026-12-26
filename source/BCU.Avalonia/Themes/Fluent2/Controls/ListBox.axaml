@@ -7,8 +7,30 @@
     <Setter Property="Padding" Value="4,2" />
   </Style>
 
-  <!-- A row is a closed round rectangle: fill on pointer over, fill and accent outline on all sides when selected. -->
+  <!--
+    A row is a round rectangle: fill on pointer over; fill and the accent selection indicator when selected.
+    The indicator is a pill of 3 x 16 on the left edge, in the middle of the row, inside the rounded rectangle
+    (the pattern of WinUI 3). The template is the template of the Fluent theme with the pill added.
+  -->
   <Style Selector="ListBoxItem">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Content="{TemplateBinding Content}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          <Border Name="SelectionIndicator" Classes="selectionIndicator" IsVisible="False"
+                  IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
     <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="Margin" Value="{DynamicResource RowGap}" />
@@ -28,24 +50,23 @@
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
+  <Style Selector="ListBoxItem:selected /template/ Border#SelectionIndicator">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
   <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ListBoxItem:selected:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <!--
@@ -69,6 +90,13 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="Margin" Value="0" />
     <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <!-- A header is no item of the selection: a range selection with the keyboard can include it, and it shows no fill and no pill. -->
+  <Style Selector="ListBoxItem.header /template/ Border#SelectionIndicator">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ListBoxItem.header:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
   </Style>
   <Style Selector="ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />

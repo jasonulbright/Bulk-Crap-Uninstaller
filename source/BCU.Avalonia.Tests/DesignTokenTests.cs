@@ -64,12 +64,31 @@ namespace BCU.AvaloniaUI.Tests
         /// <summary>Each key of one theme of the palette: the colors and the outlines with two colors.</summary>
         internal static List<string> PaletteKeys(string name) => ThemeElements(name).Select(Key).ToList();
 
-        /// <summary>The colors of one theme of the palette, by key.</summary>
-        internal static Dictionary<string, string> Theme(string name)
+        /// <summary>
+        ///     The colors of one theme of the palette, by key. The accent keys of Windows (<c>SystemAccentColor</c> and its
+        ///     shades) are resolved with the given accent, by default the Windows default accent. The window reads
+        ///     the real accent of Windows at run time; a test that needs a known accent names it.
+        /// </summary>
+        internal static Dictionary<string, string> Theme(string name, TestAccent? accent = null)
         {
+            accent ??= TestAccent.WindowsDefault;
             return ThemeElements(name)
                 .Where(x => x.Name.LocalName == "SolidColorBrush")
-                .ToDictionary(Key, x => (string)x.Attribute("Color")!, StringComparer.Ordinal);
+                .ToDictionary(Key, x => ResolveColor(x, accent), StringComparer.Ordinal);
+        }
+
+        private static string ResolveColor(XElement brush, TestAccent accent)
+        {
+            var color = (string)brush.Attribute("Color")!;
+            var match = Regex.Match(color, "^\\{DynamicResource (SystemAccentColor[A-Za-z0-9]*)\\}$");
+            if (!match.Success) return color;
+
+            var resolved = accent.Shade(match.Groups[1].Value);
+            var opacity = (string?)brush.Attribute("Opacity");
+            if (opacity == null) return resolved;
+
+            var alpha = (int)Math.Round(double.Parse(opacity, CultureInfo.InvariantCulture) * 255, MidpointRounding.AwayFromZero);
+            return "#" + alpha.ToString("X2", CultureInfo.InvariantCulture) + resolved.TrimStart('#');
         }
 
         private static double[] Numbers(string text)
@@ -145,11 +164,11 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public void Corner_radius_is_6_for_a_control_and_8_for_an_overlay()
+        public void Corner_radius_is_4_for_a_control_and_8_for_an_overlay()
         {
             var radii = TopLevel("CornerRadius").ToDictionary(Key, x => x.Value);
 
-            Assert.AreEqual("6", radii["ControlCornerRadius"]);
+            Assert.AreEqual("4", radii["ControlCornerRadius"]);
             Assert.AreEqual("8", radii["OverlayCornerRadius"]);
             Assert.AreEqual("4", radii["SmallCornerRadius"]);
             Assert.AreEqual("4", radii["ToolTipCornerRadius"]);
@@ -177,7 +196,7 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual(20d, sizes["FontSizeSubtitle"]);
 
             Assert.IsTrue(sizes["TargetMin"] >= 24);
-            Assert.AreEqual(36d, sizes["ControlHeight"]);
+            Assert.AreEqual(32d, sizes["ControlHeight"]);
             Assert.AreEqual(40d, sizes["RowHeight"]);
         }
 
@@ -201,11 +220,14 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [DataTestMethod]
-        [DataRow("Light")]
-        [DataRow("Dark")]
-        public void Text_has_a_contrast_of_4_5_and_a_control_outline_of_3(string theme)
+        [DataRow("Light", "Windows default")]
+        [DataRow("Dark", "Windows default")]
+        [DataRow("Light", "Violet")]
+        [DataRow("Dark", "Violet")]
+        public void Text_has_a_contrast_of_4_5_and_a_control_outline_of_3(string theme, string accent)
         {
-            var colors = Theme(theme);
+            var colors = Theme(theme, TestAccent.Named(accent));
+            theme += " " + accent;
             // The surfaces that text and controls are on. A translucent color is taken over the surface below it.
             // The base color of Mica is the color of the window, so the solid window stands for both.
             var window = colors["SolidBackgroundFillColorBaseBrush"];
@@ -237,6 +259,11 @@ namespace BCU.AvaloniaUI.Tests
                 AssertRatio(3, colors["AccentFillColorDefaultBrush"], surfaces[name], theme + " accent color on " + name);
             AssertRatio(4.5, colors["TextOnAccentFillColorPrimaryBrush"], colors["AccentFillColorDefaultBrush"], theme + " text on the accent color");
 
+            // The selection indicator (the pill on the left edge of a selected item) is on the fill of the selected
+            // row, on the card around it and on the flyout of a combo box
+            foreach (var name in new[] { "row with the pointer over it, selected row", "card", "flyout" })
+                AssertRatio(3, colors["AccentStrokeColorOnSelectionBrush"], surfaces[name], theme + " selection indicator on " + name);
+
             // A badge has the primary text on its state color. The state is the text, not the color.
             foreach (var state in new[] { "Success", "Caution", "Critical", "Attention", "Neutral" })
             {
@@ -254,25 +281,93 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [DataTestMethod]
-        [DataRow("Light")]
-        [DataRow("Dark")]
-        public void Accent_pressed_state_has_the_contrast_of_text_and_fill(string theme)
+        [DataRow("Light", "#B3FFFFFF")]
+        [DataRow("Dark", "#80000000")]
+        public void Accent_pressed_state_is_the_stock_accent_with_the_stock_secondary_text(string theme, string secondaryText)
         {
-            // The pressed accent button: white text on the pressed fill, over the window (open point O-32 of the skill).
-            // The pressed fill is also the fill of a pressed check mark, switch, radio button and slider.
+            // Stock WinUI 3: the pressed accent fill is the accent at 80%, and the secondary text on the accent is
+            // #B3FFFFFF in light and #80000000 in dark. The contrast that these values give is measured
+            // and recorded in DESIGN.md (open observations), not changed here.
             var colors = Theme(theme);
+            Assert.AreEqual(secondaryText, colors["TextOnAccentFillColorSecondaryBrush"]);
+            Assert.AreEqual("#CC", colors["AccentFillColorTertiaryBrush"].Substring(0, 3));
+            Assert.AreEqual("#E6", colors["AccentFillColorSecondaryBrush"].Substring(0, 3));
+        }
+
+        [DataTestMethod]
+        [DataRow("Light", "Windows default")]
+        [DataRow("Dark", "Windows default")]
+        [DataRow("Light", "Violet")]
+        [DataRow("Dark", "Violet")]
+        public void Accent_hover_and_pressed_fill_keep_the_primary_text_readable_as_large_text(string theme, string accent)
+        {
+            // The primary text on the hover fill (accent at 90%) has 4.5:1. On the pressed fill (accent at 80%) the
+            // stock values give less than 4.5:1; the measured value is in DESIGN.md. A floor of 3:1 (the contrast
+            // of a control part) holds for each accent of the test.
+            var colors = Theme(theme, TestAccent.Named(accent));
             var window = colors["SolidBackgroundFillColorBaseBrush"];
-            var fill = Contrast.Over(colors["AccentFillColorTertiaryBrush"], window);
-            AssertRatio(4.5, Contrast.Over(colors["TextOnAccentFillColorSecondaryBrush"], fill), fill, theme + " text on the pressed accent fill");
-            if (theme == "Light")
-                AssertRatio(3, fill, window, theme + " pressed accent fill on the window");
+            var hover = Contrast.Over(colors["AccentFillColorSecondaryBrush"], window);
+            var pressed = Contrast.Over(colors["AccentFillColorTertiaryBrush"], window);
+            AssertRatio(4.5, colors["TextOnAccentFillColorPrimaryBrush"], hover, theme + " " + accent + " primary text on the hover accent fill");
+            AssertRatio(3, colors["TextOnAccentFillColorPrimaryBrush"], pressed, theme + " " + accent + " primary text on the pressed accent fill");
+        }
+
+        [DataTestMethod]
+        [DataRow("hc-aquatic")]
+        [DataRow("hc-desert")]
+        public void Contrast_theme_gives_text_on_the_accent_and_the_selection_indicator_enough_contrast(string theme)
+        {
+            // In a contrast theme the accent fill, the selected row and the pointer-over row are the Highlight color,
+            // and the text and the selection indicator on them are HighlightText. The accent of Windows has no part.
+            var palette = MainWindowHeadlessTests.ContrastPalette(theme);
+            AssertRatio(4.5, Hex(palette.HighlightText), Hex(palette.Highlight), theme + " text on the accent fill and on a selected row");
+            AssertRatio(3, Hex(palette.HighlightText), Hex(palette.Highlight), theme + " selection indicator on a selected row");
+            AssertRatio(4.5, Hex(palette.WindowText), Hex(palette.Window), theme + " text on the window");
         }
 
         [TestMethod]
-        public void Accent_color_is_fixed_in_both_themes()
+        public void Accent_follows_the_accent_of_Windows_in_both_themes()
         {
-            Assert.AreEqual("#0078D4", Theme("Light")["AccentFillColorDefaultBrush"]);
-            Assert.AreEqual("#0078D4", Theme("Dark")["AccentFillColorDefaultBrush"]);
+            // Each accent key of the palette is a reference to the accent of Windows, not a fixed color. The Windows
+            // default accent (#0078D4) is the fallback of the test rig: it is the value of the keys when the rig
+            // reads no accent, and it is not written in the palette.
+            var palette = File.ReadAllText(SourceFile(Path.Combine("Themes", Palette)));
+            Assert.IsFalse(Regex.IsMatch(palette, "0078D4", RegexOptions.IgnoreCase), "The palette has a fixed accent color");
+
+            foreach (var (theme, shade) in new[] { ("Light", "SystemAccentColorDark1"), ("Dark", "SystemAccentColorLight2") })
+            {
+                var elements = ThemeElements(theme).Where(x => x.Name.LocalName == "SolidColorBrush").ToDictionary(Key, x => x);
+                foreach (var key in new[] { "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush", "AccentStrokeColorOnSelectionBrush" })
+                    Assert.AreEqual("{DynamicResource " + shade + "}", (string)elements[key].Attribute("Color")!, theme + " " + key);
+                Assert.AreEqual("0.9", (string?)elements["AccentFillColorSecondaryBrush"].Attribute("Opacity"));
+                Assert.AreEqual("0.8", (string?)elements["AccentFillColorTertiaryBrush"].Attribute("Opacity"));
+            }
+
+            Assert.AreEqual("{DynamicResource SystemAccentColor}", (string)ThemeElements("Light").Single(x => Key(x) == "SystemFillColorAttentionBrush").Attribute("Color")!);
+            Assert.AreEqual("{DynamicResource SystemAccentColorLight2}", (string)ThemeElements("Dark").Single(x => Key(x) == "SystemFillColorAttentionBrush").Attribute("Color")!);
+            Assert.AreEqual("#000000", Theme("Dark")["TextOnAccentFillColorPrimaryBrush"]);
+            Assert.AreEqual("#FFFFFF", Theme("Light")["TextOnAccentFillColorPrimaryBrush"]);
+
+            // A second accent gives other colors than the first one
+            Assert.AreNotEqual(Theme("Light")["AccentFillColorDefaultBrush"], Theme("Light", TestAccent.Named("Violet"))["AccentFillColorDefaultBrush"]);
+            Assert.AreNotEqual(Theme("Dark")["AccentFillColorDefaultBrush"], Theme("Dark", TestAccent.Named("Violet"))["AccentFillColorDefaultBrush"]);
+        }
+
+        [TestMethod]
+        public void Focus_outlines_have_the_radius_of_the_control_plus_3_and_plus_1()
+        {
+            // Control radius 4: the default focus outline is 7 (outer) and 5 (inner). A chip (radius 16) has 19 and 17,
+            // and a switch (height 32, pill) has 19 and 17.
+            string Radii(string file)
+            {
+                var text = File.ReadAllText(SourceFile(Path.Combine("Themes", "Fluent2", file)));
+                return string.Join(",", Regex.Matches(text, "FocusAdorner[\\s\\S]*?</FocusAdornerTemplate>").Cast<Match>()
+                    .SelectMany(x => Regex.Matches(x.Value, "CornerRadius=\"([0-9]+)\"").Cast<Match>().Select(y => y.Groups[1].Value)));
+            }
+
+            Assert.AreEqual("7,5", Radii(Path.Combine("Controls", "Base.axaml")).Split(',').Take(2).Aggregate((a, b) => a + "," + b));
+            Assert.AreEqual("19,17", Radii(Path.Combine("Controls", "ToggleButton.axaml")).Split(',').Take(2).Aggregate((a, b) => a + "," + b));
+            Assert.AreEqual("19,17", Radii(Path.Combine("Controls", "ToggleSwitch.axaml")));
         }
 
         [TestMethod]
@@ -369,12 +464,122 @@ namespace BCU.AvaloniaUI.Tests
             }
         }
 
+        private static string Hex(Avalonia.Media.Color color) => "#" + color.R.ToString("X2", CultureInfo.InvariantCulture) + color.G.ToString("X2", CultureInfo.InvariantCulture) + color.B.ToString("X2", CultureInfo.InvariantCulture);
+
         private static void AssertRatio(double minimum, string foreground, string background, string what)
         {
             var ratio = Contrast.Ratio(foreground, background);
             Assert.IsTrue(ratio >= minimum,
                 what + ": " + foreground + " on " + background + " is " + ratio.ToString("0.00", CultureInfo.InvariantCulture) +
                 ", below " + minimum.ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>
+    ///     A system accent for a test: the base color and the six shades that Windows gives it. The default accent of
+    ///     Windows (#0078D4) has the shades of Windows 11. A second accent has shades that are made from its hue and
+    ///     saturation with the same steps of lightness as the default accent: Windows makes its own shades, so the
+    ///     numbers of a second accent show the trend, not the exact value of a given PC.
+    /// </summary>
+    internal sealed class TestAccent
+    {
+        private readonly Dictionary<string, string> _shades;
+
+        private TestAccent(string name, Dictionary<string, string> shades)
+        {
+            Name = name;
+            _shades = shades;
+        }
+
+        public string Name { get; }
+
+        /// <summary>The fallback of the rig: the default accent of Windows 11.</summary>
+        public static TestAccent WindowsDefault { get; } = new("Windows default", new Dictionary<string, string>
+        {
+            ["SystemAccentColor"] = "#0078D4",
+            ["SystemAccentColorLight1"] = "#0091F8",
+            ["SystemAccentColorLight2"] = "#4CC2FF",
+            ["SystemAccentColorLight3"] = "#99EBFF",
+            ["SystemAccentColorDark1"] = "#005FB8",
+            ["SystemAccentColorDark2"] = "#003E92",
+            ["SystemAccentColorDark3"] = "#001A68"
+        });
+
+        public static TestAccent Violet { get; } = FromBase("Violet", "#744DA9");
+
+        public static TestAccent Gold { get; } = FromBase("Gold", "#FFB900");
+
+        public static TestAccent Orange { get; } = FromBase("Orange", "#FF8C00");
+
+        public static TestAccent Green { get; } = FromBase("Green", "#107C10");
+
+        public static TestAccent Teal { get; } = FromBase("Teal", "#038387");
+
+        public static TestAccent Red { get; } = FromBase("Red", "#E81123");
+
+        public static IReadOnlyList<TestAccent> All { get; } = new[] { WindowsDefault, Violet, Gold, Orange, Green, Teal, Red };
+
+        public static TestAccent Named(string name) => All.Single(x => x.Name == name);
+
+        public string Shade(string key) => _shades[key];
+
+        /// <summary>Shades with the steps of lightness of the default accent (HSL, saturation and hue kept).</summary>
+        private static TestAccent FromBase(string name, string color)
+        {
+            var (h, s, l) = ToHsl(color);
+            var steps = new (string Key, double Step)[]
+            {
+                ("SystemAccentColorLight1", 0.070), ("SystemAccentColorLight2", 0.234), ("SystemAccentColorLight3", 0.384),
+                ("SystemAccentColorDark1", -0.056), ("SystemAccentColorDark2", -0.130), ("SystemAccentColorDark3", -0.216)
+            };
+            var shades = new Dictionary<string, string> { ["SystemAccentColor"] = color };
+            foreach (var (key, step) in steps)
+                shades[key] = FromHsl(h, s, Math.Clamp(l + step, 0, 1));
+            return new TestAccent(name, shades);
+        }
+
+        private static (double H, double S, double L) ToHsl(string color)
+        {
+            var hex = color.TrimStart('#');
+            double R(int i) => int.Parse(hex.Substring(i, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255d;
+            double r = R(0), g = R(2), b = R(4);
+            double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+            var l = (max + min) / 2;
+            if (max == min) return (0, 0, l);
+            var d = max - min;
+            var s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            double h;
+            if (max == r) h = (g - b) / d + (g < b ? 6 : 0);
+            else if (max == g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+            return (h / 6, s, l);
+        }
+
+        private static string FromHsl(double h, double s, double l)
+        {
+            double Hue(double p, double q, double t)
+            {
+                if (t < 0) t += 1;
+                if (t > 1) t -= 1;
+                if (t < 1d / 6) return p + (q - p) * 6 * t;
+                if (t < 0.5) return q;
+                if (t < 2d / 3) return p + (q - p) * (2d / 3 - t) * 6;
+                return p;
+            }
+
+            double r, g, b;
+            if (s == 0) r = g = b = l;
+            else
+            {
+                var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                var p = 2 * l - q;
+                r = Hue(p, q, h + 1d / 3);
+                g = Hue(p, q, h);
+                b = Hue(p, q, h - 1d / 3);
+            }
+
+            string Part(double v) => ((int)Math.Round(v * 255)).ToString("X2", CultureInfo.InvariantCulture);
+            return "#" + Part(r) + Part(g) + Part(b);
         }
     }
 

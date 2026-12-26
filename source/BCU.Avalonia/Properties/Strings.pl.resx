@@ -1983,4 +1983,10 @@
   <data name="Engine_DeleteOther" xml:space="preserve">
     <value>błąd</value>
   </data>
+  <data name="Switch_On" xml:space="preserve">
+    <value>Wł.</value>
+  </data>
+  <data name="Switch_Off" xml:space="preserve">
+    <value>Wył.</value>
+  </data>
 </root>

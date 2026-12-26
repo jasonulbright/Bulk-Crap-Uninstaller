@@ -112,7 +112,7 @@ Options:
 
 The "Size map" switch in the "Show in list" pane shows one row for each application that passes the filters and has a size, the largest first. A row has a check box, the name, the size and the share of the shown size as text, and one bar. The length of the bar is the size in relation to the largest shown application.
 
-- Each bar is one closed rounded rectangle with a border on all four sides. All bars have the same color, so no information is only in a color.
+- Each bar is a rounded bar with the accent fill and no outline of its own (stock Windows 11). All bars have the same color, so no information is only in a color.
 - An application with no size has no row. The line above the rows gives the number of such applications.
 - A row is a list item: the arrow keys move between rows, and a selected row fills the details pane. The accessible name of a row is its name, its size and its share.
 - The check box of a row is the check box of the same application in the list.

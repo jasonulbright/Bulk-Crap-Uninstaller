@@ -74,7 +74,7 @@ namespace BCU.AvaloniaUI.Tests
             foreach (var button in buttons)
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(button.Content as string), state + ": " + button.Name);
-                Assert.AreEqual(36d, button.Bounds.Height, 0.5, state + ": " + button.Name);
+                Assert.AreEqual(32d, button.Bounds.Height, 0.5, state + ": " + button.Name);
             }
 
             // The button that changes nothing is the last one
@@ -91,7 +91,7 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreEqual(Strings.Command_More, NameOf(more));
                 Assert.AreEqual(Strings.Command_More, ToolTip.GetTip(more));
                 Assert.IsTrue(more.Classes.Contains("subtle") && more.Classes.Contains("icon"));
-                Assert.AreEqual(36d, more.Bounds.Height, 0.5);
+                Assert.AreEqual(32d, more.Bounds.Height, 0.5);
 
                 var flyout = (MenuFlyout)more.Flyout!;
                 var items = flyout.Items.OfType<MenuItem>().ToList();
@@ -357,7 +357,7 @@ namespace BCU.AvaloniaUI.Tests
                 foreach (var item in items)
                 {
                     Assert.AreEqual(((WindowRowViewModel)item.DataContext!).AccessibleName, NameOf(item));
-                    Assert.IsTrue(item.Bounds.Height >= 36, "a row has the height of a control at least");
+                    Assert.IsTrue(item.Bounds.Height >= 32, "a row has the height of a control at least");
                 }
 
                 AssertDialogButtons(window, "picker", 1);
@@ -497,8 +497,8 @@ namespace BCU.AvaloniaUI.Tests
                 foreach (var row in rows)
                 {
                     Assert.IsTrue(row.Classes.Contains("static"));
-                    Assert.AreEqual(6d, row.CornerRadius.TopLeft);
-                    Assert.AreEqual(row.BorderThickness.Left, row.BorderThickness.Right, "no strip on the left");
+                    Assert.AreEqual(4d, row.CornerRadius.TopLeft);
+                    Assert.AreEqual(row.BorderThickness.Left, row.BorderThickness.Right, "a row at rest has a closed outline; only a selected row shows the indicator");
                     Assert.AreEqual(((PropertyRow)row.DataContext!).AccessibleName, NameOf(row));
                 }
 

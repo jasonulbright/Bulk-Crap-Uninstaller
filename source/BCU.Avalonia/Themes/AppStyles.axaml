@@ -65,7 +65,7 @@
     Size map. A row is a row of the list box with two lines. The bar is a closed round rectangle. All bars have
     the same color: the name, the size and the share are text, and the length only supports the text.
     The fill of a row with the pointer over it, or of a selected row, is the highlight color in a contrast theme.
-    The outline of the bar then takes the color of the text on that fill, so the bar stays visible.
+    The outline of the bar then takes the selection stroke: the accent in light and dark (no visible line, as in a stock bar), and the color of the text on the highlight in a contrast theme, so the bar stays visible.
   -->
   <Style Selector="ListBox.sizeMap ListBoxItem">
     <Setter Property="Padding" Value="{DynamicResource PadRow}" />
@@ -74,11 +74,11 @@
     <Setter Property="Height" Value="{DynamicResource BarHeight}" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
   </Style>
   <Style Selector="ListBoxItem:pointerover Border.sizeBar, ListBoxItem:selected Border.sizeBar">
-    <Setter Property="BorderBrush" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentStrokeColorOnSelectionBrush}" />
   </Style>
 
   <!-- The uninstall flow shows lists, so it is wider than a dialog of Surfaces.axaml and takes the height of the window. -->

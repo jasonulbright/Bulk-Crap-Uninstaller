@@ -14,6 +14,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BCU.AvaloniaUI.Models;
+using BCU.AvaloniaUI.Properties;
 using BCU.AvaloniaUI.Services;
 using BCU.AvaloniaUI.Themes;
 using BCU.AvaloniaUI.ViewModels;
@@ -138,6 +139,74 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [DataTestMethod]
+        [DataRow("light", "SystemAccentColorDark1")]
+        [DataRow("dark", "SystemAccentColorLight2")]
+        public Task System_accent_resolves_at_run_time_in_the_accent_brushes(string theme, string shade)
+        {
+            return RunDemo(1440, 900, (window, viewModel, _) =>
+            {
+                ApplyCaptureTheme(theme);
+                Dispatcher.UIThread.RunJobs();
+
+                // The brushes are references to the accent keys of Windows. The rig has no Windows accent, so the keys
+                // have the default accent of the Fluent theme; the brush must be opaque, not black, and the same color.
+                Assert.IsTrue(window.TryFindResource(shade, window.ActualThemeVariant, out var accent), "no resource " + shade);
+                var expected = (Color)accent!;
+                var fill = ResourceColor(window, "AccentFillColorDefaultBrush");
+                Assert.AreEqual(255, fill.A, theme);
+                Assert.AreNotEqual(Colors.Black, fill, theme);
+                Assert.AreEqual(expected, fill, theme);
+                Assert.AreEqual(expected, ResourceColor(window, "AccentStrokeColorOnSelectionBrush"), theme);
+                Assert.AreEqual(expected.R, ResourceColor(window, "AccentFillColorSecondaryBrush").R, theme);
+                Assert.IsTrue(window.TryFindResource("AccentFillColorSecondaryBrush", window.ActualThemeVariant, out var hover));
+                Assert.IsTrue(window.TryFindResource("AccentFillColorTertiaryBrush", window.ActualThemeVariant, out var pressed));
+                Assert.AreEqual(230, ((ISolidColorBrush)hover!).Opacity * 255, 1, theme + " hover fill at 90%");
+                Assert.AreEqual(204, ((ISolidColorBrush)pressed!).Opacity * 255, 1, theme + " pressed fill at 80%");
+
+            });
+        }
+
+        [TestMethod]
+        public Task A_group_header_in_the_selection_shows_no_pill_and_no_fill()
+        {
+            return RunDemo(1440, 900, (window, viewModel, _) =>
+            {
+                ApplyCaptureTheme("light");
+                Dispatcher.UIThread.RunJobs();
+                var header = window.GetVisualDescendants().OfType<ListBoxItem>().First(x => x.Classes.Contains("header") && x.IsEffectivelyVisible);
+                header.IsSelected = true;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(header.IsSelected);
+                Assert.IsFalse(Part<Border>(header, "SelectionIndicator").IsVisible, "a header shows no pill");
+                Assert.AreEqual(0, ColorOf(Part<ContentPresenter>(header, "PART_ContentPresenter").Background).A, "a header shows no fill");
+            });
+        }
+
+        [TestMethod]
+        public Task Checked_chip_has_the_accent_fill_the_text_on_the_accent_and_no_outline()
+        {
+            return RunDemo(1440, 900, (window, viewModel, _) =>
+            {
+                foreach (var theme in new[] { "light", "dark" })
+                {
+                    ApplyCaptureTheme(theme);
+                    Dispatcher.UIThread.RunJobs();
+                    var chips = window.GetVisualDescendants().OfType<ToggleButton>().Where(x => x.Classes.Contains("chip")).ToList();
+                    var active = chips.First(x => x.IsChecked == true);
+                    var rest = chips.First(x => x.IsChecked != true && x.IsVisible);
+                    var presenter = Part<ContentPresenter>(active, "PART_ContentPresenter");
+                    Assert.AreEqual(ResourceColor(window, "AccentFillColorDefaultBrush"), ColorOf(presenter.Background), theme);
+                    Assert.AreEqual(ResourceColor(window, "TextOnAccentFillColorPrimaryBrush"), ColorOf(presenter.Foreground), theme);
+                    Assert.AreEqual(0, ColorOf(presenter.BorderBrush).A, theme + ": no outline");
+                    // A chip that is off keeps its outline
+                    var off = Part<ContentPresenter>(rest, "PART_ContentPresenter");
+                    Assert.AreEqual(ResourceColor(window, "ControlStrongStrokeColorDefaultBrush"), ColorOf(off.BorderBrush), theme);
+                    Assert.AreEqual(new CornerRadius(16), presenter.CornerRadius, theme);
+                }
+            });
+        }
+
+        [DataTestMethod]
         [DataRow("hc-aquatic", true)]
         [DataRow("hc-desert", false)]
         public Task Contrast_theme_gives_the_system_colors_and_takes_the_material_away(string theme, bool isDark)
@@ -159,11 +228,18 @@ namespace BCU.AvaloniaUI.Tests
                     Assert.IsFalse(window.IsMicaActive);
                     Assert.AreEqual(palette.Window, ColorOf(window.Background));
 
-                    // Each region is the window color with an outline in the text color
+                    // Each card is the window color with an outline in the text color. A bar has no outline of its own
+                    // (stock Windows 11): it is the window color too.
                     foreach (var name in new[] { "CommandBarRegion", "FilterPane", "ListCard", "DetailsPane", "StatusBar" })
                     {
                         var region = window.FindControl<Border>(name)!;
                         Assert.AreEqual(palette.Window, ColorOf(region.Background), name);
+                        if (region.Classes.Contains("bar"))
+                        {
+                            Assert.AreEqual(new Thickness(0), region.BorderThickness, name);
+                            continue;
+                        }
+
                         Assert.AreEqual(palette.WindowText, ColorOf(region.BorderBrush), name);
                         Assert.AreEqual(new Thickness(1), region.BorderThickness, name);
                     }
@@ -186,8 +262,10 @@ namespace BCU.AvaloniaUI.Tests
                     Dispatcher.UIThread.RunJobs();
                     var presenter = Part<ContentPresenter>(ContainerOf(window, row), "PART_ContentPresenter");
                     Assert.AreEqual(palette.Highlight, ColorOf(presenter.Background));
-                    Assert.AreEqual(palette.Highlight, ColorOf(presenter.BorderBrush));
+                    // No outline: the pill on the left edge is the sign of the selection, in the text color of the highlight
+                    Assert.AreEqual(0, ColorOf(presenter.BorderBrush).A);
                     Assert.AreEqual(palette.HighlightText, ColorOf(presenter.Foreground));
+                    Assert.AreEqual(palette.HighlightText, ColorOf(Part<Border>(ContainerOf(window, row), "SelectionIndicator").Background));
 
                     // A checked box in the selected row keeps an outline: the text color of the highlight
                     row.IsChecked = true;
@@ -243,10 +321,11 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreEqual(new Thickness(1), outline.BorderThickness);
                 Assert.AreEqual(new Size(40, 20), outline.Bounds.Size);
                 Assert.AreEqual(new Size(12, 12), knob.Bounds.Size);
-                // A switch has no state text beside it
-                Assert.IsNull(off.OnContent);
-                Assert.IsNull(off.OffContent);
+                // A switch shows its state as a text beside the track, as Windows 11 does
+                Assert.AreEqual(Strings.Switch_On, off.OnContent);
+                Assert.AreEqual(Strings.Switch_Off, off.OffContent);
                 Assert.IsNull(off.Content);
+                Assert.AreEqual(Strings.Switch_Off, ((TextBlock)Part<ContentPresenter>(off, "PART_OffContentPresenter").Child!).Text);
 
                 var on = window.FindControl<ToggleSwitch>("MicaSwitch")!;
                 Assert.AreEqual(true, on.IsChecked);
@@ -267,24 +346,28 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreEqual(10, switches.Count);
 
                 var rights = new List<double>();
+                var lefts = new List<double>();
                 foreach (var item in switches)
                 {
                     var row = (Grid)item.Parent!;
-                    Assert.AreEqual(36d, row.Bounds.Height, item.Name);
+                    // A row is 32 high, and higher while the label has a second line
+                    Assert.IsTrue(row.Bounds.Height >= 32d, item.Name);
                     // The track is the part that shows. The template has an empty column after it.
                     var track = Part<Border>(item, "OuterBorder");
                     Assert.AreEqual(new Size(40, 20), track.Bounds.Size, item.Name);
-                    rights.Add(track.TranslatePoint(new Point(track.Bounds.Width, 0), pane)!.Value.X);
+                    // The switch is the track and its state text. The text has the width of the longer of "On" and "Off".
+                    rights.Add(item.TranslatePoint(new Point(item.Bounds.Width, 0), pane)!.Value.X);
+                    lefts.Add(track.TranslatePoint(default, pane)!.Value.X);
 
                     var label = row.Children.OfType<TextBlock>().Single();
                     Assert.IsTrue(label.Classes.Contains("label"), item.Name);
-                    Assert.AreEqual(TextWrapping.NoWrap, label.TextWrapping, label.Text);
-                    Assert.AreEqual(1, label.TextLayout.TextLines.Count, label.Text);
-                    // The label has a width of 172, which is 24 characters of the body text
-                    Assert.IsTrue(label.Text!.Length <= 24, "the label is too long: " + label.Text);
+                    // The label takes the width that the switch and its state text leave, and has two lines at most
+                    Assert.IsTrue(label.Classes.Contains("wrap"), item.Name);
+                    Assert.AreEqual(TextWrapping.Wrap, label.TextWrapping, label.Text);
+                    Assert.IsTrue(label.TextLayout.TextLines.Count <= 2, label.Text);
                     // The headless drawing has no real font. A capture run has one, and measures the text.
                     if (DesignCaptureSettings.IsRequested)
-                        Assert.IsFalse(label.TextLayout.TextLines[0].HasCollapsed, "the label is cut: " + label.Text);
+                        Assert.IsFalse(label.TextLayout.TextLines.Any(x => x.HasCollapsed), "the label is cut: " + label.Text);
                     // The tooltip gives the whole text, or a longer description
                     Assert.IsFalse(string.IsNullOrWhiteSpace(ToolTip.GetTip(label) as string), "no tooltip: " + label.Text);
                     var labelRight = label.TranslatePoint(new Point(label.Bounds.Width, 0), pane)!.Value.X;
@@ -294,16 +377,17 @@ namespace BCU.AvaloniaUI.Tests
 
                 // One column: each switch ends at the same place, 16 from the edge of the pane
                 Assert.AreEqual(0d, rights.Max() - rights.Min(), 0.5);
+                Assert.AreEqual(0d, lefts.Max() - lefts.Min(), 0.5);
                 Assert.AreEqual(pane.Bounds.Width - 16 - 1, rights[0], 0.5);
 
                 // A box takes the width of the pane and has its label above it
                 foreach (var name in new[] { "SortBox", "ThemeBox" })
                 {
                     var box = window.FindControl<ComboBox>(name)!;
-                    Assert.AreEqual(36d, box.Bounds.Height, name);
+                    Assert.AreEqual(32d, box.Bounds.Height, name);
                     Assert.AreEqual(pane.Bounds.Width - 2 * 16 - 2, box.Bounds.Width, 0.5, name);
                     var frame = Part<Border>(box, "Background");
-                    Assert.AreEqual(new CornerRadius(6), frame.CornerRadius, name);
+                    Assert.AreEqual(new CornerRadius(4), frame.CornerRadius, name);
                     Assert.AreEqual(new Thickness(1), frame.BorderThickness, name);
                     Assert.AreEqual(ResourceColor(window, "ControlFillColorDefaultBrush"), ColorOf(frame.Background), name);
                     Assert.IsTrue(window.TryFindResource("ControlElevationBorderBrush", window.ActualThemeVariant, out var stroke));
@@ -350,7 +434,7 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public Task Selected_row_has_a_fill_and_an_accent_outline_on_all_four_sides()
+        public Task Selected_row_has_a_fill_and_the_accent_selection_indicator_on_the_left_edge()
         {
             return RunDemo(1440, 900, (window, viewModel, _) =>
             {
@@ -361,10 +445,20 @@ namespace BCU.AvaloniaUI.Tests
                 Dispatcher.UIThread.RunJobs();
 
                 var selected = Part<ContentPresenter>(ContainerOf(window, row), "PART_ContentPresenter");
-                Assert.AreEqual(ResourceColor(window, "AccentFillColorDefaultBrush"), ColorOf(selected.BorderBrush));
                 Assert.AreEqual(ResourceColor(window, "SubtleFillColorSecondaryBrush"), ColorOf(selected.Background));
+                // No outline of the accent color: the selection is the fill and the pill on the left edge
+                Assert.AreEqual(0, ColorOf(selected.BorderBrush).A);
                 Assert.AreEqual(new Thickness(1), selected.BorderThickness);
-                Assert.AreEqual(new CornerRadius(6), selected.CornerRadius);
+                Assert.AreEqual(new CornerRadius(4), selected.CornerRadius);
+                var pill = Part<Border>(ContainerOf(window, row), "SelectionIndicator");
+                Assert.IsTrue(pill.IsVisible);
+                Assert.AreEqual(3d, pill.Bounds.Width, 0.01);
+                Assert.AreEqual(16d, pill.Bounds.Height, 0.01);
+                Assert.AreEqual(new CornerRadius(1.5), pill.CornerRadius);
+                Assert.AreEqual(ResourceColor(window, "AccentStrokeColorOnSelectionBrush"), ColorOf(pill.Background));
+                var rowBounds = ContainerOf(window, row).Bounds;
+                Assert.AreEqual(0d, pill.Bounds.X, 0.01, "the pill is on the left edge of the row");
+                Assert.AreEqual((rowBounds.Height - 16) / 2, pill.Bounds.Y, 0.5, "the pill is centered");
 
                 // In light and dark a checked box in the selected row has the accent color as its outline
                 row.IsChecked = true;

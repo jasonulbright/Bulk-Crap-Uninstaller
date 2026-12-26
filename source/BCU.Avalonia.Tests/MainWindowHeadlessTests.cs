@@ -89,11 +89,11 @@ namespace BCU.AvaloniaUI.Tests
                 foreach (var row in rows)
                 {
                     Assert.AreEqual(new Thickness(1), row.BorderThickness);
-                    Assert.AreEqual(new CornerRadius(6), row.CornerRadius);
+                    Assert.AreEqual(new CornerRadius(4), row.CornerRadius);
                     Assert.IsTrue(row.Bounds.Height >= 40, "a row has a height of " + row.Bounds.Height);
                     var outline = row.GetVisualDescendants().OfType<ContentPresenter>().First(x => x.Name == "PART_ContentPresenter");
                     Assert.AreEqual(new Thickness(1), outline.BorderThickness);
-                    Assert.AreEqual(new CornerRadius(6), outline.CornerRadius);
+                    Assert.AreEqual(new CornerRadius(4), outline.CornerRadius);
                 }
 
                 var badges = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("badge")).ToList();

@@ -1983,4 +1983,10 @@
   <data name="Engine_DeleteOther" xml:space="preserve">
     <value>erro</value>
   </data>
+  <data name="Switch_On" xml:space="preserve">
+    <value>Ativado</value>
+  </data>
+  <data name="Switch_Off" xml:space="preserve">
+    <value>Desativado</value>
+  </data>
 </root>

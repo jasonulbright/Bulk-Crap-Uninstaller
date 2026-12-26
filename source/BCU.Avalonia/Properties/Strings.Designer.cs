@@ -5639,5 +5639,23 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Engine_DeleteOther", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On.
+        /// </summary>
+        public static string Switch_On {
+            get {
+                return ResourceManager.GetString("Switch_On", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Off.
+        /// </summary>
+        public static string Switch_Off {
+            get {
+                return ResourceManager.GetString("Switch_Off", resourceCulture);
+            }
+        }
     }
 }

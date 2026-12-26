@@ -554,7 +554,7 @@ namespace BCU.AvaloniaUI.Tests
                 foreach (var row in rows)
                 {
                     Assert.AreEqual(new Thickness(1), row.BorderThickness);
-                    Assert.AreEqual(new CornerRadius(6), row.CornerRadius);
+                    Assert.AreEqual(new CornerRadius(4), row.CornerRadius);
                 }
 
                 // F6 does not leave the dialog and Escape cancels it
@@ -666,7 +666,7 @@ namespace BCU.AvaloniaUI.Tests
                 foreach (var row in conditionRows)
                 {
                     Assert.AreEqual(new Thickness(1), row.BorderThickness);
-                    Assert.AreEqual(new CornerRadius(6), row.CornerRadius);
+                    Assert.AreEqual(new CornerRadius(4), row.CornerRadius);
                 }
 
                 var valueBox = dialog.GetVisualDescendants().OfType<TextBox>().First(x => x.Name == "ValueBox");
