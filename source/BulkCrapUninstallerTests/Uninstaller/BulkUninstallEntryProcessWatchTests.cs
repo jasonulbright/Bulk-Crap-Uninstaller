@@ -38,15 +38,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
             BulkUninstallEntry.MsiexecProcessLister = _msiexecLister;
             foreach (var process in _started)
             {
-                try
-                {
-                    if (!process.HasExited)
-                        process.Kill(true);
-                    process.WaitForExit(5000);
-                }
-                catch (InvalidOperationException)
-                {
-                }
+                StartedProcess.KillTree(process);
                 process.Dispose();
             }
             Directory.Delete(_root, true);

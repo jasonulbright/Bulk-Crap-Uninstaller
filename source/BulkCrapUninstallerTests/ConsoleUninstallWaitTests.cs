@@ -16,12 +16,15 @@ namespace BulkCrapUninstallerTests
     [TestClass]
     public class ConsoleUninstallWaitTests
     {
-        private readonly List<int> _started = new();
+        private readonly List<StartedProcess> _started = new();
+        private readonly List<BulkUninstallTask> _tasks = new();
         private Func<ProcessStartInfo, Process> _starter;
+        private Func<Process[]> _msiexecLister;
 
         [TestInitialize]
         public void Setup()
         {
+            _msiexecLister = BulkUninstallEntry.MsiexecProcessLister;
             _starter = UninstallManager.ProcessStarter;
             UninstallManager.ProcessStarter = info =>
             {
@@ -32,7 +35,7 @@ namespace BulkCrapUninstallerTests
                     CreateNoWindow = true
                 });
                 lock (_started)
-                    _started.Add(process.Id);
+                    _started.Add(StartedProcess.From(process));
                 return process;
             };
         }
@@ -40,33 +43,27 @@ namespace BulkCrapUninstallerTests
         [TestCleanup]
         public void Cleanup()
         {
-            UninstallManager.ProcessStarter = _starter;
-            foreach (var id in _started)
-            {
-                try
-                {
-                    using var process = Process.GetProcessById(id);
-                    process.Kill(true);
-                    process.WaitForExit(5000);
-                }
-                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
-                {
-                    // already gone
-                }
-            }
-        }
+            // A task that a test left running must not start another process
+            foreach (var task in _tasks)
+                task.Aborted = true;
 
-        private static bool IsAlive(int id)
-        {
-            try
-            {
-                using var process = Process.GetProcessById(id);
-                return !process.HasExited;
-            }
-            catch (ArgumentException)
-            {
-                return false;
-            }
+            StartedProcess[] started;
+            lock (_started)
+                started = _started.ToArray();
+            foreach (var process in started)
+                process.KillTree();
+
+            // The threads of a task are not background threads. They end when their process ended, and the
+            // next test must not run while they still work
+            var limit = Stopwatch.StartNew();
+            while (_tasks.Any(x => x.IsWorkerAlive || x.AllUninstallersList.Any(y => y.IsRunning)) &&
+                   limit.Elapsed < TimeSpan.FromSeconds(30))
+                Thread.Sleep(50);
+            var left = _tasks.Count(x => x.IsWorkerAlive || x.AllUninstallersList.Any(y => y.IsRunning));
+
+            UninstallManager.ProcessStarter = _starter;
+            BulkUninstallEntry.MsiexecProcessLister = _msiexecLister;
+            Assert.AreEqual(0, left, "A thread of an uninstall task still runs after its processes were stopped.");
         }
 
         // ping -n N waits about N-1 seconds
@@ -79,8 +76,12 @@ namespace BulkCrapUninstallerTests
                 UninstallerKind = UninstallerType.Unknown
             }, false, UninstallStatus.Waiting);
 
-        private static BulkUninstallTask Task(params BulkUninstallEntry[] entries) =>
-            UninstallManager.CreateBulkUninstallTask(entries, new BulkUninstallConfiguration(false, false, false, true, true));
+        private BulkUninstallTask Task(params BulkUninstallEntry[] entries)
+        {
+            var task = UninstallManager.CreateBulkUninstallTask(entries, new BulkUninstallConfiguration(false, false, false, true, true));
+            _tasks.Add(task);
+            return task;
+        }
 
         private static ManualResetEventSlim Watch(BulkUninstallTask task)
         {
@@ -136,7 +137,7 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(UninstallStatus.Completed, running.CurrentStatus, "the running uninstaller must be left to finish");
             Assert.AreEqual(UninstallStatus.Skipped, waiting.CurrentStatus);
             Assert.AreEqual(1, _started.Count, "the waiting uninstaller must never start");
-            Assert.IsFalse(IsAlive(_started[0]));
+            Assert.IsFalse(_started[0].IsAlive());
         }
 
         [TestMethod]
@@ -158,42 +159,36 @@ namespace BulkCrapUninstallerTests
             Assert.IsLessThan(30000, stopwatch.ElapsedMilliseconds);
             Assert.AreEqual(UninstallStatus.Skipped, waiting.CurrentStatus);
             Assert.AreEqual(1, _started.Count);
-            Assert.IsTrue(IsAlive(_started[0]), "the uninstaller process must not be stopped by the console");
+            Assert.IsTrue(_started[0].IsAlive(), "the uninstaller process must not be stopped by the console");
             Assert.IsTrue(task.Finished, "the worker must end so that the console can exit");
         }
 
         [TestMethod]
         public void Run_MsiexecEntry_CanNotBeSkipped_SoItIsReportedAndTheProcessMustExit()
         {
-            var savedLister = BulkUninstallEntry.MsiexecProcessLister;
+            // The cleanup restores the lister after the thread of the entry ended
             BulkUninstallEntry.MsiexecProcessLister = () => Array.Empty<Process>();
-            try
-            {
-                var running = Entry("msi", 40);
-                running.UninstallerEntry.UninstallerKind = UninstallerType.Msiexec;
-                using var task = Task(running);
-                using var done = Watch(task);
 
-                task.Start();
-                while (!running.IsRunning)
-                    Thread.Sleep(10);
-                var stillRunning = UninstallWait.Run(task, done, () => true, TimeSpan.FromSeconds(1), Poll, TimeSpan.FromSeconds(1));
+            var running = Entry("msi", 40);
+            running.UninstallerEntry.UninstallerKind = UninstallerType.Msiexec;
+            using var task = Task(running);
+            using var done = Watch(task);
 
-                CollectionAssert.AreEqual(new[] { running }, stillRunning.ToArray());
-                Assert.IsFalse(task.Finished, "an Msiexec entry ignores the skip, so its worker is still alive");
-                Assert.IsTrue(IsAlive(_started[0]));
+            task.Start();
+            while (!running.IsRunning)
+                Thread.Sleep(10);
+            var stillRunning = UninstallWait.Run(task, done, () => true, TimeSpan.FromSeconds(1), Poll, TimeSpan.FromSeconds(1));
 
-                var order = new List<string>();
-                var code = UninstallWait.ExitIfStillRunning(stillRunning, ExitCodes.Cancelled, () => order.Add("flush"),
-                    x => order.Add("exit " + x));
+            CollectionAssert.AreEqual(new[] { running }, stillRunning.ToArray());
+            Assert.IsFalse(task.Finished, "an Msiexec entry ignores the skip, so its worker is still alive");
+            Assert.IsTrue(_started[0].IsAlive());
 
-                CollectionAssert.AreEqual(new[] { "flush", "exit 1223" }, order);
-                Assert.AreEqual(ExitCodes.Cancelled, code);
-            }
-            finally
-            {
-                BulkUninstallEntry.MsiexecProcessLister = savedLister;
-            }
+            var order = new List<string>();
+            var code = UninstallWait.ExitIfStillRunning(stillRunning, ExitCodes.Cancelled, () => order.Add("flush"),
+                x => order.Add("exit " + x));
+
+            CollectionAssert.AreEqual(new[] { "flush", "exit 1223" }, order);
+            Assert.AreEqual(ExitCodes.Cancelled, code);
         }
 
         [TestMethod]
