@@ -10,7 +10,7 @@ Avalonia has no control for these Fluent 2 components. Each is a `Border` (or a 
 |---|---|---|
 | `Border.bar` | Toolbar | Command bar (height 48) and status bar (height 32) |
 | `Border.card` | Card | A pane, a group of content, a settings row |
-| `Border.row` | List item | A row that is not a `ListBoxItem`. Add the class `selected` for the selected state, and a `Border.selectionPill` as the first child in a `Panel` with the content of the row. |
+| `Border.row` | List item | A row that is not a `ListBoxItem`. Add the class `selected` for the selected state, and a `Border.selectionPill` as the first child in a `Panel` with the content of the row. The pill has the left margin -13 (row padding 12 plus outline 1), so it sits on the left edge of the row. |
 | `Border.row.static` | List item | A row that only shows information and takes no pointer input, for example a result in a dialog. It has a fill and an outline at rest and no pointer-over state. The class `selected` marks a row that a check box in it selects. |
 | `Border.card.inner` | Card | A card in a card: a group of controls in a pane, an expander or a dialog |
 | `TextBlock.groupHeader` | List group header | The letter above a group of rows |
@@ -156,7 +156,7 @@ Avalonia has no `ContentDialog`, `InfoBar`, `InfoBadge`, `CommandBar` or card co
 While the dialog layer shows, set `IsEnabled="False"` on the content below it (the `DockPanel` in the example), so that Tab and access keys cannot reach it. Set it back when the dialog closes, and give the focus back to the control that opened the dialog.
 For a destructive action, move the first focus to Cancel.
 A card in a card: give the inner card the classes `card inner`. It has radius 4, padding 12 and the fill `CardBackgroundFillColorSecondary`.
-A row that only shows information (a result, a plan) has the classes `row static`: it does not change with the pointer over it. When it is selected, it has the fill and the `Border.selectionPill`, like a selected row.
+A row that only shows information (a result, a plan) has the classes `row static`: it does not change with the pointer over it. When it is selected, it has the fill, no outline and the `Border.selectionPill`, like a selected row.
 
 ## Style file
 
@@ -172,11 +172,12 @@ A row that only shows information (a result, a plan) has the classes `row static
   </Style>
   <!--
     Selection pill: the stock selection indicator of a selected row. It is the first child of a Border.row,
-    in a Panel with the content of the row. It shows when the row has the class selected.
+    in a Panel with the content of the row. The left margin -13 (padding 12 plus outline 1) puts the pill on the left edge of the row. It shows when the row has the class selected.
   -->
   <Style Selector="Border.selectionPill">
     <Setter Property="Width" Value="3" />
     <Setter Property="Height" Value="16" />
+    <Setter Property="Margin" Value="-13,0,0,0" />
     <Setter Property="CornerRadius" Value="1.5" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -233,6 +234,7 @@ A row that only shows information (a result, a plan) has the classes `row static
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
   </Style>
   <Style Selector="Border.row.static.selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>

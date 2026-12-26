@@ -42,7 +42,7 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 ## Focus
 
-The two focus lines around the control (the track and the state text), both outside it: the outer line of 2 px with radius 13 and the inner line of 1 px with radius 11 (the track radius 10 plus 3 and plus 1). The style sets its own `FocusAdorner`.
+The two focus lines around the control (the track and the state text), both outside it: the outer line of 2 px with radius 13 and the inner line of 1 px with radius 11. These radii are the pill radius of the track (10) plus 3 and plus 1; the lines surround the whole control, not the track only. The style sets its own `FocusAdorner`.
 
 ## Motion
 

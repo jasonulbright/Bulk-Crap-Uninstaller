@@ -184,7 +184,7 @@ Baseline values of the skill that this page keeps:
 | Component | Rule |
 |---|---|
 | Button | 32 high. Standard: fill and outline. `accent`: one for the window and one for each step of the dialog. `subtle`: no fill and no outline at rest, for the command bar and the column names. A button with only an icon, or with an icon and a text, has an accessible name; a button with only an icon has a tooltip too. |
-| Chip (quick filter) | `ToggleButton.chip`: pill, outline with a contrast of 3:1 or more, text and count. The active chip has an accent outline and a fill. A click on the active chip leaves it on. The chips wrap. |
+| Chip (quick filter) | `ToggleButton.chip`: pill, outline with a contrast of 3:1 or more, text and count. The active chip has the accent fill and no outline (see section 8, item 40). A click on the active chip leaves it on. The chips wrap. |
 | Badge | `Border.badge`: pill, 20 high, text 12, outline. The text gives the state. Certificate: Verified `success`, Unverified `caution`, Unregistered and Could not check `attention`, No certificate and Store app neutral. Flow: Completed and Will run `success`, Failed `critical`, Skipped, Protected and Invalid `attention`. |
 | Switch | Off: outline and knob in the gray stroke color of the palette. On: accent fill. The label is a text to the left. The switch has the label as its accessible name. The switch shows the text "On" or "Off" after the track, as stock Windows 11 does (see section 8, item 38). |
 | Combo box | 32 high, radius 4, fill and outline of a text control. The list is a flyout with radius 8; the selected item has a fill and the accent selection indicator on the left edge. |
@@ -262,7 +262,7 @@ The code on `feature/avalonia-ui` still has the withdrawn values. Each item belo
 | 5 | `Themes/Fluent2/Metrics.axaml:48` | `ControlHeight` 36 | 32 |
 | 6 | `Themes/Fluent2/Metrics.axaml:50` | `MenuItemHeight` 36 | 32 (`MenuFlyoutThemeMinHeight`) |
 | 7 | `Themes/Fluent2/Metrics.axaml:63` | `RowGap` 0,2 (4 between rows) | 0 (no space between rows) |
-| 8 | `Themes/Fluent2/Metrics.axaml` | No `Thickness` resources for view margins (`PadSM`, `MarginTopSM`, ...) | Add the `Thickness` resources listed in `doc/design/skill/build-recipe.md`, section Metrics |
+| 8 | `Themes/DesignTokens.axaml` | No `Thickness` resources for view margins (`MarginTopSM`, `MarginTopMD`, `MarginTopXL`, `PadSM`, `PadMD`, `PadLG`, `MarginRegionLeft`, `PadTopLGSM`) | Add these keys to `Themes/DesignTokens.axaml` (the file for tokens of this application), with the values in `doc/design/skill/build-recipe.md`, section Metrics |
 | 9 | `Themes/Fluent2/Palette.axaml:36-38` (light) | Accent fill `#0078D4`, `#E60078D4`, `#006CBE` (PR 190 changed the pressed fill from `#CC0078D4` to `#006CBE`) | `SystemAccentColorDark1`, the same at 90%, the same at 80% |
 | 10 | `Themes/Fluent2/Palette.axaml:40` (light) | `AccentStrokeColorOnSelectionBrush` `#0078D4` | `SystemAccentColorDark1` |
 | 11 | `Themes/Fluent2/Palette.axaml:60` (light) | `SystemFillColorAttentionBrush` `#0078D4` | `SystemAccentColor` |
@@ -274,7 +274,7 @@ The code on `feature/avalonia-ui` still has the withdrawn values. Each item belo
 | 17 | `App.axaml:21` | Comment: "The accent color is fixed in Palette.axaml." | Comment: the accent is the system accent |
 | 18 | `Themes/Fluent2/Controls/ListBox.axaml:31-49` | Selected row: accent outline on all four sides | Selected row: fill and the accent selection indicator on the left edge |
 | 19 | `Themes/Fluent2/Controls/ComboBox.axaml:102-115` | Selected item: accent outline on all sides | Selected item: fill and the accent selection indicator on the left edge |
-| 20 | `Themes/Fluent2/Controls/Surfaces.axaml:34-37` and `58-61` | `Border.row.selected` and `Border.row.static.selected`: accent outline | Fill and the accent selection indicator on the left edge |
+| 20 | `Themes/Fluent2/Controls/Surfaces.axaml:34-37` and `58-61` | `Border.row.selected` and `Border.row.static.selected`: accent outline | Fill and the accent selection indicator on the left edge; `Border.row.static.selected` also sets `BorderBrush` to `SubtleFillColorTransparentBrush` (no card outline when selected). The pill has the left margin -13 so that it sits on the row edge |
 | 21 | `Themes/Fluent2/Controls/Surfaces.axaml:5-9` | `Border.bar`: outline on all sides | No outline of its own (stock Windows 11 command bar) |
 | 22 | `Themes/Fluent2/Controls/ToggleButton.axaml:66-68` | Chip focus outline radii 21 and 19 (chip radius 18) | 19 and 17 (chip radius 16) |
 | 23 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:148` | Test name `Corner_radius_is_6_for_a_control_and_8_for_an_overlay` | Name with 4 |
@@ -293,5 +293,7 @@ The code on `feature/avalonia-ui` still has the withdrawn values. Each item belo
 | 36 | `Themes/Fluent2/Palette.axaml:15,104,149` | Fixed accent-derived values: `AccentTextFillColorPrimaryBrush` `#005FB8` (light) and `#60CDFF` (dark), `SystemFillColorAttentionBrush` `#60CDFF` (dark) | `SystemAccentColorDark2` (light text), `SystemAccentColorLight3` (dark text), `SystemAccentColorLight2` (dark attention) |
 | 37 | `Themes/AppStyles.axaml:77-78` | `Border.sizeBar`: an accent outline and an accent fill | Reviewed against stock: not stock. The stock accent bar (the progress bar indicator) is an accent fill with no outline of its own. Fix: the fill is `AccentFillColorDefaultBrush` (the system accent), and the outline shows only on a pointer-over or selected row in a contrast theme, where the fill of the bar equals the fill of the row |
 | 38 | `Themes/Fluent2/Controls/ToggleSwitch.axaml:10-15,111-115` and `source/BCU.Avalonia.Tests/Fluent2ThemeHeadlessTests.cs:246-249` | `OnContent` and `OffContent` are null, the margin `0,0,-12,0` removes the column after the track, the class `stateText` is the opt-in, and the test asserts that there is no state text | Stock Windows 11 shows the text "On" or "Off" after the track: keep `OnContent` and `OffContent` of the template, remove the margin and the class `stateText`, give the focus adorner the margin `-3`, and assert the state text |
+| 39 | `Themes/Fluent2/Controls/Base.axaml:28,31` | Default focus adorner radii 9 and 7 (computed from radius 6) | 7 and 5 (control radius 4 plus 3 and plus 1). No test locks these radii (a search of `source/BCU.Avalonia.Tests` finds no assertion on them): add one |
+| 40 | `Themes/Fluent2/Controls/ToggleButton.axaml:86,91` | `ToggleButton.chip:checked` and `:checked:pointerover` have an accent outline | Stock: checked = accent fill (`AccentFillColorDefault`, `AccentFillColorSecondary` on pointer over), `TextOnAccentFillColorPrimary` text, no outline. The skill card and the Chip row of section 5 follow this |
 
 `source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:501` ("no strip on the left") checks only that the left and right borders are equal. Review it when items 18 to 20 are fixed, because the stock selection indicator is on the left edge.

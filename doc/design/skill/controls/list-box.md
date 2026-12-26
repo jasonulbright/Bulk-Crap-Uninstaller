@@ -171,10 +171,6 @@ Windows 11 puts no space between rows (the space is inside the row). The baselin
   <Style Selector="ListBoxItem:selected /template/ Border#SelectionPill">
     <Setter Property="IsVisible" Value="True" />
   </Style>
-  <Style Selector="ListBoxItem:selected:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
-  </Style>
   <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />

@@ -52,7 +52,7 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 ## Focus
 
-An outline of 2 px (TextFillColorPrimary) on the edge of the control. The Fluent theme uses the part `HighlightBackground` for the keyboard focus of a combo box; the style makes this part a transparent outline. The Fluent theme fills it with the accent color at 40%.
+An outline of 2 px (`FocusStrokeColorOuter`) on the edge of the control. The Fluent theme uses the part `HighlightBackground` for the keyboard focus of a combo box; the style makes this part a transparent outline. The Fluent theme fills it with the accent color at 40%.
 
 ## Motion
 
