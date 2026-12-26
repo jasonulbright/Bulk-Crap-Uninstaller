@@ -18,7 +18,7 @@ Header: a card with an outline on all sides, the title on the left and a chevron
 | Header padding | 16,0,0,0 (the value of the Fluent theme; Expander.axaml sets it again, because the `ToggleButton` style sets 12,0) |
 | Header text | Starts at the left, 16 from the outline; vertical centre |
 | Content padding | 16 |
-| Corner radius | 6; open: header 6,6,0,0 and content 0,0,6,6 |
+| Corner radius | 4; open: header 4,4,0,0 and content 0,0,4,4 |
 | Outline | 1 |
 | Chevron area | 32 |
 | Indent of controls in the content | 0; align them with the header text |

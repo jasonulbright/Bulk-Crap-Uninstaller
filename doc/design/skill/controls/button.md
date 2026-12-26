@@ -16,14 +16,14 @@ The outline of a standard button is a gradient: in light the bottom edge is stro
 
 | Property | Value |
 |---|---|
-| Height | 36 (`ControlHeight`) |
+| Height | 32 (`ControlHeight`) |
 | Padding | 12,0 (`ControlPadding`) |
-| Corner radius | 6 (`ControlCornerRadius`) |
+| Corner radius | 4 (`ControlCornerRadius`) |
 | Outline | 1 (`StrokeThin`) |
 | Text | 14 (`FontSizeBody`), Segoe UI Variable Text |
 | Icon | 16 (`IconSize`) |
 | Space between buttons | 8 (`SpaceSM`); in a command bar 4 (`SpaceXS`) |
-| Icon variant | 36 x 36, padding 0 |
+| Icon variant | 32 x 32, padding 0 |
 
 ## Tokens per state
 
@@ -101,7 +101,7 @@ Avalonia default (measured, light): height 32, radius 3, padding 8,5,8,6, grey f
 ```
 
 Icon and text: the content is a horizontal `StackPanel` with a space of 8, a `TextBlock.icon` and the text. The button then has no text content, so set `AutomationProperties.Name`. For an access key, the text is an `AccessText` with `_` before the letter; with no access key it is a `TextBlock`.
-A toolbar button is `Button.subtle` in a `Border.bar` (see [surfaces](surfaces.md)). Do not give each toolbar button an outline: the bar has the outline.
+A toolbar button is `Button.subtle` in a `Border.bar` (see [surfaces](surfaces.md)). Do not give each toolbar button an outline: the bar has no outline of its own.
 Do not set `Background`, `BorderBrush` or `Foreground` on a button in a view. A local value stops each state style.
 
 ## Style file

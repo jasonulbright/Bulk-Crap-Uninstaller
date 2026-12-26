@@ -16,9 +16,9 @@ The style centres the content of each `ToggleButton` (`HorizontalContentAlignmen
 
 | Property | Value |
 |---|---|
-| Height | 36 |
+| Height | 32 |
 | Padding | 12,0 |
-| Corner radius | 6; chip 18 (`ChipCornerRadius`) |
+| Corner radius | 4; chip 16 (`ChipCornerRadius`) |
 | Outline | 1 |
 | Text | 14 |
 | Space between chips | 8 |
@@ -37,13 +37,13 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 | chip | rest | `SubtleFillColorTransparent` | `ControlStrongStrokeColorDefault` | `ControlTextFillColorPrimary` |
 | chip | pointer over | `SubtleFillColorSecondary` | `ControlStrongStrokeColorDefault` | `ControlTextFillColorActive` |
 | chip | pressed | `SubtleFillColorTertiary` | `ControlStrongStrokeColorDefault` | `ControlTextFillColorPressed` |
-| chip | checked | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive` |
-| chip | checked, pointer over | `SubtleFillColorTertiary` | `AccentFillColorDefault` | `ControlTextFillColorActive` |
+| chip | checked | `AccentFillColorDefault` | none | `TextOnAccentFillColorPrimary` |
+| chip | checked, pointer over | `AccentFillColorSecondary` | none | `TextOnAccentFillColorPrimary` |
 | chip | disabled | `SubtleFillColorTransparent` | `ControlStrongStrokeColorDisabled` | `TextFillColorDisabled` |
 
 ## Focus
 
-The default focus outline (radii 9 and 7). The chip has its own focus outline with the radii of a pill: 21 (outer) and 19 (inner), the chip radius 18 plus 3 and plus 1.
+The default focus outline (radii 7 and 5). The chip has its own focus outline with the radii of a pill: 19 (outer) and 17 (inner), the chip radius 16 plus 3 and plus 1.
 
 ## Motion
 
@@ -86,7 +86,7 @@ Avalonia default: the same grey fill as the button; checked is a flat accent fil
 </StackPanel>
 ```
 
-The checked chip has two signs that do not use color: the outline changes and the screen reader says "on". When a filter must be clear without color, add a check mark icon before the text of the checked chip.
+The checked chip has two signs that do not use color: the fill changes and the screen reader says "on". When a filter must be clear without color, add a check mark icon before the text of the checked chip.
 
 ## Style file
 
@@ -148,7 +148,7 @@ The checked chip has two signs that do not use color: the outline changes and th
 
   <!--
     Chip: a filter that is on or off. A pill with an outline that has a contrast of 3:1 or more.
-    On: a fill and an accent outline. The text names the filter; a dot or a color only supports it.
+    On: the accent fill and no outline (stock). The text names the filter; a dot or a color only supports it.
   -->
   <Style Selector="ToggleButton.chip">
     <Setter Property="CornerRadius" Value="{DynamicResource ChipCornerRadius}" />
@@ -156,9 +156,9 @@ The checked chip has two signs that do not use color: the outline changes and th
     <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
-        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="21"
+        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="19"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-          <Border BorderThickness="1" CornerRadius="19"
+          <Border BorderThickness="1" CornerRadius="17"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}" />
         </Border>
       </FocusAdornerTemplate>
@@ -175,14 +175,14 @@ The checked chip has two signs that do not use color: the outline changes and th
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorPressedBrush}" />
   </Style>
   <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
   </Style>
   <Style Selector="ToggleButton.chip:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
   </Style>
   <Style Selector="ToggleButton.chip:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />

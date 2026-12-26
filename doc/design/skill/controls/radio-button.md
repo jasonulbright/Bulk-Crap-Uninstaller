@@ -17,9 +17,9 @@ Circle: 20 with an outline of 1. Checked: an accent circle with a white dot. Tem
 | Circle | 20 |
 | Outline | 1 |
 | Dot | 12 at rest, 14 on pointer over, 10 when pressed |
-| Height of the control | 36 |
+| Height of the control | 32 |
 | Space between circle and label | 8 |
-| Space between options | 0: the controls are 36 high |
+| Space between options | 0: the controls are 32 high |
 
 ## Tokens per state
 

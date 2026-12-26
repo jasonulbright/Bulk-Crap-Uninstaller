@@ -24,9 +24,9 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 | `ControlTextFillColorPressed` | Skill | `#9E000000` | `#C5FFFFFF` | HighlightText |
 | `ControlGlyphFillColorDefault` | Skill | `#9E000000` | `#C5FFFFFF` | ButtonText |
 | `ControlGlyphFillColorActive` | Skill | `#9E000000` | `#C5FFFFFF` | HighlightText |
-| `AccentTextFillColorPrimary` | colorBrandForegroundLink | `#005FB8` | `#60CDFF` | Hotlight |
-| `TextOnAccentFillColorPrimary` | colorNeutralForegroundOnBrand | `#FFFFFF` | `#FFFFFF` | HighlightText |
-| `TextOnAccentFillColorSecondary` | colorNeutralForegroundOnBrand (pressed) | `#FFFFFF` | `#FFFFFF` | HighlightText |
+| `AccentTextFillColorPrimary` | colorBrandForegroundLink | `SystemAccentColorDark2` | `SystemAccentColorLight3` | Hotlight |
+| `TextOnAccentFillColorPrimary` | colorNeutralForegroundOnBrand | `#FFFFFF` | `#000000` | HighlightText |
+| `TextOnAccentFillColorSecondary` | colorNeutralForegroundOnBrand (pressed) | `#B3FFFFFF` | `#80000000` | HighlightText |
 | `TextOnAccentFillColorDisabled` | colorNeutralForegroundDisabled | `#FFFFFF` | `#87FFFFFF` | Window |
 
 ### Control fill
@@ -57,11 +57,11 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 | `SubtleFillColorSecondary` | colorSubtleBackgroundHover | `#09000000` | `#0FFFFFFF` | Highlight |
 | `SubtleFillColorTertiary` | colorSubtleBackgroundPressed | `#06000000` | `#0AFFFFFF` | Highlight |
 | `SubtleFillColorDisabled` | colorTransparentBackground | `#00FFFFFF` | `#00FFFFFF` | Transparent |
-| `AccentFillColorDefault` | colorBrandBackground | `#0078D4` | `#0078D4` | Highlight |
-| `AccentFillColorSecondary` | colorBrandBackgroundHover | `#E60078D4` | `#E60078D4` | Highlight |
-| `AccentFillColorTertiary` | colorBrandBackgroundPressed | `#006CBE` | `#CC0078D4` | Highlight |
+| `AccentFillColorDefault` | colorBrandBackground | `SystemAccentColorDark1` | `SystemAccentColorLight2` | Highlight |
+| `AccentFillColorSecondary` | colorBrandBackgroundHover | `SystemAccentColorDark1` at 90% | `SystemAccentColorLight2` at 90% | Highlight |
+| `AccentFillColorTertiary` | colorBrandBackgroundPressed | `SystemAccentColorDark1` at 80% | `SystemAccentColorLight2` at 80% | Highlight |
 | `AccentFillColorDisabled` | colorNeutralBackgroundDisabled | `#37000000` | `#28FFFFFF` | GrayText |
-| `AccentStrokeColorOnSelection` | colorBrandBackground (skill key: the outline of a checked box in a row that has the selection or the pointer) | `#0078D4` | `#0078D4` | HighlightText |
+| `AccentStrokeColorOnSelection` | colorBrandBackground (skill key: the outline of a checked box in a row that has the selection or the pointer) | `SystemAccentColorDark1` | `SystemAccentColorLight2` | HighlightText |
 
 ### Stroke
 
@@ -96,7 +96,7 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 
 | Token (Avalonia key without `Brush`) | Fluent 2 web token | Light | Dark | HC |
 |---|---|---|---|---|
-| `SystemFillColorAttention` | colorBrandForeground1 | `#0078D4` | `#60CDFF` | WindowText |
+| `SystemFillColorAttention` | colorBrandForeground1 | `SystemAccentColor` | `SystemAccentColorLight2` | WindowText |
 | `SystemFillColorSuccess` | colorStatusSuccessForeground1 | `#0F7B0F` | `#6CCB5F` | WindowText |
 | `SystemFillColorCaution` | colorStatusWarningForeground1 | `#9D5D00` | `#FCE100` | WindowText |
 | `SystemFillColorCritical` | colorStatusDangerForeground1 | `#C42B1C` | `#FF99A4` | WindowText |
@@ -114,21 +114,21 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 | `ControlElevationBorderBrush` | colorNeutralStroke1 with a stronger edge | `#0F000000`, bottom edge `#29000000` | `#12FFFFFF`, top edge `#18FFFFFF` | ButtonText |
 | `AccentControlElevationBorderBrush` | (none; the web button has no outline) | `#14FFFFFF`, bottom `#66000000` | `#14FFFFFF`, bottom `#23000000` | ButtonText |
 | `TextControlElevationBorderBrush` | colorNeutralStroke1 with colorNeutralStrokeAccessible at the bottom | `#0F000000`, bottom `#72000000` | `#12FFFFFF`, bottom `#8BFFFFFF` | ButtonText |
-| `TextControlElevationBorderFocusedBrush` | colorNeutralStroke1 with colorCompoundBrandStroke at the bottom | `#0F000000`, bottom `#0078D4` | `#12FFFFFF`, bottom `#0078D4` | Highlight |
+| `TextControlElevationBorderFocusedBrush` | colorNeutralStroke1 with colorCompoundBrandStroke at the bottom | `#0F000000`, bottom `SystemAccentColorDark1` (light), `SystemAccentColorLight2` (dark) | `#12FFFFFF`, bottom `SystemAccentColorDark1` (light), `SystemAccentColorLight2` (dark) | Highlight |
 
 The stops are in `Palette.axaml`.
 
-### The fixed accent
+### The system accent
 
-Windows 11 takes the accent tokens from the accent color of the user. This skill uses the fixed value `#0078D4` in light and dark. This is a documented difference from Windows 11 (SKILL.md, section 4; open-points.md, O-25). The fixed value is the Windows default accent color itself (`SystemAccentColor`), not the shade that Windows 11 uses for the fill.
+Windows 11 takes the accent tokens from the accent color of the user. The baseline does the same (SKILL.md, section 4). The Avalonia `FluentTheme` provides `SystemAccentColor` and its shades from the accent color of Windows. The earlier fixed accent `#0078D4` in light and dark cited an owner rule with no dated owner quote and is withdrawn.
 
-| Token | Windows 11 | This skill, light and dark |
+| Token | Light | Dark |
 |---|---|---|
-| `AccentFillColorDefault` | `SystemAccentColorDark1` (light), `SystemAccentColorLight2` (dark) | `#0078D4` |
-| `AccentFillColorSecondary` | the same at 90% | `#E60078D4` |
-| `AccentFillColorTertiary` | the same at 80% | `#006CBE` (light), `#CC0078D4` (dark): see open-points.md, O-32 |
-| `TextOnAccentFillColorPrimary` | white (light), black (dark) | white |
-| `AccentTextFillColorPrimary` | `SystemAccentColorDark2` (light), `SystemAccentColorLight3` (dark) | `#005FB8` (light), `#60CDFF` (dark): fixed values |
+| `AccentFillColorDefault` | `SystemAccentColorDark1` | `SystemAccentColorLight2` |
+| `AccentFillColorSecondary` | the same at 90% | the same at 90% |
+| `AccentFillColorTertiary` | the same at 80% | the same at 80% |
+| `TextOnAccentFillColorPrimary` | white | black |
+| `AccentTextFillColorPrimary` | `SystemAccentColorDark2` | `SystemAccentColorLight3` |
 
 ## 2. Measured contrast
 
@@ -141,13 +141,13 @@ Computed from the palette values, composited on the window color (`#F3F3F3` ligh
 | `TextFillColorDisabled` on the window | 2.5 | 3.3 | none (disabled) |
 | White on `AccentFillColorDefault` | 4.5 | 4.5 | 4.5 |
 | White on `AccentFillColorSecondary` (pointer over) | 3.9 | 5.2 | 4.5 (see open-points.md, O-15) |
-| `TextOnAccentFillColorSecondary` (white) on `AccentFillColorTertiary` (pressed) | 5.4 | 5.9 | 4.5 (see open-points.md, O-32) |
-| `AccentFillColorTertiary` (pressed) on the window | 4.9 | 2.7 | 3 in light (see open-points.md, O-32) |
+| `TextOnAccentFillColorSecondary` on `AccentFillColorTertiary` (pressed) | 2.4 (stock, text at 70% white) | 3.7 (stock) | See open-points.md, O-32. The code still uses the PR 190 pressed colors; that is a defect. |
+| `AccentFillColorTertiary` (pressed) on the window | 3.1 (stock, accent at 80%) | see O-32 | See open-points.md, O-32. The code still uses the PR 190 pressed colors; that is a defect. |
 | `AccentTextFillColorPrimary` on the window | 5.7 | 9.1 | 4.5 |
 | `ControlStrongStrokeColorDefault` on the window | 3.3 | 5.8 | 3 |
 | `ControlStrokeColorDefault` on the window | 1.1 | 1.2 | none (see open-points.md, O-07) |
 | `AccentFillColorDefault` on the window | 4.1 | 3.6 | 3 |
-| Accent outline on the selected fill | 3.8 | 3.0 | 3 |
+| Accent selection indicator on the selected fill | 3.8 | 3.0 | 3 |
 | `SystemFillColorCritical` on the window | 5.1 | 8.0 | 4.5 |
 | `SystemFillColorSuccess` on the window | 4.9 | 8.0 | 4.5 |
 | `SystemFillColorCaution` on the window | 4.7 | 12.3 | 4.5 |
@@ -157,13 +157,13 @@ Computed from the palette values, composited on the window color (`#F3F3F3` ligh
 
 | Fluent 2 web token | Windows 11 | Avalonia key | Value | Note |
 |---|---|---|---|---|
-| borderRadiusMedium (4) | `ControlCornerRadius` (4) | `ControlCornerRadius` | 6 | Owner value. Also a key of the Fluent theme. |
+| borderRadiusMedium (4) | `ControlCornerRadius` (4) | `ControlCornerRadius` | 4 | Baseline. Also a key of the Fluent theme. |
 | borderRadiusXLarge (8) | `OverlayCornerRadius` (8) | `OverlayCornerRadius` | 8 | Also a key of the Fluent theme. |
 | borderRadiusMedium (4) | 4 | `SmallCornerRadius`, `ToolTipCornerRadius` | 4 | Check box, tooltip |
-| borderRadiusCircular | (pill) | `BadgeCornerRadius`, `ChipCornerRadius` | 10, 18 | Half of the height |
-| (control height medium, 32) | 32 | `ControlHeight` | 36 | Owner value |
+| borderRadiusCircular | (pill) | `BadgeCornerRadius`, `ChipCornerRadius` | 10, 16 | Half of the height |
+| (control height medium, 32) | 32 | `ControlHeight` | 32 | Baseline |
 | (list item) | 40 | `RowHeight` | 40 | |
-| (menu item, 32) | 36 with margins | `MenuItemHeight` | 36 | |
+| (menu item, 32) | 32 with margins | `MenuItemHeight` | 32 | Baseline |
 | (minimum target, 24) | 24 (40 for touch) | `TargetMin` | 24 | |
 | (icon 16) | 16 | `IconSize` | 16 | |
 | strokeWidthThin (1) | 1 | `StrokeThin` | 1 | |
@@ -175,7 +175,7 @@ Computed from the palette values, composited on the window color (`#F3F3F3` ligh
 | spacingHorizontalXXL (24) | 24 | `SpaceXL` | 24 | |
 | spacingHorizontalM (12) | 11,5,11,6 | `ControlPadding` | 12,0 | The height comes from `ControlHeight`, so the vertical padding is 0. |
 | spacingHorizontalMNudge (10) | 10,5,6,6 | `TextControlPadding` | 10,0,6,0 | |
-| (none) | (none) | `RowGap` | 0,2 | Margin of a row: 4 between two rows |
+| (none) | (none) | `RowGap` | 0 | Margin of a row: no space between two rows |
 | (dialog) | 320 to 548 | `DialogMinWidth`, `DialogMaxWidth` | 320, 548 | |
 | shadow64 | dialog shadow | `ShadowDialog` | `0 0 8 0 #1F000000, 0 32 64 0 #24000000` | |
 | shadow16 | flyout shadow | `ShadowFlyout` | `0 0 2 0 #1F000000, 0 8 16 0 #24000000` | For an overlay in the window only (O-06) |
@@ -212,14 +212,14 @@ These keys exist in `Avalonia.Themes.Fluent`. The skill gives them a new value i
 
 | Key | Avalonia default | Skill | File |
 |---|---|---|---|
-| `ControlCornerRadius` | 3 | 6 | `Metrics.axaml` |
+| `ControlCornerRadius` | 3 | 4 | `Metrics.axaml` |
 | `OverlayCornerRadius` | 5 | 8 | `Metrics.axaml` |
 | `ContentControlThemeFontFamily` | `fonts:Inter#Inter, $Default`: Inter when the application adds it, or the default font of the platform | Segoe UI Variable Text | `Metrics.axaml` |
 | `ControlContentThemeFontSize` | 14 | 14 | `Metrics.axaml` |
 | `SystemControlFocusVisualMargin` (defined in `Controls/AdornerLayer.xaml`) | 0 | -3 | `Metrics.axaml` |
 | `SystemControlFocusVisualPrimaryThickness` | 2 | 2 | `Metrics.axaml` |
 | `SystemControlFocusVisualSecondaryThickness` | 1 | 1 | `Metrics.axaml` |
-| `CheckBoxMinHeight` | 32 | 36 | `Metrics.axaml` |
+| `CheckBoxMinHeight` | 32 | 32 | `Metrics.axaml` |
 | `TextControlPlaceholderOpacity` | 0.5 | 1 | `Metrics.axaml` |
 | `SliderTrackThemeHeight` | 2 | 4 | `Metrics.axaml` |
 | `ScrollBarSize` | 16 | 12 | `Controls/ScrollBar.axaml` |

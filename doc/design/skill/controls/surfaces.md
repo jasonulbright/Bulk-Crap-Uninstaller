@@ -10,7 +10,7 @@ Avalonia has no control for these Fluent 2 components. Each is a `Border` (or a 
 |---|---|---|
 | `Border.bar` | Toolbar | Command bar (height 48) and status bar (height 32) |
 | `Border.card` | Card | A pane, a group of content, a settings row |
-| `Border.row` | List item | A row that is not a `ListBoxItem`. Add the class `selected` for the selected state. |
+| `Border.row` | List item | A row that is not a `ListBoxItem`. Add the class `selected` for the selected state, and a `Border.selectionPill` as the first child in a `Panel` with the content of the row. The pill has the left margin -13 (row padding 12 plus outline 1), so it sits on the left edge of the row. |
 | `Border.row.static` | List item | A row that only shows information and takes no pointer input, for example a result in a dialog. It has a fill and an outline at rest and no pointer-over state. The class `selected` marks a row that a check box in it selects. |
 | `Border.card.inner` | Card | A card in a card: a group of controls in a pane, an expander or a dialog |
 | `TextBlock.groupHeader` | List group header | The letter above a group of rows |
@@ -21,7 +21,7 @@ Avalonia has no control for these Fluent 2 components. Each is a `Border` (or a 
 
 ## Anatomy
 
-Each surface is a closed round rectangle with a fill and an outline of 1 on all four sides.
+Each surface except the bar is a closed round rectangle with a fill and an outline of 1 on all four sides. The bar has a fill and no outline of its own.
 Dialog: the smoke layer covers the window; the dialog is in the centre. From the top: title, body, a row of buttons. All on one fill.
 Badge: a pill with a text. Info bar: an icon, a title (`bodyStrong`), a message, and optional a button and a close button, in one row.
 
@@ -29,18 +29,18 @@ Badge: a pill with a text. Info bar: an icon, a title (`bodyStrong`), a message,
 
 | Property | Value |
 |---|---|
-| Bar | height 48 (command bar) or 32 (status bar), radius 6, padding 8,0 |
+| Bar | height 48 (command bar) or 32 (status bar), radius 4, padding 8,0 |
 | Card | radius 8, padding 16 |
-| Card in a card | radius 6, padding 12 |
-| Row | minimum height 40, radius 6, padding 12,0, space 4 |
-| Static row | minimum height 40, radius 6, padding 12,8, space 4 |
+| Card in a card | radius 4, padding 12 |
+| Row | minimum height 40, radius 4, padding 12,0, no space between rows |
+| Static row | minimum height 40, radius 4, padding 12,8 |
 | Group header | height 24, text 12, regular weight |
 | Dialog | width 320 to 548, radius 8, padding 24 (set it on the content), shadow `ShadowDialog` |
 | Dialog title to body | 12 |
 | Dialog body to buttons | 24 |
 | Dialog buttons | space 8, each 96 wide or more |
 | Badge | height 20, radius 10, padding 8,0, text 12 |
-| Info bar | minimum height 48, radius 6, padding 16,0, icon 16, space 12 between icon and text |
+| Info bar | minimum height 48, radius 4, padding 16,0, icon 16, space 12 between icon and text |
 | Divider | 1; vertical: 1 x 20 |
 
 ## Tokens per state
@@ -49,14 +49,14 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 | Surface | Fill | Outline | Text |
 |---|---|---|---|
-| bar | `LayerFillColorDefault` | `CardStrokeColorDefault` | `TextFillColorPrimary` |
+| bar | `LayerFillColorDefault` | none | `TextFillColorPrimary` |
 | card | `CardBackgroundFillColorDefault` | `CardStrokeColorDefault` | `TextFillColorPrimary` |
 | card in a card | `CardBackgroundFillColorSecondary` | `CardStrokeColorDefault` | `TextFillColorPrimary` |
 | row, rest | `SubtleFillColorTransparent` | none | `TextFillColorPrimary`; secondary text `TextFillColorSecondary` |
 | row, pointer over | `SubtleFillColorSecondary` | none | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
-| row, selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
+| row, selected | `SubtleFillColorSecondary` | none; pill `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
 | static row, rest and pointer over | `CardBackgroundFillColorDefault` | `CardStrokeColorDefault` | `TextFillColorPrimary`; secondary text `TextFillColorSecondary` |
-| static row, selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
+| static row, selected | `SubtleFillColorSecondary` | none; pill `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
 | smoke | `SmokeFillColorDefault` |  |  |
 | dialog | `SolidBackgroundFillColorQuarternary` | `SurfaceStrokeColorFlyout` | `TextFillColorPrimary` |
 | badge, neutral | `SystemFillColorNeutralBackground` | `ControlStrokeColorDefault` | `TextFillColorPrimary` |
@@ -111,25 +111,28 @@ Avalonia has no `ContentDialog`, `InfoBar`, `InfoBadge`, `CommandBar` or card co
       <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" AutomationProperties.Name="Commands">
         <Button Classes="subtle" Content="Refresh" />
         <Button Classes="subtle" Content="Export" />
-        <Rectangle Classes="divider vertical" Margin="4,0" />
+        <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" />
         <Button Classes="subtle" Content="Properties" />
       </StackPanel>
     </Border>
-    <Border Classes="infoBar caution" DockPanel.Dock="Top" Margin="0,8,0,0">
+    <Border Classes="infoBar caution" DockPanel.Dock="Top" Margin="{DynamicResource MarginTopSM}">
       <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
         <TextBlock Classes="icon caution" Text="&#xE7BA;" AutomationProperties.AccessibilityView="Raw" />
         <TextBlock Classes="bodyStrong" Text="Restart necessary" />
         <TextBlock Text="2 applications need a restart." AutomationProperties.LiveSetting="Polite" />
       </StackPanel>
     </Border>
-    <Border Classes="card" Margin="0,8,0,0">
+    <Border Classes="card" Margin="{DynamicResource MarginTopSM}">
       <StackPanel>
         <TextBlock Classes="groupHeader" Text="N" />
         <Border Classes="row selected">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <TextBlock Text="Notepad++ 8.6" VerticalAlignment="Center" />
-            <Border Grid.Column="1" Classes="badge caution"><TextBlock Text="Not signed" /></Border>
-          </Grid>
+          <Panel>
+            <Border Classes="selectionPill" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Text="Notepad++ 8.6" VerticalAlignment="Center" />
+              <Border Grid.Column="1" Classes="badge caution"><TextBlock Text="Not signed" /></Border>
+            </Grid>
+          </Panel>
         </Border>
       </StackPanel>
     </Border>
@@ -138,10 +141,10 @@ Avalonia has no `ContentDialog`, `InfoBar`, `InfoBadge`, `CommandBar` or card co
   <!-- The dialog layer. Show it with IsVisible. It is over the content and takes all pointer input. -->
   <Border Classes="smoke" />
   <Border Classes="dialog" KeyboardNavigation.TabNavigation="Cycle">
-    <StackPanel Margin="24" AutomationProperties.Name="Uninstall 3 applications?">
+    <StackPanel Margin="{DynamicResource PadXL}" AutomationProperties.Name="Uninstall 3 applications?">
       <TextBlock Classes="subtitle" Text="Uninstall 3 applications?" />
-      <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="The applications are removed from this computer." />
-      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,24,0,0" HorizontalAlignment="Right">
+      <TextBlock Margin="{DynamicResource MarginTopMD}" TextWrapping="Wrap" Text="The applications are removed from this computer." />
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="{DynamicResource MarginTopXL}" HorizontalAlignment="Right">
         <Button Classes="accent" Content="Uninstall" MinWidth="96" IsDefault="True" />
         <Button Content="Cancel" MinWidth="96" IsCancel="True" />
       </StackPanel>
@@ -152,8 +155,8 @@ Avalonia has no `ContentDialog`, `InfoBar`, `InfoBadge`, `CommandBar` or card co
 
 While the dialog layer shows, set `IsEnabled="False"` on the content below it (the `DockPanel` in the example), so that Tab and access keys cannot reach it. Set it back when the dialog closes, and give the focus back to the control that opened the dialog.
 For a destructive action, move the first focus to Cancel.
-A card in a card: give the inner card the classes `card inner`. It has radius 6, padding 12 and the fill `CardBackgroundFillColorSecondary`.
-A row that only shows information (a result, a plan) has the classes `row static`: it does not change with the pointer over it.
+A card in a card: give the inner card the classes `card inner`. It has radius 4, padding 12 and the fill `CardBackgroundFillColorSecondary`.
+A row that only shows information (a result, a plan) has the classes `row static`: it does not change with the pointer over it. When it is selected, it has the fill, no outline and the `Border.selectionPill`, like a selected row.
 
 ## Style file
 
@@ -161,13 +164,26 @@ A row that only shows information (a result, a plan) has the classes `row static
 <!-- file: Themes/Fluent2/Controls/Surfaces.axaml -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Bar: a command bar, a status bar. A closed round rectangle with an outline on all sides. -->
+  <!-- Bar: a command bar, a status bar. It has no outline of its own: it is part of the window surface. -->
   <Style Selector="Border.bar">
     <Setter Property="Background" Value="{DynamicResource LayerFillColorDefaultBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
-    <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <!--
+    Selection pill: the stock selection indicator of a selected row. It is the first child of a Border.row,
+    in a Panel with the content of the row. The left margin -13 (padding 12 plus outline 1) puts the pill on the left edge of the row. It shows when the row has the class selected.
+  -->
+  <Style Selector="Border.selectionPill">
+    <Setter Property="Width" Value="3" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Margin" Value="-13,0,0,0" />
+    <Setter Property="CornerRadius" Value="1.5" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
   <!--
     Row: a row that is not a ListBoxItem, for example in an ItemsControl. A closed round rectangle.
@@ -193,8 +209,10 @@ A row that only shows information (a result, a plan) has the classes `row static
   </Style>
   <Style Selector="Border.row.selected">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+  </Style>
+  <Style Selector="Border.row.selected Border.selectionPill">
+    <Setter Property="IsVisible" Value="True" />
   </Style>
   <Style Selector="Border.row:pointerover TextBlock.secondary, Border.row.selected TextBlock.secondary">
     <Setter Property="Foreground" Value="{DynamicResource ControlGlyphFillColorActiveBrush}" />
@@ -216,9 +234,12 @@ A row that only shows information (a result, a plan) has the classes `row static
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
   </Style>
   <Style Selector="Border.row.static.selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+  </Style>
+  <Style Selector="Border.row.static.selected Border.selectionPill">
+    <Setter Property="IsVisible" Value="True" />
   </Style>
   <Style Selector="Border.row.static.selected TextBlock.secondary">
     <Setter Property="Foreground" Value="{DynamicResource ControlGlyphFillColorActiveBrush}" />
@@ -240,7 +261,7 @@ A row that only shows information (a result, a plan) has the classes `row static
     <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
     <Setter Property="Padding" Value="16" />
   </Style>
-  <!-- A card in a card: radius 6 and the secondary card fill. -->
+  <!-- A card in a card: radius 4 and the secondary card fill. -->
   <Style Selector="Border.card.inner">
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
