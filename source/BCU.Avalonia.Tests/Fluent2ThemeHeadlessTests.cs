@@ -138,6 +138,50 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsFalse(Fluent2HighContrast.IsContrastVariant(null));
         }
 
+        [DataTestMethod]
+        [DataRow("light", "SystemAccentColorDark1")]
+        [DataRow("dark", "SystemAccentColorLight2")]
+        public Task System_accent_resolves_at_run_time_in_the_accent_brushes(string theme, string shade)
+        {
+            return RunDemo(1440, 900, (window, viewModel, _) =>
+            {
+                ApplyCaptureTheme(theme);
+                Dispatcher.UIThread.RunJobs();
+
+                // The brushes are references to the accent keys of Windows. The rig has no Windows accent, so the keys
+                // have the default accent of the Fluent theme; the brush must be opaque, not black, and the same color.
+                Assert.IsTrue(window.TryFindResource(shade, window.ActualThemeVariant, out var accent), "no resource " + shade);
+                var expected = (Color)accent!;
+                var fill = ResourceColor(window, "AccentFillColorDefaultBrush");
+                Assert.AreEqual(255, fill.A, theme);
+                Assert.AreNotEqual(Colors.Black, fill, theme);
+                Assert.AreEqual(expected, fill, theme);
+                Assert.AreEqual(expected, ResourceColor(window, "AccentStrokeColorOnSelectionBrush"), theme);
+                Assert.AreEqual(expected.R, ResourceColor(window, "AccentFillColorSecondaryBrush").R, theme);
+                Assert.IsTrue(window.TryFindResource("AccentFillColorSecondaryBrush", window.ActualThemeVariant, out var hover));
+                Assert.IsTrue(window.TryFindResource("AccentFillColorTertiaryBrush", window.ActualThemeVariant, out var pressed));
+                Assert.AreEqual(230, ((ISolidColorBrush)hover!).Opacity * 255, 1, theme + " hover fill at 90%");
+                Assert.AreEqual(204, ((ISolidColorBrush)pressed!).Opacity * 255, 1, theme + " pressed fill at 80%");
+
+            });
+        }
+
+        [TestMethod]
+        public Task A_group_header_in_the_selection_shows_no_pill_and_no_fill()
+        {
+            return RunDemo(1440, 900, (window, viewModel, _) =>
+            {
+                ApplyCaptureTheme("light");
+                Dispatcher.UIThread.RunJobs();
+                var header = window.GetVisualDescendants().OfType<ListBoxItem>().First(x => x.Classes.Contains("header") && x.IsEffectivelyVisible);
+                header.IsSelected = true;
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(header.IsSelected);
+                Assert.IsFalse(Part<Border>(header, "SelectionIndicator").IsVisible, "a header shows no pill");
+                Assert.AreEqual(0, ColorOf(Part<ContentPresenter>(header, "PART_ContentPresenter").Background).A, "a header shows no fill");
+            });
+        }
+
         [TestMethod]
         public Task Checked_chip_has_the_accent_fill_the_text_on_the_accent_and_no_outline()
         {

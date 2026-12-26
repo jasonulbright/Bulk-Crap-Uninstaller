@@ -91,6 +91,13 @@
     <Setter Property="Margin" Value="0" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
+  <!-- A header is no item of the selection: a range selection with the keyboard can include it, and it shows no fill and no pill. -->
+  <Style Selector="ListBoxItem.header /template/ Border#SelectionIndicator">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ListBoxItem.header:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+  </Style>
   <Style Selector="ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
