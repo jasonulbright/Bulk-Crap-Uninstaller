@@ -736,7 +736,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} uninstallers in total, {1}.
+        ///   Looks up a localized string similar to Uninstallers in total: {0}, {1}.
         /// </summary>
         public static string Status_Total {
             get {
@@ -1366,7 +1366,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} of {1} items selected.
+        ///   Looks up a localized string similar to Selected items: {0} of {1}.
         /// </summary>
         public static string Leftovers_Selection {
             get {
@@ -1438,7 +1438,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to I examined the {0} selected items with a confidence below Good. Delete them also..
+        ///   Looks up a localized string similar to I examined the selected items with a confidence below Good (count: {0}). Delete them also..
         /// </summary>
         public static string Leftovers_ConfirmLow {
             get {
@@ -2158,7 +2158,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No application in the list has a size. {0} applications are not shown..
+        ///   Looks up a localized string similar to No application in the list has a size. Applications not shown: {0}..
         /// </summary>
         public static string SizeMap_SummaryNone {
             get {
@@ -4246,7 +4246,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The batch script will have the uninstall commands of {0} applications. This program writes the file and does not run it..
+        ///   Looks up a localized string similar to The batch script will have the uninstall commands of the applications (count: {0}). This program writes the file and does not run it..
         /// </summary>
         public static string Script_AboutBatch {
             get {
@@ -4255,7 +4255,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The PowerShell script will have the remove commands of {0} Store apps. This program writes the file and does not run it..
+        ///   Looks up a localized string similar to The PowerShell script will have the remove commands of the Store apps (count: {0}). This program writes the file and does not run it..
         /// </summary>
         public static string Script_AboutStore {
             get {
@@ -4264,7 +4264,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Save a batch uninstall script with {0} commands (this program does not run it).
+        ///   Looks up a localized string similar to Save a batch uninstall script (commands: {0}; this program does not run it).
         /// </summary>
         public static string Script_DialogTitleBatchCount {
             get {
@@ -4273,7 +4273,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Save a PowerShell remove script with {0} commands (this program does not run it).
+        ///   Looks up a localized string similar to Save a PowerShell remove script (commands: {0}; this program does not run it).
         /// </summary>
         public static string Script_DialogTitleStoreCount {
             get {
@@ -5245,7 +5245,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The advanced filter is on: {0} filters..
+        ///   Looks up a localized string similar to The advanced filter is on. Filters: {0}..
         /// </summary>
         public static string Filter_Applied {
             get {
@@ -5281,7 +5281,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The uninstall list {0} was opened: {1} filters..
+        ///   Looks up a localized string similar to The uninstall list {0} was opened. Filters: {1}..
         /// </summary>
         public static string Filter_Opened {
             get {

@@ -373,7 +373,7 @@
     <value>Выбрано деинсталляторов: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} деинсталляторов всего, {1}</value>
+    <value>Деинсталляторов всего: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Сбой проверки</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>Выбрано {0} из {1}</value>
+    <value>Выбрано элементов: {0} из {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Выбрать «Хорошая» и «Очень хорошая»</value>
@@ -1375,7 +1375,7 @@
     <value>Включён расширенный фильтр (фильтров: {0}). Он заменяет вид и «Показать в списке».</value>
   </data>
   <data name="Filter_Applied" xml:space="preserve">
-    <value>Расширенный фильтр включён: фильтров {0}.</value>
+    <value>Расширенный фильтр включён. Фильтры: {0}.</value>
   </data>
   <data name="Filter_Cleared" xml:space="preserve">
     <value>Расширенный фильтр выключен.</value>
@@ -1387,7 +1387,7 @@
     <value>Сохранить список деинсталляции</value>
   </data>
   <data name="Filter_Opened" xml:space="preserve">
-    <value>Список деинсталляции {0} открыт: фильтров {1}.</value>
+    <value>Список деинсталляции {0} открыт. Фильтры: {1}.</value>
   </data>
   <data name="Filter_OpenedEmpty" xml:space="preserve">
     <value>В списке деинсталляции {0} нет фильтров.</value>

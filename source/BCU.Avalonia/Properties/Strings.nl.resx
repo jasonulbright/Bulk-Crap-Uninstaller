@@ -373,7 +373,7 @@
     <value>Geselecteerde de-installatieprogramma's: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} de-installer(s) in totaal, {1}</value>
+    <value>De-installers in totaal: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Controle fout</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} van {1} items geselecteerd</value>
+    <value>Geselecteerde items: {0} van {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Goed en Zeer goed selecteren</value>
@@ -583,7 +583,7 @@
     <value>Betrouwbaarheid te laag, nooit verwijderd</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Ik heb de {0} geselecteerde items met een betrouwbaarheid lager dan Goed onderzocht. Verwijder ze ook.</value>
+    <value>Ik heb de geselecteerde items met een betrouwbaarheid lager dan Goed onderzocht (aantal: {0}). Verwijder ze ook.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Beveiligd, nooit verwijderd</value>
@@ -823,7 +823,7 @@
     <value>Geen enkele toepassing in de lijst heeft een grootte</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Geen enkele toepassing in de lijst heeft een grootte. {0} toepassingen worden niet getoond.</value>
+    <value>Geen enkele toepassing in de lijst heeft een grootte. Niet getoonde toepassingen: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Windows heeft de opdracht niet gestart.</value>
@@ -1873,16 +1873,16 @@
     <value>Nog geïnstalleerd: {0}. Ik wil de geselecteerde items verwijderen.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Het batchscript krijgt de de-installatieopdrachten van {0} toepassingen. Dit programma schrijft het bestand en voert het niet uit.</value>
+    <value>Het batchscript krijgt de de-installatieopdrachten van de toepassingen (aantal: {0}). Dit programma schrijft het bestand en voert het niet uit.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>Het PowerShell-script krijgt de verwijderopdrachten van {0} Store-apps. Dit programma schrijft het bestand en voert het niet uit.</value>
+    <value>Het PowerShell-script krijgt de verwijderopdrachten van de Store-apps (aantal: {0}). Dit programma schrijft het bestand en voert het niet uit.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Een batchscript voor de-installatie met {0} opdrachten opslaan (dit programma voert het niet uit)</value>
+    <value>Een batchscript voor de-installatie opslaan (opdrachten: {0}; dit programma voert het niet uit)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Een PowerShell-verwijderscript met {0} opdrachten opslaan (dit programma voert het niet uit)</value>
+    <value>Een PowerShell-verwijderscript opslaan (opdrachten: {0}; dit programma voert het niet uit)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Een opdracht bevat een teken dat codepagina {0} van de opdrachtprompt niet heeft. Het script is niet geschreven.</value>

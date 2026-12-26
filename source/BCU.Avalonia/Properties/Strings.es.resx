@@ -373,7 +373,7 @@
     <value>Desinstaladores seleccionados: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} desinstaladores en total, {1}</value>
+    <value>Desinstaladores en total: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Error de verif.</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} de {1} elementos seleccionados</value>
+    <value>Elementos seleccionados: {0} de {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Seleccionar Buena y Muy buena</value>
@@ -583,7 +583,7 @@
     <value>Confianza demasiado baja, nunca se borra</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>He examinado los {0} elementos seleccionados con una confianza inferior a Buena. Bórrelos también.</value>
+    <value>He examinado los elementos seleccionados con una confianza inferior a Buena (cantidad: {0}). Bórrelos también.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Protegido, nunca se borra</value>
@@ -823,7 +823,7 @@
     <value>Ninguna aplicación de la lista tiene tamaño</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Ninguna aplicación de la lista tiene tamaño. {0} aplicaciones no se muestran.</value>
+    <value>Ninguna aplicación de la lista tiene tamaño. Aplicaciones que no se muestran: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Windows no inició el comando.</value>
@@ -1873,16 +1873,16 @@
     <value>Sigue instalada: {0}. Quiero borrar los elementos seleccionados.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>El script por lotes tendrá los comandos de desinstalación de {0} aplicaciones. Este programa escribe el archivo y no lo ejecuta.</value>
+    <value>El script por lotes tendrá los comandos de desinstalación de las aplicaciones (cantidad: {0}). Este programa escribe el archivo y no lo ejecuta.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>El script de PowerShell tendrá los comandos para quitar {0} apps de Store. Este programa escribe el archivo y no lo ejecuta.</value>
+    <value>El script de PowerShell tendrá los comandos para quitar las apps de Store (cantidad: {0}). Este programa escribe el archivo y no lo ejecuta.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Guardar script por lotes de desinstalación con {0} comandos (este programa no lo ejecuta)</value>
+    <value>Guardar script por lotes de desinstalación (comandos: {0}; este programa no lo ejecuta)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Guardar script PowerShell para quitar apps con {0} comandos (este programa no lo ejecuta)</value>
+    <value>Guardar script PowerShell para quitar apps (comandos: {0}; este programa no lo ejecuta)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Un comando tiene un carácter que la página de códigos {0} del símbolo del sistema no tiene. No se escribió el script.</value>

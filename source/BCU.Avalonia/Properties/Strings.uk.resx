@@ -1375,7 +1375,7 @@
     <value>Розширений фільтр увімкнено (фільтрів: {0}). Він замінює вигляд і «Показувати в списку».</value>
   </data>
   <data name="Filter_Applied" xml:space="preserve">
-    <value>Розширений фільтр увімкнено: фільтрів {0}.</value>
+    <value>Розширений фільтр увімкнено. Фільтри: {0}.</value>
   </data>
   <data name="Filter_Cleared" xml:space="preserve">
     <value>Розширений фільтр вимкнено.</value>
@@ -1387,7 +1387,7 @@
     <value>Зберегти список видалення</value>
   </data>
   <data name="Filter_Opened" xml:space="preserve">
-    <value>Список видалення {0} відкрито: фільтрів {1}.</value>
+    <value>Список видалення {0} відкрито. Фільтри: {1}.</value>
   </data>
   <data name="Filter_OpenedEmpty" xml:space="preserve">
     <value>Список видалення {0} не має фільтрів.</value>

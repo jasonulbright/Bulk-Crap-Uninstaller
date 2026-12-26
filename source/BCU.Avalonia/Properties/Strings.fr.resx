@@ -373,7 +373,7 @@
     <value>Désinstalleurs sélectionnés : {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} désinstalleur(s) au total, {1}</value>
+    <value>Désinstalleurs au total : {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Échec vérif.</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} éléments sélectionnés sur {1}</value>
+    <value>Éléments sélectionnés : {0} sur {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Sélectionner Bon et Très bon</value>
@@ -583,7 +583,7 @@
     <value>Confiance trop faible, jamais supprimé</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>J'ai examiné les {0} éléments sélectionnés avec une confiance inférieure à Bon. Supprimez-les aussi.</value>
+    <value>J'ai examiné les éléments sélectionnés avec une confiance inférieure à Bon (nombre : {0}). Supprimez-les aussi.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Protégé, jamais supprimé</value>
@@ -823,7 +823,7 @@
     <value>Aucune application de la liste n'a de taille</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Aucune application de la liste n'a de taille. {0} applications ne sont pas affichées.</value>
+    <value>Aucune application de la liste n'a de taille. Applications non affichées : {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Windows n'a pas démarré la commande.</value>
@@ -1873,16 +1873,16 @@
     <value>Toujours installée : {0}. Je veux supprimer les éléments sélectionnés.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Le script batch contiendra les commandes de désinstallation de {0} applications. Ce programme écrit le fichier et ne l'exécute pas.</value>
+    <value>Le script batch contiendra les commandes de désinstallation des applications (nombre : {0}). Ce programme écrit le fichier et ne l'exécute pas.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>Le script PowerShell contiendra les commandes de retrait de {0} applis Store. Ce programme écrit le fichier et ne l'exécute pas.</value>
+    <value>Le script PowerShell contiendra les commandes de retrait des applis Store (nombre : {0}). Ce programme écrit le fichier et ne l'exécute pas.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Enregistrer un script batch de désinstallation de {0} commandes (ce programme ne l'exécute pas)</value>
+    <value>Enregistrer un script batch de désinstallation (commandes : {0} ; ce programme ne l'exécute pas)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Enregistrer un script PowerShell de retrait de {0} commandes (ce programme ne l'exécute pas)</value>
+    <value>Enregistrer un script PowerShell de retrait (commandes : {0} ; ce programme ne l'exécute pas)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Une commande contient un caractère que la page de code {0} de l'invite de commandes n'a pas. Le script n'a pas été écrit.</value>

@@ -373,7 +373,7 @@
     <value>Izbrani odstranjevalci: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} odstranjevalcev skupaj {1}</value>
+    <value>Odstranjevalci skupaj: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Napaka preverj.</value>

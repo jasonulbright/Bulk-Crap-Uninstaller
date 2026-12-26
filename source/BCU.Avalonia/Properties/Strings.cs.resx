@@ -373,7 +373,7 @@
     <value>Vybrané odinstalátory: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>Celkem {0} odinstalováno, {1}</value>
+    <value>Odinstalátory celkem: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Nelze ověřit</value>
@@ -1375,7 +1375,7 @@
     <value>Je zapnutý pokročilý filtr (filtry: {0}). Nahrazuje zobrazení a „Zobrazit v seznamu“.</value>
   </data>
   <data name="Filter_Applied" xml:space="preserve">
-    <value>Pokročilý filtr je zapnutý: filtry {0}.</value>
+    <value>Pokročilý filtr je zapnutý. Filtry: {0}.</value>
   </data>
   <data name="Filter_Cleared" xml:space="preserve">
     <value>Pokročilý filtr je vypnutý.</value>
@@ -1387,7 +1387,7 @@
     <value>Uložit seznam odinstalací</value>
   </data>
   <data name="Filter_Opened" xml:space="preserve">
-    <value>Seznam odinstalací {0} byl otevřen: filtry {1}.</value>
+    <value>Seznam odinstalací {0} byl otevřen. Filtry: {1}.</value>
   </data>
   <data name="Filter_OpenedEmpty" xml:space="preserve">
     <value>Seznam odinstalací {0} nemá žádné filtry.</value>

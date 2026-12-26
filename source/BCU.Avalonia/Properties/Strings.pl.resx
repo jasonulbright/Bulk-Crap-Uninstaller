@@ -373,7 +373,7 @@
     <value>Zaznaczono dezinstalatorów: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>Razem {0} dezinstalatorów, {1}</value>
+    <value>Dezinstalatory razem: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Błąd kontroli</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>Zaznaczono {0} z {1}</value>
+    <value>Zaznaczone elementy: {0} z {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Zaznacz Dobre i Bardzo dobre</value>

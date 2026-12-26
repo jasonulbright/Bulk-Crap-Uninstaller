@@ -373,7 +373,7 @@
     <value>Disinstallatori selezionati: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} disinstallatori in totale, {1}</value>
+    <value>Disinstallatori in totale: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Verifica fallita</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} di {1} elementi selezionati</value>
+    <value>Elementi selezionati: {0} di {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Seleziona Buona e Ottima</value>
@@ -583,7 +583,7 @@
     <value>Affidabilità troppo bassa, mai eliminato</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Ho esaminato i {0} elementi selezionati con affidabilità inferiore a Buona. Eliminarli.</value>
+    <value>Ho esaminato gli elementi selezionati con affidabilità inferiore a Buona (numero: {0}). Eliminarli.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Protetto, mai eliminato</value>
@@ -823,7 +823,7 @@
     <value>Nessuna applicazione dell'elenco ha una dimensione</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Nessuna applicazione dell'elenco ha una dimensione. {0} applicazioni non sono mostrate.</value>
+    <value>Nessuna applicazione dell'elenco ha una dimensione. Applicazioni non mostrate: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Windows non ha avviato il comando.</value>
@@ -1873,16 +1873,16 @@
     <value>Ancora installata: {0}. Voglio eliminare gli elementi selezionati.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Lo script batch avrà i comandi di disinstallazione di {0} applicazioni. Questo programma scrive il file e non lo esegue.</value>
+    <value>Lo script batch avrà i comandi di disinstallazione delle applicazioni (numero: {0}). Questo programma scrive il file e non lo esegue.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>Lo script PowerShell avrà i comandi di rimozione di {0} app Store. Questo programma scrive il file e non lo esegue.</value>
+    <value>Lo script PowerShell avrà i comandi di rimozione delle app Store (numero: {0}). Questo programma scrive il file e non lo esegue.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Salva uno script batch di disinstallazione con {0} comandi (questo programma non lo esegue)</value>
+    <value>Salva uno script batch di disinstallazione (comandi: {0}; questo programma non lo esegue)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Salva uno script PowerShell di rimozione con {0} comandi (questo programma non lo esegue)</value>
+    <value>Salva uno script PowerShell di rimozione (comandi: {0}; questo programma non lo esegue)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Un comando ha un carattere che la tabella codici {0} del prompt dei comandi non ha. Lo script non è stato scritto.</value>

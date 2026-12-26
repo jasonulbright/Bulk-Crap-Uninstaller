@@ -373,7 +373,7 @@
     <value>Επιλεγμένοι απεγκαταστάτες: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} απεγκαταστάτες σε σύνολο, {1}</value>
+    <value>Απεγκαταστάτες συνολικά: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Σφάλμα ελέγχου</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} από {1} στοιχεία επιλέχθηκαν</value>
+    <value>Επιλεγμένα στοιχεία: {0} από {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Επιλογή «Καλή» και «Πολύ καλή»</value>
@@ -583,7 +583,7 @@
     <value>Πολύ χαμηλή αξιοπιστία, δεν διαγράφεται ποτέ</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Εξέτασα τα {0} επιλεγμένα στοιχεία με αξιοπιστία χαμηλότερη από «Καλή». Διαγράψτε και αυτά.</value>
+    <value>Εξέτασα τα επιλεγμένα στοιχεία με αξιοπιστία χαμηλότερη από «Καλή» (πλήθος: {0}). Διαγράψτε και αυτά.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Προστατευμένο, δεν διαγράφεται ποτέ</value>
@@ -823,7 +823,7 @@
     <value>Καμία εφαρμογή στη λίστα δεν έχει μέγεθος</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Καμία εφαρμογή στη λίστα δεν έχει μέγεθος. {0} εφαρμογές δεν εμφανίζονται.</value>
+    <value>Καμία εφαρμογή στη λίστα δεν έχει μέγεθος. Εφαρμογές που δεν εμφανίζονται: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Τα Windows δεν ξεκίνησαν την εντολή.</value>
@@ -1873,16 +1873,16 @@
     <value>Ακόμα εγκατεστημένο: {0}. Θέλω να διαγράψω τα επιλεγμένα στοιχεία.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Το σενάριο batch θα έχει τις εντολές απεγκατάστασης {0} εφαρμογών. Αυτό το πρόγραμμα γράφει το αρχείο και δεν το εκτελεί.</value>
+    <value>Το σενάριο batch θα έχει τις εντολές απεγκατάστασης των εφαρμογών (πλήθος: {0}). Αυτό το πρόγραμμα γράφει το αρχείο και δεν το εκτελεί.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>Το σενάριο PowerShell θα έχει τις εντολές κατάργησης {0} εφαρμογών Store. Αυτό το πρόγραμμα γράφει το αρχείο και δεν το εκτελεί.</value>
+    <value>Το σενάριο PowerShell θα έχει τις εντολές κατάργησης των εφαρμογών Store (πλήθος: {0}). Αυτό το πρόγραμμα γράφει το αρχείο και δεν το εκτελεί.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Αποθήκευση σεναρίου batch απεγκατάστασης με {0} εντολές (αυτό το πρόγραμμα δεν το εκτελεί)</value>
+    <value>Αποθήκευση σεναρίου batch απεγκατάστασης (εντολές: {0}· αυτό το πρόγραμμα δεν το εκτελεί)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Αποθήκευση σεναρίου PowerShell κατάργησης με {0} εντολές (αυτό το πρόγραμμα δεν το εκτελεί)</value>
+    <value>Αποθήκευση σεναρίου PowerShell κατάργησης (εντολές: {0}· αυτό το πρόγραμμα δεν το εκτελεί)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Μια εντολή έχει χαρακτήρα που δεν υπάρχει στην κωδική σελίδα {0} της γραμμής εντολών. Το σενάριο δεν γράφτηκε.</value>

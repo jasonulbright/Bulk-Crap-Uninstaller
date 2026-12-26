@@ -319,7 +319,7 @@
     <value>غير متاح (تفاعلي فقط)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} من عناصر بدء التشغيل</value>
+    <value>عناصر بدء التشغيل: {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>لا شيء</value>
@@ -370,10 +370,10 @@
     <value>لم يتم تحديد أي برنامج إلغاء تثبيت</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>تم تحديد {0} من برامج إلغاء التثبيت، {1}</value>
+    <value>برامج إلغاء التثبيت المحددة: {0}، {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>إجمالي {0} برنامج إلغاء تثبيت، {1}</value>
+    <value>إجمالي برامج إلغاء التثبيت: {0}، {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>تعذّر الفحص</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>تم تحديد {0} من {1} عنصر</value>
+    <value>العناصر المحددة: {0} من {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>تحديد «جيد» و«جيد جدًا»</value>
@@ -583,7 +583,7 @@
     <value>درجة الثقة منخفضة جدًا، لا يُحذف أبدًا</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>فحصت العناصر المحددة وعددها {0} ودرجة ثقتها أقل من «جيد». احذفها أيضًا.</value>
+    <value>فحصت العناصر المحددة ذات درجة الثقة الأقل من «جيد» (العدد: {0}). احذفها أيضًا.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>محمي، لا يُحذف أبدًا</value>
@@ -664,7 +664,7 @@
     <value>يمكن الآن تشغيل محاكاة فقط. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>تعمل {0} من البرامج من مجلدات التطبيقات المحددة</value>
+    <value>البرامج التي تعمل من مجلدات التطبيقات المحددة: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>فشل فحص البرامج قيد التشغيل: {0}</value>
@@ -769,7 +769,7 @@
     <value>لم تعمل الأوامر التي بعد إلغاء التثبيت، لأن العملية أُلغيت أو لأن برنامج إلغاء تثبيت ما زال يعمل.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: قبل إلغاء تثبيت {0} من التطبيقات</value>
+    <value>Bulk Crap Uninstaller: قبل إلغاء تثبيت التطبيقات ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>لم يُعثر على برنامج الأمر. أدخل مساره الكامل، أو اسمًا موجودًا في مجلد نظام أو في مجلد ضمن PATH.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} من الحجم المعروض</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} من التطبيقات لها حجم، والمجموع {1}. {2} من التطبيقات بلا حجم ولا تُعرض.</value>
+    <value>التطبيقات التي لها حجم: {0}، المجموع: {1}. التطبيقات بلا حجم ولا تُعرض: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>خريطة الحجم: التطبيقات حسب الحجم، الأكبر أولًا</value>
@@ -823,7 +823,7 @@
     <value>لا يوجد تطبيق في القائمة له حجم</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>لا يوجد تطبيق في القائمة له حجم. لا يتم عرض {0} من التطبيقات.</value>
+    <value>لا يوجد تطبيق في القائمة له حجم. التطبيقات غير المعروضة: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>لم يشغّل Windows الأمر.</value>
@@ -832,7 +832,7 @@
     <value>إيقاف هذه البرامج</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>هل تريد إيقاف البرامج المدرجة وعددها {0}؟ يضيع العمل غير المحفوظ فيها.</value>
+    <value>هل تريد إيقاف البرامج المدرجة (العدد: {0})؟ يضيع العمل غير المحفوظ فيها.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>إيقاف البرامج</value>
@@ -844,10 +844,10 @@
     <value>جارٍ إيقاف البرامج</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>تم إيقاف {0} من البرامج. لا يعمل الآن أي برنامج من المجلدات.</value>
+    <value>البرامج التي تم إيقافها: {0}. لا يعمل الآن أي برنامج من المجلدات.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>تم إيقاف {0} من البرامج. ما زال {1} من البرامج يعمل.</value>
+    <value>البرامج التي تم إيقافها: {0}. البرامج التي ما زالت تعمل: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>البرامج التي لم تُوقَف</value>
@@ -892,7 +892,7 @@
     <value>البرامج التي تعمل من الملفات المتبقية المحددة</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>تعمل {0} من البرامج من الملفات والمجلدات المحددة</value>
+    <value>البرامج التي تعمل من الملفات والمجلدات المحددة: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>إعادة التشغيل كمسؤول</value>
@@ -958,22 +958,22 @@
     <value>لا يوجد أي من التطبيقات في القائمة الحالية. أعد تحميل القائمة وصدّر مرة أخرى.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>لم يكن {0} من التطبيقات في القائمة الحالية ولم تُكتب.</value>
+    <value>التطبيقات التي لم تكن في القائمة الحالية ولم تُكتب: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>بيانات تجريبية: لم يُكتب أي ملف.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>كتابة التطبيقات المحددة وعددها {0} في ملف JSON أو CSV</value>
+    <value>كتابة التطبيقات المحددة (العدد: {0}) في ملف JSON أو CSV</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>كتابة تطبيقات القائمة وعددها {0} في ملف JSON أو CSV. حدّد تطبيقات لكتابتها وحدها.</value>
+    <value>كتابة تطبيقات القائمة (العدد: {0}) في ملف JSON أو CSV. حدّد تطبيقات لكتابتها وحدها.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>فشل التصدير: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>تم تصدير {0} من التطبيقات إلى {1}</value>
+    <value>التطبيقات المصدّرة: {0}، إلى {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>تصدير قائمة التطبيقات</value>
@@ -1375,7 +1375,7 @@
     <value>مرشح متقدم قيد التشغيل (المرشحات: {0}). يحل محل العرض ومحل «العرض في القائمة».</value>
   </data>
   <data name="Filter_Applied" xml:space="preserve">
-    <value>المرشح المتقدم قيد التشغيل: {0} من المرشحات.</value>
+    <value>المرشح المتقدم قيد التشغيل. المرشحات: {0}.</value>
   </data>
   <data name="Filter_Cleared" xml:space="preserve">
     <value>المرشح المتقدم متوقف.</value>
@@ -1387,7 +1387,7 @@
     <value>حفظ قائمة إلغاء التثبيت</value>
   </data>
   <data name="Filter_Opened" xml:space="preserve">
-    <value>تم فتح قائمة إلغاء التثبيت {0}: {1} من المرشحات.</value>
+    <value>تم فتح قائمة إلغاء التثبيت {0}. المرشحات: {1}.</value>
   </data>
   <data name="Filter_OpenedEmpty" xml:space="preserve">
     <value>لا تحتوي قائمة إلغاء التثبيت {0} على مرشحات.</value>
@@ -1576,7 +1576,7 @@
     <value>نسخ صفوف هذه الصفحة كنص</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} من الصفوف في الحافظة.</value>
+    <value>الصفوف في الحافظة: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>الاسم</value>
@@ -1837,7 +1837,7 @@
     <value>التطبيقات التي لا أمر لها في البرنامج النصي: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>يوجد برنامج نصي فيه {0} من الأوامر في {1}.</value>
+    <value>يوجد برنامج نصي فيه الأوامر ({0}) في {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>تصدير برنامج دفعي لإلغاء التثبيت</value>
@@ -1873,16 +1873,16 @@
     <value>ما زال مثبّتًا: {0}. أريد حذف العناصر المحددة.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>سيحتوي البرنامج الدفعي على أوامر إلغاء التثبيت لـ {0} من التطبيقات. يكتب هذا البرنامج الملف ولا يشغّله.</value>
+    <value>سيحتوي البرنامج الدفعي على أوامر إلغاء التثبيت للتطبيقات (العدد: {0}). يكتب هذا البرنامج الملف ولا يشغّله.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>سيحتوي برنامج PowerShell على أوامر الإزالة لـ {0} من تطبيقات Store. يكتب هذا البرنامج الملف ولا يشغّله.</value>
+    <value>سيحتوي برنامج PowerShell على أوامر الإزالة لتطبيقات Store (العدد: {0}). يكتب هذا البرنامج الملف ولا يشغّله.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>حفظ برنامج دفعي لإلغاء التثبيت فيه {0} من الأوامر (لا يشغّله هذا البرنامج)</value>
+    <value>حفظ برنامج دفعي لإلغاء التثبيت (الأوامر: {0}؛ لا يشغّله هذا البرنامج)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>حفظ برنامج PowerShell للإزالة فيه {0} من الأوامر (لا يشغّله هذا البرنامج)</value>
+    <value>حفظ برنامج PowerShell للإزالة (الأوامر: {0}؛ لا يشغّله هذا البرنامج)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>يحتوي أمر على حرف غير موجود في صفحة الرموز {0} الخاصة بموجه الأوامر. لم يُكتب البرنامج النصي.</value>

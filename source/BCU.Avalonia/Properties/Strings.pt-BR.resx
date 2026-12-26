@@ -373,7 +373,7 @@
     <value>Desinstaladores selecionados: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} desinstaladores no total, {1}</value>
+    <value>Desinstaladores no total: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Falha na verif.</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} de {1} itens selecionados</value>
+    <value>Itens selecionados: {0} de {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Selecionar Boa e Muito boa</value>
@@ -583,7 +583,7 @@
     <value>Confiança baixa demais, nunca excluído</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Examinei os {0} itens selecionados com confiança abaixo de Boa. Excluir também.</value>
+    <value>Examinei os itens selecionados com confiança abaixo de Boa (quantidade: {0}). Excluir também.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Protegido, nunca excluído</value>
@@ -823,7 +823,7 @@
     <value>Nenhum aplicativo da lista tem tamanho</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Nenhum aplicativo da lista tem tamanho. {0} aplicativos não são mostrados.</value>
+    <value>Nenhum aplicativo da lista tem tamanho. Aplicativos não mostrados: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>O Windows não iniciou o comando.</value>
@@ -1873,16 +1873,16 @@
     <value>Ainda instalado: {0}. Quero excluir os itens selecionados.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>O script em lote terá os comandos de desinstalação de {0} aplicativos. Este programa grava o arquivo e não o executa.</value>
+    <value>O script em lote terá os comandos de desinstalação dos aplicativos (quantidade: {0}). Este programa grava o arquivo e não o executa.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>O script PowerShell terá os comandos de remoção de {0} apps da Store. Este programa grava o arquivo e não o executa.</value>
+    <value>O script PowerShell terá os comandos de remoção dos apps da Store (quantidade: {0}). Este programa grava o arquivo e não o executa.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Salvar script em lote de desinstalação com {0} comandos (este programa não o executa)</value>
+    <value>Salvar script em lote de desinstalação (comandos: {0}; este programa não o executa)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Salvar script PowerShell de remoção com {0} comandos (este programa não o executa)</value>
+    <value>Salvar script PowerShell de remoção (comandos: {0}; este programa não o executa)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Um comando tem um caractere que a página de código {0} do prompt de comando não tem. O script não foi gravado.</value>

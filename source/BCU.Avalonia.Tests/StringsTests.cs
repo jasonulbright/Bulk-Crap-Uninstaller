@@ -140,7 +140,17 @@ namespace BCU.AvaloniaUI.Tests
             ["SizeMap_Summary"] = new[] { 0, 2 },
             ["RestorePoint_Description"] = new[] { 0 },
             ["Confirm_Start"] = new[] { 0 },
-            ["Confirm_StartSimulation"] = new[] { 0 }
+            ["Confirm_StartSimulation"] = new[] { 0 },
+            ["Status_Total"] = new[] { 0 },
+            ["Leftovers_Selection"] = new[] { 0 },
+            ["Leftovers_ConfirmLow"] = new[] { 0 },
+            ["SizeMap_SummaryNone"] = new[] { 0 },
+            ["Filter_Applied"] = new[] { 0 },
+            ["Filter_Opened"] = new[] { 1 },
+            ["Script_AboutBatch"] = new[] { 0 },
+            ["Script_AboutStore"] = new[] { 0 },
+            ["Script_DialogTitleBatchCount"] = new[] { 0 },
+            ["Script_DialogTitleStoreCount"] = new[] { 0 }
         };
 
         private static bool CountIsNeutral(string text, int index)
@@ -162,7 +172,7 @@ namespace BCU.AvaloniaUI.Tests
         {
             // These languages have no plural form that agrees with a number in a phrase such as "{0} programs".
             // The other languages put the count after a noun that does not change, or use a plural of their own.
-            foreach (var name in new[] { "de", "el", "es", "fr", "it", "nl", "pt", "pt-BR", "sv", "cs", "pl", "ru", "sl", "uk" })
+            foreach (var name in new[] { "ar", "de", "el", "es", "fr", "it", "nl", "pt", "pt-BR", "sv", "cs", "pl", "ru", "sl", "uk" })
             {
                 var own = Own(new CultureInfo(name));
                 foreach (var pair in CountTexts)

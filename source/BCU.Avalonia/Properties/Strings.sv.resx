@@ -373,7 +373,7 @@
     <value>Markerade avinstallerare: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} avinstallerare totalt, {1}</value>
+    <value>Avinstallerare totalt: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Kontrollfel</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} av {1} poster markerade</value>
+    <value>Markerade poster: {0} av {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Markera Bra och Mycket bra</value>
@@ -583,7 +583,7 @@
     <value>Säkerheten är för låg, tas aldrig bort</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Jag har granskat de {0} markerade posterna med säkerhet under Bra. Ta bort dem också.</value>
+    <value>Jag har granskat de markerade posterna med säkerhet under Bra (antal: {0}). Ta bort dem också.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Skyddad, tas aldrig bort</value>
@@ -1873,16 +1873,16 @@
     <value>Fortfarande installerade: {0}. Jag vill ta bort de markerade posterna.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Batchskriptet får avinstallationskommandona för {0} program. Det här programmet skriver filen och kör den inte.</value>
+    <value>Batchskriptet får avinstallationskommandona för programmen (antal: {0}). Det här programmet skriver filen och kör den inte.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>PowerShell-skriptet får borttagningskommandona för {0} Store-appar. Det här programmet skriver filen och kör den inte.</value>
+    <value>PowerShell-skriptet får borttagningskommandona för Store-apparna (antal: {0}). Det här programmet skriver filen och kör den inte.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Spara ett batchskript för avinstallation med {0} kommandon (det här programmet kör det inte)</value>
+    <value>Spara ett batchskript för avinstallation (kommandon: {0}; det här programmet kör det inte)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Spara ett PowerShell-skript för borttagning med {0} kommandon (det här programmet kör det inte)</value>
+    <value>Spara ett PowerShell-skript för borttagning (kommandon: {0}; det här programmet kör det inte)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Ett kommando har ett tecken som kodsida {0} i kommandotolken saknar. Skriptet skrevs inte.</value>
