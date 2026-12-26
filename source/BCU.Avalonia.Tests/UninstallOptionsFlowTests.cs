@@ -744,6 +744,28 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public void The_message_about_changed_options_does_not_stay_after_the_next_start()
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            var flow = Opened(service);
+            flow.RunCommands = false;
+            var start = flow.StartAsync();
+            flow.Simulate = true;
+            service.ProcessCheckGate.SetResult(true);
+            Finish(start);
+            Assert.AreEqual(Strings.Confirm_OptionsChanged, flow.Message);
+
+            // The next start finds a running program and stops at the warning. The old message is gone.
+            service.ProcessCheckGate = null;
+            service.RunningProcesses.Add(Process());
+            Finish(flow.StartAsync());
+
+            Assert.IsTrue(flow.HasRunningProcessWarning);
+            Assert.AreEqual(string.Empty, flow.Message);
+            Assert.AreEqual(0, service.Runs.Count);
+        }
+
+        [TestMethod]
         public void The_store_choices_changed_during_the_check_start_nothing()
         {
             var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };

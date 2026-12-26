@@ -1119,6 +1119,9 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             if (_step != FlowStep.Confirm || _plan == null || RunnableCount == 0 || IsProcessWorkRunning) return;
 
+            // A message of an earlier start (the options changed) is stale now
+            Message = string.Empty;
+
             // The rows that the user confirmed, with the options as they are now
             var plan = new UninstallPlan(_plan.Items, CurrentOptions());
             var version = _planVersion;
