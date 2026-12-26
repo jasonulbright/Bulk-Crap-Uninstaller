@@ -18,7 +18,7 @@
     <!--
       The Fluent theme of Avalonia gives the control templates. Fluent2.axaml gives each control the Windows 11
       values, and AppStyles.axaml adds the styles that only this application has. Keep this order: a later
-      style wins. The accent color is fixed in Palette.axaml.
+      style wins. The accent color is the accent color of Windows (SystemAccentColor and its shades), read in Palette.axaml.
     -->
     <FluentTheme />
     <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Fluent2.axaml" />
