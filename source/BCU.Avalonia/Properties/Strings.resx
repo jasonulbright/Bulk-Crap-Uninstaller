@@ -541,7 +541,7 @@
     <value>Leftovers not offered</value>
   </data>
   <data name="Leftovers_GroupTitle" xml:space="preserve">
-    <value>{0} ({1})</value>
+    <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
     <value>{0} of {1} items selected</value>

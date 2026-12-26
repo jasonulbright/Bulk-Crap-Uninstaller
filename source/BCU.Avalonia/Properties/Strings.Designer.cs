@@ -1330,7 +1330,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} ({1}).
+        ///   Looks up a localized string similar to {0}.
         /// </summary>
         public static string Leftovers_GroupTitle {
             get {

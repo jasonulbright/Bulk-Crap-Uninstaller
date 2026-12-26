@@ -6,7 +6,7 @@ This page is the design specification of `BCU.Avalonia`. A change to the window 
 
 - Design system: Fluent 2, Windows 11 (Microsoft Learn, "Design and code Windows apps").
 - Control library: Avalonia `FluentTheme`.
-- Approved mockup: `doc/design/avalonia-main-window/`. Light with Mica is the default. Dark with Mica is approved too.
+- Approved mockup: `doc/design/avalonia-main-window/`. Light with Mica is the default. Dark with Mica is approved too. Where the mockup and Fluent 2 differ, the mockup applies: corner radius 6 and control height 36. Two differences from the mockup stay: the smallest text is 12 (mockup: 11), and the accent is one fixed color.
 - Token file: `Themes/DesignTokens.axaml`. It is the only file with a spacing, size, radius, font size or color value.
 
 ## 2. Owner rules
@@ -30,7 +30,7 @@ These rules come before every other rule on this page.
 | Body | Three columns: filter pane 256, list card (free width), details pane 320. |
 | Status bar | 32 high. |
 | List card | A card with an outline on all four sides, radius 8. It holds the quick filter chips, the column names and the rows. |
-| Row | 40 high, radius 4, 4 between rows. |
+| Row | 40 high, radius 6, 4 between rows. |
 | Group header | 24 high, letter only. |
 | Flow dialog | Radius 8, shadow, 900 wide at most, over a dimmed layer on the whole window. The notes scroll and leave 120 or more to the list. The buttons stay in view. |
 
@@ -61,10 +61,10 @@ Radius.
 
 | Token | Value | Use |
 |---|---|---|
-| `RadiusControl` | 4 | Rows, bars, buttons, boxes, tiles |
+| `RadiusControl` | 6 | Rows, bars, buttons, boxes, tiles (the value of the approved mockup) |
 | `RadiusOverlay` | 8 | Cards, the dialog |
 | `RadiusPillBadge` | 10 | Badges (height 20) |
-| `RadiusPillChip` | 16 | Chips (height 32) |
+| `RadiusPillChip` | 18 | Chips (height 36) |
 
 Type. The font is Segoe UI Variable Text, then Segoe UI. The icons are Segoe Fluent Icons, then Segoe MDL2 Assets.
 
@@ -82,7 +82,7 @@ Sizes.
 | Token | Value |
 |---|---|
 | `TargetMin` | 24 |
-| `ControlHeight` | 32 |
+| `ControlHeight` | 36 |
 | `RowHeight` | 40 |
 | `GroupHeaderHeight` | 24 |
 | `BadgeHeight` | 20 |
@@ -96,7 +96,7 @@ Color. Each brush has a light value and a dark value in `Themes/DesignTokens.axa
 
 | Component | Rule |
 |---|---|
-| Button | 32 high. One accent button for each view. A button with only an icon has an accessible name and a tooltip. |
+| Button | 36 high. One accent button for each view. A button with only an icon has an accessible name and a tooltip. |
 | Chip (quick filter) | Pill, outline with a contrast of 3:1 or more, dot and text and count. The active chip has an accent outline and a fill. The chips wrap. |
 | Badge | Pill, 20 high, text 12. The text gives the state. |
 | Switch | The label is a text to the left. The switch has the label as its accessible name. |

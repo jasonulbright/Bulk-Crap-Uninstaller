@@ -236,7 +236,7 @@ namespace BCU.AvaloniaUI.ViewModels
         public IReadOnlyList<LeftoverItemViewModel> Items { get; }
 
         public string Title => string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_GroupTitle,
-            UninstallText.Confidence(Confidence), Items.Count);
+            UninstallText.Confidence(Confidence));
     }
 
     /// <summary>One leftover item after the removal.</summary>

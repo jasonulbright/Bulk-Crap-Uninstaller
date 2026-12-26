@@ -86,7 +86,7 @@ namespace BCU.AvaloniaUI.Tests
                 {
                     // A row is closed on all four sides and has rounded corners.
                     Assert.AreEqual(new Thickness(1), row.BorderThickness);
-                    Assert.AreEqual(new CornerRadius(4), row.CornerRadius);
+                    Assert.AreEqual(new CornerRadius(6), row.CornerRadius);
                 }
 
                 var badges = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("badge")).ToList();

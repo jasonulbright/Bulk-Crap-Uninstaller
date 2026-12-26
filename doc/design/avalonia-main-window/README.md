@@ -35,7 +35,8 @@ Differences from the mockup:
 - The list column is a card with an outline on all four sides. The title bar, the command bar and the status bar have no separator lines, so that no element has a border on one side only.
 - A click on a row shows its details. The check box of the row marks it for the next action.
 - The theme and background switches are in the left pane under "Appearance".
-- The sizes follow Fluent 2 for Windows 11, see `source/BCU.Avalonia/DESIGN.md`. Rows, bars and controls have a corner radius of 4 (mockup: 6). Cards and the dialog have 8. Controls are 32 high (mockup: 36). The title bar and the command bar are 48 high. The smallest text is 12 (mockup: 11).
+- The smallest text is 12 (mockup: 11). This is the smallest size that Fluent 2 permits. The corner radius of 6 and the control height of 36 are the values of the mockup. See `source/BCU.Avalonia/DESIGN.md`.
+- The switches, the primary button and the selection use one fixed accent color, not the accent color of Windows.
 - The Publisher, Version and Installed columns hide in a narrow window, so the name stays readable. The quick filter chips wrap to more lines.
 - The icons are glyphs of Segoe Fluent Icons. The title bar shows the application icon.
 - The outline of a chip and the colors of the dots and the letter tiles are darker, so that they have the necessary contrast.

@@ -114,7 +114,7 @@ namespace BCU.AvaloniaUI.Tests
         {
             var radii = TopLevel("CornerRadius").ToDictionary(Key, x => x.Value);
 
-            Assert.AreEqual("4", radii["RadiusControl"]);
+            Assert.AreEqual("6", radii["RadiusControl"]);
             Assert.AreEqual("8", radii["RadiusOverlay"]);
 
             // A pill has half the height of its control
@@ -136,7 +136,7 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual(20d, sizes["FontSubtitle"]);
 
             Assert.IsTrue(sizes["TargetMin"] >= 24);
-            Assert.AreEqual(32d, sizes["ControlHeight"]);
+            Assert.AreEqual(36d, sizes["ControlHeight"]);
             Assert.IsTrue(sizes["RowHeight"] >= sizes["ControlHeight"]);
         }
 
