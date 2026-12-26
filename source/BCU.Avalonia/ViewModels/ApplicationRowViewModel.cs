@@ -65,6 +65,56 @@ namespace BCU.AvaloniaUI.ViewModels
         public string UninstallCommand => OrEmptyMark(Info.UninstallCommand);
         public string AboutUrl => OrEmptyMark(Info.AboutUrl);
         public string RegistryPath => OrEmptyMark(Info.RegistryPath);
+        public string QuietUninstallCommand => OrEmptyMark(Info.QuietUninstallCommand);
+        public string SystemComponent => YesNo(Info.IsSystemComponent);
+        public string Protected => YesNo(Info.IsProtected);
+        public string ProductCode => OrEmptyMark(Info.ProductCode);
+        public string CustomNote => OrEmptyMark(Info.CustomNote);
+
+        /// <summary>
+        ///     The state of the registration and of the uninstaller, in the words of the Windows Forms window:
+        ///     good, invalid (the uninstaller is missing or not valid), unregistered, or both.
+        /// </summary>
+        public string Integrity
+        {
+            get
+            {
+                var invalid = !Info.HasValidUninstaller;
+                var unregistered = !Info.IsRegistered;
+                if (invalid && unregistered) return Strings.Integrity_InvalidUnregistered;
+                if (unregistered) return Strings.Integrity_Unregistered;
+                return invalid ? Strings.Integrity_Invalid : Strings.Integrity_Good;
+            }
+        }
+
+        /// <summary>The text of a cell of the list for a column.</summary>
+        public string ColumnText(ListColumn column)
+        {
+            return column switch
+            {
+                ListColumn.Name => Name,
+                ListColumn.Publisher => Publisher,
+                ListColumn.Certificate => CertificateText,
+                ListColumn.Version => Version,
+                ListColumn.Installed => InstallDate,
+                ListColumn.Size => Size,
+                ListColumn.Kind => Kind,
+                ListColumn.Architecture => Architecture,
+                ListColumn.Startup => Startup,
+                ListColumn.InstallLocation => InstallLocation,
+                ListColumn.InstallSource => InstallSource,
+                ListColumn.UninstallCommand => UninstallCommand,
+                ListColumn.QuietUninstallCommand => QuietUninstallCommand,
+                ListColumn.RegistryKey => RegistryPath,
+                ListColumn.Website => AboutUrl,
+                ListColumn.SystemComponent => SystemComponent,
+                ListColumn.Integrity => Integrity,
+                ListColumn.Protected => Protected,
+                ListColumn.ProductCode => ProductCode,
+                ListColumn.CustomNote => CustomNote,
+                _ => Strings.Value_Empty
+            };
+        }
 
         /// <summary>The details of the application as text, one line for each value, for the clipboard.</summary>
         public string DetailsText()
@@ -84,14 +134,22 @@ namespace BCU.AvaloniaUI.ViewModels
                 (Strings.Details_InstallLocation, InstallLocation),
                 (Strings.Details_InstallSource, InstallSource),
                 (Strings.Details_UninstallCommand, UninstallCommand),
+                (Strings.Details_QuietUninstallCommand, QuietUninstallCommand),
                 (Strings.Details_RegistryKey, RegistryPath),
-                (Strings.Details_Website, AboutUrl)
+                (Strings.Details_Website, AboutUrl),
+                (Strings.Details_SystemComponent, SystemComponent),
+                (Strings.Details_Integrity, Integrity),
+                (Strings.Details_Protected, Protected),
+                (Strings.Details_ProductCode, ProductCode),
+                (Strings.Details_CustomNote, CustomNote)
             };
             return string.Join(Environment.NewLine,
                 Array.ConvertAll(lines, x => string.Format(CultureInfo.CurrentCulture, Strings.Details_CopyLine, x.Item1, x.Item2)));
         }
 
         public override string AccessibleName => string.Join(", ", Name, CertificateText, Publisher, Version, Size);
+
+        private static string YesNo(bool value) => value ? Strings.Value_Yes : Strings.Value_No;
 
         private static string OrEmptyMark(string value)
         {

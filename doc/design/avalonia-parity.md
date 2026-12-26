@@ -16,7 +16,7 @@ The Windows Forms application stays the supported user interface. This page is a
 
 ## Rules for each new feature
 
-- The window reaches the engine only through an interface in `Services` (`IApplicationSource`, `IUninstallService`, `IApplicationTools`, `IApplicationActions`, `IWindowPicker`, `ISettingsStore`). Each interface has a fake for the tests and for `--sample-data`.
+- The window reaches the engine only through an interface in `Services` (`IApplicationSource`, `IUninstallService`, `IApplicationTools`, `IApplicationActions`, `IWindowPicker`, `ISettingsStore`, `IListFilterService`, `IFilePicker`). Each interface has a fake for the tests and for `--sample-data`.
 - A feature that changes the computer asks first, lists what it changes, and refuses in the service also.
 - Each text is in `Properties/Strings.resx`. Each control has an accessible name. A row is a closed rounded outline. A state is a text, not only a color.
 
@@ -24,9 +24,9 @@ The Windows Forms application stays the supported user interface. This page is a
 
 | Windows Forms | Avalonia | Reuse |
 |---|---|---|
-| Reload uninstallers | Done. | `ApplicationUninstallerFactory` through `EngineApplicationSource` |
-| Select all, Deselect all | Done. They act on the shown rows. | none |
-| Invert selection | Missing. | none (view model only) |
+| Reload uninstallers | Done. Key F5. Also in the menu of a row. | `ApplicationUninstallerFactory` through `EngineApplicationSource` |
+| Select all, Deselect all | Done. They act on the shown rows. Keys Ctrl+A and Ctrl+Shift+A (not while a text box has the focus). Also in the menu of a row. | none |
+| Invert selection | Done. It acts on the shown rows. A row that a filter hides keeps its check. Key Ctrl+I (not while a text box has the focus). Also in the menu of a row. | none (view model only) |
 | Uninstall, Uninstall quietly | Done. One flow with a quiet switch. | `UninstallManager.CreateBulkUninstallTask`, `UninstallTargets`, `UninstallWait` |
 | Modify | Done. "More commands" menu and context menu. A dialog shows the command line and asks first. The command needs administrator rights, and a protected application is refused. The Windows Forms window first looks for running uninstallers. The Avalonia window does not. | `SingleEntryActions.CheckModify`, `UninstallManager.Modify` |
 | Properties | Done. A dialog with four pages: overview (the full property list), uninstaller file, certificate, registry. "Copy" copies the rows of a page. Key: Alt+Enter. | `UninstallTools.AppPropertiesGatherer`, `CertificateProperties` |
@@ -34,11 +34,11 @@ The Windows Forms application stays the supported user interface. This page is a
 | Settings | Partial. See "Settings". | `Properties.Settings` values, `UninstallToolsGlobalConfig` |
 | Help | Done. A page with the keys and the commands, and a button that opens the manual. Key: F1. | `doc/BCU_manual.html` |
 | Search box | Done. It searches name, publisher and the other texts of a row. | none |
-| Advanced filtering | Missing. | `UninstallTools.Lists.UninstallList`, `Filter`, `FilterCondition` |
+| Advanced filtering | Done. A dialog edits the filters (include or exclude) and their conditions (property, comparison, value, invert). While a filter is on, it takes the place of the view and of the "Show in list" switches, and a bar in the list card says so. The search box and the certificate chips still apply. Differences: the filter is not kept between runs, and the `Enabled` value of a filter or a condition has no control (a value from a file is kept). | `UninstallTools.Lists.UninstallList`, `Filter`, `FilterCondition` through `IListFilterService` |
 
 ## List and columns
 
-The Windows Forms list has 21 columns. The Avalonia list has six columns. The details pane shows more values for the selected application.
+The Windows Forms list has 21 columns. The Avalonia list shows six columns by default and has 20 columns to choose from (all but the user rating). "Chooser" in the table means: the column is off by default and the Columns dialog turns it on. Only the six default columns sort the list. The details pane shows the values for the selected application.
 
 | Windows Forms column | Avalonia | Reuse |
 |---|---|---|
@@ -48,33 +48,33 @@ The Windows Forms list has 21 columns. The Avalonia list has six columns. The de
 | Version | Done (column, sort by the numbers of the parts). | `DisplayVersion` |
 | Install date | Done (column, sort). | `InstallDate` |
 | Size | Done (column, sort, size map). | `EstimatedSize` |
-| Startup | Partial. Details pane only: the count of startup entries. | `StartupEntries` |
-| 64bit | Partial. Details pane only. | `Is64Bit` |
-| Uninstall command | Partial. Details pane only. | `UninstallString` |
-| About URL | Partial. Details pane only, as text. It is not opened. | `AboutUrl` |
-| Install source | Partial. Details pane only. | `InstallSource` |
-| Install location | Partial. Details pane only. "Open install folder" opens it. | `InstallLocation` |
-| Uninstaller kind | Partial. Details pane only. | `UninstallerKind` |
-| Registry key | Partial. Details pane only: the full path. "Open registry key" opens it. | `RegistryPath`, `RegistryKeyName` |
-| Quiet uninstall command | Partial. The details pane says whether a quiet uninstall is possible. The command is not shown. | `QuietUninstallString`, `QuietUninstallPossible` |
+| Startup | Done (chooser, details pane): the count of startup entries. | `StartupEntries` |
+| 64bit | Done (chooser, details pane), as the architecture. | `Is64Bit` |
+| Uninstall command | Done (chooser, details pane). | `UninstallString` |
+| About URL | Done (chooser, details pane). "Open web page" opens it. See "Context menu". | `AboutUrl` |
+| Install source | Done (chooser, details pane). | `InstallSource` |
+| Install location | Done (chooser, details pane). "Open install folder" opens it. | `InstallLocation` |
+| Uninstaller kind | Done (chooser, details pane). | `UninstallerKind` |
+| Registry key | Done (chooser, details pane): the full path. "Open registry key" opens it. | `RegistryPath`, `RegistryKeyName` |
+| Quiet uninstall command | Done (chooser, details pane). The details pane also says whether a quiet uninstall is possible. | `QuietUninstallString`, `QuietUninstallPossible` |
 | User rating | Not planned. `UninstallerRatingManager` reads and sends the ratings through the HTTP client of the Windows Forms program (`Program.HomeServerClient`) with a user id. A move would give the Avalonia window a network dependency that it does not have. | `Functions/Ratings` (Windows Forms project) |
-| System component | Missing as a value. A switch shows or hides these applications. | `SystemComponent` |
-| Integrity | Missing. | `ApplicationUninstallerEntry` integrity value |
-| Protected | Missing as a value. A switch shows or hides these applications, and the uninstall flow shows them as Skipped. | `IsProtected` |
-| Product code | Partial. The Properties dialog shows it, and the MsiExec dialogs show it in the command line. No column. | `BundleProviderKey` |
-| Custom note | Missing. | `CustomNotesManager` |
+| System component | Done (chooser, details pane): Yes or No. A switch shows or hides these applications. | `SystemComponent` |
+| Integrity | Done (chooser, details pane), with the texts of the Windows Forms column: good, invalid uninstaller, unregistered, or both. | `IsValid`, `IsRegistered` (the rule of the Windows Forms column) |
+| Protected | Done (chooser, details pane): Yes or No. A switch shows or hides these applications, and the uninstall flow shows them as Skipped. | `IsProtected` |
+| Product code | Done (chooser, details pane). The Properties dialog and the command line of the MsiExec dialogs also show it. | `BundleProviderKey` |
+| Custom note | Partial (chooser, details pane). The note is read. It cannot be written. | `CustomNotesManager.GetNote` |
 
 | Windows Forms list feature | Avalonia | Reuse |
 |---|---|---|
 | Sort by a click on a column header | Done for the six columns. A second use turns the order around. The header says the state as text for a screen reader and shows a mark. | none |
 | Sort order kept between runs | Done (`Sort`, `ReverseSort` in the settings file). | `ISettingsStore` |
-| Choice, order and width of columns | Missing. The six columns are fixed. | none |
-| Auto-resize all columns | Missing. The widths follow the list card: a column shows only when the name keeps 160 or more, so no column name is cut. | none |
+| Choice, order and width of columns | Done in another form. The Columns dialog (menu of the view bar) turns each column on or off, moves it up or down, and sets its width (48 to 800, in steps of 4). The name column always shows and takes the room that is left. The choice is kept in the settings file; the default is the six columns as before. A drag of a column header or of its edge is missing. | `ISettingsStore` |
+| Auto-resize all columns | Missing. The widths follow the list card: a column shows only when the name keeps room, so no column name is cut. A window that is too narrow hides columns from the end of the order of the user. | none |
 | Groups | Partial. Groups by first letter for the order by name. The Windows Forms groups follow the sorted column. | none |
-| Check boxes | Done. Always on. The Windows Forms setting that turns them off is missing. | none |
+| Check boxes | Done. "Check boxes" in the menu of the view bar turns them off. Then the selected rows are the marked applications (Ctrl and Shift select more than one), and a row that a filter hides loses its mark. | none |
 | Color legend, row colors | Done in another form: the certificate state is a text badge in each row. | none |
 | Tree map | Partial. The size map shows one bar for each application. Nested rectangles are missing. | `EstimatedSize` |
-| Double click action | Missing. | `UninstallerListDoubleClickAction` |
+| Double click action | Done. A setting of the settings pane: show the details (default), uninstall, or nothing. Enter on a row does the same. Only "Uninstall" changes the marks: a row that is not checked becomes the only checked row, so the confirmation is for that application. "Show the details" and "Do nothing" keep the marks of the user. Differences: "Show the details" moves the focus to the details pane, because the Properties window is missing; "Uninstall" opens the confirmation of the flow. | the rule of `UninstallerListDoubleClickAction` |
 | Status bar: counts and total size | Done. | none |
 
 ## Filters (View and Quick filters menus)
@@ -85,10 +85,10 @@ The Windows Forms list has 21 columns. The Avalonia list has six columns. The de
 | Show system components, protected, tweaks, Store apps, unregistered | Done (switches of the "Show in list" pane). | entry values |
 | Show updates | Partial. The scan uses the engine defaults, which include Windows updates. The window has no switch and no text badge for them. | `WindowsUpdateFactory`, `UninstallToolsGlobalConfig.ScanWinUpdates`, `ApplicationUninstallerEntry.IsUpdate` |
 | Show Windows features | Partial. The scan uses the engine defaults, which include Windows features. The window has no switch and no text badge for them. | `WindowsFeatureFactory`, `UninstallToolsGlobalConfig.ScanWinFeatures` |
-| View invalid | Missing as a filter. An invalid uninstaller is shown as Skipped in the flow. | `IsValid` |
-| Quick filters: default, only basic applications, only system components, everything, only started automatically, only web browsers | Missing. The certificate chips are a different set of quick filters. | `UninstallerListViewUpdater` filter presets (Windows Forms project), `StartupEntries`, `IsWebBrowser` |
+| View invalid | Done as the view "Only invalid uninstallers". An invalid uninstaller is shown as Skipped in the flow. | `IsValid` |
+| Quick filters: default, only basic applications, only system components, everything, only started automatically, only web browsers | Done as the "View" box of the view bar, next to the certificate chips. A view sets the "Show in list" switches as the Windows Forms menu does, and the last three add a condition. A switch that the user changes gives the view "Custom". Difference: the default view is the default of the Avalonia switches, which shows Microsoft applications; the Windows Forms default filter hides them. | the presets of `MainWindow` quick filters (Windows Forms project), copied as values; `StartupEntries`, `IsWebBrowser` |
 | Certificate filter | Done (chips). The Windows Forms window has no such filter. | none |
-| Show toolbar, settings sidebar, status bar | Missing. The panes are always shown. | none |
+| Show toolbar, settings sidebar, status bar | Done. Three switches in the menu of the view bar, kept in the settings file. F6 goes through the regions that show. Without the command bar each of its commands keeps a path. The menu of a row has each command of the command bar and of its "More commands" menu. The menu of the view bar has a "More commands" submenu with the commands that need no row: Reload, Export, Uninstall, Uninstall quietly, Uninstall by window, by folder and by file, Help and About. The keys F5 (Reload), Ctrl+A (Select all), Ctrl+Shift+A (Select none), Ctrl+I (Invert selection), F1 (Help) and Alt+Enter (Properties) also work. The three keys that change the marks do nothing for the list while a text box has the focus. Without the status bar the status text stays a live region for a screen reader, and a status text that reports a failure shows in a message bar in the place of the status bar until the next status text or until the user closes it. While the message bar shows, only the message bar announces the text. | `ISettingsStore` |
 | Use system theme | Done in another form: light, dark and system theme, Mica or solid background. A contrast theme of Windows applies while it is on, with the Windows system colors. | none |
 
 ## File menu
@@ -96,7 +96,7 @@ The Windows Forms list has 21 columns. The Avalonia list has six columns. The de
 | Windows Forms | Avalonia | Reuse |
 |---|---|---|
 | Reload uninstallers | Done. | see "Toolbar" |
-| Open uninstall list (`.bcul`) | Missing. | `UninstallTools.Lists.UninstallList` |
+| Open uninstall list (`.bcul`) | Done. "Open uninstall list" (menu of the view bar) asks for a file and makes its filters the advanced filter. The Advanced filter dialog also opens a list and saves the filters as a `.bcul` file in the format of the engine. A file that is no uninstall list changes nothing and the status bar gives the reason. A file above 1 MB is not read (`UninstallListFilterService.MaximumFileLength`). The read of the file and the test of the applications run on a background thread; a newer filter stops the test of an older one, and the list keeps its content until the result is there. A regular expression has a time limit of 250 ms for each value (`FilterCondition.RegexMatchTimeout`) and runs without backtracking where the pattern permits it. A test that reaches the limit counts as no match; after two such tests the condition is not tested again in that run, and the bar of the filter, the status text and the dialog name the filter. Known difference: the Windows Forms window has the same time limit for each value, but no limit for the count of such tests (`FilterCondition.MaxRegexTimeouts` is 0 there), and it tests on its user interface thread. A pattern that needs backtracking and is slow can thus still hold that window for 250 ms for each value. | `UninstallList.ReadFromFile`, `SaveToFile` through `IListFilterService`; `IFilePicker` |
 | Export data of selected uninstallers (XML) | Done in another form: "Export" writes the checked applications, or the shown ones, as JSON or CSV. The JSON is the text that the console writes for `export <file> /F=json`. The XML form of the Windows Forms window is not written. | `ApplicationEntrySerializer.SerializeApplicationEntriesToJson`, `ApplicationEntrySerializer.ToJsonModel` |
 | Export to a batch uninstall script | Done. The script has the lines of the Windows Forms window. The window counts the commands before it asks for a file, and the status line and the title of the save dialog say that the program does not run the file. Intended differences: the file has the OEM code page, which the command prompt reads a batch file with (the Windows Forms window writes UTF-8). A script with a character that the code page does not have is not written. In both windows a command with a line break is not written, and a REM line names its application. | `UninstallScriptExport.ToBatchUninstallScript` |
 | Create a PowerShell remove script for Store apps | Done. One `Remove-AppxPackage` line for each checked Store app. A package name with a character that is not a letter, a digit, `.`, `_`, `~` or `-` is not written: this is an intended difference. The file is UTF-8 with a byte order mark. The window counts the commands before it asks for a file. | `StoreAppFactory.ToPowerShellRemoveCommands` |
@@ -114,11 +114,11 @@ The Windows Forms list has 21 columns. The Avalonia list has six columns. The de
 | Copy to clipboard: Advanced | Missing. | `AdvancedClipboardCopy` control (Windows Forms project) |
 | Open in Explorer: install location | Done. "Open install folder". Only a folder on a local drive that exists is opened. A network path is refused: this is an intended difference. | `SafeLauncher`, `ApplicationUninstallerEntry.InstallLocation` |
 | Open in Explorer: uninstaller location, source location | Missing. | `SafeLauncher` with `UninstallerLocation`, `InstallSource` |
-| Open web page | Missing. The URL comes from the registry of the application, so it needs a check before it is opened. | `ApplicationUninstallerEntry.AboutUrl` |
+| Open web page | Done. The URL comes from the registry of the application, so only an `http` or `https` address with no user name, no white space and no quote character is given to the shell. Each other value is refused: this is an intended difference. | `SafeLauncher.CheckUrl`, `ApplicationUninstallerEntry.AboutUrl` |
 | Search online | Missing. | `Settings.MiscSearchEngineUrl` |
 | Rate | Not planned. See "User rating". | `Functions/Ratings` |
 | Properties | Done. See "Toolbar". | `AppPropertiesGatherer` |
-| Exclude, Include (advanced filtering) | Missing. | `UninstallList` |
+| Exclude, Include (advanced filtering) | Missing as commands of a row. The Advanced filter dialog makes include and exclude filters. | `UninstallList` |
 | Run | Missing. | `ApplicationUninstallerEntry.SortedExecutables` |
 
 ## Advanced operations menu
@@ -239,6 +239,17 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Copy details | `ApplicationRowViewModel.DetailsText` |
 | Open install folder, open registry key | `IApplicationTools`, `SafeLauncher` |
 | Sort by a column header, reverse order, sort by certificate and version | `ColumnHeaderViewModel`, `VersionTextComparer` |
+| View box (quick filters), with the view of invalid uninstallers | `QuickFilter`, `ListCondition`, `MainWindowViewModel.ApplyQuickFilter` |
+| Advanced filter and uninstall list files | `IListFilterService`, `UninstallListFilterService`, `IFilePicker`, `AdvancedFilterViewModel` |
+| Choice, order and width of columns | `ListColumns`, `ListColumnRules.Layout`, `ColumnGrid`, `ColumnChooserViewModel` |
+| Double click action, check boxes on or off, regions on or off | `ListDoubleClickAction`, `MainWindowViewModel.ActivateRow`, `AppSettings` |
+| System component, integrity, protected, product code, quiet uninstall command and custom note as values | `ApplicationInfo`, `ApplicationRowViewModel` |
+| Open web page | `IApplicationTools.OpenWebsite`, `SafeLauncher.CheckUrl` |
+| Time limit of a regular expression of a filter, test of the filters on a background thread, size limit of a list file | `FilterCondition.RegexMatchTimeout`, `FilterMatchResult`, `MainWindowViewModel.SetAdvancedFilterAsync`, `UninstallListFilterService.MaximumFileLength` |
+| Message bar for a failure and live status text while the status bar is hidden | `MainWindowViewModel.HasNotice`, `NoticeBar`, `StatusAnnouncer` |
+| Keys F5, Ctrl+A, Ctrl+Shift+A, Ctrl+I and the same commands in the menu of a row | `MainWindow.AddListKeys`, `RowMenu` |
+| Each command of the command bar in the menu of a row, and a "More commands" submenu in the menu of the view bar | `RowMenu`, `ViewMoreCommandsMenuItem` |
+| Without check boxes, a bar of the size map selects its row in the list | `MainWindowViewModel.SetSelectedRows`, `ChecksReplaced` |
 | Modify; MsiExec install or configure, uninstall, quiet uninstall | `IApplicationActions.CheckModify`, `ModifyAsync`, `CheckMsi`, `RunMsiAsync`; `ToolDialogViewModel` |
 | Properties with the certificate and the full property list | `IApplicationActions.GetPropertiesAsync` |
 | Uninstall by window, folder or file | `IWindowPicker`, `IApplicationActions.FindApplicationsAsync` |
@@ -252,8 +263,8 @@ Engine code that moved out of the Windows Forms project for these features, with
 
 These need no change of the computer and no new engine code. They are the next candidates.
 
-1. Invert selection.
-2. Copy of one value (name, registry path, uninstall command).
-3. Open the uninstaller folder and the source folder with `SafeLauncher`.
-4. More columns (uninstaller kind, 64bit, startup, install location) with a column chooser.
-5. Quick filter presets (only system components, only started automatically).
+1. Copy of one value (name, product code, registry path, uninstall command).
+2. Open the uninstaller folder and the source folder with `SafeLauncher`.
+3. Sort by the columns of the chooser, and a drag of a column edge for its width.
+4. Load a `.bcul` list from the command line (`IListFilterService.Load`).
+5. Exclude and Include of the selected rows as commands (a filter for the advanced filter).

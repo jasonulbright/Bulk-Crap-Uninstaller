@@ -46,9 +46,14 @@ These rules come before every other rule on this page.
 | Body | Three regions: filter pane 256, list card (free width), details pane 320. |
 | Filter pane | Each setting is a row of height 36: the label takes the free width and has one line, and the switch is at the right edge. All switches are in one column. A label has 24 characters at most (172 wide) and a tooltip. A switch has no state text. A combo box has its label above it and takes the width of the pane. The scroll bar is in the padding of the card, not over the switches. |
 | Status bar | 32 high. |
-| List card | It holds the quick filter chips, the column names and the rows. |
+| List card | It holds the quick filter chips, the view bar, the bar of an active advanced filter, the column names and the rows. |
+| View bar | One line below the chips: the label "View", the view box (240 wide at most), and two subtle icon buttons at the right edge: Advanced filter and List options. List options opens a menu with the commands Columns, Advanced filter and Open uninstall list, and four check items: Check boxes, Command bar, Settings pane, Status bar. The view bar is in the list card, so it stays when the settings pane is hidden. |
+| Advanced filter bar | A `Border.infoBar` (closed outline, radius 6) below the view bar while an advanced filter is on: a text with the count of filters, and the buttons Edit and Clear. When a regular expression of a filter took too long, or the filters could not be tested, the bar has the class `caution` and the text gives the names of the filters or the reason. While it shows, the view box and the "Show in list" switches are disabled and a caption in the pane says why. |
+| Hidden regions | The command bar, the settings pane and the status bar can be hidden. The list card and the details pane take the room. |
+| Message bar | While the status bar is hidden, a status text that reports a failure shows in a `Border.infoBar.critical` in the place of the status bar: the text (live region, assertive) and a subtle icon button "Close the message". It goes away with the next status text, when the user closes it, or when the status bar shows again. A text `StatusAnnouncer` with no opacity and no hit test keeps the status text in the accessible tree as a polite live region while the status bar is hidden. It is empty while the message bar shows, so a failure is announced one time. |
 | Row | 40 high, radius 6, 4 between rows. The item of the list box is the row. At rest it has no fill and no outline. |
 | Group header | Slim, letter only, Regular weight, no count. It takes no focus and no pointer input. |
+| List dialog | The Columns dialog and the Advanced filter dialog are a `Border.dialog` over the smoke layer, as the flow dialog: the window below is disabled, Tab stays in the dialog, the buttons are 96 wide or more, one is the accent button (Apply), and Cancel is the last button and has the focus when the dialog opens. Escape cancels. The focus returns to the control that opened the dialog. Columns: one `Border.row.static` for each column with a check box, the buttons Move up and Move down, and a width box of 96. Advanced filter: one `Border.card.inner` for each filter with its name, its kind (include or exclude) and one `Border.row.static` for each condition; 900 wide at most. A message of a file is a `Border.infoBar`. |
 | Flow dialog | `Border.dialog`: radius 8, shadow, padding 24, 900 wide at most, over the smoke layer on the whole window. The notes scroll and leave 120 or more to the list. The buttons stay in view, are 96 wide or more, and one is the accent button. An item of a plan or a result list is a `Border.row.static`. A group of options is a `Border.card.inner`. |
 | Command dialog | `Border.dialog.tool`: the dialog of one command (Modify, MsiExec, properties, the list of windows, help, about), over the same smoke layer. A confirmation and the about page are 548 wide at most. A dialog with a list has the class `wide` and the size of the flow dialog. The command dialog and the flow dialog are never open together. |
 
@@ -61,9 +66,33 @@ Width rules (`Views/ListColumnRules.cs`). The measure is the width of the list c
 | 608 to 703 | 1216 to 1311 | Installed and Version are hidden |
 | less than 608 | less than 1216 | Installed, Version and Publisher are hidden |
 
-The name column takes the free width, 160 at least and 560 at most. The rest of the width goes to an empty track after the size column. A column shows only when the name keeps its width, so no column name is cut. The details pane shows each hidden value.
+The name column takes the free width, 160 at least and 560 at most. The rest of the width goes to an empty track after the last column. A column shows only when the name keeps its width, so no column name is cut. The details pane shows each hidden value.
 
-Keyboard: the first focus is on a row of the list (on the search box while the list is empty). F6 moves the focus to the next region and Shift+F6 to the region before: search box, command bar, filter pane, list, details pane. A region with nothing that takes the focus is not a stop. While the flow dialog or a command dialog is open the focus stays in it. F1 opens the help page. Alt+Enter opens the properties of the selected application. A key that a menu shows has a `KeyBinding` on the window.
+Columns of the user (`Models/ListColumns.cs`, `Views/ColumnGrid.cs`). The table above is the result of the general rule for the default columns. The user chooses the columns, their order and their widths (48 to 800, a multiple of 4) in the Columns dialog. The general rule: the name, the certificate and the size always show. The fixed part is 48 (the paddings and outlines around a row), 32 for the check boxes when they show, 184 for the name, and the widths of the certificate and the size when they are chosen. The other columns are taken in the order of the user. A column shows while the sum of the widths fits in the list card. The first column that does not fit, and each column after it that can be hidden, is hidden. The column names and each row use one layout object, so a cell always starts where its column name starts. Only the six default columns have a name that is a button and sorts the list; the name of each other column is a text.
+
+Check boxes off: the column of the check boxes has no width, the list selects more than one row, and the selected rows are the marked applications.
+
+Keyboard: the first focus is on a row of the list (on the search box while the list is empty). F6 moves the focus to the next region and Shift+F6 to the region before: search box, command bar, filter pane, list, details pane. A region with nothing that takes the focus is not a stop, and a hidden region is not a stop. While the flow dialog, a command dialog or a list dialog is open the focus stays in it, and Escape cancels a list dialog. F1 opens the help page. Alt+Enter opens the properties of the selected application. A key that a menu shows has a `KeyBinding` on the window. Enter on a row is the keyboard path of a double click on the row: by the setting "Double click on a row" it moves the focus to the details pane, opens the confirmation of the uninstall flow, or does nothing. Only the uninstall changes the marks: a row that is not marked becomes the only marked row.
+
+Keys of the window. The first six are `Window.KeyBindings`: F1 and Alt+Enter in `MainWindow.axaml`, the next four in `MainWindow.AddListKeys`. Each of these four is also a command of the command bar and an item of the row menu, which shows the key:
+
+| Key | Command |
+|---|---|
+| F1 | Help |
+| Alt+Enter | Properties of the selected application |
+| F5 | Reload |
+| Ctrl+A | Select all. Not while a text box has the focus: there the key keeps its own function and selects the text. |
+| Ctrl+Shift+A | Select none. Not while a text box has the focus. |
+| Ctrl+I | Invert selection. Not while a text box has the focus. |
+| F6, Shift+F6 | Next region, region before |
+| Enter on a row | The action of a double click |
+| Escape | Cancel a list dialog |
+
+The help page (F1) lists these keys. A key of the first six rows does nothing while the uninstall flow, a command dialog or a list dialog is open.
+
+Hidden command bar: a hidden region is not in the accessible tree, so each command of the command bar has a second path. The row menu (`RowMenu`) has each command of the command bar and of its "More commands" menu. The menu of the view bar has a "More commands" submenu (`ViewMoreCommandsMenuItem`) with the commands that need no selected row: Reload, Export, Uninstall, Uninstall quietly, Uninstall by window, by folder and by file, Help and About. A command that is new in the command bar goes into the row menu too; a test checks this.
+
+Without check boxes the selection of the list is the set of marked applications. When the view model changes the marks (`ChecksReplaced`: select all, a filter, a bar of the size map), the list selects the marked rows. When the list changes the selection, the view model gets the rows and the list does not select again.
 
 ## 4. Tokens
 
@@ -92,7 +121,7 @@ Type: the font is Segoe UI Variable, then Segoe UI. The icons are Segoe Fluent I
 
 Color: a view uses the brushes of the palette only by key (`DynamicResource`). The accent does not follow the accent color of the user.
 
-Tokens of the application (`Themes/DesignTokens.axaml`): the eight tile colors with the color of the letter on them, the tracks of the list columns, the paddings of the window, and the sizes of the window. The tile colors are the same in each theme, also in a contrast theme: a tile stands for the icon of the application and gives no state.
+Tokens of the application (`Themes/DesignTokens.axaml`): the eight tile colors with the color of the letter on them, the tracks of the window grid, the paddings of the window, and the sizes of the window. The tile colors are the same in each theme, also in a contrast theme: a tile stands for the icon of the application and gives no state.
 
 Open assumptions of the skill that this page keeps. The owner can change each with one value:
 
@@ -112,6 +141,8 @@ Open assumptions of the skill that this page keeps. The owner can change each wi
 | Row | Check box, letter tile, name with kind line, columns. Pointer over: fill. Selected: fill and accent outline on all four sides. Never a strip on the left edge. Keyboard focus: outline of 2 on all four sides. A checked row keeps the look of its state: the check box shows the check. |
 | Size map bar | One rounded outline with the accent fill. All bars have the same color. Name, size and share are text. |
 | Dialog (flow) | One accent button, the first of the buttons. The button that changes nothing is always there, and it has the focus when a step opens. |
+| Dialog (list) | The same rules. A text box with a value that is not valid has the critical outline (`TextBox.error`), a text below the list gives the valid range, and Apply is disabled. Each control of a row of the dialog has an accessible name with the name of its column or its filter. |
+| Menu with switches | A `MenuItem` with `ToggleType="CheckBox"`: the check mark is the state. |
 | Dialog (command) | One accent button at most, the first of the buttons: the button that starts the command or uses the selection. A dialog that only shows information has none. The last button is Cancel or Close, and it has the focus when the dialog opens. Escape cancels or closes. It does not end the wait for a program that runs: "Stop waiting" does. A command that starts a program shows the command line before the start. The pages of the properties are chips, and one is on. |
 | Search box | Glyph on the left, placeholder text, in the title bar. |
 | Scroll bar, tooltip, menu, expander, progress bar, slider | The style of the skill. No change in a view. |
@@ -146,7 +177,8 @@ The run follows the screenshot protocol of the skill (`doc/design/skill/review-c
 
 - a state sheet with each control in each state at 100% and 150%, with a text file of the measured values of each part (size, fill, outline, radius, text color);
 - the open list of a combo box, a menu, a tooltip, and the focus outline of each control type;
-- the main window at 1440 x 900 in each state (rest, selected row, pointer over a row, focus in each region, open boxes, menu, size map, empty, loading, and each step of the flow), four states at 1040 x 560 and at 150%, and the rest state at each width where a column comes or goes.
+- the main window at 1440 x 900 in each state (rest, selected row, pointer over a row, focus in each region, open boxes, menu, size map, empty, loading, and each step of the flow), four states at 1040 x 560 and at 150%, and the rest state at each width where a column comes or goes;
+- the view bar and the list options at both sizes and both scales: the open view box, a view with a condition, the menu of the list options, the focus in the view bar, an active advanced filter, columns of the user, the list without check boxes, the hidden regions, the end of the details pane, the Columns dialog (also with a width that is not valid) and the Advanced filter dialog (empty and with filters).
 
 With the variable set, the other tests use the real font too, and the tests that measure text (the labels of the filter pane, the column names) check that no text is cut. Screenshots are not committed.
 
@@ -155,7 +187,7 @@ The real window with Mica: `BCU.Avalonia.exe --demo`. Do not start an uninstall 
 Checklist for a change:
 
 1. Read `doc/design/skill/SKILL.md` and the card of each control that the change uses.
-2. No fixed value in `Views/MainWindow.axaml` or `Themes/AppStyles.axaml` (the tests fail).
+2. No fixed value in `Views/MainWindow.axaml`, `Views/ColumnChooserView.axaml`, `Views/AdvancedFilterView.axaml` or `Themes/AppStyles.axaml` (the tests fail).
 3. A new color is a key of the palette with a light value, a dark value and a system color for the contrast themes. Add it in the skill and extract the theme files again.
 4. Run the review checklist of the skill (parts A to E) on each control and each view that changed.
 5. Each view is checked at 1040 x 560 and 1440 x 900, at 100% and 150%, in light, dark and one contrast theme.

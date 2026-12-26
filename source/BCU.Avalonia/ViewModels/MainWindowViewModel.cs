@@ -83,9 +83,11 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <param name="tools">Null for a window without the export and without the commands that show a folder or a registry key.</param>
         /// <param name="actions">Null for a window without modify, MsiExec, properties, scripts and the lookup by path.</param>
         /// <param name="windowPicker">Null for a window without the uninstall by window.</param>
+        /// <param name="listFilters">Null for a window without the advanced filter.</param>
+        /// <param name="filePicker">Null for a window that cannot ask for an uninstall list file.</param>
         public MainWindowViewModel(IApplicationSource source, IUninstallService? uninstallService = null,
             ISettingsStore? settingsStore = null, IApplicationTools? tools = null, IApplicationActions? actions = null,
-            IWindowPicker? windowPicker = null)
+            IWindowPicker? windowPicker = null, IListFilterService? listFilters = null, IFilePicker? filePicker = null)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
             _uninstallService = uninstallService;
@@ -153,6 +155,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _windowWidth = settings.WindowWidth;
             _windowHeight = settings.WindowHeight;
             _isWindowMaximized = settings.IsMaximized;
+            InitListView(settings, listFilters, filePicker);
 
             _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading && !Flow.IsOpen && !_isLookingUp);
             _selectAllCommand = new RelayCommand(() => SetChecks(_ => true), () => _visibleRows.Count > 0);
@@ -252,7 +255,7 @@ namespace BCU.AvaloniaUI.ViewModels
             }
             catch (Exception ex)
             {
-                StatusText = string.Format(CultureInfo.CurrentCulture, Strings.Export_Failed, ex.Message);
+                SetProblem(string.Format(CultureInfo.CurrentCulture, Strings.Export_Failed, ex.Message));
                 return;
             }
             if (string.IsNullOrWhiteSpace(file)) return;
@@ -271,7 +274,7 @@ namespace BCU.AvaloniaUI.ViewModels
             var text = result.Success
                 ? string.Format(culture, Strings.Export_Done, result.Count, file)
                 : string.Format(culture, Strings.Export_Failed, result.Message);
-            StatusText = result.Success && !string.IsNullOrEmpty(result.Message) ? text + " " + result.Message : text;
+            SetStatus(result.Success && !string.IsNullOrEmpty(result.Message) ? text + " " + result.Message : text, !result.Success);
         }
 
         public async Task CopyDetailsAsync()
@@ -286,7 +289,7 @@ namespace BCU.AvaloniaUI.ViewModels
             }
             catch (Exception ex)
             {
-                StatusText = string.Format(CultureInfo.CurrentCulture, Strings.Copy_Failed, ex.Message);
+                SetProblem(string.Format(CultureInfo.CurrentCulture, Strings.Copy_Failed, ex.Message));
             }
         }
 
@@ -316,9 +319,9 @@ namespace BCU.AvaloniaUI.ViewModels
             }
 
             var culture = CultureInfo.CurrentCulture;
-            StatusText = problem == null
+            SetStatus(problem == null
                 ? string.Format(culture, doneText, name)
-                : string.Format(culture, Strings.Open_Failed, name, problem);
+                : string.Format(culture, Strings.Open_Failed, name, problem), problem != null);
         }
 
         private void RaiseToolCommands()
@@ -327,8 +330,10 @@ namespace BCU.AvaloniaUI.ViewModels
             _copyDetailsCommand.RaiseCanExecuteChanged();
             _openInstallFolderCommand.RaiseCanExecuteChanged();
             _openRegistryKeyCommand.RaiseCanExecuteChanged();
+            _openWebsiteCommand.RaiseCanExecuteChanged();
             OnPropertyChanged(nameof(CanOpenInstallFolder));
             OnPropertyChanged(nameof(CanOpenRegistryKey));
+            OnPropertyChanged(nameof(CanOpenWebsite));
             OnPropertyChanged(nameof(ExportTooltip));
             RaiseActionCommands();
         }
@@ -519,7 +524,10 @@ namespace BCU.AvaloniaUI.ViewModels
             set
             {
                 if (!SetProperty(ref _selectedSizeBar, value)) return;
-                if (value != null) Current = value.Row;
+                if (value == null) return;
+                Current = value.Row;
+                // Without check boxes the selected bar is the marked application
+                SetSelectedRows(new[] { value.Row });
             }
         }
 
@@ -567,7 +575,14 @@ namespace BCU.AvaloniaUI.ViewModels
                 ShowSizeMap = _showSizeMap,
                 WindowWidth = _windowWidth,
                 WindowHeight = _windowHeight,
-                IsMaximized = _isWindowMaximized
+                IsMaximized = _isWindowMaximized,
+                Only = _only,
+                Columns = ListColumns.ToSettings(_columns),
+                DoubleClick = _selectedDoubleClick.Value,
+                ShowCheckBoxes = _showCheckBoxes,
+                ShowToolbar = _showToolbar,
+                ShowSettingsPane = _showSettingsPane,
+                ShowStatusBar = _showStatusBar
             };
         }
 
@@ -625,7 +640,7 @@ namespace BCU.AvaloniaUI.ViewModels
         public string StatusText
         {
             get => _statusText;
-            private set => SetProperty(ref _statusText, value);
+            private set => SetStatus(value, false);
         }
 
         public string SelectionText
@@ -739,9 +754,14 @@ namespace BCU.AvaloniaUI.ViewModels
                 // Progress reports are queued. Cancel first, so that a report that arrives late cannot replace the final status.
                 cancellation.Cancel();
                 SetApplications(result.Applications);
-                StatusText = result.FailedSources.Count == 0
-                    ? Strings.Status_Ready
-                    : string.Format(CultureInfo.CurrentCulture, Strings.Status_SourcesFailed, string.Join(", ", result.FailedSources));
+                // The advanced filter tests the new applications on a background thread. The scan ends with it.
+                await _filterTask;
+                if (!ReferenceEquals(_loadCancellation, cancellation)) return;
+
+                if (result.FailedSources.Count > 0)
+                    SetProblem(string.Format(CultureInfo.CurrentCulture, Strings.Status_SourcesFailed, string.Join(", ", result.FailedSources)));
+                else if (!HasAdvancedFilterProblem)
+                    StatusText = Strings.Status_Ready;
             }
             catch (OperationCanceledException)
             {
@@ -750,7 +770,7 @@ namespace BCU.AvaloniaUI.ViewModels
             catch (Exception ex)
             {
                 if (ReferenceEquals(_loadCancellation, cancellation))
-                    StatusText = string.Format(CultureInfo.CurrentCulture, Strings.Status_LoadFailed, ex.Message);
+                    SetProblem(string.Format(CultureInfo.CurrentCulture, Strings.Status_LoadFailed, ex.Message));
             }
             finally
             {
@@ -782,6 +802,8 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             _allRows = applications.Select(x => new ApplicationRowViewModel(x, OnRowCheckedChanged)).ToList();
             Current = null;
+            // The result of the last test stays in the list until the new test ends
+            RestartFilterRun();
             RebuildEntries();
         }
 
@@ -796,6 +818,10 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private bool PassesShowOptions(ApplicationInfo info)
         {
+            // An advanced filter takes the place of the view and of the switches, as in the Windows Forms window
+            if (_advancedFilter != null) return _advancedMatches.Contains(info.Id);
+
+            if (!PassesCondition(info)) return false;
             if (_hideMicrosoft && info.Publisher.Contains("Microsoft", StringComparison.OrdinalIgnoreCase)) return false;
             if (!_showUnregistered && info.Certificate == CertificateState.Unregistered) return false;
             if (!_showSystemComponents && info.IsSystemComponent) return false;
@@ -819,6 +845,26 @@ namespace BCU.AvaloniaUI.ViewModels
         }
 
         private void RebuildEntries()
+        {
+            _isRebuilding = true;
+            try
+            {
+                RebuildEntriesCore();
+            }
+            finally
+            {
+                _isRebuilding = false;
+            }
+
+            OnPropertyChanged(nameof(SelectedQuickFilter));
+            if (!_showCheckBoxes)
+            {
+                DropHiddenChecks();
+                ChecksReplaced?.Invoke();
+            }
+        }
+
+        private void RebuildEntriesCore()
         {
             var shown = _allRows.Where(x => PassesShowOptions(x.Info)).ToList();
 
@@ -941,6 +987,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 _updatingChecks = false;
             }
             UpdateTexts();
+            ChecksReplaced?.Invoke();
         }
 
         private void OnRowCheckedChanged(ApplicationRowViewModel row)

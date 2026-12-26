@@ -90,6 +90,23 @@
     <Setter Property="VerticalAlignment" Value="Stretch" />
   </Style>
   <!--
+    A dialog with a form: it takes the height of the window, so that a long list in it scrolls, and the width of
+    a dialog. The class "wide" gives it the width of the uninstall flow.
+  -->
+  <Style Selector="Border.dialog.form">
+    <Setter Property="Margin" Value="{DynamicResource MarginDialog}" />
+    <Setter Property="Padding" Value="{DynamicResource PadXL}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Border.dialog.form.wide">
+    <Setter Property="MaxWidth" Value="{DynamicResource WideDialogMaxWidth}" />
+  </Style>
+  <!-- A box whose text is not valid, where the view model and not a binding finds the fault. The same outline as the state "error". -->
+  <Style Selector="TextBox.error /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+  </Style>
+  <!--
     The dialog of a command. A confirmation and the about page have the width of a dialog of Surfaces.axaml. A
     dialog with a list has the class wide: it takes the width and the height of the uninstall flow.
   -->

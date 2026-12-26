@@ -75,7 +75,7 @@ namespace BCU.AvaloniaUI.ViewModels
         public ToolDialogViewModel Dialog { get; private set; } = null!;
 
         /// <summary>True while the uninstall flow or a dialog covers the window. The content behind it is disabled.</summary>
-        public bool IsOverlayOpen => Flow.IsOpen || Dialog.IsOpen;
+        public bool IsOverlayOpen => Flow.IsOpen || Dialog.IsOpen || IsDialogOpen;
 
         /// <summary>
         ///     Asks the user for the file of a script. It returns null when the user cancels. The window sets it.
@@ -172,6 +172,8 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             foreach (var command in _actionCommands) command.RaiseCanExecuteChanged();
             OnPropertyChanged(nameof(IsOverlayOpen));
+            OnPropertyChanged(nameof(IsMainEnabled));
+            RaiseListDialogCommands();
             OnPropertyChanged(nameof(CanModify));
             OnPropertyChanged(nameof(CanUseMsi));
         }

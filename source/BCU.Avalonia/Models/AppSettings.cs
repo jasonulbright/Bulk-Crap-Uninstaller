@@ -64,6 +64,27 @@ namespace BCU.AvaloniaUI.Models
         public double? WindowHeight { get; init; }
         public bool IsMaximized { get; init; }
 
+        /// <summary>The condition that the active quick filter adds to the switches, for example only web browsers.</summary>
+        public ListCondition Only { get; init; }
+
+        /// <summary>
+        ///     The shown columns of the list in their order, with the widths that are not the default. Null for
+        ///     the default columns. See <see cref="ListColumns.FromSettings" />.
+        /// </summary>
+        public ColumnSettings? Columns { get; init; }
+
+        public ListDoubleClickAction DoubleClick { get; init; } = ListDoubleClickAction.ShowDetails;
+
+        /// <summary>
+        ///     Each row has a check box that marks the application for the next action. Without the check boxes
+        ///     the selected rows are the marked applications.
+        /// </summary>
+        public bool ShowCheckBoxes { get; init; } = true;
+
+        public bool ShowToolbar { get; init; } = true;
+        public bool ShowSettingsPane { get; init; } = true;
+        public bool ShowStatusBar { get; init; } = true;
+
         /// <summary>
         ///     The same settings with every value that is out of its range replaced by its default. A file that
         ///     was changed by hand can hold such values.
@@ -77,6 +98,10 @@ namespace BCU.AvaloniaUI.Models
                 Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme,
                 Filter = Filter == null || Enum.IsDefined(Filter.Value) ? Filter : null,
                 Sort = Enum.IsDefined(Sort) ? Sort : defaults.Sort,
+                Only = Enum.IsDefined(Only) ? Only : defaults.Only,
+                DoubleClick = Enum.IsDefined(DoubleClick) ? DoubleClick : defaults.DoubleClick,
+                // The value is read and written again, so a second use of a column and a width out of range are gone
+                Columns = ListColumns.ToSettings(ListColumns.FromSettings(Columns)),
                 // One value alone gives no usable size
                 WindowWidth = sizeIsValid ? WindowWidth : null,
                 WindowHeight = sizeIsValid ? WindowHeight : null

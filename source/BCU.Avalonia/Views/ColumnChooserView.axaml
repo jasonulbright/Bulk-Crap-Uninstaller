@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:BCU.AvaloniaUI.Properties"
+             xmlns:vm="using:BCU.AvaloniaUI.ViewModels"
+             x:Class="BCU.AvaloniaUI.Views.ColumnChooserView"
+             x:DataType="vm:ColumnChooserViewModel">
+  <!--
+    The dialog that chooses the columns of the list. Each column is a closed round row: a check box with the name
+    of the column, a button for each direction, and the width. The look comes from Themes/Fluent2 and
+    Themes/AppStyles.axaml: this file sets no color, no radius, no font size and no control height.
+  -->
+  <Border Name="ColumnsDialog" Classes="dialog form"
+          KeyboardNavigation.TabNavigation="Cycle"
+          AutomationProperties.Name="{x:Static p:Strings.Columns_Title}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+      <TextBlock Grid.Row="0" Name="ColumnsTitle" Classes="subtitle" Text="{x:Static p:Strings.Columns_Title}"
+                 AutomationProperties.HeadingLevel="1" />
+      <TextBlock Grid.Row="1" Classes="secondary" Text="{x:Static p:Strings.Columns_Lead}" TextWrapping="Wrap"
+                 Margin="{StaticResource PadDialogLead}" />
+
+      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+        <ItemsControl Name="ColumnList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding Items}"
+                      AutomationProperties.Name="{x:Static p:Strings.Columns_List}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ColumnChoiceViewModel">
+              <Border Classes="row static" Classes.selected="{Binding IsVisible}">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceXS}">
+                  <CheckBox Name="ShowColumnCheck" IsChecked="{Binding IsVisible, Mode=TwoWay}" IsEnabled="{Binding CanHide}"
+                            AutomationProperties.Name="{Binding ShowName}">
+                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                  </CheckBox>
+                  <Button Grid.Column="1" Name="MoveUpButton" Classes="subtle icon" Command="{Binding MoveUpCommand}"
+                          ToolTip.Tip="{x:Static p:Strings.Columns_MoveUp}"
+                          AutomationProperties.Name="{Binding MoveUpName}">
+                    <TextBlock Classes="icon" Text="&#xE70E;" />
+                  </Button>
+                  <Button Grid.Column="2" Name="MoveDownButton" Classes="subtle icon" Command="{Binding MoveDownCommand}"
+                          ToolTip.Tip="{x:Static p:Strings.Columns_MoveDown}"
+                          AutomationProperties.Name="{Binding MoveDownName}">
+                    <TextBlock Classes="icon" Text="&#xE70D;" />
+                  </Button>
+                  <Panel Grid.Column="3" Width="{StaticResource ColumnWidthBoxWidth}" Margin="{StaticResource PadLeftSM}">
+                    <TextBox Name="ColumnWidthBox" Text="{Binding WidthText, Mode=TwoWay}" IsVisible="{Binding HasWidth}"
+                             Classes.error="{Binding !IsWidthValid}"
+                             ToolTip.Tip="{x:Static p:Strings.Columns_Width}"
+                             AutomationProperties.Name="{Binding WidthName}" />
+                    <TextBlock Classes="caption secondary" Text="{x:Static p:Strings.Columns_NameWidth}" IsVisible="{Binding !HasWidth}"
+                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                  </Panel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <TextBlock Grid.Row="3" Name="ColumnsWidthHint" Classes="caption secondary" Text="{Binding WidthHint}" TextWrapping="Wrap"
+                 Margin="{StaticResource PadTopMD}" AutomationProperties.LiveSetting="Polite" />
+
+      <!-- Actions. The button that changes nothing comes last and takes the focus when the dialog opens. -->
+      <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopLG}">
+        <Button Name="ColumnsResetButton" Classes="dialogAction" Command="{Binding ResetCommand}"
+                Content="{x:Static p:Strings.Columns_Reset}"
+                ToolTip.Tip="{x:Static p:Strings.Columns_ResetTooltip}" />
+        <Button Grid.Column="2" Name="ColumnsApplyButton" Classes="accent dialogAction" Command="{Binding ApplyCommand}"
+                Content="{x:Static p:Strings.Dialog_Apply}" />
+        <Button Grid.Column="3" Name="DialogCancelButton" Classes="dialogAction" Command="{Binding CancelCommand}"
+                Content="{x:Static p:Strings.Dialog_Cancel}" />
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

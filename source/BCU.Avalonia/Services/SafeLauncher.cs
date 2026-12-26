@@ -81,6 +81,40 @@ namespace BCU.AvaloniaUI.Services
             return new ProcessStartInfo(Path.Combine(windowsFolder, "explorer.exe"), argument) { UseShellExecute = false };
         }
 
+        internal const int MaximumUrlLength = 2048;
+
+        /// <summary>
+        ///     The web address as an absolute http or https address, or null with the reason. The value comes from
+        ///     the registry of the application. An address of another kind (a file, a program, a script, a
+        ///     protocol of another program) is refused, and so is an address with a user name or a control
+        ///     character. The shell then opens only a web page in the browser of the user.
+        /// </summary>
+        public static string? CheckUrl(string? url, out string problem)
+        {
+            problem = Strings.Open_NoWebsite;
+            if (string.IsNullOrWhiteSpace(url)) return null;
+
+            problem = Strings.Open_WebsiteRefused;
+            var trimmed = url.Trim();
+            if (trimmed.Length > MaximumUrlLength || trimmed.Any(x => char.IsControl(x) || char.IsWhiteSpace(x) || x == '"')) return null;
+            if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)) return null;
+            if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) return null;
+            if (string.IsNullOrEmpty(uri.Host) || !string.IsNullOrEmpty(uri.UserInfo)) return null;
+
+            problem = string.Empty;
+            return uri.AbsoluteUri;
+        }
+
+        /// <summary>
+        ///     The start data that opens a checked web address with the shell. The address starts with http or
+        ///     https, so the shell gives it to the browser and starts no file.
+        /// </summary>
+        public static ProcessStartInfo BrowserStartInfo(string checkedUrl)
+        {
+            if (CheckUrl(checkedUrl, out var problem) == null) throw new IOException(problem);
+            return new ProcessStartInfo(checkedUrl) { UseShellExecute = true };
+        }
+
         /// <summary>The registry key when it is below one of the registry roots of Windows, or null with the reason.</summary>
         public static string? CheckRegistryPath(string? registryPath, out string problem)
         {

@@ -140,8 +140,28 @@ namespace BCU.AvaloniaUI.Services
                 RegistryPath = entry.RegistryPath ?? string.Empty,
                 AboutUrl = entry.AboutUrl ?? string.Empty,
                 Architecture = entry.Is64Bit == MachineType.Unknown ? string.Empty : entry.Is64Bit.ToString(),
-                StartupEntryCount = entry.StartupEntries?.Count() ?? 0
+                StartupEntryCount = entry.StartupEntries?.Count() ?? 0,
+                IsRegistered = !IsUnregistered(entry),
+                IsWebBrowser = entry.IsWebBrowser,
+
+                QuietUninstallCommand = entry.QuietUninstallString ?? string.Empty,
+                CustomNote = ReadNote(entry)
             };
+        }
+
+        /// <summary>The note of the Windows Forms window. It is only read. A note file that cannot be read gives no note.</summary>
+        private static string ReadNote(ApplicationUninstallerEntry entry)
+        {
+            try
+            {
+                return entry.CustomNote ?? string.Empty;
+            }
+            catch (Exception ex) when (ex is TypeInitializationException or System.IO.IOException or UnauthorizedAccessException
+                                           or InvalidOperationException)
+            {
+                Trace.WriteLine("Custom note not read for " + entry.DisplayName + ": " + ex.Message);
+                return string.Empty;
+            }
         }
 
         private sealed class TraceErrorReporter : IErrorReporter

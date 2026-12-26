@@ -6,13 +6,13 @@ The design is in `doc/design/avalonia-main-window/`. The comparison with the Win
 
 ## What it does now
 
-- Shows the installed applications in one window: search, quick filters by certificate state, "Show in list" switches, a details pane.
+- Shows the installed applications in one window: search, quick filters by certificate state, views, "Show in list" switches, an advanced filter, a details pane. See "List view".
 - Reads the list from the `UninstallTools` engine. It only reads.
 - Has a light, a dark and a system theme, and a Mica or solid window background. Mica needs Windows 11. The window uses the solid background when the system has no Mica.
 - Sorts the list by name, publisher, certificate, version, install date or size. A column name sorts by its column. See "Sort".
-- Exports the list to a JSON or CSV file, copies the details of an application, and opens its install folder or its registry key. See "List tools".
+- Exports the list to a JSON or CSV file, copies the details of an application, and opens its install folder, its registry key or its web page. See "List tools".
 - Shows a size map in place of the list. See "Size map".
-- Keeps the theme, the window background, the filters, the sort order, the size map switch and the window size between runs. See "Saved settings".
+- Keeps the theme, the window background, the filters, the view, the columns, the sort order, the list options, the size map switch and the window size between runs. See "Saved settings".
 - Uninstalls the checked applications and removes their leftovers, with a simulation, a restore point, a check for running programs with a stop on request, the removal scope of Store apps, and commands before and after the uninstall. See "Uninstall".
 
 The uninstall code was not run against real applications. The tests use a fake service, or the engine service with every access to the system replaced. Check it on a test machine before any use.
@@ -22,20 +22,20 @@ The uninstall code was not run against real applications. The tests use a fake s
 | Folder | Content |
 |---|---|
 | `Models` | `ApplicationInfo`, the data of one application as the window shows it. `AppSettings`, the saved settings. `UninstallOptions` and the other data of an uninstall. No reference to the engine. |
-| `Services` | `IApplicationSource` and its two implementations. `EngineApplicationSource` calls the engine. `FakeApplicationSource` returns a fixed list for the designer, the tests and the sample data switch. `IUninstallService` and its two implementations: `EngineUninstallService` calls the engine, `FakeUninstallService` acts out an uninstall and changes nothing. `EngineSession` holds the applications of the last scan for both engine services. `EngineSeams` holds the parts of the uninstall service that reach the system outside the uninstall task: restore points, external commands, the process list, the stop of a program and the start with administrator rights. `IApplicationTools` and its two implementations: `EngineApplicationTools` writes the export and starts the file manager and Registry Editor, `FakeApplicationTools` records the requests and does nothing. `SafeLauncher` checks a folder and a registry path before anything starts. `ToolSeams` holds the file write and the two starts. `ISettingsStore` and its two implementations: `JsonSettingsStore` reads and writes the settings file, `InMemorySettingsStore` keeps the settings for one run. |
+| `Services` | `IApplicationSource` and its two implementations. `EngineApplicationSource` calls the engine. `FakeApplicationSource` returns a fixed list for the designer, the tests and the sample data switch. `IUninstallService` and its two implementations: `EngineUninstallService` calls the engine, `FakeUninstallService` acts out an uninstall and changes nothing. `EngineSession` holds the applications of the last scan for both engine services. `EngineSeams` holds the parts of the uninstall service that reach the system outside the uninstall task: restore points, external commands, the process list, the stop of a program and the start with administrator rights. `IApplicationTools` and its two implementations: `EngineApplicationTools` writes the export and starts the file manager and Registry Editor, `FakeApplicationTools` records the requests and does nothing. `SafeLauncher` checks a folder and a registry path before anything starts. `ToolSeams` holds the file write and the starts. `IListFilterService` and its implementation `UninstallListFilterService`: it tests applications against the filters of an uninstall list with `UninstallTools.Lists.UninstallList`, and reads and writes `.bcul` files; without a session it tests the built-in data. `IFilePicker` asks for a file: `WindowFilePicker` (in `Views`) shows the dialog of the system, `FakeFilePicker` returns a path that a test sets. `ISettingsStore` and its two implementations: `JsonSettingsStore` reads and writes the settings file, `InMemorySettingsStore` keeps the settings for one run. |
 | `ViewModels` | The logic of the window: filters, groups, selection, status texts, and the uninstall flow (`UninstallFlowViewModel`). No Avalonia types. |
-| `Views` | The XAML of the window and the code that applies the theme, the window material and the saved window size. `FractionPanel` gives a bar of the size map its length. |
+| `Views` | The XAML of the window and the code that applies the theme, the window material and the saved window size. `FractionPanel` gives a bar of the size map its length. `ColumnGrid` gives the column names and each row the columns of one layout. `ColumnChooserView` and `AdvancedFilterView` are the two dialogs of the list. |
 | `Properties` | `Strings.resx`, all texts of the user interface. |
 
-The user interface reaches the engine only through `IApplicationSource`, `IUninstallService` and `IApplicationTools`, and the settings file only through `ISettingsStore`.
+The user interface reaches the engine only through `IApplicationSource`, `IUninstallService`, `IApplicationTools` and `IListFilterService`, and the settings file only through `ISettingsStore`.
 
 ## Saved settings
 
-The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the window background, the quick filter, the "Show in list" switches, the sort order and its direction, the size map switch, the window size and the maximized state. Each change is saved at once. The window size is saved when the window closes.
+The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, the window size and the maximized state. Each change is saved at once. The window size is saved when the window closes.
 
 - A file that is missing, damaged, not readable or larger than 64 KiB gives the defaults. A value that is out of range gives the default of that value.
 - A save that fails does not stop the program. The settings then stay for this run only.
-- The file holds no search text, no uninstall option and no command. A command runs with the rights of the program, so it is never read from a file.
+- The file holds no search text, no advanced filter, no uninstall option and no command. The columns are names of columns and numbers, not a text. A command runs with the rights of the program, so it is never read from a file.
 - `--sample-data` uses `InMemorySettingsStore`: it reads and writes no file.
 - The position of the window is not saved.
 
@@ -59,6 +59,7 @@ These commands only read. They are in the command bar, in the details pane and i
 | Copy details | Copies the values of the details pane as text, one line for each value. |
 | Open install folder | Shows the install folder in File Explorer. |
 | Open registry key | Shows the uninstall registry key in Registry Editor. |
+| Open web page | Opens the web address of the application (the About URL of its registry entry) in the default browser. |
 
 Export:
 
@@ -72,7 +73,40 @@ Open:
 - The folder and the registry path come from the entry of the last scan, not from the text of the row.
 - A folder is opened only when it is a full path on a drive letter and it exists. A network path (`\\server\share`), a device path (`\\?\`), a relative path, a shell name and a text with a quote or a control character are refused. The Windows Forms window opens a network path. `explorer.exe` is started by its full path in the Windows folder, without the shell, with the folder as its one argument in quotes.
 - A registry path is opened only when it is below one of the five registry roots (`HKEY_LOCAL_MACHINE` and the others) and has at most 1024 characters. `RegistryTools.OpenRegKeyInRegedit` of the engine opens it, the code of the Windows Forms window. That code writes the path to the `LastKey` value of Registry Editor for the current user and starts `regedit.exe`. Registry Editor needs administrator rights, so the command reports an error when the program runs without them.
+- A web address is opened only when it is an absolute `http` or `https` address of at most 2048 characters with a host, with no user name or password, and with no white space, control character or quote character (`SafeLauncher.CheckUrl`). A file path, a `file:` address and each other scheme are refused. The checked address is given to the shell, which starts the default browser. The Windows Forms window gives the shell the value as it is.
 - `--sample-data` uses `FakeApplicationTools`: no file is written and no program starts. The status line says so for an export.
+
+## List view
+
+The view bar is in the list card, below the certificate chips. It has the "View" box, the "Advanced filter" button and the "List options" menu.
+
+View:
+
+- A view is a quick filter of the Windows Forms window: Default, Only basic applications, Only system components, Everything, Only started automatically, Only web browsers. "Only invalid uninstallers" is the "View invalid" command of the Windows Forms window.
+- A view sets the "Show in list" switches. The last views also add a condition, which stays while the user changes a switch. Without a condition, a change of a switch gives the view "Custom".
+- "Default" is the default of the switches of this window. It shows Microsoft applications. The default filter of the Windows Forms window hides them.
+
+Advanced filter:
+
+- The dialog edits the filters of an uninstall list (`UninstallTools.Lists.UninstallList`): a filter includes or excludes, and has conditions with a property, a comparison, a value and "Not". The engine tests the applications, so the result is that of the Windows Forms window and of the console.
+- While an advanced filter is on, it takes the place of the view and of the "Show in list" switches. A bar in the list card says so and has "Edit" and "Clear filter". The search box and the certificate chips still apply.
+- "Open list" and "Save list" of the dialog, and "Open uninstall list" of the menu, read and write a `.bcul` file in the format of the engine. A file that is no uninstall list changes nothing, and the reason is shown. A file above 1 MB is not read.
+- The read of a list file and the test of the applications run on a background thread, so the window takes input during a long test. A newer filter stops the test of an older filter. The list keeps its content until the result is there.
+- A regular expression has a time limit of 250 ms for each value, and runs without backtracking where the pattern permits it. A test that reaches the limit counts as no match. After two such tests the condition is not tested again in that run. The bar, the status text and the dialog then name the filter.
+- The advanced filter is not kept between runs. The `Enabled` value of a filter or a condition has no control; a value from a file is kept.
+
+Columns:
+
+- "Columns" of the menu opens a dialog with each column: show or hide, move up or down, and the width (48 to 800, in steps of 4). The name always shows and takes the free width. "Default columns" puts the six default columns back.
+- The list has 20 columns: the six default columns and uninstaller, architecture, startup, install location, install source, uninstall command, quiet uninstall command, registry key, website, system component, integrity, protected, product code and custom note. Only the six default columns sort the list.
+- A window that is too narrow hides columns from the end of the order. The name, the certificate and the size stay.
+- The custom note is read from the notes of the Windows Forms application (`CustomNotesManager`). This window does not write a note.
+
+Options:
+
+- "Double click on a row" (settings pane): show the details, uninstall, or do nothing. Enter on a row does the same. "Show the details" moves the focus to the details pane. "Uninstall" opens the confirmation of the uninstall flow and starts nothing; a row that is not checked becomes the only checked row first. The other two actions keep the marks.
+- "Check boxes" (menu): without check boxes the selected rows are the marked applications. Ctrl and Shift select more than one row. A row that a filter hides loses its mark.
+- "Command bar", "Settings pane", "Status bar" (menu): each shows or hides its region. Without the command bar, its commands have the keys F5 (Reload), Ctrl+A (Select all), Ctrl+Shift+A (Select none) and Ctrl+I (Invert selection), and are in the menu of a row. The three keys that change the marks do nothing while a text box has the focus. Without the status bar, a failure shows in a message bar at the bottom of the window, and a screen reader still gets each status text.
 
 ## Size map
 
@@ -189,7 +223,7 @@ dotnet build source\BulkCrapUninstaller.sln -c Release -p:Platform=x64
 dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj -c Release
 ```
 
-The tests need no display. The view model tests use the fake source, the fake uninstall service and the settings store in memory. The window tests load the XAML on the Avalonia headless platform. The settings file tests write only below `%TEMP%\bcu-fixtures\avalonia-settings` and remove the folder afterwards.
+The tests need no display. The view model tests use the fake source, the fake uninstall service and the settings store in memory. The window tests load the XAML on the Avalonia headless platform. The settings file tests write only below `%TEMP%\bcu-fixtures\avalonia-settings` and remove the folder afterwards. The uninstall list tests write only below `%TEMP%\bcu-fixtures\avalonia-list-view` and remove the folder afterwards. No test shows a file dialog or starts a browser: `FakeFilePicker` gives the path, and the start of the browser is replaced through `ToolSeams`.
 
 The tests of `EngineUninstallService` use entries that the tests make, with uninstall commands of files that do not exist. They replace the restore points, the commands, the process list, the stop of a program and the start with administrator rights through `EngineSeams`. A test starts an uninstall task in two ways only: as a simulation of the engine, which starts no process, or with `StopStarting` set before the start, so that the engine skips every waiting entry. No test starts an uninstaller, makes a restore point, runs a command or removes a leftover.
 
@@ -207,4 +241,4 @@ The project has `IsPublishable` set to false, so `publish.bat` and the solution 
 
 ## Design
 
-`DESIGN.md` in this folder is the design specification of the window: the rules, the theme files and the checks. The Fluent 2 skill in `doc/design/skill/` holds the tokens and the style of each control; `Themes/Fluent2/` is its output for this application (light, dark and the contrast themes of Windows). `Themes/DesignTokens.axaml` holds the tokens of this application only. `Views/MainWindow.axaml` has no fixed spacing, size, radius, font size or color, and `DesignTokenTests` fails when one is added.
+`DESIGN.md` in this folder is the design specification of the window: the rules, the theme files and the checks. The Fluent 2 skill in `doc/design/skill/` holds the tokens and the style of each control; `Themes/Fluent2/` is its output for this application (light, dark and the contrast themes of Windows). `Themes/DesignTokens.axaml` holds the tokens of this application only. `Views/MainWindow.axaml` and the two dialog views have no fixed spacing, size, radius, font size or color, and `DesignTokenTests` fails when one is added.

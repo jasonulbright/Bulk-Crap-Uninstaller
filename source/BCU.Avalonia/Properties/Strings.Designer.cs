@@ -4298,5 +4298,1112 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Manual_NoName", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yes.
+        /// </summary>
+        public static string Value_Yes {
+            get {
+                return ResourceManager.GetString("Value_Yes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No.
+        /// </summary>
+        public static string Value_No {
+            get {
+                return ResourceManager.GetString("Value_No", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply.
+        /// </summary>
+        public static string Dialog_Apply {
+            get {
+                return ResourceManager.GetString("Dialog_Apply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Dialog_Cancel {
+            get {
+                return ResourceManager.GetString("Dialog_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The window is not open..
+        /// </summary>
+        public static string Picker_NoWindow {
+            get {
+                return ResourceManager.GetString("Picker_NoWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no web address..
+        /// </summary>
+        public static string Open_NoWebsite {
+            get {
+                return ResourceManager.GetString("Open_NoWebsite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The web address is not an http or https address..
+        /// </summary>
+        public static string Open_WebsiteRefused {
+            get {
+                return ResourceManager.GetString("Open_WebsiteRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The web page of {0} was opened in the browser..
+        /// </summary>
+        public static string Open_WebsiteDone {
+            get {
+                return ResourceManager.GetString("Open_WebsiteDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Good.
+        /// </summary>
+        public static string Integrity_Good {
+            get {
+                return ResourceManager.GetString("Integrity_Good", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid.
+        /// </summary>
+        public static string Integrity_Invalid {
+            get {
+                return ResourceManager.GetString("Integrity_Invalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unregistered.
+        /// </summary>
+        public static string Integrity_Unregistered {
+            get {
+                return ResourceManager.GetString("Integrity_Unregistered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid, Unregistered.
+        /// </summary>
+        public static string Integrity_InvalidUnregistered {
+            get {
+                return ResourceManager.GetString("Integrity_InvalidUnregistered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quiet uninstall command.
+        /// </summary>
+        public static string Details_QuietUninstallCommand {
+            get {
+                return ResourceManager.GetString("Details_QuietUninstallCommand", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System component.
+        /// </summary>
+        public static string Details_SystemComponent {
+            get {
+                return ResourceManager.GetString("Details_SystemComponent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Integrity.
+        /// </summary>
+        public static string Details_Integrity {
+            get {
+                return ResourceManager.GetString("Details_Integrity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protected.
+        /// </summary>
+        public static string Details_Protected {
+            get {
+                return ResourceManager.GetString("Details_Protected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Product code.
+        /// </summary>
+        public static string Details_ProductCode {
+            get {
+                return ResourceManager.GetString("Details_ProductCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Custom note.
+        /// </summary>
+        public static string Details_CustomNote {
+            get {
+                return ResourceManager.GetString("Details_CustomNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open web page.
+        /// </summary>
+        public static string Details_OpenWebsite {
+            get {
+                return ResourceManager.GetString("Details_OpenWebsite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show the web page of the application in the browser. Only an http or https address is opened..
+        /// </summary>
+        public static string Details_OpenWebsiteTooltip {
+            get {
+                return ResourceManager.GetString("Details_OpenWebsiteTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An advanced filter is on. These switches do not apply..
+        /// </summary>
+        public static string Pane_ShowInListReplaced {
+            get {
+                return ResourceManager.GetString("Pane_ShowInListReplaced", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Double click on a row.
+        /// </summary>
+        public static string DoubleClick_Label {
+            get {
+                return ResourceManager.GetString("DoubleClick_Label", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The action of a double click on a row. Enter on a row does the same..
+        /// </summary>
+        public static string DoubleClick_Tooltip {
+            get {
+                return ResourceManager.GetString("DoubleClick_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show the details.
+        /// </summary>
+        public static string DoubleClick_ShowDetails {
+            get {
+                return ResourceManager.GetString("DoubleClick_ShowDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall.
+        /// </summary>
+        public static string DoubleClick_Uninstall {
+            get {
+                return ResourceManager.GetString("DoubleClick_Uninstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do nothing.
+        /// </summary>
+        public static string DoubleClick_DoNothing {
+            get {
+                return ResourceManager.GetString("DoubleClick_DoNothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View of the list.
+        /// </summary>
+        public static string ViewBar_AccessibleName {
+            get {
+                return ResourceManager.GetString("ViewBar_AccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View.
+        /// </summary>
+        public static string View_Label {
+            get {
+                return ResourceManager.GetString("View_Label", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A view sets the switches of &quot;Show in list&quot;. Some views show only one kind of application..
+        /// </summary>
+        public static string View_Tooltip {
+            get {
+                return ResourceManager.GetString("View_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default.
+        /// </summary>
+        public static string View_Default {
+            get {
+                return ResourceManager.GetString("View_Default", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only basic applications.
+        /// </summary>
+        public static string View_BasicApplications {
+            get {
+                return ResourceManager.GetString("View_BasicApplications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only system components.
+        /// </summary>
+        public static string View_SystemComponents {
+            get {
+                return ResourceManager.GetString("View_SystemComponents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everything.
+        /// </summary>
+        public static string View_Everything {
+            get {
+                return ResourceManager.GetString("View_Everything", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only started automatically.
+        /// </summary>
+        public static string View_StartedAutomatically {
+            get {
+                return ResourceManager.GetString("View_StartedAutomatically", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only web browsers.
+        /// </summary>
+        public static string View_WebBrowsers {
+            get {
+                return ResourceManager.GetString("View_WebBrowsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only invalid uninstallers.
+        /// </summary>
+        public static string View_Invalid {
+            get {
+                return ResourceManager.GetString("View_Invalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Custom.
+        /// </summary>
+        public static string View_Custom {
+            get {
+                return ResourceManager.GetString("View_Custom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Advanced filter.
+        /// </summary>
+        public static string View_AdvancedFilter {
+            get {
+                return ResourceManager.GetString("View_AdvancedFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to List options.
+        /// </summary>
+        public static string View_Options {
+            get {
+                return ResourceManager.GetString("View_Options", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Columns....
+        /// </summary>
+        public static string View_OptionsColumns {
+            get {
+                return ResourceManager.GetString("View_OptionsColumns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Advanced filter....
+        /// </summary>
+        public static string View_OptionsAdvancedFilter {
+            get {
+                return ResourceManager.GetString("View_OptionsAdvancedFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open uninstall list....
+        /// </summary>
+        public static string View_OptionsOpenList {
+            get {
+                return ResourceManager.GetString("View_OptionsOpenList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check boxes.
+        /// </summary>
+        public static string View_OptionsCheckBoxes {
+            get {
+                return ResourceManager.GetString("View_OptionsCheckBoxes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Command bar.
+        /// </summary>
+        public static string View_OptionsToolbar {
+            get {
+                return ResourceManager.GetString("View_OptionsToolbar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Settings pane.
+        /// </summary>
+        public static string View_OptionsSettingsPane {
+            get {
+                return ResourceManager.GetString("View_OptionsSettingsPane", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Status bar.
+        /// </summary>
+        public static string View_OptionsStatusBar {
+            get {
+                return ResourceManager.GetString("View_OptionsStatusBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Columns.
+        /// </summary>
+        public static string Columns_Title {
+            get {
+                return ResourceManager.GetString("Columns_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the columns of the list, their order and their width. A narrow window hides columns from the right. The name, the certificate and the size always show..
+        /// </summary>
+        public static string Columns_Lead {
+            get {
+                return ResourceManager.GetString("Columns_Lead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Columns of the list.
+        /// </summary>
+        public static string Columns_List {
+            get {
+                return ResourceManager.GetString("Columns_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show the column {0}.
+        /// </summary>
+        public static string Columns_ShowName {
+            get {
+                return ResourceManager.GetString("Columns_ShowName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move up.
+        /// </summary>
+        public static string Columns_MoveUp {
+            get {
+                return ResourceManager.GetString("Columns_MoveUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move down.
+        /// </summary>
+        public static string Columns_MoveDown {
+            get {
+                return ResourceManager.GetString("Columns_MoveDown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move the column {0} up.
+        /// </summary>
+        public static string Columns_MoveUpName {
+            get {
+                return ResourceManager.GetString("Columns_MoveUpName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move the column {0} down.
+        /// </summary>
+        public static string Columns_MoveDownName {
+            get {
+                return ResourceManager.GetString("Columns_MoveDownName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Width.
+        /// </summary>
+        public static string Columns_Width {
+            get {
+                return ResourceManager.GetString("Columns_Width", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Width of the column {0}.
+        /// </summary>
+        public static string Columns_WidthName {
+            get {
+                return ResourceManager.GetString("Columns_WidthName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free width.
+        /// </summary>
+        public static string Columns_NameWidth {
+            get {
+                return ResourceManager.GetString("Columns_NameWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A width is a number from {0} to {1}..
+        /// </summary>
+        public static string Columns_WidthHint {
+            get {
+                return ResourceManager.GetString("Columns_WidthHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A width is not valid. Type a number from {0} to {1}..
+        /// </summary>
+        public static string Columns_WidthInvalid {
+            get {
+                return ResourceManager.GetString("Columns_WidthInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default columns.
+        /// </summary>
+        public static string Columns_Reset {
+            get {
+                return ResourceManager.GetString("Columns_Reset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Put the default columns, order and widths in this dialog..
+        /// </summary>
+        public static string Columns_ResetTooltip {
+            get {
+                return ResourceManager.GetString("Columns_ResetTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Advanced filter.
+        /// </summary>
+        public static string Filter_Title {
+            get {
+                return ResourceManager.GetString("Filter_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The list shows an application that an include filter matches and no exclude filter matches. A filter matches when each of its conditions matches. The filters take the place of the view and of the switches of &quot;Show in list&quot;..
+        /// </summary>
+        public static string Filter_Lead {
+            get {
+                return ResourceManager.GetString("Filter_Lead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All properties.
+        /// </summary>
+        public static string Filter_AllProperties {
+            get {
+                return ResourceManager.GetString("Filter_AllProperties", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text to compare.
+        /// </summary>
+        public static string Filter_ValueWatermark {
+            get {
+                return ResourceManager.GetString("Filter_ValueWatermark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Filter {0}.
+        /// </summary>
+        public static string Filter_GroupName {
+            get {
+                return ResourceManager.GetString("Filter_GroupName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall list.
+        /// </summary>
+        public static string Filter_FileKind {
+            get {
+                return ResourceManager.GetString("Filter_FileKind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UninstallList.
+        /// </summary>
+        public static string Filter_FileName {
+            get {
+                return ResourceManager.GetString("Filter_FileName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contains.
+        /// </summary>
+        public static string Filter_Contains {
+            get {
+                return ResourceManager.GetString("Filter_Contains", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Equals.
+        /// </summary>
+        public static string Filter_Equals {
+            get {
+                return ResourceManager.GetString("Filter_Equals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contains any word.
+        /// </summary>
+        public static string Filter_Any {
+            get {
+                return ResourceManager.GetString("Filter_Any", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Starts with.
+        /// </summary>
+        public static string Filter_StartsWith {
+            get {
+                return ResourceManager.GetString("Filter_StartsWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ends with.
+        /// </summary>
+        public static string Filter_EndsWith {
+            get {
+                return ResourceManager.GetString("Filter_EndsWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Matches the regular expression.
+        /// </summary>
+        public static string Filter_Regex {
+            get {
+                return ResourceManager.GetString("Filter_Regex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Greater than.
+        /// </summary>
+        public static string Filter_GreaterThan {
+            get {
+                return ResourceManager.GetString("Filter_GreaterThan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Less than.
+        /// </summary>
+        public static string Filter_LessThan {
+            get {
+                return ResourceManager.GetString("Filter_LessThan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Include.
+        /// </summary>
+        public static string Filter_Include {
+            get {
+                return ResourceManager.GetString("Filter_Include", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Exclude.
+        /// </summary>
+        public static string Filter_Exclude {
+            get {
+                return ResourceManager.GetString("Filter_Exclude", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Filter {0}.
+        /// </summary>
+        public static string Filter_NewName {
+            get {
+                return ResourceManager.GetString("Filter_NewName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no filter. Add a filter or open an uninstall list..
+        /// </summary>
+        public static string Filter_None {
+            get {
+                return ResourceManager.GetString("Filter_None", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Filters.
+        /// </summary>
+        public static string Filter_List {
+            get {
+                return ResourceManager.GetString("Filter_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Conditions.
+        /// </summary>
+        public static string Filter_Conditions {
+            get {
+                return ResourceManager.GetString("Filter_Conditions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add filter.
+        /// </summary>
+        public static string Filter_AddFilter {
+            get {
+                return ResourceManager.GetString("Filter_AddFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add condition.
+        /// </summary>
+        public static string Filter_AddCondition {
+            get {
+                return ResourceManager.GetString("Filter_AddCondition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove the filter.
+        /// </summary>
+        public static string Filter_RemoveFilter {
+            get {
+                return ResourceManager.GetString("Filter_RemoveFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove the condition.
+        /// </summary>
+        public static string Filter_RemoveCondition {
+            get {
+                return ResourceManager.GetString("Filter_RemoveCondition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open list....
+        /// </summary>
+        public static string Filter_OpenList {
+            get {
+                return ResourceManager.GetString("Filter_OpenList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Put the filters of an uninstall list file (.bcul) in this dialog..
+        /// </summary>
+        public static string Filter_OpenListTooltip {
+            get {
+                return ResourceManager.GetString("Filter_OpenListTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save list....
+        /// </summary>
+        public static string Filter_SaveList {
+            get {
+                return ResourceManager.GetString("Filter_SaveList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Write the filters of this dialog to an uninstall list file (.bcul)..
+        /// </summary>
+        public static string Filter_SaveListTooltip {
+            get {
+                return ResourceManager.GetString("Filter_SaveListTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string Filter_NameLabel {
+            get {
+                return ResourceManager.GetString("Filter_NameLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kind.
+        /// </summary>
+        public static string Filter_KindLabel {
+            get {
+                return ResourceManager.GetString("Filter_KindLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An include filter shows the applications that it matches. An exclude filter takes them out of the list..
+        /// </summary>
+        public static string Filter_KindTooltip {
+            get {
+                return ResourceManager.GetString("Filter_KindTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Property.
+        /// </summary>
+        public static string Filter_PropertyLabel {
+            get {
+                return ResourceManager.GetString("Filter_PropertyLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Comparison.
+        /// </summary>
+        public static string Filter_ComparisonLabel {
+            get {
+                return ResourceManager.GetString("Filter_ComparisonLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Value.
+        /// </summary>
+        public static string Filter_TextLabel {
+            get {
+                return ResourceManager.GetString("Filter_TextLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not.
+        /// </summary>
+        public static string Filter_Invert {
+            get {
+                return ResourceManager.GetString("Filter_Invert", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The condition matches when the comparison does not.
+        /// </summary>
+        public static string Filter_InvertTooltip {
+            get {
+                return ResourceManager.GetString("Filter_InvertTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear filter.
+        /// </summary>
+        public static string Filter_Clear {
+            get {
+                return ResourceManager.GetString("Filter_Clear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take the advanced filter off the list..
+        /// </summary>
+        public static string Filter_ClearTooltip {
+            get {
+                return ResourceManager.GetString("Filter_ClearTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string Filter_Edit {
+            get {
+                return ResourceManager.GetString("Filter_Edit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit the advanced filter.
+        /// </summary>
+        public static string Filter_EditName {
+            get {
+                return ResourceManager.GetString("Filter_EditName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An advanced filter is on (filters: {0}). It takes the place of the view and of &quot;Show in list&quot;..
+        /// </summary>
+        public static string Filter_ActiveText {
+            get {
+                return ResourceManager.GetString("Filter_ActiveText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The advanced filter is on: {0} filters..
+        /// </summary>
+        public static string Filter_Applied {
+            get {
+                return ResourceManager.GetString("Filter_Applied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The advanced filter is off..
+        /// </summary>
+        public static string Filter_Cleared {
+            get {
+                return ResourceManager.GetString("Filter_Cleared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open uninstall list.
+        /// </summary>
+        public static string Filter_OpenTitle {
+            get {
+                return ResourceManager.GetString("Filter_OpenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save uninstall list.
+        /// </summary>
+        public static string Filter_SaveTitle {
+            get {
+                return ResourceManager.GetString("Filter_SaveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall list {0} was opened: {1} filters..
+        /// </summary>
+        public static string Filter_Opened {
+            get {
+                return ResourceManager.GetString("Filter_Opened", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall list {0} has no filters..
+        /// </summary>
+        public static string Filter_OpenedEmpty {
+            get {
+                return ResourceManager.GetString("Filter_OpenedEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall list was not opened: {0}.
+        /// </summary>
+        public static string Filter_OpenFailed {
+            get {
+                return ResourceManager.GetString("Filter_OpenFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall list {0} was saved..
+        /// </summary>
+        public static string Filter_Saved {
+            get {
+                return ResourceManager.GetString("Filter_Saved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall list was not saved: {0}.
+        /// </summary>
+        public static string Filter_SaveFailed {
+            get {
+                return ResourceManager.GetString("Filter_SaveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The advanced filter could not be tested: {0}.
+        /// </summary>
+        public static string Filter_TestFailed {
+            get {
+                return ResourceManager.GetString("Filter_TestFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file is larger than {0} KB. An uninstall list is smaller..
+        /// </summary>
+        public static string Filter_FileTooLarge {
+            get {
+                return ResourceManager.GetString("Filter_FileTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The advanced filter tests the applications..
+        /// </summary>
+        public static string Filter_Testing {
+            get {
+                return ResourceManager.GetString("Filter_Testing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A regular expression took too long and counts as no match. Filters: {0}..
+        /// </summary>
+        public static string Filter_TimedOut {
+            get {
+                return ResourceManager.GetString("Filter_TimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Message.
+        /// </summary>
+        public static string Notice_AccessibleName {
+            get {
+                return ResourceManager.GetString("Notice_AccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close the message.
+        /// </summary>
+        public static string Notice_Dismiss {
+            get {
+                return ResourceManager.GetString("Notice_Dismiss", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reads the list of applications again..
+        /// </summary>
+        public static string Help_KeyReload {
+            get {
+                return ResourceManager.GetString("Help_KeyReload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marks all applications that the list shows. In a text box it selects the text..
+        /// </summary>
+        public static string Help_KeySelectAll {
+            get {
+                return ResourceManager.GetString("Help_KeySelectAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marks no application. It does nothing while a text box has the focus..
+        /// </summary>
+        public static string Help_KeySelectNone {
+            get {
+                return ResourceManager.GetString("Help_KeySelectNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marks the applications that have no mark, and takes the mark off the others. It does nothing while a text box has the focus..
+        /// </summary>
+        public static string Help_KeyInvert {
+            get {
+                return ResourceManager.GetString("Help_KeyInvert", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On a row of the list: the action of a double click, as the setting &quot;Double click on a row&quot; gives it..
+        /// </summary>
+        public static string Help_KeyEnter {
+            get {
+                return ResourceManager.GetString("Help_KeyEnter", resourceCulture);
+            }
+        }
     }
 }

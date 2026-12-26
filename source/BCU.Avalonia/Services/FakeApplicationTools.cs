@@ -17,6 +17,7 @@ namespace BCU.AvaloniaUI.Services
         public List<ExportRequest> Exports { get; } = new();
         public List<ApplicationInfo> OpenedFolders { get; } = new();
         public List<ApplicationInfo> OpenedRegistryKeys { get; } = new();
+        public List<ApplicationInfo> OpenedWebsites { get; } = new();
 
         /// <summary>When set, an export fails with this text.</summary>
         public string? ExportProblem { get; set; }
@@ -49,6 +50,15 @@ namespace BCU.AvaloniaUI.Services
         {
             if (!CanOpenRegistryKey(application)) return Strings.Open_NoRegistryKey;
             OpenedRegistryKeys.Add(application);
+            return OpenProblem;
+        }
+
+        public bool CanOpenWebsite(ApplicationInfo application) => SafeLauncher.CheckUrl(application?.AboutUrl, out _) != null;
+
+        public string? OpenWebsite(ApplicationInfo application)
+        {
+            if (SafeLauncher.CheckUrl(application?.AboutUrl, out var problem) == null) return problem;
+            OpenedWebsites.Add(application!);
             return OpenProblem;
         }
     }

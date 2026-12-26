@@ -1053,6 +1053,360 @@
   <data name="Process_NoteNotStopped" xml:space="preserve">
     <value>(not stopped by this program)</value>
   </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>The window is not open.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>The application has no web address.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>The web address is not an http or https address.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>The web page of {0} was opened in the browser.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Good</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Invalid</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Unregistered</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Invalid, Unregistered</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Quiet uninstall command</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>System component</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Integrity</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Protected</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Product code</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Custom note</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Open web page</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Show the web page of the application in the browser. Only an http or https address is opened.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>An advanced filter is on. These switches do not apply.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Double click on a row</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>The action of a double click on a row. Enter on a row does the same.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Show the details</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Do nothing</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>View of the list</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>A view sets the switches of "Show in list". Some views show only one kind of application.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Only basic applications</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Only system components</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Everything</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Only started automatically</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Only web browsers</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Only invalid uninstallers</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Advanced filter</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>List options</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Columns...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Advanced filter...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Open uninstall list...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Check boxes</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Command bar</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Settings pane</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Status bar</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Choose the columns of the list, their order and their width. A narrow window hides columns from the right. The name, the certificate and the size always show.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Columns of the list</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>Show the column {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>Move the column {0} up</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>Move the column {0} down</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Width of the column {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Free width</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>A width is a number from {0} to {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>A width is not valid. Type a number from {0} to {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Default columns</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Put the default columns, order and widths in this dialog.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Advanced filter</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>The list shows an application that an include filter matches and no exclude filter matches. A filter matches when each of its conditions matches. The filters take the place of the view and of the switches of "Show in list".</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>All properties</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Text to compare</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Uninstall list</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>UninstallList</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Contains</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Equals</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Contains any word</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Starts with</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Ends with</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Matches the regular expression</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Greater than</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Less than</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Include</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Exclude</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>There is no filter. Add a filter or open an uninstall list.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Conditions</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Add filter</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Add condition</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Remove the filter</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>Remove the condition</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Open list...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Put the filters of an uninstall list file (.bcul) in this dialog.</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Save list...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Write the filters of this dialog to an uninstall list file (.bcul).</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>An include filter shows the applications that it matches. An exclude filter takes them out of the list.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Comparison</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Not</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>The condition matches when the comparison does not</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Clear filter</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Take the advanced filter off the list.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Edit the advanced filter</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>An advanced filter is on (filters: {0}). It takes the place of the view and of "Show in list".</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>The advanced filter is on: {0} filters.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>The advanced filter is off.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Open uninstall list</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Save uninstall list</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>The uninstall list {0} was opened: {1} filters.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>The uninstall list {0} has no filters.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>The uninstall list was not opened: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>The uninstall list {0} was saved.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>The uninstall list was not saved: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>The advanced filter could not be tested: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>The file is larger than {0} KB. An uninstall list is smaller.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>The advanced filter tests the applications.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>A regular expression took too long and counts as no match. Filters: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Close the message</value>
+  </data>
   <data name="Command_More" xml:space="preserve">
     <value>More commands</value>
   </data>
@@ -1529,5 +1883,20 @@
   </data>
   <data name="Manual_NoName" xml:space="preserve">
     <value>an application with no name</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Reads the list of applications again.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Marks all applications that the list shows. In a text box it selects the text.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Marks no application. It does nothing while a text box has the focus.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Marks the applications that have no mark, and takes the mark off the others. It does nothing while a text box has the focus.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>On a row of the list: the action of a double click, as the setting "Double click on a row" gives it.</value>
   </data>
 </root>

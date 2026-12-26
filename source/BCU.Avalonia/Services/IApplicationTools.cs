@@ -37,5 +37,15 @@ namespace BCU.AvaloniaUI.Services
         /// <summary>Shows the uninstall registry key of the application in the registry editor of Windows.</summary>
         /// <returns>Null when the registry editor started. The reason when it did not.</returns>
         string? OpenRegistryKey(ApplicationInfo application);
+
+        /// <summary>True when the application has a web address that <see cref="OpenWebsite" /> accepts.</summary>
+        bool CanOpenWebsite(ApplicationInfo application);
+
+        /// <summary>
+        ///     Shows the web page of the application in the browser of the user. The address comes from the data
+        ///     of the application, so only an http or https address is opened.
+        /// </summary>
+        /// <returns>Null when the browser was asked to open the page. The reason when it was not.</returns>
+        string? OpenWebsite(ApplicationInfo application);
     }
 }

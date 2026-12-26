@@ -126,6 +126,19 @@ namespace BCU.AvaloniaUI.Services
             return Try(() => _seams.OpenRegistryKey(key));
         }
 
+        public bool CanOpenWebsite(ApplicationInfo application)
+        {
+            return SafeLauncher.CheckUrl(Find(application)?.AboutUrl, out _) != null;
+        }
+
+        public string? OpenWebsite(ApplicationInfo application)
+        {
+            var address = SafeLauncher.CheckUrl(Find(application)?.AboutUrl, out var problem);
+            if (address == null) return problem;
+
+            return Try(() => _seams.StartProcess(SafeLauncher.BrowserStartInfo(address)));
+        }
+
         private static string? Try(Action action)
         {
             try

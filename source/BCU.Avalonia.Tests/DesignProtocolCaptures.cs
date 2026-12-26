@@ -18,6 +18,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Services;
 using BCU.AvaloniaUI.ViewModels;
 using BCU.AvaloniaUI.Views;
@@ -56,6 +57,15 @@ namespace BCU.AvaloniaUI.Tests
                     await CaptureMain(folder!, theme, 1440, 900, 1, state);
                 foreach (var state in MainStates(full: false))
                 {
+                    await CaptureMain(folder!, theme, 1040, 560, 1, state);
+                    await CaptureMain(folder!, theme, 1440, 900, 1.5, state);
+                    await CaptureMain(folder!, theme, 1040, 560, 1.5, state);
+                }
+
+                // The view bar, the dialogs of the list and the options of the list, at each size and scale
+                foreach (var state in ListViewStates())
+                {
+                    await CaptureMain(folder!, theme, 1440, 900, 1, state);
                     await CaptureMain(folder!, theme, 1040, 560, 1, state);
                     await CaptureMain(folder!, theme, 1440, 900, 1.5, state);
                     await CaptureMain(folder!, theme, 1040, 560, 1.5, state);
@@ -180,6 +190,127 @@ namespace BCU.AvaloniaUI.Tests
             });
         }
 
+        /// <summary>The states of the view bar, of the two dialogs of the list and of the options of the list.</summary>
+        private static IEnumerable<MainState> ListViewStates()
+        {
+            yield return new MainState("view-box-open", (window, _, _) => OpenCombo(window, "QuickFilterBox"));
+            yield return new MainState("view-web-browsers", (_, viewModel, _) => viewModel.ApplyQuickFilter(QuickFilter.WebBrowsers));
+            yield return new MainState("view-options-menu", (window, _, _) =>
+            {
+                var button = window.FindControl<Button>("ViewOptionsButton")!;
+                button.Focus(NavigationMethod.Tab);
+                button.Flyout!.ShowAt(button);
+            });
+            yield return new MainState("focus-view-bar", (window, _, _) => window.FindControl<ComboBox>("QuickFilterBox")!.Focus(NavigationMethod.Tab));
+            yield return new MainState("advanced-filter-active", (_, viewModel, _) => WaitFor(viewModel.SetAdvancedFilterAsync(CaptureFilter())));
+            yield return new MainState("advanced-filter-timed-out", (_, viewModel, _) => WaitFor(viewModel.SetAdvancedFilterAsync(new FilterListModel
+            {
+                Rules = new[]
+                {
+                    new FilterRuleModel
+                    {
+                        Name = "Slow rule",
+                        Conditions = new[]
+                        {
+                            new FilterConditionModel
+                            {
+                                Text = "^(?=.)(.+)+(?<=!!)!$", Comparison = FilterComparison.Regex,
+                                Property = nameof(UninstallTools.ApplicationUninstallerEntry.DisplayName)
+                            }
+                        }
+                    }
+                }
+            })));
+            yield return new MainState("status-bar-hidden-failure", (_, viewModel, _) =>
+            {
+                viewModel.ShowStatusBar = false;
+                WaitFor(viewModel.OpenUninstallListAsync());
+            });
+            yield return new MainState("toolbar-hidden-row-menu", (window, viewModel, _) =>
+            {
+                viewModel.ShowToolbar = false;
+                SelectLongRow(viewModel);
+                Dispatcher.UIThread.RunJobs();
+                window.FindControl<ContextMenu>("RowMenu")!.Open(window.FindControl<ListBox>("ProgramList")!);
+            });
+            yield return new MainState("columns-of-the-user", (_, viewModel, _) => viewModel.SetColumns(ListColumns.Normalize(new[]
+            {
+                new ColumnState(ListColumn.Name, true, 0),
+                new ColumnState(ListColumn.Publisher, true, 160),
+                new ColumnState(ListColumn.Integrity, true, 144),
+                new ColumnState(ListColumn.Kind, true, 160),
+                new ColumnState(ListColumn.Size, true, 72),
+                new ColumnState(ListColumn.ProductCode, true, 296)
+            })));
+            yield return new MainState("no-check-boxes", (window, viewModel, _) =>
+            {
+                viewModel.ShowCheckBoxes = false;
+                Dispatcher.UIThread.RunJobs();
+                var list = window.FindControl<ListBox>("ProgramList")!;
+                foreach (var row in viewModel.VisibleRows.Take(4).Where((_, i) => i != 1))
+                {
+                    for (var i = 0; i < viewModel.Entries.Count; i++)
+                    {
+                        if (ReferenceEquals(viewModel.Entries[i], row)) list.Selection.Select(i);
+                    }
+                }
+            });
+            yield return new MainState("regions-hidden", (_, viewModel, _) =>
+            {
+                viewModel.ShowToolbar = false;
+                viewModel.ShowSettingsPane = false;
+                viewModel.ShowStatusBar = false;
+            });
+            yield return new MainState("details-more-values", (window, viewModel, _) =>
+            {
+                viewModel.SelectedEntry = viewModel.VisibleRows.First(x => x.Info.ProductCode.Length > 0 && x.Info.CustomNote.Length > 0);
+                Dispatcher.UIThread.RunJobs();
+                var details = window.FindControl<ScrollViewer>("DetailsView")!;
+                details.Offset = new Vector(0, details.Extent.Height);
+            });
+            yield return new MainState("dialog-columns", (_, viewModel, _) => viewModel.OpenColumnsCommand.Execute(null));
+            yield return new MainState("dialog-columns-width-not-valid", (_, viewModel, _) =>
+            {
+                viewModel.OpenColumnsCommand.Execute(null);
+                var dialog = (ColumnChooserViewModel)viewModel.ActiveDialog!;
+                dialog.Items.Single(x => x.Column == ListColumn.Kind).IsVisible = true;
+                dialog.Items.Single(x => x.Column == ListColumn.Publisher).WidthText = "wide";
+            });
+            yield return new MainState("dialog-filter-empty", (_, viewModel, _) => viewModel.OpenAdvancedFilterCommand.Execute(null));
+            yield return new MainState("dialog-filter-rules", (_, viewModel, _) =>
+            {
+                WaitFor(viewModel.SetAdvancedFilterAsync(CaptureFilter()));
+                viewModel.OpenAdvancedFilterCommand.Execute(null);
+            });
+        }
+
+        private static FilterListModel CaptureFilter()
+        {
+            return new FilterListModel
+            {
+                Rules = new[]
+                {
+                    new FilterRuleModel
+                    {
+                        Name = "Large applications of Contoso",
+                        Conditions = new[]
+                        {
+                            new FilterConditionModel { Text = "Contoso", Comparison = FilterComparison.Contains, Property = nameof(UninstallTools.ApplicationUninstallerEntry.Publisher) },
+                            new FilterConditionModel { Text = "True", Comparison = FilterComparison.Equals, Property = nameof(UninstallTools.ApplicationUninstallerEntry.SystemComponent), Invert = true }
+                        }
+                    },
+                    new FilterRuleModel
+                    {
+                        Name = "No web browsers",
+                        Exclude = true,
+                        Conditions = new[]
+                        {
+                            new FilterConditionModel { Text = "True", Comparison = FilterComparison.Equals, Property = nameof(UninstallTools.ApplicationUninstallerEntry.IsWebBrowser) }
+                        }
+                    }
+                }
+            };
+        }
         private static void SelectMsiRow(MainWindowViewModel viewModel)
         {
             viewModel.SelectedEntry = viewModel.VisibleRows.First(x => x.Info.ProductCode.Length > 0 && !x.Info.IsProtected);
@@ -221,7 +352,9 @@ namespace BCU.AvaloniaUI.Tests
                 var data = FakeApplicationSource.CreateDemoData();
                 var actions = new FakeApplicationActions { Known = data };
                 state.Actions?.Invoke(actions);
-                var viewModel = new MainWindowViewModel(source, service, null, new FakeApplicationTools(), actions, new FakeWindowPicker());
+                // The file of the picker does not exist, so the command "Open uninstall list" shows its failure
+                var viewModel = new MainWindowViewModel(source, service, null, new FakeApplicationTools(), actions, new FakeWindowPicker(),
+                    new UninstallListFilterService(), new FakeFilePicker { OpenPath = @"C:\Lists\not-there.bcul" });
                 var load = viewModel.ReloadAsync();
                 if (!state.Loading) load.GetAwaiter().GetResult();
                 var window = new MainWindow { DataContext = viewModel, Width = width * scale, Height = height * scale };
