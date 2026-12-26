@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Na vrstici seznama: dejanje dvoklika, kot ga določa nastavitev »Dvoklik na vrstico«.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, navpični drsnik</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, vodoravni drsnik</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Zapri {0}</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Podrobnosti aplikacije</value>
+  </data>
 </root>

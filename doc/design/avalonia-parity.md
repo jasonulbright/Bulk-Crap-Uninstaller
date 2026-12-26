@@ -261,6 +261,12 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 
 Engine code that moved out of the Windows Forms project for these features, with no change of the Windows Forms window: `UninstallTools.ApplicationLookup`, `UninstallTools.Uninstaller.SingleEntryActions`, `UninstallTools.UninstallScriptExport`, `UninstallTools.AppPropertiesGatherer`, `UninstallTools.CertificateProperties`.
 
+## Open observations of the interactive check
+
+| Id | Observation | Status |
+|---|---|---|
+| O4 | In one interactive check of the demo window (2026-12-26), one UI Automation `InvokePattern.Invoke()` on `UninstallButton` did not return for 60 seconds. The dialog was open, the UI thread answered `WM_NULL` in 0.17 ms and the process had `Responding` = True. Seven repeats of the same and similar sequences returned in 4 to 6 ms. It did not reproduce, and the client of the check (a PowerShell UI Automation client) can be the cause. | Open. Not reproduced in 7 tries. Look again if it shows with a second client. |
+
 ## Cheapest missing features that only read
 
 These need no change of the computer and no new engine code. They are the next candidates.

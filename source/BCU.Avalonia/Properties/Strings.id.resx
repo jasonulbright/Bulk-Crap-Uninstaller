@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Pada baris daftar: tindakan klik ganda, seperti yang ditentukan pengaturan “Klik ganda pada baris”.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>Bilah gulir vertikal {0}</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>Bilah gulir horizontal {0}</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Tutup {0}</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Detail aplikasi</value>
+  </data>
 </root>

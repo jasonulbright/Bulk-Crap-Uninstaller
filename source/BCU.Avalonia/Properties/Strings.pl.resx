@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Na wierszu listy: działanie dwukrotnego kliknięcia, zgodnie z ustawieniem „Dwukrotne kliknięcie wiersza”.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, pionowy pasek przewijania</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, poziomy pasek przewijania</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Zamknij: {0}</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Szczegóły aplikacji</value>
+  </data>
 </root>

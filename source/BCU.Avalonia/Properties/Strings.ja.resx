@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>一覧の行で: 「行のダブルクリック」の設定が指定するダブルクリックの動作を実行します。</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}の垂直スクロール バー</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}の水平スクロール バー</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>{0}を閉じる</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>アプリケーションの詳細</value>
+  </data>
 </root>

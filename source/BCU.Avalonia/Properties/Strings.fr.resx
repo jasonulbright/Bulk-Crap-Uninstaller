@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Sur une ligne de la liste : l'action d'un double-clic, comme le définit le paramètre « Double-clic sur une ligne ».</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, barre de défilement verticale</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, barre de défilement horizontale</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Fermer {0}</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Détails de l’application</value>
+  </data>
 </root>

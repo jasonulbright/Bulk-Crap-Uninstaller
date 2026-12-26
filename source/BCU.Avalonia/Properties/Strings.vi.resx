@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Trên một hàng của danh sách: hành động của nhấp đúp, theo cài đặt “Nhấp đúp vào hàng”.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>Thanh cuộn dọc {0}</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>Thanh cuộn ngang {0}</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Đóng {0}</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Chi tiết ứng dụng</value>
+  </data>
 </root>

@@ -5423,5 +5423,41 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Help_KeyEnter", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} vertical scroll bar.
+        /// </summary>
+        public static string ScrollBar_Vertical {
+            get {
+                return ResourceManager.GetString("ScrollBar_Vertical", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} horizontal scroll bar.
+        /// </summary>
+        public static string ScrollBar_Horizontal {
+            get {
+                return ResourceManager.GetString("ScrollBar_Horizontal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close {0}.
+        /// </summary>
+        public static string Dialog_CloseNamed {
+            get {
+                return ResourceManager.GetString("Dialog_CloseNamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Application details.
+        /// </summary>
+        public static string Details_ScrollName {
+            get {
+                return ResourceManager.GetString("Details_ScrollName", resourceCulture);
+            }
+        }
     }
 }

@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Auf einer Zeile der Liste: die Aktion eines Doppelklicks, wie die Einstellung „Doppelklick auf eine Zeile“ sie festlegt.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, vertikale Bildlaufleiste</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, horizontale Bildlaufleiste</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>{0} schließen</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Details der Anwendung</value>
+  </data>
 </root>

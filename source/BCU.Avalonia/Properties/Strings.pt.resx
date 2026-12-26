@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Numa linha da lista: a ação de um duplo clique, como a opção “Duplo clique numa linha” define.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, barra de deslocamento vertical</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, barra de deslocamento horizontal</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Fechar {0}</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Detalhes da aplicação</value>
+  </data>
 </root>

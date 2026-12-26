@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Op een rij van de lijst: de actie van een dubbelklik, zoals de instelling "Dubbelklik op een rij" die geeft.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, verticale schuifbalk</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, horizontale schuifbalk</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>{0} sluiten</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Details van de toepassing</value>
+  </data>
 </root>

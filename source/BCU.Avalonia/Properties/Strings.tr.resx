@@ -1911,4 +1911,16 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Listede bir satırda: "Satıra çift tıklama" ayarının verdiği çift tıklama eylemi.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, dikey kaydırma çubuğu</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, yatay kaydırma çubuğu</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>{0} öğesini kapat</value>
+  </data>
+  <data name="Details_ScrollName" xml:space="preserve">
+    <value>Uygulama ayrıntıları</value>
+  </data>
 </root>
