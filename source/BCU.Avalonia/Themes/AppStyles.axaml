@@ -1,10 +1,17 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:BCU.AvaloniaUI.Properties">
   <!--
     The styles that only this application has. They come after Themes/Fluent2/Fluent2.axaml, so a style here wins
     over a style there. Each control style (button, switch, list, menu and the others) is in Themes/Fluent2.
     A style here places an element or draws an element that Fluent 2 does not have. See DESIGN.md.
   -->
+
+  <!-- The state text of a switch, in the language of the window. -->
+  <Style Selector="ToggleSwitch">
+    <Setter Property="OnContent" Value="{x:Static p:Strings.Switch_On}" />
+    <Setter Property="OffContent" Value="{x:Static p:Strings.Switch_Off}" />
+  </Style>
 
   <!-- A cell of a row of the list: one line that ends with an ellipsis. -->
   <Style Selector="TextBlock.cell">

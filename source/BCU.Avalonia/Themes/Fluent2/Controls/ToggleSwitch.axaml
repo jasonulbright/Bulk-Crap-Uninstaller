@@ -7,17 +7,17 @@
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <!-- The label is a separate TextBlock. The switch has no "On" and "Off" text. -->
-    <Setter Property="OnContent" Value="{x:Null}" />
-    <Setter Property="OffContent" Value="{x:Null}" />
-    <!-- The template keeps a column of 12 px after the track. The margin removes it. -->
-    <Setter Property="Margin" Value="0,0,-12,0" />
-    <!-- The focus outline goes around the track (40 x 20), with the radius of a pill. -->
+    <!--
+      The label is a separate TextBlock. The switch shows the state as a text next to the track ("On" and "Off", as
+      Windows 11 does). The text comes from OnContent and OffContent: the application sets them from its strings
+      (AppStyles.axaml), the Fluent theme has the English words.
+    -->
+    <!-- The focus outline goes around the switch: the track and its state text. -->
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
-        <Border AdornerLayer.IsClipEnabled="False" Margin="-3,0,9,0" BorderThickness="2" CornerRadius="13"
+        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="19"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-          <Border BorderThickness="1" CornerRadius="11"
+          <Border BorderThickness="1" CornerRadius="17"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}" />
         </Border>
       </FocusAdornerTemplate>
@@ -107,10 +107,5 @@
     <Setter Property="Fill" Value="{DynamicResource TextOnAccentFillColorDisabledBrush}" />
     <Setter Property="Width" Value="12" />
     <Setter Property="Height" Value="12" />
-  </Style>
-
-  <!-- A switch that shows "On" and "Off": set OnContent and OffContent in the view. -->
-  <Style Selector="ToggleSwitch.stateText">
-    <Setter Property="Margin" Value="0" />
   </Style>
 </Styles>

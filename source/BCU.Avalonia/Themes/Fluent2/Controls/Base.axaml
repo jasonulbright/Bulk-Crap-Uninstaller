@@ -78,6 +78,14 @@
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     <Setter Property="TextWrapping" Value="NoWrap" />
   </Style>
+  <!--
+    A label of a setting row that has a switch with its state text: it takes the width that is left and may use
+    two lines, then ends with an ellipsis. The tooltip gives the whole text.
+  -->
+  <Style Selector="TextBlock.label.wrap">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="MaxLines" Value="2" />
+  </Style>
   <Style Selector="TextBlock.label:disabled">
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
   </Style>
