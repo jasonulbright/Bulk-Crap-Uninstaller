@@ -46,7 +46,10 @@ namespace BCU.AvaloniaUI
             // was left running after a cancel is a process of its own and goes on.
             // An uninstall or a removal that is still in progress is not cut off: the process waits for it. The
             // window does not close while one runs, so this wait is the last protection if work starts anyway.
-            while (WorkRunning?.Invoke() == true) System.Threading.Thread.Sleep(250);
+            // The wait follows the task of the uninstall service. A flag of the window that stays set with no task
+            // does not hold the process. The cap is long, and an end by the cap is written to the trace output.
+            Services.ExitWait.Wait(WorkRunning, Services.ExitWait.DefaultCap, Services.ExitWait.DefaultPoll, null,
+                line => { System.Diagnostics.Trace.TraceError(line); Console.Error.WriteLine(line); });
 
             Environment.Exit(exitCode);
             return exitCode;

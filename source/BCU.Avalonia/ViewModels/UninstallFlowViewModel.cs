@@ -491,6 +491,33 @@ namespace BCU.AvaloniaUI.ViewModels
         /// </summary>
         public void BeginShutdown() => _isShuttingDown = true;
 
+        /// <summary>The request to close was cancelled, for example at a confirmation: the flow may start a run again.</summary>
+        public void EndShutdown() => _isShuttingDown = false;
+
+        /// <summary>True between <see cref="BeginShutdown" /> and <see cref="EndShutdown" />.</summary>
+        public bool IsShuttingDown => _isShuttingDown;
+
+        private int _serviceTasksRunning;
+
+        /// <summary>
+        ///     True while a run of the uninstall service or a removal of leftovers has not returned. This is the real
+        ///     state of the worker. <see cref="IsBusy" /> is the step of the window and can stay set with no task.
+        /// </summary>
+        public bool IsServiceWorkRunning => System.Threading.Volatile.Read(ref _serviceTasksRunning) > 0;
+
+        private async Task<T> TrackServiceTask<T>(Func<Task<T>> start)
+        {
+            System.Threading.Interlocked.Increment(ref _serviceTasksRunning);
+            try
+            {
+                return await start();
+            }
+            finally
+            {
+                System.Threading.Interlocked.Decrement(ref _serviceTasksRunning);
+            }
+        }
+
         /// <summary>A real run or a real removal is prepared. A simulation and a preview stop no program.</summary>
         private bool StopAllowedInStep => (_step == FlowStep.Confirm && !_simulate) ||
                                           (_step == FlowStep.Leftovers && !_isLeftoverPreview);
@@ -1015,7 +1042,7 @@ namespace BCU.AvaloniaUI.ViewModels
             IsStoppingProcesses = true;
             try
             {
-                results = await _service!.StopProcessesAsync(targets, CancellationToken.None);
+                results = await TrackServiceTask(() => _service!.StopProcessesAsync(targets, CancellationToken.None));
                 remaining = await FindProcessesOfStepAsync(step);
             }
             catch (Exception ex)
@@ -1099,7 +1126,7 @@ namespace BCU.AvaloniaUI.ViewModels
                     ApplyStatuses(statuses);
                     ProgressText = RunProgress();
                 });
-                var result = await _service!.RunAsync(plan, progress, cancellation.Token);
+                var result = await TrackServiceTask(() => _service!.RunAsync(plan, progress, cancellation.Token));
 
                 _runResult = result;
                 RunNotes = result.Notes;
@@ -1334,7 +1361,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
             try
             {
-                var result = await _service!.RemoveLeftoversAsync(scan, selected, cancellation.Token);
+                var result = await TrackServiceTask(() => _service!.RemoveLeftoversAsync(scan, selected, cancellation.Token));
                 LeftoverResults = result.Items.Select(x => new LeftoverResultRowViewModel(x)).ToList();
                 ProgressText = string.Format(CultureInfo.CurrentCulture, Strings.LeftoverResults_Summary,
                     Count(result, LeftoverOutcome.Deleted), Count(result, LeftoverOutcome.Failed),
