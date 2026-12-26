@@ -198,7 +198,7 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Window size and state | Done. The position is not saved. | `ISettingsStore` |
 | Theme | Done. | none |
 | List filters and sort order | Done. | `ISettingsStore` |
-| Language | Done with machine translation. 23 languages, the language of Windows or `--culture`, right to left for Arabic. No native speaker has reviewed the texts; native review is welcome. A reused community text where the Windows Forms window had the same phrase. See `source/BCU.Avalonia/README.md`, "Languages". No setting in the window. | `Strings.<language>.resx` files, `Localisable.<language>.resx` |
+| Language | Done with machine translation. 23 languages, the language of Windows or `--culture`, right to left for Arabic. No native speaker has reviewed the texts; native review is welcome. A back-translation audit of the 23 files is in the section "Language audit" below. A reused community text where the Windows Forms window had the same phrase. See `source/BCU.Avalonia/README.md`, "Languages". No setting in the window. | `Strings.<language>.resx` files, `Localisable.<language>.resx` |
 | Messages: restore points, remove leftovers, loud uninstallers (ask, always, never) | Missing. The flow asks each time with its own steps. | `MessagesRestorePoints`, `MessagesRemoveJunk`, `MessagesAskRemoveLoudItems` |
 | Uninstallation tab | Missing. See "Uninstall flow". | |
 | Application detection: scan registry, drives, predefined; Steam, Oculus, Chocolatey, Scoop, winget, Store apps, Windows features, Windows updates | Missing. The engine defaults apply. | `UninstallToolsGlobalConfig` scan values, `Sources` of the console |
@@ -208,6 +208,39 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Miscellaneous: update check, statistics, ratings, search engine, colorblind mode, DPI | Missing. The update check, the statistics and the ratings contact a server and are not planned. | Windows Forms project code |
 | Reset settings | Missing. | `ISettingsStore` |
 | Setup wizard on the first start | Missing. | none |
+
+### Language audit (back-translation)
+
+No native speaker was available, so each satellite `Strings.<language>.resx` got an independent back-translation audit. For each language, every text that is not a reused community text and not identical to English was translated back to English from the translated text alone (without the English text), and then compared with `Strings.resx`. The groups about Uninstall, Remove, Delete, Leftovers, Protected, Skipped, Stop, Cancel, Keep, the confirmation texts, the simulation, the restore point and the certificate texts were checked first in each language. A key is ok (same meaning), minor (wording differs, meaning the same), wrong (the meaning differs: negation, object, a milder or stronger destructive verb, Cancel and Close, Delete and Remove, Protected and Skipped, unit, or a placeholder in the wrong role) or awkward (ungrammatical or unnatural). Each wrong and awkward text was fixed in the satellite file; placeholders, access keys, key names and product names were kept. The audit was done by language-model readers, one for each language, with the same method. It is not a native review. The language files keep the machine translation note.
+
+| Language | Audited | ok | minor | wrong (fixed) | awkward (fixed) | Unsure keys for native review |
+|---|---|---|---|---|---|---|
+| ar | 557 | 545 | 10 | 0 | 2 | `Restart_Cancelled`, `Confirm_SimulateHint`, `Run_Cancel`, `Leftovers_SelectGood`, `Script_Done`, `Leftovers_Delete` |
+| cs | 561 | 485 | 75 | 0 | 1 | `Details_Startup`, `Details_StartupCount`, `Filter_Invert`, `Filter_Clear` |
+| de | 558 | 513 | 38 | 0 | 7 | `Chip_Verified / Certificate_Verified`, `Plan_WillRun / Confirm_Intro`, `Reason_OwnProgram`, `Leftovers_* (Programmreste / Zuverlässigkeit)`, `Toggle_ShowTweaks` |
+| el | 558 | 526 | 27 | 0 | 5 | `Column_Installed`, `Filter_Invert`, `Toggle_ShowTweaks`, `Toggle_HideMicrosoft`, `Command_Reload`, `Certificate_NoCertificate`, `Results_Summary`, `Command_About` |
+| es | 562 | 532 | 27 | 0 | 3 | `Toggle_ShowTweaks`, `Engine_FolderNoFullPath`, `Certificate_CheckFailed`, `Method_Loud` |
+| fr | 556 | 523 | 33 | 0 | 0 | `Help_KeySelectNone`, `Details_ScrollName`, `Command_InvertSelection`, `Outcome_Skipped`, `LeftoverOutcome_AlreadyRemoved` |
+| hu | 562 | 505 | 35 | 3 | 19 | `Filter_Include`, `Filter_Lead`, `Command_SelectNone`, `Leftovers_SelectNone`, `Confirm_Start`, `Confirm_SimulateHint`, `Msi_TitleInstall`, `Certificate_CheckFailed`, `Details_Startup`, `Toggle_ShowUnregistered` |
+| id | 555 | 495 | 51 | 4 | 5 | `Details_Startup`, `Details_StartupCount`, `Leftovers_KeepAll`, `Restart_Cancelled`, `Filter_Clear`, `Confidence_Questionable` |
+| it | 564 | 500 | 57 | 2 | 5 | `Certificate_NoCertificate`, `Chip_CheckFailed`, `Chip_StoreApps`, `Certificate_StoreApp`, `Confidence_VeryGood`, `Confidence_Bad`, `Leftovers_ConfirmLow`, `Command_ExportStoreScript`, `Filter_Clear`, `Details_InstallLocation` |
+| ja | 557 | 517 | 31 | 7 | 2 | `Method_Loud`, `Outcome_StillRunning`, `Results_StillRunning`, `Command_UninstallQuietly`, `Details_UninstallSelected`, `Command_FindByWindow` |
+| ko | 558 | 519 | 31 | 0 | 8 | `Plan_WillRun`, `Method_Loud`, `Filter_Include`, `Toggle_ShowTweaks`, `Confirm_ProcessHintStop`, `Stop_LoadsFileOnly`, `Leftovers_ConfirmLow`, `Certificate_CheckFailed` |
+| nl | 557 | 517 | 33 | 5 | 2 | `Method_FolderDelete`, `Filter_Lead`, `Outcome_Protected`, `Plan_WillRun`, `Reason_OwnProgram`, `Filter_FileName` |
+| pl | 563 | 523 | 36 | 1 | 3 | `Certificate_Verified`, `Certificate_Unverified`, `Chip_Verified`, `Chip_Unverified`, `Chip_Unregistered`, `Certificate_Unregistered`, `Toggle_ShowTweaks`, `Filter_Include` |
+| pt-BR | 564 | 547 | 12 | 5 | 0 | `Certificate_Unverified`, `Chip_Unverified`, `Certificate_CheckFailed`, `Filter_Exclude` |
+| pt | 564 | 528 | 30 | 5 | 1 | `Certificate_Verified`, `Certificate_Unverified`, `Certificate_CheckFailed`, `Leftovers_*`, `Theme_System`, `Confirm_Simulate` |
+| ru | 569 | 498 | 68 | 1 | 2 | `Command_Uninstall`, `Details_UninstallSelected`, `Details_UninstallCount`, `DoubleClick_Uninstall`, `Command_MsiUninstall`, `Command_ManualUninstall`, `Certificate_Issuer`, `Certificate_NoCertificate`, `Open_RegistryKeyRefused`, `Command_ExportStoreScript` |
+| sl | 564 | 538 | 21 | 2 | 3 | `Command_Uninstall`, `View_OptionsToolbar`, `Help_KeyRegions`, `Chip_CheckFailed`, `Toggle_ShowTweaks`, `Leftovers_PreviewOnly`, `Leftovers_Intro`, `Details_InstallLocation`, `Certificate_CheckFailed` |
+| sv | 562 | 511 | 48 | 0 | 3 | `Leftovers_Delete`, `Results_List`, `Run_CancelRequested`, `Chip_CheckFailed`, `Restart_Cancelled`, `About_Authors`, `Plan_WillRun` |
+| tr | 567 | 535 | 31 | 0 | 1 | `Stop_No`, `Restart_No`, `Toggle_ShowTweaks`, `Toggle_ShowSystemComponents`, `Outcome_Protected`, `Certificate_StoreApp` |
+| uk | 564 | 458 | 94 | 1 | 11 | `Chip_CheckFailed`, `Theme_System`, `Confidence_VeryGood`, `Leftovers_ConfirmLow`, `Command_Uninstall`, `Chip_StoreApps`, `Chip_Unregistered`, `Method_Loud`, `Filter_FileName`, `Leftovers_PreviewOnly` |
+| vi | 582 | 530 | 48 | 2 | 2 | `Certificate_NoCertificate`, `Leftovers_* / tàn dư`, `LeftoverOutcome_AlreadyRemoved`, `Reason_StoreNotForThisUser` |
+| zh-Hans | 559 | 541 | 14 | 2 | 2 | `Method_Loud`, `Toggle_ShowTweaks`, `Filter_Include`, `LeftoverOutcome_AlreadyRemoved`, `LeftoverOutcome_NotReached` |
+| zh-Hant | 567 | 550 | 13 | 2 | 2 | `Confidence_Bad`, `Confidence_Questionable`, `Method_Loud`, `Filter_Include`, `LeftoverOutcome_NotReached`, `LeftoverOutcome_AlreadyRemoved`, `Pane_ShowInList` |
+| Total | 12930 | 11936 | 863 | 42 | 89 | |
+
+Counts of ok and minor depend on how strictly a reader judges synonyms; the numbers of wrong and awkward keys are the useful ones. French needed no fix. A language with 0 wrong keys is not proven correct: the audit found no meaning error that a back-translation can show. Terms that a back-translation cannot settle are in the last column. In Dutch, Swedish, Slovene, Ukrainian and Russian one verb covers Delete, Remove and Uninstall, so the distinction of the glossary cannot be kept there. The list of the 40 most important texts of each language is in [avalonia-native-review.md](avalonia-native-review.md), a ten-minute check for a volunteer.
 
 ## Help menu
 

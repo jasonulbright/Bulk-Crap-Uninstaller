@@ -1360,7 +1360,7 @@
     <value>La condizione corrisponde quando il confronto non corrisponde</value>
   </data>
   <data name="Filter_Clear" xml:space="preserve">
-    <value>Rimuovi filtro</value>
+    <value>Azzera filtro</value>
   </data>
   <data name="Filter_ClearTooltip" xml:space="preserve">
     <value>Toglie il filtro avanzato dall'elenco.</value>
@@ -1402,13 +1402,13 @@
     <value>L'elenco di disinstallazione non è stato salvato: {0}</value>
   </data>
   <data name="Filter_TestFailed" xml:space="preserve">
-    <value>Il filtro avanzato non ha potuto essere provato: {0}</value>
+    <value>Non è stato possibile provare il filtro avanzato: {0}</value>
   </data>
   <data name="Filter_FileTooLarge" xml:space="preserve">
     <value>Il file è più grande di {0} KB. Un elenco di disinstallazione è più piccolo.</value>
   </data>
   <data name="Filter_Testing" xml:space="preserve">
-    <value>Il filtro avanzato sta provando le applicazioni.</value>
+    <value>Il filtro avanzato sta controllando le applicazioni.</value>
   </data>
   <data name="Filter_TimedOut" xml:space="preserve">
     <value>Un'espressione regolare ha impiegato troppo tempo e conta come nessuna corrispondenza. Filtri: {0}.</value>
@@ -1453,10 +1453,10 @@
     <value>Disinstalla da file</value>
   </data>
   <data name="Command_ExportBatchScript" xml:space="preserve">
-    <value>Esporta script batch</value>
+    <value>Esporta script batch di disinstallazione</value>
   </data>
   <data name="Command_ExportStoreScript" xml:space="preserve">
-    <value>Script PowerShell Store</value>
+    <value>Script PowerShell di rimozione app Store</value>
   </data>
   <data name="Command_Help" xml:space="preserve">
     <value>Guida</value>
@@ -1924,7 +1924,7 @@
     <value>Dettagli dell’applicazione</value>
   </data>
   <data name="Confirm_OptionsChanged" xml:space="preserve">
-    <value>Le opzioni sono cambiate durante il controllo dei programmi. Non è stato avviato nulla. Controlla le opzioni e avvia di nuovo.</value>
+    <value>Le opzioni sono cambiate durante il controllo dei programmi. Non è stato avviato nulla. Controllare le opzioni e avviare di nuovo.</value>
   </data>
   <data name="Engine_FolderNoFullPath" xml:space="preserve">
     <value>La cartella dell'applicazione non è un percorso completo, quindi non è stata eliminata.</value>
@@ -1948,7 +1948,7 @@
     <value>Non è stato possibile leggere il contenuto della cartella dell'applicazione, quindi la cartella non è stata controllata né eliminata.</value>
   </data>
   <data name="Engine_FolderContainer" xml:space="preserve">
-    <value>La cartella contiene altre applicazioni ({0}), quindi non è stata eliminata. Elimina a mano la cartella della singola applicazione.</value>
+    <value>La cartella contiene altre applicazioni ({0}), quindi non è stata eliminata. Eliminare a mano la cartella della singola applicazione.</value>
   </data>
   <data name="Engine_ExitFileNotFound" xml:space="preserve">
     <value>Il sistema non riesce a trovare il file specificato. Indica che il file non si trova nel percorso specificato.</value>

@@ -442,7 +442,7 @@
     <value>Do uruchomienia: {0}, pominięto: {1}</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Odinstaluj: {0}</value>
+    <value>Odinstaluj ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Nie można odinstalować żadnej z zaznaczonych aplikacji.</value>
@@ -652,7 +652,7 @@
     <value>Podgląd pozostałości</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Symuluj: {0}</value>
+    <value>Symuluj ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Symulacja (próba)</value>
@@ -1363,7 +1363,7 @@
     <value>Wyczyść filtr</value>
   </data>
   <data name="Filter_ClearTooltip" xml:space="preserve">
-    <value>Zdejmij filtr zaawansowany z listy.</value>
+    <value>Usuń filtr zaawansowany z listy.</value>
   </data>
   <data name="Filter_Edit" xml:space="preserve">
     <value>Edytuj</value>
@@ -1810,7 +1810,7 @@
     <value>{0}: ścieżka nie istnieje.</value>
   </data>
   <data name="Lookup_SystemFolder" xml:space="preserve">
-    <value>{0}: dysk lub folder systemowy nie jest przeszukiwany.</value>
+    <value>{0}: nie przeszukuje się całego dysku ani folderów systemowych.</value>
   </data>
   <data name="Lookup_NothingIn" xml:space="preserve">
     <value>{0}: nie znaleziono aplikacji.</value>

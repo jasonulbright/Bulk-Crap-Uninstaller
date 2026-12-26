@@ -205,7 +205,7 @@
     <value>バージョン</value>
   </data>
   <data name="Column_Installed" xml:space="preserve">
-    <value>インストール</value>
+    <value>インストール日</value>
   </data>
   <data name="Column_Size" xml:space="preserve">
     <value>サイズ</value>
@@ -325,7 +325,7 @@
     <value>なし</value>
   </data>
   <data name="Details_UninstallSelected" xml:space="preserve">
-    <value>選択したものを削除</value>
+    <value>選択項目をアンインストール</value>
   </data>
   <data name="Details_UninstallCount" xml:space="preserve">
     <value>アンインストール ({0})</value>
@@ -1054,7 +1054,7 @@
     <value>名前、発行元、証明書、バージョンは小さい値から始まります。サイズとインストール日は大きい値から始まります。値のないアプリケーションは常に最後です。</value>
   </data>
   <data name="Stop_LoadsFileOnly" xml:space="preserve">
-    <value>このプログラムはフォルダーからファイルを読み込んだだけか、停止しないプログラムです。</value>
+    <value>このプログラムはフォルダーからファイルを読み込んだだけか、停止対象外のプログラムです。</value>
   </data>
   <data name="Stop_NoStartTime" xml:space="preserve">
     <value>プログラムの開始時刻が不明です。</value>
@@ -1444,16 +1444,16 @@
     <value>手動でアンインストール</value>
   </data>
   <data name="Command_FindByWindow" xml:space="preserve">
-    <value>ウィンドウから削除</value>
+    <value>ウィンドウからアンインストール</value>
   </data>
   <data name="Command_FindByFolder" xml:space="preserve">
-    <value>フォルダーから削除</value>
+    <value>フォルダーからアンインストール</value>
   </data>
   <data name="Command_FindByFile" xml:space="preserve">
-    <value>ファイルから削除</value>
+    <value>ファイルからアンインストール</value>
   </data>
   <data name="Command_ExportBatchScript" xml:space="preserve">
-    <value>削除バッチをエクスポート</value>
+    <value>アンインストールバッチをエクスポート</value>
   </data>
   <data name="Command_ExportStoreScript" xml:space="preserve">
     <value>Store アプリの PowerShell 削除スクリプトを作成</value>
@@ -1840,7 +1840,7 @@
     <value>{0} 件のコマンドを含むスクリプトを {1} に保存しました。</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
-    <value>削除バッチスクリプトをエクスポート</value>
+    <value>アンインストールバッチスクリプトをエクスポート</value>
   </data>
   <data name="Script_DialogTitleStore" xml:space="preserve">
     <value>PowerShell 削除スクリプトを作成</value>
@@ -1879,7 +1879,7 @@
     <value>PowerShell スクリプトには {0} 件のストアアプリの削除コマンドが入ります。このプログラムはファイルを書き込みますが、実行しません。</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>{0} 件のコマンドを含む削除バッチスクリプトを保存 (このプログラムは実行しません)</value>
+    <value>{0} 件のコマンドを含むアンインストールバッチスクリプトを保存 (このプログラムは実行しません)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
     <value>{0} 件のコマンドを含む PowerShell 削除スクリプトを保存 (このプログラムは実行しません)</value>

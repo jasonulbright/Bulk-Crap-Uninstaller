@@ -442,7 +442,7 @@
     <value>{0} fut, {1} kimarad</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>{0} eltávolítása</value>
+    <value>Eltávolítás ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Egyik kijelölt alkalmazás sem távolítható el.</value>
@@ -568,7 +568,7 @@
     <value>Csak a Nagyon jó kijelölése</value>
   </data>
   <data name="Leftovers_SelectNone" xml:space="preserve">
-    <value>Kijelölés törlése</value>
+    <value>Kijelölés megszüntetése</value>
   </data>
   <data name="Leftovers_Delete" xml:space="preserve">
     <value>{0} kijelölt törlése</value>
@@ -628,16 +628,16 @@
     <value>Már eltávolítva</value>
   </data>
   <data name="LeftoverOutcome_NotReached" xml:space="preserve">
-    <value>Nem érte el</value>
+    <value>Nem került sorra</value>
   </data>
   <data name="LeftoverResults_List" xml:space="preserve">
     <value>Az egyes maradványok eredménye</value>
   </data>
   <data name="LeftoverResults_Summary" xml:space="preserve">
-    <value>Törölve: {0}, sikertelen: {1}, védett: {2}, már eltávolítva: {3}, nem érte el: {4}</value>
+    <value>Törölve: {0}, sikertelen: {1}, védett: {2}, már eltávolítva: {3}, nem került sorra: {4}</value>
   </data>
   <data name="LeftoverResults_Cancelled" xml:space="preserve">
-    <value>A törlés megszakadt. A nem elért elemek még megvannak.</value>
+    <value>A törlés megszakadt. A sorra nem került elemek még megvannak.</value>
   </data>
   <data name="LeftoverResults_Backup" xml:space="preserve">
     <value>A törölt beállításjegyzék-elemek mentése: {0}</value>
@@ -652,13 +652,13 @@
     <value>Maradványok előnézete</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>{0} szimulálása</value>
+    <value>Szimuláció ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Szimuláció (próbafuttatás)</value>
   </data>
   <data name="Confirm_SimulateHint" xml:space="preserve">
-    <value>A futás csak színjáték. Nem indul eltávolító vagy parancs, nem készül visszaállítási pont, és semmi nem törlődik.</value>
+    <value>Csak eljátssza a futást. Nem indul eltávolító vagy parancs, nem készül visszaállítási pont, és semmi nem törlődik.</value>
   </data>
   <data name="Confirm_SimulationOnly" xml:space="preserve">
     <value>Most csak szimuláció futhat. {0}</value>
@@ -721,7 +721,7 @@
     <value>Parancsok az eltávolítás után</value>
   </data>
   <data name="Process_Id" xml:space="preserve">
-    <value>{0}. folyamat</value>
+    <value>folyamat {0}</value>
   </data>
   <data name="Reason_StoreNotForThisUser" xml:space="preserve">
     <value>Ennek a felhasználónak nincs meg az alkalmazás. Az eltávolításhoz válassza az összes felhasználóra vonatkozó eltávolítást.</value>
@@ -853,7 +853,7 @@
     <value>Nem leállított programok</value>
   </data>
   <data name="Stop_ResultLine" xml:space="preserve">
-    <value>{0} ({1}. folyamat): {2}. {3}</value>
+    <value>{0} (folyamat {1}): {2}. {3}</value>
   </data>
   <data name="Stop_OwnProgram" xml:space="preserve">
     <value>Ez az a program, amelyet most használ.</value>
@@ -943,10 +943,10 @@
     <value>A beállításjegyzékkulcs nem a Windows beállításjegyzék gyökere alatt van, ezért nem nyílik meg.</value>
   </data>
   <data name="Open_FolderDone" xml:space="preserve">
-    <value>Megnyílt a telepítési mappa: {0}</value>
+    <value>{0} telepítési mappája megnyílt</value>
   </data>
   <data name="Open_RegistryKeyDone" xml:space="preserve">
-    <value>Megnyílt a beállításjegyzékkulcs: {0}</value>
+    <value>{0} beállításjegyzékkulcsa megnyílt</value>
   </data>
   <data name="Open_Failed" xml:space="preserve">
     <value>{0}: nem nyílt meg. {1}</value>
@@ -1252,7 +1252,7 @@
     <value>Speciális szűrő</value>
   </data>
   <data name="Filter_Lead" xml:space="preserve">
-    <value>A lista azt az alkalmazást mutatja, amelyre illik egy befoglaló szűrő, és nem illik rá kizáró szűrő. A szűrő akkor illik, ha minden feltétele illik. A szűrők helyettesítik a nézetet és a „Megjelenítés a listában” kapcsolóit.</value>
+    <value>A lista azt az alkalmazást mutatja, amelyre illik egy belefoglaló szűrő, és nem illik rá kizáró szűrő. A szűrő akkor illik, ha minden feltétele illik. A szűrők helyettesítik a nézetet és a „Megjelenítés a listában” kapcsolóit.</value>
   </data>
   <data name="Filter_AllProperties" xml:space="preserve">
     <value>Minden tulajdonság</value>
@@ -1294,7 +1294,7 @@
     <value>Kisebb mint</value>
   </data>
   <data name="Filter_Include" xml:space="preserve">
-    <value>Befoglal</value>
+    <value>Belefoglal</value>
   </data>
   <data name="Filter_Exclude" xml:space="preserve">
     <value>Kizár</value>
@@ -1318,10 +1318,10 @@
     <value>Feltétel hozzáadása</value>
   </data>
   <data name="Filter_RemoveFilter" xml:space="preserve">
-    <value>A szűrő törlése</value>
+    <value>A szűrő eltávolítása</value>
   </data>
   <data name="Filter_RemoveCondition" xml:space="preserve">
-    <value>A feltétel törlése</value>
+    <value>A feltétel eltávolítása</value>
   </data>
   <data name="Filter_OpenList" xml:space="preserve">
     <value>Lista megnyitása...</value>
@@ -1342,7 +1342,7 @@
     <value>Fajta</value>
   </data>
   <data name="Filter_KindTooltip" xml:space="preserve">
-    <value>A befoglaló szűrő megmutatja az illő alkalmazásokat. A kizáró szűrő kiveszi őket a listából.</value>
+    <value>A belefoglaló szűrő megmutatja az illő alkalmazásokat. A kizáró szűrő kiveszi őket a listából.</value>
   </data>
   <data name="Filter_PropertyLabel" xml:space="preserve">
     <value>Tulajdonság</value>
@@ -1405,7 +1405,7 @@
     <value>A speciális szűrő nem tesztelhető: {0}</value>
   </data>
   <data name="Filter_FileTooLarge" xml:space="preserve">
-    <value>A fájl nagyobb, mint {0} KB. Az eltávolítási lista kisebb.</value>
+    <value>A fájl nagyobb, mint {0} KB. Az eltávolítási lista ennél kisebb.</value>
   </data>
   <data name="Filter_Testing" xml:space="preserve">
     <value>A speciális szűrő teszteli az alkalmazásokat.</value>
@@ -1498,13 +1498,13 @@
     <value>A program fut. Ez a párbeszédablak a végére vár.</value>
   </data>
   <data name="Action_StopWaiting" xml:space="preserve">
-    <value>Várakozás vége</value>
+    <value>Várakozás abbahagyása</value>
   </data>
   <data name="Modify_NoCommand" xml:space="preserve">
     <value>Az alkalmazásnak nincs módosító parancsa.</value>
   </data>
   <data name="Modify_Title" xml:space="preserve">
-    <value>Módosítja: {0}?</value>
+    <value>{0} módosítása?</value>
   </data>
   <data name="Modify_Intro" xml:space="preserve">
     <value>Ez elindítja az alkalmazás parancsát, amely módosítja vagy javítja azt. A program megvárja a parancs végét, majd újra beolvassa a listát.</value>
@@ -1516,19 +1516,19 @@
     <value>Az alkalmazásnak nincs Windows Installer termékkódja.</value>
   </data>
   <data name="Msi_TitleInstall" xml:space="preserve">
-    <value>Telepíti vagy beállítja MsiExec segítségével: {0}?</value>
+    <value>{0} telepítése vagy beállítása az MsiExec segítségével?</value>
   </data>
   <data name="Msi_IntroInstall" xml:space="preserve">
     <value>Az MsiExec megnyitja a termék telepítőjét. Ott módosíthatja, javíthatja vagy eltávolíthatja a terméket.</value>
   </data>
   <data name="Msi_TitleUninstall" xml:space="preserve">
-    <value>Eltávolítja MsiExec segítségével: {0}?</value>
+    <value>{0} eltávolítása az MsiExec segítségével?</value>
   </data>
   <data name="Msi_IntroUninstall" xml:space="preserve">
     <value>Az MsiExec eltávolítja a terméket, és megjeleníti az ablakait. Utána nem fut a maradványok keresése.</value>
   </data>
   <data name="Msi_TitleQuiet" xml:space="preserve">
-    <value>Csendesen eltávolítja MsiExec segítségével: {0}?</value>
+    <value>{0} csendes eltávolítása az MsiExec segítségével?</value>
   </data>
   <data name="Msi_IntroQuiet" xml:space="preserve">
     <value>Az MsiExec csak folyamatjelzővel távolítja el a terméket, és nem tesz fel kérdést. A számítógép nem indul újra. Utána nem fut a maradványok keresése.</value>

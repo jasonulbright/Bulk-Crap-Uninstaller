@@ -439,7 +439,7 @@
     <value>Ένας σιωπηρός απεγκαταστάτης δεν εμφανίζει παράθυρα. Μια εφαρμογή χωρίς σιωπηρό απεγκαταστάτη εκτελεί τον δικό της απεγκαταστάτη με τα παράθυρά του.</value>
   </data>
   <data name="Confirm_Summary" xml:space="preserve">
-    <value>{0} θα εκτελεστούν, {1} θα παραλειφθούν</value>
+    <value>Θα εκτελεστούν: {0}, θα παραλειφθούν: {1}</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
     <value>Απεγκατάσταση ({0})</value>
@@ -838,7 +838,7 @@
     <value>Διακοπή προγραμμάτων</value>
   </data>
   <data name="Stop_No" xml:space="preserve">
-    <value>Όχι διακοπή</value>
+    <value>Χωρίς διακοπή</value>
   </data>
   <data name="Stop_Running" xml:space="preserve">
     <value>Διακοπή των προγραμμάτων</value>
@@ -907,7 +907,7 @@
     <value>Επανεκκίνηση τώρα</value>
   </data>
   <data name="Restart_No" xml:space="preserve">
-    <value>Όχι επανεκκίνηση</value>
+    <value>Χωρίς επανεκκίνηση</value>
   </data>
   <data name="Restart_Started" xml:space="preserve">
     <value>Το πρόγραμμα ξεκίνησε ξανά με δικαιώματα διαχειριστή. Αυτό το παράθυρο κλείνει.</value>
@@ -1375,7 +1375,7 @@
     <value>Ένα σύνθετο φίλτρο είναι ενεργό (φίλτρα: {0}). Αντικαθιστά την προβολή και το «Εμφάνιση στη λίστα».</value>
   </data>
   <data name="Filter_Applied" xml:space="preserve">
-    <value>Το σύνθετο φίλτρο είναι ενεργό: {0} φίλτρα.</value>
+    <value>Το σύνθετο φίλτρο είναι ενεργό. Φίλτρα: {0}.</value>
   </data>
   <data name="Filter_Cleared" xml:space="preserve">
     <value>Το σύνθετο φίλτρο είναι ανενεργό.</value>
@@ -1387,7 +1387,7 @@
     <value>Αποθήκευση της λίστας απεγκατάστασης</value>
   </data>
   <data name="Filter_Opened" xml:space="preserve">
-    <value>Η λίστα απεγκατάστασης {0} άνοιξε: {1} φίλτρα.</value>
+    <value>Η λίστα απεγκατάστασης {0} άνοιξε. Φίλτρα: {1}.</value>
   </data>
   <data name="Filter_OpenedEmpty" xml:space="preserve">
     <value>Η λίστα απεγκατάστασης {0} δεν έχει φίλτρα.</value>

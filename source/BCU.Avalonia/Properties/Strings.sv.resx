@@ -427,7 +427,7 @@
     <value>Stäng</value>
   </data>
   <data name="Confirm_Intro" xml:space="preserve">
-    <value>Kontrollera listan innan du fortsätter. Bara ett program med läget ”Körs” avinstalleras. Ett överhoppat program körs aldrig.</value>
+    <value>Kontrollera listan innan du fortsätter. Bara ett program med läget ”Ska köras” avinstalleras. Ett överhoppat program körs aldrig.</value>
   </data>
   <data name="Confirm_List" xml:space="preserve">
     <value>Markerade program</value>
@@ -439,7 +439,7 @@
     <value>En tyst avinstallerare visar inga dialogrutor. Ett program utan tyst avinstallerare kör sin egen avinstallerare med dess dialogrutor.</value>
   </data>
   <data name="Confirm_Summary" xml:space="preserve">
-    <value>Körs: {0}, hoppas över: {1}</value>
+    <value>Ska köras: {0}, hoppas över: {1}</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
     <value>Avinstallera ({0})</value>
@@ -448,7 +448,7 @@
     <value>Inget markerat program kan avinstalleras.</value>
   </data>
   <data name="Plan_WillRun" xml:space="preserve">
-    <value>Körs</value>
+    <value>Ska köras</value>
   </data>
   <data name="Method_Quiet" xml:space="preserve">
     <value>Tyst</value>

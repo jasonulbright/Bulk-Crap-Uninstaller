@@ -442,7 +442,7 @@
     <value>{0} sẽ chạy, {1} bị bỏ qua</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Gỡ cài đặt {0}</value>
+    <value>Gỡ cài đặt ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Không thể gỡ cài đặt ứng dụng nào đã chọn.</value>
@@ -652,7 +652,7 @@
     <value>Xem trước tàn dư</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Mô phỏng {0}</value>
+    <value>Mô phỏng ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Mô phỏng (chạy thử)</value>
@@ -1318,10 +1318,10 @@
     <value>Thêm điều kiện</value>
   </data>
   <data name="Filter_RemoveFilter" xml:space="preserve">
-    <value>Xóa bộ lọc</value>
+    <value>Bỏ bộ lọc</value>
   </data>
   <data name="Filter_RemoveCondition" xml:space="preserve">
-    <value>Xóa điều kiện</value>
+    <value>Bỏ điều kiện</value>
   </data>
   <data name="Filter_OpenList" xml:space="preserve">
     <value>Mở danh sách...</value>

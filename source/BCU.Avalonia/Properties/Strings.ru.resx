@@ -658,7 +658,7 @@
     <value>Имитация (пробный запуск)</value>
   </data>
   <data name="Confirm_SimulateHint" xml:space="preserve">
-    <value>Запуск только изображается. Ни один деинсталлятор и ни одна команда не запускаются, точка восстановления не создаётся, ничего не удаляется.</value>
+    <value>Запуск только имитируется. Ни один деинсталлятор и ни одна команда не запускаются, точка восстановления не создаётся, ничего не удаляется.</value>
   </data>
   <data name="Confirm_SimulationOnly" xml:space="preserve">
     <value>Сейчас можно запустить только имитацию. {0}</value>
@@ -781,7 +781,7 @@
     <value>Заметки о запуске</value>
   </data>
   <data name="Leftovers_PreviewOnly" xml:space="preserve">
-    <value>Поиск следует за имитацией. Приложения всё ещё установлены, поэтому ничего не удаляется.</value>
+    <value>Поиск выполняется после имитации. Приложения всё ещё установлены, поэтому ничего не удаляется.</value>
   </data>
   <data name="Leftovers_PreviewNote" xml:space="preserve">
     <value>Просмотр после имитации. Приложения всё ещё установлены, поэтому эти элементы только показаны и ни один не удаляется.</value>
@@ -1456,7 +1456,7 @@
     <value>Экспорт пакетного скрипта деинсталляции</value>
   </data>
   <data name="Command_ExportStoreScript" xml:space="preserve">
-    <value>Создать скрипт PowerShell для приложений Store</value>
+    <value>Создать скрипт PowerShell для удаления приложений Store</value>
   </data>
   <data name="Command_Help" xml:space="preserve">
     <value>Справка</value>

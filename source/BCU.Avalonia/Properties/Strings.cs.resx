@@ -1354,7 +1354,7 @@
     <value>Hodnota</value>
   </data>
   <data name="Filter_Invert" xml:space="preserve">
-    <value>Ne</value>
+    <value>Negovat</value>
   </data>
   <data name="Filter_InvertTooltip" xml:space="preserve">
     <value>Podmínka platí, když porovnání neplatí</value>
