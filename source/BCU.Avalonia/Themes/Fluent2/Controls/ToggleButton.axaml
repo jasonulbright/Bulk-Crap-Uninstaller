@@ -55,7 +55,7 @@
 
   <!--
     Chip: a filter that is on or off. A pill with an outline that has a contrast of 3:1 or more.
-    On: a fill and an accent outline. The text names the filter; a dot or a color only supports it.
+    On: the accent fill and the text on the accent, with no outline. The text names the filter; a dot or a color only supports it.
   -->
   <Style Selector="ToggleButton.chip">
     <Setter Property="CornerRadius" Value="{DynamicResource ChipCornerRadius}" />
@@ -63,9 +63,9 @@
     <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
-        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="21"
+        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="19"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-          <Border BorderThickness="1" CornerRadius="19"
+          <Border BorderThickness="1" CornerRadius="17"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}" />
         </Border>
       </FocusAdornerTemplate>
@@ -82,14 +82,19 @@
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorPressedBrush}" />
   </Style>
   <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
   </Style>
   <Style Selector="ToggleButton.chip:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.chip:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorTertiaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorSecondaryBrush}" />
   </Style>
   <Style Selector="ToggleButton.chip:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />

@@ -25,10 +25,10 @@
         <Border AdornerLayer.IsClipEnabled="False" Margin="{DynamicResource SystemControlFocusVisualMargin}"
                 BorderThickness="{DynamicResource SystemControlFocusVisualPrimaryThickness}"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
-                CornerRadius="9">
+                CornerRadius="7">
           <Border BorderThickness="{DynamicResource SystemControlFocusVisualSecondaryThickness}"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}"
-                  CornerRadius="7" />
+                  CornerRadius="5" />
         </Border>
       </FocusAdornerTemplate>
     </Setter>

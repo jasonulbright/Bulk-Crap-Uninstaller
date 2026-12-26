@@ -76,8 +76,29 @@
     <Setter Property="Padding" Value="0,2" />
   </Style>
 
-  <!-- An item is a closed round rectangle. The selected item has a fill and an accent outline on all sides. -->
+  <!--
+    An item is a round rectangle. The selected item has a fill and the accent selection indicator: a pill of
+    3 x 16 on the left edge, in the middle of the item (the pattern of WinUI 3).
+  -->
   <Style Selector="ComboBoxItem">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Content="{TemplateBinding Content}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          <Border Name="SelectionIndicator" Classes="selectionIndicator" IsVisible="False"
+                  IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
     <Setter Property="MinHeight" Value="{DynamicResource MenuItemHeight}" />
     <Setter Property="Padding" Value="11,0" />
     <Setter Property="Margin" Value="4,2" />
@@ -99,19 +120,19 @@
     <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorPressedBrush}" />
   </Style>
+  <Style Selector="ComboBoxItem:selected /template/ Border#SelectionIndicator">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
   <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ComboBoxItem:selected:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorPressedBrush}" />
   </Style>
   <Style Selector="ComboBoxItem:pointerover TextBlock.secondary, ComboBoxItem:pressed TextBlock.secondary, ComboBoxItem:selected TextBlock.secondary">

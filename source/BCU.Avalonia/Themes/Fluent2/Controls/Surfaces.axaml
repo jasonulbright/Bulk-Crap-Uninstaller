@@ -1,16 +1,39 @@
 <!-- file: Themes/Fluent2/Controls/Surfaces.axaml -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Bar: a command bar, a status bar. A closed round rectangle with an outline on all sides. -->
+  <!-- Bar: a command bar, a status bar. A round rectangle on the layer fill, with no outline of its own (stock Windows 11). -->
   <Style Selector="Border.bar">
     <Setter Property="Background" Value="{DynamicResource LayerFillColorDefaultBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
-    <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="Padding" Value="8,0" />
   </Style>
   <!--
-    Row: a row that is not a ListBoxItem, for example in an ItemsControl. A closed round rectangle.
+    Selection indicator: the accent pill of 3 x 16 on the left edge of a selected item, in the middle of the item
+    (the pattern of WinUI 3). A ListBoxItem and a ComboBoxItem have it in their template. A Border.row has it as
+    a child Border.selectionIndicator, in a Panel with the content, and shows it while the row has the class selected.
+    The brush is the selection stroke: the accent in light and dark, and the text color of the highlight in a
+    contrast theme, so the pill stays visible on the highlight fill of the row.
+  -->
+  <Style Selector="Border.selectionIndicator">
+    <Setter Property="Width" Value="3" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="CornerRadius" Value="1.5" />
+    <Setter Property="Background" Value="{DynamicResource AccentStrokeColorOnSelectionBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <!-- In a row the content has the padding of the row (12) and the outline of the row (1): the margin brings the pill to the left edge. -->
+  <Style Selector="Border.row Border.selectionIndicator">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Margin" Value="-13,0,0,0" />
+  </Style>
+  <Style Selector="Border.row.selected Border.selectionIndicator">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <!--
+    Row: a row that is not a ListBoxItem, for example in an ItemsControl. A round rectangle.
     Give the row a Background (Transparent or more) so that the pointer hits all of it.
   -->
   <Style Selector="Border.row">
@@ -33,7 +56,6 @@
   </Style>
   <Style Selector="Border.row.selected">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="Border.row:pointerover TextBlock.secondary, Border.row.selected TextBlock.secondary">
@@ -57,7 +79,7 @@
   </Style>
   <Style Selector="Border.row.static.selected">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="Border.row.static.selected TextBlock.secondary">
@@ -80,7 +102,7 @@
     <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
     <Setter Property="Padding" Value="16" />
   </Style>
-  <!-- A card in a card: radius 6 and the secondary card fill. -->
+  <!-- A card in a card: radius 4 and the secondary card fill. -->
   <Style Selector="Border.card.inner">
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />

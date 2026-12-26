@@ -600,8 +600,8 @@
               </Border>
 
               <!--
-                Rows. The list box keeps only the visible rows as controls. A row is the item of the list box: a closed
-                round rectangle with a fill for the pointer and a fill and an accent outline when it is selected.
+                Rows. The list box keeps only the visible rows as controls. A row is the item of the list box: a
+                round rectangle with a fill for the pointer, and a fill and the accent selection indicator when it is selected.
                 A group header is an item with the class header, which the window code sets.
               -->
               <ListBox Grid.Row="4" Name="ProgramList" Classes="programs"
@@ -1213,23 +1213,26 @@
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:LeftoverItemViewModel">
                                 <Border Classes="row static" Classes.selected="{Binding IsChecked}">
-                                  <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <CheckBox Grid.Column="0" Classes="inline" VerticalAlignment="Top" Margin="{StaticResource PadRightSM}"
-                                              IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                                              IsEnabled="{Binding CanSelect}"
-                                              AutomationProperties.Name="{Binding AccessibleName}" />
-                                    <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
-                                      <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
-                                      <TextBlock Classes="secondary caption" TextWrapping="Wrap">
-                                        <Run Text="{Binding Kind}" /><Run Text=" - " /><Run Text="{Binding Application}" />
-                                      </TextBlock>
-                                      <TextBlock Classes="bodyStrong" Text="{Binding ProtectedText}" TextWrapping="Wrap"
-                                                 IsVisible="{Binding IsBlocked}" />
-                                    </StackPanel>
-                                    <Border Grid.Column="2" Classes="badge" Margin="{StaticResource PadLeftSM}" VerticalAlignment="Top">
-                                      <TextBlock Text="{Binding ConfidenceText}" />
-                                    </Border>
-                                  </Grid>
+                                  <Panel>
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                      <CheckBox Grid.Column="0" Classes="inline" VerticalAlignment="Top" Margin="{StaticResource PadRightSM}"
+                                                IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                IsEnabled="{Binding CanSelect}"
+                                                AutomationProperties.Name="{Binding AccessibleName}" />
+                                      <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="secondary caption" TextWrapping="Wrap">
+                                          <Run Text="{Binding Kind}" /><Run Text=" - " /><Run Text="{Binding Application}" />
+                                        </TextBlock>
+                                        <TextBlock Classes="bodyStrong" Text="{Binding ProtectedText}" TextWrapping="Wrap"
+                                                   IsVisible="{Binding IsBlocked}" />
+                                      </StackPanel>
+                                      <Border Grid.Column="2" Classes="badge" Margin="{StaticResource PadLeftSM}" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding ConfidenceText}" />
+                                      </Border>
+                                    </Grid>
+                                    <Border Classes="selectionIndicator" AutomationProperties.AccessibilityView="Raw" />
+                                  </Panel>
                                 </Border>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>

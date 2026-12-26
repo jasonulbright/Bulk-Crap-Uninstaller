@@ -26,30 +26,33 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ColumnChoiceViewModel">
               <Border Classes="row static" Classes.selected="{Binding IsVisible}">
-                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceXS}">
-                  <CheckBox Name="ShowColumnCheck" IsChecked="{Binding IsVisible, Mode=TwoWay}" IsEnabled="{Binding CanHide}"
-                            AutomationProperties.Name="{Binding ShowName}">
-                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                  </CheckBox>
-                  <Button Grid.Column="1" Name="MoveUpButton" Classes="subtle icon" Command="{Binding MoveUpCommand}"
-                          ToolTip.Tip="{x:Static p:Strings.Columns_MoveUp}"
-                          AutomationProperties.Name="{Binding MoveUpName}">
-                    <TextBlock Classes="icon" Text="&#xE70E;" AutomationProperties.AccessibilityView="Raw" />
-                  </Button>
-                  <Button Grid.Column="2" Name="MoveDownButton" Classes="subtle icon" Command="{Binding MoveDownCommand}"
-                          ToolTip.Tip="{x:Static p:Strings.Columns_MoveDown}"
-                          AutomationProperties.Name="{Binding MoveDownName}">
-                    <TextBlock Classes="icon" Text="&#xE70D;" AutomationProperties.AccessibilityView="Raw" />
-                  </Button>
-                  <Panel Grid.Column="3" Width="{StaticResource ColumnWidthBoxWidth}" Margin="{StaticResource PadLeftSM}">
-                    <TextBox Name="ColumnWidthBox" Text="{Binding WidthText, Mode=TwoWay}" IsVisible="{Binding HasWidth}"
-                             Classes.error="{Binding !IsWidthValid}"
-                             ToolTip.Tip="{x:Static p:Strings.Columns_Width}"
-                             AutomationProperties.Name="{Binding WidthName}" />
-                    <TextBlock Classes="caption secondary" Text="{x:Static p:Strings.Columns_NameWidth}" IsVisible="{Binding !HasWidth}"
-                               VerticalAlignment="Center" TextWrapping="Wrap" />
-                  </Panel>
-                </Grid>
+                <Panel>
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceXS}">
+                    <CheckBox Name="ShowColumnCheck" IsChecked="{Binding IsVisible, Mode=TwoWay}" IsEnabled="{Binding CanHide}"
+                              AutomationProperties.Name="{Binding ShowName}">
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </CheckBox>
+                    <Button Grid.Column="1" Name="MoveUpButton" Classes="subtle icon" Command="{Binding MoveUpCommand}"
+                            ToolTip.Tip="{x:Static p:Strings.Columns_MoveUp}"
+                            AutomationProperties.Name="{Binding MoveUpName}">
+                      <TextBlock Classes="icon" Text="&#xE70E;" AutomationProperties.AccessibilityView="Raw" />
+                    </Button>
+                    <Button Grid.Column="2" Name="MoveDownButton" Classes="subtle icon" Command="{Binding MoveDownCommand}"
+                            ToolTip.Tip="{x:Static p:Strings.Columns_MoveDown}"
+                            AutomationProperties.Name="{Binding MoveDownName}">
+                      <TextBlock Classes="icon" Text="&#xE70D;" AutomationProperties.AccessibilityView="Raw" />
+                    </Button>
+                    <Panel Grid.Column="3" Width="{StaticResource ColumnWidthBoxWidth}" Margin="{StaticResource PadLeftSM}">
+                      <TextBox Name="ColumnWidthBox" Text="{Binding WidthText, Mode=TwoWay}" IsVisible="{Binding HasWidth}"
+                               Classes.error="{Binding !IsWidthValid}"
+                               ToolTip.Tip="{x:Static p:Strings.Columns_Width}"
+                               AutomationProperties.Name="{Binding WidthName}" />
+                      <TextBlock Classes="caption secondary" Text="{x:Static p:Strings.Columns_NameWidth}" IsVisible="{Binding !HasWidth}"
+                                 VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </Panel>
+                  </Grid>
+                  <Border Classes="selectionIndicator" AutomationProperties.AccessibilityView="Raw" />
+                </Panel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
