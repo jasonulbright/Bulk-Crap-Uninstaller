@@ -157,7 +157,8 @@ namespace BCU_console
         ///     A folder or key name that is, or starts with, the name or publisher of an installed application, or
         ///     the other way round ("Scooter Software" for "Scooter Software Inc.", "DBeaverData" for "DBeaver 26.3.1",
         ///     "spectrapdf" for "Spectra PDF"). A generic word (<see cref="IsGenericWord" />) is the name of an
-        ///     installed application only when the two names are equal: "app" is not "App Resolver".
+        ///     installed application only when the two names are equal without case, spaces and punctuation: "app" is
+        ///     not "App Resolver", and "Launcher_3" is "Launcher 3".
         /// </summary>
         public static bool NameLooksLike(string segment, string installedName)
         {
@@ -165,8 +166,9 @@ namespace BCU_console
             var right = NormalizeName(installedName);
             if (left.Length < MinimumNameLength || right.Length < MinimumNameLength)
                 return false;
+            // Case and the separators of a name make no difference: "Launcher_3" is the folder of "Launcher 3"
             if (IsGenericWord(segment))
-                return left == right;
+                return left == right || Squash(segment) == Squash(installedName);
             if (left == right ||
                 right.StartsWith(left + " ", StringComparison.Ordinal) ||
                 left.StartsWith(right + " ", StringComparison.Ordinal))

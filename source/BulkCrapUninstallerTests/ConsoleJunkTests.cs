@@ -1208,6 +1208,46 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        [DataRow("Launcher_3", "Launcher 3")]
+        [DataRow("Launcher.3", "Launcher 3")]
+        [DataRow("launcher-3", "Launcher 3")]
+        [DataRow("Launcher3", "Launcher 3")]
+        [DataRow("Launcher 3", "Launcher 3")]
+        [DataRow("player-2", "Player 2")]
+        [DataRow("Player_2", "Player 2")]
+        public void GenericWordWithANumber_InAnotherSpelling_IsTheInstalledApplicationWithThatName(string segment, string owner)
+        {
+            var index = new InstalledIndex(new[] { Installed("Launcher 3", "Contoso"), Installed("Player 2", "Contoso") });
+
+            Assert.IsTrue(InstalledGuard.NameLooksLike(segment, owner), segment);
+            Assert.AreEqual(owner, index.FindOwner(segment)?.DisplayName, segment);
+            // The other application, and a name that only starts with the word, are not matched
+            Assert.IsFalse(InstalledGuard.NameLooksLike(segment, owner == "Launcher 3" ? "Player 2" : "Launcher 3"), segment);
+            Assert.IsFalse(InstalledGuard.NameLooksLike("app", "App Resolver"));
+            Assert.IsFalse(InstalledGuard.NameLooksLike("launcher", "Launcher 3"));
+            Assert.IsFalse(InstalledGuard.NameLooksLike("Launcher_4", "Launcher 3"));
+        }
+
+        [TestMethod]
+        public void Run_FolderNamedLikeAnInstalledApplicationWithAGenericName_IsProtected()
+        {
+            UseFixtureRoots("Roaming");
+            try
+            {
+                var items = new[] { "Launcher_3", "player-2", "Launcher.3", "Launcher_4" }
+                    .Select(x => Scored(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, "Roaming", x)), null, null))).ToArray();
+
+                var report = DryRun(items, Installed("Launcher 3", "Contoso"), Installed("Player 2", "Contoso"));
+
+                Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+                Assert.AreEqual(JunkStatus.Protected, report[1].Status);
+                Assert.AreEqual(JunkStatus.Protected, report[2].Status);
+                Assert.AreEqual(JunkStatus.WouldDelete, report[3].Status, report[3].Error);
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
         [DataRow("Obsidian")]
         [DataRow("appdata")]
         [DataRow("Application Verifier")]
