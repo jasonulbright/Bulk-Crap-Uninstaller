@@ -263,6 +263,29 @@ namespace BCU.AvaloniaUI.Services
                 : scan;
         }
 
+        /// <summary>The applications of each scan for an uninstall by hand.</summary>
+        public List<IReadOnlyList<ApplicationInfo>> ManualScans { get; } = new();
+
+        public async Task<LeftoverScanResult> FindItemsOfInstalledAsync(IReadOnlyList<ApplicationInfo> applications, IProgress<string>? progress,
+            CancellationToken cancellationToken)
+        {
+            if (applications == null) throw new ArgumentNullException(nameof(applications));
+            ManualScans.Add(applications.ToList());
+
+            await WaitFor(ScanGate, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var preview = UnavailableReason != null;
+            if (Leftovers != null)
+                return new LeftoverScanResult(Leftovers.Items, Leftovers.Notes, Leftovers.Problem) { IsPreview = preview || Leftovers.IsPreview };
+
+            var notes = applications.Where(x => x.IsProtected)
+                .Select(x => string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.Manual_NoteProtected, x.Name))
+                .ToList();
+            var items = applications.Where(x => !x.IsProtected).SelectMany(x => SampleLeftovers(x.Name)).ToList();
+            return new LeftoverScanResult(items, notes) { IsPreview = preview };
+        }
+
         public Task<LeftoverRemovalResult> RemoveLeftoversAsync(LeftoverScanResult scan, IReadOnlyList<LeftoverItem> selected,
             CancellationToken cancellationToken)
         {

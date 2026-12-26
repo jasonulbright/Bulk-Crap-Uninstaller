@@ -115,7 +115,7 @@ namespace BCU.AvaloniaUI.Services
             return certificateValid.Value ? CertificateState.Verified : CertificateState.Unverified;
         }
 
-        private static ApplicationInfo Convert(ApplicationUninstallerEntry entry, bool? certificateValid, bool checkFailed)
+        internal static ApplicationInfo Convert(ApplicationUninstallerEntry entry, bool? certificateValid, bool checkFailed)
         {
             var sizeKb = entry.EstimatedSize.GetKbSize();
             return new ApplicationInfo
@@ -135,6 +135,8 @@ namespace BCU.AvaloniaUI.Services
                 InstallLocation = entry.InstallLocation ?? string.Empty,
                 InstallSource = entry.InstallSource ?? string.Empty,
                 UninstallCommand = entry.UninstallString ?? string.Empty,
+                ModifyCommand = entry.ModifyPath ?? string.Empty,
+                ProductCode = entry.BundleProviderKey == Guid.Empty ? string.Empty : entry.BundleProviderKey.ToString("B"),
                 RegistryPath = entry.RegistryPath ?? string.Empty,
                 AboutUrl = entry.AboutUrl ?? string.Empty,
                 Architecture = entry.Is64Bit == MachineType.Unknown ? string.Empty : entry.Is64Bit.ToString(),

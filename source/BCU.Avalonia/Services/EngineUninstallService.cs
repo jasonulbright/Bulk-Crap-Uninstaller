@@ -629,6 +629,12 @@ namespace BCU.AvaloniaUI.Services
 
             // The applications that were just uninstalled are the only ones whose files may go
             var stillInstalled = installed.Where(x => !removed.Contains(x)).ToList();
+            return new EngineLeftoverScan(DescribeItems(found, stillInstalled), notVerified, stillInstalled) { IsPreview = run.Simulated };
+        }
+
+        /// <summary>The found items with the answer of the guards for each: an item in a folder of an installed application is protected.</summary>
+        private static List<LeftoverItem> DescribeItems(List<IJunkResult> found, List<ApplicationUninstallerEntry> stillInstalled)
+        {
             var reports = JunkExecutor.Scan(found, ConfidenceLevel.Unknown, stillInstalled);
             if (reports.Count != found.Count)
                 throw new InvalidOperationException("The leftover scan did not describe every item.");
@@ -648,7 +654,61 @@ namespace BCU.AvaloniaUI.Services
                     ProtectedReason = isProtected ? reports[i].Error ?? string.Empty : string.Empty
                 });
             }
-            return new EngineLeftoverScan(items, notVerified, stillInstalled) { IsPreview = run.Simulated };
+            return items;
+        }
+
+        public Task<LeftoverScanResult> FindItemsOfInstalledAsync(IReadOnlyList<ApplicationInfo> applications, IProgress<string>? progress,
+            CancellationToken cancellationToken)
+        {
+            if (applications == null) throw new ArgumentNullException(nameof(applications));
+
+            return Task.Run(() => FindItemsOfInstalled(applications, progress, cancellationToken), cancellationToken);
+        }
+
+        /// <summary>
+        ///     The scan of the "uninstall manually" command of the Windows Forms window: the items of the
+        ///     applications, with the folders of every other installed application kept out.
+        /// </summary>
+        private LeftoverScanResult FindItemsOfInstalled(IReadOnlyList<ApplicationInfo> applications, IProgress<string>? progress,
+            CancellationToken cancellationToken)
+        {
+            // An application that the scan missed is not protected by the guards, and its files look free.
+            var incomplete = JunkExecutor.IncompleteScanProblem(_session.Failures);
+            if (incomplete != null)
+            {
+                return new LeftoverScanResult(Array.Empty<LeftoverItem>(), null,
+                    string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_IncompleteScan,
+                        string.Join("; ", _session.Failures.Select(x => x.Source + ": " + x.Error?.Message))));
+            }
+
+            var installed = _session.Installed.ToList();
+            var notes = new List<string>();
+            var selected = new List<ApplicationUninstallerEntry>();
+            foreach (var application in applications)
+            {
+                // Only an application of the last scan is searched: the guards know the other applications of that scan
+                if (application == null || !_session.TryGet(application.Id, out var entry) || entry == null || !installed.Contains(entry))
+                    notes.Add(string.Format(CultureInfo.CurrentCulture, Strings.Manual_NoteNotInScan, application?.Name));
+                else if (entry.IsProtected)
+                    notes.Add(string.Format(CultureInfo.CurrentCulture, Strings.Manual_NoteProtected, entry.DisplayName));
+                else if (!selected.Contains(entry))
+                    selected.Add(entry);
+            }
+
+            // Without the rights for a removal the items are only shown
+            var preview = GetUnavailableReason() != null;
+            if (selected.Count == 0) return new LeftoverScanResult(Array.Empty<LeftoverItem>(), notes) { IsPreview = preview };
+
+            var found = JunkManager.FindJunk(selected, ApplicationLookup.GetEntriesThatProtectFolders(installed, selected), report =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var inner = report.Inner?.Message;
+                progress?.Report(string.IsNullOrEmpty(inner) ? report.Message ?? string.Empty : report.Message + " - " + inner);
+            }).ToList();
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var stillInstalled = installed.Where(x => !selected.Contains(x)).ToList();
+            return new EngineLeftoverScan(DescribeItems(found, stillInstalled), notes, stillInstalled) { IsPreview = preview };
         }
 
         public Task<LeftoverRemovalResult> RemoveLeftoversAsync(LeftoverScanResult scan, IReadOnlyList<LeftoverItem> selected,

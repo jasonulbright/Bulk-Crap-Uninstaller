@@ -69,7 +69,9 @@ namespace BCU.AvaloniaUI.Tests
 
         // ---- Main window ----
 
-        private sealed record MainState(string Name, Action<MainWindow, MainWindowViewModel, FakeUninstallService> Arrange, bool Loading = false);
+        /// <param name="Actions">Changes the sample actions before the window opens, for a state that needs a gate.</param>
+        private sealed record MainState(string Name, Action<MainWindow, MainWindowViewModel, FakeUninstallService> Arrange, bool Loading = false,
+            Action<FakeApplicationActions>? Actions = null);
 
         private static IEnumerable<MainState> MainStates(bool full)
         {
@@ -77,6 +79,60 @@ namespace BCU.AvaloniaUI.Tests
             yield return new MainState("row-selected", (_, viewModel, _) => SelectLongRow(viewModel));
             yield return new MainState("combo-sort-open", (window, _, _) => OpenCombo(window, "SortBox"));
             yield return new MainState("dialog-confirm", (_, viewModel, _) => OpenConfirm(viewModel));
+
+            // The commands that are used less: their menu, and each dialog that they open
+            yield return new MainState("menu-more-open", (window, viewModel, _) =>
+            {
+                SelectMsiRow(viewModel);
+                Dispatcher.UIThread.RunJobs();
+                var more = window.FindControl<Button>("MoreButton")!;
+                more.Flyout!.ShowAt(more);
+            });
+            yield return new MainState("tool-modify", (_, viewModel, _) =>
+            {
+                SelectMsiRow(viewModel);
+                viewModel.ModifyCommand.Execute(null);
+            });
+            yield return new MainState("tool-msi-quiet-done", (_, viewModel, _) =>
+            {
+                SelectMsiRow(viewModel);
+                viewModel.MsiQuietUninstallCommand.Execute(null);
+                WaitFor(viewModel.Dialog.StartActionAsync());
+            });
+            yield return new MainState("tool-properties", (_, viewModel, _) =>
+            {
+                SelectMsiRow(viewModel);
+                viewModel.PropertiesCommand.Execute(null);
+            });
+            yield return new MainState("tool-properties-certificate", (_, viewModel, _) =>
+            {
+                SelectMsiRow(viewModel);
+                viewModel.PropertiesCommand.Execute(null);
+                viewModel.Dialog.PropertyPages[2].SelectCommand.Execute(null);
+            });
+            yield return new MainState("tool-window-picker", (_, viewModel, _) =>
+            {
+                viewModel.FindByWindowCommand.Execute(null);
+                viewModel.Dialog.SelectedWindow = viewModel.Dialog.Windows[1];
+            });
+            yield return new MainState("tool-help", (_, viewModel, _) => viewModel.HelpCommand.Execute(null));
+            yield return new MainState("tool-about", (_, viewModel, _) => viewModel.AboutCommand.Execute(null));
+            yield return new MainState("dialog-manual-uninstall", (_, viewModel, _) =>
+            {
+                SelectMsiRow(viewModel);
+                WaitFor(viewModel.Flow.OpenManualAsync(viewModel.ActionTargets()));
+            });
+            yield return new MainState("dialog-manual-uninstall-confirm", (_, viewModel, _) =>
+            {
+                SelectMsiRow(viewModel);
+                WaitFor(viewModel.Flow.OpenManualAsync(viewModel.ActionTargets()));
+                viewModel.Flow.LeftoverItems.First(x => x.CanSelect).IsChecked = true;
+            });
+            yield return new MainState("lookup-running", (_, viewModel, _) =>
+            {
+                var lookup = viewModel.FindAndOpenAsync(new[] { @"C:\Program Files\Atlas Map Studio" });
+                Assert.IsFalse(lookup.IsCompleted);
+            }, Actions: actions => actions.LookupGate = new TaskCompletionSource<bool>());
             if (!full) yield break;
 
             yield return new MainState("row-hover", (window, viewModel, _) =>
@@ -124,6 +180,11 @@ namespace BCU.AvaloniaUI.Tests
             });
         }
 
+        private static void SelectMsiRow(MainWindowViewModel viewModel)
+        {
+            viewModel.SelectedEntry = viewModel.VisibleRows.First(x => x.Info.ProductCode.Length > 0 && !x.Info.IsProtected);
+        }
+
         private static IEnumerable<ListBoxItem> RowContainers(MainWindow window)
         {
             return window.FindControl<ListBox>("ProgramList")!.GetVisualDescendants().OfType<ListBoxItem>()
@@ -156,7 +217,11 @@ namespace BCU.AvaloniaUI.Tests
                 var source = state.Loading
                     ? (IApplicationSource)new PendingSource()
                     : new FakeApplicationSource(FakeApplicationSource.CreateDemoData());
-                var viewModel = new MainWindowViewModel(source, service);
+                // The lookup of the sample actions knows the applications of the list
+                var data = FakeApplicationSource.CreateDemoData();
+                var actions = new FakeApplicationActions { Known = data };
+                state.Actions?.Invoke(actions);
+                var viewModel = new MainWindowViewModel(source, service, null, new FakeApplicationTools(), actions, new FakeWindowPicker());
                 var load = viewModel.ReloadAsync();
                 if (!state.Loading) load.GetAwaiter().GetResult();
                 var window = new MainWindow { DataContext = viewModel, Width = width * scale, Height = height * scale };
@@ -183,6 +248,8 @@ namespace BCU.AvaloniaUI.Tests
 
                     // A run that waits at its gate is let go, so that the window can close
                     service.RunGate?.TrySetResult(true);
+                    // A search that waits at its gate is stopped
+                    viewModel.CancelLookup();
                     Dispatcher.UIThread.RunJobs();
                 }
                 finally

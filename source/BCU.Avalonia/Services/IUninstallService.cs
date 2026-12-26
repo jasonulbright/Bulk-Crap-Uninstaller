@@ -48,6 +48,19 @@ namespace BCU.AvaloniaUI.Services
             CancellationToken cancellationToken);
 
         /// <summary>
+        ///     Looks for the files, folders and registry items of applications that are still installed, for an
+        ///     uninstall by hand: the uninstaller of the application does not run. It only reads. A protected
+        ///     application is not searched. A cancel throws <see cref="OperationCanceledException" />. Without
+        ///     the rights for a removal the result is a preview. The selected items are deleted with
+        ///     <see cref="RemoveLeftoversAsync" />.
+        /// </summary>
+        Task<LeftoverScanResult> FindItemsOfInstalledAsync(IReadOnlyList<ApplicationInfo> applications, IProgress<string>? progress,
+            CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         ///     Deletes the selected items of <paramref name="scan" />. A protected item and an item that is not
         ///     part of the scan are never deleted. A cancel stops before the next item. A preview scan is refused.
         /// </summary>

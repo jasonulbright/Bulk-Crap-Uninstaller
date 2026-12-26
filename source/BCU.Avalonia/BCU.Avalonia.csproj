@@ -50,6 +50,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- The manual of the program. The help page opens it. -->
+		<Content Include="..\..\doc\BCU_manual.html">
+			<Link>BCU_manual.html</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<Visible>False</Visible>
+		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
 		<Compile Update="Properties\Strings.Designer.cs">
 			<DesignTime>True</DesignTime>
 			<AutoGen>True</AutoGen>

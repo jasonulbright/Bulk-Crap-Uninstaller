@@ -2867,5 +2867,1436 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Process_NoteNotStopped", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More commands.
+        /// </summary>
+        public static string Command_More {
+            get {
+                return ResourceManager.GetString("Command_More", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Properties.
+        /// </summary>
+        public static string Command_Properties {
+            get {
+                return ResourceManager.GetString("Command_Properties", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modify.
+        /// </summary>
+        public static string Command_Modify {
+            get {
+                return ResourceManager.GetString("Command_Modify", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MsiExec.
+        /// </summary>
+        public static string Command_Msi {
+            get {
+                return ResourceManager.GetString("Command_Msi", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Install or configure.
+        /// </summary>
+        public static string Command_MsiInstall {
+            get {
+                return ResourceManager.GetString("Command_MsiInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall.
+        /// </summary>
+        public static string Command_MsiUninstall {
+            get {
+                return ResourceManager.GetString("Command_MsiUninstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall quietly.
+        /// </summary>
+        public static string Command_MsiQuietUninstall {
+            get {
+                return ResourceManager.GetString("Command_MsiQuietUninstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall manually.
+        /// </summary>
+        public static string Command_ManualUninstall {
+            get {
+                return ResourceManager.GetString("Command_ManualUninstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall by window.
+        /// </summary>
+        public static string Command_FindByWindow {
+            get {
+                return ResourceManager.GetString("Command_FindByWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall by folder.
+        /// </summary>
+        public static string Command_FindByFolder {
+            get {
+                return ResourceManager.GetString("Command_FindByFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall by file.
+        /// </summary>
+        public static string Command_FindByFile {
+            get {
+                return ResourceManager.GetString("Command_FindByFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export a batch uninstall script.
+        /// </summary>
+        public static string Command_ExportBatchScript {
+            get {
+                return ResourceManager.GetString("Command_ExportBatchScript", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create a PowerShell remove script for Store apps.
+        /// </summary>
+        public static string Command_ExportStoreScript {
+            get {
+                return ResourceManager.GetString("Command_ExportStoreScript", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Help.
+        /// </summary>
+        public static string Command_Help {
+            get {
+                return ResourceManager.GetString("Command_Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About.
+        /// </summary>
+        public static string Command_About {
+            get {
+                return ResourceManager.GetString("Command_About", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Command dialog.
+        /// </summary>
+        public static string Tool_AccessibleName {
+            get {
+                return ResourceManager.GetString("Tool_AccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Command line.
+        /// </summary>
+        public static string Action_CommandLine {
+            get {
+                return ResourceManager.GetString("Action_CommandLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application is not in the list of the last scan. Reload the list..
+        /// </summary>
+        public static string Action_NotInScan {
+            get {
+                return ResourceManager.GetString("Action_NotInScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application is protected. This program does not change it..
+        /// </summary>
+        public static string Action_Protected {
+            get {
+                return ResourceManager.GetString("Action_Protected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This command needs administrator rights. Start the program as administrator..
+        /// </summary>
+        public static string Action_NeedsAdministrator {
+            get {
+                return ResourceManager.GetString("Action_NeedsAdministrator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no command..
+        /// </summary>
+        public static string Action_NoCommand {
+            get {
+                return ResourceManager.GetString("Action_NoCommand", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program did not start: {0}.
+        /// </summary>
+        public static string Action_NotStarted {
+            get {
+                return ResourceManager.GetString("Action_NotStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program ended with the exit code {0}..
+        /// </summary>
+        public static string Action_Ended {
+            get {
+                return ResourceManager.GetString("Action_Ended", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program still runs. This program does not wait for it..
+        /// </summary>
+        public static string Action_StillRuns {
+            get {
+                return ResourceManager.GetString("Action_StillRuns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sample data: no program was started..
+        /// </summary>
+        public static string Action_SampleNote {
+            get {
+                return ResourceManager.GetString("Action_SampleNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The program runs. This dialog waits for its end..
+        /// </summary>
+        public static string Action_Running {
+            get {
+                return ResourceManager.GetString("Action_Running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop waiting.
+        /// </summary>
+        public static string Action_StopWaiting {
+            get {
+                return ResourceManager.GetString("Action_StopWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no modify command..
+        /// </summary>
+        public static string Modify_NoCommand {
+            get {
+                return ResourceManager.GetString("Modify_NoCommand", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modify {0}?.
+        /// </summary>
+        public static string Modify_Title {
+            get {
+                return ResourceManager.GetString("Modify_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This starts the command of the application that changes or repairs it. The program waits for the end of that command and then reads the list again..
+        /// </summary>
+        public static string Modify_Intro {
+            get {
+                return ResourceManager.GetString("Modify_Intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modify.
+        /// </summary>
+        public static string Modify_Start {
+            get {
+                return ResourceManager.GetString("Modify_Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no Windows Installer product code..
+        /// </summary>
+        public static string Msi_NoProductCode {
+            get {
+                return ResourceManager.GetString("Msi_NoProductCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Install or configure {0} with MsiExec?.
+        /// </summary>
+        public static string Msi_TitleInstall {
+            get {
+                return ResourceManager.GetString("Msi_TitleInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MsiExec opens the setup of the product. In it you can change, repair or remove the product..
+        /// </summary>
+        public static string Msi_IntroInstall {
+            get {
+                return ResourceManager.GetString("Msi_IntroInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall {0} with MsiExec?.
+        /// </summary>
+        public static string Msi_TitleUninstall {
+            get {
+                return ResourceManager.GetString("Msi_TitleUninstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MsiExec uninstalls the product and shows its windows. The search for leftovers does not run after it..
+        /// </summary>
+        public static string Msi_IntroUninstall {
+            get {
+                return ResourceManager.GetString("Msi_IntroUninstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall {0} quietly with MsiExec?.
+        /// </summary>
+        public static string Msi_TitleQuiet {
+            get {
+                return ResourceManager.GetString("Msi_TitleQuiet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MsiExec uninstalls the product with a progress bar only and asks no question. The computer does not restart. The search for leftovers does not run after it..
+        /// </summary>
+        public static string Msi_IntroQuiet {
+            get {
+                return ResourceManager.GetString("Msi_IntroQuiet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start MsiExec.
+        /// </summary>
+        public static string Msi_Start {
+            get {
+                return ResourceManager.GetString("Msi_Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Properties of {0}.
+        /// </summary>
+        public static string Properties_Title {
+            get {
+                return ResourceManager.GetString("Properties_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pages of the properties.
+        /// </summary>
+        public static string Properties_Pages {
+            get {
+                return ResourceManager.GetString("Properties_Pages", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Overview.
+        /// </summary>
+        public static string Properties_PageOverview {
+            get {
+                return ResourceManager.GetString("Properties_PageOverview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstaller file.
+        /// </summary>
+        public static string Properties_PageFile {
+            get {
+                return ResourceManager.GetString("Properties_PageFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Certificate.
+        /// </summary>
+        public static string Properties_PageCertificate {
+            get {
+                return ResourceManager.GetString("Properties_PageCertificate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registry.
+        /// </summary>
+        public static string Properties_PageRegistry {
+            get {
+                return ResourceManager.GetString("Properties_PageRegistry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, shown.
+        /// </summary>
+        public static string Properties_PageShown {
+            get {
+                return ResourceManager.GetString("Properties_PageShown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, not shown.
+        /// </summary>
+        public static string Properties_PageNotShown {
+            get {
+                return ResourceManager.GetString("Properties_PageNotShown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Properties.
+        /// </summary>
+        public static string Properties_List {
+            get {
+                return ResourceManager.GetString("Properties_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reading the properties.
+        /// </summary>
+        public static string Properties_Loading {
+            get {
+                return ResourceManager.GetString("Properties_Loading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This page has no values..
+        /// </summary>
+        public static string Properties_Empty {
+            get {
+                return ResourceManager.GetString("Properties_Empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy.
+        /// </summary>
+        public static string Properties_Copy {
+            get {
+                return ResourceManager.GetString("Properties_Copy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy the rows of this page as text.
+        /// </summary>
+        public static string Properties_CopyTooltip {
+            get {
+                return ResourceManager.GetString("Properties_CopyTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} rows are on the clipboard..
+        /// </summary>
+        public static string Properties_Copied {
+            get {
+                return ResourceManager.GetString("Properties_Copied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string Properties_Name {
+            get {
+                return ResourceManager.GetString("Properties_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Value.
+        /// </summary>
+        public static string Properties_Value {
+            get {
+                return ResourceManager.GetString("Properties_Value", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not available.
+        /// </summary>
+        public static string Properties_Error {
+            get {
+                return ResourceManager.GetString("Properties_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstaller has no certificate..
+        /// </summary>
+        public static string Properties_NoCertificate {
+            get {
+                return ResourceManager.GetString("Properties_NoCertificate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no uninstaller file..
+        /// </summary>
+        public static string Properties_NoUninstaller {
+            get {
+                return ResourceManager.GetString("Properties_NoUninstaller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows Installer runs the uninstall. There is no uninstaller file to show..
+        /// </summary>
+        public static string Properties_Msi {
+            get {
+                return ResourceManager.GetString("Properties_Msi", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstaller file does not exist..
+        /// </summary>
+        public static string Properties_FileMissing {
+            get {
+                return ResourceManager.GetString("Properties_FileMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application has no registry key..
+        /// </summary>
+        public static string Properties_NoRegistry {
+            get {
+                return ResourceManager.GetString("Properties_NoRegistry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Archived.
+        /// </summary>
+        public static string Certificate_Archived {
+            get {
+                return ResourceManager.GetString("Certificate_Archived", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Extensions.
+        /// </summary>
+        public static string Certificate_Extensions {
+            get {
+                return ResourceManager.GetString("Certificate_Extensions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Friendly name.
+        /// </summary>
+        public static string Certificate_FriendlyName {
+            get {
+                return ResourceManager.GetString("Certificate_FriendlyName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Has a private key.
+        /// </summary>
+        public static string Certificate_HasPrivateKey {
+            get {
+                return ResourceManager.GetString("Certificate_HasPrivateKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Issuer.
+        /// </summary>
+        public static string Certificate_Issuer {
+            get {
+                return ResourceManager.GetString("Certificate_Issuer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Issuer name.
+        /// </summary>
+        public static string Certificate_IssuerName {
+            get {
+                return ResourceManager.GetString("Certificate_IssuerName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid to.
+        /// </summary>
+        public static string Certificate_NotAfter {
+            get {
+                return ResourceManager.GetString("Certificate_NotAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid from.
+        /// </summary>
+        public static string Certificate_NotBefore {
+            get {
+                return ResourceManager.GetString("Certificate_NotBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Private key.
+        /// </summary>
+        public static string Certificate_PrivateKey {
+            get {
+                return ResourceManager.GetString("Certificate_PrivateKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Public key.
+        /// </summary>
+        public static string Certificate_PublicKey {
+            get {
+                return ResourceManager.GetString("Certificate_PublicKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Raw data.
+        /// </summary>
+        public static string Certificate_RawData {
+            get {
+                return ResourceManager.GetString("Certificate_RawData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Serial number.
+        /// </summary>
+        public static string Certificate_SerialNumber {
+            get {
+                return ResourceManager.GetString("Certificate_SerialNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signature algorithm.
+        /// </summary>
+        public static string Certificate_SignatureAlgorithm {
+            get {
+                return ResourceManager.GetString("Certificate_SignatureAlgorithm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subject.
+        /// </summary>
+        public static string Certificate_Subject {
+            get {
+                return ResourceManager.GetString("Certificate_Subject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subject name.
+        /// </summary>
+        public static string Certificate_SubjectName {
+            get {
+                return ResourceManager.GetString("Certificate_SubjectName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Thumbprint.
+        /// </summary>
+        public static string Certificate_Thumbprint {
+            get {
+                return ResourceManager.GetString("Certificate_Thumbprint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Certificate version.
+        /// </summary>
+        public static string Certificate_Version {
+            get {
+                return ResourceManager.GetString("Certificate_Version", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall by window.
+        /// </summary>
+        public static string Picker_Title {
+            get {
+                return ResourceManager.GetString("Picker_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the window of the application. The program finds the application that the window belongs to and shows the uninstall confirmation. Nothing is uninstalled before you confirm there..
+        /// </summary>
+        public static string Picker_Intro {
+            get {
+                return ResourceManager.GetString("Picker_Intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open windows.
+        /// </summary>
+        public static string Picker_List {
+            get {
+                return ResourceManager.GetString("Picker_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, program file {1}.
+        /// </summary>
+        public static string Picker_RowName {
+            get {
+                return ResourceManager.GetString("Picker_RowName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Find the application.
+        /// </summary>
+        public static string Picker_Find {
+            get {
+                return ResourceManager.GetString("Picker_Find", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh the list.
+        /// </summary>
+        public static string Picker_Refresh {
+            get {
+                return ResourceManager.GetString("Picker_Refresh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No window of a program was found..
+        /// </summary>
+        public static string Picker_Empty {
+            get {
+                return ResourceManager.GetString("Picker_Empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The windows could not be listed: {0}.
+        /// </summary>
+        public static string Picker_Failed {
+            get {
+                return ResourceManager.GetString("Picker_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Help.
+        /// </summary>
+        public static string Help_Title {
+            get {
+                return ResourceManager.GetString("Help_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Help topics.
+        /// </summary>
+        public static string Help_List {
+            get {
+                return ResourceManager.GetString("Help_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keyboard.
+        /// </summary>
+        public static string Help_KeysTitle {
+            get {
+                return ResourceManager.GetString("Help_KeysTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Commands.
+        /// </summary>
+        public static string Help_CommandsTitle {
+            get {
+                return ResourceManager.GetString("Help_CommandsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shows this page..
+        /// </summary>
+        public static string Help_KeyHelp {
+            get {
+                return ResourceManager.GetString("Help_KeyHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shows the properties of the selected application..
+        /// </summary>
+        public static string Help_KeyProperties {
+            get {
+                return ResourceManager.GetString("Help_KeyProperties", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Moves to the next or the previous region of the window: search, command bar, filters, list, details..
+        /// </summary>
+        public static string Help_KeyRegions {
+            get {
+                return ResourceManager.GetString("Help_KeyRegions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens the menu of the selected application..
+        /// </summary>
+        public static string Help_KeyMenu {
+            get {
+                return ResourceManager.GetString("Help_KeyMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Closes a dialog that shows a choice or a result. It does not stop an uninstall that runs..
+        /// </summary>
+        public static string Help_KeyEscape {
+            get {
+                return ResourceManager.GetString("Help_KeyEscape", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Runs the uninstallers of the checked applications. A confirmation lists them first. After the run the program can look for leftovers..
+        /// </summary>
+        public static string Help_Uninstall {
+            get {
+                return ResourceManager.GetString("Help_Uninstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looks for the files, folders and registry items of the checked applications and lists them. No uninstaller runs. Only the items that you select are deleted..
+        /// </summary>
+        public static string Help_Manual {
+            get {
+                return ResourceManager.GetString("Help_Manual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Starts the command of the selected application that changes or repairs it..
+        /// </summary>
+        public static string Help_Modify {
+            get {
+                return ResourceManager.GetString("Help_Modify", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Starts Windows Installer for the selected application: its setup, an uninstall, or a quiet uninstall..
+        /// </summary>
+        public static string Help_Msi {
+            get {
+                return ResourceManager.GetString("Help_Msi", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall by window, folder or file.
+        /// </summary>
+        public static string Help_FindSubject {
+            get {
+                return ResourceManager.GetString("Help_FindSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finds the application that a window, a folder or a file belongs to and shows the uninstall confirmation for it..
+        /// </summary>
+        public static string Help_Find {
+            get {
+                return ResourceManager.GetString("Help_Find", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scripts.
+        /// </summary>
+        public static string Help_ScriptSubject {
+            get {
+                return ResourceManager.GetString("Help_ScriptSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Writes the uninstall commands of the checked applications to a batch file, or the remove commands of the checked Store apps to a PowerShell file. The program runs neither file..
+        /// </summary>
+        public static string Help_Scripts {
+            get {
+                return ResourceManager.GetString("Help_Scripts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shows every value of the selected application, its uninstaller file, its certificate and its registry key..
+        /// </summary>
+        public static string Help_Properties {
+            get {
+                return ResourceManager.GetString("Help_Properties", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open the manual.
+        /// </summary>
+        public static string Help_OpenManual {
+            get {
+                return ResourceManager.GetString("Help_OpenManual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The manual opens in the browser..
+        /// </summary>
+        public static string Help_ManualOpened {
+            get {
+                return ResourceManager.GetString("Help_ManualOpened", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The manual did not open: {0}.
+        /// </summary>
+        public static string Help_ManualFailed {
+            get {
+                return ResourceManager.GetString("Help_ManualFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The manual is not installed with this program..
+        /// </summary>
+        public static string Manual_Missing {
+            get {
+                return ResourceManager.GetString("Manual_Missing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About.
+        /// </summary>
+        public static string About_Title {
+            get {
+                return ResourceManager.GetString("About_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About this program.
+        /// </summary>
+        public static string About_List {
+            get {
+                return ResourceManager.GetString("About_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Program.
+        /// </summary>
+        public static string About_Program {
+            get {
+                return ResourceManager.GetString("About_Program", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version.
+        /// </summary>
+        public static string About_Version {
+            get {
+                return ResourceManager.GetString("About_Version", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Runtime.
+        /// </summary>
+        public static string About_Runtime {
+            get {
+                return ResourceManager.GetString("About_Runtime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Licence.
+        /// </summary>
+        public static string About_Licence {
+            get {
+                return ResourceManager.GetString("About_Licence", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apache License, Version 2.0.
+        /// </summary>
+        public static string About_LicenceText {
+            get {
+                return ResourceManager.GetString("About_LicenceText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Authors.
+        /// </summary>
+        public static string About_Authors {
+            get {
+                return ResourceManager.GetString("About_Authors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marcin Szeniak (Klocman) and the contributors of Bulk Crap Uninstaller.
+        /// </summary>
+        public static string About_AuthorsText {
+            get {
+                return ResourceManager.GetString("About_AuthorsText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall manually: search.
+        /// </summary>
+        public static string Manual_ScanTitle {
+            get {
+                return ResourceManager.GetString("Manual_ScanTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall manually.
+        /// </summary>
+        public static string Manual_Title {
+            get {
+                return ResourceManager.GetString("Manual_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall manually (preview).
+        /// </summary>
+        public static string Manual_PreviewTitle {
+            get {
+                return ResourceManager.GetString("Manual_PreviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for the files, folders and registry items of the applications.
+        /// </summary>
+        public static string Manual_Scanning {
+            get {
+                return ResourceManager.GetString("Manual_Scanning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No uninstaller runs. These items belong to applications that are still installed. Check each item before you delete it..
+        /// </summary>
+        public static string Manual_Warning {
+            get {
+                return ResourceManager.GetString("Manual_Warning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview. A removal needs administrator rights, so these items are only shown and none is deleted..
+        /// </summary>
+        public static string Manual_PreviewNote {
+            get {
+                return ResourceManager.GetString("Manual_PreviewNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: the application is protected and is not searched..
+        /// </summary>
+        public static string Manual_NoteProtected {
+            get {
+                return ResourceManager.GetString("Manual_NoteProtected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: the application is not in the list of the last scan..
+        /// </summary>
+        public static string Manual_NoteNotInScan {
+            get {
+                return ResourceManager.GetString("Manual_NoteNotInScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for the application.
+        /// </summary>
+        public static string Lookup_Searching {
+            get {
+                return ResourceManager.GetString("Lookup_Searching", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search for the application failed: {0}.
+        /// </summary>
+        public static string Lookup_Failed {
+            get {
+                return ResourceManager.GetString("Lookup_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No application was found..
+        /// </summary>
+        public static string Lookup_None {
+            get {
+                return ResourceManager.GetString("Lookup_None", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Applications found: {0}..
+        /// </summary>
+        public static string Lookup_Found {
+            get {
+                return ResourceManager.GetString("Lookup_Found", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: the path does not exist..
+        /// </summary>
+        public static string Lookup_NotFound {
+            get {
+                return ResourceManager.GetString("Lookup_NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: a drive or a system folder is not searched..
+        /// </summary>
+        public static string Lookup_SystemFolder {
+            get {
+                return ResourceManager.GetString("Lookup_SystemFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: no application was found..
+        /// </summary>
+        public static string Lookup_NothingIn {
+            get {
+                return ResourceManager.GetString("Lookup_NothingIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the folder of the application.
+        /// </summary>
+        public static string Lookup_FolderDialogTitle {
+            get {
+                return ResourceManager.GetString("Lookup_FolderDialogTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a file of the application.
+        /// </summary>
+        public static string Lookup_FileDialogTitle {
+            get {
+                return ResourceManager.GetString("Lookup_FileDialogTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Programs.
+        /// </summary>
+        public static string Lookup_TypePrograms {
+            get {
+                return ResourceManager.GetString("Lookup_TypePrograms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All files.
+        /// </summary>
+        public static string Lookup_TypeAll {
+            get {
+                return ResourceManager.GetString("Lookup_TypeAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No selected application has an uninstall command..
+        /// </summary>
+        public static string Script_NoCommands {
+            get {
+                return ResourceManager.GetString("Script_NoCommands", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No selected application is a Store app with a package name..
+        /// </summary>
+        public static string Script_NoStoreApps {
+            get {
+                return ResourceManager.GetString("Script_NoStoreApps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Applications with no command in the script: {0}..
+        /// </summary>
+        public static string Script_Skipped {
+            get {
+                return ResourceManager.GetString("Script_Skipped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A script with {0} commands is in {1}..
+        /// </summary>
+        public static string Script_Done {
+            get {
+                return ResourceManager.GetString("Script_Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export a batch uninstall script.
+        /// </summary>
+        public static string Script_DialogTitleBatch {
+            get {
+                return ResourceManager.GetString("Script_DialogTitleBatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create a PowerShell remove script.
+        /// </summary>
+        public static string Script_DialogTitleStore {
+            get {
+                return ResourceManager.GetString("Script_DialogTitleStore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to uninstall.
+        /// </summary>
+        public static string Script_FileNameBatch {
+            get {
+                return ResourceManager.GetString("Script_FileNameBatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to remove-store-apps.
+        /// </summary>
+        public static string Script_FileNameStore {
+            get {
+                return ResourceManager.GetString("Script_FileNameStore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Batch file.
+        /// </summary>
+        public static string Script_TypeBatch {
+            get {
+                return ResourceManager.GetString("Script_TypeBatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PowerShell script.
+        /// </summary>
+        public static string Script_TypePowerShell {
+            get {
+                return ResourceManager.GetString("Script_TypePowerShell", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These items belong to the applications that you selected. No item is selected at the start. Select each item that you want to delete. A protected item is never deleted..
+        /// </summary>
+        public static string Manual_Intro {
+            get {
+                return ResourceManager.GetString("Manual_Intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the search.
+        /// </summary>
+        public static string Lookup_Cancel {
+            get {
+                return ResourceManager.GetString("Lookup_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the search for the application. Key: Esc.
+        /// </summary>
+        public static string Lookup_CancelTooltip {
+            get {
+                return ResourceManager.GetString("Lookup_CancelTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search for the application was stopped. Nothing was found and nothing changed..
+        /// </summary>
+        public static string Lookup_Cancelled {
+            get {
+                return ResourceManager.GetString("Lookup_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Still installed: {0}. I want to delete the selected items..
+        /// </summary>
+        public static string Manual_ConfirmInstalled {
+            get {
+                return ResourceManager.GetString("Manual_ConfirmInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The batch script will have the uninstall commands of {0} applications. This program writes the file and does not run it..
+        /// </summary>
+        public static string Script_AboutBatch {
+            get {
+                return ResourceManager.GetString("Script_AboutBatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The PowerShell script will have the remove commands of {0} Store apps. This program writes the file and does not run it..
+        /// </summary>
+        public static string Script_AboutStore {
+            get {
+                return ResourceManager.GetString("Script_AboutStore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save a batch uninstall script with {0} commands (this program does not run it).
+        /// </summary>
+        public static string Script_DialogTitleBatchCount {
+            get {
+                return ResourceManager.GetString("Script_DialogTitleBatchCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save a PowerShell remove script with {0} commands (this program does not run it).
+        /// </summary>
+        public static string Script_DialogTitleStoreCount {
+            get {
+                return ResourceManager.GetString("Script_DialogTitleStoreCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A command has a character that code page {0} of the command prompt does not have. The script was not written..
+        /// </summary>
+        public static string Script_NotInCodePage {
+            get {
+                return ResourceManager.GetString("Script_NotInCodePage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No file was selected. No script was written..
+        /// </summary>
+        public static string Script_Cancelled {
+            get {
+                return ResourceManager.GetString("Script_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search for the application ended while another task was open. Its result was not used. Start the search again..
+        /// </summary>
+        public static string Lookup_Dropped {
+            get {
+                return ResourceManager.GetString("Lookup_Dropped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to an application with no name.
+        /// </summary>
+        public static string Manual_NoName {
+            get {
+                return ResourceManager.GetString("Manual_NoName", resourceCulture);
+            }
+        }
     }
 }

@@ -5,6 +5,7 @@
         xmlns:p="using:BCU.AvaloniaUI.Properties"
         xmlns:vm="using:BCU.AvaloniaUI.ViewModels"
         xmlns:m="using:BCU.AvaloniaUI.Models"
+        xmlns:s="using:BCU.AvaloniaUI.Services"
         xmlns:v="using:BCU.AvaloniaUI.Views"
         mc:Ignorable="d"
         d:DesignWidth="1440" d:DesignHeight="900"
@@ -31,10 +32,22 @@
     <Style Selector="ListBox#SizeMapList ListBoxItem" x:DataType="vm:SizeBarViewModel">
       <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
     </Style>
+    <Style Selector="ListBox#PropertyList ListBoxItem" x:DataType="s:PropertyRow">
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+    </Style>
+    <Style Selector="ListBox#WindowList ListBoxItem" x:DataType="vm:WindowRowViewModel">
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+    </Style>
   </Window.Styles>
 
+  <!-- The shortcut keys of the commands. A command is disabled while a dialog is open. -->
+  <Window.KeyBindings>
+    <KeyBinding Gesture="F1" Command="{Binding HelpCommand}" />
+    <KeyBinding Gesture="Alt+Enter" Command="{Binding PropertiesCommand}" />
+  </Window.KeyBindings>
+
   <Panel Name="Root" Margin="{Binding $parent[Window].OffScreenMargin}">
-    <Grid Name="MainContent" IsEnabled="{Binding !Flow.IsOpen}">
+    <Grid Name="MainContent" IsEnabled="{Binding !IsOverlayOpen}">
       <Grid.RowDefinitions>
         <RowDefinition Height="{StaticResource TitleBarTrack}" />
         <RowDefinition Height="*" />
@@ -109,6 +122,42 @@
                   <TextBlock Text="{x:Static p:Strings.Command_Export}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
+              <!--
+                The commands that are used less. A command for one application acts on the selected application. A
+                command for more than one acts on the checked applications, or on the selected one when none is checked.
+              -->
+              <Button Name="MoreButton" Classes="subtle icon"
+                      ToolTip.Tip="{x:Static p:Strings.Command_More}"
+                      AutomationProperties.Name="{x:Static p:Strings.Command_More}">
+                <TextBlock Classes="icon" Text="&#xE712;" />
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                    <MenuItem Header="{x:Static p:Strings.Command_Properties}" InputGesture="Alt+Enter" Command="{Binding PropertiesCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_Modify}" Command="{Binding ModifyCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_Msi}" IsEnabled="{Binding CanUseMsi}">
+                      <MenuItem Header="{x:Static p:Strings.Command_MsiInstall}" Command="{Binding MsiInstallCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_MsiUninstall}" Command="{Binding MsiUninstallCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_MsiQuietUninstall}" Command="{Binding MsiQuietUninstallCommand}" />
+                    </MenuItem>
+                    <MenuItem Header="{x:Static p:Strings.Command_ManualUninstall}" Command="{Binding ManualUninstallCommand}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_ExportBatchScript}" Command="{Binding ExportBatchScriptCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_ExportStoreScript}" Command="{Binding ExportStoreScriptCommand}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_Help}" InputGesture="F1" Command="{Binding HelpCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_About}" Command="{Binding AboutCommand}" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+              <!-- Shows only while the search for an application by window, folder or file runs -->
+              <Button Name="CancelLookupButton" Classes="subtle" IsVisible="{Binding IsLookingUp}"
+                      Command="{Binding CancelLookupCommand}"
+                      Content="{x:Static p:Strings.Lookup_Cancel}"
+                      ToolTip.Tip="{x:Static p:Strings.Lookup_CancelTooltip}" />
               <TextBlock Name="SelectedCount" Classes="caption secondary" VerticalAlignment="Center" Margin="{StaticResource PadLeftSM}"
                          Text="{Binding SelectionText}" />
             </StackPanel>
@@ -498,8 +547,19 @@
                   <MenuItem Header="{x:Static p:Strings.Details_Copy}" Command="{Binding CopyDetailsCommand}" />
                   <MenuItem Header="{x:Static p:Strings.Details_OpenFolder}" Command="{Binding OpenInstallFolderCommand}" />
                   <MenuItem Header="{x:Static p:Strings.Details_OpenRegistryKey}" Command="{Binding OpenRegistryKeyCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Command_Properties}" InputGesture="Alt+Enter" Command="{Binding PropertiesCommand}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static p:Strings.Command_Modify}" Command="{Binding ModifyCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Command_Msi}" IsEnabled="{Binding CanUseMsi}">
+                    <MenuItem Header="{x:Static p:Strings.Command_MsiInstall}" Command="{Binding MsiInstallCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_MsiUninstall}" Command="{Binding MsiUninstallCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_MsiQuietUninstall}" Command="{Binding MsiQuietUninstallCommand}" />
+                  </MenuItem>
+                  <MenuItem Header="{x:Static p:Strings.Command_ManualUninstall}" Command="{Binding ManualUninstallCommand}" />
                   <Separator />
                   <MenuItem Header="{x:Static p:Strings.Command_ExportAccessibleName}" Command="{Binding ExportCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Command_ExportBatchScript}" Command="{Binding ExportBatchScriptCommand}" />
+                  <MenuItem Header="{x:Static p:Strings.Command_ExportStoreScript}" Command="{Binding ExportStoreScriptCommand}" />
                 </ContextMenu>
               </ListBox.ContextMenu>
               <ListBox.ItemsPanel>
@@ -753,7 +813,7 @@
                              IsVisible="{Binding HasNothingToRun}" />
                 </StackPanel>
 
-                <TextBlock Text="{x:Static p:Strings.Leftovers_Intro}" TextWrapping="Wrap" IsVisible="{Binding CanSelectLeftovers}" />
+                <TextBlock Name="LeftoversIntro" Text="{Binding LeftoversIntro}" TextWrapping="Wrap" IsVisible="{Binding CanSelectLeftovers}" />
 
                 <!--
                   Programs that run from the folders of the applications, or from the leftovers that are to be
@@ -927,6 +987,12 @@
                             IsChecked="{Binding LowConfidenceConfirmed, Mode=TwoWay}"
                             Content="{Binding LowConfidenceConfirmText}"
                             AutomationProperties.Name="{Binding LowConfidenceConfirmText}" />
+                  <!-- Uninstall manually: the applications of the checked items are still installed -->
+                  <CheckBox Name="InstalledConfirm" Margin="{StaticResource PadWrapItem}"
+                            IsVisible="{Binding NeedsInstalledConfirmation}"
+                            IsChecked="{Binding InstalledConfirmed, Mode=TwoWay}"
+                            Content="{Binding InstalledConfirmText}"
+                            AutomationProperties.Name="{Binding InstalledConfirmText}" />
                 </WrapPanel>
                 <TextBlock Grid.Row="2" Classes="secondary" Text="{x:Static p:Strings.Leftovers_None}" TextWrapping="Wrap"
                            IsVisible="{Binding HasNoLeftovers}" />
@@ -1014,6 +1080,184 @@
           </StackPanel>
         </Grid>
       </Border>
+    </Panel>
+
+    <!--
+      Dialog of a command: the confirmation of Modify and MsiExec, the properties, the list of windows, help and
+      about. It covers the window as the uninstall flow does, and one of the two is open at a time. Each state has
+      one accent button at most, and the button that changes nothing comes last and takes the focus.
+    -->
+    <Panel Name="ToolOverlay" IsVisible="{Binding Dialog.IsOpen}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="{StaticResource TitleBarTrack}" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Classes="smoke" IsHitTestVisible="False" />
+        <Border Grid.Row="1" Classes="smoke" />
+      </Grid>
+      <Panel DataContext="{Binding Dialog}">
+        <Border Name="ToolDialog" x:DataType="vm:ToolDialogViewModel" Classes="dialog tool" Classes.wide="{Binding IsWide}"
+                KeyboardNavigation.TabNavigation="Cycle"
+                AutomationProperties.Name="{x:Static p:Strings.Tool_AccessibleName}">
+          <Grid RowDefinitions="Auto,*,Auto">
+
+            <TextBlock Grid.Row="0" Name="ToolTitle" Text="{Binding Title}" Classes="subtitle" TextWrapping="Wrap"
+                       AutomationProperties.HeadingLevel="1" />
+
+            <Panel Grid.Row="1" Margin="{StaticResource PadTopMD}">
+
+              <!-- Modify and MsiExec: what starts, why it cannot start, and its result -->
+              <StackPanel Name="ActionPanel" Spacing="{StaticResource SpaceMD}" IsVisible="{Binding IsAction}">
+                <TextBlock Name="ActionIntro" Text="{Binding ActionIntro}" TextWrapping="Wrap" />
+                <Border Name="ActionCommandGroup" Classes="card inner" IsVisible="{Binding HasActionCommandLine}"
+                        AutomationProperties.Name="{x:Static p:Strings.Action_CommandLine}">
+                  <StackPanel Spacing="{StaticResource SpaceXS}">
+                    <TextBlock Classes="caption secondary" Text="{x:Static p:Strings.Action_CommandLine}" />
+                    <TextBlock Name="ActionCommandLine" Text="{Binding ActionCommandLine}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <TextBlock Name="ActionProblem" Classes="bodyStrong" Text="{Binding ActionProblem}" TextWrapping="Wrap"
+                           IsVisible="{Binding HasActionProblem}" />
+                <ProgressBar Name="ActionProgress" IsIndeterminate="True" IsVisible="{Binding IsActionRunning}"
+                             AutomationProperties.Name="{Binding ActionStatus}" />
+                <TextBlock Name="ActionStatus" Text="{Binding ActionStatus}" TextWrapping="Wrap"
+                           IsVisible="{Binding HasActionStatus}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+
+              <!-- Properties: one page at a time. The chip of the page that shows is on. -->
+              <Grid Name="PropertiesPanel" RowDefinitions="Auto,*" IsVisible="{Binding IsProperties}">
+                <ItemsControl Grid.Row="0" Name="PropertyPageList" ItemsSource="{Binding PropertyPages}"
+                              AutomationProperties.Name="{x:Static p:Strings.Properties_Pages}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PropertyPageViewModel">
+                      <ToggleButton Classes="chip" Margin="{StaticResource PadWrapItem}"
+                                    IsChecked="{Binding IsActive, Mode=OneWay}" Command="{Binding SelectCommand}"
+                                    IsCheckedChanged="OnPageChipCheckedChanged"
+                                    Content="{Binding Label}"
+                                    AutomationProperties.Name="{Binding AccessibleName}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ListBox Grid.Row="1" Name="PropertyList" Classes="detail" ItemsSource="{Binding PropertyRows}"
+                         SelectionMode="Single"
+                         AutomationProperties.Name="{x:Static p:Strings.Properties_List}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="s:PropertyRow">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="{StaticResource PropertyNameTrack}" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Classes="secondary" Text="{Binding Name}" TextWrapping="Wrap"
+                                   Margin="{StaticResource PadRightMD}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <ProgressBar Grid.Row="1" IsIndeterminate="True" VerticalAlignment="Top"
+                             IsVisible="{Binding IsLoadingProperties}"
+                             AutomationProperties.Name="{x:Static p:Strings.Properties_Loading}" />
+                <TextBlock Grid.Row="1" Name="PropertiesEmpty" Classes="secondary" Text="{x:Static p:Strings.Properties_Empty}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding HasNoPropertyRows}" />
+              </Grid>
+
+              <!-- Uninstall by window: the windows of the programs that run -->
+              <Grid Name="PickerPanel" RowDefinitions="Auto,*" RowSpacing="{StaticResource SpaceMD}" IsVisible="{Binding IsWindowPicker}">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}">
+                  <TextBlock Grid.Column="0" Text="{x:Static p:Strings.Picker_Intro}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Name="PickerRefreshButton" Classes="subtle" VerticalAlignment="Top"
+                          Command="{Binding RefreshWindowsCommand}"
+                          Content="{x:Static p:Strings.Picker_Refresh}" />
+                </Grid>
+                <ListBox Grid.Row="1" Name="WindowList" Classes="detail" ItemsSource="{Binding Windows}"
+                         SelectedItem="{Binding SelectedWindow, Mode=TwoWay}"
+                         SelectionMode="Single"
+                         AutomationProperties.Name="{x:Static p:Strings.Picker_List}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WindowRowViewModel">
+                      <StackPanel Spacing="{StaticResource SpaceXS}" ToolTip.Tip="{Binding AccessibleName}">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="caption secondary" Text="{Binding File}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Grid.Row="1" Name="PickerEmpty" Classes="secondary" Text="{x:Static p:Strings.Picker_Empty}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding HasNoWindows}" />
+              </Grid>
+
+              <!-- Help: the keys and the commands. A title of a group is an item with the class header. -->
+              <ListBox Name="HelpList" Classes="detail" IsVisible="{Binding IsHelp}" ItemsSource="{Binding HelpItems}"
+                       SelectionMode="Single"
+                       ContainerPrepared="OnHelpContainerPrepared"
+                       AutomationProperties.Name="{x:Static p:Strings.Help_List}">
+                <ListBox.DataTemplates>
+                  <DataTemplate DataType="vm:HelpHeader">
+                    <TextBlock Classes="groupHeader" Text="{Binding Title}" />
+                  </DataTemplate>
+                  <DataTemplate DataType="vm:HelpRow">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource PropertyNameTrack}" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Classes="bodyStrong" Text="{Binding Subject}" TextWrapping="Wrap"
+                                 Margin="{StaticResource PadRightMD}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.DataTemplates>
+              </ListBox>
+
+              <!-- About: rows that only show information -->
+              <ItemsControl Name="AboutList" IsVisible="{Binding IsAbout}" ItemsSource="{Binding AboutRows}"
+                            AutomationProperties.Name="{x:Static p:Strings.About_List}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="s:PropertyRow">
+                    <Border Classes="row static" AutomationProperties.Name="{Binding AccessibleName}">
+                      <StackPanel Spacing="{StaticResource SpaceXS}">
+                        <TextBlock Classes="caption secondary" Text="{Binding Name}" />
+                        <TextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Panel>
+
+            <!-- A note of the dialog, then the actions. The button that changes nothing comes last. -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Margin="{StaticResource PadTopLG}">
+              <TextBlock Grid.Column="0" Name="ToolMessage" Classes="caption" Text="{Binding Message}" TextWrapping="Wrap"
+                         VerticalAlignment="Center" IsVisible="{Binding HasMessage}"
+                         AutomationProperties.LiveSetting="Polite" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource SpaceSM}" HorizontalAlignment="Right">
+                <Button Name="ToolStartButton" Classes="accent dialogAction" IsVisible="{Binding ShowsStartAction}"
+                        Command="{Binding StartActionCommand}" Content="{Binding ActionStartText}" />
+                <Button Name="ToolPickButton" Classes="accent dialogAction" IsVisible="{Binding IsWindowPicker}"
+                        Command="{Binding PickWindowCommand}" Content="{x:Static p:Strings.Picker_Find}" />
+                <Button Name="ToolCopyButton" Classes="dialogAction" IsVisible="{Binding IsProperties}"
+                        Command="{Binding CopyPropertiesCommand}" Content="{x:Static p:Strings.Properties_Copy}"
+                        ToolTip.Tip="{x:Static p:Strings.Properties_CopyTooltip}" />
+                <Button Name="ToolManualButton" Classes="dialogAction" IsVisible="{Binding ShowsOpenManual}"
+                        Command="{Binding OpenManualCommand}" Content="{x:Static p:Strings.Help_OpenManual}" />
+                <Button Name="ToolCancelButton" Classes="dialogAction" IsVisible="{Binding !CanClose}"
+                        Command="{Binding CancelCommand}" Content="{Binding CancelText}" />
+                <Button Name="ToolCloseButton" Classes="dialogAction" IsVisible="{Binding CanClose}"
+                        Command="{Binding CloseCommand}" Content="{x:Static p:Strings.Flow_Close}" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+      </Panel>
     </Panel>
   </Panel>
 </Window>

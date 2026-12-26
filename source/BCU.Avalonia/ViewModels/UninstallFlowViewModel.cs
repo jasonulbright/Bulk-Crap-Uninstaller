@@ -207,7 +207,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private static readonly string[] StepProperties =
         {
             nameof(IsOpen), nameof(IsBusy), nameof(IsConfirm), nameof(IsRunning), nameof(IsResults), nameof(IsLeftoverScan),
-            nameof(IsLeftovers), nameof(IsLeftoverRemoval), nameof(IsLeftoverResults), nameof(Title), nameof(CanCancel),
+            nameof(IsLeftovers), nameof(IsLeftoverRemoval), nameof(IsLeftoverResults), nameof(Title), nameof(LeftoversIntro), nameof(CanCancel),
             nameof(CanClose), nameof(CanFindLeftovers), nameof(ShowsStatusRows), nameof(ShowsProgress), nameof(CancelText),
             nameof(CanSelectLeftovers), nameof(ShowsLeftoverSelection), nameof(ShowsRunNotes), nameof(CanOfferStop),
             nameof(ShowsStopOffer), nameof(ShowsRunningProcessWarning), nameof(RunningProcessHint), nameof(RunningProcessListName), nameof(CanRestartElevated),
@@ -232,6 +232,9 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public bool ShowsProgress => IsRunning || IsLeftoverScan || IsLeftoverRemoval;
 
+        /// <summary>The text above the list of leftovers: what the items are and which are selected.</summary>
+        public string LeftoversIntro => _isManual ? Strings.Manual_Intro : Strings.Leftovers_Intro;
+
         public string Title
         {
             get
@@ -240,8 +243,10 @@ namespace BCU.AvaloniaUI.ViewModels
                 {
                     case FlowStep.Running: return _isSimulatedRun ? Strings.Flow_SimulationRunningTitle : Strings.Flow_RunningTitle;
                     case FlowStep.Results: return _isSimulatedRun ? Strings.Flow_SimulationResultsTitle : Strings.Flow_ResultsTitle;
-                    case FlowStep.LeftoverScan: return Strings.Flow_LeftoverScanTitle;
-                    case FlowStep.Leftovers: return _isLeftoverPreview ? Strings.Flow_LeftoverPreviewTitle : Strings.Flow_LeftoversTitle;
+                    case FlowStep.LeftoverScan: return _isManual ? Strings.Manual_ScanTitle : Strings.Flow_LeftoverScanTitle;
+                    case FlowStep.Leftovers:
+                        if (_isManual) return _isLeftoverPreview ? Strings.Manual_PreviewTitle : Strings.Manual_Title;
+                        return _isLeftoverPreview ? Strings.Flow_LeftoverPreviewTitle : Strings.Flow_LeftoversTitle;
                     case FlowStep.LeftoverRemoval: return Strings.Flow_LeftoverRemovalTitle;
                     case FlowStep.LeftoverResults: return Strings.Flow_LeftoverResultsTitle;
                     default: return Strings.Flow_ConfirmTitle;
@@ -786,7 +791,49 @@ namespace BCU.AvaloniaUI.ViewModels
         }
 
         public bool CanRemoveLeftovers =>
-            !_isLeftoverPreview && SelectedLeftoverCount > 0 && (!NeedsLowConfidenceConfirmation || _lowConfidenceConfirmed);
+            !_isLeftoverPreview && SelectedLeftoverCount > 0 && (!NeedsLowConfidenceConfirmation || _lowConfidenceConfirmed) &&
+            (!NeedsInstalledConfirmation || _installedConfirmed);
+
+        private bool _installedConfirmed;
+
+        /// <summary>The shown names of the applications of the checked items. Empty when no item is checked.</summary>
+        private string _installedNames = string.Empty;
+
+        /// <summary>
+        ///     The applications of the checked items of an uninstall by hand, in the order of their names. An
+        ///     item with no application name counts as an application of its own and is shown with a fixed text,
+        ///     so the result is empty only when no item is checked.
+        /// </summary>
+        private string CheckedInstalledNames()
+        {
+            if (!_isManual) return string.Empty;
+            return string.Join(", ", _leftoverItems.Where(x => x.IsChecked && x.CanSelect)
+                .Select(x => string.IsNullOrWhiteSpace(x.Item.Application) ? Strings.Manual_NoName : x.Item.Application)
+                .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase));
+        }
+
+        /// <summary>
+        ///     True in an uninstall by hand while an item is checked: the items belong to applications that are
+        ///     still installed, so the removal needs one more confirmation that names them.
+        /// </summary>
+        public bool NeedsInstalledConfirmation => _isManual && !_isLeftoverPreview && SelectedLeftoverCount > 0;
+
+        public string InstalledConfirmText => string.Format(CultureInfo.CurrentCulture, Strings.Manual_ConfirmInstalled, _installedNames);
+
+        /// <summary>
+        ///     The user confirmed the removal of items of the named applications, which are still installed. A
+        ///     change of the applications of the checked items clears it.
+        /// </summary>
+        public bool InstalledConfirmed
+        {
+            get => _installedConfirmed;
+            set
+            {
+                if (value && !NeedsInstalledConfirmation) value = false;
+                if (SetProperty(ref _installedConfirmed, value)) _removeLeftoversCommand.RaiseCanExecuteChanged();
+            }
+        }
 
         /// <summary>The items follow a simulation. They are shown and none can be selected or deleted.</summary>
         public bool IsLeftoverPreview
@@ -1110,6 +1157,59 @@ namespace BCU.AvaloniaUI.ViewModels
             ShowLeftovers(scan);
         }
 
+        /// <summary>True while the flow shows an uninstall by hand: see <see cref="OpenManualAsync" />.</summary>
+        public bool IsManual => _isManual;
+
+        private bool _isManual;
+
+        /// <summary>
+        ///     Opens the flow for an uninstall by hand: it looks for the files, folders and registry items of
+        ///     the applications and lists them. No uninstaller runs. Nothing is deleted before the user selects
+        ///     items and confirms. A scan that fails or is cancelled shows its reason in the list step.
+        /// </summary>
+        public async Task OpenManualAsync(IReadOnlyList<ApplicationInfo> applications)
+        {
+            if (applications == null) throw new ArgumentNullException(nameof(applications));
+            if (_service == null) throw new InvalidOperationException("No uninstall service.");
+            if (IsOpen) throw new InvalidOperationException("The uninstall flow is already open.");
+            if (applications.Count == 0) throw new ArgumentException("No application is selected.", nameof(applications));
+
+            Reset();
+            _applications = applications.ToList();
+            _isManual = true;
+            OnPropertyChanged(nameof(IsManual));
+            var cancellation = BeginStep();
+            ProgressText = Strings.Manual_Scanning;
+            Message = string.Empty;
+            Step = FlowStep.LeftoverScan;
+
+            LeftoverScanResult scan;
+            try
+            {
+                var progress = new UiProgress<string>(text =>
+                {
+                    if (_step == FlowStep.LeftoverScan && ReferenceEquals(_cancellation, cancellation) && !string.IsNullOrEmpty(text))
+                        ProgressText = text;
+                });
+                scan = await _service.FindItemsOfInstalledAsync(_applications, progress, cancellation.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                scan = new LeftoverScanResult(Array.Empty<LeftoverItem>(), null, Strings.Leftovers_ScanCancelled);
+            }
+            catch (Exception ex)
+            {
+                scan = new LeftoverScanResult(Array.Empty<LeftoverItem>(), null,
+                    string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_ScanFailed, ex.Message));
+            }
+            finally
+            {
+                EndStep(cancellation);
+            }
+
+            ShowLeftovers(scan);
+        }
+
         private void ShowLeftovers(LeftoverScanResult scan)
         {
             _scanResult = scan;
@@ -1135,9 +1235,13 @@ namespace BCU.AvaloniaUI.ViewModels
             OnPropertyChanged(nameof(LeftoverItems));
             LeftoverGroups = groups;
             LeftoverNotes = scan.Notes;
-            Message = scan.Problem ?? (scan.IsPreview ? Strings.Leftovers_PreviewNote : string.Empty);
+            Message = scan.Problem ?? (_isManual
+                ? (scan.IsPreview ? Strings.Manual_PreviewNote : Strings.Manual_Warning)
+                : (scan.IsPreview ? Strings.Leftovers_PreviewNote : string.Empty));
             ProgressText = string.Empty;
-            SelectLeftovers(scan.IsPreview ? null : DefaultSelectionLevel);
+            // After an uninstall the likely leftovers are checked. In an uninstall by hand the application is still
+            // installed, so nothing is checked and the user checks each item.
+            SelectLeftovers(scan.IsPreview || _isManual ? null : DefaultSelectionLevel);
             Step = FlowStep.Leftovers;
         }
 
@@ -1185,6 +1289,16 @@ namespace BCU.AvaloniaUI.ViewModels
                 OnPropertyChanged(nameof(NeedsLowConfidenceConfirmation));
                 OnPropertyChanged(nameof(LowConfidenceConfirmText));
             }
+            var installedNames = CheckedInstalledNames();
+            // A confirmation is for the named applications. With no checked item there is nothing to confirm.
+            if (installedNames.Length == 0 || !string.Equals(installedNames, _installedNames, StringComparison.Ordinal))
+            {
+                _installedNames = installedNames;
+                _installedConfirmed = false;
+            }
+            OnPropertyChanged(nameof(InstalledConfirmed));
+            OnPropertyChanged(nameof(NeedsInstalledConfirmation));
+            OnPropertyChanged(nameof(InstalledConfirmText));
             OnPropertyChanged(nameof(SelectedLeftoverCount));
             OnPropertyChanged(nameof(LeftoverSelectionText));
             OnPropertyChanged(nameof(RemoveLeftoversText));
@@ -1296,6 +1410,14 @@ namespace BCU.AvaloniaUI.ViewModels
             _runResult = null;
             _scanResult = null;
             _machineChanged = false;
+            _isManual = false;
+            OnPropertyChanged(nameof(IsManual));
+            // The confirmation of an uninstall by hand belongs to one flow
+            _installedConfirmed = false;
+            _installedNames = string.Empty;
+            OnPropertyChanged(nameof(InstalledConfirmed));
+            OnPropertyChanged(nameof(NeedsInstalledConfirmation));
+            OnPropertyChanged(nameof(InstalledConfirmText));
             _planVersion++;
             _realRunBlockedReason = null;
             _canRestartElevated = false;

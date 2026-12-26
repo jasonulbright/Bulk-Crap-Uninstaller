@@ -15,6 +15,8 @@ namespace BCU.AvaloniaUI.Services
         private Dictionary<string, ApplicationUninstallerEntry> _byId = new(StringComparer.Ordinal);
         private IReadOnlyList<ApplicationUninstallerEntry> _installed = Array.Empty<ApplicationUninstallerEntry>();
         private IReadOnlyList<FactoryFailure> _failures = Array.Empty<FactoryFailure>();
+        private readonly Dictionary<string, ApplicationUninstallerEntry> _found = new(StringComparer.Ordinal);
+        private int _foundCount;
 
         /// <summary>Every application of the last scan.</summary>
         public IReadOnlyList<ApplicationUninstallerEntry> Installed
@@ -39,6 +41,8 @@ namespace BCU.AvaloniaUI.Services
             lock (_lock)
             {
                 _byId = byId;
+                // An application that a lookup found belongs to the scan that was current then
+                _found.Clear();
                 _installed = new List<ApplicationUninstallerEntry>(entries);
                 _failures = new List<FactoryFailure>(failures);
             }
@@ -47,7 +51,40 @@ namespace BCU.AvaloniaUI.Services
         /// <summary>The application with the key of the last scan. False for a key of an earlier scan.</summary>
         public bool TryGet(string id, out ApplicationUninstallerEntry? entry)
         {
-            lock (_lock) return _byId.TryGetValue(id ?? string.Empty, out entry);
+            lock (_lock) return _byId.TryGetValue(id ?? string.Empty, out entry) || _found.TryGetValue(id ?? string.Empty, out entry);
+        }
+
+        /// <summary>
+        ///     The key of an application of the last scan, or of an application that <see cref="AddFound" /> got.
+        ///     Null for an application that the session does not know.
+        /// </summary>
+        public string? IdOf(ApplicationUninstallerEntry entry)
+        {
+            lock (_lock)
+            {
+                foreach (var pair in _byId)
+                    if (ReferenceEquals(pair.Value, entry)) return pair.Key;
+                foreach (var pair in _found)
+                    if (ReferenceEquals(pair.Value, entry)) return pair.Key;
+                return null;
+            }
+        }
+
+        /// <summary>
+        ///     Keeps an application that a lookup by folder found and that the scan does not list. It is not a
+        ///     part of <see cref="Installed" />. The next scan drops it.
+        /// </summary>
+        /// <returns>The key of the application.</returns>
+        internal string AddFound(ApplicationUninstallerEntry entry)
+        {
+            if (entry == null) throw new ArgumentNullException(nameof(entry));
+
+            lock (_lock)
+            {
+                var id = "found-" + (++_foundCount).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                _found[id] = entry;
+                return id;
+            }
         }
     }
 }

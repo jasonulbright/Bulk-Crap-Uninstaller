@@ -32,16 +32,20 @@ namespace BCU.AvaloniaUI
                 IUninstallService uninstallService;
                 ISettingsStore settings;
                 IApplicationTools tools;
+                IApplicationActions actions;
+                IWindowPicker windowPicker;
                 if (Program.UsesFakeServices)
                 {
                     // The built-in data never reaches the engine: the uninstall of such an application is acted out.
                     // It also writes no settings file.
-                    source = Program.UseDemoData
-                        ? new FakeApplicationSource(FakeApplicationSource.CreateDemoData())
-                        : new FakeApplicationSource();
+                    var data = Program.UseDemoData ? FakeApplicationSource.CreateDemoData() : FakeApplicationSource.CreateSampleData();
+                    source = new FakeApplicationSource(data);
                     uninstallService = new FakeUninstallService();
                     settings = new InMemorySettingsStore();
                     tools = new FakeApplicationTools();
+                    // No program starts, no script is written and the list of windows is a fixed list
+                    actions = new FakeApplicationActions { Known = data };
+                    windowPicker = new FakeWindowPicker();
                 }
                 else
                 {
@@ -50,9 +54,11 @@ namespace BCU.AvaloniaUI
                     uninstallService = new EngineUninstallService(session);
                     settings = new JsonSettingsStore();
                     tools = new EngineApplicationTools(session);
+                    actions = new EngineApplicationActions(session);
+                    windowPicker = new SystemWindowPicker();
                 }
 
-                var viewModel = new MainWindowViewModel(source, uninstallService, settings, tools);
+                var viewModel = new MainWindowViewModel(source, uninstallService, settings, tools, actions, windowPicker);
                 var window = new MainWindow { DataContext = viewModel };
                 if (Program.UseDemoData)
                     window.Title = string.Format(CultureInfo.CurrentCulture, Strings.App_TitleDemo, Strings.App_Title);

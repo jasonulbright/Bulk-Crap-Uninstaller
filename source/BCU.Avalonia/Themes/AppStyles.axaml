@@ -89,6 +89,23 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="VerticalAlignment" Value="Stretch" />
   </Style>
+  <!--
+    The dialog of a command. A confirmation and the about page have the width of a dialog of Surfaces.axaml. A
+    dialog with a list has the class wide: it takes the width and the height of the uninstall flow.
+  -->
+  <Style Selector="Border.dialog.tool">
+    <Setter Property="Margin" Value="{DynamicResource MarginDialog}" />
+    <Setter Property="Padding" Value="{DynamicResource PadXL}" />
+  </Style>
+  <Style Selector="Border.dialog.tool.wide">
+    <Setter Property="MaxWidth" Value="{DynamicResource FlowDialogMaxWidth}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <!-- A list in a dialog whose rows can have more than one line of text. -->
+  <Style Selector="ListBox.detail ListBoxItem">
+    <Setter Property="Padding" Value="{DynamicResource PadRow}" />
+  </Style>
   <!-- A button of the button row of a dialog. -->
   <Style Selector="Button.dialogAction">
     <Setter Property="MinWidth" Value="{DynamicResource DialogButtonMinWidth}" />

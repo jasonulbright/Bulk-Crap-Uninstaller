@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Factory;
@@ -57,6 +58,18 @@ namespace UninstallTools
             IEnumerable<ApplicationUninstallerEntry> allUninstallers, ICollection<DirectoryInfo> results,
             Action<DirectoryInfo> nothingFound)
         {
+            return GetApplicationsFromDirectories(allUninstallers, results, nothingFound, CancellationToken.None);
+        }
+
+        /// <summary>
+        ///     The same lookup with a cancel. The token is checked before each directory. The scan of one
+        ///     directory is not interrupted.
+        /// </summary>
+        /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
+        public static ICollection<ApplicationUninstallerEntry> GetApplicationsFromDirectories(
+            IEnumerable<ApplicationUninstallerEntry> allUninstallers, ICollection<DirectoryInfo> results,
+            Action<DirectoryInfo> nothingFound, CancellationToken cancellationToken)
+        {
             var output = new List<ApplicationUninstallerEntry>();
             var processed = new List<DirectoryInfo>();
             foreach (var dir in results.Distinct(PathTools.PathsEqual).OrderBy(x => x.FullName))
@@ -72,6 +85,7 @@ namespace UninstallTools
             var infoAdder = new InfoAdderManager();
             foreach (var dir in processed)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var items = FindEntriesForDirectory(exceptions, dir.FullName);
 
                 if (items.Count > 0)
