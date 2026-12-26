@@ -5,7 +5,10 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <!-- Every spacing, size, radius, font size and color of the window. See DESIGN.md. -->
+        <!-- The Fluent 2 theme of doc/design/skill: the colors of each theme, then the sizes, the radius and the type. -->
+        <ResourceInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Palette.axaml" />
+        <ResourceInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Metrics.axaml" />
+        <!-- The tokens that only this application has. See DESIGN.md. -->
         <ResourceInclude Source="avares://BCU.Avalonia/Themes/DesignTokens.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
@@ -13,14 +16,12 @@
 
   <Application.Styles>
     <!--
-      One fixed accent for the theme controls. The accent of the system can have a low contrast, and the
-      selection colors of the window are fixed values with a known contrast.
+      The Fluent theme of Avalonia gives the control templates. Fluent2.axaml gives each control the Windows 11
+      values, and AppStyles.axaml adds the styles that only this application has. Keep this order: a later
+      style wins. The accent color is fixed in Palette.axaml.
     -->
-    <FluentTheme>
-      <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#0078D4" />
-        <ColorPaletteResources x:Key="Dark" Accent="#0078D4" />
-      </FluentTheme.Palettes>
-    </FluentTheme>
+    <FluentTheme />
+    <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Fluent2.axaml" />
+    <StyleInclude Source="avares://BCU.Avalonia/Themes/AppStyles.axaml" />
   </Application.Styles>
 </Application>

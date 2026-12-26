@@ -1,0 +1,68 @@
+<!-- file: Themes/Fluent2/Controls/Slider.axaml -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <!-- The thumb: a solid circle of 20 with an accent dot of 12. The Fluent theme has a flat accent circle. -->
+    <ControlTheme x:Key="Fluent2SliderThumb" TargetType="Thumb">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{DynamicResource ControlSolidFillColorDefaultBrush}"
+                  BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10">
+            <Ellipse Name="InnerThumb" Width="12" Height="12"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Fill="{TemplateBinding Background}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <Style Selector="Slider">
+    <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="Slider:horizontal /template/ Thumb, Slider:vertical /template/ Thumb">
+    <Setter Property="Theme" Value="{StaticResource Fluent2SliderThumb}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+  </Style>
+
+  <Style Selector="Slider:pointerover /template/ RepeatButton#PART_DecreaseButton">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}" />
+  </Style>
+  <Style Selector="Slider:pointerover /template/ RepeatButton#PART_IncreaseButton">
+    <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="Slider:pointerover /template/ Thumb">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}" />
+  </Style>
+  <Style Selector="Slider:pointerover /template/ Thumb /template/ Ellipse#InnerThumb">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+  </Style>
+
+  <Style Selector="Slider:pressed /template/ RepeatButton#PART_DecreaseButton">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorTertiaryBrush}" />
+  </Style>
+  <Style Selector="Slider:pressed /template/ RepeatButton#PART_IncreaseButton">
+    <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="Slider:pressed /template/ Thumb">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorTertiaryBrush}" />
+  </Style>
+  <Style Selector="Slider:pressed /template/ Thumb /template/ Ellipse#InnerThumb">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+  </Style>
+
+  <Style Selector="Slider:disabled /template/ RepeatButton#PART_DecreaseButton">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorDisabledBrush}" />
+  </Style>
+  <Style Selector="Slider:disabled /template/ RepeatButton#PART_IncreaseButton">
+    <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDisabledBrush}" />
+  </Style>
+  <Style Selector="Slider:disabled /template/ Thumb">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorDisabledBrush}" />
+  </Style>
+</Styles>

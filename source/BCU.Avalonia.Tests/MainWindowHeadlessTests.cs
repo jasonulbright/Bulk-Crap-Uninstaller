@@ -4,7 +4,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -80,13 +82,18 @@ namespace BCU.AvaloniaUI.Tests
                 var list = window.FindControl<ListBox>("ProgramList")!;
                 Assert.AreEqual(viewModel.Entries.Count, list.ItemCount);
 
-                var rows = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("row")).ToList();
+                // The item of the list box is the row. Its outline is closed on all four sides and has rounded corners.
+                var rows = list.GetVisualDescendants().OfType<ListBoxItem>()
+                    .Where(x => x.DataContext is ApplicationRowViewModel).ToList();
                 Assert.IsTrue(rows.Count > 0, "no row was created");
                 foreach (var row in rows)
                 {
-                    // A row is closed on all four sides and has rounded corners.
                     Assert.AreEqual(new Thickness(1), row.BorderThickness);
                     Assert.AreEqual(new CornerRadius(6), row.CornerRadius);
+                    Assert.IsTrue(row.Bounds.Height >= 40, "a row has a height of " + row.Bounds.Height);
+                    var outline = row.GetVisualDescendants().OfType<ContentPresenter>().First(x => x.Name == "PART_ContentPresenter");
+                    Assert.AreEqual(new Thickness(1), outline.BorderThickness);
+                    Assert.AreEqual(new CornerRadius(6), outline.CornerRadius);
                 }
 
                 var badges = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("badge")).ToList();
@@ -97,7 +104,7 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public Task List_item_containers_draw_no_border_of_their_own()
+        public Task Group_header_takes_no_focus_and_a_row_does()
         {
             return Run((window, _) =>
             {
@@ -107,9 +114,10 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.IsTrue(containers.Count > 0);
                 foreach (var container in containers)
                 {
-                    Assert.AreEqual(new Thickness(0), container.BorderThickness);
-                    Assert.AreEqual(new Thickness(0), container.Padding);
-                    Assert.AreEqual(container.DataContext is ApplicationRowViewModel, container.Focusable);
+                    var isRow = container.DataContext is ApplicationRowViewModel;
+                    Assert.AreEqual(!isRow, container.Classes.Contains("header"));
+                    Assert.AreEqual(isRow, container.Focusable);
+                    Assert.AreEqual(isRow, container.IsHitTestVisible);
                 }
             });
         }
@@ -170,17 +178,16 @@ namespace BCU.AvaloniaUI.Tests
         {
             return Run((window, viewModel) =>
             {
-                var root = window.FindControl<Panel>("Root")!;
-
                 // The headless platform has no Mica, as Windows 10 has none: the window asks for it and stays solid.
+                // The class "mica" makes the background transparent, so it must be absent.
                 CollectionAssert.Contains(window.TransparencyLevelHint.ToList(), WindowTransparencyLevel.Mica);
                 Assert.IsFalse(window.IsMicaActive);
-                Assert.IsTrue(root.Classes.Contains("solid"));
-                Assert.IsFalse(root.Classes.Contains("mica"));
+                Assert.IsFalse(window.Classes.Contains("mica"));
+                Assert.IsTrue(window.Background is ISolidColorBrush { Color.A: 255 }, "the window has no solid background");
 
                 viewModel.UseMica = false;
                 CollectionAssert.DoesNotContain(window.TransparencyLevelHint.ToList(), WindowTransparencyLevel.Mica);
-                Assert.IsTrue(root.Classes.Contains("solid"));
+                Assert.IsFalse(window.Classes.Contains("mica"));
             });
         }
 
@@ -238,7 +245,7 @@ namespace BCU.AvaloniaUI.Tests
 
         private static void AssertEnclosedRows(Control list, int expectedCount)
         {
-            var rows = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("flowRow")).ToList();
+            var rows = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("row") && x.Classes.Contains("static")).ToList();
             Assert.AreEqual(expectedCount, rows.Count);
             foreach (var row in rows)
             {
@@ -530,7 +537,8 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreEqual(viewModel.SizeMapSummary, window.FindControl<TextBlock>("SizeMapSummary")!.Text);
 
                 var bars = map.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("sizeBar")).ToList();
-                var rows = map.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("sizeRow")).ToList();
+                // The item of the list box is the row
+                var rows = map.GetVisualDescendants().OfType<ListBoxItem>().ToList();
                 Assert.IsTrue(bars.Count > 1, "no bar was created");
                 Assert.AreEqual(bars.Count, rows.Count);
                 var brushes = bars.Select(x => x.Background?.ToString()).Distinct().ToList();
@@ -567,7 +575,6 @@ namespace BCU.AvaloniaUI.Tests
 
                 foreach (var container in map.GetVisualDescendants().OfType<ListBoxItem>())
                 {
-                    Assert.AreEqual(new Thickness(0), container.BorderThickness);
                     Assert.AreEqual(((SizeBarViewModel)container.DataContext!).AccessibleName, NameOf(container));
                 }
             });

@@ -1,0 +1,25 @@
+<!-- file: Themes/Fluent2/Controls/ScrollBar.axaml -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <!-- The Fluent theme reads this key for the thickness of a scroll bar. -->
+    <x:Double x:Key="ScrollBarSize">12</x:Double>
+  </Styles.Resources>
+  <Style Selector="ScrollBar:vertical /template/ Thumb, ScrollBar:horizontal /template/ Thumb">
+    <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="ScrollBar /template/ Thumb:pointerover /template/ Border">
+    <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="ScrollBar /template/ Thumb:pressed /template/ Border">
+    <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="ScrollBar:disabled /template/ Thumb /template/ Border">
+    <Setter Property="Background" Value="{DynamicResource ControlStrongFillColorDisabledBrush}" />
+  </Style>
+  <!-- The track shows when the pointer is over the bar. -->
+  <Style Selector="ScrollBar[IsExpanded=true] /template/ Rectangle#TrackRect">
+    <Setter Property="Fill" Value="{DynamicResource FlyoutSolidBackgroundFillColorBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource SurfaceStrokeColorFlyoutBrush}" />
+  </Style>
+</Styles>

@@ -11,6 +11,8 @@ Avalonia has no control for these Fluent 2 components. Each is a `Border` (or a 
 | `Border.bar` | Toolbar | Command bar (height 48) and status bar (height 32) |
 | `Border.card` | Card | A pane, a group of content, a settings row |
 | `Border.row` | List item | A row that is not a `ListBoxItem`. Add the class `selected` for the selected state. |
+| `Border.row.static` | List item | A row that only shows information and takes no pointer input, for example a result in a dialog. It has a fill and an outline at rest and no pointer-over state. The class `selected` marks a row that a check box in it selects. |
+| `Border.card.inner` | Card | A card in a card: a group of controls in a pane, an expander or a dialog |
 | `TextBlock.groupHeader` | List group header | The letter above a group of rows |
 | `Border.smoke` + `Border.dialog` | Dialog | A modal dialog as an overlay in the window |
 | `Border.badge` | Badge | A state as text. Second class: `success`, `caution`, `critical`, `attention`, or none (neutral). |
@@ -29,7 +31,9 @@ Badge: a pill with a text. Info bar: an icon, a title (`bodyStrong`), a message,
 |---|---|
 | Bar | height 48 (command bar) or 32 (status bar), radius 6, padding 8,0 |
 | Card | radius 8, padding 16 |
+| Card in a card | radius 6, padding 12 |
 | Row | minimum height 40, radius 6, padding 12,0, space 4 |
+| Static row | minimum height 40, radius 6, padding 12,8, space 4 |
 | Group header | height 24, text 12, regular weight |
 | Dialog | width 320 to 548, radius 8, padding 24 (set it on the content), shadow `ShadowDialog` |
 | Dialog title to body | 12 |
@@ -47,9 +51,12 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 |---|---|---|---|
 | bar | `LayerFillColorDefault` | `CardStrokeColorDefault` | `TextFillColorPrimary` |
 | card | `CardBackgroundFillColorDefault` | `CardStrokeColorDefault` | `TextFillColorPrimary` |
+| card in a card | `CardBackgroundFillColorSecondary` | `CardStrokeColorDefault` | `TextFillColorPrimary` |
 | row, rest | `SubtleFillColorTransparent` | none | `TextFillColorPrimary`; secondary text `TextFillColorSecondary` |
 | row, pointer over | `SubtleFillColorSecondary` | none | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
 | row, selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
+| static row, rest and pointer over | `CardBackgroundFillColorDefault` | `CardStrokeColorDefault` | `TextFillColorPrimary`; secondary text `TextFillColorSecondary` |
+| static row, selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text `ControlGlyphFillColorActive` |
 | smoke | `SmokeFillColorDefault` |  |  |
 | dialog | `SolidBackgroundFillColorQuarternary` | `SurfaceStrokeColorFlyout` | `TextFillColorPrimary` |
 | badge, neutral | `SystemFillColorNeutralBackground` | `ControlStrokeColorDefault` | `TextFillColorPrimary` |
@@ -145,7 +152,8 @@ Avalonia has no `ContentDialog`, `InfoBar`, `InfoBadge`, `CommandBar` or card co
 
 While the dialog layer shows, set `IsEnabled="False"` on the content below it (the `DockPanel` in the example), so that Tab and access keys cannot reach it. Set it back when the dialog closes, and give the focus back to the control that opened the dialog.
 For a destructive action, move the first focus to Cancel.
-A card in a card: the inner card has radius 6 and the fill `CardBackgroundFillColorSecondary`.
+A card in a card: give the inner card the classes `card inner`. It has radius 6, padding 12 and the fill `CardBackgroundFillColorSecondary`.
+A row that only shows information (a result, a plan) has the classes `row static`: it does not change with the pointer over it.
 
 ## Style file
 
@@ -191,6 +199,31 @@ A card in a card: the inner card has radius 6 and the fill `CardBackgroundFillCo
   <Style Selector="Border.row:pointerover TextBlock.secondary, Border.row.selected TextBlock.secondary">
     <Setter Property="Foreground" Value="{DynamicResource ControlGlyphFillColorActiveBrush}" />
   </Style>
+  <!--
+    Static row: a row that only shows information, for example a result in a dialog. It has a fill and an outline
+    at rest and no pointer-over state. These styles are after the row styles, so they win over them.
+  -->
+  <Style Selector="Border.row.static">
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+  </Style>
+  <Style Selector="Border.row.static:pointerover">
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+  </Style>
+  <Style Selector="Border.row.static:pointerover TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+  </Style>
+  <Style Selector="Border.row.static.selected">
+    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+  </Style>
+  <Style Selector="Border.row.static.selected TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource ControlGlyphFillColorActiveBrush}" />
+  </Style>
+
   <!-- Group header: slim, one letter, no count. -->
   <Style Selector="TextBlock.groupHeader">
     <Setter Property="Height" Value="24" />
@@ -207,6 +240,13 @@ A card in a card: the inner card has radius 6 and the fill `CardBackgroundFillCo
     <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
     <Setter Property="Padding" Value="16" />
   </Style>
+  <!-- A card in a card: radius 6 and the secondary card fill. -->
+  <Style Selector="Border.card.inner">
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+
   <!-- Smoke: the layer between a dialog and the window. -->
   <Style Selector="Border.smoke">
     <Setter Property="Background" Value="{DynamicResource SmokeFillColorDefaultBrush}" />
@@ -294,6 +334,18 @@ A card in a card: the inner card has radius 6 and the fill `CardBackgroundFillCo
   </Style>
   <Style Selector="TextBlock.icon.critical">
     <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+  </Style>
+
+  <!--
+    A checked box in a row that has the selection or the pointer. In a contrast theme the row has the highlight
+    color, which is also the fill of the box, so the outline of the box takes the color of the text on the
+    highlight. In light and dark the key is the accent color, and the box does not change.
+  -->
+  <Style Selector="ListBoxItem:pointerover CheckBox:checked /template/ Border#NormalRectangle, ListBoxItem:selected CheckBox:checked /template/ Border#NormalRectangle, ListBoxItem:pointerover CheckBox:indeterminate /template/ Border#NormalRectangle, ListBoxItem:selected CheckBox:indeterminate /template/ Border#NormalRectangle">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentStrokeColorOnSelectionBrush}" />
+  </Style>
+  <Style Selector="Border.row:pointerover CheckBox:checked /template/ Border#NormalRectangle, Border.row.selected CheckBox:checked /template/ Border#NormalRectangle, Border.row:pointerover CheckBox:indeterminate /template/ Border#NormalRectangle, Border.row.selected CheckBox:indeterminate /template/ Border#NormalRectangle">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentStrokeColorOnSelectionBrush}" />
   </Style>
 </Styles>
 ```

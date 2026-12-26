@@ -74,6 +74,19 @@ Avalonia default: bar width 16, thumb `#7A7A7A`, track `#E6E6E6` at 90%.
 </ScrollViewer>
 ```
 
+A scroll viewer in a card (a filter pane, a details pane): the bar is on top of the right edge of the content, so it covers a switch at the right edge of a setting row. Let the scroll viewer go 12 into the padding of the card, and keep 12 free in its content. The bar is then in the padding of the card, and the content keeps its distance of 16 to the edge of the card.
+
+```xml
+<!-- snippet -->
+<Border Classes="card" Width="256">
+  <ScrollViewer Margin="0,0,-12,0">
+    <StackPanel Margin="0,0,12,0">
+      <TextBlock Text="Content" />
+    </StackPanel>
+  </ScrollViewer>
+</Border>
+```
+
 ## Style file
 
 ```xml

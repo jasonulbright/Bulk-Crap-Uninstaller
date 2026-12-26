@@ -1,0 +1,25 @@
+<!-- file: Themes/Fluent2/Fluent2.axaml -->
+<!--
+  The list of the control styles, in the order in which they apply.
+  A later file overrides an earlier file. Keep the order: basic controls first, then controls that contain them.
+  Change the assembly name in each Source to the assembly name of the application.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/Base.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/Button.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/ToggleButton.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/ToggleSwitch.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/CheckBox.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/RadioButton.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/TextBox.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/ComboBox.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/Slider.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/ListBox.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/Menu.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/ToolTip.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/ProgressBar.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/ScrollBar.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/Expander.axaml" />
+  <StyleInclude Source="avares://BCU.Avalonia/Themes/Fluent2/Controls/Surfaces.axaml" />
+</Styles>

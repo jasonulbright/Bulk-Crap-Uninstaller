@@ -207,4 +207,4 @@ The project has `IsPublishable` set to false, so `publish.bat` and the solution 
 
 ## Design
 
-`DESIGN.md` in this folder is the design specification of the window: the rules, the token table and the checks. `Themes/DesignTokens.axaml` holds every spacing, size, radius, font size and color. `Views/MainWindow.axaml` has no fixed value of these kinds, and `DesignTokenTests` fails when one is added.
+`DESIGN.md` in this folder is the design specification of the window: the rules, the theme files and the checks. The Fluent 2 skill in `doc/design/skill/` holds the tokens and the style of each control; `Themes/Fluent2/` is its output for this application (light, dark and the contrast themes of Windows). `Themes/DesignTokens.axaml` holds the tokens of this application only. `Views/MainWindow.axaml` has no fixed spacing, size, radius, font size or color, and `DesignTokenTests` fails when one is added.

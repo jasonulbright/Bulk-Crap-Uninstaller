@@ -358,6 +358,15 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Filters and view.
+        /// </summary>
+        public static string FilterPane_AccessibleName {
+            get {
+                return ResourceManager.GetString("FilterPane_AccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Details.
         /// </summary>
         public static string Details_AccessibleName {
@@ -745,7 +754,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hide published by Microsoft.
+        ///   Looks up a localized string similar to Hide Microsoft items.
         /// </summary>
         public static string Toggle_HideMicrosoft {
             get {
@@ -772,7 +781,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show Windows Store apps.
+        ///   Looks up a localized string similar to Show Store apps.
         /// </summary>
         public static string Toggle_ShowStoreApps {
             get {
@@ -799,7 +808,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show unregistered applications.
+        ///   Looks up a localized string similar to Show unregistered apps.
         /// </summary>
         public static string Toggle_ShowUnregistered {
             get {

@@ -1,0 +1,73 @@
+<!-- file: Themes/Fluent2/Metrics.axaml -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Sizes, radius and type. The values are the same in each theme.
+    Owner values that differ from Fluent 2: ControlHeight 36 (Fluent 2: 32) and ControlCornerRadius 6 (Fluent 2: 4).
+  -->
+
+  <!-- Type. Segoe UI Variable has one family name for each optical size. -->
+  <FontFamily x:Key="FontFamilySmall">Segoe UI Variable Small, Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="FontFamilyText">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="FontFamilyDisplay">Segoe UI Variable Display, Segoe UI</FontFamily>
+  <FontFamily x:Key="FontFamilyIcon">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+  <!-- The key that the Fluent theme reads for the text of each control. -->
+  <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <x:Double x:Key="FontSizeCaption">12</x:Double>
+  <x:Double x:Key="FontSizeBody">14</x:Double>
+  <x:Double x:Key="FontSizeBodyLarge">18</x:Double>
+  <x:Double x:Key="FontSizeSubtitle">20</x:Double>
+  <x:Double x:Key="FontSizeTitle">28</x:Double>
+  <x:Double x:Key="LineHeightCaption">16</x:Double>
+  <x:Double x:Key="LineHeightBody">20</x:Double>
+  <x:Double x:Key="LineHeightBodyLarge">24</x:Double>
+  <x:Double x:Key="LineHeightSubtitle">28</x:Double>
+  <x:Double x:Key="LineHeightTitle">36</x:Double>
+  <x:Double x:Key="ControlContentThemeFontSize">14</x:Double>
+
+  <!-- Spacing ramp: multiples of 4. -->
+  <x:Double x:Key="SpaceXS">4</x:Double>
+  <x:Double x:Key="SpaceSM">8</x:Double>
+  <x:Double x:Key="SpaceMD">12</x:Double>
+  <x:Double x:Key="SpaceLG">16</x:Double>
+  <x:Double x:Key="SpaceXL">24</x:Double>
+
+  <!-- Radius. The Fluent theme reads ControlCornerRadius and OverlayCornerRadius. -->
+  <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+  <CornerRadius x:Key="SmallCornerRadius">4</CornerRadius>
+  <CornerRadius x:Key="ToolTipCornerRadius">4</CornerRadius>
+  <CornerRadius x:Key="BadgeCornerRadius">10</CornerRadius>
+  <CornerRadius x:Key="ChipCornerRadius">18</CornerRadius>
+
+  <!-- Keys that the Fluent theme reads in its templates. -->
+  <x:Double x:Key="CheckBoxMinHeight">36</x:Double>
+  <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+  <x:Double x:Key="SliderTrackThemeHeight">4</x:Double>
+  <!-- Sizes. -->
+  <x:Double x:Key="ControlHeight">36</x:Double>
+  <x:Double x:Key="RowHeight">40</x:Double>
+  <x:Double x:Key="MenuItemHeight">36</x:Double>
+  <x:Double x:Key="TargetMin">24</x:Double>
+  <x:Double x:Key="IconSize">16</x:Double>
+  <x:Double x:Key="BadgeHeight">20</x:Double>
+  <x:Double x:Key="CommandBarHeight">48</x:Double>
+  <x:Double x:Key="StatusBarHeight">32</x:Double>
+  <x:Double x:Key="PaneWidth">256</x:Double>
+  <x:Double x:Key="DialogMinWidth">320</x:Double>
+  <x:Double x:Key="DialogMaxWidth">548</x:Double>
+  <Thickness x:Key="ControlPadding">12,0</Thickness>
+  <Thickness x:Key="TextControlPadding">10,0,6,0</Thickness>
+  <Thickness x:Key="StrokeThin">1</Thickness>
+  <Thickness x:Key="StrokeFocus">2</Thickness>
+  <Thickness x:Key="RowGap">0,2</Thickness>
+
+  <!-- Focus outline: an outer line of 2 px and an inner line of 1 px. Both are outside the control: the margin is -3. -->
+  <Thickness x:Key="SystemControlFocusVisualMargin">-3</Thickness>
+  <Thickness x:Key="SystemControlFocusVisualPrimaryThickness">2</Thickness>
+  <Thickness x:Key="SystemControlFocusVisualSecondaryThickness">1</Thickness>
+
+  <!-- Shadow of a dialog (Fluent 2 shadow64) and of a flyout (shadow16). -->
+  <BoxShadows x:Key="ShadowDialog">0 0 8 0 #1F000000, 0 32 64 0 #24000000</BoxShadows>
+  <BoxShadows x:Key="ShadowFlyout">0 0 2 0 #1F000000, 0 8 16 0 #24000000</BoxShadows>
+</ResourceDictionary>
