@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Možnosti se změnily během kontroly programů. Nic se nespustilo. Zkontrolujte možnosti a spusťte znovu.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Složka aplikace není úplná cesta, proto nebyla smazána.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Složka aplikace je zadána jako sdílená položka tohoto počítače, místní složka proto není známa a nebyla smazána.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Složka aplikace je zadána s názvem datového proudu (dvojtečka za písmenem jednotky), proto nebyla smazána.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Složka aplikace je kořenem jednotky nebo sdílené položky, proto nebyla smazána.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Složka aplikace je složka Windows nebo uživatele, kterou používají další aplikace, proto nebyla smazána.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Složka aplikace je odkaz na jinou složku (spojení, symbolický odkaz nebo jiný bod rozboru), proto nebyla smazána.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Obsah složky aplikace nebylo možné přečíst, proto nebyla složka zkontrolována ani smazána.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Složka obsahuje další aplikace ({0}), proto nebyla smazána. Smažte složku jediné aplikace ručně.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Systém nemůže najít zadaný soubor. Označuje, že soubor nelze najít v zadaném umístění.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Systém nemůže najít zadanou cestu. Označuje, že zadanou cestu nelze najít.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Přístup byl odepřen. Označuje, že uživatel nemá přístupová práva k zadanému prostředku.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Program nebyl rozpoznán jako interní ani externí příkaz, spustitelný program ani dávkový soubor.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Tato aplikace je součástí Windows a nelze ji odinstalovat pro jednotlivé uživatele.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Odinstalátor se nespustil.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>přístup odepřen</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>používá jiný program</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>nenalezeno</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>jen pro čtení</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>chyba</value>
+  </data>
 </root>

@@ -5468,5 +5468,176 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Confirm_OptionsChanged", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is not a full path, so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderNoFullPath {
+            get {
+                return ResourceManager.GetString("Engine_FolderNoFullPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is given as a share of this computer, so the local folder is not known and it was not deleted..
+        /// </summary>
+        public static string Engine_FolderLocalShare {
+            get {
+                return ResourceManager.GetString("Engine_FolderLocalShare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is given with the name of a data stream (a colon after the drive letter), so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderStream {
+            get {
+                return ResourceManager.GetString("Engine_FolderStream", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is the root of a drive or of a share, so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderDriveRoot {
+            get {
+                return ResourceManager.GetString("Engine_FolderDriveRoot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is a folder of Windows or of the user that other applications use, so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderShared {
+            get {
+                return ResourceManager.GetString("Engine_FolderShared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is a link to another folder (a junction, a symbolic link or another reparse point), so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderLink {
+            get {
+                return ResourceManager.GetString("Engine_FolderLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The content of the folder of the application could not be read, so the folder was not checked and not deleted..
+        /// </summary>
+        public static string Engine_FolderUnreadable {
+            get {
+                return ResourceManager.GetString("Engine_FolderUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder holds other applications ({0}), so it was not deleted. Delete the folder of the single application by hand..
+        /// </summary>
+        public static string Engine_FolderContainer {
+            get {
+                return ResourceManager.GetString("Engine_FolderContainer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The system cannot find the file specified. Indicates that the file can not be found in specified location..
+        /// </summary>
+        public static string Engine_ExitFileNotFound {
+            get {
+                return ResourceManager.GetString("Engine_ExitFileNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The system cannot find the path specified. Indicates that the specified path can not be found..
+        /// </summary>
+        public static string Engine_ExitPathNotFound {
+            get {
+                return ResourceManager.GetString("Engine_ExitPathNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access is denied. Indicates that user has no access right to specified resource..
+        /// </summary>
+        public static string Engine_ExitAccessDenied {
+            get {
+                return ResourceManager.GetString("Engine_ExitAccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Program is not recognized as an internal or external command, operable program or batch file..
+        /// </summary>
+        public static string Engine_ExitNotRecognized {
+            get {
+                return ResourceManager.GetString("Engine_ExitNotRecognized", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis..
+        /// </summary>
+        public static string Engine_ExitPerUserWindowsApp {
+            get {
+                return ResourceManager.GetString("Engine_ExitPerUserWindowsApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstaller did not start..
+        /// </summary>
+        public static string Engine_NotStarted {
+            get {
+                return ResourceManager.GetString("Engine_NotStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to access denied.
+        /// </summary>
+        public static string Engine_DeleteAccessDenied {
+            get {
+                return ResourceManager.GetString("Engine_DeleteAccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to in use by another program.
+        /// </summary>
+        public static string Engine_DeleteInUse {
+            get {
+                return ResourceManager.GetString("Engine_DeleteInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to not found.
+        /// </summary>
+        public static string Engine_DeleteNotFound {
+            get {
+                return ResourceManager.GetString("Engine_DeleteNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to read-only.
+        /// </summary>
+        public static string Engine_DeleteReadOnly {
+            get {
+                return ResourceManager.GetString("Engine_DeleteReadOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to error.
+        /// </summary>
+        public static string Engine_DeleteOther {
+            get {
+                return ResourceManager.GetString("Engine_DeleteOther", resourceCulture);
+            }
+        }
     }
 }

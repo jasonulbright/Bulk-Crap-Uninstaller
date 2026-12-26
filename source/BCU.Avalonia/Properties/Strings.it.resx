@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Le opzioni sono cambiate durante il controllo dei programmi. Non è stato avviato nulla. Controlla le opzioni e avvia di nuovo.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>La cartella dell'applicazione non è un percorso completo, quindi non è stata eliminata.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>La cartella dell'applicazione è indicata come condivisione di questo computer, quindi la cartella locale non è nota e non è stata eliminata.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>La cartella dell'applicazione è indicata con il nome di un flusso di dati (due punti dopo la lettera dell'unità), quindi non è stata eliminata.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>La cartella dell'applicazione è la radice di un'unità o di una condivisione, quindi non è stata eliminata.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>La cartella dell'applicazione è una cartella di Windows o dell'utente usata da altre applicazioni, quindi non è stata eliminata.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>La cartella dell'applicazione è un collegamento a un'altra cartella (una giunzione, un collegamento simbolico o un altro punto di analisi), quindi non è stata eliminata.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Non è stato possibile leggere il contenuto della cartella dell'applicazione, quindi la cartella non è stata controllata né eliminata.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>La cartella contiene altre applicazioni ({0}), quindi non è stata eliminata. Elimina a mano la cartella della singola applicazione.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Il sistema non riesce a trovare il file specificato. Indica che il file non si trova nel percorso specificato.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Il sistema non riesce a trovare il percorso specificato. Indica che il percorso specificato non è stato trovato.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Accesso negato. Indica che l'utente non ha i diritti di accesso alla risorsa specificata.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Il programma non è riconosciuto come comando interno o esterno, programma eseguibile o file batch.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Questa app fa parte di Windows e non può essere disinstallata per singolo utente.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Il programma di disinstallazione non è stato avviato.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>accesso negato</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>in uso da un altro programma</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>non trovato</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>sola lettura</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>errore</value>
+  </data>
 </root>

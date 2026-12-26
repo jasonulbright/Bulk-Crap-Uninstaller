@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>De opties zijn gewijzigd tijdens de controle van de programma's. Er is niets gestart. Controleer de opties en start opnieuw.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>De map van de toepassing is geen volledig pad en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>De map van de toepassing is opgegeven als een share van deze computer, dus de lokale map is onbekend en is niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>De map van de toepassing is opgegeven met de naam van een gegevensstroom (een dubbele punt na de stationsletter) en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>De map van de toepassing is de hoofdmap van een station of een share en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>De map van de toepassing is een map van Windows of van de gebruiker die andere toepassingen gebruiken en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>De map van de toepassing is een koppeling naar een andere map (een junction, een symbolische koppeling of een ander reparsepunt) en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>De inhoud van de map van de toepassing kon niet worden gelezen, dus de map is niet gecontroleerd en niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>De map bevat andere toepassingen ({0}) en is daarom niet verwijderd. Verwijder de map van de afzonderlijke toepassing met de hand.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Het systeem kan het opgegeven bestand niet vinden. Geeft aan dat het bestand niet op de opgegeven locatie staat.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Het systeem kan het opgegeven pad niet vinden. Geeft aan dat het opgegeven pad niet bestaat.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Toegang geweigerd. Geeft aan dat de gebruiker geen toegangsrecht heeft op de opgegeven bron.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Het programma wordt niet herkend als interne of externe opdracht, uitvoerbaar programma of batchbestand.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Deze app is onderdeel van Windows en kan niet per gebruiker worden verwijderd.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Het de-installatieprogramma is niet gestart.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>toegang geweigerd</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>in gebruik door een ander programma</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>niet gevonden</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>alleen-lezen</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>fout</value>
+  </data>
 </root>

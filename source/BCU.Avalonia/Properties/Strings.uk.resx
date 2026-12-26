@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Параметри змінилися під час перевірки програм. Нічого не запущено. Перевірте параметри й запустіть знову.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Папка програми не є повним шляхом, тому її не видалено.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Папка програми вказана як спільний ресурс цього комп'ютера, тому локальна папка невідома й не видалена.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Папка програми вказана з іменем потоку даних (двокрапка після літери диска), тому її не видалено.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Папка програми є коренем диска або спільного ресурсу, тому її не видалено.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Папка програми є папкою Windows або користувача, яку використовують інші програми, тому її не видалено.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Папка програми є посиланням на іншу папку (точка з'єднання, символьне посилання або інша точка повторного аналізу), тому її не видалено.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Вміст папки програми не вдалося прочитати, тому папку не перевірено й не видалено.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>У папці є інші програми ({0}), тому її не видалено. Видаліть папку окремої програми вручну.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Системі не вдається знайти вказаний файл. Означає, що файл не знайдено за вказаним розташуванням.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Системі не вдається знайти вказаний шлях. Означає, що вказаний шлях не знайдено.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Доступ заборонено. Означає, що користувач не має прав доступу до вказаного ресурсу.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Програму не розпізнано як внутрішню чи зовнішню команду, виконувану програму або пакетний файл.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Цей застосунок є частиною Windows і не може бути видалений для окремого користувача.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Деінсталятор не запустився.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>доступ заборонено</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>використовується іншою програмою</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>не знайдено</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>лише для читання</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>помилка</value>
+  </data>
 </root>

@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Die Optionen wurden während der Prüfung der Programme geändert. Es wurde nichts gestartet. Prüfen Sie die Optionen und starten Sie erneut.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Der Ordner der Anwendung ist kein vollständiger Pfad und wurde deshalb nicht gelöscht.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Der Ordner der Anwendung ist als Freigabe dieses Computers angegeben, daher ist der lokale Ordner nicht bekannt und er wurde nicht gelöscht.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Der Ordner der Anwendung ist mit dem Namen eines Datenstroms angegeben (ein Doppelpunkt nach dem Laufwerkbuchstaben) und wurde deshalb nicht gelöscht.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Der Ordner der Anwendung ist das Stammverzeichnis eines Laufwerks oder einer Freigabe und wurde deshalb nicht gelöscht.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Der Ordner der Anwendung ist ein Ordner von Windows oder des Benutzers, den andere Anwendungen verwenden, und wurde deshalb nicht gelöscht.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Der Ordner der Anwendung ist eine Verknüpfung zu einem anderen Ordner (eine Junction, ein symbolischer Link oder ein anderer Analysepunkt) und wurde deshalb nicht gelöscht.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Der Inhalt des Ordners der Anwendung konnte nicht gelesen werden, daher wurde der Ordner weder geprüft noch gelöscht.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Der Ordner enthält andere Anwendungen ({0}) und wurde deshalb nicht gelöscht. Löschen Sie den Ordner der einzelnen Anwendung von Hand.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Das System kann die angegebene Datei nicht finden. Die Datei ist am angegebenen Ort nicht vorhanden.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Das System kann den angegebenen Pfad nicht finden. Der angegebene Pfad ist nicht vorhanden.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Zugriff verweigert. Der Benutzer hat keine Zugriffsrechte für die angegebene Ressource.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Das Programm wird nicht als interner oder externer Befehl, ausführbares Programm oder Batchdatei erkannt.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Diese App ist Teil von Windows und kann nicht für einzelne Benutzer deinstalliert werden.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Das Deinstallationsprogramm wurde nicht gestartet.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>Zugriff verweigert</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>von einem anderen Programm verwendet</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>nicht gefunden</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>schreibgeschützt</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
 </root>

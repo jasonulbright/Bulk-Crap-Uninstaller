@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Možnosti so se spremenile med preverjanjem programov. Nič se ni začelo. Preverite možnosti in začnite znova.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Mapa aplikacije ni polna pot, zato ni bila izbrisana.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Mapa aplikacije je podana kot skupna raba tega računalnika, zato lokalna mapa ni znana in ni bila izbrisana.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Mapa aplikacije je podana z imenom podatkovnega toka (dvopičje za črko pogona), zato ni bila izbrisana.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Mapa aplikacije je koren pogona ali skupne rabe, zato ni bila izbrisana.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Mapa aplikacije je mapa sistema Windows ali uporabnika, ki jo uporabljajo druge aplikacije, zato ni bila izbrisana.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Mapa aplikacije je povezava na drugo mapo (stičišče, simbolna povezava ali druga točka ponovne razčlenitve), zato ni bila izbrisana.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Vsebine mape aplikacije ni bilo mogoče prebrati, zato mapa ni bila preverjena in ni bila izbrisana.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Mapa vsebuje druge aplikacije ({0}), zato ni bila izbrisana. Mapo posamezne aplikacije izbrišite ročno.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Sistem ne najde navedene datoteke. Pomeni, da datoteke ni na navedeni lokaciji.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Sistem ne najde navedene poti. Pomeni, da navedene poti ni mogoče najti.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Dostop je zavrnjen. Pomeni, da uporabnik nima pravice dostopa do navedenega vira.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Program ni prepoznan kot notranji ali zunanji ukaz, izvedljiv program ali paketna datoteka.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Ta aplikacija je del sistema Windows in je ni mogoče odstraniti za posameznega uporabnika.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Odstranjevalnik se ni zagnal.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>dostop zavrnjen</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>uporablja drug program</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>ni najdeno</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>samo za branje</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>napaka</value>
+  </data>
 </root>

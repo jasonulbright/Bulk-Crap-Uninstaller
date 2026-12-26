@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>تغيرت الخيارات أثناء فحص البرامج. لم يبدأ شيء. راجع الخيارات وابدأ من جديد.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>مجلد التطبيق ليس مسارًا كاملًا، لذلك لم يُحذف.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>مجلد التطبيق معطى كمشاركة على هذا الكمبيوتر، لذلك المجلد المحلي غير معروف ولم يُحذف.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>مجلد التطبيق معطى باسم دفق بيانات (نقطتان رأسيتان بعد حرف محرك الأقراص)، لذلك لم يُحذف.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>مجلد التطبيق هو جذر محرك أقراص أو مشاركة، لذلك لم يُحذف.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>مجلد التطبيق هو مجلد في Windows أو للمستخدم تستخدمه تطبيقات أخرى، لذلك لم يُحذف.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>مجلد التطبيق رابط إلى مجلد آخر (وصلة أو رابط رمزي أو نقطة إعادة تحليل أخرى)، لذلك لم يُحذف.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>تعذرت قراءة محتوى مجلد التطبيق، لذلك لم يُفحص المجلد ولم يُحذف.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>يحتوي المجلد على تطبيقات أخرى ({0})، لذلك لم يُحذف. احذف مجلد التطبيق الواحد يدويًا.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>يتعذر على النظام العثور على الملف المحدد. يدل على أنه لا يمكن العثور على الملف في الموقع المحدد.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>يتعذر على النظام العثور على المسار المحدد. يدل على أنه لا يمكن العثور على المسار المحدد.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>تم رفض الوصول. يدل على أن المستخدم لا يملك حق الوصول إلى المورد المحدد.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>لم يتم التعرف على البرنامج كأمر داخلي أو خارجي أو برنامج قابل للتشغيل أو ملف دفعي.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - هذا التطبيق جزء من Windows ولا يمكن إلغاء تثبيته لكل مستخدم على حدة.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>لم يبدأ برنامج إلغاء التثبيت.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>تم رفض الوصول</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>قيد الاستخدام من برنامج آخر</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>غير موجود</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>للقراءة فقط</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>خطأ</value>
+  </data>
 </root>

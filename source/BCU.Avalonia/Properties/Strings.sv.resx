@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Alternativen ändrades medan programmen kontrollerades. Inget startades. Kontrollera alternativen och starta igen.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Programmets mapp är inte en fullständig sökväg och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Programmets mapp anges som en delad resurs på den här datorn, så den lokala mappen är okänd och den togs inte bort.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Programmets mapp anges med namnet på en dataström (kolon efter enhetsbokstaven) och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Programmets mapp är roten på en enhet eller en delad resurs och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Programmets mapp är en mapp i Windows eller hos användaren som andra program använder och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Programmets mapp är en länk till en annan mapp (en korsning, en symbolisk länk eller en annan omparsningspunkt) och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Innehållet i programmets mapp kunde inte läsas, så mappen kontrollerades inte och togs inte bort.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Mappen innehåller andra program ({0}) och togs därför inte bort. Ta bort mappen för det enskilda programmet för hand.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Systemet hittar inte filen. Anger att filen inte finns på den angivna platsen.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Systemet hittar inte sökvägen. Anger att den angivna sökvägen inte finns.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Åtkomst nekad. Anger att användaren saknar åtkomsträtt till den angivna resursen.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Programmet känns inte igen som internt eller externt kommando, körbart program eller batchfil.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Den här appen är en del av Windows och kan inte avinstalleras per användare.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Avinstallationsprogrammet startade inte.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>åtkomst nekad</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>används av ett annat program</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>hittades inte</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>skrivskyddad</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>fel</value>
+  </data>
 </root>

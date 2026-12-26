@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Các tùy chọn đã thay đổi trong lúc kiểm tra chương trình. Chưa có gì được bắt đầu. Hãy kiểm tra các tùy chọn và bắt đầu lại.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Thư mục của ứng dụng không phải là đường dẫn đầy đủ nên không bị xóa.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Thư mục của ứng dụng được cho là một thư mục chia sẻ của máy tính này nên không biết thư mục cục bộ và không bị xóa.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Thư mục của ứng dụng được cho bằng tên luồng dữ liệu (dấu hai chấm sau chữ cái ổ đĩa) nên không bị xóa.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Thư mục của ứng dụng là thư mục gốc của một ổ đĩa hoặc thư mục chia sẻ nên không bị xóa.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Thư mục của ứng dụng là thư mục của Windows hoặc của người dùng mà các ứng dụng khác sử dụng nên không bị xóa.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Thư mục của ứng dụng là liên kết tới thư mục khác (junction, liên kết tượng trưng hoặc điểm phân tích lại khác) nên không bị xóa.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Không đọc được nội dung thư mục của ứng dụng nên thư mục không được kiểm tra và không bị xóa.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Thư mục chứa các ứng dụng khác ({0}) nên không bị xóa. Hãy tự xóa thư mục của ứng dụng đơn lẻ.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Hệ thống không tìm thấy tệp được chỉ định. Cho biết không tìm thấy tệp ở vị trí đã chỉ định.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Hệ thống không tìm thấy đường dẫn được chỉ định. Cho biết không tìm thấy đường dẫn đã chỉ định.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Truy cập bị từ chối. Cho biết người dùng không có quyền truy cập tài nguyên đã chỉ định.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Chương trình không được nhận dạng là lệnh nội bộ hoặc bên ngoài, chương trình chạy được hay tệp batch.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Ứng dụng này là một phần của Windows và không thể gỡ cài đặt theo từng người dùng.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Trình gỡ cài đặt không khởi động.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>bị từ chối truy cập</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>đang được chương trình khác sử dụng</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>không tìm thấy</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>chỉ đọc</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>lỗi</value>
+  </data>
 </root>

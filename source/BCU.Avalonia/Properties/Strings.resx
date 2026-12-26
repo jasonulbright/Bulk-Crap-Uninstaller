@@ -1920,4 +1920,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>The options changed while the programs were checked. Nothing was started. Check the options and start again.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>The folder of the application is not a full path, so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>The folder of the application is given as a share of this computer, so the local folder is not known and it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>The folder of the application is given with the name of a data stream (a colon after the drive letter), so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>The folder of the application is the root of a drive or of a share, so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>The folder of the application is a folder of Windows or of the user that other applications use, so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>The folder of the application is a link to another folder (a junction, a symbolic link or another reparse point), so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>The content of the folder of the application could not be read, so the folder was not checked and not deleted.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>The folder holds other applications ({0}), so it was not deleted. Delete the folder of the single application by hand.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>The system cannot find the file specified. Indicates that the file can not be found in specified location.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>The system cannot find the path specified. Indicates that the specified path can not be found.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Access is denied. Indicates that user has no access right to specified resource.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Program is not recognized as an internal or external command, operable program or batch file.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>The uninstaller did not start.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>access denied</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>in use by another program</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>not found</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>read-only</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>error</value>
+  </data>
 </root>

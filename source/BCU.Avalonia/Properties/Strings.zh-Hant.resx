@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>檢查程式期間選項已變更。未啟動任何動作。請檢查選項後重新開始。</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>應用程式的資料夾不是完整路徑，因此未刪除。</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>應用程式的資料夾以本電腦的共用形式給出，因此本機資料夾未知，未刪除。</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>應用程式的資料夾以資料流名稱（磁碟機代號後帶冒號）給出，因此未刪除。</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>應用程式的資料夾是磁碟機或共用的根目錄，因此未刪除。</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>應用程式的資料夾是其他應用程式也使用的 Windows 或使用者資料夾，因此未刪除。</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>應用程式的資料夾是指向另一個資料夾的連結（連接、符號連結或其他重新分析點），因此未刪除。</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>無法讀取應用程式資料夾的內容，因此未檢查也未刪除該資料夾。</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>該資料夾包含其他應用程式（{0}），因此未刪除。請手動刪除單一應用程式的資料夾。</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>系統找不到指定的檔案。表示在指定位置找不到該檔案。</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>系統找不到指定的路徑。表示找不到指定的路徑。</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>拒絕存取。表示使用者對指定資源沒有存取權限。</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>程式未被辨識為內部或外部命令、可執行的程式或批次檔。</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - 此應用程式是 Windows 的一部分，無法依使用者解除安裝。</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>解除安裝程式未啟動。</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>拒絕存取</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>正由其他程式使用</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>找不到</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>唯讀</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>錯誤</value>
+  </data>
 </root>

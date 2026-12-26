@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Les options ont changé pendant la vérification des programmes. Rien n'a démarré. Vérifiez les options et recommencez.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Le dossier de l'application n'est pas un chemin complet, il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Le dossier de l'application est donné comme un partage de cet ordinateur, le dossier local n'est donc pas connu et il n'a pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Le dossier de l'application est donné avec le nom d'un flux de données (deux-points après la lettre de lecteur), il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Le dossier de l'application est la racine d'un lecteur ou d'un partage, il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Le dossier de l'application est un dossier de Windows ou de l'utilisateur que d'autres applications utilisent, il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Le dossier de l'application est un lien vers un autre dossier (une jonction, un lien symbolique ou un autre point d'analyse), il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Le contenu du dossier de l'application n'a pas pu être lu, le dossier n'a donc été ni vérifié ni supprimé.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Le dossier contient d'autres applications ({0}), il n'a donc pas été supprimé. Supprimez à la main le dossier de l'application seule.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Le système ne peut pas trouver le fichier spécifié. Indique que le fichier est introuvable à l'emplacement spécifié.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Le système ne peut pas trouver le chemin spécifié. Indique que le chemin spécifié est introuvable.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Accès refusé. Indique que l'utilisateur n'a pas le droit d'accéder à la ressource spécifiée.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Le programme n'est pas reconnu comme commande interne ou externe, programme exécutable ou fichier de commandes.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Cette application fait partie de Windows et ne peut pas être désinstallée par utilisateur.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Le programme de désinstallation ne s'est pas lancé.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>accès refusé</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>utilisé par un autre programme</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>introuvable</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>lecture seule</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>erreur</value>
+  </data>
 </root>

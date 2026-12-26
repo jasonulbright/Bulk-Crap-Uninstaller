@@ -1926,4 +1926,61 @@
   <data name="Confirm_OptionsChanged" xml:space="preserve">
     <value>Opsi berubah saat program diperiksa. Tidak ada yang dimulai. Periksa opsi lalu mulai lagi.</value>
   </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Folder aplikasi bukan jalur lengkap, jadi tidak dihapus.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Folder aplikasi diberikan sebagai share komputer ini, jadi folder lokal tidak diketahui dan tidak dihapus.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Folder aplikasi diberikan dengan nama aliran data (titik dua setelah huruf drive), jadi tidak dihapus.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Folder aplikasi adalah root dari drive atau share, jadi tidak dihapus.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Folder aplikasi adalah folder Windows atau pengguna yang dipakai aplikasi lain, jadi tidak dihapus.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Folder aplikasi adalah tautan ke folder lain (junction, tautan simbolis, atau titik reparse lain), jadi tidak dihapus.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Isi folder aplikasi tidak dapat dibaca, jadi folder tidak diperiksa dan tidak dihapus.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Folder berisi aplikasi lain ({0}), jadi tidak dihapus. Hapus folder aplikasi tunggal secara manual.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Sistem tidak dapat menemukan file yang ditentukan. Menandakan file tidak ditemukan di lokasi yang ditentukan.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Sistem tidak dapat menemukan jalur yang ditentukan. Menandakan jalur yang ditentukan tidak ditemukan.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Akses ditolak. Menandakan pengguna tidak memiliki hak akses ke sumber daya yang ditentukan.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Program tidak dikenali sebagai perintah internal atau eksternal, program yang dapat dijalankan, atau file batch.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Aplikasi ini bagian dari Windows dan tidak dapat dihapus instalasinya per pengguna.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Uninstaller tidak dimulai.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>akses ditolak</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>sedang dipakai program lain</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>tidak ditemukan</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>hanya baca</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>kesalahan</value>
+  </data>
 </root>
