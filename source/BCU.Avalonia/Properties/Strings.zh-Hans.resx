@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture zh-Hans). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.zh-Hans.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_Issuer, Certificate_IssuerName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_RawData, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Certificate_Unverified, Certificate_Verified, Chip_Unverified, Chip_Verified, Column_Name, Column_Version, Confidence_Good, Confidence_Unknown, Details_Version, Dialog_Cancel, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Integrity_Good, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>按名称、发布者或版本搜索</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>搜索程序</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>重新加载</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>取消全选</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>反选</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>静默卸载</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>此预览版中暂不可用</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>已验证</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>未验证</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>未注册</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Store 应用</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - 演示数据</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>命令</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>快速筛选</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>已验证</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>未验证</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>未注册</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Store 应用</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>无证书</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>发布者</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>证书</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>安装日期</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>大小</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>程序</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>没有符合筛选条件的程序</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>选择 {0}</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>列表显示内容</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>隐藏 Microsoft 项目</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>显示未注册应用</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>显示系统组件</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>显示受保护项</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>显示调整项</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>显示 Store 应用</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>列表视图</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>按组显示项目</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Mica 背景</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica 需要 Windows 11。没有 Mica 时，窗口使用纯色背景。</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>筛选和视图</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>选择一个程序以查看其详细信息</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>安装日期</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>大小</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>卸载程序</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>静默模式</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>架构</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>启动项</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>安装源</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>卸载命令</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>网站</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>支持</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>不可用（仅交互式）</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>{0} 个启动项</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>卸载所选项</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>卸载（{0}）</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>就绪</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>正在加载程序列表</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>无法加载列表：{0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>就绪。无法读取部分来源：{0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>程序旁缺少辅助文件：{0}。使用这些文件的来源中的应用程序不会列出。请按 README.md 的说明重新发布程序。</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>正在检查证书（{0}/{1}）</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>未选择卸载程序</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>已选择 {0} 个卸载程序，{1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>共 {0} 个卸载程序，{1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>无法检查</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>无证书</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>无法检查</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>卸载所选应用程序。先显示确认窗口。</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>如果有静默卸载程序，则用它卸载所选应用程序。先显示确认窗口。</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>请先选择一个或多个应用程序</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>卸载需要管理员权限。请以管理员身份启动程序。</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>卸载应用程序</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>正在卸载</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>卸载结果</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>正在查找残留项</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>残留项</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>正在移除残留项</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>残留项结果</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>继续之前请检查列表。只有状态为“将运行”的应用程序才会被卸载。跳过的应用程序不会运行。</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>所选应用程序</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>如果有静默卸载程序则使用</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>静默卸载程序不显示对话框。没有静默卸载程序的应用程序会运行自己的卸载程序，并显示其对话框。</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>{0} 个将运行，{1} 个已跳过</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>卸载 {0}</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>所选应用程序都无法卸载。</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>将运行</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>静默</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>交互</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Store 移除</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>删除文件夹</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>该应用程序是系统组件，或 Windows 或其他应用程序需要它，或其安装程序将它标记为受保护。</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>本程序从它运行。移除它会使本程序停止。</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>卸载程序无效。它的文件或注册信息缺失。</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>该应用程序没有静默卸载程序。</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>该应用程序不在当前列表中。请重新加载列表并再次选择它。</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>等待中</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>正在卸载</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>已跳过</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>受保护</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>无效</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>仍在运行</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>已完成 {0}/{1}</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>取消卸载</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>已请求取消。等待中的应用程序将被跳过。正在运行的卸载程序不会被停止：本次运行在它结束或等待时间到期时结束。</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>卸载未运行：{0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>等待结束时卸载程序仍在运行。它没有被停止，仍可能完成或失败。</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>各应用程序的状态</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>已完成 {0}，失败 {1}，已跳过 {2}，受保护 {3}，无效 {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>仍在运行 {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>卸载已取消。</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>未删除的项目</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>查找残留项</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>只有卸载已完成的应用程序才会提供残留项</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>这些项目在卸载后仍然存在。删除前请检查每个项目。可信度为“良好”和“很好”的项目已选中。受保护的项目永远不会被删除。</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>按可信度分类的残留项</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>未找到残留项。</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>未提供的残留项</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>已选择 {0}/{1} 项</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>选择良好和很好</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>仅选择很好</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>取消全选</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>删除所选的 {0} 项</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>全部保留并关闭</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>受保护，永远不会被删除：{0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>可信度太低，永远不会被删除</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>我已检查所选的 {0} 个可信度低于“良好”的项目。也删除它们。</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>受保护，永远不会被删除</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>正在查找已卸载应用程序的残留项</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>残留项查找已取消。</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>残留项查找失败：{0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>不提供残留项，因为已安装应用程序的列表不完整。列表中缺失的应用程序的文件会看起来像残留项。无法读取的来源：{0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>正在删除 {0} 项</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>残留项删除失败：{0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>很好</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>良好</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>存疑</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>差</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>已删除</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>已移除</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>未处理</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>各残留项的结果</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>已删除 {0}，失败 {1}，受保护 {2}，已移除 {3}，未处理 {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>删除已取消。未处理的项目仍然存在。</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>已删除注册表项的备份：{0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>正在模拟卸载</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>模拟结果</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>残留项预览</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>模拟 {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>模拟（试运行）</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>本次运行只是演练。不会启动卸载程序或命令，不会创建还原点，也不会删除任何内容。</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>现在只能运行模拟。{0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>有 {0} 个程序从所选应用程序的文件夹运行</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>检查正在运行的程序失败：{0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>从所选应用程序的文件夹运行的程序</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>请关闭这些程序后重新开始，或确认继续。模拟不会停止任何程序。</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>在这些程序运行时继续</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>更多选项</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>先创建系统还原点</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>如果无法创建还原点，则不卸载任何内容。</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>先检查正在运行的程序</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>列出从所选应用程序的文件夹运行的程序。只有在你要求时才会停止程序。</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>移除 Store 应用的范围</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>此用户</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>所有用户</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>同时阻止 Windows 为新用户安装该应用</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>仅适用于 Windows 为每个新用户安装的应用。要恢复该应用，请从 Store 安装。</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>在卸载前后运行命令</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>每行一条命令。命令以本程序的权限运行。命令不会被保存。</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>卸载前的命令</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>卸载后的命令</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>进程 {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>此用户没有该应用。要移除它，请选择为所有用户移除。</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>无法列出其他用户的应用，因此不会为所有用户移除该应用。</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Windows 或其他应用需要此应用，因此不移除。</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>未开始，因为未创建还原点</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>未开始，因为运行在第一个卸载程序之前已取消</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>这是模拟。没有卸载任何内容，也没有更改任何内容。</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>真实运行会先创建系统还原点。</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>真实运行会启动此命令：{0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>卸载前已创建系统还原点。</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>此电脑上的系统还原不可用或已关闭，因此未创建还原点。</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows 未能创建还原点。</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>无法完成还原点：{0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>命令已运行：{0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>命令失败：{0}（{1}）</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>卸载后的命令没有运行，因为运行已取消，或仍有卸载程序在运行。</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller：卸载 {0} 个应用程序之前</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>找不到该命令的程序。请给出完整路径，或系统文件夹或 PATH 文件夹中的名称。</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>命令运行时，本次运行已取消。命令没有被停止。</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>运行说明</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>此扫描在模拟之后进行。应用程序仍已安装，因此不会删除任何内容。</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>模拟后的预览。应用程序仍已安装，因此这些项目只显示，不会删除。</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>排序方式</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>发布者</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>大小</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>安装日期</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>列表按名称排序时显示分组标题</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>显示大小图</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>用每个应用程序一个条形代替列表，最大的在前</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>占所示大小的 {0:P1}</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>{0} 个应用程序有大小，共 {1}。{2} 个应用程序没有大小，未显示。</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>大小图：应用程序按大小排列，最大的在前</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>列表中没有应用程序有大小</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>列表中没有应用程序有大小。{0} 个应用程序未显示。</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows 未启动该命令。</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>停止这些程序</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>停止列出的 {0} 个程序吗？其中未保存的工作会丢失。</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>停止程序</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>不停止</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>正在停止程序</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>已停止 {0} 个程序。现在没有程序从这些文件夹运行。</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>已停止 {0} 个程序。仍有 {1} 个程序在运行。</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>未停止的程序</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0}（进程 {1}）：{2}。{3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>这是你现在使用的程序。</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>该程序不在上次检查的列表中。</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>该程序在 Windows 文件夹中。</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>移除 Steam 应用程序需要 Steam 客户端。</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>该进程号现在属于另一个程序。</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>该程序没有结束。</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>停止已取消。</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>已停止</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>此前已结束</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>未停止</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>请关闭这些程序后重新开始，让本程序停止它们，或确认继续。被停止的程序会丢失未保存的工作。</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>从所选残留项运行的程序</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>有 {0} 个程序从所选文件和文件夹运行</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>以管理员身份重启</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>真实卸载需要管理员权限。程序可以关闭，并以这些权限重新启动。</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>关闭程序并以管理员权限重新启动吗？列表中的勾选不会保留。Windows 可能会询问你是否允许启动。</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>立即重启</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>不重启</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>程序已以管理员权限重新启动。此窗口将关闭。</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>程序未能重新启动：{0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>你在 Windows 提示中没有允许启动。</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>找不到程序文件。</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>程序已有管理员权限。</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>该应用程序没有安装文件夹。</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>安装文件夹不在本地驱动器上，因此不打开。</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>安装文件夹不存在。</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>找不到 Windows 的文件管理器。</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>该应用程序没有注册表项。</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>该注册表项不在 Windows 的注册表根之下，因此不打开。</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>已打开 {0} 的安装文件夹</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>已打开 {0} 的注册表项</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}：未能打开。{1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>未指定文件。</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>所有应用程序都不在当前列表中。请重新加载列表后再导出。</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>有 {0} 个应用程序不在当前列表中，未写入。</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>示例数据：未写入文件。</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>将勾选的 {0} 个应用程序写入 JSON 或 CSV 文件</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>将列表中的 {0} 个应用程序写入 JSON 或 CSV 文件。勾选应用程序则只写入它们。</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>导出失败：{0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>已将 {0} 个应用程序导出到 {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>导出应用程序列表</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>applications</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>JSON 文件</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>CSV 文件（逗号分隔）</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>已复制 {0} 的详细信息</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>未能复制详细信息：{0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>剪贴板不可用。</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>将列表导出到文件</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>注册表项</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>复制详细信息</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>将此应用程序的详细信息复制为文本</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>打开安装文件夹</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>在文件资源管理器中显示安装文件夹。适用于本地驱动器上的文件夹。</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>打开注册表项</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>在注册表编辑器中显示卸载注册表项。注册表编辑器需要管理员权限。</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}，未排序。使用它按此列对列表排序。</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}，已排序，最小的在前。使用它反转顺序。</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}，已排序，最大的在前。使用它反转顺序。</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>证书</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>反转顺序</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>名称、发布者、证书和版本从最小值开始。大小和安装日期从最大值开始。没有值的应用程序始终在最后。</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>该程序只从文件夹加载了一个文件，或者它是从不停止的程序。</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>不知道该程序的启动时间。</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>（从文件夹加载了一个文件；未停止）</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>（本程序未停止它）</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>窗口未打开。</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>该应用程序没有网址。</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>该网址不是 http 或 https 网址。</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>已在浏览器中打开 {0} 的网页。</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>良好</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>无效</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>未注册</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>无效，未注册</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>静默卸载命令</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>系统组件</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>完整性</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>受保护</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>产品代码</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>自定义备注</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>打开网页</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>在浏览器中显示该应用程序的网页。只打开 http 或 https 网址。</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>高级筛选已开启。这些开关不适用。</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>双击行</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>双击行时的操作。在行上按 Enter 效果相同。</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>显示详细信息</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>无操作</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>列表视图</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>视图</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>视图会设置“列表显示内容”的开关。有些视图只显示一类应用程序。</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>仅基本应用程序</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>仅系统组件</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>仅自动启动的</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>仅网络浏览器</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>仅无效的卸载程序</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>高级筛选</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>列表选项</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>列...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>高级筛选...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>打开卸载列表...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>复选框</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>命令栏</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>设置窗格</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>状态栏</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>列</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>选择列表的列、它们的顺序和宽度。窗口较窄时，会从右侧隐藏列。名称、证书和大小始终显示。</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>列表的列</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>显示列 {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>上移列 {0}</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>下移列 {0}</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>宽度</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>列 {0} 的宽度</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>自由宽度</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>宽度是 {0} 到 {1} 之间的数字。</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>宽度无效。请输入 {0} 到 {1} 之间的数字。</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>默认列</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>将默认的列、顺序和宽度放入此对话框。</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>高级筛选</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>列表显示符合某个包含筛选且不符合任何排除筛选的应用程序。筛选的每个条件都符合时，该筛选才符合。这些筛选取代视图和“列表显示内容”的开关。</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>所有属性</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>要比较的文本</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>筛选 {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>卸载列表</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>UninstallList</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>包含</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>等于</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>包含任一词</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>开头是</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>结尾是</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>匹配正则表达式</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>大于</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>小于</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>包含</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>排除</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>筛选 {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>没有筛选。请添加筛选或打开卸载列表。</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>筛选</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>条件</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>添加筛选</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>添加条件</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>移除筛选</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>移除条件</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>打开列表...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>将卸载列表文件（.bcul）中的筛选放入此对话框。</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>保存列表...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>将此对话框的筛选写入卸载列表文件（.bcul）。</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>包含筛选显示它所匹配的应用程序。排除筛选将它们从列表中去掉。</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>比较</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>非</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>比较不符合时，条件才符合</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>清除筛选</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>从列表中去掉高级筛选。</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>编辑高级筛选</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>高级筛选已开启（筛选数：{0}）。它取代视图和“列表显示内容”。</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>高级筛选已开启：{0} 个筛选。</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>高级筛选已关闭。</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>打开卸载列表</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>保存卸载列表</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>已打开卸载列表 {0}：{1} 个筛选。</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>卸载列表 {0} 没有筛选。</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>未能打开卸载列表：{0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>已保存卸载列表 {0}。</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>未能保存卸载列表：{0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>无法测试高级筛选：{0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>文件大于 {0} KB。卸载列表比这小。</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>高级筛选正在测试应用程序。</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>一个正则表达式用时太长，按不匹配处理。筛选：{0}。</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>消息</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>关闭消息</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>更多命令</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>修改</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>安装或配置</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>静默卸载</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>手动卸载</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>按窗口卸载</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>按文件夹卸载</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>按文件卸载</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>导出批量卸载脚本</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>创建 Store 应用的 PowerShell 移除脚本</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>帮助</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>命令对话框</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>命令行</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>该应用程序不在上次扫描的列表中。请重新加载列表。</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>该应用程序受保护。本程序不会更改它。</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>此命令需要管理员权限。请以管理员身份启动程序。</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>该应用程序没有命令。</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>程序未启动：{0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>程序已结束，退出代码为 {0}。</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>程序仍在运行。本程序不等待它。</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>示例数据：没有启动任何程序。</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>程序正在运行。此对话框等待它结束。</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>停止等待</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>该应用程序没有修改命令。</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>修改 {0}？</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>这会启动该应用程序用于更改或修复它的命令。本程序等待该命令结束，然后重新读取列表。</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>修改</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>该应用程序没有 Windows Installer 产品代码。</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>用 MsiExec 安装或配置 {0}？</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec 打开该产品的安装程序。在其中你可以更改、修复或移除该产品。</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>用 MsiExec 卸载 {0}？</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec 卸载该产品并显示其窗口。之后不会运行残留项查找。</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>用 MsiExec 静默卸载 {0}？</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec 卸载该产品，只显示进度条，不提任何问题。电脑不会重启。之后不会运行残留项查找。</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>启动 MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>{0} 的属性</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>属性页</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>卸载程序文件</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>证书</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>注册表</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}，已显示</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}，未显示</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>正在读取属性</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>此页没有值。</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>将此页的行复制为文本</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>剪贴板上有 {0} 行。</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>不可用</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>该卸载程序没有证书。</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>该应用程序没有卸载程序文件。</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>由 Windows Installer 运行卸载。没有可显示的卸载程序文件。</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>卸载程序文件不存在。</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>该应用程序没有注册表项。</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>已存档</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>扩展</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>友好名称</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>含私钥</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>颁发者</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>颁发者名称</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>有效期至</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>有效期从</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>私钥</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>公钥</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>原始数据</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>序列号</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>签名算法</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>主题名称</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>指纹</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>证书版本</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>按窗口卸载</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>选择该应用程序的窗口。程序会找到该窗口所属的应用程序，并显示卸载确认。在你于其中确认之前，不会卸载任何内容。</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>打开的窗口</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}，程序文件 {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>查找应用程序</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>刷新列表</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>未找到任何程序窗口。</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>无法列出窗口：{0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>帮助</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>帮助主题</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>键盘</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>命令</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>显示此页。</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>显示所选应用程序的属性。</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>移到窗口的下一个或上一个区域：搜索、命令栏、筛选、列表、详细信息。</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>打开所选应用程序的菜单。</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>关闭显示选项或结果的对话框。它不会停止正在运行的卸载。</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>运行已勾选应用程序的卸载程序。先用确认窗口列出它们。运行后，程序可以查找残留项。</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>查找已勾选应用程序的文件、文件夹和注册表项并列出。不运行卸载程序。只删除你选择的项目。</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>启动所选应用程序用于更改或修复它的命令。</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>为所选应用程序启动 Windows Installer：其安装程序、卸载或静默卸载。</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>按窗口、文件夹或文件卸载</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>找到某个窗口、文件夹或文件所属的应用程序，并显示它的卸载确认。</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>脚本</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>将已勾选应用程序的卸载命令写入批处理文件，或将已勾选 Store 应用的移除命令写入 PowerShell 文件。本程序不运行这两种文件。</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>显示所选应用程序的所有值、它的卸载程序文件、证书和注册表项。</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>打开手册</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>手册在浏览器中打开。</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>手册未能打开：{0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>手册没有随本程序安装。</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>关于本程序</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>程序</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>运行时</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>许可证</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) 和 Bulk Crap Uninstaller 的贡献者</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>手动卸载：搜索</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>手动卸载</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>手动卸载（预览）</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>正在查找应用程序的文件、文件夹和注册表项</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>没有运行卸载程序。这些项目属于仍已安装的应用程序。删除前请检查每个项目。</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>预览。删除需要管理员权限，因此这些项目只显示，不会删除。</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}：该应用程序受保护，不会被搜索。</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}：该应用程序不在上次扫描的列表中。</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>正在查找应用程序</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>查找应用程序失败：{0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>未找到应用程序。</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>找到的应用程序：{0}。</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}：路径不存在。</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}：不搜索驱动器或系统文件夹。</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}：未找到应用程序。</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>选择应用程序的文件夹</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>选择应用程序的文件</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>程序</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>所有文件</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>所选应用程序都没有卸载命令。</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>所选应用程序都不是带包名的 Store 应用。</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>脚本中没有命令的应用程序：{0}。</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>含 {0} 条命令的脚本在 {1}。</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>导出批量卸载脚本</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>创建 PowerShell 移除脚本</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>uninstall</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>remove-store-apps</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>批处理文件</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>PowerShell 脚本</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>这些项目属于你所选的应用程序。开始时没有选中任何项目。请选择每个要删除的项目。受保护的项目永远不会被删除。</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>停止搜索</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>停止查找应用程序。按键：Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>查找应用程序已停止。没有找到任何内容，也没有更改任何内容。</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>仍已安装：{0}。我要删除所选项目。</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>批处理脚本将包含 {0} 个应用程序的卸载命令。本程序写入文件，不运行它。</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>PowerShell 脚本将包含 {0} 个 Store 应用的移除命令。本程序写入文件，不运行它。</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>保存含 {0} 条命令的批量卸载脚本（本程序不运行它）</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>保存含 {0} 条命令的 PowerShell 移除脚本（本程序不运行它）</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>有一条命令含有命令提示符的代码页 {0} 没有的字符。脚本未写入。</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>未选择文件。未写入脚本。</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>应用程序查找在另一个任务打开时结束。其结果未被使用。请重新开始查找。</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>一个没有名称的应用程序</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>重新读取应用程序列表。</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>勾选列表显示的所有应用程序。在文本框中，它选中文本。</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>不勾选任何应用程序。文本框有焦点时它不起作用。</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>勾选未勾选的应用程序，并取消勾选其余的。文本框有焦点时它不起作用。</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>在列表的行上：执行双击的操作，按设置“双击行”所定。</value>
+  </data>
+</root>

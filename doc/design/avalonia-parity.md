@@ -198,7 +198,7 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Window size and state | Done. The position is not saved. | `ISettingsStore` |
 | Theme | Done. | none |
 | List filters and sort order | Done. | `ISettingsStore` |
-| Language | Missing. The texts are English. | `Strings.<language>.resx` files |
+| Language | Done with machine translation. 23 languages, the language of Windows or `--culture`, right to left for Arabic. No native speaker has reviewed the texts; native review is welcome. A reused community text where the Windows Forms window had the same phrase. See `source/BCU.Avalonia/README.md`, "Languages". No setting in the window. | `Strings.<language>.resx` files, `Localisable.<language>.resx` |
 | Messages: restore points, remove leftovers, loud uninstallers (ask, always, never) | Missing. The flow asks each time with its own steps. | `MessagesRestorePoints`, `MessagesRemoveJunk`, `MessagesAskRemoveLoudItems` |
 | Uninstallation tab | Missing. See "Uninstall flow". | |
 | Application detection: scan registry, drives, predefined; Steam, Oculus, Chocolatey, Scoop, winget, Store apps, Windows features, Windows updates | Missing. The engine defaults apply. | `UninstallToolsGlobalConfig` scan values, `Sources` of the console |
@@ -221,7 +221,7 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Program | Arguments |
 |---|---|
 | Windows Forms window (`BCUninstaller.exe`) | One argument: the path of a `.bcul` uninstall list, which the window loads as its filter (`StartupArgumentTools`). |
-| Avalonia window (`BCU.Avalonia.exe`) | `--sample-data`: the fixed sample list and services that change nothing. `--demo`: a list of 80 made-up applications with the same services. No other argument. The restart with administrator rights passes no argument. |
+| Avalonia window (`BCU.Avalonia.exe`) | `--sample-data`: the fixed sample list and services that change nothing. `--demo`: a list of 80 made-up applications with the same services. `--culture=<name>`: the UI language of this start (for example `de`, `ja`, `ar`). No other argument. The restart with administrator rights passes no argument. |
 | Console (`BCU-console.exe`) | The complete command line: `list`, `uninstall`, `junk scan`, `junk remove`, `export`. See `doc/console.md`. The console is the supported interface for scripts. |
 
 | Windows Forms | Avalonia | Reuse |

@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture ru). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.ru.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_RawData, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Column_Name, Column_Version, Confidence_Unknown, Details_Version, Dialog_Cancel, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Поиск по имени, издателю или версии</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Поиск программ</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Выбрать все</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Снять выбор</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Инвертировать</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Тихое удаление</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Пока недоступно в этой пробной версии</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Проверенные</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Непроверенные</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Не в реестре</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Store</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - демонстрационные данные</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Команды</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Быстрые фильтры</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Проверен</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Не проверен</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Не в реестре</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Store</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Без сертиф.</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Издатель</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Сертификат</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Установлено</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Программы</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Нет программ, подходящих под фильтры</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Выбрать</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>Выбрать: {0}</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Показать в списке</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Скрыть Microsoft</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Не внесённые в реестр</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Системные компоненты</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Защищённые элементы</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Твики</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Приложения Store</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Вид списка</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Показать группы</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Оформление</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Светлый</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Тёмный</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Фон Mica</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica требует Windows 11. Если Mica недоступна, окно имеет сплошной фон.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Фильтры и вид</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Сведения</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Выберите программу, чтобы увидеть сведения о ней</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Установлено</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Деинсталлятор</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Тихий режим</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Архитектура</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Автозагрузка</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Расположение</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Источник установки</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Команда деинсталляции</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Сайт</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Поддерживается</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Недоступен (только интерактивно)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>Записей автозагрузки: {0}</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Удалить выбранные</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Удалить ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} КБ</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} МБ</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} ГБ</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Готов</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Загрузка списка программ</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить список: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Готово. Не удалось прочитать некоторые источники: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Рядом с программой нет вспомогательных файлов: {0}. Приложения из источников, которые их используют, не показаны. Опубликуйте программу заново, как описано в README.md.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Проверка сертификатов ({0} из {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Деинсталляторы не выбраны</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>Выбрано деинсталляторов: {0}, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>{0} деинсталляторов всего, {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Сбой проверки</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Нет сертификата</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Ошибка проверки</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>Деинсталлировать выбранные приложения. Сначала появится запрос подтверждения.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>Деинсталлировать выбранные приложения их тихими деинсталляторами, если они есть. Сначала появится запрос подтверждения.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Сначала выберите одно или несколько приложений</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>Для деинсталляции нужны права администратора. Запустите программу от имени администратора.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>Деинсталляция</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Деинсталляция приложений</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>Процесс деинсталляции</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Результаты деинсталляции</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Поиск остатков</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Остатки</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Удаление остатков</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>Результаты по остаткам</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Проверьте список, прежде чем продолжить. Деинсталлируется только приложение в состоянии «Будет запущено». Пропущенное приложение не запускается никогда.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Выбранные приложения</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Использовать тихие деинсталляторы, если они есть</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>Тихий деинсталлятор не показывает окон. Приложение без него запускает свой деинсталлятор вместе с его окнами.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>Будет запущено: {0}, пропущено: {1}</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>Деинсталлировать: {0}</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Ни одно из выбранных приложений нельзя деинсталлировать.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Будет запущено</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Тихо</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>С окнами</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Удаление из Store</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Удаление папки</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>Приложение является системным компонентом, или оно нужно Windows или другому приложению, или его установщик помечает его как защищённое.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Эта программа работает на нём или из него. Удаление остановило бы программу.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>Деинсталлятор недействителен. Нет его файла или его регистрации.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>У приложения нет тихого деинсталлятора.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>Приложения нет в текущем списке. Обновите список и выберите приложение снова.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>Ожидание</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>Процесс деинсталляции</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Завершено</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Сбой</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Пропущено</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Защищено</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>Недействителен</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Ещё работает</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>Завершено: {0} из {1}</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>Отменить деинсталляцию</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Запрошена отмена. Ожидающие приложения будут пропущены. Работающий деинсталлятор не останавливается: запуск завершается, когда деинсталлятор закончит или когда истечёт время ожидания.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>Деинсталляция не выполнена: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>Деинсталлятор ещё работал, когда истекло время ожидания. Его не остановили, и он ещё может завершиться или дать сбой.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Состояние каждого приложения</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Завершено: {0}, сбоев: {1}, пропущено: {2}, защищено: {3}, недействительно: {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Ещё работает: {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>Деинсталляция отменена.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Элементы, которые не удалены</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Найти остатки</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Остатки предлагаются только для приложения, деинсталляция которого завершена</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>Эти элементы остались после деинсталляции. Проверьте каждый элемент, прежде чем удалять его. Элементы с оценкой «Хорошая» и «Очень хорошая» выбраны. Защищённый элемент не удаляется никогда.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Остатки по оценке</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>Остатки не найдены.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Остатки, которые не предлагаются</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>Выбрано {0} из {1}</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Выбрать «Хорошая» и «Очень хорошая»</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Выбрать только «Очень хорошая»</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>Снять выбор</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>Удалить выбранные: {0}</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Оставить всё и закрыть</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Защищён, не удаляется никогда: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Оценка слишком низкая, не удаляется никогда</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>Я проверил выбранные элементы ({0}) с оценкой ниже «Хорошая». Удалить и их.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Защищён, не удаляется никогда</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Поиск остатков деинсталлированных приложений</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>Поиск остатков отменён.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>Поиск остатков не удался: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>Остатки не предлагаются, потому что список установленных приложений неполон. Файлы приложения, которого нет в списке, выглядели бы как остатки. Источники, которые не удалось прочитать: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>Удаление элементов: {0}</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>Не удалось удалить остатки: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Очень хорошая</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Хорошая</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Сомнительная</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Плохая</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Удалён</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Уже удалён</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>Не достигнут</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Результат по каждому элементу</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Удалено: {0}, сбоев: {1}, защищено: {2}, уже удалено: {3}, не достигнуто: {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>Удаление отменено. Элементы, до которых оно не дошло, остались.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>Резервная копия удалённых элементов реестра: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Имитация деинсталляции</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Результаты имитации</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Просмотр остатков</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>Имитировать: {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Имитация (пробный запуск)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>Запуск только изображается. Ни один деинсталлятор и ни одна команда не запускаются, точка восстановления не создаётся, ничего не удаляется.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Сейчас можно запустить только имитацию. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>Программы, запущенные из папок выбранных приложений: {0}</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>Не удалось проверить запущенные программы: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Программы, запущенные из папок выбранных приложений</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Закройте эти программы и начните заново или подтвердите, что хотите продолжить. Имитация не останавливает программы.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Продолжить, пока эти программы работают</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>Дополнительные параметры</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Сначала создать точку восстановления системы</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Если точку восстановления создать нельзя, ничего не деинсталлируется.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Сначала проверить запущенные программы</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Показывает программы, запущенные из папок выбранных приложений. Программа останавливается только по вашему запросу.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Удалять приложения Store для</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Этого пользователя</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Всех пользователей</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Также запретить Windows устанавливать приложение новым пользователям</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Только для приложения, которое Windows устанавливает каждому новому пользователю. Чтобы вернуть приложение, установите его из Store.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Выполнить команды до и после деинсталляции</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Одна команда в строке. Команда выполняется с правами этой программы. Команды не сохраняются.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Команды до деинсталляции</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Команды после деинсталляции</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>процесс {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>У этого пользователя нет приложения. Чтобы удалить его, выберите удаление для всех пользователей.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>Не удалось получить приложения других пользователей, поэтому приложение не удаляется для всех пользователей.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Это приложение нужно Windows или другому приложению, поэтому оно не удаляется.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Не запущено, потому что точка восстановления не создана</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Не запущено, потому что запуск отменён до первого деинсталлятора</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Это была имитация. Ничего не деинсталлировано и ничего не изменено.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>Настоящий запуск сначала создаёт точку восстановления системы.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>Настоящий запуск выполнит эту команду: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>Перед деинсталляцией создана точка восстановления системы.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>Восстановление системы недоступно или отключено на этом компьютере, поэтому точка восстановления не создана.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows не создала точку восстановления.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>Не удалось завершить точку восстановления: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Команда выполнена: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Сбой команды: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>Команды после деинсталляции не выполнены, потому что запуск отменён или деинсталлятор ещё работает.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: перед деинсталляцией приложений ({0})</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>Программа команды не найдена. Укажите её полный путь или имя, которое есть в системной папке или в папке из PATH.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>Запуск отменён, пока команда работала. Команда не остановлена.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Заметки о запуске</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>Поиск следует за имитацией. Приложения всё ещё установлены, поэтому ничего не удаляется.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Просмотр после имитации. Приложения всё ещё установлены, поэтому эти элементы только показаны и ни один не удаляется.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Сортировка</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Издатель</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Дата установки</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Заголовки групп показываются, когда список отсортирован по имени</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Карта размеров</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Показывает вместо списка по одной полосе для каждого приложения, самые большие сначала</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} от показанного размера</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>Приложений с размером: {0}, всего {1}. Приложения без размера ({2}) не показаны.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Карта размеров: приложения по размеру, самые большие сначала</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>Ни у одного приложения в списке нет размера</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>Ни у одного приложения в списке нет размера. Не показано приложений: {0}.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows не запустила команду.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Остановить эти программы</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>Остановить перечисленные программы ({0})? Несохранённая работа в них будет потеряна.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Остановить программы</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Не останавливать</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>Остановка программ</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>Остановлено программ: {0}. Из этих папок больше не работает ни одна программа.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>Остановлено программ: {0}. Ещё работает программ: {1}.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Программы, которые не остановлены</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (процесс {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Это программа, которую вы используете сейчас.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>Программы нет в списке последней проверки.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>Программа находится в папке Windows.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>Для удаления приложения Steam нужен клиент Steam.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>Номер процесса теперь принадлежит другой программе.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>Программа не завершилась.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>Остановка отменена.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Остановлена</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Завершилась раньше</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Не остановлена</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Закройте эти программы и начните заново, позвольте этой программе остановить их или подтвердите, что хотите продолжить. Остановленная программа теряет несохранённую работу.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Программы, запущенные из выбранных остатков</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>Программы, запущенные из выбранных файлов и папок: {0}</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Перезапустить от имени администратора</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>Для настоящей деинсталляции нужны права администратора. Программа может закрыться и запуститься снова с этими правами.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Закрыть программу и запустить её снова с правами администратора? Отметки в списке не сохранятся. Windows может запросить разрешение на запуск.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Перезапустить сейчас</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Не перезапускать</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>Программа запущена снова с правами администратора. Это окно закроется.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>Программа не запустилась снова: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>Запуск не разрешён в запросе Windows.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>Файл программы не найден.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>У программы уже есть права администратора.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>У приложения нет папки установки.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>Папка установки находится не на локальном диске, поэтому она не открывается.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>Папка установки не существует.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>Файловый менеджер Windows не найден.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>У приложения нет раздела реестра.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>Раздел реестра находится не в корневом разделе реестра Windows, поэтому он не открывается.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Открыта папка установки: {0}</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Открыт раздел реестра: {0}</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: не открыто. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>Файл не указан.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Ни одного из приложений нет в текущем списке. Обновите список и повторите экспорт.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>Приложений, которых нет в текущем списке и которые не записаны: {0}.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Образец данных: файл не записан.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>Записать отмеченные приложения ({0}) в файл JSON или CSV</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>Записать приложения из списка ({0}) в файл JSON или CSV. Отметьте приложения, чтобы записать только их.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Не удалось выполнить экспорт: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Экспортировано приложений: {0}, в {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Экспорт списка приложений</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>приложения</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>Файл JSON</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>Файл CSV (значения через запятую)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>Скопированы сведения: {0}</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Сведения не скопированы: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>Буфер обмена недоступен.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Экспорт</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>Экспорт списка в файл</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Раздел реестра</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Копировать сведения</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Копировать сведения об этом приложении как текст</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Открыть папку установки</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Показать папку установки в Проводнике. Доступно для папки на локальном диске.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Открыть раздел реестра</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Показать раздел реестра деинсталляции в редакторе реестра. Редактору реестра нужны права администратора.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, без сортировки. Используйте, чтобы отсортировать список по этому столбцу.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, сортировка от меньшего. Используйте, чтобы изменить порядок.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, сортировка от большего. Используйте, чтобы изменить порядок.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Сертификат</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Обратный порядок</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Имя, издатель, сертификат и версия начинаются с наименьшего значения. Размер и дата установки начинаются с наибольшего. Приложение без значения всегда в конце.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>Программа только загрузила файл из папки или это программа, которая никогда не останавливается.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>Время запуска программы неизвестно.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(загрузила файл из папки; не остановлена)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(не остановлена этой программой)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>Окно не открыто.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>У приложения нет веб-адреса.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>Веб-адрес не является адресом http или https.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>Веб-страница приложения {0} открыта в браузере.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Хорошая</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Недействительна</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Не в реестре</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Недействительна, не в реестре</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Команда тихой деинсталляции</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Системный компонент</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Целостность</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Защищено</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Код продукта</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Своя заметка</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Открыть веб-страницу</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Показать веб-страницу приложения в браузере. Открывается только адрес http или https.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Включён расширенный фильтр. Эти переключатели не действуют.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Двойной щелчок по строке</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>Действие при двойном щелчке по строке. Enter на строке делает то же самое.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Показать сведения</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Ничего не делать</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>Вид списка</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Вид</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>Вид задаёт переключатели «Показать в списке». Некоторые виды показывают только один тип приложений.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Только обычные приложения</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Только системные компоненты</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Всё</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Только с автозапуском</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Только браузеры</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Только недействительные</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Свой</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Расширенный фильтр</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Параметры списка</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Столбцы...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Расширенный фильтр...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Открыть список деинсталляции...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Флажки</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Панель команд</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Панель настроек</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Строка состояния</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Столбцы</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Выберите столбцы списка, их порядок и ширину. Узкое окно скрывает столбцы справа. Имя, сертификат и размер видны всегда.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Столбцы списка</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>Показать столбец {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Вверх</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Вниз</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>Переместить столбец {0} вверх</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>Переместить столбец {0} вниз</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Ширина</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Ширина столбца {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Свободная ширина</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>Ширина — число от {0} до {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>Ширина недопустима. Введите число от {0} до {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Столбцы по умолчанию</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Вернуть в этом окне столбцы, порядок и ширину по умолчанию.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Расширенный фильтр</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>Список показывает приложение, которое подходит под включающий фильтр и не подходит ни под один исключающий. Фильтр подходит, когда подходят все его условия. Фильтры заменяют вид и переключатели «Показать в списке».</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Все свойства</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Текст для сравнения</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Фильтр {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Список деинсталляции</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>UninstallList</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Содержит</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Равно</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Содержит любое слово</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Начинается с</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Заканчивается на</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Соответствует регулярному выражению</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Больше чем</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Меньше чем</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Исключить</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Фильтр {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>Фильтров нет. Добавьте фильтр или откройте список деинсталляции.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Фильтры</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Условия</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Добавить фильтр</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Добавить условие</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Удалить фильтр</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>Удалить условие</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Открыть список...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Загрузить в это окно фильтры из файла списка деинсталляции (.bcul).</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Сохранить список...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Записать фильтры этого окна в файл списка деинсталляции (.bcul).</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>Включающий фильтр показывает приложения, которые под него подходят. Исключающий фильтр убирает их из списка.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Свойство</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Сравнение</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Не</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>Условие выполняется, когда сравнение не выполняется</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Сбросить фильтр</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Снять расширенный фильтр со списка.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Изменить расширенный фильтр</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Включён расширенный фильтр (фильтров: {0}). Он заменяет вид и «Показать в списке».</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>Расширенный фильтр включён: фильтров {0}.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>Расширенный фильтр выключен.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Открыть список деинсталляции</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Сохранить список деинсталляции</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>Список деинсталляции {0} открыт: фильтров {1}.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>В списке деинсталляции {0} нет фильтров.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>Список деинсталляции не открыт: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>Список деинсталляции {0} сохранён.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>Список деинсталляции не сохранён: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>Не удалось проверить расширенный фильтр: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>Файл больше {0} КБ. Список деинсталляции меньше.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>Расширенный фильтр проверяет приложения.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Регулярное выражение выполнялось слишком долго и считается несовпадением. Фильтры: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Сообщение</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Закрыть сообщение</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>Другие команды</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Свойства</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Установить или настроить</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Тихое удаление</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Удалить вручную</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Удалить по окну</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Удалить по папке</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Удалить по файлу</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Экспорт пакетного скрипта деинсталляции</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>Создать скрипт PowerShell для приложений Store</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Справка</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>О программе</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Диалог команды</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Командная строка</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>Приложения нет в списке последнего сканирования. Обновите список.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>Приложение защищено. Эта программа его не изменяет.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>Для этой команды нужны права администратора. Запустите программу от имени администратора.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>У приложения нет команды.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>Программа не запустилась: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>Программа завершилась с кодом выхода {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>Программа ещё работает. Эта программа не ждёт её.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Образец данных: ни одна программа не запущена.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>Программа работает. Это окно ждёт её завершения.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Не ждать</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>У приложения нет команды изменения.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>Изменить {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Это запускает команду приложения, которая изменяет или восстанавливает его. Программа ждёт завершения этой команды, а затем снова читает список.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>У приложения нет кода продукта Windows Installer.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>Установить или настроить {0} через MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec открывает программу установки продукта. В ней можно изменить, восстановить или удалить продукт.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>Деинсталлировать {0} через MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec деинсталлирует продукт и показывает свои окна. После этого поиск остатков не выполняется.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>Тихо деинсталлировать {0} через MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec деинсталлирует продукт, показывая только индикатор хода, и не задаёт вопросов. Компьютер не перезагружается. После этого поиск остатков не выполняется.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>Запустить MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Свойства: {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Страницы свойств</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Файл деинсталлятора</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Сертификат</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Реестр</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, показана</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, не показана</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Свойства</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>Чтение свойств</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>На этой странице нет значений.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Копировать строки этой страницы как текст</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>Строк в буфере обмена: {0}.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Недоступно</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>У деинсталлятора нет сертификата.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>У приложения нет файла деинсталлятора.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Деинсталляцию выполняет Windows Installer. Файла деинсталлятора для показа нет.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>Файл деинсталлятора не существует.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>У приложения нет раздела реестра.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Архивировано</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Расширения</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Короткое имя</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Есть приватный ключ</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Издатель</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Имя издателя</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Действителен до</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Действителен с</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Приватный ключ</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Публичный ключ</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Необработанные данные</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Серийный номер</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Алгоритм подписи</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Субъект</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Имя субъекта</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Отпечаток</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Версия сертификата</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Удалить по окну</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Выберите окно приложения. Программа найдёт приложение, которому принадлежит окно, и покажет подтверждение деинсталляции. Ничего не деинсталлируется, пока вы не подтвердите там.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Открытые окна</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, файл программы {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Найти приложение</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Обновить список</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Окон программ не найдено.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>Не удалось получить список окон: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Справка</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Разделы справки</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Клавиатура</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Команды</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Показывает эту страницу.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Показывает свойства выбранного приложения.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Переходит к следующей или предыдущей области окна: поиск, панель команд, фильтры, список, сведения.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Открывает меню выбранного приложения.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Закрывает диалог с выбором или результатом. Не останавливает работающую деинсталляцию.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Запускает деинсталляторы отмеченных приложений. Сначала подтверждение показывает их список. После запуска программа может найти остатки.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Ищет файлы, папки и элементы реестра отмеченных приложений и показывает их. Деинсталляторы не запускаются. Удаляются только выбранные элементы.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Запускает команду выбранного приложения, которая изменяет или восстанавливает его.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Запускает Windows Installer для выбранного приложения: его установку, деинсталляцию или тихую деинсталляцию.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Деинсталляция по окну, папке или файлу</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Находит приложение, которому принадлежит окно, папка или файл, и показывает для него подтверждение деинсталляции.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Скрипты</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Записывает команды деинсталляции отмеченных приложений в пакетный файл, а команды удаления отмеченных приложений Store в файл PowerShell. Программа не запускает ни один из этих файлов.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Показывает все значения выбранного приложения, его файла деинсталлятора, сертификата и раздела реестра.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Открыть руководство</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>Руководство открывается в браузере.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>Руководство не открыто: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>Руководство не установлено вместе с этой программой.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>О программе</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>Об этой программе</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Программа</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Среда выполнения</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Лицензия</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Авторы</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) и участники проекта Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Удалить вручную: поиск</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Удалить вручную</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Удалить вручную (просмотр)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Поиск файлов, папок и элементов реестра приложений</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>Деинсталляторы не запускаются. Эти элементы принадлежат приложениям, которые ещё установлены. Проверьте каждый элемент, прежде чем удалять его.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Просмотр. Для удаления нужны права администратора, поэтому эти элементы только показаны и ни один не удаляется.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: приложение защищено и не ищется.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: приложения нет в списке последнего сканирования.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Поиск приложения</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Поиск приложения не удался: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>Приложение не найдено.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Найдено приложений: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: путь не существует.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: диск или системная папка не просматриваются.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: приложение не найдено.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Выберите папку приложения</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Выберите файл приложения</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Программы</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Все файлы</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Ни у одного выбранного приложения нет команды деинсталляции.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Ни одно выбранное приложение не является приложением Store с именем пакета.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Приложения без команды в скрипте: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>Скрипт с командами ({0}) находится в {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Экспорт пакетного скрипта деинсталляции</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>Создание скрипта удаления PowerShell</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>uninstall</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>remove-store-apps</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Пакетный файл</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>Скрипт PowerShell</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>Эти элементы принадлежат выбранным вами приложениям. В начале ни один элемент не выбран. Выберите каждый элемент, который хотите удалить. Защищённый элемент не удаляется никогда.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Остановить поиск</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Остановить поиск приложения. Клавиша: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Поиск приложения остановлен. Ничего не найдено и ничего не изменено.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Ещё установлено: {0}. Я хочу удалить выбранные элементы.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>Пакетный скрипт будет содержать команды деинсталляции приложений ({0}). Эта программа записывает файл и не запускает его.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>Скрипт PowerShell будет содержать команды удаления приложений Store ({0}). Эта программа записывает файл и не запускает его.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Сохранить пакетный скрипт деинсталляции с командами ({0}); эта программа его не запускает</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Сохранить скрипт удаления PowerShell с командами ({0}); эта программа его не запускает</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>В команде есть символ, которого нет в кодовой странице {0} командной строки. Скрипт не записан.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>Файл не выбран. Скрипт не записан.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>Поиск приложения завершился, пока была открыта другая задача. Его результат не использован. Запустите поиск снова.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>приложение без имени</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Снова читает список приложений.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Отмечает все приложения, которые показывает список. В текстовом поле выделяет текст.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Снимает отметки со всех приложений. Не действует, пока фокус в текстовом поле.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Отмечает приложения без отметки и снимает отметку с остальных. Не действует, пока фокус в текстовом поле.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>На строке списка: действие двойного щелчка, как задано настройкой «Двойной щелчок по строке».</value>
+  </data>
+</root>

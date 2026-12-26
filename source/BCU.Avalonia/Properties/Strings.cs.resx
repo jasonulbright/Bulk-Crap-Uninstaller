@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture cs). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.cs.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_Issuer, Certificate_IssuerName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_RawData, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Column_Name, Column_Version, Confidence_Unknown, Details_Version, Dialog_Cancel, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Hledat podle názvu, vydavatele nebo verze</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Hledat programy</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Načíst znovu</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Vybrat vše</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Zrušit výběr</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Invertovat výběr</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Odinstalovat</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Odinstalovat tiše</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>V této ukázce zatím není k dispozici</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Vše</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Ověřeno</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Neověřeno</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Neregistrováno</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Aplikace Store</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - ukázková data</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Příkazy</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Rychlé filtry</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Ověřeno</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Neověřeno</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Neregistrováno</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Aplikace Store</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Žádný certifikát</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Název</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Vydavatel</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Certifikát</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Verze</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Nainstalováno</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Velikost</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Programy</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Filtrům neodpovídá žádný program</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Vybrat</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>Vybrat {0}</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Zobrazit v seznamu</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Skrýt položky Microsoft</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Neregistrované aplikace</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Systémové součásti</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Chráněné položky</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Úpravy systému</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Aplikace Store</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Zobrazení seznamu</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Zobrazit skupiny</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Vzhled</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Motiv</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Podle systému</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Světlý</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Tmavý</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Pozadí Mica</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica vyžaduje Windows 11. Když Mica není k dispozici, okno má plné pozadí.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Filtry a zobrazení</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Podrobnosti</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Vyberte program, aby se zobrazily jeho podrobnosti</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Verze</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Nainstalováno</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Velikost</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Odinstalátor</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Tichý režim</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Architektura</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Po spuštění</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Umístění</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Zdroj instalace</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Příkaz odinstalace</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Podporováno</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Není k dispozici (jen interaktivně)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>Položky po spuštění: {0}</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Žádné</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Odinstalovat vybrané</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Odinstalovat ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Připraven</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Načítá se seznam programů</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>Seznam se nepodařilo načíst: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Připraveno. Některé zdroje se nepodařilo přečíst: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Vedle programu chybí pomocné soubory: {0}. Aplikace ze zdrojů, které je používají, se nezobrazí. Publikujte program znovu podle popisu v README.md.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Kontrola certifikátů ({0} z {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Není vybrán žádný odinstalátor</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>Vybrané odinstalátory: {0}, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>Celkem {0} odinstalováno, {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Nelze ověřit</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Bez certifikátu</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Nelze ověřit</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>Odinstaluje vybrané aplikace. Nejdříve se zobrazí potvrzení.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>Odinstaluje vybrané aplikace jejich tichými odinstalátory, pokud existují. Nejdříve se zobrazí potvrzení.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Nejdříve vyberte jednu nebo více aplikací</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>Odinstalace vyžaduje práva správce. Spusťte program jako správce.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>Odinstalace</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Odinstalovat aplikace</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>Odinstalace</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Výsledky odinstalace</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Hledání pozůstatků</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Pozůstatky</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Odstranění pozůstatků</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>Výsledky pozůstatků</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Před pokračováním zkontrolujte seznam. Odinstaluje se jen aplikace se stavem „Spustí se“. Přeskočená aplikace se nikdy nespustí.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Vybrané aplikace</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Použít tiché odinstalátory, pokud existují</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>Tichý odinstalátor nezobrazuje žádná dialogová okna. Aplikace bez něj spustí vlastní odinstalátor s jeho dialogovými okny.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>Spustí se: {0}, přeskočí se: {1}</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>Odinstalovat: {0}</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Žádnou vybranou aplikaci nelze odinstalovat.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Spustí se</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Tiše</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>S okny</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Odebrání ze Store</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Smazání složky</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>Aplikace je systémová součást, nebo ji potřebuje Windows či jiná aplikace, nebo ji její instalátor označuje jako chráněnou.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Tento program běží s ní nebo z ní. Odebrání by program zastavilo.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>Odinstalátor není platný. Chybí jeho soubor nebo jeho registrace.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>Aplikace nemá tichý odinstalátor.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>Aplikace není v aktuálním seznamu. Načtěte seznam znovu a vyberte ji znovu.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>Čeká</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>Odinstalace</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Dokončeno</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Selhalo</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Přeskočeno</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Chráněno</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>Neplatné</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Stále běží</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>Hotovo: {0} z {1}</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>Zrušit odinstalaci</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Bylo požádáno o zrušení. Čekající aplikace se přeskočí. Běžící odinstalátor se nezastaví: běh skončí, když odinstalátor skončí nebo když vyprší doba čekání.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>Odinstalace se nespustila: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>Odinstalátor stále běžel, když skončilo čekání. Nebyl zastaven a ještě může skončit nebo selhat.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Stav každé aplikace</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Dokončeno {0}, Selhalo {1}, Přeskočeno {2}, Chráněno {3}, Neplatné {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Stále běží {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>Odinstalace byla zrušena.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Položky, které nebyly smazány</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Hledat pozůstatky</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Pozůstatky se nabízejí jen pro aplikaci, jejíž odinstalace skončila</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>Tyto položky zůstaly po odinstalaci. Každou položku zkontrolujte, než ji smažete. Položky se spolehlivostí „Dobrá“ a „Velmi dobrá“ jsou vybrané. Chráněná položka se nikdy nesmaže.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Pozůstatky podle spolehlivosti</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>Nebyly nalezeny žádné pozůstatky.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Nenabízené pozůstatky</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>Vybráno položek: {0} z {1}</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Vybrat „Dobrá“ a „Velmi dobrá“</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Vybrat jen „Velmi dobrá“</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>Zrušit výběr</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>Smazat vybrané: {0}</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Ponechat vše a zavřít</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Chráněno, nikdy se nesmaže: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Spolehlivost je příliš nízká, nikdy se nesmaže</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>Zkontroloval jsem vybrané položky se spolehlivostí pod „Dobrá“ (počet: {0}). Smažte je také.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Chráněno, nikdy se nesmaže</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Hledají se pozůstatky odinstalovaných aplikací</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>Hledání pozůstatků bylo zrušeno.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>Hledání pozůstatků selhalo: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>Pozůstatky se nenabízejí, protože seznam nainstalovaných aplikací je neúplný. Soubory aplikace, která v seznamu chybí, by vypadaly jako pozůstatky. Zdroje, které se nepodařilo přečíst: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>Mažou se položky: {0}</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>Odstranění pozůstatků selhalo: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Velmi dobrá</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Dobrá</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Pochybná</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Špatná</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Neznámé</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Smazáno</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Už odstraněno</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>Nezpracováno</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Výsledek každé položky</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Smazáno {0}, Selhalo {1}, Chráněno {2}, Už odstraněno {3}, Nezpracováno {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>Odstranění bylo zrušeno. Nezpracované položky tam stále jsou.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>Záloha smazaných položek registru: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Simulace odinstalace</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Výsledky simulace</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Náhled pozůstatků</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>Simulovat: {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Simulace (zkušební běh)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>Běh se jen předvede. Nespustí se žádný odinstalátor ani příkaz, nevytvoří se bod obnovení a nic se nesmaže.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Nyní lze spustit jen simulaci. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>Programy spuštěné ze složek vybraných aplikací: {0}</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>Kontrola spuštěných programů selhala: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Programy spuštěné ze složek vybraných aplikací</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Zavřete tyto programy a začněte znovu, nebo potvrďte, že chcete pokračovat. Simulace nezastaví žádný program.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Pokračovat, i když tyto programy běží</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>Další možnosti</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Nejdříve vytvořit bod obnovení systému</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Když nelze bod obnovení vytvořit, nic se neodinstaluje.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Nejdříve zkontrolovat spuštěné programy</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Zobrazí programy spuštěné ze složek vybraných aplikací. Program zastaví, jen když o to požádáte.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Odebrat aplikace Store pro</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Tohoto uživatele</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Všechny uživatele</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Také zakázat Windows instalovat aplikaci novým uživatelům</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Jen pro aplikaci, kterou Windows instaluje každému novému uživateli. Aplikaci získáte zpět instalací ze Store.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Spustit příkazy před odinstalací a po ní</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Jeden příkaz na řádek. Příkaz běží s právy tohoto programu. Příkazy se neukládají.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Příkazy před odinstalací</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Příkazy po odinstalaci</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>proces {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>Tento uživatel aplikaci nemá. Chcete-li ji odebrat, vyberte odebrání pro všechny uživatele.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>Aplikace ostatních uživatelů nebylo možné vypsat, proto se aplikace neodebere pro všechny uživatele.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Tuto aplikaci potřebuje Windows nebo jiná aplikace, proto se neodebere.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Nespuštěno, protože se nevytvořil bod obnovení</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Nespuštěno, protože běh byl zrušen před prvním odinstalátorem</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Toto byla simulace. Nic se neodinstalovalo a nic se nezměnilo.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>Skutečný běh nejdříve vytvoří bod obnovení systému.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>Skutečný běh spustí tento příkaz: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>Před odinstalací se vytvořil bod obnovení systému.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>Obnovení systému není na tomto počítači k dispozici nebo je vypnuté, proto se bod obnovení nevytvořil.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows bod obnovení nevytvořil.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>Bod obnovení se nepodařilo dokončit: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Příkaz proběhl: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Příkaz selhal: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>Příkazy po odinstalaci neproběhly, protože běh byl zrušen nebo ještě běží odinstalátor.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: před odinstalací aplikací ({0})</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>Program příkazu nebyl nalezen. Zadejte jeho úplnou cestu nebo název, který leží v systémové složce nebo ve složce z PATH.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>Běh byl zrušen, když příkaz běžel. Příkaz nebyl zastaven.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Poznámky k běhu</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>Hledání následuje po simulaci. Aplikace jsou stále nainstalované, proto se nic nesmaže.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Náhled po simulaci. Aplikace jsou stále nainstalované, proto se tyto položky jen zobrazí a žádná se nesmaže.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Seřadit podle</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Název</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Vydavatel</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Velikost</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Datum instalace</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Záhlaví skupin se zobrazí, když je seznam seřazen podle názvu</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Zobrazit mapu velikostí</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Místo seznamu zobrazí pro každou aplikaci jeden pruh, největší první</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} zobrazené velikosti</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>Aplikace s velikostí: {0}, celkem {1}. Aplikace bez velikosti, které se nezobrazí: {2}.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Mapa velikostí: aplikace podle velikosti, největší první</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>Žádná aplikace v seznamu nemá velikost</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>Žádná aplikace v seznamu nemá velikost. Nezobrazené aplikace: {0}.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows příkaz nespustil.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Zastavit tyto programy</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>Zastavit uvedené programy (počet: {0})? Neuložená práce v nich se ztratí.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Zastavit programy</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Nezastavovat</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>Programy se zastavují</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>Zastavené programy: {0}. Ze složek už neběží žádný program.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>Zastavené programy: {0}. Stále běžící programy: {1}.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Programy, které nebyly zastaveny</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (proces {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Toto je program, který právě používáte.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>Program není v seznamu poslední kontroly.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>Program je ve složce Windows.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>K odebrání aplikace Steam je potřeba klient Steam.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>Číslo procesu nyní patří jinému programu.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>Program neskončil.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>Zastavení bylo zrušeno.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Zastaveno</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Skončil dříve</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Nezastaveno</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Zavřete tyto programy a začněte znovu, nechte je zastavit tímto programem, nebo potvrďte, že chcete pokračovat. Zastavený program ztratí neuloženou práci.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Programy spuštěné z vybraných pozůstatků</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>Programy spuštěné z vybraných souborů a složek: {0}</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Restartovat jako správce</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>Skutečná odinstalace vyžaduje práva správce. Program se může zavřít a znovu spustit s těmito právy.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Zavřít program a znovu ho spustit s právy správce? Zaškrtnutí v seznamu se neuchovají. Windows se vás může zeptat na povolení spuštění.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Restartovat nyní</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Nerestartovat</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>Program se znovu spustil s právy správce. Toto okno se zavře.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>Program se znovu nespustil: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>Spuštění nebylo povoleno v dotazu Windows.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>Soubor programu nebyl nalezen.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>Program už má práva správce.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>Aplikace nemá instalační složku.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>Instalační složka není na místním disku, proto se neotevře.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>Instalační složka neexistuje.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>Správce souborů Windows nebyl nalezen.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>Aplikace nemá klíč registru.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>Klíč registru není pod kořenem registru Windows, proto se neotevře.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Otevřena instalační složka aplikace {0}</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Otevřen klíč registru aplikace {0}</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: neotevřeno. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>Nebyl zadán žádný soubor.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Žádná z aplikací není v aktuálním seznamu. Načtěte seznam znovu a exportujte znovu.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>Aplikace, které nebyly v aktuálním seznamu a nebyly zapsány: {0}.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Ukázková data: soubor se nezapsal.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>Zapsat zaškrtnuté aplikace ({0}) do souboru JSON nebo CSV</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>Zapsat aplikace v seznamu ({0}) do souboru JSON nebo CSV. Chcete-li zapsat jen některé, zaškrtněte je.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Export selhal: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Exportované aplikace: {0}, do {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Exportovat seznam aplikací</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>applications</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>Soubor JSON</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>Soubor CSV (oddělený čárkami)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>Podrobnosti aplikace {0} byly zkopírovány</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Podrobnosti se nezkopírovaly: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>Schránka není k dispozici.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Exportovat</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>Exportovat seznam do souboru</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Klíč registru</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Kopírovat podrobnosti</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Zkopíruje podrobnosti této aplikace jako text</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Otevřít instalační složku</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Zobrazí instalační složku v Průzkumníku souborů. Dostupné pro složku na místním disku.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Otevřít klíč registru</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Zobrazí klíč registru odinstalace v Editoru registru. Editor registru vyžaduje práva správce.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, neseřazeno. Použijte pro seřazení seznamu podle tohoto sloupce.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, seřazeno, nejnižší první. Použijte pro obrácení pořadí.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, seřazeno, nejvyšší první. Použijte pro obrácení pořadí.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Certifikát</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Verze</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Obrátit pořadí</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Název, vydavatel, certifikát a verze začínají nejnižší hodnotou. Velikost a datum instalace začínají nejvyšší hodnotou. Aplikace bez hodnoty je vždy poslední.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>Program jen načetl soubor ze složky, nebo je to program, který se nikdy nezastavuje.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>Čas spuštění programu není znám.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(načetl soubor ze složky; nezastaveno)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(nezastaveno tímto programem)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Ano</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>Ne</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Použít</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>Okno není otevřené.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>Aplikace nemá webovou adresu.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>Webová adresa není adresa http ani https.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>Webová stránka aplikace {0} se otevřela v prohlížeči.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Dobrá</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Neplatná</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Neregistrovaná</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Neplatná, neregistrovaná</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Příkaz tiché odinstalace</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Systémová součást</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Integrita</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Chráněno</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Kód produktu</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Vlastní poznámka</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Otevřít web</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Zobrazí webovou stránku aplikace v prohlížeči. Otevře se jen adresa http nebo https.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Je zapnutý pokročilý filtr. Tyto přepínače se nepoužijí.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Dvojklik na řádek</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>Akce dvojkliku na řádek. Klávesa Enter na řádku dělá totéž.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Zobrazit podrobnosti</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Odinstalovat</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Nedělat nic</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>Zobrazení seznamu</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Zobrazení</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>Zobrazení nastaví přepínače „Zobrazit v seznamu“. Některá zobrazení ukazují jen jeden druh aplikací.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>Výchozí</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Jen základní aplikace</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Jen systémové součásti</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Vše</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Jen spouštěné automaticky</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Jen webové prohlížeče</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Jen neplatné odinstalátory</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Vlastní</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Pokročilý filtr</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Možnosti seznamu</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Sloupce...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Pokročilý filtr...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Otevřít seznam odinstalovat...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Zaškrtávací políčka</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Panel příkazů</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Panel nastavení</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Stavový řádek</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Sloupce</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Vyberte sloupce seznamu, jejich pořadí a šířku. Úzké okno skrývá sloupce zprava. Název, certifikát a velikost jsou vždy vidět.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Sloupce seznamu</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>Zobrazit sloupec {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Posunout nahoru</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Posunout dolů</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>Posunout sloupec {0} nahoru</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>Posunout sloupec {0} dolů</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Šířka</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Šířka sloupce {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Volná šířka</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>Šířka je číslo od {0} do {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>Šířka není platná. Zadejte číslo od {0} do {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Výchozí sloupce</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Vloží do tohoto dialogu výchozí sloupce, pořadí a šířky.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Pokročilý filtr</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>Seznam zobrazí aplikaci, které odpovídá filtr zahrnutí a neodpovídá žádný filtr vyloučení. Filtr odpovídá, když odpovídají všechny jeho podmínky. Filtry nahrazují zobrazení a přepínače „Zobrazit v seznamu“.</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Všechny vlastnosti</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Text k porovnání</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Filtr {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Seznam odinstalací</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>UninstallList</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Obsahuje</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Rovná se</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Obsahuje libovolné slovo</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Začíná na</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Končí na</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Odpovídá regulárnímu výrazu</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Větší než</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Menší než</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Zahrnout</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Vyloučit</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Filtr {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>Není žádný filtr. Přidejte filtr nebo otevřete seznam odinstalací.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Filtry</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Podmínky</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Přidat filtr</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Přidat podmínku</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Odebrat filtr</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>Odebrat podmínku</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Otevřít seznam...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Vloží do tohoto dialogu filtry ze souboru seznamu odinstalací (.bcul).</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Uložit seznam...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Zapíše filtry tohoto dialogu do souboru seznamu odinstalací (.bcul).</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Název</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Druh</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>Filtr zahrnutí zobrazí aplikace, kterým odpovídá. Filtr vyloučení je ze seznamu odebere.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Vlastnost</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Porovnání</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Hodnota</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Ne</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>Podmínka platí, když porovnání neplatí</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Zrušit filtr</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Odebere pokročilý filtr ze seznamu.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Upravit</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Upravit pokročilý filtr</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Je zapnutý pokročilý filtr (filtry: {0}). Nahrazuje zobrazení a „Zobrazit v seznamu“.</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>Pokročilý filtr je zapnutý: filtry {0}.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>Pokročilý filtr je vypnutý.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Otevřít seznam odinstalovat</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Uložit seznam odinstalací</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>Seznam odinstalací {0} byl otevřen: filtry {1}.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>Seznam odinstalací {0} nemá žádné filtry.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>Seznam odinstalací se neotevřel: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>Seznam odinstalací {0} byl uložen.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>Seznam odinstalací se neuložil: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>Pokročilý filtr nebylo možné otestovat: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>Soubor je větší než {0} KB. Seznam odinstalací je menší.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>Pokročilý filtr testuje aplikace.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Regulární výraz trval příliš dlouho a počítá se jako neodpovídající. Filtry: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Zpráva</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Zavřít zprávu</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>Další příkazy</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Vlastnosti</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Změnit</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Instalovat nebo nastavit</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Odinstalovat</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Odinstalovat tiše</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Odinstalovat ručně</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Odinstalovat podle okna</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Odinstalovat podle složky</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Odinstalovat podle souboru</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Exportovat dávkový skript odinstalace</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>Vytvořit skript PowerShell pro odebrání aplikací Store</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Nápověda</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>O programu</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Dialog příkazu</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Příkazový řádek</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>Aplikace není v seznamu posledního hledání. Načtěte seznam znovu.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>Aplikace je chráněná. Tento program ji nemění.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>Tento příkaz vyžaduje práva správce. Spusťte program jako správce.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>Aplikace nemá příkaz.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>Program se nespustil: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>Program skončil s kódem ukončení {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>Program stále běží. Tento program na něj nečeká.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Ukázková data: žádný program se nespustil.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>Program běží. Tento dialog čeká na jeho konec.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Přestat čekat</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>Aplikace nemá příkaz pro změnu.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>Změnit {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Spustí se příkaz aplikace, který ji změní nebo opraví. Program počká na konec tohoto příkazu a pak načte seznam znovu.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Změnit</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>Aplikace nemá kód produktu Windows Installer.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>Instalovat nebo nastavit {0} pomocí MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec otevře instalaci produktu. V ní můžete produkt změnit, opravit nebo odebrat.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>Odinstalovat {0} pomocí MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec odinstaluje produkt a zobrazí jeho okna. Hledání pozůstatků po něm neběží.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>Odinstalovat {0} tiše pomocí MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec odinstaluje produkt jen s ukazatelem průběhu a nepoloží žádnou otázku. Počítač se nerestartuje. Hledání pozůstatků po něm neběží.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>Spustit MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Vlastnosti: {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Stránky vlastností</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Přehled</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Soubor odinstalátoru</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Certifikát</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Registr</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, zobrazeno</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, nezobrazeno</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Vlastnosti</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>Čtou se vlastnosti</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>Tato stránka nemá žádné hodnoty.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Kopírovat</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Zkopíruje řádky této stránky jako text</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>Řádky ve schránce: {0}.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Název</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Hodnota</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Není dostupný</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>Odinstalátor nemá certifikát.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>Aplikace nemá soubor odinstalátoru.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Odinstalaci provádí Windows Installer. Není žádný soubor odinstalátoru k zobrazení.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>Soubor odinstalátoru neexistuje.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>Aplikace nemá klíč registru.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Archivováno</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Rozšíření</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Název popisu</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Má soukromý klíč</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Vydavatel</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Název vystavitele</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Platný do</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Platný od</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Soukromý klíč</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Veřejný klíč</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Nezpracovaná Data</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Sériové číslo</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Algoritmus podpisu</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Předmět</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Název předmětu</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Miniatura</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Verze certifikátu</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Odinstalovat podle okna</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Vyberte okno aplikace. Program najde aplikaci, ke které okno patří, a zobrazí potvrzení odinstalace. Nic se neodinstaluje, dokud tam nepotvrdíte.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Otevřená okna</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, soubor programu {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Najít aplikaci</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Obnovit seznam</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Nebylo nalezeno žádné okno programu.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>Okna se nepodařilo vypsat: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Nápověda</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Témata nápovědy</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Klávesnice</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Příkazy</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Zobrazí tuto stránku.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Zobrazí vlastnosti vybrané aplikace.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Přesune na další nebo předchozí oblast okna: hledání, panel příkazů, filtry, seznam, podrobnosti.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Otevře nabídku vybrané aplikace.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Zavře dialog, který ukazuje volbu nebo výsledek. Nezastaví běžící odinstalaci.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Spustí odinstalátory zaškrtnutých aplikací. Nejdříve je vypíše potvrzení. Po běhu může program hledat pozůstatky.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Najde soubory, složky a položky registru zaškrtnutých aplikací a vypíše je. Neběží žádný odinstalátor. Smažou se jen položky, které vyberete.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Spustí příkaz vybrané aplikace, který ji změní nebo opraví.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Spustí Windows Installer pro vybranou aplikaci: její instalaci, odinstalaci nebo tichou odinstalaci.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Odinstalovat podle okna, složky nebo souboru</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Najde aplikaci, ke které patří okno, složka nebo soubor, a zobrazí pro ni potvrzení odinstalace.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Skripty</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Zapíše příkazy odinstalace zaškrtnutých aplikací do dávkového souboru, nebo příkazy odebrání zaškrtnutých aplikací Store do souboru PowerShell. Program žádný z těchto souborů nespouští.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Zobrazí všechny hodnoty vybrané aplikace, jejího souboru odinstalátoru, jejího certifikátu a jejího klíče registru.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Otevřít příručku</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>Příručka se otevře v prohlížeči.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>Příručka se neotevřela: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>Příručka není nainstalovaná s tímto programem.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>O programu</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>O tomto programu</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Verze</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Běhové prostředí</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Licence</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Autoři</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) a přispěvatelé Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Odinstalovat ručně: hledání</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Odinstalovat ručně</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Odinstalovat ručně (náhled)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Hledají se soubory, složky a položky registru aplikací</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>Neběží žádný odinstalátor. Tyto položky patří aplikacím, které jsou stále nainstalované. Každou položku zkontrolujte, než ji smažete.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Náhled. Odebrání vyžaduje práva správce, proto se tyto položky jen zobrazí a žádná se nesmaže.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: aplikace je chráněná a nehledá se v ní.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: aplikace není v seznamu posledního hledání.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Hledá se aplikace</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Hledání aplikace selhalo: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>Nebyla nalezena žádná aplikace.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Nalezené aplikace: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: cesta neexistuje.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: v disku nebo systémové složce se nehledá.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: nebyla nalezena žádná aplikace.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Vyberte složku aplikace</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Vyberte soubor aplikace</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Programy</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Všechny soubory</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Žádná vybraná aplikace nemá příkaz odinstalace.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Žádná vybraná aplikace není aplikace Store s názvem balíčku.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Aplikace bez příkazu ve skriptu: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>Skript s příkazy ({0}) je v {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Exportovat dávkový skript odinstalace</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>Vytvořit skript PowerShell pro odebrání</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>uninstall</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>remove-store-apps</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Dávkový soubor</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>Skript PowerShell</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>Tyto položky patří aplikacím, které jste vybrali. Na začátku není vybrána žádná položka. Vyberte každou položku, kterou chcete smazat. Chráněná položka se nikdy nesmaže.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Zastavit hledání</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Zastaví hledání aplikace. Klávesa: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Hledání aplikace bylo zastaveno. Nic nebylo nalezeno a nic se nezměnilo.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Stále nainstalováno: {0}. Chci smazat vybrané položky.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>Dávkový skript bude obsahovat příkazy odinstalace aplikací ({0}). Tento program soubor zapíše a nespustí ho.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>Skript PowerShell bude obsahovat příkazy odebrání aplikací Store ({0}). Tento program soubor zapíše a nespustí ho.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Uložit dávkový skript odinstalace s příkazy ({0}); tento program ho nespustí</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Uložit skript PowerShell pro odebrání s příkazy ({0}); tento program ho nespustí</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>Příkaz obsahuje znak, který kódová stránka {0} příkazového řádku nemá. Skript se nezapsal.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>Nebyl vybrán žádný soubor. Žádný skript se nezapsal.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>Hledání aplikace skončilo, když byl otevřen jiný úkol. Jeho výsledek se nepoužil. Spusťte hledání znovu.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>aplikace bez názvu</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Znovu načte seznam aplikací.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Zaškrtne všechny aplikace, které seznam zobrazuje. V textovém poli vybere text.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Nezaškrtne žádnou aplikaci. Když je aktivní textové pole, nedělá nic.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Zaškrtne aplikace bez zaškrtnutí a zaškrtnutí ostatních zruší. Když je aktivní textové pole, nedělá nic.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>Na řádku seznamu: akce dvojkliku, jak ji určuje nastavení „Dvojklik na řádek“.</value>
+  </data>
+</root>

@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture es). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.es.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_RawData, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Column_Name, Column_Version, Confidence_Unknown, Details_Version, Dialog_Cancel, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Buscar por nombre, editor o versión</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Buscar programas</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Recargar</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Seleccionar todo</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>No seleccionar</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Invertir selección</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Desinstalar</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Desinst. silenciosa</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Aún no disponible en esta versión preliminar</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Todas</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Verificado</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Sin verificar</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Sin registrar</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Apps Store</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - datos de demostración</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Comandos</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Filtros rápidos</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Verificado</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Sin verificar</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Sin registrar</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>App de Store</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Sin certificado</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Editor</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Certificado</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Instalado</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Tamaño</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Programas</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Ningún programa coincide con los filtros</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Seleccionar</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>Seleccionar {0}</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Mostrar en la lista</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Ocultar Microsoft</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Apps sin registrar</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Componentes del sistema</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Elementos protegidos</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Apps de Store</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Vista de lista</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Mostrar en grupos</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Apariencia</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Usar ajuste del sistema</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Fondo Mica</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica necesita Windows 11. Si Mica no está disponible, la ventana usa un fondo sólido.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Filtros y vista</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Detalles</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Seleccione un programa para ver sus detalles</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Instalado</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Tamaño</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Desinstalador</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Modo silencioso</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Arquitectura</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Ubicación</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Origen de instalación</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Comando de desinstalación</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Sitio web</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Compatible</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>No disponible (solo interactivo)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>{0} entradas de inicio</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Desinstalar selección</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Desinstalar ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Listo</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Cargando la lista de programas</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>No se pudo cargar la lista: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Listo. No se pudieron leer algunas fuentes: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Faltan archivos auxiliares junto al programa: {0}. Las aplicaciones de las fuentes que los usan no aparecen en la lista. Publique el programa de nuevo como describe README.md.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Comprobando certificados ({0} de {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Ningún desinstalador seleccionado</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>{0} desinstaladores seleccionados, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>{0} desinstaladores en total, {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Error de verif.</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Sin certificado</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>No comprobado</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>Desinstala las aplicaciones seleccionadas. Antes se muestra una confirmación.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>Desinstala las aplicaciones seleccionadas con su desinstalador silencioso, si existe. Antes se muestra una confirmación.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Seleccione primero una o más aplicaciones</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>Una desinstalación necesita derechos de administrador. Inicie el programa como administrador.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>Desinstalación</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Desinstalar aplicaciones</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>Desinstalando</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Desinstalación: resultados</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Buscando restos</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Restos</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Eliminando restos</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>Resultados de los restos</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Revise la lista antes de continuar. Solo se desinstala una aplicación con el estado «Se ejecutará». Una aplicación omitida nunca se ejecuta.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Aplicaciones seleccionadas</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Usar desinstaladores silenciosos si existen</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>Un desinstalador silencioso no muestra diálogos. Una aplicación sin él ejecuta su propio desinstalador con sus diálogos.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>{0} se ejecutarán, {1} omitidas</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>Desinstalar {0}</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Ninguna aplicación seleccionada se puede desinstalar.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Se ejecutará</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Silencioso</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>Con ventanas</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Quitar de Store</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Borrar carpeta</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>La aplicación es un componente del sistema, o Windows u otra aplicación la necesita, o su instalador la marca como protegida.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Este programa se ejecuta con ella o desde ella. Quitarla detendría el programa.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>El desinstalador no es válido. Falta su archivo o su registro.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>La aplicación no tiene desinstalador silencioso.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>La aplicación no está en la lista actual. Recargue la lista y selecciónela de nuevo.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>En espera</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>Desinstalando</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Completada</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Fallida</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Omitida</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Protegida</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>No válida</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Aún en ejecución</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>{0} de {1} terminadas</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>Cancelar desinstalación</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Se pidió cancelar. Las aplicaciones en espera se omiten. Un desinstalador en ejecución no se detiene: la ejecución termina cuando él termina o cuando acaba el tiempo de espera.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>La desinstalación no se ejecutó: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>El desinstalador seguía en ejecución al acabar la espera. No se detuvo y aún puede terminar o fallar.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Estado de cada aplicación</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Completadas {0}, fallidas {1}, omitidas {2}, protegidas {3}, no válidas {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Aún en ejecución {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>Se canceló la desinstalación.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Elementos que no se borraron</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Buscar restos</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Los restos solo se ofrecen para una aplicación cuya desinstalación se completó</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>Estos elementos quedaron tras la desinstalación. Revise cada elemento antes de borrarlo. Los elementos con confianza Buena y Muy buena están seleccionados. Un elemento protegido nunca se borra.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Restos por confianza</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>No se encontraron restos.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Restos no ofrecidos</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>{0} de {1} elementos seleccionados</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Seleccionar Buena y Muy buena</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Seleccionar solo Muy buena</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>No seleccionar</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>Borrar {0} seleccionados</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Conservar todo y cerrar</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Protegido, nunca se borra: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Confianza demasiado baja, nunca se borra</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>He examinado los {0} elementos seleccionados con una confianza inferior a Buena. Bórrelos también.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Protegido, nunca se borra</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Buscando restos de las aplicaciones desinstaladas</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>Se canceló la búsqueda de restos.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>Falló la búsqueda de restos: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>No se ofrecen restos, porque la lista de aplicaciones instaladas está incompleta. Los archivos de una aplicación que falta en la lista parecerían restos. Fuentes que no se pudieron leer: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>Borrando {0} elementos</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>Falló la eliminación de los restos: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Muy buena</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Buena</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Dudosa</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Mala</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Desconocido</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Borrado</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Ya eliminado</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>No alcanzado</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Resultado de cada elemento restante</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Borrados {0}, fallidos {1}, protegidos {2}, ya eliminados {3}, no alcanzados {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>Se canceló la eliminación. Los elementos no alcanzados siguen ahí.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>Copia de seguridad de los elementos de registro borrados: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Simulando la desinstalación</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Resultados de la simulación</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Vista previa de restos</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>Simular {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Simulación (prueba)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>La ejecución solo se representa. No se inicia ningún desinstalador ni comando, no se crea un punto de restauración y no se borra nada.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Ahora solo se puede ejecutar una simulación. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>{0} programas se ejecutan desde las carpetas de las aplicaciones seleccionadas</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>Falló la comprobación de programas en ejecución: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Programas que se ejecutan desde las carpetas de las aplicaciones seleccionadas</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Cierre estos programas e inicie de nuevo, o confirme que desea continuar. Una simulación no detiene ningún programa.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Continuar mientras estos programas se ejecutan</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>Más opciones</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Crear antes un punto de restauración</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Si no se puede crear el punto de restauración, no se desinstala nada.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Comprobar antes los programas en ejecución</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Muestra los programas que se ejecutan desde las carpetas de las aplicaciones seleccionadas. Solo detiene un programa si usted lo pide.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Quitar apps de Store para</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Este usuario</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Todos los usuarios</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Impedir también que Windows instale la app a nuevos usuarios</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Solo para una app que Windows instala a cada usuario nuevo. Para recuperar la app, instálela desde Store.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Ejecutar comandos antes y después de la desinstalación</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Un comando por línea. Un comando se ejecuta con los derechos de este programa. Los comandos no se guardan.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Comandos antes de la desinstalación</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Comandos después de la desinstalación</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>proceso {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>Este usuario no tiene la app. Para quitarla, seleccione la eliminación para todos los usuarios.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>No se pudieron listar las apps de otros usuarios, por lo que la app no se quita para todos los usuarios.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Windows u otra app necesita esta app, por lo que no se quita.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>No iniciada, porque no se creó el punto de restauración</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>No iniciada, porque se canceló la ejecución antes del primer desinstalador</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Esto fue una simulación. No se desinstaló nada y no se cambió nada.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>Una ejecución real crea antes un punto de restauración del sistema.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>Una ejecución real inicia este comando: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>Se creó un punto de restauración del sistema antes de la desinstalación.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>Restaurar sistema no está disponible o está desactivado en este equipo, por lo que no se creó un punto de restauración.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows no creó el punto de restauración.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>No se pudo completar el punto de restauración: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Comando ejecutado: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Comando fallido: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>Los comandos posteriores a la desinstalación no se ejecutaron, porque se canceló la ejecución o aún hay un desinstalador en ejecución.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: antes de la desinstalación de {0} aplicaciones</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>No se encontró el programa del comando. Indique su ruta completa, o un nombre que esté en una carpeta del sistema o en una carpeta de PATH.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>Se canceló la ejecución mientras el comando se ejecutaba. El comando no se detuvo.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Notas sobre la ejecución</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>La búsqueda sigue a una simulación. Las aplicaciones siguen instaladas, por lo que no se borra nada.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Vista previa tras una simulación. Las aplicaciones siguen instaladas, por lo que estos elementos solo se muestran y no se borra ninguno.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Ordenar por</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Editor</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Tamaño</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Fecha de instalación</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Los encabezados de grupo se muestran cuando la lista se ordena por nombre</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Mapa de tamaños</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Muestra una barra por aplicación en lugar de la lista, de mayor a menor</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} del tamaño mostrado</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>{0} aplicaciones con tamaño, {1} en total. {2} aplicaciones no tienen tamaño y no se muestran.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Mapa de tamaños: aplicaciones por tamaño, de mayor a menor</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>Ninguna aplicación de la lista tiene tamaño</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>Ninguna aplicación de la lista tiene tamaño. {0} aplicaciones no se muestran.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows no inició el comando.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Detener estos programas</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>¿Detener los {0} programas de la lista? Se pierde el trabajo que no esté guardado.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Detener los programas</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>No detener</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>Deteniendo los programas</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>Se detuvieron {0} programas. Ningún programa se ejecuta ya desde las carpetas.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>Se detuvieron {0} programas. {1} programas siguen en ejecución.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Programas que no se detuvieron</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (proceso {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Es el programa que usa ahora.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>El programa no está en la lista de la última comprobación.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>El programa está en la carpeta de Windows.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>Se necesita el cliente de Steam para quitar una aplicación de Steam.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>El número de proceso pertenece ahora a otro programa.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>El programa no terminó.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>Se canceló la detención.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Detenido</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Terminó antes</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>No detenido</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Cierre estos programas e inicie de nuevo, deje que este programa los detenga, o confirme que desea continuar. Un programa detenido pierde el trabajo que no esté guardado.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Programas que se ejecutan desde los restos seleccionados</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>{0} programas se ejecutan desde los archivos y carpetas seleccionados</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Reiniciar como administrador</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>Una desinstalación real necesita derechos de administrador. El programa puede cerrarse e iniciarse de nuevo con estos derechos.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>¿Cerrar el programa e iniciarlo de nuevo con derechos de administrador? Las marcas de la lista no se conservan. Windows puede pedirle que permita el inicio.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Reiniciar ahora</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>No reiniciar</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>El programa se inició de nuevo con derechos de administrador. Esta ventana se cierra.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>El programa no se inició de nuevo: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>No se permitió el inicio en el aviso de Windows.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>No se encontró el archivo del programa.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>El programa ya tiene derechos de administrador.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>La aplicación no tiene carpeta de instalación.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>La carpeta de instalación no está en una unidad local, por lo que no se abre.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>La carpeta de instalación no existe.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>No se encontró el administrador de archivos de Windows.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>La aplicación no tiene clave de registro.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>La clave de registro no está bajo una raíz del registro de Windows, por lo que no se abre.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Se abrió la carpeta de instalación de {0}</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Se abrió la clave de registro de {0}</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: no se abrió. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>No se indicó ningún archivo.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Ninguna de las aplicaciones está en la lista actual. Recargue la lista y exporte de nuevo.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>{0} aplicaciones no estaban en la lista actual y no se escribieron.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Datos de ejemplo: no se escribió ningún archivo.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>Escribe las {0} aplicaciones marcadas en un archivo JSON o CSV</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>Escribe las {0} aplicaciones de la lista en un archivo JSON o CSV. Marque aplicaciones para escribir solo esas.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Falló la exportación: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Se exportaron {0} aplicaciones a {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Exportar la lista de aplicaciones</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>applications</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>Archivo JSON</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>Archivo CSV (separado por comas)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>Se copiaron los detalles de {0}</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>No se copiaron los detalles: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>El portapapeles no está disponible.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Exportar</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>Exportar la lista a un archivo</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Clave de registro</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Copiar detalles</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Copia los detalles de esta aplicación como texto</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Abrir carpeta</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Muestra la carpeta de instalación en el Explorador de archivos. Disponible para una carpeta en una unidad local.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Abrir clave de registro</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Muestra la clave de registro de desinstalación en el Editor del Registro. El Editor del Registro necesita derechos de administrador.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, sin ordenar. Úsela para ordenar la lista por esta columna.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, ordenada, de menor a mayor. Úsela para invertir el orden.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, ordenada, de mayor a menor. Úsela para invertir el orden.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Certificado</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Orden inverso</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Nombre, editor, certificado y versión empiezan por el valor más bajo. Tamaño y fecha de instalación empiezan por el valor más alto. Una aplicación sin valor va siempre al final.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>El programa solo cargó un archivo de la carpeta, o es un programa que nunca se detiene.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>Se desconoce la hora de inicio del programa.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(cargó un archivo de la carpeta; no se detuvo)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(no lo detuvo este programa)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>La ventana no está abierta.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>La aplicación no tiene dirección web.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>La dirección web no es una dirección http o https.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>La página web de {0} se abrió en el navegador.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Buena</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>No válida</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Sin registrar</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>No válida, sin registrar</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Comando de desinstalación silenciosa</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Componente del sistema</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Integridad</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Protegida</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Código de producto</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Nota personal</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Abrir página web</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Muestra la página web de la aplicación en el navegador. Solo se abre una dirección http o https.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Hay un filtro avanzado activo. Estos interruptores no se aplican.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Doble clic en una fila</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>La acción de un doble clic en una fila. Intro en una fila hace lo mismo.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Mostrar los detalles</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Desinstalar</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>No hacer nada</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>Vista de la lista</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Vista</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>Una vista define los interruptores de «Mostrar en la lista». Algunas vistas muestran solo un tipo de aplicación.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>Por defecto</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Solo aplicaciones básicas</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Solo componentes del sistema</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Todo</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Solo inicio automático</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Solo navegadores web</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Solo desinstaladores no válidos</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Personalizada</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Filtro avanzado</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Opciones de la lista</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Columnas...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Filtro avanzado...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Abrir lista de desinstalación...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Casillas</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Barra de comandos</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Panel de ajustes</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Barra de estado</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Columnas</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Elija las columnas de la lista, su orden y su ancho. Una ventana estrecha oculta columnas desde la derecha. El nombre, el certificado y el tamaño siempre se muestran.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Columnas de la lista</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>Mostrar la columna {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>Subir la columna {0}</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>Bajar la columna {0}</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Ancho</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Ancho de la columna {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Ancho libre</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>Un ancho es un número de {0} a {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>El ancho no es válido. Escriba un número de {0} a {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Columnas por defecto</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Pone en este diálogo las columnas, el orden y los anchos por defecto.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Filtro avanzado</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>La lista muestra una aplicación que coincide con un filtro de inclusión y con ningún filtro de exclusión. Un filtro coincide cuando coincide cada una de sus condiciones. Los filtros sustituyen a la vista y a los interruptores de «Mostrar en la lista».</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Todas las propiedades</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Texto a comparar</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Filtro {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Lista de desinstalación</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>UninstallList</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Contiene</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Es igual a</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Contiene alguna palabra</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Empieza por</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Termina en</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Coincide con la expresión regular</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Mayor que</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Menor que</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Incluir</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Filtro {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>No hay ningún filtro. Añada un filtro o abra una lista de desinstalación.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Condiciones</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Añadir filtro</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Añadir condición</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Quitar el filtro</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>Quitar la condición</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Abrir lista...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Pone en este diálogo los filtros de un archivo de lista de desinstalación (.bcul).</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Guardar lista...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Escribe los filtros de este diálogo en un archivo de lista de desinstalación (.bcul).</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>Un filtro de inclusión muestra las aplicaciones que coinciden. Un filtro de exclusión las quita de la lista.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Propiedad</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Comparación</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>La condición coincide cuando la comparación no coincide</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Borrar filtro</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Quita el filtro avanzado de la lista.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Editar el filtro avanzado</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Hay un filtro avanzado activo (filtros: {0}). Sustituye a la vista y a «Mostrar en la lista».</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>El filtro avanzado está activo: {0} filtros.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>El filtro avanzado está desactivado.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Abrir lista de desinstalación</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Guardar lista de desinstalación</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>Se abrió la lista de desinstalación {0}: {1} filtros.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>La lista de desinstalación {0} no tiene filtros.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>No se abrió la lista de desinstalación: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>Se guardó la lista de desinstalación {0}.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>No se guardó la lista de desinstalación: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>No se pudo probar el filtro avanzado: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>El archivo supera {0} KB. Una lista de desinstalación es más pequeña.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>El filtro avanzado está probando las aplicaciones.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Una expresión regular tardó demasiado y cuenta como sin coincidencia. Filtros: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Mensaje</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Cerrar el mensaje</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>Más comandos</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Propiedades</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Modificar</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Instalar o configurar</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Desinstalar</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Desinstalar en silencio</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Desinstalar manualmente</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Desinstalar por ventana</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Desinstalar por carpeta</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Desinstalar por archivo</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Exportar script por lotes de desinstalación</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>Crear script PowerShell para quitar apps de Store</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Ayuda</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Diálogo de comando</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Línea de comandos</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>La aplicación no está en la lista del último análisis. Recargue la lista.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>La aplicación está protegida. Este programa no la cambia.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>Este comando necesita derechos de administrador. Inicie el programa como administrador.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>La aplicación no tiene comando.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>El programa no se inició: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>El programa terminó con el código de salida {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>El programa sigue en ejecución. Este programa no lo espera.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Datos de ejemplo: no se inició ningún programa.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>El programa se está ejecutando. Este diálogo espera a que termine.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Dejar de esperar</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>La aplicación no tiene comando de modificación.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>¿Modificar {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Esto inicia el comando de la aplicación que la cambia o la repara. El programa espera a que termine ese comando y después lee la lista de nuevo.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Modificar</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>La aplicación no tiene código de producto de Windows Installer.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>¿Instalar o configurar {0} con MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec abre el instalador del producto. En él puede cambiar, reparar o quitar el producto.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>¿Desinstalar {0} con MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec desinstala el producto y muestra sus ventanas. La búsqueda de restos no se ejecuta después.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>¿Desinstalar {0} en silencio con MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec desinstala el producto solo con una barra de progreso y no hace preguntas. El equipo no se reinicia. La búsqueda de restos no se ejecuta después.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>Iniciar MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Propiedades de {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Páginas de las propiedades</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Resumen</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Archivo desinstalador</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Certificado</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, mostrada</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, no mostrada</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Propiedades</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>Leyendo las propiedades</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>Esta página no tiene valores.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Copia las filas de esta página como texto</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>{0} filas están en el portapapeles.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>No disponible</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>El desinstalador no tiene certificado.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>La aplicación no tiene archivo desinstalador.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Windows Installer ejecuta la desinstalación. No hay archivo desinstalador que mostrar.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>El archivo desinstalador no existe.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>La aplicación no tiene clave de registro.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Archivado</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Extensiones</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Nombre Amigable</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Tiene clave privada</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Emisor</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Nombre del emisor</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Válido hasta</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Válido desde</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Clave Privada</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Clave Pública</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Datos en Bruto</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Número de Serie</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Algoritmo de Firma</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Asunto</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Nombre del Asunto</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Huella Digital</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Versión del certificado</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Desinstalar por ventana</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Seleccione la ventana de la aplicación. El programa encuentra la aplicación a la que pertenece la ventana y muestra la confirmación de desinstalación. No se desinstala nada antes de que usted confirme allí.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Ventanas abiertas</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, archivo de programa {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Buscar la aplicación</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Actualizar la lista</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>No se encontró ninguna ventana de programa.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>No se pudieron listar las ventanas: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Ayuda</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Temas de ayuda</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Teclado</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Comandos</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Muestra esta página.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Muestra las propiedades de la aplicación seleccionada.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Pasa a la región siguiente o anterior de la ventana: búsqueda, barra de comandos, filtros, lista, detalles.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Abre el menú de la aplicación seleccionada.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Cierra un diálogo que muestra una opción o un resultado. No detiene una desinstalación en ejecución.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Ejecuta los desinstaladores de las aplicaciones marcadas. Antes, una confirmación las lista. Tras la ejecución, el programa puede buscar restos.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Busca los archivos, carpetas y elementos de registro de las aplicaciones marcadas y los lista. No se ejecuta ningún desinstalador. Solo se borran los elementos que usted selecciona.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Inicia el comando de la aplicación seleccionada que la cambia o la repara.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Inicia Windows Installer para la aplicación seleccionada: su instalador, una desinstalación o una desinstalación en silencio.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Desinstalar por ventana, carpeta o archivo</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Encuentra la aplicación a la que pertenece una ventana, una carpeta o un archivo y muestra para ella la confirmación de desinstalación.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Scripts</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Escribe los comandos de desinstalación de las aplicaciones marcadas en un archivo por lotes, o los comandos para quitar las apps de Store marcadas en un archivo PowerShell. El programa no ejecuta ninguno de los dos archivos.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Muestra todos los valores de la aplicación seleccionada, su archivo desinstalador, su certificado y su clave de registro.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Abrir el manual</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>El manual se abre en el navegador.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>El manual no se abrió: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>El manual no está instalado con este programa.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>Acerca de este programa</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Programa</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Entorno de ejecución</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Licencia</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Autores</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) y los colaboradores de Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Desinstalar manualmente: búsqueda</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Desinstalar manualmente</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Desinstalar manualmente (vista previa)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Buscando los archivos, carpetas y elementos de registro de las aplicaciones</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>No se ejecuta ningún desinstalador. Estos elementos pertenecen a aplicaciones que siguen instaladas. Revise cada elemento antes de borrarlo.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Vista previa. Una eliminación necesita derechos de administrador, por lo que estos elementos solo se muestran y no se borra ninguno.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: la aplicación está protegida y no se busca.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: la aplicación no está en la lista del último análisis.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Buscando la aplicación</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Falló la búsqueda de la aplicación: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>No se encontró ninguna aplicación.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Aplicaciones encontradas: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: la ruta no existe.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: no se busca en una unidad ni en una carpeta del sistema.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: no se encontró ninguna aplicación.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Seleccione la carpeta de la aplicación</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Seleccione un archivo de la aplicación</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Programas</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Todos los archivos</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Ninguna aplicación seleccionada tiene comando de desinstalación.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Ninguna aplicación seleccionada es una app de Store con nombre de paquete.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Aplicaciones sin comando en el script: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>Un script con {0} comandos está en {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Exportar script por lotes de desinstalación</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>Crear script PowerShell para quitar apps</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>uninstall</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>remove-store-apps</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Archivo por lotes</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>Script de PowerShell</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>Estos elementos pertenecen a las aplicaciones que usted seleccionó. Al inicio no hay ningún elemento seleccionado. Seleccione cada elemento que desea borrar. Un elemento protegido nunca se borra.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Detener la búsqueda</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Detiene la búsqueda de la aplicación. Tecla: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Se detuvo la búsqueda de la aplicación. No se encontró nada y no se cambió nada.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Sigue instalada: {0}. Quiero borrar los elementos seleccionados.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>El script por lotes tendrá los comandos de desinstalación de {0} aplicaciones. Este programa escribe el archivo y no lo ejecuta.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>El script de PowerShell tendrá los comandos para quitar {0} apps de Store. Este programa escribe el archivo y no lo ejecuta.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Guardar script por lotes de desinstalación con {0} comandos (este programa no lo ejecuta)</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Guardar script PowerShell para quitar apps con {0} comandos (este programa no lo ejecuta)</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>Un comando tiene un carácter que la página de códigos {0} del símbolo del sistema no tiene. No se escribió el script.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>No se seleccionó ningún archivo. No se escribió ningún script.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>La búsqueda de la aplicación terminó mientras había otra tarea abierta. Su resultado no se usó. Inicie la búsqueda de nuevo.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>una aplicación sin nombre</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Lee de nuevo la lista de aplicaciones.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Marca todas las aplicaciones que muestra la lista. En un cuadro de texto selecciona el texto.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>No marca ninguna aplicación. No hace nada mientras un cuadro de texto tiene el foco.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Marca las aplicaciones sin marca y quita la marca a las demás. No hace nada mientras un cuadro de texto tiene el foco.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>En una fila de la lista: la acción de un doble clic, según el ajuste «Doble clic en una fila».</value>
+  </data>
+</root>

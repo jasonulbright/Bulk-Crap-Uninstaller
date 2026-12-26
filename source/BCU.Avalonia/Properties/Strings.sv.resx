@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture sv). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.sv.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_Issuer, Certificate_IssuerName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_RawData, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Column_Name, Column_Version, Confidence_Unknown, Details_Version, Dialog_Cancel, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Sök efter namn, utgivare eller version</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Sök program</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Läs om</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Markera alla</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Avmarkera alla</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Invertera markering</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Avinstallera</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Tyst avinstallation</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Finns inte i den här förhandsversionen än</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Alla</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Verifierad</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Overifierad</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Oregistrerad</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Store-appar</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - demodata</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Kommandon</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Snabbfilter</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Verifierad</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Overifierad</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Oregistrerad</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Store-app</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Inget certifikat</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Utgivare</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Certifikat</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Installerad</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Storlek</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Inget program matchar filtren</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Markera</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>Markera {0}</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Visa i listan</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Dölj Microsoft-poster</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Visa oregistrerade</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Visa systemkomponenter</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Visa skyddade poster</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Visa justeringar</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Visa Store-appar</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Listvy</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Visa poster i grupper</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Utseende</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Använd systeminställning</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Ljust</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Mörkt</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Mica-bakgrund</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica kräver Windows 11. Fönstret använder en enfärgad bakgrund när Mica saknas.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Filter och vy</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Detaljer</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Markera ett program för att se dess detaljer</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Installerad</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Storlek</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Avinstallerare</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Tyst läge</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Arkitektur</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Uppstart</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Plats</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Installationskälla</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Avinstallationskommando</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Webbplats</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Stöds</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Finns inte (bara interaktivt)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>Uppstartsposter: {0}</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Inga</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Avinstallera markerade</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Avinstallera ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Läser in programlistan</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>Listan kunde inte läsas in: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Klar. Vissa källor kunde inte läsas: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Hjälpfiler saknas bredvid programmet: {0}. Program från källor som använder dem visas inte. Publicera programmet igen som README.md beskriver.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Kontrollerar certifikat ({0} av {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Ingen avinstallerare markerad</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>Markerade avinstallerare: {0}, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>{0} avinstallerare totalt, {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Kontrollfel</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Inget certifikat</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Ej kontrollerad</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>Avinstallera de markerade programmen. Först visas en bekräftelse.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>Avinstallera de markerade programmen med tysta avinstallerare där de finns. Först visas en bekräftelse.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Markera först ett eller flera program</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>En avinstallation kräver administratörsrättigheter. Starta programmet som administratör.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>Avinstallera</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Avinstallera program</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>Avinstallerar</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Resultat av avinstallationen</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Söker efter rester</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Rester</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Tar bort rester</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>Resultat för rester</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Stäng</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Kontrollera listan innan du fortsätter. Bara ett program med läget ”Körs” avinstalleras. Ett överhoppat program körs aldrig.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Markerade program</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Använd tysta avinstallerare där de finns</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>En tyst avinstallerare visar inga dialogrutor. Ett program utan tyst avinstallerare kör sin egen avinstallerare med dess dialogrutor.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>Körs: {0}, hoppas över: {1}</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>Avinstallera {0}</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Inget markerat program kan avinstalleras.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Körs</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Tyst</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>Med fönster</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Store-borttagning</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Mappborttagning</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>Programmet är en systemkomponent, eller Windows eller ett annat program behöver det, eller dess installationsprogram markerar det som skyddat.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Det här programmet körs från det eller med det. En borttagning skulle stoppa programmet.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>Avinstalleraren är inte giltig. Dess fil eller registrering saknas.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>Programmet har ingen tyst avinstallerare.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>Programmet finns inte i den aktuella listan. Läs om listan och markera programmet igen.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>Väntar</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>Avinstallerar</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Misslyckades</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Hoppades över</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Skyddad</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>Ogiltig</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Körs fortfarande</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>{0} av {1} klara</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>Avbryt avinstallationen</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Ett avbrott begärdes. Väntande program hoppas över. En avinstallerare som körs stoppas inte. Körningen slutar när den blir klar eller när väntetiden tar slut.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>Avinstallationen kördes inte: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>Avinstalleraren körde fortfarande när väntetiden tog slut. Den stoppades inte och kan ännu bli klar eller misslyckas.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Läge för varje program</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Klara {0}, misslyckade {1}, överhoppade {2}, skyddade {3}, ogiltiga {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Körs fortfarande: {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>Avinstallationen avbröts.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Poster som inte togs bort</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Sök efter rester</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Rester erbjuds bara för ett program vars avinstallation blev klar</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>De här posterna fanns kvar efter avinstallationen. Kontrollera varje post innan du tar bort den. Posterna med säkerheten Bra och Mycket bra är markerade. En skyddad post tas aldrig bort.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Rester efter säkerhet</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>Inga rester hittades.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Rester som inte erbjuds</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>{0} av {1} poster markerade</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Markera Bra och Mycket bra</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Markera bara Mycket bra</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>Avmarkera alla</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>Ta bort {0} markerade</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Behåll alla och stäng</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Skyddad, tas aldrig bort: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Säkerheten är för låg, tas aldrig bort</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>Jag har granskat de {0} markerade posterna med säkerhet under Bra. Ta bort dem också.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Skyddad, tas aldrig bort</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Söker efter rester av de program som avinstallerades</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>Sökningen efter rester avbröts.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>Sökningen efter rester misslyckades: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>Rester erbjuds inte, eftersom listan över installerade program är ofullständig. Filer från ett program som saknas i listan skulle se ut som rester. Källor som inte kunde läsas: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>Tar bort {0} poster</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>Borttagningen av rester misslyckades: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Mycket bra</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Bra</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Tveksam</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Dålig</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Okänt</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Borttagen</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Redan borttagen</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>Inte nådd</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Resultat för varje restpost</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Borttagna {0}, misslyckade {1}, skyddade {2}, redan borttagna {3}, inte nådda {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>Borttagningen avbröts. Posterna som inte nåddes finns kvar.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>Säkerhetskopia av de borttagna registerposterna: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Simulerar avinstallationen</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Resultat av simuleringen</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Förhandsvisning av rester</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>Simulera {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Simulering (torrkörning)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>Körningen spelas bara upp. Ingen avinstallerare och inget kommando startar, ingen återställningspunkt skapas och inget tas bort.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Nu kan bara en simulering köras. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>Program som körs från mapparna för de markerade programmen: {0}</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>Kontrollen av program som körs misslyckades: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Program som körs från mapparna för de markerade programmen</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Stäng de här programmen och börja om, eller bekräfta att du fortsätter. En simulering stoppar inget program.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Fortsätt medan de här programmen körs</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>Fler alternativ</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Skapa först en systemåterställningspunkt</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Om återställningspunkten inte kan skapas avinstalleras ingenting.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Kontrollera först program som körs</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Listar de program som körs från mapparna för de markerade programmen. Ett program stoppas bara när du ber om det.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Ta bort Store-appar för</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Den här användaren</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Alla användare</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Hindra också Windows från att installera appen för nya användare</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Bara för en app som Windows installerar för varje ny användare. Installera appen från Store för att få tillbaka den.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Kör kommandon före och efter avinstallationen</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Ett kommando på varje rad. Ett kommando körs med det här programmets rättigheter. Kommandona sparas inte.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Kommandon före avinstallationen</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Kommandon efter avinstallationen</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>process {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>Den här användaren har inte appen. Välj borttagning för alla användare för att ta bort den.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>Andra användares appar kunde inte listas, så appen tas inte bort för alla användare.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Windows eller en annan app behöver den här appen, så den tas inte bort.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Startades inte, eftersom återställningspunkten inte skapades</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Startades inte, eftersom körningen avbröts före den första avinstalleraren</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Det här var en simulering. Inget avinstallerades och inget ändrades.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>En verklig körning skapar först en systemåterställningspunkt.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>En verklig körning startar det här kommandot: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>En systemåterställningspunkt skapades före avinstallationen.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>Systemåterställning finns inte eller är avstängd på den här datorn, så ingen återställningspunkt skapades.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows skapade inte återställningspunkten.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>Återställningspunkten kunde inte slutföras: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Kommandot kördes: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Kommandot misslyckades: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>Kommandona efter avinstallationen kördes inte, eftersom körningen avbröts eller en avinstallerare fortfarande körs.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: före avinstallationen av {0} program</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>Kommandots program hittades inte. Ange dess fullständiga sökväg, eller ett namn som finns i en systemmapp eller i en mapp i PATH.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>Körningen avbröts medan kommandot kördes. Kommandot stoppades inte.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Anmärkningar om körningen</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>Sökningen följer en simulering. Programmen är fortfarande installerade, så inget tas bort.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Förhandsvisning efter en simulering. Programmen är fortfarande installerade, så de här posterna visas bara och ingen tas bort.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Sortera efter</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Utgivare</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Storlek</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Installationsdatum</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Grupprubriker visas när listan sorteras efter namn</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Visa storlekskarta</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Visar en stapel för varje program i stället för listan, den största först</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} av den visade storleken</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>Program med storlek: {0}, totalt {1}. Program utan storlek visas inte: {2}.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Storlekskarta: program efter storlek, det största först</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>Inget program i listan har en storlek</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>Inget program i listan har en storlek. Program som inte visas: {0}.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows startade inte kommandot.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Stoppa de här programmen</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>Stoppa de {0} listade programmen? Osparat arbete i dem går förlorat.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Stoppa programmen</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Stoppa inte</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>Stoppar programmen</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>Stoppade program: {0}. Inget program körs nu från mapparna.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>Stoppade program: {0}. Program som fortfarande körs: {1}.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Program som inte stoppades</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (process {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Det här är programmet som du använder nu.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>Programmet finns inte i listan från den senaste kontrollen.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>Programmet ligger i Windows-mappen.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>Steam-klienten behövs för att ta bort ett Steam-program.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>Processnumret tillhör nu ett annat program.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>Programmet avslutades inte.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>Stoppet avbröts.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Stoppad</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Redan avslutad</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Inte stoppad</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Stäng de här programmen och börja om, låt det här programmet stoppa dem, eller bekräfta att du fortsätter. Ett stoppat program förlorar osparat arbete.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Program som körs från de markerade resterna</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>Program som körs från de markerade filerna och mapparna: {0}</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Starta om som administratör</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>En verklig avinstallation kräver administratörsrättigheter. Programmet kan stängas och startas igen med dessa rättigheter.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Stäng programmet och starta det igen med administratörsrättigheter? Bockarna i listan sparas inte. Windows kan be dig tillåta starten.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Starta om nu</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Starta inte om</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>Programmet startade igen med administratörsrättigheter. Det här fönstret stängs.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>Programmet startade inte igen: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>Starten tillåts inte i Windows-frågan.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>Programfilen hittades inte.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>Programmet har redan administratörsrättigheter.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>Programmet har ingen installationsmapp.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>Installationsmappen är inte en mapp på en lokal enhet, så den öppnas inte.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>Installationsmappen finns inte.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>Windows filhanterare hittades inte.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>Programmet har ingen registernyckel.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>Registernyckeln ligger inte under en registerrot i Windows, så den öppnas inte.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Öppnade installationsmappen för {0}</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Öppnade registernyckeln för {0}</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: öppnades inte. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>Ingen fil namngavs.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Inget av programmen finns i den aktuella listan. Läs om listan och exportera igen.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>Program som inte fanns i den aktuella listan och inte skrevs: {0}.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Exempeldata: ingen fil skrevs.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>Skriv de {0} markerade programmen till en JSON- eller CSV-fil</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>Skriv de {0} programmen i listan till en JSON- eller CSV-fil. Markera program för att skriva bara dem.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Exporten misslyckades: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Exporterade {0} program till {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Exportera programlistan</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>program</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>JSON-fil</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>CSV-fil (kommaseparerad)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>Kopierade detaljerna för {0}</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Detaljerna kopierades inte: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>Urklipp finns inte.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Exportera</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>Exportera listan till en fil</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Registernyckel</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Kopiera detaljer</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Kopiera detaljerna för det här programmet som text</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Öppna installationsmappen</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Visa installationsmappen i Utforskaren. Finns för en mapp på en lokal enhet.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Öppna registernyckeln</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Visa avinstallationens registernyckel i Registereditorn. Registereditorn kräver administratörsrättigheter.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, osorterad. Använd den för att sortera listan efter den här kolumnen.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, sorterad, lägsta först. Använd den för att vända ordningen.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, sorterad, högsta först. Använd den för att vända ordningen.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Certifikat</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Omvänd ordning</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Namn, utgivare, certifikat och version börjar med det lägsta värdet. Storlek och installationsdatum börjar med det högsta värdet. Ett program utan värde kommer alltid sist.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>Programmet läste bara in en fil från mappen, eller det är ett program som aldrig stoppas.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>Programmets starttid är okänd.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(läste in en fil från mappen; stoppades inte)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(stoppades inte av det här programmet)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>Nej</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Verkställ</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>Fönstret är inte öppet.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>Programmet har ingen webbadress.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>Webbadressen är inte en http- eller https-adress.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>Webbsidan för {0} öppnades i webbläsaren.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Bra</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Ogiltig</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Oregistrerad</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Ogiltig, oregistrerad</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Kommando för tyst avinstallation</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Systemkomponent</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Integritet</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Skyddad</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Produktkod</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Egen anteckning</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Öppna webbsidan</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Visa programmets webbsida i webbläsaren. Bara en http- eller https-adress öppnas.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Ett avancerat filter är på. Dessa reglage gäller inte.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Dubbelklick på en rad</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>Åtgärden vid dubbelklick på en rad. Enter på en rad gör samma sak.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Visa detaljerna</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Avinstallera</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Gör ingenting</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>Listans vy</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Vy</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>En vy ställer in reglagen under ”Visa i listan”. Vissa vyer visar bara en sorts program.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Bara vanliga program</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Bara systemkomponenter</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Allt</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Bara automatiskt startade</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Bara webbläsare</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Bara ogiltiga avinstallerare</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Anpassad</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Avancerat filter</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Listalternativ</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Kolumner...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Avancerat filter...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Öppna avinstallationslistan...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Kryssrutor</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Kommandofält</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Inställningspanel</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Statusfält</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Kolumner</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Välj kolumnerna i listan, deras ordning och bredd. Ett smalt fönster döljer kolumner från höger. Namn, certifikat och storlek visas alltid.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Kolumner i listan</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>Visa kolumnen {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Flytta upp</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Flytta ned</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>Flytta kolumnen {0} upp</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>Flytta kolumnen {0} ned</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Bredd</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Bredd för kolumnen {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Fri bredd</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>En bredd är ett tal från {0} till {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>En bredd är inte giltig. Skriv ett tal från {0} till {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Standardkolumner</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Sätt standardkolumner, ordning och bredder i den här dialogrutan.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Avancerat filter</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>Listan visar ett program som ett inkluderingsfilter matchar och inget exkluderingsfilter matchar. Ett filter matchar när alla dess villkor matchar. Filtren ersätter vyn och reglagen under ”Visa i listan”.</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Alla egenskaper</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Text att jämföra med</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Avinstallationslista</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>Avinstallationslista</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Innehåller</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Är lika med</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Innehåller något ord</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Börjar med</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Slutar med</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Matchar det reguljära uttrycket</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Större än</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Mindre än</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Inkludera</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Exkludera</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>Det finns inget filter. Lägg till ett filter eller öppna en avinstallationslista.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Villkor</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Lägg till filter</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Lägg till villkor</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Ta bort filtret</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>Ta bort villkoret</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Öppna lista...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Lägg filtren från en avinstallationslista (.bcul) i den här dialogrutan.</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Spara lista...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Skriv filtren i den här dialogrutan till en avinstallationslista (.bcul).</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>Ett inkluderingsfilter visar de program som det matchar. Ett exkluderingsfilter tar bort dem från listan.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Egenskap</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Jämförelse</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Värde</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Inte</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>Villkoret matchar när jämförelsen inte matchar</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Rensa filter</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Ta bort det avancerade filtret från listan.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Redigera</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Redigera det avancerade filtret</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Ett avancerat filter är på (filter: {0}). Det ersätter vyn och ”Visa i listan”.</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>Det avancerade filtret är på: {0} filter.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>Det avancerade filtret är av.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Öppna avinstallationslistan</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Spara avinstallations-lista</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>Avinstallationslistan {0} öppnades: {1} filter.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>Avinstallationslistan {0} har inga filter.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>Avinstallationslistan öppnades inte: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>Avinstallationslistan {0} sparades.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>Avinstallationslistan sparades inte: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>Det avancerade filtret kunde inte testas: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>Filen är större än {0} KB. En avinstallationslista är mindre.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>Det avancerade filtret testar programmen.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Ett reguljärt uttryck tog för lång tid och räknas som ingen träff. Filter: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Meddelande</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Stäng meddelandet</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>Fler kommandon</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Egenskaper</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Ändra</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Installera eller konfigurera</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Avinstallera</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Tyst avinstallation</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Avinstallera manuellt</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Avinstallera via fönster</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Avinstallera via mapp</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Avinstallera via fil</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Exportera ett batchskript för avinstallation</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>Skapa ett PowerShell-skript för att ta bort Store-appar</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Hjälp</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>Om</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Kommandodialog</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Kommandorad</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>Programmet finns inte i listan från den senaste genomsökningen. Läs om listan.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>Programmet är skyddat. Det här programmet ändrar det inte.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>Det här kommandot kräver administratörsrättigheter. Starta programmet som administratör.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>Programmet har inget kommando.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>Programmet startade inte: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>Programmet avslutades med slutkoden {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>Programmet körs fortfarande. Det här programmet väntar inte på det.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Exempeldata: inget program startades.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>Programmet körs. Den här dialogrutan väntar på att det avslutas.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Sluta vänta</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>Programmet har inget ändringskommando.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>Ändra {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Detta startar programmets kommando som ändrar eller reparerar det. Programmet väntar på att kommandot avslutas och läser sedan om listan.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Ändra</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>Programmet har ingen produktkod för Windows Installer.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>Installera eller konfigurera {0} med MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec öppnar produktens installation. Där kan du ändra, reparera eller ta bort produkten.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>Avinstallera {0} med MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec avinstallerar produkten och visar sina fönster. Sökningen efter rester körs inte efteråt.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>Avinstallera {0} tyst med MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec avinstallerar produkten med bara en förloppsindikator och ställer inga frågor. Datorn startas inte om. Sökningen efter rester körs inte efteråt.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>Starta MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Egenskaper för {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Sidor i egenskaperna</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Översikt</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Avinstallerarens fil</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Certifikat</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, visas</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, visas inte</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Egenskaper</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>Läser egenskaperna</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>Den här sidan har inga värden.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Kopiera</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Kopiera raderna på den här sidan som text</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>{0} rader finns i Urklipp.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Värde</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Inte tillgängligt</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>Avinstalleraren har inget certifikat.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>Programmet har ingen avinstallerarfil.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Windows Installer kör avinstallationen. Det finns ingen avinstallerarfil att visa.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>Avinstallerarens fil finns inte.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>Programmet har ingen registernyckel.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Arkiverad</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Tillägg</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Vänligt namn</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Har en privat nyckel</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Utfärdare</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Utfärdarnamn</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Giltigt till</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Giltigt från</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Privat nyckel</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Offentlig nyckel</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Rådata</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Serienummer</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Signatur algoritm</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Ämne</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Ämnesnamn</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Avtryck</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Certifikatversion</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Avinstallera via fönster</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Markera programmets fönster. Programmet hittar det program som fönstret hör till och visar bekräftelsen för avinstallation. Inget avinstalleras innan du bekräftar där.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Öppna fönster</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, programfil {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Hitta programmet</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Uppdatera listan</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Inget programfönster hittades.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>Fönstren kunde inte listas: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Hjälp</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Hjälpämnen</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Tangentbord</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Kommandon</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Visar den här sidan.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Visar egenskaperna för det markerade programmet.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Flyttar till nästa eller föregående del av fönstret: sökning, kommandofält, filter, lista, detaljer.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Öppnar menyn för det markerade programmet.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Stänger en dialogruta som visar ett val eller ett resultat. Den stoppar inte en avinstallation som körs.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Kör avinstallerarna för de markerade programmen. En bekräftelse listar dem först. Efter körningen kan programmet söka efter rester.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Söker efter filer, mappar och registerposter för de markerade programmen och listar dem. Ingen avinstallerare körs. Bara de poster du markerar tas bort.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Startar det markerade programmets kommando som ändrar eller reparerar det.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Startar Windows Installer för det markerade programmet: dess installation, en avinstallation eller en tyst avinstallation.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Avinstallera via fönster, mapp eller fil</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Hittar det program som ett fönster, en mapp eller en fil hör till och visar bekräftelsen för avinstallation av det.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Skript</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Skriver avinstallationskommandona för de markerade programmen till en batchfil, eller borttagningskommandona för de markerade Store-apparna till en PowerShell-fil. Programmet kör ingen av filerna.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Visar alla värden för det markerade programmet, dess avinstallerarfil, dess certifikat och dess registernyckel.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Öppna manualen</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>Manualen öppnas i webbläsaren.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>Manualen öppnades inte: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>Manualen är inte installerad med det här programmet.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Om</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>Om det här programmet</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Körmiljö</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Licens</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Upphovspersoner</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) och medverkande i Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Avinstallera manuellt: sökning</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Avinstallera manuellt</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Avinstallera manuellt (förhandsvisning)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Söker efter filer, mappar och registerposter för programmen</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>Ingen avinstallerare körs. De här posterna hör till program som fortfarande är installerade. Kontrollera varje post innan du tar bort den.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Förhandsvisning. En borttagning kräver administratörsrättigheter, så de här posterna visas bara och ingen tas bort.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: programmet är skyddat och genomsöks inte.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: programmet finns inte i listan från den senaste genomsökningen.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Söker efter programmet</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Sökningen efter programmet misslyckades: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>Inget program hittades.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Hittade program: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: sökvägen finns inte.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: en enhet eller en systemmapp genomsöks inte.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: inget program hittades.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Välj programmets mapp</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Välj en fil för programmet</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Alla filer</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Inget markerat program har ett avinstallationskommando.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Inget markerat program är en Store-app med ett paketnamn.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Program utan kommando i skriptet: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>Ett skript med {0} kommandon finns i {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Exportera ett batchskript för avinstallation</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>Skapa ett PowerShell-skript för borttagning</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>avinstallera</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>ta-bort-store-appar</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Batchfil</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>PowerShell-skript</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>De här posterna hör till de program som du markerade. Ingen post är markerad från början. Markera varje post som du vill ta bort. En skyddad post tas aldrig bort.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Stoppa sökningen</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Stoppa sökningen efter programmet. Tangent: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Sökningen efter programmet stoppades. Inget hittades och inget ändrades.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Fortfarande installerade: {0}. Jag vill ta bort de markerade posterna.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>Batchskriptet får avinstallationskommandona för {0} program. Det här programmet skriver filen och kör den inte.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>PowerShell-skriptet får borttagningskommandona för {0} Store-appar. Det här programmet skriver filen och kör den inte.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Spara ett batchskript för avinstallation med {0} kommandon (det här programmet kör det inte)</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Spara ett PowerShell-skript för borttagning med {0} kommandon (det här programmet kör det inte)</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>Ett kommando har ett tecken som kodsida {0} i kommandotolken saknar. Skriptet skrevs inte.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>Ingen fil valdes. Inget skript skrevs.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>Sökningen efter programmet slutade medan en annan uppgift var öppen. Resultatet användes inte. Starta sökningen igen.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>ett program utan namn</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Läser om listan med program.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Markerar alla program som listan visar. I en textruta markerar den texten.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Markerar inget program. Den gör ingenting när en textruta har fokus.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Markerar de program som saknar markering och tar bort markeringen från de andra. Den gör ingenting när en textruta har fokus.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>På en rad i listan: åtgärden vid dubbelklick, som inställningen ”Dubbelklick på en rad” anger.</value>
+  </data>
+</root>

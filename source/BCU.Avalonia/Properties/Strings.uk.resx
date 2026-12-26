@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture uk). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.uk.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_Issuer, Certificate_IssuerName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_RawData, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Certificate_Unverified, Certificate_Verified, Chip_Unverified, Chip_Verified, Column_Name, Column_Version, Confidence_Good, Confidence_Unknown, Details_Version, Dialog_Cancel, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Integrity_Good, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Шукайте за назвою, видавцем або версією</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Пошук програм</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Вибрати все</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Зняти вибір</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Інвертувати вибір</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Тихо видалити</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Ще недоступно в цій попередній версії</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Усі</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Перевірено</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Не перевірено</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Незареєстр.</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Прогр. Store</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - демонстраційні дані</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Команди</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Швидкі фільтри</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Перевірено</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Не перевірено</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Не зареєстр.</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Додаток Store</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Без сертиф.</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Видавець</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Сертифікат</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Версія</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Встановлено</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Розмір</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Програми</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Жодна програма не відповідає фільтрам</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Вибрати</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>Вибрати: {0}</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Показувати в списку</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Сховати Microsoft</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Показати незареєстровані</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Показати системні</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Показати захищені</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Показати налаштування</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Показати програми Store</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Вигляд списку</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Показати групи</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Вигляд</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Системна</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Світлий</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Темний</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Фон Mica</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Для Mica потрібна Windows 11. Якщо Mica недоступна, вікно має суцільний фон.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Фільтри та вигляд</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Подробиці</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Виберіть програму, щоб побачити її подробиці</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Версія</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Встановлено</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Розмір</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Деінсталятор</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Тихий режим</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Архітектура</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Автозапуск</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Розташування</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Джерело встановлення</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Команда видалення</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Вебсайт</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Підтримується</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Недоступно (лише інтерактивно)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>Записи автозапуску: {0}</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Немає</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Видалити вибрані</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Видалити ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} КБ</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} МБ</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} ГБ</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Завантаження списку програм</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>Не вдалося завантажити список: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Готово. Не вдалося прочитати деякі джерела: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Допоміжних файлів немає поруч із програмою: {0}. Програми з джерел, які їх використовують, не показано. Опублікуйте програму знову, як описано в README.md.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Перевірка сертифікатів ({0} з {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Деінсталятори не вибрано</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>Вибрано деінсталяторів: {0}, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>Усього деінсталяторів: {0}, {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Збій перевірки</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Без сертифіката</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Не перевірено</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>Видаляє вибрані програми. Спершу з'являється підтвердження.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>Видаляє вибрані програми їхніми тихими деінсталяторами, якщо вони є. Спершу з'являється підтвердження.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Спершу виберіть одну або кілька програм</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>Для видалення потрібні права адміністратора. Запустіть програму від імені адміністратора.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>Видалення</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Видалення програм</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>Видалення</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Результати видалення</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Пошук залишків</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Залишки</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Видалення залишків</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>Результати щодо залишків</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Перевірте список, перш ніж продовжити. Видаляється лише програма зі станом «Буде запущено». Пропущена програма не запускається ніколи.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Вибрані програми</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Використовувати тихі деінсталятори, якщо вони є</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>Тихий деінсталятор не показує діалогових вікон. Програма без нього запускає власний деінсталятор з його вікнами.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>Буде запущено: {0}, пропущено: {1}</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>Видалити: {0}</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Жодну вибрану програму не можна видалити.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Буде запущено</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Тихо</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>З вікнами</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Видалення Store</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Видалення папки</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>Програма є системним компонентом, або вона потрібна Windows чи іншій програмі, або її інсталятор позначає її як захищену.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Ця програма працює з неї або через неї. Видалення зупинило б програму.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>Деінсталятор недійсний. Його файлу або реєстрації немає.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>Програма не має тихого деінсталятора.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>Програми немає в поточному списку. Оновіть список і виберіть програму знову.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>Очікування</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>Видалення</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Завершено</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Помилка</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Пропущено</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Захищено</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>Недійсно</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Ще працює</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>Завершено: {0} з {1}</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>Скасувати видалення</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Запит на скасування подано. Програми в черзі пропускаються. Запущений деінсталятор не зупиняється: запуск закінчується, коли він завершиться або коли мине час очікування.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>Видалення не запустилося: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>Коли очікування закінчилося, деінсталятор ще працював. Його не зупинено, і він ще може завершитися або дати помилку.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Стан кожної програми</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Завершено {0}, помилок {1}, пропущено {2}, захищено {3}, недійсних {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Ще працюють: {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>Видалення скасовано.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Елементи, які не видалено</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Знайти залишки</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Залишки пропонуються лише для програми, видалення якої завершилося</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>Ці елементи залишилися після видалення. Перевірте кожен елемент, перш ніж видаляти його. Елементи з довірою «Добра» і «Дуже добра» вибрано. Захищений елемент не видаляється ніколи.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Залишки за рівнем довіри</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>Залишків не знайдено.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Залишки, які не пропонуються</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>Вибрано елементів: {0} з {1}</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Вибрати «Добра» і «Дуже добра»</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Вибрати лише «Дуже добра»</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>Зняти вибір</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>Видалити вибрані: {0}</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Залишити все й закрити</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Захищено, не видаляється ніколи: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Довіра надто низька, не видаляється ніколи</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>Я перевірив вибрані елементи ({0}) з довірою нижче «Добра». Видалити й їх.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Захищено, не видаляється ніколи</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Пошук залишків видалених програм</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>Пошук залишків скасовано.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>Пошук залишків не вдався: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>Залишки не пропонуються, бо список встановлених програм неповний. Файли програми, якої немає в списку, виглядали б як залишки. Джерела, які не вдалося прочитати: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>Видалення елементів: {0}</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>Видалення залишків не вдалося: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Дуже добра</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Добре</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Сумнівна</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Погана</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Невідомо</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Видалено</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Уже видалено</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>Не оброблено</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Результат для кожного залишку</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Видалено {0}, помилок {1}, захищено {2}, уже видалено {3}, не оброблено {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>Видалення скасовано. Необроблені елементи ще на місці.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>Резервна копія видалених елементів реєстру: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Симуляція видалення</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Результати симуляції</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Перегляд залишків</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>Симулювати: {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Симуляція (пробний запуск)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>Запуск лише імітується. Жоден деінсталятор і жодна команда не запускаються, точка відновлення не створюється, і нічого не видаляється.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Зараз можна виконати лише симуляцію. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>Програми, що працюють із папок вибраних програм: {0}</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>Перевірка запущених програм не вдалася: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Програми, що працюють із папок вибраних програм</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Закрийте ці програми й почніть знову або підтвердьте, що продовжуєте. Симуляція не зупиняє жодну програму.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Продовжити, поки ці програми працюють</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>Інші параметри</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Спершу створити точку відновлення системи</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Якщо точку відновлення не вдалося створити, нічого не видаляється.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Спершу перевірити запущені програми</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Показує програми, що працюють із папок вибраних програм. Програму зупиняють лише на ваш запит.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Видалити програми Store для</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Цього користувача</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Усіх користувачів</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Також не дозволяти Windows встановлювати програму для нових користувачів</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Лише для програми, яку Windows встановлює для кожного нового користувача. Щоб повернути програму, встановіть її зі Store.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Виконати команди до видалення і після нього</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Одна команда в кожному рядку. Команда працює з правами цієї програми. Команди не зберігаються.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Команди до видалення</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Команди після видалення</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>процес {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>Цей користувач не має програми. Щоб видалити її, виберіть видалення для всіх користувачів.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>Програми інших користувачів не вдалося переглянути, тому програму не видалено для всіх користувачів.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Ця програма потрібна Windows або іншій програмі, тому її не видалено.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Не запущено, бо точку відновлення не створено</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Не запущено, бо запуск скасовано до першого деінсталятора</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Це була симуляція. Нічого не видалено й нічого не змінено.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>Справжній запуск спершу створює точку відновлення системи.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>Справжній запуск виконує цю команду: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>Перед видаленням створено точку відновлення системи.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>Відновлення системи недоступне або вимкнене на цьому комп'ютері, тому точку відновлення не створено.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows не створила точку відновлення.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>Не вдалося завершити точку відновлення: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Команду виконано: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Команда завершилася помилкою: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>Команди після видалення не виконано, бо запуск скасовано або деінсталятор ще працює.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: перед видаленням програм ({0})</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>Програму команди не знайдено. Вкажіть її повний шлях або ім'я, яке є в системній папці чи в папці зі змінної PATH.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>Запуск скасовано, поки команда працювала. Команду не зупинено.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Примітки до запуску</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>Пошук іде після симуляції. Програми ще встановлені, тому нічого не видаляється.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Перегляд після симуляції. Програми ще встановлені, тому ці елементи лише показано, і жоден не видаляється.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Сортувати за</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Видавець</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Розмір</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Дата встановлення</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Заголовки груп показуються, коли список відсортовано за назвою</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Показати карту розмірів</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Показує замість списку по одній смузі на програму, найбільші першими</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} показаного розміру</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>Програми з розміром: {0}, разом {1}. Програми без розміру не показано: {2}.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Карта розмірів: програми за розміром, найбільші першими</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>Жодна програма в списку не має розміру</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>Жодна програма в списку не має розміру. Програми, яких не показано: {0}.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows не запустила команду.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Зупинити ці програми</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>Зупинити програми зі списку ({0})? Незбережена робота в них буде втрачена.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Зупинити програми</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Не зупиняти</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>Зупинка програм</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>Зупинено програм: {0}. Із цих папок тепер не працює жодна програма.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>Зупинено програм: {0}. Ще працюють: {1}.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Програми, які не зупинено</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (процес {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Це програма, якою ви користуєтеся зараз.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>Програми немає в списку останньої перевірки.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>Програма розташована в папці Windows.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>Щоб видалити програму Steam, потрібен клієнт Steam.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>Номер процесу тепер належить іншій програмі.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>Програма не завершилася.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>Зупинку скасовано.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Зупинено</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Завершено раніше</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Не зупинено</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Закрийте ці програми й почніть знову, дозвольте цій програмі зупинити їх або підтвердьте, що продовжуєте. Зупинена програма втрачає незбережену роботу.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Програми, що працюють із вибраних залишків</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>Програми, що працюють із вибраних файлів і папок: {0}</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Перезапустити як адміністратор</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>Для справжнього видалення потрібні права адміністратора. Програма може закритися й запуститися знову з цими правами.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Закрити програму й запустити її знову з правами адміністратора? Позначки в списку не зберігаються. Windows може попросити дозволу на запуск.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Перезапустити зараз</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Не перезапускати</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>Програма запустилася знову з правами адміністратора. Це вікно закривається.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>Програма не запустилася знову: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>Запуск не дозволено в запиті Windows.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>Файл програми не знайдено.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>Програма вже має права адміністратора.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>Програма не має папки встановлення.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>Папка встановлення не є папкою на локальному диску, тому її не відкрито.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>Папки встановлення не існує.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>Файловий менеджер Windows не знайдено.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>Програма не має розділу реєстру.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>Розділ реєстру не належить до жодного кореня реєстру Windows, тому його не відкрито.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Відкрито папку встановлення програми {0}</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Відкрито розділ реєстру програми {0}</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: не відкрито. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>Файл не вказано.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Жодної з програм немає в поточному списку. Оновіть список і експортуйте знову.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>Програми, яких не було в поточному списку й які не записано: {0}.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Зразок даних: файл не записано.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>Записує позначені програми ({0}) у файл JSON або CSV</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>Записує програми зі списку ({0}) у файл JSON або CSV. Позначте програми, щоб записати лише їх.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Експорт не вдався: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Експортовано програм: {0}, у {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Експорт списку програм</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>програми</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>Файл JSON</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>Файл CSV (значення через кому)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>Подробиці програми {0} скопійовано</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Подробиці не скопійовано: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>Буфер обміну недоступний.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Експорт</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>Експортувати список у файл</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Розділ реєстру</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Копіювати подробиці</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Копіює подробиці цієї програми як текст</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Відкрити папку встановлення</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Показує папку встановлення в Провіднику. Доступно для папки на локальному диску.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Відкрити розділ реєстру</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Показує розділ реєстру видалення в Редакторі реєстру. Для Редактора реєстру потрібні права адміністратора.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, не відсортовано. Скористайтеся, щоб відсортувати список за цим стовпцем.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, відсортовано, найменші першими. Скористайтеся, щоб змінити порядок.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, відсортовано, найбільші першими. Скористайтеся, щоб змінити порядок.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Сертифікат</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Версія</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Зворотний порядок</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Назва, видавець, сертифікат і версія починаються з найменшого значення. Розмір і дата встановлення починаються з найбільшого значення. Програма без значення завжди остання.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>Програма лише завантажила файл із папки, або це програма, яку ніколи не зупиняють.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>Час запуску програми невідомий.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(завантажила файл із папки; не зупинено)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(не зупинено цією програмою)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Так</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>Ні</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Застосувати</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>Вікно не відкрито.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>Програма не має вебадреси.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>Вебадреса не є адресою http або https.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>Вебсторінку програми {0} відкрито в браузері.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Добре</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Недійсно</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Незареєстровано</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Недійсно, незареєстровано</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Команда тихого видалення</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Системний компонент</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Цілісність</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Захищено</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Код продукту</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Власна примітка</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Відкрити вебсторінку</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Показує вебсторінку програми в браузері. Відкривається лише адреса http або https.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Розширений фільтр увімкнено. Ці перемикачі не діють.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Подвійний клік на рядку</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>Дія подвійного кліка на рядку. Enter на рядку робить те саме.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Показати подробиці</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Нічого не робити</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>Вигляд списку</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Вигляд</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>Вигляд задає перемикачі «Показувати в списку». Деякі вигляди показують лише один вид програм.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>За замовчуванням</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Лише звичайні програми</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Лише системні компоненти</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Усе</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Лише ті, що запускаються автоматично</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Лише веббраузери</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Лише недійсні деінсталятори</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Власний</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Розширений фільтр</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Параметри списку</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Стовпці...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Розширений фільтр...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Відкрити список видалення...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Прапорці</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Панель команд</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Панель налаштувань</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Рядок стану</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Стовпці</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Виберіть стовпці списку, їхній порядок і ширину. Вузьке вікно ховає стовпці справа. Назва, сертифікат і розмір показуються завжди.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Стовпці списку</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>Показати стовпець {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Перемістити вгору</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Перемістити вниз</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>Перемістити стовпець {0} вгору</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>Перемістити стовпець {0} вниз</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Ширина</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Ширина стовпця {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Вільна ширина</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>Ширина — це число від {0} до {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>Ширина недійсна. Введіть число від {0} до {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Стовпці за замовчуванням</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Установлює в цьому діалозі стовпці, порядок і ширину за замовчуванням.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Розширений фільтр</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>Список показує програму, яка відповідає фільтру включення й не відповідає жодному фільтру виключення. Фільтр відповідає, коли відповідають усі його умови. Фільтри замінюють вигляд і перемикачі «Показувати в списку».</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Усі властивості</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Текст для порівняння</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Фільтр {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Список видалення</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>СписокВидалення</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Містить</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Дорівнює</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Містить будь-яке слово</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Починається з</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Закінчується на</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Відповідає регулярному виразу</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Більше за</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Менше за</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Включити</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Виключити</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Фільтр {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>Фільтра немає. Додайте фільтр або відкрийте список видалення.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Фільтри</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Умови</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Додати фільтр</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Додати умову</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Вилучити фільтр</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>Вилучити умову</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Відкрити список...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Завантажує в цей діалог фільтри з файлу списку видалення (.bcul).</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Зберегти список...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Записує фільтри цього діалогу у файл списку видалення (.bcul).</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Вид</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>Фільтр включення показує програми, які йому відповідають. Фільтр виключення прибирає їх зі списку.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Властивість</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Порівняння</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Не</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>Умова виконується, коли порівняння не виконується</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Очистити фільтр</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Прибирає розширений фільтр зі списку.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Змінити</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Змінити розширений фільтр</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Розширений фільтр увімкнено (фільтрів: {0}). Він замінює вигляд і «Показувати в списку».</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>Розширений фільтр увімкнено: фільтрів {0}.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>Розширений фільтр вимкнено.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Відкрити список видалення</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Зберегти список видалення</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>Список видалення {0} відкрито: фільтрів {1}.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>Список видалення {0} не має фільтрів.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>Список видалення не відкрито: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>Список видалення {0} збережено.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>Список видалення не збережено: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>Не вдалося перевірити розширений фільтр: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>Файл більший за {0} КБ. Список видалення менший.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>Розширений фільтр перевіряє програми.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Регулярний вираз працював надто довго й вважається таким, що не збігся. Фільтри: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Повідомлення</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Закрити повідомлення</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>Інші команди</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Властивості</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Змінити</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Встановити або налаштувати</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Тихо видалити</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Видалити вручну</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Видалити за вікном</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Видалити за папкою</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Видалити за файлом</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Експорт пакетного скрипта видалення</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>Створити скрипт PowerShell для видалення програм Store</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Довідка</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>Про програму</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Діалог команди</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Командний рядок</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>Програми немає в списку останнього сканування. Оновіть список.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>Програма захищена. Ця програма її не змінює.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>Для цієї команди потрібні права адміністратора. Запустіть програму від імені адміністратора.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>Програма не має команди.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>Програма не запустилася: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>Програма завершилася з кодом виходу {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>Програма ще працює. Ця програма не чекає на неї.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Зразок даних: жодну програму не запущено.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>Програма працює. Цей діалог чекає на її завершення.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Не чекати</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>Програма не має команди зміни.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>Змінити {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Це запускає команду програми, яка змінює або відновлює її. Програма чекає на завершення команди й потім знову читає список.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Змінити</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>Програма не має коду продукту Windows Installer.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>Встановити або налаштувати {0} через MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec відкриває програму встановлення продукту. У ній можна змінити, відновити або видалити продукт.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>Видалити {0} через MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec видаляє продукт і показує свої вікна. Пошук залишків після цього не запускається.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>Тихо видалити {0} через MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec видаляє продукт лише з індикатором прогресу й не ставить запитань. Комп'ютер не перезавантажується. Пошук залишків після цього не запускається.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>Запустити MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Властивості: {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Сторінки властивостей</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Огляд</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Файл деінсталятора</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Сертифікат</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Реєстр</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, показано</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, не показано</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Властивості</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>Читання властивостей</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>Ця сторінка не має значень.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Копіювати</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Копіює рядки цієї сторінки як текст</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>Рядків у буфері обміну: {0}.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Недоступно</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>Деінсталятор не має сертифіката.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>Програма не має файлу деінсталятора.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Видалення виконує Windows Installer. Файлу деінсталятора для показу немає.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>Файлу деінсталятора не існує.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>Програма не має розділу реєстру.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Заархівовано</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Розширення</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Зручна назва</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Має закритий ключ</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Видавник</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Назва видавника</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Дійсний до</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Дійсний з</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Закритий ключ</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Відкритий ключ</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Необроблені дані</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Серійний номер</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Алгоритм підпису</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Суб'єкт</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Назва суб'єкта</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Відбиток</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Версія сертифіката</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Видалити за вікном</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Виберіть вікно програми. Програма знаходить застосунок, якому належить вікно, і показує підтвердження видалення. Нічого не видаляється, доки ви не підтвердите там.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Відкриті вікна</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, файл програми {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Знайти програму</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Оновити список</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Вікон програм не знайдено.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>Не вдалося перелічити вікна: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Довідка</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Розділи довідки</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Клавіатура</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Команди</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Показує цю сторінку.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Показує властивості вибраної програми.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Переходить до наступної або попередньої області вікна: пошук, панель команд, фільтри, список, подробиці.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Відкриває меню вибраної програми.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Закриває діалог із вибором або результатом. Не зупиняє видалення, що виконується.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Запускає деінсталятори позначених програм. Спершу підтвердження показує їх список. Після запуску програма може шукати залишки.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Шукає файли, папки й елементи реєстру позначених програм і показує їх списком. Жоден деінсталятор не запускається. Видаляються лише елементи, які ви виберете.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Запускає команду вибраної програми, яка змінює або відновлює її.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Запускає Windows Installer для вибраної програми: її встановлення, видалення або тихе видалення.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Видалення за вікном, папкою або файлом</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Знаходить програму, якій належить вікно, папка або файл, і показує для неї підтвердження видалення.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Скрипти</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Записує команди видалення позначених програм у пакетний файл, а команди видалення позначених програм Store — у файл PowerShell. Програма не запускає жоден із файлів.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Показує всі значення вибраної програми, її файлу деінсталятора, її сертифіката та її розділу реєстру.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Відкрити посібник</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>Посібник відкривається в браузері.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>Посібник не відкрито: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>Посібник не встановлено разом із цією програмою.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Про програму</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>Про цю програму</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Програма</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Версія</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Середовище виконання</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Ліцензія</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Автори</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) і учасники проєкту Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Видалення вручну: пошук</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Видалення вручну</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Видалення вручну (перегляд)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Пошук файлів, папок і елементів реєстру програм</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>Жоден деінсталятор не запускається. Ці елементи належать програмам, які ще встановлені. Перевірте кожен елемент, перш ніж видаляти його.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Перегляд. Для видалення потрібні права адміністратора, тому ці елементи лише показано, і жоден не видаляється.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: програма захищена, її не шукають.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: програми немає в списку останнього сканування.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Пошук програми</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Пошук програми не вдався: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>Програму не знайдено.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Знайдено програм: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: шляху не існує.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: диск або системну папку не шукають.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: програму не знайдено.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Виберіть папку програми</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Виберіть файл програми</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Програми</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Усі файли</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Жодна вибрана програма не має команди видалення.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Жодна вибрана програма не є програмою Store з назвою пакета.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Програми без команди в скрипті: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>Скрипт із командами ({0}) розташований у {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Експорт пакетного скрипта видалення</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>Створення скрипта PowerShell для видалення</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>видалити</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>видалити-програми-store</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Пакетний файл</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>Скрипт PowerShell</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>Ці елементи належать вибраним вами програмам. Спочатку жоден елемент не вибрано. Виберіть кожен елемент, який потрібно видалити. Захищений елемент не видаляється ніколи.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Зупинити пошук</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Зупиняє пошук програми. Клавіша: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Пошук програми зупинено. Нічого не знайдено й нічого не змінено.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Ще встановлено: {0}. Я хочу видалити вибрані елементи.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>Пакетний скрипт міститиме команди видалення програм ({0}). Ця програма записує файл і не запускає його.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>Скрипт PowerShell міститиме команди видалення програм Store ({0}). Ця програма записує файл і не запускає його.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Збереження пакетного скрипта видалення з командами ({0}); ця програма його не запускає</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Збереження скрипта PowerShell для видалення з командами ({0}); ця програма його не запускає</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>Команда має символ, якого немає в кодовій сторінці {0} командного рядка. Скрипт не записано.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>Файл не вибрано. Скрипт не записано.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>Пошук програми закінчився, поки була відкрита інша задача. Його результат не використано. Запустіть пошук знову.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>програма без назви</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Знову читає список програм.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Позначає всі програми, які показує список. У текстовому полі виділяє текст.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Не позначає жодної програми. Нічого не робить, поки фокус у текстовому полі.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Позначає програми без позначки й знімає позначку з інших. Нічого не робить, поки фокус у текстовому полі.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>На рядку списку: дія подвійного кліка, як її задає параметр «Подвійний клік на рядку».</value>
+  </data>
+</root>

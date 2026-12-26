@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture nl). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.nl.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_Issuer, Certificate_IssuerName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Column_Name, Column_Version, Confidence_Unknown, Details_Version, Dialog_Cancel, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Zoek op naam, uitgever of versie</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Programma's zoeken</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Vernieuwen</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Alles selecteren</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Niets selecteren</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Selectie omkeren</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>De-installeren</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Stil de-installeren</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Nog niet beschikbaar in deze preview</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Geverifieerd</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Niet geverifieerd</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Niet geregistreerd</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Store-apps</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - demogegevens</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Opdrachten</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Snelfilters</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Geverifieerd</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Niet geverif.</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Niet geregistr.</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Store-app</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Geen certificaat</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Uitgever</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Certificaat</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Geïnstalleerd</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Grootte</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Programma's</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Geen programma voldoet aan de filters</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Selecteren</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>{0} selecteren</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Tonen in lijst</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Microsoft verbergen</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Niet-geregistreerd tonen</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Systeemonderdelen tonen</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Beveiligde items tonen</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Tweaks tonen</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Store-apps tonen</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Lijstweergave</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Items groeperen</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Uiterlijk</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Thema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Systeeminstelling</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Donker</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Mica-achtergrond</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica vereist Windows 11. Als Mica niet beschikbaar is, gebruikt het venster een effen achtergrond.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Filters en weergave</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Selecteer een programma om de details te zien</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Geïnstalleerd</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Grootte</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>De-installatieprogramma</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Stille modus</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Architectuur</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Opstarten</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Locatie</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Installatiebron</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>De-installatieopdracht</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Ondersteund</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Niet beschikbaar (alleen interactief)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>{0} opstartitems</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Selectie de-installeren</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>De-installeren ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Voltooid</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>De lijst met programma's wordt geladen</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>De lijst kon niet worden geladen: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Gereed. Sommige bronnen konden niet worden gelezen: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Hulpbestanden naast het programma ontbreken: {0}. De toepassingen van de bronnen die ze gebruiken staan niet in de lijst. Publiceer het programma opnieuw zoals README.md beschrijft.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Certificaten controleren ({0} van {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Geen de-installatieprogramma's geselecteerd</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>{0} de-installatieprogramma's geselecteerd, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>{0} de-installer(s) in totaal, {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Controle fout</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Geen certificaat</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Controle mislukt</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>De geselecteerde toepassingen de-installeren. Eerst verschijnt een bevestiging.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>De geselecteerde toepassingen de-installeren met hun stille de-installatieprogramma, waar dat bestaat. Eerst verschijnt een bevestiging.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Selecteer eerst een of meer toepassingen</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>Voor een de-installatie zijn administratorrechten nodig. Start het programma als administrator.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>De-installeren</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Toepassingen de-installeren</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>De-installatie</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Resultaten van de de-installatie</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Restanten zoeken</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Restanten</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Programma restanten verwijderen</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>Resultaten van restanten</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Controleer de lijst voordat u doorgaat. Alleen een toepassing met de status "Wordt uitgevoerd" wordt gede-installeerd. Een overgeslagen toepassing wordt nooit uitgevoerd.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Geselecteerde toepassingen</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Stille de-installatieprogramma's gebruiken, waar die bestaan</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>Een stil de-installatieprogramma toont geen vensters. Een toepassing zonder stil de-installatieprogramma voert haar eigen de-installatieprogramma uit, met vensters.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>{0} worden uitgevoerd, {1} overgeslagen</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>{0} de-installeren</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Geen enkele geselecteerde toepassing kan worden gede-installeerd.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Wordt uitgevoerd</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Stil</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>Met vensters</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Store-verwijdering</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Map verwijderen</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>De toepassing is een systeemonderdeel, of Windows of een andere toepassing heeft haar nodig, of haar installatieprogramma markeert haar als beveiligd.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Dit programma draait ermee of ervan. Een verwijdering zou het programma stoppen.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>Het de-installatieprogramma is niet geldig. Het bestand of de registratie ontbreekt.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>De toepassing heeft geen stil de-installatieprogramma.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>De toepassing staat niet in de huidige lijst. Vernieuw de lijst en selecteer de toepassing opnieuw.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>Wachten</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>De-installatie</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Voltooid</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Mislukt</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Beveiligd</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>Ongeldig</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Nog actief</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>{0} van {1} klaar</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>De-installatie annuleren</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Er is een annulering aangevraagd. De wachtende toepassingen worden overgeslagen. Een actief de-installatieprogramma wordt niet gestopt: de uitvoering eindigt wanneer het klaar is of wanneer de wachttijd afloopt.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>De de-installatie is niet uitgevoerd: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>Het de-installatieprogramma was nog actief toen de wachttijd afliep. Het is niet gestopt en kan nog slagen of mislukken.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Status van elke toepassing</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Voltooid {0}, mislukt {1}, overgeslagen {2}, beveiligd {3}, ongeldig {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Nog actief {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>De de-installatie is geannuleerd.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Items die niet zijn verwijderd</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Restanten zoeken</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Restanten worden alleen aangeboden voor een toepassing waarvan de de-installatie is voltooid</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>Deze items zijn na de de-installatie blijven staan. Controleer elk item voordat u het verwijdert. De items met de betrouwbaarheid Goed en Zeer goed zijn geselecteerd. Een beveiligd item wordt nooit verwijderd.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Restanten per betrouwbaarheid</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>Er zijn geen restanten gevonden.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Restanten die niet worden aangeboden</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>{0} van {1} items geselecteerd</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Goed en Zeer goed selecteren</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Alleen Zeer goed selecteren</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>Niets selecteren</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>{0} geselecteerde verwijderen</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Alles houden en sluiten</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Beveiligd, nooit verwijderd: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Betrouwbaarheid te laag, nooit verwijderd</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>Ik heb de {0} geselecteerde items met een betrouwbaarheid lager dan Goed onderzocht. Verwijder ze ook.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Beveiligd, nooit verwijderd</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Restanten zoeken van de toepassingen die zijn gede-installeerd</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>Het zoeken naar restanten is geannuleerd.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>Het zoeken naar restanten is mislukt: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>Restanten worden niet aangeboden, omdat de lijst met geïnstalleerde toepassingen onvolledig is. Bestanden van een toepassing die in de lijst ontbreekt, zouden op restanten lijken. Bronnen die niet konden worden gelezen: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>{0} items verwijderen</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>Het verwijderen van restanten is mislukt: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Zeer goed</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Goed</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Twijfelachtig</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Slecht</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Onbekend</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Verwijderd</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Al verwijderd</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>Niet bereikt</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Resultaat van elk restant</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Verwijderd {0}, mislukt {1}, beveiligd {2}, al verwijderd {3}, niet bereikt {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>De verwijdering is geannuleerd. De items die niet zijn bereikt, staan er nog.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>Back-up van de verwijderde registeritems: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>De de-installatie simuleren</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Resultaten van de simulatie</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Voorbeeld van restanten</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>{0} simuleren</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Simulatie (proefrun)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>De uitvoering wordt alleen nagespeeld. Er start geen de-installatieprogramma en geen opdracht, er wordt geen herstelpunt gemaakt en er wordt niets verwijderd.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Nu kan alleen een simulatie worden uitgevoerd. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>{0} programma's draaien vanuit de mappen van de geselecteerde toepassingen</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>De controle op actieve programma's is mislukt: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Programma's die draaien vanuit de mappen van de geselecteerde toepassingen</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Sluit deze programma's en begin opnieuw, of bevestig dat u doorgaat. Een simulatie stopt geen enkel programma.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Doorgaan terwijl deze programma's draaien</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>Meer opties</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Eerst een herstelpunt maken</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Als het herstelpunt niet kan worden gemaakt, wordt niets gede-installeerd.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Eerst actieve programma's controleren</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Toont de programma's die draaien vanuit de mappen van de geselecteerde toepassingen. Een programma wordt alleen gestopt als u dat vraagt.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Store-apps verwijderen voor</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Deze gebruiker</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Alle gebruikers</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Ook voorkomen dat Windows de app voor nieuwe gebruikers installeert</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Alleen voor een app die Windows voor elke nieuwe gebruiker installeert. Installeer de app vanuit de Store om hem terug te krijgen.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Opdrachten uitvoeren voor en na de de-installatie</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Eén opdracht per regel. Een opdracht draait met de rechten van dit programma. De opdrachten worden niet opgeslagen.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Opdrachten voor de de-installatie</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Opdrachten na de de-installatie</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>proces {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>Deze gebruiker heeft de app niet. Kies de verwijdering voor alle gebruikers om de app te verwijderen.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>De apps van andere gebruikers konden niet worden getoond, dus de app wordt niet voor alle gebruikers verwijderd.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Windows of een andere app heeft deze app nodig, dus de app wordt niet verwijderd.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Niet gestart, omdat het herstelpunt niet is gemaakt</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Niet gestart, omdat de uitvoering is geannuleerd voor het eerste de-installatieprogramma</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Dit was een simulatie. Er is niets gede-installeerd en niets gewijzigd.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>Een echte uitvoering maakt eerst een systeemherstelpunt.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>Een echte uitvoering start deze opdracht: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>Voor de de-installatie is een systeemherstelpunt gemaakt.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>Systeemherstel is niet beschikbaar of staat uit op deze computer, dus er is geen herstelpunt gemaakt.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows heeft het herstelpunt niet gemaakt.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>Het herstelpunt kon niet worden voltooid: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Opdracht uitgevoerd: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Opdracht mislukt: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>De opdrachten na de de-installatie zijn niet uitgevoerd, omdat de uitvoering is geannuleerd of een de-installatieprogramma nog draait.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: voor de de-installatie van {0} toepassingen</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>Het programma van de opdracht is niet gevonden. Geef het volledige pad op, of een naam die in een systeemmap of in een map van PATH staat.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>De uitvoering is geannuleerd terwijl de opdracht draaide. De opdracht is niet gestopt.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Opmerkingen over de uitvoering</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>Het zoeken volgt op een simulatie. De toepassingen zijn nog geïnstalleerd, dus er wordt niets verwijderd.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Voorbeeld na een simulatie. De toepassingen zijn nog geïnstalleerd, dus deze items worden alleen getoond en geen enkel item wordt verwijderd.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Sorteren op</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Uitgever</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Grootte</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Installatiedatum</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Groepskoppen verschijnen als de lijst op naam is gesorteerd</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Groottekaart tonen</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Toont één balk per toepassing in plaats van de lijst, de grootste eerst</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} van de getoonde grootte</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>{0} toepassingen met een grootte, {1} in totaal. {2} toepassingen hebben geen grootte en worden niet getoond.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Groottekaart: toepassingen op grootte, de grootste eerst</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>Geen enkele toepassing in de lijst heeft een grootte</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>Geen enkele toepassing in de lijst heeft een grootte. {0} toepassingen worden niet getoond.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows heeft de opdracht niet gestart.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Deze programma's stoppen</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>De {0} genoemde programma's stoppen? Niet-opgeslagen werk daarin gaat verloren.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>De programma's stoppen</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Niet stoppen</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>De programma's worden gestopt</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>{0} programma's zijn gestopt. Er draait nu geen programma meer vanuit de mappen.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>{0} programma's zijn gestopt. {1} programma's draaien nog.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Programma's die niet zijn gestopt</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (proces {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Dit is het programma dat u nu gebruikt.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>Het programma staat niet in de lijst van de laatste controle.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>Het programma staat in de Windows-map.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>De Steam-client is nodig om een Steam-toepassing te verwijderen.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>Het procesnummer hoort nu bij een ander programma.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>Het programma is niet beëindigd.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>Het stoppen is geannuleerd.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Gestopt</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Eerder beëindigd</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Niet gestopt</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Sluit deze programma's en begin opnieuw, laat dit programma ze stoppen, of bevestig dat u doorgaat. Een gestopt programma verliest het niet-opgeslagen werk.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Programma's die draaien vanuit de geselecteerde restanten</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>{0} programma's draaien vanuit de geselecteerde bestanden en mappen</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Opnieuw starten als administrator</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>Een echte de-installatie vereist administratorrechten. Het programma kan sluiten en met deze rechten opnieuw starten.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Het programma sluiten en opnieuw starten met administratorrechten? De vinkjes in de lijst blijven niet bewaard. Windows kan vragen de start toe te staan.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Nu opnieuw starten</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Niet opnieuw starten</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>Het programma is opnieuw gestart met administratorrechten. Dit venster sluit.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>Het programma is niet opnieuw gestart: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>De start is niet toegestaan in de prompt van Windows.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>Het programmabestand is niet gevonden.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>Het programma heeft al administratorrechten.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>De toepassing heeft geen installatiemap.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>De installatiemap staat niet op een lokale schijf, dus ze wordt niet geopend.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>De installatiemap bestaat niet.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>Windows Verkenner is niet gevonden.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>De toepassing heeft geen registersleutel.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>De registersleutel valt niet onder een hoofdsleutel van het Windows-register, dus ze wordt niet geopend.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>De installatiemap van {0} is geopend</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>De registersleutel van {0} is geopend</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: niet geopend. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>Er is geen bestand opgegeven.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Geen van de toepassingen staat in de huidige lijst. Vernieuw de lijst en exporteer opnieuw.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>{0} toepassingen stonden niet in de huidige lijst en zijn niet geschreven.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Voorbeeldgegevens: er is geen bestand geschreven.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>De {0} aangevinkte toepassingen naar een JSON- of CSV-bestand schrijven</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>De {0} toepassingen van de lijst naar een JSON- of CSV-bestand schrijven. Vink toepassingen aan om alleen die te schrijven.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>De export is mislukt: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>{0} toepassingen geëxporteerd naar {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>De lijst met toepassingen exporteren</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>toepassingen</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>JSON-bestand</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>CSV-bestand (door komma's gescheiden)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>De details van {0} zijn gekopieerd</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>De details zijn niet gekopieerd: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>Het klembord is niet beschikbaar.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>De lijst naar een bestand exporteren</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Registersleutel</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Details kopiëren</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>De details van deze toepassing als tekst kopiëren</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Installatiemap openen</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>De installatiemap tonen in Verkenner. Beschikbaar voor een map op een lokale schijf.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Registersleutel openen</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>De registersleutel voor de-installatie tonen in Register-editor. Register-editor vereist administratorrechten.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, niet gesorteerd. Gebruik dit om de lijst op deze kolom te sorteren.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, gesorteerd, laagste eerst. Gebruik dit om de volgorde om te draaien.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, gesorteerd, hoogste eerst. Gebruik dit om de volgorde om te draaien.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Certificaat</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Omgekeerde volgorde</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Naam, uitgever, certificaat en versie beginnen met de laagste waarde. Grootte en installatiedatum beginnen met de hoogste waarde. Een toepassing zonder waarde staat altijd laatst.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>Het programma heeft alleen een bestand uit de map geladen, of het is een programma dat nooit wordt gestopt.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>De starttijd van het programma is niet bekend.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(heeft een bestand uit de map geladen; niet gestopt)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(niet gestopt door dit programma)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>Nee</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Toepassen</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>Het venster is niet open.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>De toepassing heeft geen webadres.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>Het webadres is geen http- of https-adres.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>De webpagina van {0} is geopend in de browser.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Goed</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Ongeldig</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Niet geregistreerd</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Ongeldig, niet geregistreerd</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Stille de-installatieopdracht</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Systeemonderdeel</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Integriteit</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Beveiligd</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Productcode</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Eigen notitie</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Webpagina openen</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>De webpagina van de toepassing tonen in de browser. Alleen een http- of https-adres wordt geopend.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Een geavanceerd filter is actief. Deze schakelaars gelden niet.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Dubbelklik op een rij</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>De actie van een dubbelklik op een rij. Enter op een rij doet hetzelfde.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Details tonen</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>De-installeren</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Niets doen</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>Weergave van de lijst</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>Een weergave stelt de schakelaars van "Tonen in lijst" in. Sommige weergaven tonen maar één soort toepassing.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>Voorinstelling</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Alleen basistoepassingen</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Alleen systeemonderdelen</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Alles</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Alleen automatisch gestart</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Alleen webbrowsers</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Alleen ongeldige de-installatieprogramma's</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Aangepast</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Geavanceerd filter</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Lijstopties</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Kolommen...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Geavanceerd filter...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>De-installatie lijst openen...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Selectievakjes</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Opdrachtbalk</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Instellingenvenster</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Statusbalk</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Kolommen</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Kies de kolommen van de lijst, hun volgorde en hun breedte. Een smal venster verbergt kolommen van rechts. De naam, het certificaat en de grootte zijn altijd zichtbaar.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Kolommen van de lijst</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>De kolom {0} tonen</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Omhoog</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Omlaag</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>De kolom {0} omhoog verplaatsen</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>De kolom {0} omlaag verplaatsen</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Breedte</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Breedte van de kolom {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Vrije breedte</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>Een breedte is een getal van {0} tot {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>Een breedte is niet geldig. Typ een getal van {0} tot {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Standaardkolommen</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>De standaardkolommen, -volgorde en -breedtes in dit dialoogvenster zetten.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Geavanceerd filter</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>De lijst toont een toepassing die een insluitfilter treft en die geen uitsluitfilter treft. Een filter treft een toepassing als al zijn voorwaarden gelden. De filters vervangen de weergave en de schakelaars van "Tonen in lijst".</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Alle eigenschappen</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Tekst om mee te vergelijken</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>De-installatielijst</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>De-installatielijst</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Bevat</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Is gelijk aan</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Bevat een van de woorden</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Begint met</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Eindigt op</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Komt overeen met de reguliere expressie</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Groter dan</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Kleiner dan</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Insluiten</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Uitsluiten</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>Er is geen filter. Voeg een filter toe of open een de-installatielijst.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Voorwaarden</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Filter toevoegen</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Voorwaarde toevoegen</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Het filter verwijderen</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>De voorwaarde verwijderen</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Lijst openen...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>De filters van een de-installatielijstbestand (.bcul) in dit dialoogvenster zetten.</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Lijst opslaan...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>De filters van dit dialoogvenster naar een de-installatielijstbestand (.bcul) schrijven.</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Soort</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>Een insluitfilter toont de toepassingen die het treft. Een uitsluitfilter haalt ze uit de lijst.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Eigenschap</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Vergelijking</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Waarde</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Niet</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>De voorwaarde geldt als de vergelijking niet geldt</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Filter wissen</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Het geavanceerde filter van de lijst halen.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Bewerken</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Het geavanceerde filter bewerken</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Een geavanceerd filter is actief (filters: {0}). Het vervangt de weergave en "Tonen in lijst".</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>Het geavanceerde filter is actief: {0} filters.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>Het geavanceerde filter is uit.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>De-installatie lijst openen</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>De-installatiie lijst opslaan</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>De de-installatielijst {0} is geopend: {1} filters.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>De de-installatielijst {0} heeft geen filters.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>De de-installatielijst is niet geopend: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>De de-installatielijst {0} is opgeslagen.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>De de-installatielijst is niet opgeslagen: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>Het geavanceerde filter kon niet worden getest: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>Het bestand is groter dan {0} KB. Een de-installatielijst is kleiner.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>Het geavanceerde filter test de toepassingen.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Een reguliere expressie duurde te lang en telt als geen overeenkomst. Filters: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Bericht</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Het bericht sluiten</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>Meer opdrachten</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Eigenschappen</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Installeren/configureren</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>De-installeren</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Stil de-installeren</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Handmatig de-installeren</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Via venster</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Via map</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Via bestand</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Batchscript exporteren</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>PowerShell-script voor Store-apps maken</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Opdrachtdialoog</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Opdrachtregel</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>De toepassing staat niet in de lijst van de laatste scan. Vernieuw de lijst.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>De toepassing is beveiligd. Dit programma wijzigt haar niet.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>Voor deze opdracht zijn administratorrechten nodig. Start het programma als administrator.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>De toepassing heeft geen opdracht.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>Het programma is niet gestart: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>Het programma is beëindigd met de afsluitcode {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>Het programma draait nog. Dit programma wacht er niet op.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Voorbeeldgegevens: er is geen programma gestart.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>Het programma draait. Dit dialoogvenster wacht tot het klaar is.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Niet meer wachten</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>De toepassing heeft geen wijzigingsopdracht.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>{0} wijzigen?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Dit start de opdracht van de toepassing die haar wijzigt of herstelt. Het programma wacht tot die opdracht klaar is en leest dan de lijst opnieuw.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>De toepassing heeft geen productcode van Windows Installer.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>{0} installeren of configureren met MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec opent de setup van het product. Daarin kunt u het product wijzigen, herstellen of verwijderen.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>{0} de-installeren met MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec de-installeert het product en toont zijn vensters. Daarna wordt niet naar restanten gezocht.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>{0} stil de-installeren met MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec de-installeert het product met alleen een voortgangsbalk en stelt geen vragen. De computer start niet opnieuw op. Daarna wordt niet naar restanten gezocht.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>MsiExec starten</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Eigenschappen van {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Pagina's van de eigenschappen</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Bestand van het de-installatieprogramma</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Certificaat</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, getoond</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, niet getoond</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Eigenschappen</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>De eigenschappen worden gelezen</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>Deze pagina heeft geen waarden.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Kopiëren</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>De rijen van deze pagina als tekst kopiëren</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>{0} rijen staan op het klembord.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Waarde</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>Het de-installatieprogramma heeft geen certificaat.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>De toepassing heeft geen bestand van een de-installatieprogramma.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Windows Installer voert de de-installatie uit. Er is geen bestand van een de-installatieprogramma om te tonen.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>Het bestand van het de-installatieprogramma bestaat niet.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>De toepassing heeft geen registersleutel.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Gearchiveerd</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Extensies</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Vriendelijke naam</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Heeft een privésleutel</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Verlener</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Naam verlener</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Geldig tot</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Geldig vanaf</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Privé sleutel</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Publieke sleutel</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Ruwe gegevens</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Serienummer</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Signatuur algoritme</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Onderwerp</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Onderwerp naam</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Vingerafdruk</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Certificaatversie</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>De-installeren via venster</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Selecteer het venster van de toepassing. Het programma zoekt de toepassing waartoe het venster behoort en toont de bevestiging voor de-installatie. Er wordt niets gede-installeerd voordat u daar bevestigt.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Open vensters</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, programmabestand {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>De toepassing zoeken</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>De lijst vernieuwen</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Er is geen venster van een programma gevonden.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>De vensters konden niet worden getoond: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Helponderwerpen</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Toetsenbord</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Opdrachten</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Toont deze pagina.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Toont de eigenschappen van de geselecteerde toepassing.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Gaat naar het volgende of vorige gebied van het venster: zoeken, opdrachtbalk, filters, lijst, details.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Opent het menu van de geselecteerde toepassing.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Sluit een dialoogvenster dat een keuze of een resultaat toont. Het stopt geen actieve de-installatie.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Voert de de-installatieprogramma's van de aangevinkte toepassingen uit. Een bevestiging toont ze eerst. Na de uitvoering kan het programma naar restanten zoeken.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Zoekt de bestanden, mappen en registeritems van de aangevinkte toepassingen en toont ze. Er draait geen de-installatieprogramma. Alleen de items die u selecteert, worden verwijderd.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Start de opdracht van de geselecteerde toepassing die haar wijzigt of herstelt.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Start Windows Installer voor de geselecteerde toepassing: haar setup, een de-installatie of een stille de-installatie.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>De-installeren via venster, map of bestand</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Zoekt de toepassing waartoe een venster, een map of een bestand behoort en toont ervoor de bevestiging voor de-installatie.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Scripts</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Schrijft de de-installatieopdrachten van de aangevinkte toepassingen naar een batchbestand, of de verwijderopdrachten van de aangevinkte Store-apps naar een PowerShell-bestand. Het programma voert geen van beide bestanden uit.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Toont elke waarde van de geselecteerde toepassing, haar de-installatiebestand, haar certificaat en haar registersleutel.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>De handleiding openen</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>De handleiding opent in de browser.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>De handleiding is niet geopend: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>De handleiding is niet met dit programma geïnstalleerd.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>Over dit programma</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Programma</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Licentie</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Auteurs</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) en de medewerkers van Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Handmatig de-installeren: zoeken</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Handmatig de-installeren</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Handmatig de-installeren (voorbeeld)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Zoeken naar de bestanden, mappen en registeritems van de toepassingen</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>Er draait geen de-installatieprogramma. Deze items horen bij toepassingen die nog geïnstalleerd zijn. Controleer elk item voordat u het verwijdert.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Voorbeeld. Een verwijdering vereist administratorrechten, dus deze items worden alleen getoond en geen enkel item wordt verwijderd.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: de toepassing is beveiligd en wordt niet doorzocht.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: de toepassing staat niet in de lijst van de laatste scan.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>De toepassing zoeken</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Het zoeken naar de toepassing is mislukt: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>Er is geen toepassing gevonden.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Gevonden toepassingen: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: het pad bestaat niet.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: een schijf of een systeemmap wordt niet doorzocht.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: er is geen toepassing gevonden.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Selecteer de map van de toepassing</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Selecteer een bestand van de toepassing</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Programma's</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Alle bestanden</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Geen enkele geselecteerde toepassing heeft een de-installatieopdracht.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Geen enkele geselecteerde toepassing is een Store-app met een pakketnaam.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Toepassingen zonder opdracht in het script: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>Een script met {0} opdrachten staat in {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Batchscript voor de-installatie exporteren</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>PowerShell-verwijderscript maken</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>uninstall</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>remove-store-apps</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Batchbestand</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>PowerShell-script</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>Deze items horen bij de toepassingen die u hebt geselecteerd. Aan het begin is geen item geselecteerd. Selecteer elk item dat u wilt verwijderen. Een beveiligd item wordt nooit verwijderd.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Zoeken stoppen</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Het zoeken naar de toepassing stoppen. Toets: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Het zoeken naar de toepassing is gestopt. Er is niets gevonden en niets gewijzigd.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Nog geïnstalleerd: {0}. Ik wil de geselecteerde items verwijderen.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>Het batchscript krijgt de de-installatieopdrachten van {0} toepassingen. Dit programma schrijft het bestand en voert het niet uit.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>Het PowerShell-script krijgt de verwijderopdrachten van {0} Store-apps. Dit programma schrijft het bestand en voert het niet uit.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Een batchscript voor de-installatie met {0} opdrachten opslaan (dit programma voert het niet uit)</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Een PowerShell-verwijderscript met {0} opdrachten opslaan (dit programma voert het niet uit)</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>Een opdracht bevat een teken dat codepagina {0} van de opdrachtprompt niet heeft. Het script is niet geschreven.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>Er is geen bestand geselecteerd. Er is geen script geschreven.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>Het zoeken naar de toepassing eindigde terwijl een andere taak open was. Het resultaat is niet gebruikt. Start het zoeken opnieuw.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>een toepassing zonder naam</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Leest de lijst met toepassingen opnieuw.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Vinkt alle toepassingen aan die de lijst toont. In een tekstvak selecteert het de tekst.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Vinkt geen toepassing aan. Het doet niets zolang een tekstvak de focus heeft.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Vinkt de toepassingen zonder vinkje aan en haalt het vinkje bij de andere weg. Het doet niets zolang een tekstvak de focus heeft.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>Op een rij van de lijst: de actie van een dubbelklik, zoals de instelling "Dubbelklik op een rij" die geeft.</value>
+  </data>
+</root>
