@@ -9,14 +9,14 @@ Use a combo box for one choice from a list of more than five options, or when th
 ## Anatomy
 
 Closed: the same fill and outline as a standard button, the selected text on the left, a chevron on the right.
-Open: a list on a flyout surface below the control. The list has an outline on all sides and radius 8. Each item is a closed round rectangle. The selected item has a fill and an accent outline on all four sides.
+Open: a list on a flyout surface below the control. The list has an outline on all sides and radius 8. Each item is a round rectangle of radius 4. The selected item has a fill and the accent selection indicator on its left edge.
 Template parts: `Background` (fill and outline), `HighlightBackground` (keyboard focus), `ContentPresenter`, `PlaceholderTextBlock`, `DropDownGlyph`, `DropDownOverlay`, `PART_EditableTextBox`, `PART_Popup`, `PopupBorder`, `PART_ItemsPresenter`.
 
 ## Sizes
 
 | Property | Value |
 |---|---|
-| Height | 36 |
+| Height | 32 |
 | Padding | 12,0,0,0 |
 | Corner radius | 6 |
 | Outline | 1 |
@@ -24,7 +24,7 @@ Template parts: `Background` (fill and outline), `HighlightBackground` (keyboard
 | Text | 14 |
 | List: radius | 8 (`OverlayCornerRadius`) |
 | List: padding | 0,2 |
-| Item: height | 36 (`MenuItemHeight`) |
+| Item: height | 32 (`MenuItemHeight`) |
 | Item: margin | 4,2 |
 | Item: padding | 11,0 |
 | Item: radius | 6 |
@@ -107,7 +107,7 @@ Avalonia default (measured, light): fill `#66FFFFFF`, outline `#99000000` on all
 ```
 
 Label position: the label is above the combo box with a space of 8, and the combo box has the width of its column. In a filter pane all combo boxes then have the same width. A label on the left of the combo box is correct only in a form where all controls start at one x position.
-The selected item has no accent bar on its left edge. Windows 11 shows such a bar (3 x 16); the owner rule "no left-edge color strips" replaces it with an accent outline on all sides (see open-points.md, O-01).
+The selected item shows the stock Windows 11 selection indicator: an accent bar (3 x 16) on its left edge, with the fill (see open-points.md, O-01).
 The list style uses `ComboBox:dropdownopen /template/ Border#PopupBorder`. The chevron style uses `ComboBox:not(:disabled)`. Both parts take their values from the template, so a selector with no state has no effect on them.
 
 ## Style file
@@ -191,7 +191,7 @@ The list style uses `ComboBox:dropdownopen /template/ Border#PopupBorder`. The c
     <Setter Property="Padding" Value="0,2" />
   </Style>
 
-  <!-- An item is a closed round rectangle. The selected item has a fill and an accent outline on all sides. -->
+  <!-- An item is a round rectangle. The selected item has a fill and the accent selection indicator on the left edge. -->
   <Style Selector="ComboBoxItem">
     <Setter Property="MinHeight" Value="{DynamicResource MenuItemHeight}" />
     <Setter Property="Padding" Value="11,0" />

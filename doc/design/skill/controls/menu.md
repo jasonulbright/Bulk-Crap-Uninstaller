@@ -18,7 +18,7 @@ The menu is a flyout surface with an outline on all sides and radius 8. An item 
 |---|---|
 | Menu: radius | 8 |
 | Menu: padding | 0,2 |
-| Item: height | 36 (`MenuItemHeight`) |
+| Item: height | 32 (`MenuItemHeight`) |
 | Item: margin | 4,2 |
 | Item: padding | 11,0 |
 | Item: radius | 6 |
@@ -92,7 +92,7 @@ Avalonia default: menu radius 5, item with square corners and no margin, item pa
       <MenuItem Header="_Properties" InputGesture="Alt+Enter" />
     </ContextMenu>
   </Border.ContextMenu>
-  <TextBlock Text="7-Zip 24.08" VerticalAlignment="Center" Margin="12,0" />
+  <TextBlock Text="7-Zip 24.08" VerticalAlignment="Center" Margin="{DynamicResource PadHorizontalMD}" />
 </Border>
 ```
 

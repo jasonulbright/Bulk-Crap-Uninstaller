@@ -79,8 +79,8 @@ A scroll viewer in a card (a filter pane, a details pane): the bar is on top of 
 ```xml
 <!-- snippet -->
 <Border Classes="card" Width="256">
-  <ScrollViewer Margin="0,0,-12,0">
-    <StackPanel Margin="0,0,12,0">
+  <ScrollViewer Margin="{DynamicResource MarginScrollEdge}">
+    <StackPanel Margin="{DynamicResource PadRightMD}">
       <TextBlock Text="Content" />
     </StackPanel>
   </ScrollViewer>

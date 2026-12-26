@@ -15,7 +15,7 @@ Template parts: `PART_BorderElement` (fill and outline), `PART_Watermark` (place
 
 | Property | Value |
 |---|---|
-| Height | 36 |
+| Height | 32 |
 | Padding | 10,0,6,0 (`TextControlPadding`) |
 | Corner radius | 6 |
 | Outline | 1; bottom edge 2 with the focus |

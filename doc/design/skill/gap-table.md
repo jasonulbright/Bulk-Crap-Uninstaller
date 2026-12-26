@@ -10,10 +10,10 @@ Cause of all color gaps: `FluentTheme` uses the Windows 10 resource set (`System
 
 | Subject | Avalonia default | Fluent 2 / Windows 11 | Skill | Difference |
 |---|---|---|---|---|
-| Control radius | 3 (`ControlCornerRadius`) | 4 | 6 | Owner value |
+| Control radius | 3 (`ControlCornerRadius`) | 4 | 4 | Baseline |
 | Overlay radius | 5 (`OverlayCornerRadius`) | 8 | 8 | 3 too small |
-| Control height | 32 | 32 | 36 | Owner value |
-| Accent | `#0078D7` | The accent color of the user. `AccentFillColorDefault` is `SystemAccentColorDark1` in light and `SystemAccentColorLight2` in dark. The value changes with the accent that the user sets. | `#0078D4` in light and dark: the fixed accent, a documented difference (SKILL.md, section 4; open-points.md, O-25) | Old default blue; and the skill does not follow the user accent |
+| Control height | 32 | 32 | 32 | Baseline |
+| Accent | `#0078D7` | The accent color of the user. `AccentFillColorDefault` is `SystemAccentColorDark1` in light and `SystemAccentColorLight2` in dark. The value changes with the accent that the user sets. | The system accent, as Windows 11 uses it (SKILL.md, section 4) | Old default blue |
 | Font | The default font of the platform (Segoe UI on Windows), or Inter when the application calls `WithInterFont()` | Segoe UI Variable | Segoe UI Variable | Wrong typeface for Windows |
 | Body text | 14 | 14 / 20 | 14 / 20 | No line height set |
 | Focus outline | Black (light) or white (dark) rectangle, 2 px outer and 1 px inner, square corners, inside the edge of the control (margin 0) | 2 px + 1 px, round corners, outside the control | 2 px + 1 px, both outside the control (margin -3), radius 9 / 7 | Square, and it covers the outline of the control |
@@ -26,7 +26,7 @@ Cause of all color gaps: `FluentTheme` uses the Windows 10 resource set (`System
 
 | Control | Avalonia default | Fluent 2 / Windows 11 | Skill | Difference |
 |---|---|---|---|---|
-| Button, rest | Fill `#33000000`, no outline, radius 3, padding 8,5,8,6 | Fill `#B3FFFFFF`, outline 1 with stronger bottom edge, radius 4, padding 11,5,11,6 | Fill `#B3FFFFFF`, gradient outline, radius 6, padding 12,0, height 36 | Grey block with no outline |
+| Button, rest | Fill `#33000000`, no outline, radius 3, padding 8,5,8,6 | Fill `#B3FFFFFF`, outline 1 with stronger bottom edge, radius 4, padding 11,5,11,6 | Fill `#B3FFFFFF`, gradient outline, radius 4, padding 12,0, height 32 | Grey block with no outline |
 | Button, pointer over | Fill black at 10%, no outline | Fill `#80F9F9F9`, outline stays | Windows 11 values | Grey block |
 | Button, pressed | Fill `#66000000`, scale 0.98 | Fill `#4DF9F9F9`, text secondary, no scale | Windows 11 values, no scale | Dark fill and a size change |
 | Button, accent | Fill `#0078D7`, pointer over `#269FFF`, pressed `#00589E` | Accent at 100%, 90%, 80%; text white | Windows 11 values | Different state colors |
@@ -46,16 +46,16 @@ Cause of all color gaps: `FluentTheme` uses the Windows 10 resource set (`System
 | ComboBox, disabled | Fill `#33000000`, flat grey | Fill `#4DF9F9F9`, outline stays, text `#5C000000` | Windows 11 values | Flat grey block (reported during review of the first build) |
 | ComboBox, keyboard focus | The control fills with the accent at 40% | Focus outline | Outline of 2 px | Looks like a selection |
 | ComboBox list | Fill `#F2F2F2`, outline black at 14%, radius 5, no padding | Acrylic, outline `#0F000000`, radius 8, padding 0,4 | Solid `#F9F9F9`, radius 8, padding 0,2 | Not a Windows 11 flyout |
-| ComboBox item | Square, no margin, selected = accent fill at 40% | Radius 4, margin 5,2, selected = `#09000000` fill and accent bar | Radius 6, margin 4,2, selected = fill and accent outline | Blue block selection |
-| ListBox row | Padding 12,9,12,12 (height 40 from the text), square, no space | Height 40, radius 4, hover `#09000000`, selected fill and accent bar | Height 40, radius 6, space 4, selected fill and accent outline | Blue block selection (accent at 40%, 60%, 70%), square rows |
+| ComboBox item | Square, no margin, selected = accent fill at 40% | Radius 4, margin 5,2, selected = `#09000000` fill and accent bar | Radius 4, margin 4,2, selected = fill and accent bar | Blue block selection |
+| ListBox row | Padding 12,9,12,12 (height 40 from the text), square, no space | Height 40, radius 4, hover `#09000000`, selected fill and accent bar | Height 40, radius 4, no space, selected fill and accent bar | Blue block selection (accent at 40%, 60%, 70%), square rows |
 | ContextMenu | Radius 5, fill `#F2F2F2` | Radius 8, acrylic, outline `#0F000000` | Radius 8, solid `#F9F9F9` | Radius and fill |
-| MenuItem | Square, no margin, padding 11,4,11,7 (`MenuFlyoutItemThemePaddingNarrow`) | Radius 4, margin 4,2, padding 11,8,11,9 | Radius 6, margin 4,2, height 36 | Square highlight from edge to edge |
+| MenuItem | Square, no margin, padding 11,4,11,7 (`MenuFlyoutItemThemePaddingNarrow`) | Radius 4, margin 4,2, padding 11,8,11,9 | Radius 4, margin 4,2, height 32 | Square highlight from edge to edge |
 | Separator | `#66000000` | `#14000000` (`DividerStrokeColorDefault`) | Windows 11 value | Too dark |
 | ToolTip | Radius 5, padding 8,5,8,7, fill `#F2F2F2`, outline black at 14%; no keyboard trigger | Radius 4, padding 9,6,9,8, max width 320 | Windows 11 values | Radius; keyboard (open point O-12) |
 | ProgressBar | Height 4, radius 3, track `#33000000` | Track 1, indicator 3, radius 1.5 | Height 4, radius 2, track `#18000000` | Dark track |
 | Slider | Track 2, thumb flat accent circle of 20 | Track 4, thumb 18 solid with accent dot 12 (14 on pointer over, 10 pressed) | Track 4, thumb 20 with dot | Thumb has no inner dot and no state size |
 | ScrollBar | Width 16, thumb `#7A7A7A`, track `#E6E6E6` | Width 12, thumb `#72000000`, round | Width 12, Windows 11 colors | Wide |
-| Expander | Header fill `#CCFFFFFF`, radius 3, chevron in a box that fills on pointer over | Card fill `#B3FFFFFF`, outline `#0F000000`, radius 4 | Card fill and outline, radius 6 | Not a card |
+| Expander | Header fill `#CCFFFFFF`, radius 3, chevron in a box that fills on pointer over | Card fill `#B3FFFFFF`, outline `#0F000000`, radius 4 | Card fill and outline, radius 4 | Not a card |
 | TabItem | Header text 24 SemiLight, minimum height 48, accent line of 2 below the selected tab | Body text, selected indicator | No style in this skill version: use a `ListBox` (see other-controls) | Very large header text |
 | NumericUpDown | Text box outline `#99000000`, spinner buttons always visible | Number box with a compact or inline spin button | Text box part takes the theme through the keys; no card | Partly covered |
 | TreeViewItem | Accent fill at 40% on the selected row, square | Radius 4, fill and accent bar | No style in this skill version | Not covered |

@@ -16,7 +16,7 @@ Box: 20 x 20 with an outline of 1. The mark shows when the box is checked. The l
 |---|---|
 | Box | 20 x 20, radius 4 (`SmallCornerRadius`) |
 | Outline | 1 |
-| Height of the control | 36 |
+| Height of the control | 32 |
 | Space between box and label | 8 |
 | Text | 14 |
 
@@ -65,7 +65,7 @@ Control type CheckBox. Pattern: Toggle (on, off, indeterminate). The name is the
 | Template parts | `RootGrid`, `PART_Border`, `NormalRectangle`, `CheckGlyph`, `PART_ContentPresenter` |
 | Pseudo-classes | `:checked`, `:unchecked`, `:indeterminate`, `:pointerover`, `:pressed`, `:disabled` |
 | Classes of this skill | `inline` |
-| Keys of the Fluent theme that the styles replace | `CheckBoxCheckBackgroundFill*`, `CheckBoxCheckBackgroundStroke*`, `CheckBoxCheckGlyphForeground*`, `CheckBoxForeground*`. Metrics.axaml sets `CheckBoxMinHeight` to 36. |
+| Keys of the Fluent theme that the styles replace | `CheckBoxCheckBackgroundFill*`, `CheckBoxCheckBackgroundStroke*`, `CheckBoxCheckGlyphForeground*`, `CheckBoxForeground*`. Metrics.axaml sets `CheckBoxMinHeight` to 32. |
 
 ## Difference from the Avalonia default
 
@@ -82,7 +82,7 @@ Avalonia default: box outline `#99000000`, transparent fill, radius 3, pressed f
 </StackPanel>
 ```
 
-The box has radius 4, not 6. A box of 20 with radius 6 looks like a circle and is then hard to tell from a radio button.
+The box has the control radius 4.
 
 ## Style file
 

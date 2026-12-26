@@ -4,10 +4,10 @@ This page is the design specification of `BCU.Avalonia`. A change to the window 
 
 ## 1. Design system
 
-- Design system: Fluent 2, Windows 11 (Microsoft Learn, "Design and code Windows apps").
-- Skill: `doc/design/skill/` (start at `SKILL.md`). It holds the tokens, the style of each control, the layout rules, the open points and the review checklist. The author of a change reads it first. Where this page and the skill differ, this page applies.
+- Design system: stock Fluent 2, Windows 11 (Microsoft Learn, "Design and code Windows apps"), as the baseline (section 2).
+- Skill: `doc/design/skill/` (start at `SKILL.md`). It holds the tokens, the style of each control, the layout rules, the open points and the review checklist. The author of a change reads it first. Where this page and the skill differ, this page applies. The `frontend-design` skill is the workflow; the skill in `doc/design/skill/` is its Avalonia implementation layer.
 - Control library: Avalonia `FluentTheme` with the style layer of the skill on top (`Themes/Fluent2/`). No other control library.
-- Approved mockup: `doc/design/avalonia-main-window/`. Light with Mica is the default. Dark with Mica is approved too. Differences from Fluent 2 that stay: corner radius 6 (Fluent 2: 4), control height 36 (Fluent 2: 32), the smallest text is 12 and body text is 14, the accent is the fixed color `#0078D4` in light and in dark, and a row is 40 high.
+- Mockup: `doc/design/avalonia-main-window/`. Light with Mica is the default. Dark with Mica is approved too. The mockup values that differ from stock Fluent 2 (corner radius 6, control height 36, a fixed accent) are not the baseline; see section 2.
 - Theme files. They are the only files with a spacing, size, radius, font size or color value.
 
 | File | Content | Source |
@@ -24,36 +24,84 @@ This page is the design specification of `BCU.Avalonia`. A change to the window 
 
 `App.axaml` loads them in this order: `Palette.axaml`, `Metrics.axaml`, `DesignTokens.axaml`, then the styles `FluentTheme`, `Fluent2.axaml`, `AppStyles.axaml`. A view sets no color, size or weight of its own: it uses a class of the skill (`Button.accent`, `Button.subtle`, `ToggleButton.chip`, `Border.bar`, `Border.card`, `Border.row`, `Border.badge`, `Border.dialog`, `TextBlock.caption`, `TextBlock.bodyStrong`, `TextBlock.label` and the others in `controls/surfaces.md` and `controls/base.md`).
 
-## 2. Owner rules
+## 2. Baseline and deviations
 
-These rules come before every other rule on this page.
+Stock Fluent 2 (Windows 11) is the **baseline** of this window. It is the starting point of every value. It is not the final word.
 
-1. A row and a bar are closed rounded rectangles. Each has an outline or a fill on all four sides.
-2. No element has a color strip on its left edge.
-3. No bar has an open side. No element has a border on one side only.
-4. A group header is slim. It shows only the letter. It shows no count.
-5. A certificate state and each other state is a text badge. Color only supports the text.
-6. The approved looks are light with Mica and dark with Mica. A solid background is the fallback.
+Owner, 2026-12-26: "Stock fluent is what I'm trying to achieve. That was the point of the skill."
+Owner, 2026-12-26: "Stock is a baseline not the final word and I never had a proper baseline."
+
+Rules:
+
+1. Every value starts at stock Fluent 2 / Windows 11: control corner radius 4, overlay corner radius 8, standard control height 32, the accent color of Windows (the system accent), and text on the accent as WinUI 3 has it (white in light, black in dark). A selected list row, navigation item or combo box item shows the stock selection indicator: an accent bar on its left edge.
+2. A later change is allowed only as a deliberate deviation from the baseline. A deviation cites a dated, quoted owner instruction and is listed in the deviations table below.
+3. Feedback that the owner gave before the stock baseline was finished is not a standing rule. An earlier "owner rule" stays only if there is an exact dated quote of the owner stating it as a rule. Otherwise it is withdrawn and the value goes back to stock. Owner, 2026-12-26: "Claude had me give input and accepted tweaks before it completed the UI work. I was not aware until he had already processed my feedback. That lead to the invention of rules about the bcu repo and the mess of unfinished work it left behind."
+4. Finish the stock baseline completely first: apply it to every view and meet the test bar. Ask the owner for feedback only after that. The owner may ask to see work in progress and comment on it. That feedback is not applied during the baseline. Write it down word for word, with the date, in the post-baseline feedback queue below, and keep building stock Fluent 2. Review the queue only after the baseline is finished. Owner, 2026-12-26: "If I ask him to see a work in progress and leave feedback. That feedback does not jump the queue and just be re evaluated post baseline". A remark made in passing never becomes a rule.
+5. Review of the queue: the default is to accept each item as a dated deviation. An agent must not drop or reject an item because it deviates from the baseline or from stock Fluent 2, or for any similar reason: every piece of feedback is a deviation by definition. Owner, 2026-12-26: "He cannot use the reason deviation from baseline. He will." The only valid reasons to drop an item are: it cannot be built in Avalonia (with evidence); it fails accessibility, contrast or high-contrast checks (with the measured result); it directly conflicts with another accepted item; or the owner later withdrew it in writing. Any other drop is a defect.
+6. Finish or explicitly close out unfinished UI work. Do not leave half-applied changes.
+
+The workflow of the `frontend-design` skill applies to every change of this window. The skill in `doc/design/skill/` is its Avalonia implementation layer.
+
+### Earlier items recorded as owner rules
+
+| Earlier item | Record | Exact dated owner quote? | Status |
+|---|---|---|---|
+| Rows and bars are closed rounded rectangles; no left-edge color strips; no open-sided bars | Vault session note, 2026-12-24, "Owner rule for the Avalonia design (W-32)" (agent paraphrase) | No | Withdrawn as a rule. In the post-baseline feedback queue. |
+| Corner radius 6 | Mockup value, matched in PR 177 (agent record) | No | Withdrawn. Baseline 4. |
+| Control height 36 | Mockup value, matched in PR 177 (agent record) | No | Withdrawn. Baseline 32. |
+| Fixed accent `#0078D4` | `DESIGN.md` at PR 179 (agent record) | No | Withdrawn. Baseline: system accent. |
+| Slim letter group headers, no counts | Recorded as part of the approved mockup (agent record) | No | Withdrawn as a rule. In the post-baseline feedback queue. |
+| Certificate state as a text badge | Mockup intent (agent record) | No | Kept as an accessibility requirement: a state is never shown by color alone (WCAG 1.4.1). |
+| Light and dark with Mica | Mockup approved by the owner, 2026-12-24 and 2026-12-25 (agent record) | No exact quote | Kept: light and dark themes with Mica are stock Windows 11. |
+
+### Deviations from the baseline
+
+| Id | Deviation | Dated owner quote | Date | Status |
+|---|---|---|---|---|
+| (none) | No deviation is accepted. Every value is the baseline. | | | |
+
+### Post-baseline feedback queue
+
+Reviewed only after the stock baseline is finished on every view and meets the test bar. Each item is then accepted as a dated deviation, or dropped only for one of the valid reasons in rule 5.
+
+| Id | Feedback, as recorded | Date recorded | Source | Status |
+|---|---|---|---|---|
+| Q-1 | "no left-edge color strips and no open-sided bars; rows are fully enclosed rounded rectangles in the Fluent style" (agent paraphrase in the vault session note; not an exact owner quote) | 2026-12-24 | Vault `raw/sessions/2026-12/2026-12-24/2026-12-24-bulk-crap-uninstaller-final-merge.md` | queued |
+| Q-2 | Slim letter group headers, no counts (agent record of the approved mockup) | 2026-12-24 | `doc/design/avalonia-main-window/README.md` | queued |
+| Q-3 | Corner radius 6 and control height 36, the values of the mockup (agent record) | 2026-12-25 | `doc/design/avalonia-main-window/README.md` | queued |
+| Q-4 | One fixed accent color, not the accent color of Windows (agent record) | 2026-12-25 | `doc/design/avalonia-main-window/README.md` | queued |
+| Q-5 | Owner, 2026-12-26 13:46 ET: "I think the biggest problem that people have with the Fluent 2 user interface is it's a chonky boy. What if we had a display scaling slider with density effects in order to allow the user to you know, run it at default chonky, thick boy status, or to slim it down into a much leaner UI." Owner, 2026-12-26 13:47 ET, after the proposal to log it: "Yeah do that please." | 2026-12-26 | Owner, chat | queued |
+
+#### Q-5 proposed approach
+
+Recorded with Q-5. It is not applied during the baseline.
+
+- A user-facing density setting in discrete steps, such as Comfortable, Standard (stock baseline, the default), and Compact. Use steps instead of a continuous slider, because Fluent uses a 4 px grid and in-between values give fractional, misaligned layout.
+- Compact follows WinUI's official Compact density (about 24 px control height). Avalonia FluentTheme supports `DensityStyle="Compact"`.
+- Each step swaps a Metrics resource dictionary at runtime (heights, padding, Thickness margins, gaps), applied with DynamicResource.
+- Type size stays tied to Windows text scaling and is not reduced by density.
+- An optional separate whole-UI zoom is a possible extra.
+- Accept it by default under the queue rules (rule 5). It is built only after the stock baseline is complete.
 
 ## 3. Layout
 
 | Part | Rule |
 |---|---|
 | Window | Default 1440 x 900. Minimum 1040 x 560. Padding 8 around the regions below the title bar, and 8 between two regions. |
-| Region | Each region is a closed round rectangle with an outline on all four sides: the command bar and the status bar are a `Border.bar` (radius 6), the filter pane, the list card and the details pane are a `Border.card` (radius 8). The window background, or Mica, shows between them. |
+| Region | The filter pane, the list card and the details pane are a `Border.card` (radius 8) with an outline. The command bar and the status bar are a `Border.bar` (radius 4) with no outline of their own, as in stock Windows 11. The window background, or Mica, shows between them. |
 | Title bar | 48 high (the height of a title bar with a search box). Icon 16 x 16, 16 from the left edge. Title 16 from the icon. Search box in the center, 520 wide at most. No surface of its own. |
 | Command bar | 48 high. The commands are subtle buttons (no outline at rest). One primary button (accent) at the right edge: Uninstall. The commands that are used less are in the menu of the "More commands" button (`Button.subtle.icon` with a flyout). A command of the context menu of the list is also in the command bar, in that menu or in the details pane. While a search for an application by window, folder or file runs, the command bar shows the subtle button "Stop the search"; Escape does the same. |
 | Body | Three regions: filter pane 256, list card (free width), details pane 320. |
 | Details pane | The values (name, badges, rows of values) are in a scroll area (`DetailsView`). The actions of the application (Copy details, Open install folder, Open registry key, Open website) and the Uninstall button are below the scroll area, in a block that does not scroll, so an action is never cut by the edge of the scroll area and stays reachable at 1040 x 560 and at 150%. `Details_actions_are_reachable_for_each_size_and_scale` measures it. The scroll area takes the keyboard focus (Tab, with the focus outline of the skill, and the name "Application details"), and Page up, Page down, Home, End and the arrow keys scroll it, so a keyboard user reaches the last values at 1040 x 560 and 150%. Enter on Copy details replaces the text on the clipboard with the details text of the application, as the button says, and does nothing else. |
-| Filter pane | Each setting is a row of height 36: the label takes the free width and has one line, and the switch is at the right edge. All switches are in one column. A label has 24 characters at most (172 wide) and a tooltip. A switch has no state text. A combo box has its label above it and takes the width of the pane. The scroll bar is in the padding of the card, not over the switches. |
+| Filter pane | Each setting is a row of height 32: the label takes the free width and has one line, and the switch is at the right edge. All switches are in one column. A label has 24 characters at most (172 wide) and a tooltip. A switch has no state text. A combo box has its label above it and takes the width of the pane. The scroll bar is in the padding of the card, not over the switches. |
 | Status bar | 32 high. |
 | List card | It holds the quick filter chips, the view bar, the bar of an active advanced filter, the column names and the rows. |
 | View bar | One line below the chips: the label "View", the view box (240 wide at most), and two subtle icon buttons at the right edge: Advanced filter and List options. List options opens a menu with the commands Columns, Advanced filter and Open uninstall list, and four check items: Check boxes, Command bar, Settings pane, Status bar. The view bar is in the list card, so it stays when the settings pane is hidden. |
-| Advanced filter bar | A `Border.infoBar` (closed outline, radius 6) below the view bar while an advanced filter is on: a text with the count of filters, and the buttons Edit and Clear. When a regular expression of a filter took too long, or the filters could not be tested, the bar has the class `caution` and the text gives the names of the filters or the reason. While it shows, the view box and the "Show in list" switches are disabled and a caption in the pane says why. |
+| Advanced filter bar | A `Border.infoBar` (closed outline, radius 4) below the view bar while an advanced filter is on: a text with the count of filters, and the buttons Edit and Clear. When a regular expression of a filter took too long, or the filters could not be tested, the bar has the class `caution` and the text gives the names of the filters or the reason. While it shows, the view box and the "Show in list" switches are disabled and a caption in the pane says why. |
 | Hidden regions | The command bar, the settings pane and the status bar can be hidden. The list card and the details pane take the room. |
 | Message bar | While the status bar is hidden, a status text that reports a failure shows in a `Border.infoBar.critical` in the place of the status bar: the text (live region, assertive) and a subtle icon button "Close the message". It goes away with the next status text, when the user closes it, or when the status bar shows again. A text `StatusAnnouncer` with no opacity and no hit test keeps the status text in the accessible tree as a polite live region while the status bar is hidden. It is empty while the message bar shows, so a failure is announced one time. |
-| Row | 40 high, radius 6, 4 between rows. The item of the list box is the row. At rest it has no fill and no outline. |
-| Group header | Slim, letter only, Regular weight, no count. It takes no focus and no pointer input. |
+| Row | 40 high, radius 4, no space between rows. The item of the list box is the row. At rest it has no fill and no outline. |
+| Group header | Current layout from the mockup: slim, letter only, Regular weight, no count. It takes no focus and no pointer input. This is queued as Q-2, not a baseline rule and not an owner rule. Keep the current layout until the queue is reviewed after the baseline. |
 | List dialog | The Columns dialog and the Advanced filter dialog are a `Border.dialog` over the smoke layer, as the flow dialog: the window below is disabled, Tab stays in the dialog, the buttons are 96 wide or more, one is the accent button (Apply), and Cancel is the last button and has the focus when the dialog opens. Escape cancels. The focus returns to the control that opened the dialog. Columns: one `Border.row.static` for each column with a check box, the buttons Move up and Move down, and a width box of 96. Advanced filter: one `Border.card.inner` for each filter with its name, its kind (include or exclude) and one `Border.row.static` for each condition; 900 wide at most. A message of a file is a `Border.infoBar`. |
 | Flow dialog | `Border.dialog`: radius 8, shadow, padding 24, 900 wide at most, over the smoke layer on the whole window. The notes scroll and leave 120 or more to the list. The buttons stay in view, are 96 wide or more, and one is the accent button. An item of a plan or a result list is a `Border.row.static`. A group of options is a `Border.card.inner`. |
 | Command dialog | `Border.dialog.tool`: the dialog of one command (Modify, MsiExec, properties, the list of windows, help, about), over the same smoke layer. A confirmation and the about page are 548 wide at most. A dialog with a list has the class `wide` and the size of the flow dialog. The command dialog and the flow dialog are never open together. |
@@ -97,49 +145,49 @@ Without check boxes the selection of the list is the set of marked applications.
 
 ## 4. Tokens
 
-The values are in `Themes/Fluent2/Metrics.axaml` and `Themes/Fluent2/Palette.axaml`. The table of each token, with its Fluent 2 name and its value in light, dark and a contrast theme, is in `doc/design/skill/token-map.md`. This section gives the values that the owner set.
+The values are in `Themes/Fluent2/Metrics.axaml` and `Themes/Fluent2/Palette.axaml`. The table of each token, with its Fluent 2 name and its value in light, dark and a contrast theme, is in `doc/design/skill/token-map.md`. This section gives the baseline values (section 2). Code values that still differ from the baseline are listed in section 8.
 
 | Token | Value | Use |
 |---|---|---|
 | `SpaceXS`, `SpaceSM`, `SpaceMD`, `SpaceLG`, `SpaceXL` | 4, 8, 12, 16, 24 | Spacing: multiples of 4 |
-| `ControlCornerRadius` | 6 | Rows, bars, buttons, boxes, tiles |
+| `ControlCornerRadius` | 4 | Rows, bars, buttons, boxes, tiles |
 | `OverlayCornerRadius` | 8 | Cards, the dialog, flyouts |
 | `SmallCornerRadius`, `ToolTipCornerRadius` | 4 | The box of a check box, a tooltip |
 | `BadgeCornerRadius` | 10 | Badges (height 20) |
-| `ChipCornerRadius` | 18 | Chips (height 36) |
+| `ChipCornerRadius` | 16 | Chips (height 32) |
 | `FontSizeCaption` | 12 | Second line of a row, badges, group headers, labels of the details |
 | `FontSizeBody` | 14 | Text, controls, column names (Semibold), section names (Semibold) |
 | `FontSizeBodyLarge` | 18 | Name in the details pane |
 | `FontSizeSubtitle` | 20 | Title of the dialog |
-| `ControlHeight` | 36 | Buttons, boxes, a setting row |
+| `ControlHeight` | 32 | Buttons, boxes, a setting row |
 | `RowHeight` | 40 | A row of a list |
 | `TargetMin` | 24 | The smallest pointer target |
 | `BadgeHeight`, `IconSize` | 20, 16 | |
 | `StrokeThin`, `StrokeFocus` | 1, 2 | Outline, focus outline |
-| `AccentFillColorDefaultBrush` | `#0078D4` | The primary button, the on state, the selected outline. The same in light and dark. |
+| `AccentFillColorDefaultBrush` | System accent: `SystemAccentColorDark1` in light, `SystemAccentColorLight2` in dark | The primary button, the on state, the selection indicator. |
 
 Type: the font is Segoe UI Variable, then Segoe UI. The icons are Segoe Fluent Icons, then Segoe MDL2 Assets. Only Regular and Semibold are in use. Semibold is never smaller than 14. No text is smaller than 12. No text is bold or italic. Text is in sentence case. A view sets no font weight: the class of the text sets it.
 
-Color: a view uses the brushes of the palette only by key (`DynamicResource`). The accent does not follow the accent color of the user.
+Color: a view uses the brushes of the palette only by key (`DynamicResource`). The accent follows the accent color of Windows.
 
 Tokens of the application (`Themes/DesignTokens.axaml`): the eight tile colors with the color of the letter on them, the tracks of the window grid, the paddings of the window, and the sizes of the window. The tile colors are the same in each theme, also in a contrast theme: a tile stands for the icon of the application and gives no state.
 
-Open assumptions of the skill that this page keeps. The owner can change each with one value:
+Baseline values of the skill that this page keeps:
 
 - O-02: the smallest text is 12, and body and control text are 14.
-- O-29: a row has no outline at rest. The outline shows with the pointer over the row (fill) and on the selected row (fill and accent outline).
+- O-29: a row has no outline at rest. Pointer over: fill. Selected: fill and the accent selection indicator on the left edge.
 
 ## 5. Components
 
 | Component | Rule |
 |---|---|
-| Button | 36 high. Standard: fill and outline. `accent`: one for the window and one for each step of the dialog. `subtle`: no fill and no outline at rest, for the command bar and the column names. A button with only an icon, or with an icon and a text, has an accessible name; a button with only an icon has a tooltip too. |
+| Button | 32 high. Standard: fill and outline. `accent`: one for the window and one for each step of the dialog. `subtle`: no fill and no outline at rest, for the command bar and the column names. A button with only an icon, or with an icon and a text, has an accessible name; a button with only an icon has a tooltip too. |
 | Chip (quick filter) | `ToggleButton.chip`: pill, outline with a contrast of 3:1 or more, text and count. The active chip has an accent outline and a fill. A click on the active chip leaves it on. The chips wrap. |
 | Badge | `Border.badge`: pill, 20 high, text 12, outline. The text gives the state. Certificate: Verified `success`, Unverified `caution`, Unregistered and Could not check `attention`, No certificate and Store app neutral. Flow: Completed and Will run `success`, Failed `critical`, Skipped, Protected and Invalid `attention`. |
 | Switch | Off: outline and knob in the gray stroke color of the palette. On: accent fill. The label is a text to the left. The switch has the label as its accessible name. No "On" or "Off" text. |
-| Combo box | 36 high, radius 6, fill and outline of a text control. The list is a flyout with radius 8; the selected item has a fill and an accent outline on all four sides. |
+| Combo box | 32 high, radius 4, fill and outline of a text control. The list is a flyout with radius 8; the selected item has a fill and the accent selection indicator on the left edge. |
 | Check box, radio button | Box or circle of 20 with the strong stroke color; checked: accent fill with a white mark. |
-| Row | Check box, letter tile, name with kind line, columns. Pointer over: fill. Selected: fill and accent outline on all four sides. Never a strip on the left edge. Keyboard focus: outline of 2 on all four sides. A checked row keeps the look of its state: the check box shows the check. |
+| Row | Check box, letter tile, name with kind line, columns. Pointer over: fill. Selected: fill and the accent selection indicator on the left edge. Keyboard focus: outline of 2 on all four sides. A checked row keeps the look of its state: the check box shows the check. |
 | Size map bar | One rounded outline with the accent fill. All bars have the same color. Name, size and share are text. |
 | Dialog (flow) | One accent button, the first of the buttons. The button that changes nothing is always there, and it has the focus when a step opens. |
 | Dialog (list) | The same rules. A text box with a value that is not valid has the critical outline (`TextBox.error`), a text below the list gives the valid range, and Apply is disabled. Each control of a row of the dialog has an accessible name with the name of its column or its filter. |
@@ -159,7 +207,7 @@ Open assumptions of the skill that this page keeps. The owner can change each wi
 - Names: each control has an accessible name. A row has an accessible name of its own. `No_control_has_a_type_name_as_its_accessible_name` reads the name of each control from its automation peer.
 - State: never by color only.
 - High contrast: a contrast theme of Windows gives a third theme variant (`HighContrastDark` or `HighContrastLight`, by the brightness of the window color; two keys, so that a change from a dark to a light contrast theme reaches the controls while the window runs). `Fluent2HighContrast` reads the eight system colors (Window, WindowText, ButtonFace, ButtonText, Highlight, HighlightText, Hotlight, GrayText) and gives each key of the palette one of them. The window follows the setting while it runs, takes the Mica material away, and takes the theme choice of the user back when the contrast theme goes off. In a contrast theme each region and each badge is the window color with an outline, a selected row and the primary button have the highlight color, and a disabled control has the gray text color. Each key of the palette must be in the map (a test checks it).
-- Resize: the window works at 1040 x 560 and at 150% scale. A text that does not fit ends with an ellipsis, and the details pane or a tooltip shows the full value.
+- Resize: the window works at 1040 x 560 and at 125%, 150% and 200% scale. A text that does not fit ends with an ellipsis, and the details pane or a tooltip shows the full value.
 - Shutdown: when the main window has closed, the process ends. `ShutdownGuard` ends it after 3 seconds if the message loop or a thread still waits. A second guard starts at the first request to close the window (`Closing`), with 10 seconds, because a UI Automation client can stall the UI thread before the `Closed` event and the first guard then never starts. A request that only asks a running uninstall or a setup program to stop starts no guard. A request during the check for running programs or the stop of programs of the flow closes the flow and keeps the window open, and the flow starts no run after the first accepted request (`UninstallFlowViewModel.BeginShutdown`), so a check that returns late cannot start work in a window that is gone. `Program.Main` waits while work runs before it calls `Environment.Exit`. Each guard also waits while an uninstall, the removal of leftovers, a restore point, a command or the run of a setup program is in progress (`MainWindow.IsWorkRunning`), and it ends the process only after that work has finished. `LabFindingsTests` and `MainWindowLabFindingsTests` test these rules.
 - Events for a UI Automation client: each change of a live region or of an accessible name is an event that an attached client answers on the UI thread. So a text that changes many times is not bound to a live region or a name: the progress texts of a scan reach the status at most every 250 ms (`ProgressThrottle`), and the progress bar of the scan has a fixed name. The name of a row and the name of its check box ("Select" and the application name) come from data that does not change, and the binding raises no event. A glyph of an icon button is `AutomationProperties.AccessibilityView="Raw"`, so its character is not a name (`Every_glyph_of_an_icon_is_hidden_from_the_accessible_tree_or_named`).
 - Published folder: a missing helper file is named in the status text of the window (`HelperPrograms`), because the names of the sources alone do not tell the cause. README.md gives the publish command.
@@ -181,9 +229,9 @@ dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj -p:Platform=x64 
 
 The run follows the screenshot protocol of the skill (`doc/design/skill/review-checklist.md`, part E). For each of four themes (light, dark, and the contrast themes Aquatic and Desert) it writes:
 
-- a state sheet with each control in each state at 100% and 150%, with a text file of the measured values of each part (size, fill, outline, radius, text color);
+- a state sheet with each control in each state at 100%, 125%, 150% and 200%, with a text file of the measured values of each part (size, fill, outline, radius, text color);
 - the open list of a combo box, a menu, a tooltip, and the focus outline of each control type;
-- the main window at 1440 x 900 in each state (rest, selected row, pointer over a row, focus in each region, open boxes, menu, size map, empty, loading, and each step of the flow), four states at 1040 x 560 and at 150%, and the rest state at each width where a column comes or goes;
+- the main window at 1440 x 900 in each state (rest, selected row, pointer over a row, focus in each region, open boxes, menu, size map, empty, loading, and each step of the flow), four states at 1040 x 560 and at 125%, 150% and 200%, and the rest state at each width where a column comes or goes;
 - the view bar and the list options at both sizes and both scales: the open view box, a view with a condition, the menu of the list options, the focus in the view bar, an active advanced filter, columns of the user, the list without check boxes, the hidden regions, the end of the details pane, the Columns dialog (also with a width that is not valid) and the Advanced filter dialog (empty and with filters).
 
 With the variable set, the other tests use the real font too, and the tests that measure text (the labels of the filter pane, the column names) check that no text is cut. Screenshots are not committed.
@@ -196,5 +244,43 @@ Checklist for a change:
 2. No fixed value in `Views/MainWindow.axaml`, `Views/ColumnChooserView.axaml`, `Views/AdvancedFilterView.axaml` or `Themes/AppStyles.axaml` (the tests fail).
 3. A new color is a key of the palette with a light value, a dark value and a system color for the contrast themes. Add it in the skill and extract the theme files again.
 4. Run the review checklist of the skill (parts A to E) on each control and each view that changed.
-5. Each view is checked at 1040 x 560 and 1440 x 900, at 100% and 150%, in light, dark and one contrast theme.
-6. The owner rules in section 2 hold in each screenshot.
+5. Each view is checked at 1040 x 560 and 1440 x 900, at 100%, 125%, 150% and 200%, in light, dark and high contrast.
+6. Each screenshot matches the baseline in section 2, plus each accepted deviation.
+
+## 8. Code values that still deviate from the baseline (defects to fix)
+
+The code on `feature/avalonia-ui` still has the withdrawn values. Each item below is a defect to fix, not a decision. Paths are relative to `source/BCU.Avalonia/` unless they start with `source/`.
+
+| # | File and line | Current value | Baseline value |
+|---|---|---|---|
+| 1 | `Themes/Fluent2/Metrics.axaml:6` | Comment: "Owner values that differ from Fluent 2: ControlHeight 36 ... ControlCornerRadius 6" | Comment: baseline values |
+| 2 | `Themes/Fluent2/Metrics.axaml:36` | `ControlCornerRadius` 6 | 4 |
+| 3 | `Themes/Fluent2/Metrics.axaml:41` | `ChipCornerRadius` 18 | 16 (half of the control height 32) |
+| 4 | `Themes/Fluent2/Metrics.axaml:44` | `CheckBoxMinHeight` 36 | 32 |
+| 5 | `Themes/Fluent2/Metrics.axaml:48` | `ControlHeight` 36 | 32 |
+| 6 | `Themes/Fluent2/Metrics.axaml:50` | `MenuItemHeight` 36 | 32 (`MenuFlyoutThemeMinHeight`) |
+| 7 | `Themes/Fluent2/Metrics.axaml:63` | `RowGap` 0,2 (4 between rows) | 0 (no space between rows) |
+| 8 | `Themes/Fluent2/Metrics.axaml` | No `Thickness` resources for view margins (`PadSM`, `MarginTopSM`, ...) | Add the `Thickness` resources listed in `doc/design/skill/build-recipe.md`, section Metrics |
+| 9 | `Themes/Fluent2/Palette.axaml:36-38` (light) | Accent fill `#0078D4`, `#E60078D4`, `#006CBE` (PR 190 changed the pressed fill from `#CC0078D4` to `#006CBE`) | `SystemAccentColorDark1`, the same at 90%, the same at 80% |
+| 10 | `Themes/Fluent2/Palette.axaml:40` (light) | `AccentStrokeColorOnSelectionBrush` `#0078D4` | `SystemAccentColorDark1` |
+| 11 | `Themes/Fluent2/Palette.axaml:60` (light) | `SystemFillColorAttentionBrush` `#0078D4` | `SystemAccentColor` |
+| 12 | `Themes/Fluent2/Palette.axaml:90` (light) | Focused text box bottom edge `#0078D4` | `SystemAccentColorDark1` |
+| 13 | `Themes/Fluent2/Palette.axaml:125-127` (dark) | Accent fill `#0078D4`, `#E60078D4`, `#CC0078D4` | `SystemAccentColorLight2`, the same at 90%, the same at 80% |
+| 14 | `Themes/Fluent2/Palette.axaml:129` (dark) | `AccentStrokeColorOnSelectionBrush` `#0078D4` | `SystemAccentColorLight2` |
+| 15 | `Themes/Fluent2/Palette.axaml:105-106` (dark) | Text on accent `#FFFFFF`, `#FFFFFF` (PR 190 changed the secondary from `#B3FFFFFF` to `#FFFFFF`) | `#000000`, `#80000000` (WinUI 3 dark) |
+| 16 | `Themes/Fluent2/Palette.axaml:178` (dark) | Focused text box bottom edge `#0078D4` | `SystemAccentColorLight2` |
+| 17 | `App.axaml:21` | Comment: "The accent color is fixed in Palette.axaml." | Comment: the accent is the system accent |
+| 18 | `Themes/Fluent2/Controls/ListBox.axaml:31-49` | Selected row: accent outline on all four sides | Selected row: fill and the accent selection indicator on the left edge |
+| 19 | `Themes/Fluent2/Controls/ComboBox.axaml:102-115` | Selected item: accent outline on all sides | Selected item: fill and the accent selection indicator on the left edge |
+| 20 | `Themes/Fluent2/Controls/Surfaces.axaml:34-37` and `58-61` | `Border.row.selected` and `Border.row.static.selected`: accent outline | Fill and the accent selection indicator on the left edge |
+| 21 | `Themes/Fluent2/Controls/Surfaces.axaml:5-9` | `Border.bar`: outline on all sides | No outline of its own (stock Windows 11 command bar) |
+| 22 | `Themes/Fluent2/Controls/ToggleButton.axaml:66-68` | Chip focus outline radii 21 and 19 (chip radius 18) | 19 and 17 (chip radius 16) |
+| 23 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:148` | Test name `Corner_radius_is_6_for_a_control_and_8_for_an_overlay` | Name with 4 |
+| 24 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:152` | Asserts `ControlCornerRadius` "6" | "4" |
+| 25 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:180` | Asserts `ControlHeight` 36 | 32 |
+| 26 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:272-275` | Test `Accent_color_is_fixed_in_both_themes` asserts `#0078D4` | Assert that the accent brushes follow the system accent |
+| 27 | `source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:500` | Asserts `row.CornerRadius.TopLeft` 6 | 4 |
+| 28 | `Themes/Fluent2/Palette.axaml:17` (light) | `TextOnAccentFillColorSecondaryBrush` `#FFFFFF` (PR 190) | `#B3FFFFFF` (WinUI 3 light) |
+| 29 | `source/BCU.Avalonia.Tests/DesignTokenTests.cs:256-269` | Test `Accent_pressed_state_has_the_contrast_of_text_and_fill` requires the PR 190 pressed colors (O-32) | Assert the stock pressed accent: accent at 80%, and secondary text `#B3FFFFFF` in light and `#80000000` in dark |
+
+`source/BCU.Avalonia.Tests/MainWindowActionsHeadlessTests.cs:501` ("no strip on the left") checks only that the left and right borders are equal. Review it when item 18 to 20 are fixed, because the stock selection indicator is on the left edge.

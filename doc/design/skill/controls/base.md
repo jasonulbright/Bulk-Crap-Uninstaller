@@ -17,8 +17,8 @@ Focus outline: two nested borders in the adorner layer. Both lines are outside t
 |---|---|
 | Focus outline | 2 outer + 1 inner |
 | Position | `SystemControlFocusVisualMargin` = -3. Outer line: 3 px to 1 px outside the control. Inner line: 1 px to 0 px outside the control. Nothing is drawn inside the control. |
-| Radius of the focus outline | 9 outer, 7 inner: the radius of the control (6) plus 3 and plus 1 |
-| Other radii | Chip (radius 18): 21 and 19. Switch track (radius 10): 13 and 11. Each has its own `FocusAdorner`. |
+| Radius of the focus outline | 9 outer, 7 inner: the radius of the control (4) plus 3 and plus 1 |
+| Other radii | Chip (radius 16): 19 and 17. Switch track (radius 10): 13 and 11. Each has its own `FocusAdorner`. |
 | Text classes | see SKILL.md, section 5, "Type" |
 
 ## Tokens per state

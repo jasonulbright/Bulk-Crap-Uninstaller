@@ -29,18 +29,18 @@ Badge: a pill with a text. Info bar: an icon, a title (`bodyStrong`), a message,
 
 | Property | Value |
 |---|---|
-| Bar | height 48 (command bar) or 32 (status bar), radius 6, padding 8,0 |
+| Bar | height 48 (command bar) or 32 (status bar), radius 4, padding 8,0 |
 | Card | radius 8, padding 16 |
-| Card in a card | radius 6, padding 12 |
-| Row | minimum height 40, radius 6, padding 12,0, space 4 |
-| Static row | minimum height 40, radius 6, padding 12,8, space 4 |
+| Card in a card | radius 4, padding 12 |
+| Row | minimum height 40, radius 4, padding 12,0, no space between rows |
+| Static row | minimum height 40, radius 4, padding 12,8 |
 | Group header | height 24, text 12, regular weight |
 | Dialog | width 320 to 548, radius 8, padding 24 (set it on the content), shadow `ShadowDialog` |
 | Dialog title to body | 12 |
 | Dialog body to buttons | 24 |
 | Dialog buttons | space 8, each 96 wide or more |
 | Badge | height 20, radius 10, padding 8,0, text 12 |
-| Info bar | minimum height 48, radius 6, padding 16,0, icon 16, space 12 between icon and text |
+| Info bar | minimum height 48, radius 4, padding 16,0, icon 16, space 12 between icon and text |
 | Divider | 1; vertical: 1 x 20 |
 
 ## Tokens per state
@@ -111,18 +111,18 @@ Avalonia has no `ContentDialog`, `InfoBar`, `InfoBadge`, `CommandBar` or card co
       <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" AutomationProperties.Name="Commands">
         <Button Classes="subtle" Content="Refresh" />
         <Button Classes="subtle" Content="Export" />
-        <Rectangle Classes="divider vertical" Margin="4,0" />
+        <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" />
         <Button Classes="subtle" Content="Properties" />
       </StackPanel>
     </Border>
-    <Border Classes="infoBar caution" DockPanel.Dock="Top" Margin="0,8,0,0">
+    <Border Classes="infoBar caution" DockPanel.Dock="Top" Margin="{DynamicResource MarginTopSM}">
       <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
         <TextBlock Classes="icon caution" Text="&#xE7BA;" AutomationProperties.AccessibilityView="Raw" />
         <TextBlock Classes="bodyStrong" Text="Restart necessary" />
         <TextBlock Text="2 applications need a restart." AutomationProperties.LiveSetting="Polite" />
       </StackPanel>
     </Border>
-    <Border Classes="card" Margin="0,8,0,0">
+    <Border Classes="card" Margin="{DynamicResource MarginTopSM}">
       <StackPanel>
         <TextBlock Classes="groupHeader" Text="N" />
         <Border Classes="row selected">
@@ -138,10 +138,10 @@ Avalonia has no `ContentDialog`, `InfoBar`, `InfoBadge`, `CommandBar` or card co
   <!-- The dialog layer. Show it with IsVisible. It is over the content and takes all pointer input. -->
   <Border Classes="smoke" />
   <Border Classes="dialog" KeyboardNavigation.TabNavigation="Cycle">
-    <StackPanel Margin="24" AutomationProperties.Name="Uninstall 3 applications?">
+    <StackPanel Margin="{DynamicResource PadXL}" AutomationProperties.Name="Uninstall 3 applications?">
       <TextBlock Classes="subtitle" Text="Uninstall 3 applications?" />
-      <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="The applications are removed from this computer." />
-      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,24,0,0" HorizontalAlignment="Right">
+      <TextBlock Margin="{DynamicResource MarginTopMD}" TextWrapping="Wrap" Text="The applications are removed from this computer." />
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="{DynamicResource MarginTopXL}" HorizontalAlignment="Right">
         <Button Classes="accent" Content="Uninstall" MinWidth="96" IsDefault="True" />
         <Button Content="Cancel" MinWidth="96" IsCancel="True" />
       </StackPanel>
@@ -152,7 +152,7 @@ Avalonia has no `ContentDialog`, `InfoBar`, `InfoBadge`, `CommandBar` or card co
 
 While the dialog layer shows, set `IsEnabled="False"` on the content below it (the `DockPanel` in the example), so that Tab and access keys cannot reach it. Set it back when the dialog closes, and give the focus back to the control that opened the dialog.
 For a destructive action, move the first focus to Cancel.
-A card in a card: give the inner card the classes `card inner`. It has radius 6, padding 12 and the fill `CardBackgroundFillColorSecondary`.
+A card in a card: give the inner card the classes `card inner`. It has radius 4, padding 12 and the fill `CardBackgroundFillColorSecondary`.
 A row that only shows information (a result, a plan) has the classes `row static`: it does not change with the pointer over it.
 
 ## Style file
@@ -240,7 +240,7 @@ A row that only shows information (a result, a plan) has the classes `row static
     <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
     <Setter Property="Padding" Value="16" />
   </Style>
-  <!-- A card in a card: radius 6 and the secondary card fill. -->
+  <!-- A card in a card: radius 4 and the secondary card fill. -->
   <Style Selector="Border.card.inner">
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />

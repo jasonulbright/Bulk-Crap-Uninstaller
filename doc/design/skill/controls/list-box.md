@@ -9,7 +9,7 @@ For a table, give each row a `Grid` with fixed column widths and put a header ro
 
 ## Anatomy
 
-A row is a closed round rectangle. A row has no fill and no outline at rest. Pointer over: a fill. Selected: a fill and an accent outline of 1 on all four sides. Rows have a space of 4 between them.
+A row is a round rectangle of radius 4. A row has no fill at rest. Pointer over: a fill. Selected: a fill and the accent selection indicator on the left edge. Rows have no space between them.
 `ListBoxItem` has one template part, `PART_ContentPresenter`.
 
 ## Sizes
@@ -108,8 +108,8 @@ Limit: Ctrl+A in a list with `SelectionMode="Multiple"` selects each item, also 
 Secondary text in a row has the classes `caption secondary` and no `Foreground` of its own. The row styles give it the color for each state.
 
 Give a row `HorizontalContentAlignment="Stretch"` when its content has columns. Keep the default `VirtualizingStackPanel` for a long list.
-Windows 11 shows an accent bar on the left edge of a selected row. The owner rule replaces it with the outline (see open-points.md, O-01).
-Windows 11 puts no space between rows (the space is inside the row). This skill puts 4 between rows so that each row is a separate rectangle.
+A selected row shows the stock Windows 11 selection indicator: an accent bar on its left edge (see open-points.md, O-01).
+Windows 11 puts no space between rows (the space is inside the row). The baseline keeps that: no space between rows.
 
 ## Style file
 
@@ -123,7 +123,7 @@ Windows 11 puts no space between rows (the space is inside the row). This skill 
     <Setter Property="Padding" Value="4,2" />
   </Style>
 
-  <!-- A row is a closed round rectangle: fill on pointer over, fill and accent outline on all sides when selected. -->
+  <!-- A row is a round rectangle: fill on pointer over; fill and the accent selection indicator on the left edge when selected. -->
   <Style Selector="ListBoxItem">
     <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
     <Setter Property="Padding" Value="12,0" />

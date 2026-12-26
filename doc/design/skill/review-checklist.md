@@ -16,7 +16,7 @@ Run these as text searches on the `.axaml` files of the view. Each hit is a find
 | A3 | `DynamicResource` for each brush, not `StaticResource` | `StaticResource [A-Za-z]*Brush` |
 | A4 | No transition and no animation in a view or a control file | `Transition`, `Animation` outside `Motion.axaml` |
 | A5 | No line on one side | `BorderThickness="` with values that are not equal on four sides (allowed: the content of an open expander, a text input with the focus) |
-| A6 | No left-edge strip | A `Border` or `Rectangle` with a width of 2 to 4 in the first column of a row; `BorderThickness="[1-9][0-9]*,0,0,0"` |
+| A6 | Selected item uses the stock selection indicator | The selected list row, navigation item or combo box item has the fill and the accent pill on its left edge. A decorative left-edge color strip is not the baseline. The earlier "no left-edge strips" item is Q-1 in the post-baseline feedback queue, not a baseline rule. |
 | A7 | The label of a control has the class `label` and no `TextWrapping="Wrap"` | `TextWrapping` near `ToggleSwitch`, `ComboBox`, `CheckBox` rows |
 | A8 | Each label that can be cut has an ellipsis and a tooltip | `TextTrimming="CharacterEllipsis"` with `ToolTip.Tip` |
 | A9 | Each control with no text content has an automation name | `ToggleSwitch`, `ComboBox`, `TextBox`, `Slider`, `ProgressBar`, `Button` with an icon: `AutomationProperties.Name` or `LabeledBy` |
@@ -44,10 +44,10 @@ For each control type in the view, open its card and check these points. "Measur
 | B8 | Keys | Each key of the card does what the card says |
 | B9 | Automation | Control type and pattern of the card; the name is correct and is not empty (check with Accessibility Insights or `inspect.exe`, or read the automation peer in a headless test) |
 | B10 | High contrast | Text and fill are a pair (`WindowText` on `Window`, `ButtonText` on `ButtonFace`, `HighlightText` on `Highlight`, `GrayText` for disabled); each surface and control has a visible outline |
-| B11 | 150% | No cut text, no blurred outline, the same layout as at 100% |
+| B11 | 125%, 150% and 200% | No cut text, no blurred outline, the same layout as at 100% |
 | B12 | Contrast | Text 4.5:1 or more; the outline of an input, a switch, a check box and a selected item 3:1 or more |
 | B13 | Target | 24 x 24 or more |
-| B14 | Owner rules | Closed round rectangle; no left strip; no state by color alone |
+| B14 | Baseline | Stock Fluent 2 / Windows 11 values (SKILL.md, section 4); no state by color alone |
 
 ## C. Per-view checks
 
@@ -121,29 +121,29 @@ Rules for the state sheet:
 - For high contrast, call `Fluent2HighContrast.Activate(app, palette)` with a fixed test palette. Use one dark and one light test palette, and run both in one test (dark, then light) to prove that the change reaches the controls while the window is open. Do not read the palette of the test machine.
 - Compare the measured values with the card. A value that is not in the card is a finding.
 
-Reference values of this skill for the light theme (measured with the files of this skill):
+Reference values of this skill for the light theme with the default Windows accent (measured with the files of this skill):
 
 | Control and state | Part | Size | Fill | Outline |
 |---|---|---|---|---|
-| Button, rest | `PART_ContentPresenter` | height 36, radius 6 | `#B3FFFFFF` | gradient `#29000000` to `#0F000000` |
+| Button, rest | `PART_ContentPresenter` | height 32, radius 4 | `#B3FFFFFF` | gradient `#29000000` to `#0F000000` |
 | Button, disabled | `PART_ContentPresenter` | | `#4DF9F9F9` | `#0F000000`; text `#5C000000` |
-| Button subtle, rest | `PART_ContentPresenter` | height 36 | transparent | transparent |
+| Button subtle, rest | `PART_ContentPresenter` | height 32 | transparent | transparent |
 | ToggleSwitch off, rest | `OuterBorder` | 40 x 20, radius 10 | `#06000000` | `#72000000`, 1 |
 | ToggleSwitch off, rest | `SwitchKnobOff` | 12 x 12 | `#9E000000` | |
 | ToggleSwitch off, pointer over | `SwitchKnobOff` | 14 x 14 | `#9E000000` | |
 | ToggleSwitch off, pressed | `SwitchKnobOff` | 17 x 14 | `#9E000000` | |
 | ToggleSwitch off, disabled | `OuterBorder` | 40 x 20 | transparent | `#37000000` |
-| ToggleSwitch on, rest | `SwitchKnobBounds` | 40 x 20 | `#0078D4` | `#0078D4` |
+| ToggleSwitch on, rest | `SwitchKnobBounds` | 40 x 20 | system accent | system accent |
 | ToggleSwitch on, rest | `SwitchKnobOn` | 12 x 12 | white | |
-| ComboBox, rest | `Background` | height 36, radius 6 | `#B3FFFFFF` | gradient `#29000000` to `#0F000000` |
+| ComboBox, rest | `Background` | height 32, radius 4 | `#B3FFFFFF` | gradient `#29000000` to `#0F000000` |
 | ComboBox, disabled | `Background` | | `#4DF9F9F9` | `#0F000000` |
 | ComboBox, keyboard focus | `HighlightBackground` | the size of the control | transparent | `#E4000000`, 2 |
 | ComboBox, open | `PopupBorder` | radius 8 | `#F9F9F9` | `#0F000000`, 1 |
-| ComboBoxItem, selected | `PART_ContentPresenter` | height 36, radius 6 | `#09000000` | `#0078D4`, 1 |
+| ComboBoxItem, selected | `PART_ContentPresenter` | height 32, radius 4 | `#09000000` | system accent, 1 |
 | CheckBox, rest | `NormalRectangle` | 20 x 20, radius 4 | `#06000000` | `#72000000` |
-| TextBox, rest | `PART_BorderElement` | height 36, radius 6 | `#B3FFFFFF` | gradient `#72000000` to `#0F000000` |
-| TextBox, focus | `PART_BorderElement` | outline 1,1,1,2 | white | bottom `#0078D4` |
-| ListBoxItem, selected | `PART_ContentPresenter` | height 40, radius 6 | `#09000000` | `#0078D4`, 1 |
+| TextBox, rest | `PART_BorderElement` | height 32, radius 4 | `#B3FFFFFF` | gradient `#72000000` to `#0F000000` |
+| TextBox, focus | `PART_BorderElement` | outline 1,1,1,2 | white | bottom system accent |
+| ListBoxItem, selected | `PART_ContentPresenter` | height 40, radius 4 | `#09000000` | system accent, 1 |
 
 ## E. Screenshot protocol
 
@@ -152,7 +152,7 @@ Take images only after sections A to D pass. Each run of the protocol uses the s
 | Subject | Fixed value |
 |---|---|
 | Window sizes | 1440 x 900 (default) and 1040 x 560 (minimum) |
-| Scale | 100% and 150% (`LayoutTransformControl` with a scale of 1.5 around the root, window 1.5 times as large) |
+| Scale | 100%, 125%, 150% and 200% (`LayoutTransformControl` with the scale around the root, window scaled by the same factor), and high contrast |
 | Themes | Light, dark, high contrast dark (test palette "Aquatic"), high contrast light (test palette "Desert") |
 | Data | The demo data set of the application, the same rows in the same order. No data from the test machine. |
 | Material | Solid background. Mica needs the desktop and is not in a headless capture. |
@@ -172,13 +172,13 @@ Test palettes (a fixed set, so that a capture does not depend on the machine):
 
 What to look for in an image, in this sequence:
 1. Outlines: each control and each surface has a closed outline or fill; no line on one side; no heavy dark outline.
-2. Rows: round rectangles with a space between them; the selected row has the accent outline on four sides.
+2. Rows: round rectangles with no space between them; the selected row has the accent selection indicator on the left edge.
 3. Switches: grey outline and grey knob when off, accent fill and white knob when on, all in one column.
 4. Text: no label on two lines; no cut text; no text below 12.
 5. Disabled controls: light fill, outline still there, grey text.
 6. Focus: a round outline outside the control.
 7. High contrast: no grey fill from the light or dark theme; each surface has an outline.
-8. 150%: the same layout; sharp outlines.
+8. 125%, 150% and 200%: the same layout; sharp outlines.
 
 Then compare each image with the image of the same name from the run before the change. Report each difference that the task did not ask for.
 

@@ -1,6 +1,6 @@
 ---
 name: fluent2-desktop-avalonia
-description: Build and audit a Windows desktop user interface in Avalonia 11 at the quality of Fluent 2 and Windows 11. Use it for each change to a view, a style or a theme file of an Avalonia application, and for each visual review of one.
+description: Avalonia implementation layer of the frontend-design skill. Build and audit a Windows desktop user interface in Avalonia 11 on the stock Fluent 2 / Windows 11 baseline. Use it with frontend-design for each change to a view, a style or a theme file of an Avalonia application, and for each visual review of one. Use it for each change to a view, a style or a theme file of an Avalonia application, and for each visual review of one.
 ---
 
 # Fluent 2 desktop skill for Avalonia
@@ -43,44 +43,54 @@ Do these steps in this sequence.
 3. Select the layout pattern (section 6). Set the sizes of the regions from the pattern before you place controls.
 4. Place the controls. Use the classes of the cards (`accent`, `subtle`, `chip`, `bar`, `card`, `badge`, `label`). Do not set a color, a radius, a height or a font size on a control in a view. The size of a region (the height of a bar, the width of a pane, the size of the window) is set on the `Border` of the region or on the `Window`, with the keys of section 6.
 5. Give each control its automation name and each list its keyboard path (section 8).
-6. Run the review checklist. Capture the states that the protocol lists, in light, dark and high contrast, at 100% and 150%.
+6. Run the review checklist. Capture the states that the protocol lists, in light, dark and high contrast, at 100%, 125%, 150% and 200%.
 7. Compare each capture with the card. Correct the view. Capture again.
 
 Do not guess a value. If a card and the token map do not give a value, look in [open-points.md](open-points.md). If it is not there, add an open point with a decision and a reason in the same change.
 
-## 4. Owner rules
+## 4. Baseline: stock Fluent 2
 
-These rules are fixed. They come before Fluent 2 where the two disagree.
+Stock Fluent 2 (Windows 11) is the **baseline** of this skill. It is the starting point of every value. It is not the final word.
 
-1. A row and a bar are closed round rectangles: an outline or a fill on all four sides. Not a line on one side.
-2. No color strip on the left edge of a row, an item or a pane. This includes the selection indicator.
-3. A group header is slim (24 high) and shows one letter. It shows no count.
-4. A certificate state shows as a text badge. Color alone never gives a state.
-5. Corner radius of a control: 6.
-6. Height of a control: 36.
-7. Smallest text: 12.
-8. The accent color is fixed: `#0078D4`. It does not follow the accent color of the user.
+Owner, 2026-12-26: "Stock fluent is what I'm trying to achieve. That was the point of the skill."
+Owner, 2026-12-26: "Stock is a baseline not the final word and I never had a proper baseline."
 
-### Differences from Fluent 2 and Windows 11
+Rules:
 
-| Subject | Fluent 2 and Windows 11 | This skill | Reason |
+1. Every value starts at stock Fluent 2 / Windows 11: control corner radius 4, overlay corner radius 8, standard control height 32, the accent color of Windows (the system accent; no fixed hex value), and text on the accent as WinUI 3 has it (white in light, black in dark).
+2. A later change is allowed only as a deliberate deviation from the baseline. A deviation cites a dated, quoted owner instruction and is listed in the deviations table of `source/BCU.Avalonia/DESIGN.md`. An "owner rule" with no exact dated quote of the owner stating it as a rule is a defect: withdraw it and return the value to stock.
+3. Feedback that the owner gave before the stock baseline was finished is not a standing rule. Owner, 2026-12-26: "Claude had me give input and accepted tweaks before it completed the UI work. I was not aware until he had already processed my feedback. That lead to the invention of rules about the bcu repo and the mess of unfinished work it left behind."
+4. Finish the stock baseline completely first: apply it to every view and meet the test bar. Ask the owner for feedback only after that. The owner may ask to see work in progress and comment on it. That feedback is not applied during the baseline. Write it down word for word, with the date, in the "Post-baseline feedback queue" of `source/BCU.Avalonia/DESIGN.md`, and keep building stock Fluent 2. Review the queue only after the baseline is finished. Owner, 2026-12-26: "If I ask him to see a work in progress and leave feedback. That feedback does not jump the queue and just be re evaluated post baseline". A remark made in passing never becomes a rule.
+5. Review of the queue: the default is to accept each item as a dated deviation. An agent must not drop or reject an item because it deviates from the baseline or from stock Fluent 2, or for any similar reason: every piece of feedback is a deviation by definition. Owner, 2026-12-26: "He cannot use the reason deviation from baseline. He will." The only valid reasons to drop an item are: it cannot be built in Avalonia (with evidence); it fails accessibility, contrast or high-contrast checks (with the measured result); it directly conflicts with another accepted item; or the owner later withdrew it in writing. Any other drop is a defect.
+6. Finish or explicitly close out unfinished UI work. Do not leave half-applied changes.
+
+The earlier "Owner rules" 5, 6 and 8 of this skill (control radius 6, control height 36, fixed accent `#0078D4`) had no dated owner quote. They are withdrawn. The earlier "Owner rules" 1 to 4 (enclosed rounded rows and bars, no left-edge strips, slim letter group headers, text badges) are recorded only as an agent paraphrase ("Owner rule for the Avalonia design (W-32)", vault session note of 2026-12-24), with no exact quote of the owner. They are withdrawn as rules. They are in the post-baseline feedback queue of `source/BCU.Avalonia/DESIGN.md` for review after the baseline is finished. Until then the stock Fluent 2 value applies, including the Windows 11 selection indicator (an accent pill on the left edge of a selected item).
+
+### Workflow
+
+The `frontend-design` skill is the workflow for every UI task: read the spec, audit and unify tokens, build, code audit, render and screenshot, inspect, fix, report. This skill is its Avalonia implementation layer: it gives the stock Fluent 2 values and the Avalonia styles that apply them. Invoke `frontend-design` first, then this skill. Where this skill and the baseline disagree, the baseline wins.
+
+### Baseline values and withdrawn departures
+
+| Subject | Stock Fluent 2 / Windows 11 (baseline) | Earlier skill value (withdrawn) | Now |
 |---|---|---|---|
-| Control corner radius | 4 | 6 | Owner rule 5 |
-| Overlay corner radius (dialog, menu, list of a combo box) | 8 | 8 | No difference |
-| Control height | 32 | 36 | Owner rule 6 |
-| Row height | 40 (one line) | 40 | No difference |
-| Smallest text | 12 (Caption) | 12 | No difference. The mockup of the main window used 11; rule 7 forbids it. Body text is 14. See open-points.md, O-02. |
-| Accent color | The accent color of the user, with a lighter color in dark | `#0078D4` in light and dark | Owner rule 8 |
-| Selected item | Fill and an accent bar of 3 x 16 on the left edge | Fill and an accent outline of 1 on all four sides | Owner rule 2 |
-| Selected tab | An accent line below the tab | Fill and an accent outline on all four sides | Owner rules 1 and 2 |
-| Rows of a list | No space between rows; a row has a margin inside | 4 between rows | Owner rule 1: each row is a separate rectangle |
-| Rows of a table | Lines between rows | No lines; each row is a round rectangle | Owner rule 1 |
-| Command bar | No outline; it is part of the window surface | A bar with an outline on all sides | Owner rule 1 |
-| Text input | An outline with a strong bottom edge; an accent bottom edge with the focus | The same. The outline stays closed on all sides. | No difference. The bottom edge is part of a closed outline, so rule 1 holds. |
-| Check box radius | 4 (web: 2) | 4 | A box of 20 with radius 6 looks like a radio button |
-| Switch text | "On" and "Off" next to the switch (Windows); label only (Fluent 2 web) | Label only | See open-points.md, O-03 |
-| Menu and list shadow | Shadow 16 | None | See open-points.md, O-06 |
-| Acrylic on menus | Acrylic | Solid fill | See open-points.md, O-05 |
+| Control corner radius | 4 | 6 | 4 |
+| Overlay corner radius (dialog, menu, list of a combo box) | 8 | 8 | 8 |
+| Control height | 32 | 36 | 32 |
+| Menu and combo box item height | 32 (`MenuFlyoutThemeMinHeight`) | 36 | 32 |
+| Row height | 40 (one line) | 40 | 40 |
+| Smallest text | 12 (Caption); body 14 | 12; body 14 | 12; body 14 |
+| Accent color | The accent color of Windows: `SystemAccentColorDark1` in light, `SystemAccentColorLight2` in dark | `#0078D4` in light and dark | The system accent |
+| Text on the accent | White in light, black in dark | White in light and dark | White in light, black in dark |
+| Selected item | Fill and an accent pill on the left edge | Fill and an accent outline of 1 on all four sides | Stock: fill and accent pill |
+| Selected tab | An accent line below the tab | Fill and an accent outline on all four sides | Stock |
+| Rows of a list | No space between rows; a row has a margin inside | 4 between rows | Stock |
+| Command bar | No outline; it is part of the window surface | A bar with an outline on all sides | Stock |
+| Text input | An outline with a strong bottom edge; an accent bottom edge with the focus | The same | Stock |
+| Check box radius | 4 | 4 | 4 |
+| Switch text | "On" and "Off" next to the switch (Windows); label only (Fluent 2 web) | Label only | See open-points.md, O-03 (Avalonia platform point, not a design departure) |
+| Menu and list shadow | Shadow 16 | None | See open-points.md, O-06 (Avalonia platform limit) |
+| Acrylic on menus | Acrylic | Solid fill | See open-points.md, O-05 (Avalonia platform limit) |
 
 ## 5. Foundations
 
@@ -129,7 +139,7 @@ Source: [Typography in Windows](https://learn.microsoft.com/windows/apps/design/
 
 ### Spacing
 
-Each distance is a multiple of 4. The keys `SpaceXS` 4, `SpaceSM` 8, `SpaceMD` 12, `SpaceLG` 16, `SpaceXL` 24 are numbers (`x:Double`): use them for `Spacing`, `ColumnSpacing` and `RowSpacing`. `Margin` and `Padding` are of the type `Thickness` and cannot take these keys: write the numbers there, from the same set (4, 8, 12, 16, 24).
+Each distance is a multiple of 4. The keys `SpaceXS` 4, `SpaceSM` 8, `SpaceMD` 12, `SpaceLG` 16, `SpaceXL` 24 are numbers (`x:Double`): use them for `Spacing`, `ColumnSpacing` and `RowSpacing`. `Margin` and `Padding` are of the type `Thickness` and cannot take these number keys. Use the `Thickness` resources of `Metrics.axaml` instead: `PadXS` (4), `PadSM` (8), `PadMD` (12), `PadLG` (16), `PadXL` (24), `PadHorizontalXS` (4,0), `PadBottomXS` (0,0,0,4), `PadTopLGSM` (0,12,0,4), `MarginTopSM` (0,8,0,0), `MarginRegionLeft` (0,8,8,0), `MarginScrollEdge` (0,0,-12,0) and `PadRightMD` (0,0,12,0). Do not write a number in a `Margin` or a `Padding` of a view.
 
 | Between | Distance | Source |
 |---|---|---|
@@ -205,8 +215,8 @@ The bar is one tab stop when it has more than five buttons: set `KeyboardNavigat
 ### Navigation pane and filter pane (left)
 
 Width 256 (`Width="{DynamicResource PaneWidth}"`; the range is 240 to 320). A `Border.card` (padding 16, from the class) with its own vertical `ScrollViewer`.
-The scroll bar is on top of the right edge of the content. Give the `ScrollViewer` the margin `0,0,-12,0` and its content the margin `0,0,12,0`: the bar is then in the padding of the card and does not cover the switches (see [controls/scroll-bar.md](controls/scroll-bar.md)).
-Content from the top: an optional pane title (`bodyLarge`), a search box (if the pane filters), then groups. A group has a `bodyStrong` title and setting rows of height 36 (`ControlHeight`: a setting row holds a control and is not a list row) with a space of 4. Two groups have a space of 16 between them.
+The scroll bar is on top of the right edge of the content. Give the `ScrollViewer` the margin `{DynamicResource MarginScrollEdge}` and its content the margin `{DynamicResource PadRightMD}`: the bar is then in the padding of the card and does not cover the switches (see [controls/scroll-bar.md](controls/scroll-bar.md)).
+Content from the top: an optional pane title (`bodyLarge`), a search box (if the pane filters), then groups. A group has a `bodyStrong` title and setting rows of height 32 (`ControlHeight`: a setting row holds a control and is not a list row) with a space of 4. Two groups have a space of 16 between them.
 
 A row that holds a switch is a `Grid ColumnDefinitions="*,Auto"` with `ColumnSpacing="12"` and `Height="{DynamicResource ControlHeight}"`: the label (`TextBlock.label`) on the left, the switch on the right.
 - The label has one line, an ellipsis (from the class `label`) and a tooltip with the same text. The tooltip has a function only when the label is cut.
@@ -216,7 +226,7 @@ A row that holds a switch is a `Grid ColumnDefinitions="*,Auto"` with `ColumnSpa
 
 A combo box or a text box in the pane has its label above it (space 8) and takes the full width of the pane (`HorizontalAlignment="Stretch"`). All combo boxes of the pane then have the same width.
 
-A navigation pane (pages) is a `ListBox` with rows of 40 (`RowHeight`): icon 16, text, optional badge. The selected page has the selected row style. No accent bar on the left.
+A navigation pane (pages) is a `ListBox` with rows of 40 (`RowHeight`): icon 16, text, optional badge. The selected page has the selected row style: the stock Windows 11 selection indicator, an accent pill on the left edge.
 
 ### List and detail
 
@@ -230,7 +240,7 @@ A table is a `ListBox` in which each row has a `Grid` with fixed column widths. 
 Do not draw lines between rows or columns. Right-align numbers. Put the unit in the header when all rows have the same unit.
 
 Group headers are `TextBlock.groupHeader`: 24 high, one letter, regular weight, no count. A group header in a `ListBox` is a `ListBoxItem` with the class `header`: it takes no focus, no pointer input and no selection (see [controls/list-box.md](controls/list-box.md)).
-Rows are 40 high (`RowHeight`). Controls and the setting rows of a pane are 36 high (`ControlHeight`). Bars are 48 (command bar) and 32 (status bar).
+Rows are 40 high (`RowHeight`). Controls and the setting rows of a pane are 32 high (`ControlHeight`). Bars are 48 (command bar) and 32 (status bar).
 
 ### Status bar
 
@@ -269,7 +279,7 @@ The block is the content of a `Window` that has `Width="1440" Height="900" MinWi
 
 ```xml
 <!-- snippet -->
-<DockPanel Margin="8">
+<DockPanel Margin="{DynamicResource PadSM}">
   <Border Classes="bar" DockPanel.Dock="Top" Height="{DynamicResource CommandBarHeight}">
     <DockPanel AutomationProperties.Name="Commands">
       <Button Classes="accent" DockPanel.Dock="Right" VerticalAlignment="Center" Content="_Uninstall" />
@@ -281,7 +291,7 @@ The block is the content of a `Window` that has `Width="1440" Height="900" MinWi
           </StackPanel>
         </Button>
         <Button Classes="subtle" Content="_Export list" />
-        <Rectangle Classes="divider vertical" Margin="4,0" />
+        <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" />
         <Button Classes="subtle icon" AutomationProperties.Name="More options" ToolTip.Tip="More options">
           <TextBlock Classes="icon" Text="&#xE712;" />
         </Button>
@@ -289,15 +299,15 @@ The block is the content of a `Window` that has `Width="1440" Height="900" MinWi
     </DockPanel>
   </Border>
 
-  <Border Classes="bar" DockPanel.Dock="Bottom" Height="{DynamicResource StatusBarHeight}" Margin="0,8,0,0">
+  <Border Classes="bar" DockPanel.Dock="Bottom" Height="{DynamicResource StatusBarHeight}" Margin="{DynamicResource MarginTopSM}">
     <TextBlock Classes="caption" VerticalAlignment="Center" Text="214 applications, 1 selected"
                AutomationProperties.LiveSetting="Polite" />
   </Border>
 
-  <Border Classes="card" DockPanel.Dock="Left" Width="{DynamicResource PaneWidth}" Margin="0,8,8,0">
+  <Border Classes="card" DockPanel.Dock="Left" Width="{DynamicResource PaneWidth}" Margin="{DynamicResource MarginRegionLeft}">
     <ScrollViewer>
       <StackPanel Spacing="{DynamicResource SpaceXS}">
-        <TextBlock Classes="bodyStrong" Text="Filters" Margin="0,0,0,4" />
+        <TextBlock Classes="bodyStrong" Text="Filters" Margin="{DynamicResource PadBottomXS}" />
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" Height="{DynamicResource ControlHeight}">
           <TextBlock x:Name="SystemLabel" Classes="label" Text="Show system components" ToolTip.Tip="Show system components" />
           <ToggleSwitch Grid.Column="1" AutomationProperties.LabeledBy="{Binding #SystemLabel}" />
@@ -311,8 +321,8 @@ The block is the content of a `Window` that has `Width="1440" Height="900" MinWi
           <ToggleSwitch Grid.Column="1" AutomationProperties.LabeledBy="{Binding #UpdatesLabel}" />
         </Grid>
 
-        <TextBlock Classes="bodyStrong" Text="View" Margin="0,12,0,4" />
-        <TextBlock x:Name="SortLabel" Classes="label" Text="Sort by" Margin="0,0,0,4" />
+        <TextBlock Classes="bodyStrong" Text="View" Margin="{DynamicResource PadTopLGSM}" />
+        <TextBlock x:Name="SortLabel" Classes="label" Text="Sort by" Margin="{DynamicResource PadBottomXS}" />
         <ComboBox SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.LabeledBy="{Binding #SortLabel}">
           <ComboBoxItem Content="Name" />
           <ComboBoxItem Content="Install date" />
@@ -322,7 +332,7 @@ The block is the content of a `Window` that has `Width="1440" Height="900" MinWi
     </ScrollViewer>
   </Border>
 
-  <Border Classes="card" Margin="0,8,0,0" Padding="8">
+  <Border Classes="card" Margin="{DynamicResource MarginTopSM}" Padding="{DynamicResource PadSM}">
     <ListBox SelectedIndex="3" AutomationProperties.Name="Applications">
       <ListBoxItem Classes="header"><TextBlock Classes="groupHeader" Text="7" /></ListBoxItem>
       <ListBoxItem>
@@ -368,7 +378,7 @@ When you write a style for a control that has no card, open its ControlTheme in 
 - Each control has an automation name. A text content is the name. A control with no text content gets `AutomationProperties.Name`, or `AutomationProperties.LabeledBy` when a visible label names it.
 - A state is never color alone. A badge has a text. A chip and a switch report their toggle state.
 - A text that changes without user action (status, progress, error) has `AutomationProperties.LiveSetting`.
-- Each pointer target is 24 x 24 or larger. Standard controls are 36 high.
+- Each pointer target is 24 x 24 or larger. Standard controls are 32 high.
 - Text has a contrast of 4.5:1 or more against its background (3:1 for text of 24 px or more). The outline of an input and the parts that give a state have 3:1 or more.
 
 ```csharp
@@ -425,15 +435,14 @@ Source: [Contrast themes](https://learn.microsoft.com/windows/apps/design/access
 Avalonia is per-monitor DPI aware. All sizes in this skill are device-independent. Rules:
 - Do not use a bitmap for an icon. Use the icon font or a vector `Path`. An application icon in a list is a bitmap from the system: request it at the size times the scale.
 - Keep `UseLayoutRounding` on (the default). An outline of 1 then stays one device pixel wide at 100% and is not between two pixels at 150%.
-- Check each view at 100% and 150%. At 150% a window of 1040 x 560 device-independent pixels needs 1560 x 840 device pixels; the layout does not change, but text that fits by one pixel at 100% can be cut at 150%. Leave 4 of reserve in each text column.
+- Check each view at 100%, 125%, 150% and 200%. At 150% a window of 1040 x 560 device-independent pixels needs 1560 x 840 device pixels; the layout does not change, but text that fits by one pixel at 100% can be cut at 150%. Leave 4 of reserve in each text column.
 
 ## 11. What not to do
 
 - Do not set a hex color, a `CornerRadius`, a `Height` of a control or a `FontSize` in a view. Use a class or a key.
-- Do not give a toolbar button an outline. The bar has the outline.
+- Do not give a toolbar button an outline.
 - Do not show a state with color alone.
-- Do not draw a line on one side of a row, a pane or a header.
-- Do not use an accent strip on a left edge.
+- Do not draw a border on one side of a control where stock Fluent 2 draws a closed outline.
 - Do not let a control label go to a second line.
 - Do not use more than one accent button in a window or a dialog.
 - Do not use the classes or tokens of the web skill (`rem`, breakpoints, CSS variables). They do not exist here.

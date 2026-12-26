@@ -16,9 +16,9 @@ The style centres the content of each `ToggleButton` (`HorizontalContentAlignmen
 
 | Property | Value |
 |---|---|
-| Height | 36 |
+| Height | 32 |
 | Padding | 12,0 |
-| Corner radius | 6; chip 18 (`ChipCornerRadius`) |
+| Corner radius | 4; chip 16 (`ChipCornerRadius`) |
 | Outline | 1 |
 | Text | 14 |
 | Space between chips | 8 |
@@ -43,7 +43,7 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 ## Focus
 
-The default focus outline (radii 9 and 7). The chip has its own focus outline with the radii of a pill: 21 (outer) and 19 (inner), the chip radius 18 plus 3 and plus 1.
+The default focus outline (radii 9 and 7). The chip has its own focus outline with the radii of a pill: 19 (outer) and 17 (inner), the chip radius 16 plus 3 and plus 1.
 
 ## Motion
 

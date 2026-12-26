@@ -16,14 +16,14 @@ The outline of a standard button is a gradient: in light the bottom edge is stro
 
 | Property | Value |
 |---|---|
-| Height | 36 (`ControlHeight`) |
+| Height | 32 (`ControlHeight`) |
 | Padding | 12,0 (`ControlPadding`) |
 | Corner radius | 6 (`ControlCornerRadius`) |
 | Outline | 1 (`StrokeThin`) |
 | Text | 14 (`FontSizeBody`), Segoe UI Variable Text |
 | Icon | 16 (`IconSize`) |
 | Space between buttons | 8 (`SpaceSM`); in a command bar 4 (`SpaceXS`) |
-| Icon variant | 36 x 36, padding 0 |
+| Icon variant | 32 x 32, padding 0 |
 
 ## Tokens per state
 

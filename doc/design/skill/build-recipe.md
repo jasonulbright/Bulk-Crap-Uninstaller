@@ -127,7 +127,7 @@ Fluent2Backdrop.Apply(this);
 ## 4. Palette.axaml
 
 One `ResourceDictionary` with two theme dictionaries. Each has the same keys. The key of a brush is the token name plus `Brush`.
-The values are the Windows 11 values of WinUI 3 (`Common_themeresources_any.xaml`), with these changes: the accent is `#0078D4` in both themes, and the keys in the table below are added.
+The values are the Windows 11 values of WinUI 3 (`Common_themeresources_any.xaml`), with these changes: the accent tokens follow the system accent, as Windows 11 does, and the keys in the table below are added. The `SystemAccentColor*` resources come from the Avalonia `FluentTheme`, which reads the accent color of Windows.
 
 | Added key | Light and dark | High contrast | Why it exists |
 |---|---|---|---|
@@ -158,7 +158,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="ControlGlyphFillColorActiveBrush" Color="#9E000000" />
       <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#005FB8" />
       <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#B3FFFFFF" />
       <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#B3FFFFFF" />
       <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#80F9F9F9" />
@@ -177,11 +177,11 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#09000000" />
       <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#06000000" />
       <SolidColorBrush x:Key="SubtleFillColorDisabledBrush" Color="#00FFFFFF" />
-      <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#0078D4" />
-      <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#E60078D4" />
-      <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#006CBE" />
+      <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{DynamicResource SystemAccentColorDark1}" />
+      <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="{DynamicResource SystemAccentColorDark1}" Opacity="0.9" />
+      <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="{DynamicResource SystemAccentColorDark1}" Opacity="0.8" />
       <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#37000000" />
-      <SolidColorBrush x:Key="AccentStrokeColorOnSelectionBrush" Color="#0078D4" />
+      <SolidColorBrush x:Key="AccentStrokeColorOnSelectionBrush" Color="{DynamicResource SystemAccentColorDark1}" />
       <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#0F000000" />
       <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#29000000" />
       <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#72000000" />
@@ -201,7 +201,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#80F6F6F6" />
       <SolidColorBrush x:Key="FlyoutSolidBackgroundFillColorBrush" Color="#F9F9F9" />
       <SolidColorBrush x:Key="SmokeFillColorDefaultBrush" Color="#4D000000" />
-      <SolidColorBrush x:Key="SystemFillColorAttentionBrush" Color="#0078D4" />
+      <SolidColorBrush x:Key="SystemFillColorAttentionBrush" Color="{DynamicResource SystemAccentColor}" />
       <SolidColorBrush x:Key="SystemFillColorSuccessBrush" Color="#0F7B0F" />
       <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="#9D5D00" />
       <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="#C42B1C" />
@@ -231,7 +231,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="TextControlElevationBorderFocusedBrush" StartPoint="0,0" EndPoint="0,2" TransformOrigin="50%,50%">
         <LinearGradientBrush.Transform><ScaleTransform ScaleY="-1" /></LinearGradientBrush.Transform>
-        <GradientStop Offset="1" Color="#0078D4" />
+        <GradientStop Offset="1" Color="{DynamicResource SystemAccentColorDark1}" />
         <GradientStop Offset="1" Color="#0F000000" />
       </LinearGradientBrush>
     </ResourceDictionary>
@@ -246,8 +246,8 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="ControlGlyphFillColorDefaultBrush" Color="#C5FFFFFF" />
       <SolidColorBrush x:Key="ControlGlyphFillColorActiveBrush" Color="#C5FFFFFF" />
       <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#60CDFF" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#000000" />
+      <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#80000000" />
       <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#87FFFFFF" />
       <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#0FFFFFFF" />
       <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#15FFFFFF" />
@@ -266,11 +266,11 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#0FFFFFFF" />
       <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#0AFFFFFF" />
       <SolidColorBrush x:Key="SubtleFillColorDisabledBrush" Color="#00FFFFFF" />
-      <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#0078D4" />
-      <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#E60078D4" />
-      <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#CC0078D4" />
+      <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{DynamicResource SystemAccentColorLight2}" />
+      <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="{DynamicResource SystemAccentColorLight2}" Opacity="0.9" />
+      <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="{DynamicResource SystemAccentColorLight2}" Opacity="0.8" />
       <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#28FFFFFF" />
-      <SolidColorBrush x:Key="AccentStrokeColorOnSelectionBrush" Color="#0078D4" />
+      <SolidColorBrush x:Key="AccentStrokeColorOnSelectionBrush" Color="{DynamicResource SystemAccentColorLight2}" />
       <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#12FFFFFF" />
       <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#18FFFFFF" />
       <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#8BFFFFFF" />
@@ -319,7 +319,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="TextControlElevationBorderFocusedBrush" StartPoint="0,0" EndPoint="0,2" TransformOrigin="50%,50%">
         <LinearGradientBrush.Transform><ScaleTransform ScaleY="-1" /></LinearGradientBrush.Transform>
-        <GradientStop Offset="1" Color="#0078D4" />
+        <GradientStop Offset="1" Color="{DynamicResource SystemAccentColorLight2}" />
         <GradientStop Offset="1" Color="#12FFFFFF" />
       </LinearGradientBrush>
     </ResourceDictionary>
@@ -335,7 +335,8 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!--
     Sizes, radius and type. The values are the same in each theme.
-    Owner values that differ from Fluent 2: ControlHeight 36 (Fluent 2: 32) and ControlCornerRadius 6 (Fluent 2: 4).
+    Baseline: stock Fluent 2 / Windows 11. ControlHeight 32 and ControlCornerRadius 4 (SKILL.md, section 4).
+    Thickness resources for Margin and Padding are below the size values.
   -->
 
   <!-- Type. Segoe UI Variable has one family name for each optical size. -->
@@ -364,22 +365,40 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
   <x:Double x:Key="SpaceLG">16</x:Double>
   <x:Double x:Key="SpaceXL">24</x:Double>
 
+  <!-- Thickness resources for Margin and Padding. A view uses these, never a number. -->
+  <Thickness x:Key="PadXS">4</Thickness>
+  <Thickness x:Key="PadSM">8</Thickness>
+  <Thickness x:Key="PadMD">12</Thickness>
+  <Thickness x:Key="PadLG">16</Thickness>
+  <Thickness x:Key="PadXL">24</Thickness>
+  <Thickness x:Key="PadHorizontalXS">4,0</Thickness>
+  <Thickness x:Key="PadHorizontalMD">12,0</Thickness>
+  <Thickness x:Key="PadBottomXS">0,0,0,4</Thickness>
+  <Thickness x:Key="PadRightMD">0,0,12,0</Thickness>
+  <Thickness x:Key="PadTopXS">0,4,0,0</Thickness>
+  <Thickness x:Key="MarginTopSM">0,8,0,0</Thickness>
+  <Thickness x:Key="MarginTopMD">0,12,0,0</Thickness>
+  <Thickness x:Key="MarginTopXL">0,24,0,0</Thickness>
+  <Thickness x:Key="PadTopLGSM">0,12,0,4</Thickness>
+  <Thickness x:Key="MarginRegionLeft">0,8,8,0</Thickness>
+  <Thickness x:Key="MarginScrollEdge">0,0,-12,0</Thickness>
+
   <!-- Radius. The Fluent theme reads ControlCornerRadius and OverlayCornerRadius. -->
-  <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+  <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
   <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
   <CornerRadius x:Key="SmallCornerRadius">4</CornerRadius>
   <CornerRadius x:Key="ToolTipCornerRadius">4</CornerRadius>
   <CornerRadius x:Key="BadgeCornerRadius">10</CornerRadius>
-  <CornerRadius x:Key="ChipCornerRadius">18</CornerRadius>
+  <CornerRadius x:Key="ChipCornerRadius">16</CornerRadius>
 
   <!-- Keys that the Fluent theme reads in its templates. -->
-  <x:Double x:Key="CheckBoxMinHeight">36</x:Double>
+  <x:Double x:Key="CheckBoxMinHeight">32</x:Double>
   <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
   <x:Double x:Key="SliderTrackThemeHeight">4</x:Double>
   <!-- Sizes. -->
-  <x:Double x:Key="ControlHeight">36</x:Double>
+  <x:Double x:Key="ControlHeight">32</x:Double>
   <x:Double x:Key="RowHeight">40</x:Double>
-  <x:Double x:Key="MenuItemHeight">36</x:Double>
+  <x:Double x:Key="MenuItemHeight">32</x:Double>
   <x:Double x:Key="TargetMin">24</x:Double>
   <x:Double x:Key="IconSize">16</x:Double>
   <x:Double x:Key="BadgeHeight">20</x:Double>

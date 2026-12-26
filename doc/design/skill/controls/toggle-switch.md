@@ -21,7 +21,7 @@ Template parts: `OuterBorder` (track, off), `SwitchKnobBounds` (track, on), `Swi
 | Track | 40 x 20, radius 10 |
 | Outline of the track (off) | 1 |
 | Knob | 12 at rest, 14 on pointer over, 17 x 14 when pressed |
-| Height of the control | 36 (`ControlHeight`): the hit area |
+| Height of the control | 32 (`ControlHeight`): the hit area |
 | Space between label and switch | 12 or more (`SpaceMD`) |
 | Space after the track | 0. The template has a column of 12 after the track; the style removes it with a margin of -12. |
 
@@ -74,13 +74,13 @@ Set `AutomationProperties.Name` to the text of the label, or set `AutomationProp
 ## Difference from the Avalonia default
 
 Avalonia default (measured, light): off outline `#99000000` at rest, `#CC000000` on pointer over, black when pressed; knob 10 x 10, black; track fill transparent; on fill `#0078D7`. This is the heavy black switch of Windows 10.
-Target: off outline `#72000000`, knob 12 x 12 `#9E000000`, on fill `#0078D4`.
+Target: off outline `#72000000`, knob 12 x 12 `#9E000000`, on fill: the system accent.
 
 ## Use in a view
 
 ```xml
 <!-- snippet -->
-<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Height="36" Width="232">
+<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Height="{DynamicResource ControlHeight}" Width="232">
   <TextBlock x:Name="SystemLabel" Classes="label" Text="Show system components"
              ToolTip.Tip="Show system components" />
   <ToggleSwitch Grid.Column="1" AutomationProperties.LabeledBy="{Binding #SystemLabel}" />
