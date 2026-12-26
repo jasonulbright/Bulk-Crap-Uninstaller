@@ -42,9 +42,32 @@ namespace BCU.AvaloniaUI.Tests
         [DataRow(5899264L, "5.6 MB")]
         [DataRow(1048576000L, "0.98 GB")]
         [DataRow(4088205312L, "3.81 GB")]
+        // The rounding comes first: a size that rounds up to the next unit shows in that unit
+        [DataRow(1023487L, "999 KB")]
+        [DataRow(1023488L, "1.0 MB")]
+        [DataRow(1023999L, "1.0 MB")]
+        [DataRow(1024000L, "1.0 MB")]
+        [DataRow(1048472000L, "999.9 MB")]
+        [DataRow(1048524800L, "0.98 GB")]
+        [DataRow(1048575999L, "0.98 GB")]
+        [DataRow(1048576001L, "0.98 GB")]
         public void Size_text(long bytes, string expected)
         {
             Assert.AreEqual(expected, DisplayFormat.Size(bytes));
+        }
+
+        [TestMethod]
+        public void The_accessible_name_of_a_row_leaves_out_the_empty_values()
+        {
+            var empty = new ApplicationRowViewModel(TestData.App("Git", publisher: "", version: "", sizeBytes: 0));
+            Assert.AreEqual("Git, " + empty.CertificateText, empty.AccessibleName);
+            Assert.IsFalse(empty.AccessibleName.Contains(Strings.Value_Empty));
+
+            var full = new ApplicationRowViewModel(TestData.App("Git", publisher: "Example", version: "2.1", sizeBytes: 5899264));
+            Assert.AreEqual(string.Join(", ", "Git", full.CertificateText, "Example", "2.1", "5.6 MB"), full.AccessibleName);
+
+            var noVersion = new ApplicationRowViewModel(TestData.App("Git", publisher: "Example", version: " ", sizeBytes: 5899264));
+            Assert.AreEqual(string.Join(", ", "Git", noVersion.CertificateText, "Example", "5.6 MB"), noVersion.AccessibleName);
         }
 
         [TestMethod]

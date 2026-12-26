@@ -11,11 +11,15 @@ namespace BCU.AvaloniaUI.ViewModels
             if (bytes <= 0) return Strings.Value_Empty;
 
             var culture = CultureInfo.CurrentCulture;
+            // The value is rounded to the digits that show before it is compared, so that a size just under the next
+            // unit does not show as "1000 KB" or "1000.0 MB".
             var kb = bytes / 1024d;
-            if (kb < 1000) return string.Format(culture, Strings.Size_KB, System.Math.Max(1, System.Math.Round(kb)).ToString("0", culture));
+            var shownKb = System.Math.Max(1, System.Math.Round(kb, System.MidpointRounding.AwayFromZero));
+            if (shownKb < 1000) return string.Format(culture, Strings.Size_KB, shownKb.ToString("0", culture));
             var mb = kb / 1024d;
-            if (mb < 1000) return string.Format(culture, Strings.Size_MB, mb.ToString("0.0", culture));
-            return string.Format(culture, Strings.Size_GB, (mb / 1024d).ToString("0.00", culture));
+            var shownMb = System.Math.Round(mb, 1, System.MidpointRounding.AwayFromZero);
+            if (shownMb < 1000) return string.Format(culture, Strings.Size_MB, shownMb.ToString("0.0", culture));
+            return string.Format(culture, Strings.Size_GB, System.Math.Round(mb / 1024d, 2, System.MidpointRounding.AwayFromZero).ToString("0.00", culture));
         }
 
         public static string CertificateName(CertificateState state)
