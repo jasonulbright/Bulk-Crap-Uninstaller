@@ -7,8 +7,8 @@ using BCU.AvaloniaUI.Models;
 namespace BCU.AvaloniaUI.Services
 {
     /// <summary>
-    ///     A fixed list of applications for the designer, for tests and for the sample data switch. It reads nothing
-    ///     from the computer.
+    ///     A fixed list of applications for the designer, for tests and for the sample data and demo switches. It
+    ///     reads nothing from the computer.
     /// </summary>
     public sealed class FakeApplicationSource : IApplicationSource
     {
@@ -69,6 +69,109 @@ namespace BCU.AvaloniaUI.Services
                 Sample("Zeta Archive Viewer", "Zeta Works", "0.9", new DateTime(2026, 7, 4), 3 * mb, CertificateState.NoCertificate, "Custom uninstaller", false,
                     @"C:\Tools\Zeta", @"""C:\Tools\Zeta\remove.exe""", string.Empty, "X86")
             };
+        }
+
+        /// <summary>
+        ///     A longer list for a look at the layout: 80 applications with every certificate state, a protected
+        ///     application, system components, tweaks, Store apps, applications with no valid uninstaller, and
+        ///     names, publishers and sizes of every length. The names are made up or generic. Nothing is read
+        ///     from the computer.
+        /// </summary>
+        public static IReadOnlyList<ApplicationInfo> CreateDemoData()
+        {
+            const long mb = 1024 * 1024;
+            string[] names =
+            {
+                "3D Model Viewer", "7-Zip 26.06 (x64)", "@Home Network Tools", "Acorn Audio Editor", "Alder Backup",
+                "Amber Notes", "Aspen Remote Desktop", "Atlas Map Studio", "Basalt Disk Tools", "Beacon Mail",
+                "Birch PDF Reader", "Bluebird Chat", "Calculator", "Cedar Code Editor", "Cinder Screen Recorder",
+                "Clover Password Manager", "Comet Download Manager", "Coral Photo Library", "Delta Database Browser",
+                "Dune File Sync", "Echo Voice Recorder", "Ember Terminal", "Example Media Player",
+                "Example Old Tool", "Falcon FTP Client", "Fern Font Manager", "Flint Build Tools 2026 (x64) - Long Term Servicing Channel with Extended Component Pack",
+                "Garnet Game Launcher", "Git", "Glacier Archive Manager", "Harbor Container Desktop", "HashTools",
+                "Hazel Image Converter", "Indigo Diagram Designer", "Iris Color Picker", "Jade Java Runtime 21 (64-bit)",
+                "Juniper VPN Client", "Kestrel Benchmark", "Kite Keyboard Layouts", "Lark Language Pack (English)",
+                "Lumen Display Calibration", "Maple Markdown Editor", "Microsoft Edge",
+                "Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37029", "Microsoft Windows Desktop Runtime 10.0.15 (x64)",
+                "Mouse Acceleration", "Nimbus Cloud Drive", "Notepad++ (64-bit x64)", "Nova Printer Driver",
+                "Oak Office Suite", "Onyx Partition Editor", "Orchid Screenshot Tool", "Paint", "Pebble Podcast Player",
+                "Pine Python 3.14 (64-bit)", "PowerShell 7-x64", "Quartz Query Tool", "Quill Journal",
+                "Raven Registry Cleaner", "Reef Remote Support", "Sage Spreadsheet Viewer", "Slate System Monitor",
+                "Snipping Tool", "Sparrow Subtitle Editor", "Tern Torrent Client", "Thistle Theme Pack",
+                "Topaz Video Converter", "Umber USB Imager", "Unity Updater Service", "Vale Virtual Machine Platform",
+                "Vesper Video Player", "Willow Web Browser", "Windows Terminal", "Wren Wallpaper Engine",
+                "Xenon XML Editor", "Yarrow Yield Calculator", "Yew Disk Usage", "Zeta Archive Viewer",
+                "Zinc Driver Updater", "Zephyr Mail Checker"
+            };
+            string[] publishers =
+            {
+                "Example Software", "Northwind Tools", "Contoso Ltd.", "Fabrikam, Inc.", "Litware Open Source Project",
+                "Adventure Works Imaging and Document Solutions GmbH", "Tailspin Labs", string.Empty
+            };
+            string[] kinds = { "NSIS", "Inno Setup", "Windows Installer (MSI)", "Custom uninstaller", "Winget" };
+            CertificateState[] certificates =
+            {
+                CertificateState.Verified, CertificateState.Verified, CertificateState.Verified, CertificateState.NoCertificate,
+                CertificateState.Unverified, CertificateState.Verified, CertificateState.CheckFailed
+            };
+            var storeApps = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Calculator", "Paint", "Snipping Tool", "Windows Terminal", "3D Model Viewer", "Lark Language Pack (English)"
+            };
+            var unregistered = new HashSet<string>(StringComparer.Ordinal) { "Example Old Tool", "Yew Disk Usage", "Thistle Theme Pack" };
+            var invalid = new HashSet<string>(StringComparer.Ordinal) { "Raven Registry Cleaner", "Nova Printer Driver", "Zinc Driver Updater" };
+            var isProtected = new HashSet<string>(StringComparer.Ordinal) { "Microsoft Edge", "Unity Updater Service" };
+            var system = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37029", "Vale Virtual Machine Platform"
+            };
+            var tweaks = new HashSet<string>(StringComparer.Ordinal) { "Mouse Acceleration", "Kite Keyboard Layouts" };
+
+            var result = new List<ApplicationInfo>(names.Length);
+            for (var i = 0; i < names.Length; i++)
+            {
+                var name = names[i];
+                var isMicrosoft = name.StartsWith("Microsoft", StringComparison.Ordinal) || name.StartsWith("PowerShell", StringComparison.Ordinal);
+                var isStore = storeApps.Contains(name);
+                var isUnregistered = unregistered.Contains(name);
+                var isTweak = tweaks.Contains(name);
+                var folder = @"C:\Program Files\" + name;
+
+                // Fixed values that differ from row to row, so that each column shows short and long content
+                long size = isTweak ? 0 : i % 11 == 5 ? 0 : (i * 37 % 97 + 1) * (i % 7 == 0 ? 96 * mb : i % 3 == 0 ? 9 * mb : mb / 2);
+                DateTime? installed = isTweak || i % 13 == 6 ? null : new DateTime(2026, 1 + i * 5 % 12, 1 + i * 11 % 28);
+
+                result.Add(new ApplicationInfo
+                {
+                    Id = name,
+                    Name = name,
+                    Publisher = isMicrosoft || isStore || isTweak ? "Microsoft Corporation" : isUnregistered ? string.Empty : publishers[i % publishers.Length],
+                    Version = isTweak || isUnregistered ? string.Empty : i % 9 == 4 ? "2026.12.1.48213-preview" : (1 + i % 12) + "." + i * 7 % 40 + "." + i * 13 % 100,
+                    InstallDate = installed,
+                    SizeBytes = size,
+                    Certificate = isStore ? CertificateState.StoreApp
+                        : isUnregistered || isTweak ? CertificateState.Unregistered
+                        : isMicrosoft ? CertificateState.Verified
+                        : certificates[i % certificates.Length],
+                    UninstallerKind = isStore ? "Windows Store App" : isUnregistered ? "Folder removal" : kinds[i % kinds.Length],
+                    QuietUninstallPossible = i % 4 != 3,
+                    HasValidUninstaller = !invalid.Contains(name),
+                    IsProtected = isProtected.Contains(name),
+                    IsSystemComponent = system.Contains(name),
+                    IsTweak = isTweak,
+                    InstallLocation = isStore || isTweak ? string.Empty : folder,
+                    InstallSource = i % 5 == 0 ? @"D:\Setup\" + name : string.Empty,
+                    UninstallCommand = isStore || isTweak || isUnregistered ? string.Empty : "\"" + folder + "\\uninstall.exe\"",
+                    RegistryPath = isStore || isTweak || isUnregistered
+                        ? string.Empty
+                        : @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + name,
+                    AboutUrl = i % 3 == 0 ? "https://example.com/" + i : string.Empty,
+                    Architecture = isStore || isTweak ? string.Empty : i % 6 == 0 ? "X86" : "X64",
+                    StartupEntryCount = i % 10 == 2 ? 1 + i % 3 : 0
+                });
+            }
+
+            return result;
         }
 
         private static ApplicationInfo Sample(string name, string publisher, string version, DateTime? installDate, long sizeBytes,

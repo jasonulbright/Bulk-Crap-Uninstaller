@@ -221,7 +221,7 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Program | Arguments |
 |---|---|
 | Windows Forms window (`BCUninstaller.exe`) | One argument: the path of a `.bcul` uninstall list, which the window loads as its filter (`StartupArgumentTools`). |
-| Avalonia window (`BCU.Avalonia.exe`) | `--sample-data`: the fixed sample list and services that change nothing. No other argument. The restart with administrator rights passes no argument. |
+| Avalonia window (`BCU.Avalonia.exe`) | `--sample-data`: the fixed sample list and services that change nothing. `--demo`: a list of 80 made-up applications with the same services. No other argument. The restart with administrator rights passes no argument. |
 | Console (`BCU-console.exe`) | The complete command line: `list`, `uninstall`, `junk scan`, `junk remove`, `export`. See `doc/console.md`. The console is the supported interface for scripts. |
 
 | Windows Forms | Avalonia | Reuse |

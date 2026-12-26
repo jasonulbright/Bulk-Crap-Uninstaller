@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.Styling;
@@ -14,6 +15,15 @@ namespace BCU.AvaloniaUI.Views
 {
     public partial class MainWindow : Window
     {
+        public static readonly StyledProperty<bool> ShowPublisherColumnProperty =
+            AvaloniaProperty.Register<MainWindow, bool>(nameof(ShowPublisherColumn), true);
+
+        public static readonly StyledProperty<bool> ShowVersionColumnProperty =
+            AvaloniaProperty.Register<MainWindow, bool>(nameof(ShowVersionColumn), true);
+
+        public static readonly StyledProperty<bool> ShowInstalledColumnProperty =
+            AvaloniaProperty.Register<MainWindow, bool>(nameof(ShowInstalledColumn), true);
+
         private MainWindowViewModel? _viewModel;
 
         public MainWindow()
@@ -21,6 +31,68 @@ namespace BCU.AvaloniaUI.Views
             InitializeComponent();
             DataContextChanged += (_, _) => AttachViewModel(DataContext as MainWindowViewModel);
             Closing += OnClosing;
+            Opened += (_, _) => WatchContrast();
+            Closed += (_, _) => UnwatchContrast();
+        }
+
+        /// <summary>The list shows the publisher column. A narrow window hides it. See <see cref="ListColumnRules" />.</summary>
+        public bool ShowPublisherColumn
+        {
+            get => GetValue(ShowPublisherColumnProperty);
+            private set => SetValue(ShowPublisherColumnProperty, value);
+        }
+
+        /// <summary>The list shows the version column.</summary>
+        public bool ShowVersionColumn
+        {
+            get => GetValue(ShowVersionColumnProperty);
+            private set => SetValue(ShowVersionColumnProperty, value);
+        }
+
+        /// <summary>The list shows the install date column.</summary>
+        public bool ShowInstalledColumn
+        {
+            get => GetValue(ShowInstalledColumnProperty);
+            private set => SetValue(ShowInstalledColumnProperty, value);
+        }
+
+        /// <summary>True while the system asks for more contrast (a contrast theme of Windows).</summary>
+        public bool IsHighContrast { get; private set; }
+
+        private void ApplyColumnRules()
+        {
+            var rules = ListColumnRules.ForWidth(ClientSize.Width);
+            ShowPublisherColumn = rules.ShowPublisher;
+            ShowVersionColumn = rules.ShowVersion;
+            ShowInstalledColumn = rules.ShowInstalled;
+        }
+
+        private void WatchContrast()
+        {
+            if (PlatformSettings == null) return;
+
+            PlatformSettings.ColorValuesChanged += OnColorValuesChanged;
+            ApplyContrast(PlatformSettings.GetColorValues().ContrastPreference == ColorContrastPreference.High);
+        }
+
+        private void UnwatchContrast()
+        {
+            if (PlatformSettings != null) PlatformSettings.ColorValuesChanged -= OnColorValuesChanged;
+        }
+
+        private void OnColorValuesChanged(object? sender, PlatformColorValues e)
+        {
+            ApplyContrast(e.ContrastPreference == ColorContrastPreference.High);
+        }
+
+        /// <summary>
+        ///     A contrast theme takes the window material away and gives each outline the color of the text. The
+        ///     translucent layers of Mica have no fixed contrast to the text.
+        /// </summary>
+        internal void ApplyContrast(bool highContrast)
+        {
+            IsHighContrast = highContrast;
+            ApplyMaterial();
         }
 
         private void OnClosing(object? sender, WindowClosingEventArgs e)
@@ -175,7 +247,11 @@ namespace BCU.AvaloniaUI.Views
 
             // The system reports the material that it really gave to the window. It is not Mica before Windows 11.
             if (change.Property == ActualTransparencyLevelProperty) UpdateMaterialClasses();
-            else if (change.Property == ClientSizeProperty || change.Property == WindowStateProperty) TrackNormalSize();
+            else if (change.Property == ClientSizeProperty || change.Property == WindowStateProperty)
+            {
+                TrackNormalSize();
+                if (change.Property == ClientSizeProperty) ApplyColumnRules();
+            }
         }
 
         private void ApplyTheme()
@@ -192,7 +268,7 @@ namespace BCU.AvaloniaUI.Views
 
         private void ApplyMaterial()
         {
-            var wantMica = _viewModel?.UseMica ?? false;
+            var wantMica = (_viewModel?.UseMica ?? false) && !IsHighContrast;
             TransparencyLevelHint = wantMica
                 ? new[] { WindowTransparencyLevel.Mica, WindowTransparencyLevel.None }
                 : new[] { WindowTransparencyLevel.None };
@@ -204,9 +280,11 @@ namespace BCU.AvaloniaUI.Views
             // The system can report a material while the XAML of the window is still loading.
             if (Root == null) return;
 
-            IsMicaActive = (_viewModel?.UseMica ?? false) && ActualTransparencyLevel == WindowTransparencyLevel.Mica;
+            IsMicaActive = (_viewModel?.UseMica ?? false) && !IsHighContrast
+                           && ActualTransparencyLevel == WindowTransparencyLevel.Mica;
             Root.Classes.Set("mica", IsMicaActive);
             Root.Classes.Set("solid", !IsMicaActive);
+            Root.Classes.Set("contrast", IsHighContrast);
         }
     }
 }

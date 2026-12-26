@@ -22,7 +22,10 @@ namespace BCU.AvaloniaUI.Tests
     {
         public static AppBuilder BuildAvaloniaApp()
         {
-            return AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+            // The design captures need real drawing. Every other run uses the headless drawing, which is faster.
+            return DesignCaptureSettings.IsRequested
+                ? AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+                : AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
         }
     }
 
@@ -83,7 +86,7 @@ namespace BCU.AvaloniaUI.Tests
                 {
                     // A row is closed on all four sides and has rounded corners.
                     Assert.AreEqual(new Thickness(1), row.BorderThickness);
-                    Assert.AreEqual(new CornerRadius(6), row.CornerRadius);
+                    Assert.AreEqual(new CornerRadius(4), row.CornerRadius);
                 }
 
                 var badges = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("badge")).ToList();

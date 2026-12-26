@@ -202,3 +202,9 @@ The project has `IsPublishable` set to false, so `publish.bat` and the solution 
 ## Sample data
 
 `BCU.Avalonia.exe --sample-data` opens the window with the fixed list of `FakeApplicationSource`. No scan of the computer runs. An uninstall in this mode uses `FakeUninstallService`: the flow shows every step, and nothing on the computer changes.
+
+`BCU.Avalonia.exe --demo` opens the window with 80 made-up applications (`FakeApplicationSource.CreateDemoData`). The list has every certificate state, protected items, system components, tweaks, Windows Store apps, unregistered applications and applications with an uninstaller that is not valid. The title of the window ends with "demo data". The services are the same as for `--sample-data`: no scan runs, no file is written, no program starts and nothing on the computer changes. Use this mode for screenshots and for design checks.
+
+## Design
+
+`DESIGN.md` in this folder is the design specification of the window: the rules, the token table and the checks. `Themes/DesignTokens.axaml` holds every spacing, size, radius, font size and color. `Views/MainWindow.axaml` has no fixed value of these kinds, and `DesignTokenTests` fails when one is added.

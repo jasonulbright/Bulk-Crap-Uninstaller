@@ -4,72 +4,23 @@
              RequestedThemeVariant="Default">
   <Application.Resources>
     <ResourceDictionary>
-      <ResourceDictionary.ThemeDictionaries>
-        <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="BcuTextBrush" Color="#1A1A1A" />
-          <SolidColorBrush x:Key="BcuText2Brush" Color="#545454" />
-          <SolidColorBrush x:Key="BcuStrokeBrush" Color="#DCDCDC" />
-          <SolidColorBrush x:Key="BcuSurfaceBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="BcuHoverBrush" Color="#E8E8E8" />
-          <SolidColorBrush x:Key="BcuAccentBrush" Color="#0067C0" />
-          <SolidColorBrush x:Key="BcuOnAccentBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="BcuSelectedBrush" Color="#DCEBF8" />
-          <SolidColorBrush x:Key="BcuChipBorderBrush" Color="#C4C4C4" />
-          <SolidColorBrush x:Key="BcuRootSolidBrush" Color="#F7F7F7" />
-          <SolidColorBrush x:Key="BcuBarSolidBrush" Color="#EFEFEF" />
-          <SolidColorBrush x:Key="BcuLayerSolidBrush" Color="#F7F7F7" />
-          <SolidColorBrush x:Key="BcuBarMicaBrush" Color="#61FFFFFF" />
-          <SolidColorBrush x:Key="BcuLayerMicaBrush" Color="#C7FFFFFF" />
-          <SolidColorBrush x:Key="BcuBadgeVerifiedBackgroundBrush" Color="#D9F0E2" />
-          <SolidColorBrush x:Key="BcuBadgeVerifiedForegroundBrush" Color="#14532D" />
-          <SolidColorBrush x:Key="BcuBadgeUnverifiedBackgroundBrush" Color="#DBE8FD" />
-          <SolidColorBrush x:Key="BcuBadgeUnverifiedForegroundBrush" Color="#1E3A8A" />
-          <SolidColorBrush x:Key="BcuBadgeUnregisteredBackgroundBrush" Color="#FDE6D4" />
-          <SolidColorBrush x:Key="BcuBadgeUnregisteredForegroundBrush" Color="#7C2D12" />
-          <SolidColorBrush x:Key="BcuBadgeStoreBackgroundBrush" Color="#D2F1F4" />
-          <SolidColorBrush x:Key="BcuBadgeStoreForegroundBrush" Color="#0E4A52" />
-          <SolidColorBrush x:Key="BcuBadgeNoneBackgroundBrush" Color="#E6E6E6" />
-          <SolidColorBrush x:Key="BcuBadgeNoneForegroundBrush" Color="#3D3D3D" />
-        </ResourceDictionary>
-        <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="BcuTextBrush" Color="#F5F5F5" />
-          <SolidColorBrush x:Key="BcuText2Brush" Color="#C4C4C4" />
-          <SolidColorBrush x:Key="BcuStrokeBrush" Color="#3D3D3D" />
-          <SolidColorBrush x:Key="BcuSurfaceBrush" Color="#2D2D2D" />
-          <SolidColorBrush x:Key="BcuHoverBrush" Color="#333333" />
-          <SolidColorBrush x:Key="BcuAccentBrush" Color="#4CC2FF" />
-          <SolidColorBrush x:Key="BcuOnAccentBrush" Color="#06223A" />
-          <SolidColorBrush x:Key="BcuSelectedBrush" Color="#233A4D" />
-          <SolidColorBrush x:Key="BcuChipBorderBrush" Color="#4A4A4A" />
-          <SolidColorBrush x:Key="BcuRootSolidBrush" Color="#1F1F1F" />
-          <SolidColorBrush x:Key="BcuBarSolidBrush" Color="#262626" />
-          <SolidColorBrush x:Key="BcuLayerSolidBrush" Color="#1F1F1F" />
-          <SolidColorBrush x:Key="BcuBarMicaBrush" Color="#0AFFFFFF" />
-          <SolidColorBrush x:Key="BcuLayerMicaBrush" Color="#D11E1E1E" />
-          <SolidColorBrush x:Key="BcuBadgeVerifiedBackgroundBrush" Color="#173A27" />
-          <SolidColorBrush x:Key="BcuBadgeVerifiedForegroundBrush" Color="#7FE0A8" />
-          <SolidColorBrush x:Key="BcuBadgeUnverifiedBackgroundBrush" Color="#16304F" />
-          <SolidColorBrush x:Key="BcuBadgeUnverifiedForegroundBrush" Color="#9CC3FF" />
-          <SolidColorBrush x:Key="BcuBadgeUnregisteredBackgroundBrush" Color="#4A2A14" />
-          <SolidColorBrush x:Key="BcuBadgeUnregisteredForegroundBrush" Color="#FFB784" />
-          <SolidColorBrush x:Key="BcuBadgeStoreBackgroundBrush" Color="#0F3A40" />
-          <SolidColorBrush x:Key="BcuBadgeStoreForegroundBrush" Color="#6FE0EA" />
-          <SolidColorBrush x:Key="BcuBadgeNoneBackgroundBrush" Color="#3A3A3A" />
-          <SolidColorBrush x:Key="BcuBadgeNoneForegroundBrush" Color="#D6D6D6" />
-        </ResourceDictionary>
-      </ResourceDictionary.ThemeDictionaries>
-
-      <!-- The dots on the quick filters. The label next to each dot names the state, so color is not the only signal. -->
-      <!-- Dims the window behind the uninstall flow. -->
-      <SolidColorBrush x:Key="BcuScrimBrush" Color="#66000000" />
-      <SolidColorBrush x:Key="BcuDotVerifiedBrush" Color="#2E9E5B" />
-      <SolidColorBrush x:Key="BcuDotUnverifiedBrush" Color="#3B82F6" />
-      <SolidColorBrush x:Key="BcuDotUnregisteredBrush" Color="#E8803A" />
-      <SolidColorBrush x:Key="BcuDotStoreBrush" Color="#14B8C4" />
+      <ResourceDictionary.MergedDictionaries>
+        <!-- Every spacing, size, radius, font size and color of the window. See DESIGN.md. -->
+        <ResourceInclude Source="avares://BCU.Avalonia/Themes/DesignTokens.axaml" />
+      </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
-    <FluentTheme />
+    <!--
+      One fixed accent for the theme controls. The accent of the system can have a low contrast, and the
+      selection colors of the window are fixed values with a known contrast.
+    -->
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0078D4" />
+        <ColorPaletteResources x:Key="Dark" Accent="#0078D4" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
   </Application.Styles>
 </Application>

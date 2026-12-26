@@ -9,12 +9,30 @@ namespace BCU.AvaloniaUI
         /// <summary>Starts the window with built-in sample data. No scan of the computer runs.</summary>
         internal const string SampleDataSwitch = "--sample-data";
 
+        /// <summary>
+        ///     Starts the window with a longer built-in list for a look at the layout. Like the sample data switch,
+        ///     it runs no scan of the computer and uses the services that change nothing.
+        /// </summary>
+        internal const string DemoSwitch = "--demo";
+
         internal static bool UseSampleData { get; private set; }
+
+        internal static bool UseDemoData { get; private set; }
+
+        /// <summary>True when the window shows built-in data and no service reaches the computer.</summary>
+        internal static bool UsesFakeServices => UseSampleData || UseDemoData;
+
+        /// <summary>Reads the switches of the command line. A switch is matched as a whole argument.</summary>
+        internal static void ReadSwitches(string[] args)
+        {
+            UseSampleData = args.Contains(SampleDataSwitch, StringComparer.OrdinalIgnoreCase);
+            UseDemoData = args.Contains(DemoSwitch, StringComparer.OrdinalIgnoreCase);
+        }
 
         [STAThread]
         public static int Main(string[] args)
         {
-            UseSampleData = args.Contains(SampleDataSwitch, StringComparer.OrdinalIgnoreCase);
+            ReadSwitches(args);
             var exitCode = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
             // The engine runs a scan on foreground threads and takes no cancellation token. Such a thread keeps

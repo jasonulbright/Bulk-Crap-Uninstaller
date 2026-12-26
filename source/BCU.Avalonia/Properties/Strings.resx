@@ -162,6 +162,12 @@
   <data name="Chip_StoreApps" xml:space="preserve">
     <value>Store apps</value>
   </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - demo data</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Commands</value>
+  </data>
   <data name="Chips_AccessibleName" xml:space="preserve">
     <value>Quick filters</value>
   </data>

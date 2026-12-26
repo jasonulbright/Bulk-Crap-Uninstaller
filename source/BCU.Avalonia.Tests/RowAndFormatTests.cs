@@ -111,13 +111,13 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public void Tile_color_is_stable_and_valid()
         {
-            var first = new ApplicationRowViewModel(new ApplicationInfo { Name = "Git" }).TileColor;
-            var second = new ApplicationRowViewModel(new ApplicationInfo { Name = "Git" }).TileColor;
-            var empty = new ApplicationRowViewModel(new ApplicationInfo()).TileColor;
+            var first = new ApplicationRowViewModel(new ApplicationInfo { Name = "Git" }).TileIndex;
+            var second = new ApplicationRowViewModel(new ApplicationInfo { Name = "Git" }).TileIndex;
+            var empty = new ApplicationRowViewModel(new ApplicationInfo()).TileIndex;
 
             Assert.AreEqual(first, second);
-            StringAssert.Matches(first, new System.Text.RegularExpressions.Regex("^#[0-9A-F]{6}$"));
-            StringAssert.Matches(empty, new System.Text.RegularExpressions.Regex("^#[0-9A-F]{6}$"));
+            Assert.IsTrue(first >= 0 && first < ApplicationRowViewModel.TileCount);
+            Assert.IsTrue(empty >= 0 && empty < ApplicationRowViewModel.TileCount);
         }
 
         [TestMethod]

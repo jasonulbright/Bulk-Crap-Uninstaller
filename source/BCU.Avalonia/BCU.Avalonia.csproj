@@ -45,6 +45,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- The icon of the Windows Forms application, for the window and its title bar. -->
+		<AvaloniaResource Include="..\BulkCrapUninstaller\Resources\logo.ico" Link="Assets\logo.ico" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Compile Update="Properties\Strings.Designer.cs">
 			<DesignTime>True</DesignTime>
 			<AutoGen>True</AutoGen>

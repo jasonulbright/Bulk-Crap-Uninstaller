@@ -214,6 +214,24 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} - demo data.
+        /// </summary>
+        public static string App_TitleDemo {
+            get {
+                return ResourceManager.GetString("App_TitleDemo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Commands.
+        /// </summary>
+        public static string CommandBar_AccessibleName {
+            get {
+                return ResourceManager.GetString("CommandBar_AccessibleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Quick filters.
         /// </summary>
         public static string Chips_AccessibleName {
