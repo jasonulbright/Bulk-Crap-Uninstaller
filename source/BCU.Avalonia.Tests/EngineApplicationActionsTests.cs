@@ -551,6 +551,34 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public async Task A_lookup_that_is_cancelled_when_its_scan_ends_gives_no_application_a_key()
+        {
+            var folder = Folder(@"lookup-cancel3\Portable");
+            var found = new ApplicationUninstallerEntry { DisplayName = "Portable", InstallLocation = folder };
+            var session = new EngineSession();
+            session.SetScan(new[] { "scan-0" }, new[] { Entry("Listed") }, Array.Empty<UninstallTools.Factory.FactoryFailure>());
+            using var cancellation = new CancellationTokenSource();
+            using var scanEnded = new ManualResetEventSlim();
+            var actions = new EngineApplicationActions(session, new ActionSeams
+            {
+                // The cancel arrives while the scan runs, and the scan still gives a result
+                FindInDirectories = (_, _, _, _) =>
+                {
+                    cancellation.Cancel();
+                    scanEnded.Set();
+                    return new[] { found };
+                }
+            });
+
+            await Assert.ThrowsAsync<OperationCanceledException>(() => actions.FindApplicationsAsync(new[] { folder }, cancellation.Token));
+
+            Assert.IsTrue(scanEnded.Wait(TimeSpan.FromSeconds(30)));
+            SpinWait.SpinUntil(() => false, 200);
+            Assert.IsNull(session.IdOf(found));
+            Assert.IsFalse(session.TryGet("found-1", out _));
+        }
+
+        [TestMethod]
         public void The_lookup_of_the_engine_stops_before_the_next_directory_after_a_cancel()
         {
             using var cancellation = new CancellationTokenSource();

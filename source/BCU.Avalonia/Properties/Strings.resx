@@ -1524,4 +1524,10 @@
   <data name="Script_Cancelled" xml:space="preserve">
     <value>No file was selected. No script was written.</value>
   </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>The search for the application ended while another task was open. Its result was not used. Start the search again.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>an application with no name</value>
+  </data>
 </root>

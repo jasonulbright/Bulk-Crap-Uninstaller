@@ -386,6 +386,8 @@ namespace BCU.AvaloniaUI.Services
             var applications = new List<ApplicationInfo>(found.Count);
             foreach (var entry in found.Distinct())
             {
+                // After a cancel nobody uses the result, so no application gets a key in the session
+                cancellationToken.ThrowIfCancellationRequested();
                 // An application of the scan keeps its key. A new one gets a key, so that an uninstall finds it.
                 var id = _session.IdOf(entry) ?? _session.AddFound(entry);
                 applications.Add(EngineApplicationSource.Convert(entry, null, false) with { Id = id });

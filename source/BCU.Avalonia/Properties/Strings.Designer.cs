@@ -4280,5 +4280,23 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Script_Cancelled", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search for the application ended while another task was open. Its result was not used. Start the search again..
+        /// </summary>
+        public static string Lookup_Dropped {
+            get {
+                return ResourceManager.GetString("Lookup_Dropped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to an application with no name.
+        /// </summary>
+        public static string Manual_NoName {
+            get {
+                return ResourceManager.GetString("Manual_NoName", resourceCulture);
+            }
+        }
     }
 }

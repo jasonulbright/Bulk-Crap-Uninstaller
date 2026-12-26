@@ -795,15 +795,20 @@ namespace BCU.AvaloniaUI.ViewModels
             (!NeedsInstalledConfirmation || _installedConfirmed);
 
         private bool _installedConfirmed;
+
+        /// <summary>The shown names of the applications of the checked items. Empty when no item is checked.</summary>
         private string _installedNames = string.Empty;
 
-        /// <summary>The applications of the checked items of an uninstall by hand, in the order of their names.</summary>
+        /// <summary>
+        ///     The applications of the checked items of an uninstall by hand, in the order of their names. An
+        ///     item with no application name counts as an application of its own and is shown with a fixed text,
+        ///     so the result is empty only when no item is checked.
+        /// </summary>
         private string CheckedInstalledNames()
         {
             if (!_isManual) return string.Empty;
             return string.Join(", ", _leftoverItems.Where(x => x.IsChecked && x.CanSelect)
-                .Select(x => x.Item.Application)
-                .Where(x => !string.IsNullOrEmpty(x))
+                .Select(x => string.IsNullOrWhiteSpace(x.Item.Application) ? Strings.Manual_NoName : x.Item.Application)
                 .Distinct(StringComparer.CurrentCultureIgnoreCase)
                 .OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase));
         }
@@ -1285,7 +1290,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 OnPropertyChanged(nameof(LowConfidenceConfirmText));
             }
             var installedNames = CheckedInstalledNames();
-            if (!string.Equals(installedNames, _installedNames, StringComparison.Ordinal))
+            // A confirmation is for the named applications. With no checked item there is nothing to confirm.
+            if (installedNames.Length == 0 || !string.Equals(installedNames, _installedNames, StringComparison.Ordinal))
             {
                 _installedNames = installedNames;
                 _installedConfirmed = false;
@@ -1406,6 +1412,12 @@ namespace BCU.AvaloniaUI.ViewModels
             _machineChanged = false;
             _isManual = false;
             OnPropertyChanged(nameof(IsManual));
+            // The confirmation of an uninstall by hand belongs to one flow
+            _installedConfirmed = false;
+            _installedNames = string.Empty;
+            OnPropertyChanged(nameof(InstalledConfirmed));
+            OnPropertyChanged(nameof(NeedsInstalledConfirmation));
+            OnPropertyChanged(nameof(InstalledConfirmText));
             _planVersion++;
             _realRunBlockedReason = null;
             _canRestartElevated = false;

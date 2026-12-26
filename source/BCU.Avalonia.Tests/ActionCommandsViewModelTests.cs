@@ -454,6 +454,12 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsTrue(rig.ViewModel.CancelLookupCommand.CanExecute(null));
             Assert.IsFalse(rig.ViewModel.PropertiesCommand.CanExecute(null), "the commands wait for the search");
             Assert.IsFalse(rig.ViewModel.FindByFolderCommand.CanExecute(null));
+            rig.Check("Git");
+            Assert.IsFalse(rig.ViewModel.HelpCommand.CanExecute(null));
+            Assert.IsFalse(rig.ViewModel.AboutCommand.CanExecute(null));
+            Assert.IsFalse(rig.ViewModel.ReloadCommand.CanExecute(null));
+            Assert.IsFalse(rig.ViewModel.UninstallCommand.CanExecute(null));
+            Assert.IsFalse(rig.ViewModel.UninstallQuietlyCommand.CanExecute(null));
 
             rig.ViewModel.CancelLookupCommand.Execute(null);
             await lookup;
@@ -464,6 +470,9 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsTrue(rig.ViewModel.PropertiesCommand.CanExecute(null));
             Assert.IsTrue(rig.ViewModel.FindByFolderCommand.CanExecute(null));
             Assert.IsFalse(rig.ViewModel.CancelLookupCommand.CanExecute(null));
+            Assert.IsTrue(rig.ViewModel.HelpCommand.CanExecute(null));
+            Assert.IsTrue(rig.ViewModel.ReloadCommand.CanExecute(null));
+            Assert.IsTrue(rig.ViewModel.UninstallCommand.CanExecute(null));
 
             // The next search works
             rig.Actions.LookupGate = null;
@@ -493,6 +502,27 @@ namespace BCU.AvaloniaUI.Tests
             await Task.Yield();
             Assert.IsFalse(viewModel.Flow.IsOpen);
             Assert.AreEqual(Strings.Lookup_Cancelled, viewModel.StatusText);
+        }
+
+        [TestMethod]
+        public async Task A_lookup_that_ends_while_a_dialog_is_open_is_dropped_and_the_status_line_says_so()
+        {
+            var later = new TaskCompletionSource<LookupResult>();
+            var viewModel = new MainWindowViewModel(new FakeApplicationSource(new[] { Plain("Git") }), new FakeUninstallService(), null,
+                new FakeApplicationTools(), new StuckLookup(later), null);
+            await viewModel.ReloadAsync();
+
+            var lookup = viewModel.FindAndOpenAsync(new[] { @"C:\Program Files\Git" });
+            Assert.AreEqual(Strings.Lookup_Searching, viewModel.StatusText);
+            // No command opens a dialog while the search runs. This stands for a dialog that opened in another way.
+            viewModel.Dialog.OpenAbout();
+            later.SetResult(new LookupResult(new[] { Plain("Git") }, Array.Empty<string>()));
+            await lookup;
+
+            Assert.IsFalse(viewModel.IsLookingUp);
+            Assert.AreEqual(Strings.Lookup_Dropped, viewModel.StatusText);
+            Assert.IsFalse(viewModel.Flow.IsOpen);
+            Assert.IsTrue(viewModel.Dialog.IsAbout);
         }
 
         private sealed class StuckLookup : IApplicationActions
@@ -663,6 +693,61 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsFalse(flow.IsManual);
             Assert.AreEqual(Strings.Leftovers_Intro, flow.LeftoversIntro);
             Assert.AreEqual(scans + 1, rig.Source.CallCount, "the list is read again after a removal");
+        }
+
+        [TestMethod]
+        public async Task The_confirmation_of_an_uninstall_by_hand_does_not_carry_over_to_the_next_flow()
+        {
+            // The second item has no application name
+            var items = new[]
+            {
+                new LeftoverItem { Path = @"C:\Program Files\Alpha", Application = "Alpha", Kind = "Program folder", Confidence = LeftoverConfidence.VeryGood },
+                new LeftoverItem { Path = @"C:\ProgramData\Shared", Application = string.Empty, Kind = "Program data", Confidence = LeftoverConfidence.VeryGood }
+            };
+            var rig = new Rig(Plain("Alpha"));
+            rig.Service.Leftovers = new LeftoverScanResult(items);
+            rig.Select("Alpha");
+            var flow = rig.ViewModel.Flow;
+
+            await flow.OpenManualAsync(rig.ViewModel.ActionTargets());
+            flow.LeftoverItems.Single(x => x.Item.Application == "Alpha").IsChecked = true;
+            flow.InstalledConfirmed = true;
+            Assert.IsTrue(flow.CanRemoveLeftovers);
+
+            // The flow closes with no removal. The next flow has the same item, and it is not confirmed.
+            flow.Cancel();
+            Assert.IsFalse(flow.IsOpen);
+            Assert.IsFalse(flow.InstalledConfirmed);
+            Assert.IsFalse(flow.NeedsInstalledConfirmation);
+
+            await flow.OpenManualAsync(rig.ViewModel.ActionTargets());
+            Assert.IsFalse(flow.InstalledConfirmed);
+            flow.LeftoverItems.Single(x => x.Item.Application == "Alpha").IsChecked = true;
+            Assert.IsTrue(flow.NeedsInstalledConfirmation);
+            Assert.IsFalse(flow.InstalledConfirmed, "the confirmation of the flow before must not count");
+            Assert.IsFalse(flow.CanRemoveLeftovers);
+            await flow.RemoveLeftoversAsync();
+            Assert.AreEqual(0, rig.Service.Removals.Count);
+
+            // A cleared selection clears the confirmation, also when the same item is checked again
+            flow.InstalledConfirmed = true;
+            flow.SelectLeftovers(null);
+            Assert.IsFalse(flow.InstalledConfirmed);
+            flow.LeftoverItems.Single(x => x.Item.Application == "Alpha").IsChecked = true;
+            Assert.IsFalse(flow.InstalledConfirmed);
+            flow.SelectLeftovers(null);
+
+            // An item with no application name needs the confirmation too, and it is named with a fixed text
+            flow.LeftoverItems.Single(x => x.Item.Application.Length == 0).IsChecked = true;
+            Assert.IsTrue(flow.NeedsInstalledConfirmation);
+            Assert.AreEqual(string.Format(Strings.Manual_ConfirmInstalled, Strings.Manual_NoName), flow.InstalledConfirmText);
+            Assert.IsFalse(flow.CanRemoveLeftovers);
+            flow.InstalledConfirmed = true;
+
+            // One more application in the selection asks again
+            flow.LeftoverItems.Single(x => x.Item.Application == "Alpha").IsChecked = true;
+            Assert.IsFalse(flow.InstalledConfirmed);
+            Assert.AreEqual(string.Format(Strings.Manual_ConfirmInstalled, "Alpha, " + Strings.Manual_NoName), flow.InstalledConfirmText);
         }
 
         [TestMethod]

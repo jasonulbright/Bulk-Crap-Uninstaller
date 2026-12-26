@@ -154,7 +154,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _windowHeight = settings.WindowHeight;
             _isWindowMaximized = settings.IsMaximized;
 
-            _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading && !Flow.IsOpen);
+            _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading && !Flow.IsOpen && !_isLookingUp);
             _selectAllCommand = new RelayCommand(() => SetChecks(_ => true), () => _visibleRows.Count > 0);
             _selectNoneCommand = new RelayCommand(() => SetChecks(_ => false), () => _visibleRows.Count > 0);
             _invertSelectionCommand = new RelayCommand(() => SetChecks(row => !row.IsChecked), () => _visibleRows.Count > 0);
@@ -661,7 +661,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private bool CanBeginUninstall()
         {
-            return _uninstallService != null && !IsLoading && !Flow.IsOpen && _allRows.Any(x => x.IsChecked);
+            return _uninstallService != null && !IsLoading && !Flow.IsOpen && !_isLookingUp && _allRows.Any(x => x.IsChecked);
         }
 
         private void BeginUninstall(bool preferQuiet)

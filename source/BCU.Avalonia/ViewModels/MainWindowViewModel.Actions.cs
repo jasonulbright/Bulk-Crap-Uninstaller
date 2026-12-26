@@ -61,8 +61,8 @@ namespace BCU.AvaloniaUI.ViewModels
             _exportStoreScriptCommand = new RelayCommand(() => _ = ExportScriptAsync(ScriptKind.StoreAppRemove),
                 () => _actions != null && CanUseTools && ActionTargets().Any(x => x.Certificate == CertificateState.StoreApp));
             _cancelLookupCommand = new RelayCommand(CancelLookup, () => _isLookingUp);
-            _helpCommand = new RelayCommand(() => Dialog.OpenHelp(), () => !IsOverlayOpen);
-            _aboutCommand = new RelayCommand(() => Dialog.OpenAbout(), () => !IsOverlayOpen);
+            _helpCommand = new RelayCommand(() => Dialog.OpenHelp(), () => !IsOverlayOpen && !_isLookingUp);
+            _aboutCommand = new RelayCommand(() => Dialog.OpenAbout(), () => !IsOverlayOpen && !_isLookingUp);
             _actionCommands = new[]
             {
                 _modifyCommand, _propertiesCommand, _manualUninstallCommand, _msiInstallCommand, _msiUninstallCommand,
@@ -180,7 +180,10 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             _isLookingUp = value;
             OnPropertyChanged(nameof(IsLookingUp));
-            RaiseActionCommands();
+            // No reload, uninstall or dialog starts while the search runs, so its result finds the window as it left it
+            _reloadCommand.RaiseCanExecuteChanged();
+            RaiseUninstallCommands();
+            RaiseToolCommands();
         }
 
         public async Task FindByFolderAsync()
@@ -263,8 +266,13 @@ namespace BCU.AvaloniaUI.ViewModels
                 StatusText = string.IsNullOrEmpty(notes) ? Strings.Lookup_None : notes;
                 return;
             }
-            // A scan or a dialog that started in the meantime keeps the window
-            if (!CanFind) return;
+            // A scan or a dialog that started in the meantime keeps the window. The result is not used, and the
+            // status line must not say that the search still runs.
+            if (!CanFind)
+            {
+                StatusText = Strings.Lookup_Dropped;
+                return;
+            }
 
             // An application of the list is shown with the values of its row
             var applications = result.Applications
