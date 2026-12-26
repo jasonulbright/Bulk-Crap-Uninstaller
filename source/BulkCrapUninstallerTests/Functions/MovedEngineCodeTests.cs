@@ -224,6 +224,88 @@ namespace BulkCrapUninstallerTests.Functions
                 UninstallScriptExport.ToBatchUninstallScript([]));
         }
 
+        [TestMethod]
+        [DataRow("\"C:\\A\\unins.exe\"\r\nformat D: /y")]
+        [DataRow("\"C:\\A\\unins.exe\"\nformat D: /y")]
+        [DataRow("\"C:\\A\\unins.exe\"\rformat D: /y")]
+        [DataRow("\"C:\\A\\unins.exe\"\u2028format D: /y")]
+        [DataRow("\"C:\\A\\unins.exe\"\u001Aformat D: /y")]
+        public void ToBatchUninstallScript_CommandWithALineBreak_IsNotWritten_AndARemLineNamesTheApplication(string command)
+        {
+            var bad = Entry("Bad & |\r\ndel C:\\x ^");
+            bad.UninstallString = command;
+            var good = Entry("Good");
+            good.UninstallString = @"""C:\B\unins.exe""";
+
+            var lines = UninstallScriptExport.ToBatchUninstallScript([bad, good]);
+
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    "@echo off", "echo BCU Generated batch uninstall script",
+                    "REM BCU did not write the command of: Bad del C x (the text has a line break)",
+                    @"""C:\B\unins.exe""",
+                    "pause", "exit"
+                },
+                lines);
+            Assert.IsTrue(UninstallScriptExport.IsSkippedLine(lines[2]));
+            Assert.IsFalse(UninstallScriptExport.IsSkippedLine(lines[3]));
+            Assert.IsFalse(lines.Any(UninstallScriptExport.HasLineBreak));
+            Assert.IsFalse(lines.Any(x => x.Contains("format")));
+        }
+
+        [TestMethod]
+        public void ToBatchUninstallScript_QuietCommandWithALineBreak_IsNotReplacedByTheNormalCommand()
+        {
+            var entry = Entry("App");
+            entry.UninstallString = @"""C:\A\unins.exe""";
+            entry.QuietUninstallString = "\"C:\\A\\unins.exe\" /S\ncalc";
+
+            var lines = UninstallScriptExport.ToBatchUninstallScript([entry]);
+
+            Assert.AreEqual(5, lines.Length);
+            Assert.AreEqual("REM BCU did not write the command of: App (the text has a line break)", lines[2]);
+        }
+
+        [TestMethod]
+        public void ToPowerShellRemoveCommands_PackageNameWithALineBreak_IsNotWritten_AndACommentLineNamesTheApplication()
+        {
+            var bad = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Bad;\n$(calc)", UninstallerKind = UninstallerType.StoreApp, Comment = "Pkg_1.0\nRemove-Item C:\\ -Recurse"
+            };
+            var good = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Good", UninstallerKind = UninstallerType.StoreApp, Comment = "Good_1.0.0.0_x64__8wekyb3d8bbwe"
+            };
+
+            var lines = UninstallTools.Factory.StoreAppFactory.ToPowerShellRemoveCommands([bad, good]);
+
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    "# BCU did not write the command of: Bad (calc) (the text has a line break)",
+                    "Remove-AppxPackage -package Good_1.0.0.0_x64__8wekyb3d8bbwe -confirm:$false"
+                },
+                lines);
+            Assert.IsTrue(UninstallScriptExport.IsSkippedLine(lines[0]));
+        }
+
+        [TestMethod]
+        public void HasLineBreak_IsFalseForATab_AndForNull()
+        {
+            Assert.IsFalse(UninstallScriptExport.HasLineBreak("\"C:\\A\\unins.exe\"\t/S"));
+            Assert.IsFalse(UninstallScriptExport.HasLineBreak(null));
+            Assert.IsTrue(UninstallScriptExport.HasLineBreak("a\vb"));
+        }
+
+        [TestMethod]
+        public void NameForComment_KeepsLettersDigitsAndAFewMarks_OnOneLine()
+        {
+            Assert.AreEqual("Caf\u00e9 3.1 (x64) a b", UninstallScriptExport.NameForComment("Caf\u00e9 3.1 (x64) %a%\t\"b\" &|<>^"));
+            Assert.AreEqual(string.Empty, UninstallScriptExport.NameForComment(null));
+        }
+
         private static AppPropertiesText Text()
         {
             return new AppPropertiesText

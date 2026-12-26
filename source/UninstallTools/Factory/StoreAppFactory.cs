@@ -28,11 +28,13 @@ namespace UninstallTools.Factory
 
         /// <summary>
         /// Convert supplied store app entries to power shell uninstall commands. Non-store app entries are ignored.
+        /// A package name with a line break would be more than one line of the script, so its command is not written:
+        /// a comment line names the application in its place.
         /// </summary>
         public static string[] ToPowerShellRemoveCommands(IEnumerable<ApplicationUninstallerEntry> appEntries)
         {
             return appEntries.Where(x => x.UninstallerKind == UninstallerType.StoreApp)
-                .Select(x => GetPowerShellRemoveCommand(x.Comment))
+                .Select(x => UninstallScriptExport.PowerShellLineOrSkip(GetPowerShellRemoveCommand(x.Comment), x.Comment, x.DisplayName))
                 .ToArray();
         }
 
