@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>在清單的資料列上：執行按兩下的動作，依設定「按兩下資料列」而定。</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}垂直捲軸</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}水平捲軸</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>關閉 {0}</value>
+  </data>
 </root>

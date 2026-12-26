@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>A lista egy során: a duplakattintás művelete, ahogy a „Duplakattintás a soron” beállítás megadja.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, függőleges görgetősáv</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, vízszintes görgetősáv</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>{0} bezárása</value>
+  </data>
 </root>

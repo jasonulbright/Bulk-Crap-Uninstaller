@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>在列表的行上：执行双击的操作，按设置“双击行”所定。</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}垂直滚动条</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}水平滚动条</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>关闭{0}</value>
+  </data>
 </root>

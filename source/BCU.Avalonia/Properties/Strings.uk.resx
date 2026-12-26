@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>На рядку списку: дія подвійного кліка, як її задає параметр «Подвійний клік на рядку».</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, вертикальна смуга прокручування</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, горизонтальна смуга прокручування</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Закрити: {0}</value>
+  </data>
 </root>

@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Su una riga dell'elenco: l'azione di un doppio clic, come la dà l'impostazione "Doppio clic su una riga".</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, barra di scorrimento verticale</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, barra di scorrimento orizzontale</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Chiudi {0}</value>
+  </data>
 </root>

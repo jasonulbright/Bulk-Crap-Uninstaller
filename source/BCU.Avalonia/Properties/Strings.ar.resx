@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>على صف من القائمة: إجراء النقر المزدوج، كما يحدده إعداد «النقر المزدوج على صف».</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>شريط التمرير العمودي: {0}</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>شريط التمرير الأفقي: {0}</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>إغلاق {0}</value>
+  </data>
 </root>

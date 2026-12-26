@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>På en rad i listan: åtgärden vid dubbelklick, som inställningen ”Dubbelklick på en rad” anger.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, lodrätt rullningslist</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, vågrät rullningslist</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Stäng {0}</value>
+  </data>
 </root>

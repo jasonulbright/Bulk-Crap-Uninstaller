@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>En una fila de la lista: la acción de un doble clic, según el ajuste «Doble clic en una fila».</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, barra de desplazamiento vertical</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, barra de desplazamiento horizontal</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Cerrar {0}</value>
+  </data>
 </root>

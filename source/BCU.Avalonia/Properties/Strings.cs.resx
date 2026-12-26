@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>Na řádku seznamu: akce dvojkliku, jak ji určuje nastavení „Dvojklik na řádek“.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0} – svislý posuvník</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0} – vodorovný posuvník</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Zavřít {0}</value>
+  </data>
 </root>

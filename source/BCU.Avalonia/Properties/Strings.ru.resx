@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>На строке списка: действие двойного щелчка, как задано настройкой «Двойной щелчок по строке».</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0}, вертикальная полоса прокрутки</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0}, горизонтальная полоса прокрутки</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>Закрыть: {0}</value>
+  </data>
 </root>

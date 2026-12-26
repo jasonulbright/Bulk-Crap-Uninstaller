@@ -1911,4 +1911,13 @@
   <data name="Help_KeyEnter" xml:space="preserve">
     <value>목록의 행에서: "행 두 번 클릭" 설정이 정한 두 번 클릭의 동작을 실행합니다.</value>
   </data>
+  <data name="ScrollBar_Vertical" xml:space="preserve">
+    <value>{0} 세로 스크롤 막대</value>
+  </data>
+  <data name="ScrollBar_Horizontal" xml:space="preserve">
+    <value>{0} 가로 스크롤 막대</value>
+  </data>
+  <data name="Dialog_CloseNamed" xml:space="preserve">
+    <value>{0} 닫기</value>
+  </data>
 </root>
