@@ -158,7 +158,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="ControlGlyphFillColorActiveBrush" Color="#9E000000" />
       <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#005FB8" />
       <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#B3FFFFFF" />
+      <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#B3FFFFFF" />
       <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#80F9F9F9" />
@@ -179,7 +179,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="SubtleFillColorDisabledBrush" Color="#00FFFFFF" />
       <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#0078D4" />
       <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#E60078D4" />
-      <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#CC0078D4" />
+      <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#006CBE" />
       <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#37000000" />
       <SolidColorBrush x:Key="AccentStrokeColorOnSelectionBrush" Color="#0078D4" />
       <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#0F000000" />
@@ -247,7 +247,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="ControlGlyphFillColorActiveBrush" Color="#C5FFFFFF" />
       <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#60CDFF" />
       <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#B3FFFFFF" />
+      <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#87FFFFFF" />
       <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#0FFFFFFF" />
       <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#15FFFFFF" />
