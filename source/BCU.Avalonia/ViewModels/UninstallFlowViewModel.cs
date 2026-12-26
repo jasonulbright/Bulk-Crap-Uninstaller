@@ -1042,7 +1042,7 @@ namespace BCU.AvaloniaUI.ViewModels
             IsStoppingProcesses = true;
             try
             {
-                results = await _service!.StopProcessesAsync(targets, CancellationToken.None);
+                results = await TrackServiceTask(() => _service!.StopProcessesAsync(targets, CancellationToken.None));
                 remaining = await FindProcessesOfStepAsync(step);
             }
             catch (Exception ex)

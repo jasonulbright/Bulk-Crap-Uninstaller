@@ -6,6 +6,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Properties;
 using BCU.AvaloniaUI.Services;
 using BCU.AvaloniaUI.ViewModels;
@@ -58,6 +59,41 @@ namespace BCU.AvaloniaUI.Tests
 
                 Assert.IsTrue(viewModel.Flow.IsShuttingDown);
                 Assert.IsNotNull(window.ClosingGuard);
+            });
+        }
+
+        [TestMethod]
+        public Task Two_close_requests_during_the_stop_of_programs_do_not_let_the_process_exit_until_the_stop_ends()
+        {
+            var service = new FakeUninstallService { StopGate = new TaskCompletionSource<bool>() };
+            service.RunningProcesses.Add(new RunningProcessInfo(4120, "git-gui", @"C:\Program Files\Git\git-gui.exe"));
+            return RunWithService(service, (window, viewModel) =>
+            {
+                Func<bool>? busy = null;
+                window.ClosingGuardFactory = isBusy =>
+                {
+                    busy = isBusy;
+                    return new ShutdownGuard(TimeSpan.FromMinutes(5), () => { }, () => { }, isBusy);
+                };
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                WaitFor(viewModel.Flow.StartAsync());
+                Assert.IsTrue(viewModel.Flow.HasRunningProcessWarning);
+                viewModel.Flow.RequestStopProcessesCommand.Execute(null);
+                var stop = viewModel.Flow.StopProcessesAsync();
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(viewModel.Flow.IsStoppingProcesses);
+
+                window.Close();
+                Assert.IsFalse(viewModel.Flow.IsOpen, "the first request closes the flow");
+                window.Close();
+
+                Assert.IsNotNull(busy, "the second request starts the guard");
+                Assert.IsTrue(busy!(), "the programs are still being stopped: the process must not exit");
+
+                service.StopGate.SetResult(true);
+                WaitFor(stop);
+                Assert.IsFalse(busy!(), "the stop ended: the process may exit");
             });
         }
 
