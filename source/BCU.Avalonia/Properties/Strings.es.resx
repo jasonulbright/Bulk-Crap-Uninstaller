@@ -382,7 +382,7 @@
     <value>Sin certificado</value>
   </data>
   <data name="Chip_CheckFailed" xml:space="preserve">
-    <value>No comprobado</value>
+    <value>Error de comprobación</value>
   </data>
   <data name="Command_UninstallTooltip" xml:space="preserve">
     <value>Desinstala las aplicaciones seleccionadas. Antes se muestra una confirmación.</value>
@@ -703,10 +703,10 @@
     <value>Todos los usuarios</value>
   </data>
   <data name="Options_StoreDeprovision" xml:space="preserve">
-    <value>Impedir también que Windows instale la app a nuevos usuarios</value>
+    <value>Impedir también que Windows instale la app para nuevos usuarios</value>
   </data>
   <data name="Options_StoreDeprovisionHint" xml:space="preserve">
-    <value>Solo para una app que Windows instala a cada usuario nuevo. Para recuperar la app, instálela desde Store.</value>
+    <value>Solo para una app que Windows instala para cada usuario nuevo. Para recuperar la app, instálela desde Store.</value>
   </data>
   <data name="Options_Commands" xml:space="preserve">
     <value>Ejecutar comandos antes y después de la desinstalación</value>
@@ -1252,7 +1252,7 @@
     <value>Filtro avanzado</value>
   </data>
   <data name="Filter_Lead" xml:space="preserve">
-    <value>La lista muestra una aplicación que coincide con un filtro de inclusión y con ningún filtro de exclusión. Un filtro coincide cuando coincide cada una de sus condiciones. Los filtros sustituyen a la vista y a los interruptores de «Mostrar en la lista».</value>
+    <value>La lista muestra una aplicación que coincide con un filtro de inclusión y no coincide con ningún filtro de exclusión. Un filtro coincide cuando coincide cada una de sus condiciones. Los filtros sustituyen a la vista y a los interruptores de «Mostrar en la lista».</value>
   </data>
   <data name="Filter_AllProperties" xml:space="preserve">
     <value>Todas las propiedades</value>

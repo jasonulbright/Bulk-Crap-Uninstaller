@@ -256,7 +256,7 @@
     <value>Тема</value>
   </data>
   <data name="Theme_System" xml:space="preserve">
-    <value>Системна</value>
+    <value>Як у системі</value>
   </data>
   <data name="Theme_Light" xml:space="preserve">
     <value>Світлий</value>
@@ -382,7 +382,7 @@
     <value>Без сертифіката</value>
   </data>
   <data name="Chip_CheckFailed" xml:space="preserve">
-    <value>Не перевірено</value>
+    <value>Збій перевірки</value>
   </data>
   <data name="Command_UninstallTooltip" xml:space="preserve">
     <value>Видаляє вибрані програми. Спершу з'являється підтвердження.</value>
@@ -544,7 +544,7 @@
     <value>Залишки пропонуються лише для програми, видалення якої завершилося</value>
   </data>
   <data name="Leftovers_Intro" xml:space="preserve">
-    <value>Ці елементи залишилися після видалення. Перевірте кожен елемент, перш ніж видаляти його. Елементи з довірою «Добра» і «Дуже добра» вибрано. Захищений елемент не видаляється ніколи.</value>
+    <value>Ці елементи залишилися після видалення. Перевірте кожен елемент, перш ніж видаляти його. Елементи з довірою «Добре» і «Дуже добре» вибрано. Захищений елемент не видаляється ніколи.</value>
   </data>
   <data name="Leftovers_List" xml:space="preserve">
     <value>Залишки за рівнем довіри</value>
@@ -562,10 +562,10 @@
     <value>Вибрано елементів: {0} з {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
-    <value>Вибрати «Добра» і «Дуже добра»</value>
+    <value>Вибрати «Добре» і «Дуже добре»</value>
   </data>
   <data name="Leftovers_SelectVeryGood" xml:space="preserve">
-    <value>Вибрати лише «Дуже добра»</value>
+    <value>Вибрати лише «Дуже добре»</value>
   </data>
   <data name="Leftovers_SelectNone" xml:space="preserve">
     <value>Зняти вибір</value>
@@ -583,7 +583,7 @@
     <value>Довіра надто низька, не видаляється ніколи</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Я перевірив вибрані елементи ({0}) з довірою нижче «Добра». Видалити й їх.</value>
+    <value>Я перевірив(-ла) вибрані елементи ({0}) з довірою нижче «Добре». Видалити й їх.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Захищено, не видаляється ніколи</value>
@@ -607,16 +607,16 @@
     <value>Видалення залишків не вдалося: {0}</value>
   </data>
   <data name="Confidence_VeryGood" xml:space="preserve">
-    <value>Дуже добра</value>
+    <value>Дуже добре</value>
   </data>
   <data name="Confidence_Good" xml:space="preserve">
     <value>Добре</value>
   </data>
   <data name="Confidence_Questionable" xml:space="preserve">
-    <value>Сумнівна</value>
+    <value>Сумнівно</value>
   </data>
   <data name="Confidence_Bad" xml:space="preserve">
-    <value>Погана</value>
+    <value>Погано</value>
   </data>
   <data name="Confidence_Unknown" xml:space="preserve">
     <value>Невідомо</value>
@@ -1033,13 +1033,13 @@
     <value>▼</value>
   </data>
   <data name="Column_NotSorted" xml:space="preserve">
-    <value>{0}, не відсортовано. Скористайтеся, щоб відсортувати список за цим стовпцем.</value>
+    <value>{0}, не відсортовано. Натисніть, щоб відсортувати список за цим стовпцем.</value>
   </data>
   <data name="Column_SortedAscending" xml:space="preserve">
-    <value>{0}, відсортовано, найменші першими. Скористайтеся, щоб змінити порядок.</value>
+    <value>{0}, відсортовано, найменші першими. Натисніть, щоб змінити порядок на зворотний.</value>
   </data>
   <data name="Column_SortedDescending" xml:space="preserve">
-    <value>{0}, відсортовано, найбільші першими. Скористайтеся, щоб змінити порядок.</value>
+    <value>{0}, відсортовано, найбільші першими. Натисніть, щоб змінити порядок на зворотний.</value>
   </data>
   <data name="Sort_Certificate" xml:space="preserve">
     <value>Сертифікат</value>

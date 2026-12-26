@@ -238,7 +238,7 @@
     <value>Prikaži zaščitene</value>
   </data>
   <data name="Toggle_ShowTweaks" xml:space="preserve">
-    <value>Prikaži popravke</value>
+    <value>Prikaži prilagoditve</value>
   </data>
   <data name="Toggle_ShowStoreApps" xml:space="preserve">
     <value>Prikaži aplikacije Store</value>
@@ -382,7 +382,7 @@
     <value>Brez potrdila</value>
   </data>
   <data name="Chip_CheckFailed" xml:space="preserve">
-    <value>Ni preverjeno</value>
+    <value>Napaka preverjanja</value>
   </data>
   <data name="Command_UninstallTooltip" xml:space="preserve">
     <value>Odstrani izbrane aplikacije. Najprej se prikaže potrditev.</value>
@@ -598,7 +598,7 @@
     <value>Iskanje ostankov ni uspelo: {0}</value>
   </data>
   <data name="Leftovers_IncompleteScan" xml:space="preserve">
-    <value>Ostanki se ne ponudijo, ker seznam nameščenih aplikacij ni popoln. Datoteke aplikacije, ki manjka na seznamu, bi videti kot ostanki. Viri, ki jih ni bilo mogoče prebrati: {0}</value>
+    <value>Ostanki se ne ponudijo, ker seznam nameščenih aplikacij ni popoln. Datoteke aplikacije, ki manjka na seznamu, bi bile videti kot ostanki. Viri, ki jih ni bilo mogoče prebrati: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
     <value>Brisanje elementov: {0}</value>
@@ -781,7 +781,7 @@
     <value>Opombe o zagonu</value>
   </data>
   <data name="Leftovers_PreviewOnly" xml:space="preserve">
-    <value>Iskanje sledi simulaciji. Aplikacije so še nameščene, zato se nič ne izbriše.</value>
+    <value>Iskanje poteka po simulaciji. Aplikacije so še nameščene, zato se nič ne izbriše.</value>
   </data>
   <data name="Leftovers_PreviewNote" xml:space="preserve">
     <value>Predogled po simulaciji. Aplikacije so še nameščene, zato so ti elementi samo prikazani in nobeden se ne izbriše.</value>
@@ -1966,7 +1966,7 @@
     <value>0x80070032 - Ta aplikacija je del sistema Windows in je ni mogoče odstraniti za posameznega uporabnika.</value>
   </data>
   <data name="Engine_NotStarted" xml:space="preserve">
-    <value>Odstranjevalnik se ni zagnal.</value>
+    <value>Odstranjevalec se ni zagnal.</value>
   </data>
   <data name="Engine_DeleteAccessDenied" xml:space="preserve">
     <value>dostop zavrnjen</value>

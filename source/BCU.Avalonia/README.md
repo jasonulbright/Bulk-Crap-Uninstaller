@@ -216,7 +216,7 @@ Every text that the user sees is in `Properties/Strings.resx`.
 
 ## Languages
 
-The window has texts in the 23 languages of the Windows Forms window: ar, cs, de, el, es, fr, hu, id, it, ja, ko, nl, pl, pt-BR, pt, ru, sl, sv, tr, uk, vi, zh-Hans and zh-Hant. English is the neutral text in `Strings.resx`. Each language is a file `Properties/Strings.<language>.resx` with all 596 keys.
+The window has texts in the 23 languages of the Windows Forms window: ar, cs, de, el, es, fr, hu, id, it, ja, ko, nl, pl, pt-BR, pt, ru, sl, sv, tr, uk, vi, zh-Hans and zh-Hant. English is the neutral text in `Strings.resx`. Each language is a file `Properties/Strings.<language>.resx` with all keys of `Strings.resx` (620 at the time of writing).
 
 **These texts are machine translations. No native speaker has reviewed them. Native review is welcome.** The top of each `Strings.<language>.resx` says the same, and lists the keys that use community text.
 

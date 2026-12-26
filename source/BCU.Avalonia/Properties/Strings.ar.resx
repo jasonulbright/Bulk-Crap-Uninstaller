@@ -229,7 +229,7 @@
     <value>إخفاء عناصر Microsoft</value>
   </data>
   <data name="Toggle_ShowUnregistered" xml:space="preserve">
-    <value>التطبيقات غير المسجّلة</value>
+    <value>عرض التطبيقات غير المسجّلة</value>
   </data>
   <data name="Toggle_ShowSystemComponents" xml:space="preserve">
     <value>عرض مكونات النظام</value>
@@ -571,7 +571,7 @@
     <value>إلغاء التحديد</value>
   </data>
   <data name="Leftovers_Delete" xml:space="preserve">
-    <value>حذف {0} المحدد</value>
+    <value>حذف المحدد ({0})</value>
   </data>
   <data name="Leftovers_KeepAll" xml:space="preserve">
     <value>إبقاء الكل وإغلاق</value>

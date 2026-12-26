@@ -157,10 +157,10 @@
     <value>Todos</value>
   </data>
   <data name="Chip_Verified" xml:space="preserve">
-    <value>Fiáveis</value>
+    <value>Verificados</value>
   </data>
   <data name="Chip_Unverified" xml:space="preserve">
-    <value>Não fiáveis</value>
+    <value>Não verificados</value>
   </data>
   <data name="Chip_Unregistered" xml:space="preserve">
     <value>Sem registo</value>
@@ -178,10 +178,10 @@
     <value>Filtros rápidos</value>
   </data>
   <data name="Certificate_Verified" xml:space="preserve">
-    <value>Fiável</value>
+    <value>Verificado</value>
   </data>
   <data name="Certificate_Unverified" xml:space="preserve">
-    <value>Não fiável</value>
+    <value>Não verificado</value>
   </data>
   <data name="Certificate_Unregistered" xml:space="preserve">
     <value>Sem registo</value>
@@ -256,7 +256,7 @@
     <value>Tema</value>
   </data>
   <data name="Theme_System" xml:space="preserve">
-    <value>Usar o do sistema</value>
+    <value>Definição do sistema</value>
   </data>
   <data name="Theme_Light" xml:space="preserve">
     <value>Claro</value>
@@ -1456,7 +1456,7 @@
     <value>Exportar script em lote de desinstalação</value>
   </data>
   <data name="Command_ExportStoreScript" xml:space="preserve">
-    <value>Criar script PowerShell para apps da Store</value>
+    <value>Criar script PowerShell de remoção para apps da Store</value>
   </data>
   <data name="Command_Help" xml:space="preserve">
     <value>Ajuda</value>

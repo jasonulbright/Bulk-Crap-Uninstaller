@@ -298,7 +298,7 @@
     <value>Arsitektur</value>
   </data>
   <data name="Details_Startup" xml:space="preserve">
-    <value>Permulaan</value>
+    <value>Startup</value>
   </data>
   <data name="Details_InstallLocation" xml:space="preserve">
     <value>Lokasi</value>
@@ -319,13 +319,13 @@
     <value>Tidak tersedia (hanya interaktif)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} entri permulaan</value>
+    <value>{0} entri startup</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>Tidak ada</value>
   </data>
   <data name="Details_UninstallSelected" xml:space="preserve">
-    <value>Hapus yang dipilih</value>
+    <value>Hapus instalasi yang dipilih</value>
   </data>
   <data name="Details_UninstallCount" xml:space="preserve">
     <value>Hapus instalasi ({0})</value>
@@ -442,7 +442,7 @@
     <value>{0} akan dijalankan, {1} dilewati</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Hapus instalasi {0}</value>
+    <value>Hapus instalasi ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Tidak ada aplikasi yang dipilih yang dapat dihapus instalasinya.</value>
@@ -574,7 +574,7 @@
     <value>Hapus {0} yang dipilih</value>
   </data>
   <data name="Leftovers_KeepAll" xml:space="preserve">
-    <value>Simpan semua dan tutup</value>
+    <value>Pertahankan semua dan tutup</value>
   </data>
   <data name="Leftovers_ProtectedReason" xml:space="preserve">
     <value>Terlindungi, tidak pernah dihapus: {0}</value>
@@ -652,7 +652,7 @@
     <value>Pratinjau sisa file</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Simulasikan {0}</value>
+    <value>Simulasikan ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulasi (uji coba)</value>
@@ -916,7 +916,7 @@
     <value>Program tidak dimulai lagi: {0}</value>
   </data>
   <data name="Restart_Cancelled" xml:space="preserve">
-    <value>Program tidak diizinkan dimulai pada permintaan Windows.</value>
+    <value>Pemulaian tidak diizinkan pada konfirmasi Windows.</value>
   </data>
   <data name="Restart_NoProgramFile" xml:space="preserve">
     <value>File program tidak ditemukan.</value>
@@ -1054,7 +1054,7 @@
     <value>Nama, penerbit, sertifikat, dan versi dimulai dari nilai terendah. Ukuran dan tanggal instalasi dimulai dari nilai tertinggi. Aplikasi tanpa nilai selalu di akhir.</value>
   </data>
   <data name="Stop_LoadsFileOnly" xml:space="preserve">
-    <value>Program hanya memuat file dari folder, atau program yang tidak pernah dihentikan.</value>
+    <value>Program hanya memuat file dari folder, atau termasuk program yang tidak pernah dihentikan.</value>
   </data>
   <data name="Stop_NoStartTime" xml:space="preserve">
     <value>Waktu mulai program tidak diketahui.</value>
@@ -1102,7 +1102,7 @@
     <value>Tidak valid, tak terdaftar</value>
   </data>
   <data name="Details_QuietUninstallCommand" xml:space="preserve">
-    <value>Perintah hapus senyap</value>
+    <value>Perintah hapus instalasi senyap</value>
   </data>
   <data name="Details_SystemComponent" xml:space="preserve">
     <value>Komponen sistem</value>

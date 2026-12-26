@@ -442,7 +442,7 @@
     <value>{0} 個將執行，{1} 個已略過</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>解除安裝 {0}</value>
+    <value>解除安裝（{0}）</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>所選的應用程式都無法解除安裝。</value>
@@ -625,7 +625,7 @@
     <value>已刪除</value>
   </data>
   <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
-    <value>已移除</value>
+    <value>先前已移除</value>
   </data>
   <data name="LeftoverOutcome_NotReached" xml:space="preserve">
     <value>未處理</value>
@@ -634,7 +634,7 @@
     <value>各殘留項目的結果</value>
   </data>
   <data name="LeftoverResults_Summary" xml:space="preserve">
-    <value>已刪除 {0}，失敗 {1}，受保護 {2}，已移除 {3}，未處理 {4}</value>
+    <value>已刪除 {0}，失敗 {1}，受保護 {2}，先前已移除 {3}，未處理 {4}</value>
   </data>
   <data name="LeftoverResults_Cancelled" xml:space="preserve">
     <value>刪除已取消。未處理的項目仍然存在。</value>
@@ -652,7 +652,7 @@
     <value>殘留項目預覽</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>模擬 {0}</value>
+    <value>模擬（{0}）</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>模擬（試執行）</value>

@@ -442,7 +442,7 @@
     <value>{0} 个将运行，{1} 个已跳过</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>卸载 {0}</value>
+    <value>卸载（{0}）</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>所选应用程序都无法卸载。</value>
@@ -652,7 +652,7 @@
     <value>残留项预览</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>模拟 {0}</value>
+    <value>模拟（{0}）</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>模拟（试运行）</value>
@@ -1270,13 +1270,13 @@
     <value>UninstallList</value>
   </data>
   <data name="Filter_Contains" xml:space="preserve">
-    <value>包含</value>
+    <value>含有</value>
   </data>
   <data name="Filter_Equals" xml:space="preserve">
     <value>等于</value>
   </data>
   <data name="Filter_Any" xml:space="preserve">
-    <value>包含任一词</value>
+    <value>含有任一词</value>
   </data>
   <data name="Filter_StartsWith" xml:space="preserve">
     <value>开头是</value>

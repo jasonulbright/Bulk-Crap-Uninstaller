@@ -376,7 +376,7 @@
     <value>De-installers in totaal: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
-    <value>Controle fout</value>
+    <value>Controle mislukt</value>
   </data>
   <data name="Chip_NoCertificate" xml:space="preserve">
     <value>Geen certificaat</value>
@@ -472,7 +472,7 @@
     <value>De toepassing is een systeemonderdeel, of Windows of een andere toepassing heeft haar nodig, of haar installatieprogramma markeert haar als beveiligd.</value>
   </data>
   <data name="Reason_OwnProgram" xml:space="preserve">
-    <value>Dit programma draait ermee of ervan. Een verwijdering zou het programma stoppen.</value>
+    <value>Dit programma draait erop of vanuit die toepassing. Een verwijdering zou het programma stoppen.</value>
   </data>
   <data name="Reason_Invalid" xml:space="preserve">
     <value>Het de-installatieprogramma is niet geldig. Het bestand of de registratie ontbreekt.</value>
@@ -1444,19 +1444,19 @@
     <value>Handmatig de-installeren</value>
   </data>
   <data name="Command_FindByWindow" xml:space="preserve">
-    <value>Via venster</value>
+    <value>De-installeren via venster</value>
   </data>
   <data name="Command_FindByFolder" xml:space="preserve">
-    <value>Via map</value>
+    <value>De-installeren via map</value>
   </data>
   <data name="Command_FindByFile" xml:space="preserve">
-    <value>Via bestand</value>
+    <value>De-installeren via bestand</value>
   </data>
   <data name="Command_ExportBatchScript" xml:space="preserve">
-    <value>Batchscript exporteren</value>
+    <value>Batchscript voor de-installatie exporteren</value>
   </data>
   <data name="Command_ExportStoreScript" xml:space="preserve">
-    <value>PowerShell-script voor Store-apps maken</value>
+    <value>PowerShell-verwijderscript voor Store-apps maken</value>
   </data>
   <data name="Command_Help" xml:space="preserve">
     <value>Help</value>

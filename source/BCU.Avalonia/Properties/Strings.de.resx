@@ -472,7 +472,7 @@
     <value>Die Anwendung ist eine Systemkomponente, oder Windows oder eine andere Anwendung braucht sie, oder ihr Installer markiert sie als geschützt.</value>
   </data>
   <data name="Reason_OwnProgram" xml:space="preserve">
-    <value>Dieses Programm läuft damit oder davon. Eine Entfernung würde das Programm beenden.</value>
+    <value>Dieses Programm läuft auf dieser Anwendung oder aus ihrem Ordner. Eine Entfernung würde das Programm beenden.</value>
   </data>
   <data name="Reason_Invalid" xml:space="preserve">
     <value>Der Uninstaller ist ungültig. Seine Datei oder seine Registrierung fehlt.</value>
@@ -673,7 +673,7 @@
     <value>Programme, die aus den Ordnern der ausgewählten Anwendungen laufen</value>
   </data>
   <data name="Confirm_ProcessHint" xml:space="preserve">
-    <value>Schließen Sie diese Programme und starten Sie neu, oder bestätigen Sie, dass Sie fortfahren. Eine Simulation beendet kein Programm.</value>
+    <value>Schließen Sie diese Programme und starten Sie den Vorgang erneut, oder bestätigen Sie, dass Sie fortfahren. Eine Simulation beendet kein Programm.</value>
   </data>
   <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
     <value>Fortfahren, während diese Programme laufen</value>
@@ -886,7 +886,7 @@
     <value>Nicht beendet</value>
   </data>
   <data name="Confirm_ProcessHintStop" xml:space="preserve">
-    <value>Schließen Sie diese Programme und starten Sie neu, lassen Sie dieses Programm sie beenden, oder bestätigen Sie, dass Sie fortfahren. Ein beendetes Programm verliert die nicht gespeicherte Arbeit.</value>
+    <value>Schließen Sie diese Programme und starten Sie den Vorgang erneut, lassen Sie dieses Programm sie beenden, oder bestätigen Sie, dass Sie fortfahren. Ein beendetes Programm verliert die nicht gespeicherte Arbeit.</value>
   </data>
   <data name="Leftovers_ProcessList" xml:space="preserve">
     <value>Programme, die aus den ausgewählten Programmresten laufen</value>
@@ -1033,13 +1033,13 @@
     <value>▼</value>
   </data>
   <data name="Column_NotSorted" xml:space="preserve">
-    <value>{0}, nicht sortiert. Verwenden Sie dies, um die Liste nach dieser Spalte zu sortieren.</value>
+    <value>{0}, nicht sortiert. Aktivieren, um die Liste nach dieser Spalte zu sortieren.</value>
   </data>
   <data name="Column_SortedAscending" xml:space="preserve">
-    <value>{0}, sortiert, niedrigster Wert zuerst. Verwenden Sie dies, um die Reihenfolge umzukehren.</value>
+    <value>{0}, sortiert, niedrigster Wert zuerst. Aktivieren, um die Reihenfolge umzukehren.</value>
   </data>
   <data name="Column_SortedDescending" xml:space="preserve">
-    <value>{0}, sortiert, höchster Wert zuerst. Verwenden Sie dies, um die Reihenfolge umzukehren.</value>
+    <value>{0}, sortiert, höchster Wert zuerst. Aktivieren, um die Reihenfolge umzukehren.</value>
   </data>
   <data name="Sort_Certificate" xml:space="preserve">
     <value>Zertifikat</value>
@@ -1702,7 +1702,7 @@
     <value>Öffnet das Menü der ausgewählten Anwendung.</value>
   </data>
   <data name="Help_KeyEscape" xml:space="preserve">
-    <value>Schließt einen Dialog, der eine Auswahl oder ein Ergebnis zeigt. Es beendet keine laufende Deinstallation.</value>
+    <value>Schließt einen Dialog, der eine Auswahl oder ein Ergebnis zeigt. Eine laufende Deinstallation wird dadurch nicht beendet.</value>
   </data>
   <data name="Help_Uninstall" xml:space="preserve">
     <value>Führt die Uninstaller der markierten Anwendungen aus. Eine Bestätigung listet sie zuerst auf. Nach dem Lauf kann das Programm nach Programmresten suchen.</value>
