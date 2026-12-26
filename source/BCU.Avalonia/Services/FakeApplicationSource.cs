@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BCU.AvaloniaUI.Models;
@@ -68,7 +69,7 @@ namespace BCU.AvaloniaUI.Services
                 Sample("Windows Terminal", "Microsoft Corporation", "1.25.3551.0", new DateTime(2026, 12, 22), 19438592, CertificateState.StoreApp, "Windows Store App", true),
                 Sample("Zeta Archive Viewer", "Zeta Works", "0.9", new DateTime(2026, 7, 4), 3 * mb, CertificateState.NoCertificate, "Custom uninstaller", false,
                     @"C:\Tools\Zeta", @"""C:\Tools\Zeta\remove.exe""", string.Empty, "X86")
-            };
+            }.Select(WithActionData).ToArray();
         }
 
         /// <summary>
@@ -171,8 +172,26 @@ namespace BCU.AvaloniaUI.Services
                 });
             }
 
-            return result;
+            return result.Select(WithActionData).ToList();
         }
+
+        /// <summary>
+        ///     Gives a sample of the Windows Installer kind a product code and a modify command, so that the
+        ///     commands for them have data to show.
+        /// </summary>
+        private static ApplicationInfo WithActionData(ApplicationInfo application, int index)
+        {
+            if (application.UninstallerKind != MsiKind) return application;
+
+            var start = application.UninstallCommand.IndexOf('{');
+            var end = application.UninstallCommand.IndexOf('}');
+            var code = start >= 0 && end > start
+                ? application.UninstallCommand.Substring(start, end - start + 1)
+                : "{00000000-0000-0000-0000-" + (1000 + index).ToString("D12", System.Globalization.CultureInfo.InvariantCulture) + "}";
+            return application with { ProductCode = code, ModifyCommand = "MsiExec.exe /I" + code };
+        }
+
+        public const string MsiKind = "Windows Installer (MSI)";
 
         private static ApplicationInfo Sample(string name, string publisher, string version, DateTime? installDate, long sizeBytes,
             CertificateState certificate, string kind, bool quiet, string installLocation = "", string uninstallCommand = "",

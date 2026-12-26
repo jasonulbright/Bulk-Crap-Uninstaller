@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -13,6 +15,7 @@ using Avalonia.VisualTree;
 using Avalonia.Styling;
 using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Properties;
+using BCU.AvaloniaUI.Services;
 using BCU.AvaloniaUI.Themes;
 using BCU.AvaloniaUI.ViewModels;
 using Fluent2;
@@ -88,8 +91,8 @@ namespace BCU.AvaloniaUI.Views
 
         private void OnRegionKey(object? sender, KeyEventArgs e)
         {
-            // While the uninstall flow is open the focus stays in its dialog
-            if (e.Key != Key.F6 || _viewModel == null || _viewModel.Flow.IsOpen) return;
+            // While the uninstall flow or a dialog is open the focus stays in it
+            if (e.Key != Key.F6 || _viewModel == null || _viewModel.IsOverlayOpen) return;
 
             // A region that shows nothing that can take the focus is not a stop, such as the details pane with no selection
             var regions = Array.FindAll(Regions(), x => x.Target is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true });
@@ -146,6 +149,14 @@ namespace BCU.AvaloniaUI.Views
                 return;
             }
 
+            // A setup program that this window started still runs: the first request ends the wait for it
+            if (_viewModel != null && _viewModel.Dialog.IsBusy)
+            {
+                e.Cancel = true;
+                _viewModel.Dialog.Cancel();
+                return;
+            }
+
             _viewModel?.CancelLoad();
             SaveWindowState();
         }
@@ -197,6 +208,11 @@ namespace BCU.AvaloniaUI.Views
                 _viewModel.CloseRequested -= Close;
                 _viewModel.PickExportFile = null;
                 _viewModel.CopyText = null;
+                _viewModel.Dialog.StateChanged -= OnDialogStateChanged;
+                _viewModel.Dialog.CopyText = null;
+                _viewModel.PickScriptFile = null;
+                _viewModel.PickFolders = null;
+                _viewModel.PickProgramFile = null;
             }
             _viewModel = viewModel;
             if (_viewModel != null)
@@ -206,6 +222,11 @@ namespace BCU.AvaloniaUI.Views
                 _viewModel.CloseRequested += Close;
                 _viewModel.PickExportFile = PickExportFileAsync;
                 _viewModel.CopyText = CopyTextAsync;
+                _viewModel.Dialog.StateChanged += OnDialogStateChanged;
+                _viewModel.Dialog.CopyText = CopyTextAsync;
+                _viewModel.PickScriptFile = PickScriptFileAsync;
+                _viewModel.PickFolders = PickFoldersAsync;
+                _viewModel.PickProgramFile = PickProgramFileAsync;
             }
 
             ApplyTheme();
@@ -229,6 +250,84 @@ namespace BCU.AvaloniaUI.Views
                 }
             });
             return file?.TryGetLocalPath();
+        }
+
+        /// <summary>Asks for the file of a script with the save dialog of the system. Null when the user cancels.</summary>
+        private async Task<string?> PickScriptFileAsync(ScriptKind kind)
+        {
+            var isStore = kind == ScriptKind.StoreAppRemove;
+            var extension = isStore ? "ps1" : "bat";
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = isStore ? Strings.Script_DialogTitleStore : Strings.Script_DialogTitleBatch,
+                SuggestedFileName = isStore ? Strings.Script_FileNameStore : Strings.Script_FileNameBatch,
+                DefaultExtension = extension,
+                ShowOverwritePrompt = true,
+                FileTypeChoices = new[]
+                {
+                    new FilePickerFileType(isStore ? Strings.Script_TypePowerShell : Strings.Script_TypeBatch)
+                    {
+                        Patterns = new[] { "*." + extension }
+                    }
+                }
+            });
+            return file?.TryGetLocalPath();
+        }
+
+        /// <summary>Asks for the folders of applications with the folder dialog of the system. Empty when the user cancels.</summary>
+        private async Task<IReadOnlyList<string>> PickFoldersAsync()
+        {
+            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = Strings.Lookup_FolderDialogTitle,
+                AllowMultiple = true
+            });
+            return folders.Select(x => x.TryGetLocalPath()).Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).ToList();
+        }
+
+        /// <summary>Asks for a file of an application with the open dialog of the system. Null when the user cancels.</summary>
+        private async Task<string?> PickProgramFileAsync()
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = Strings.Lookup_FileDialogTitle,
+                AllowMultiple = false,
+                FileTypeFilter = new[]
+                {
+                    new FilePickerFileType(Strings.Lookup_TypePrograms) { Patterns = new[] { "*.exe", "*.dll", "*.lnk" } },
+                    new FilePickerFileType(Strings.Lookup_TypeAll) { Patterns = new[] { "*" } }
+                }
+            });
+            return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        }
+
+        private void OnDialogStateChanged()
+        {
+            // The controls of the new state are shown after the bindings ran, so the focus moves afterwards.
+            Dispatcher.UIThread.Post(MoveFocusForDialog, DispatcherPriority.Background);
+        }
+
+        /// <summary>
+        ///     Keeps the keyboard focus inside the dialog of a command while it is open: on the button that
+        ///     changes nothing. The focus returns to the program list when the dialog closes and nothing else opens.
+        /// </summary>
+        private void MoveFocusForDialog()
+        {
+            if (_viewModel == null) return;
+
+            var dialog = _viewModel.Dialog;
+            if (!dialog.IsOpen)
+            {
+                if (!_viewModel.IsOverlayOpen) (ListTarget() ?? SearchBox).Focus();
+                return;
+            }
+
+            // The focus stays where it is when it is in the dialog already, for example on a page chip
+            if (FocusManager?.GetFocusedElement() is Visual focused && ToolDialog.IsVisualAncestorOf(focused) &&
+                focused is Control { IsEffectivelyVisible: true, IsEffectivelyEnabled: true }) return;
+
+            var button = dialog.CanClose ? ToolCloseButton : ToolCancelButton;
+            if (button.IsEffectivelyVisible && button.IsEffectivelyEnabled) button.Focus();
         }
 
         private Task CopyTextAsync(string text)
@@ -271,7 +370,20 @@ namespace BCU.AvaloniaUI.Views
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.Handled || e.Key != Key.Escape || _viewModel == null || !_viewModel.Flow.IsOpen) return;
+            if (e.Handled || e.Key != Key.Escape || _viewModel == null) return;
+
+            // Escape closes a dialog of a command. It does not end the wait for a program that runs.
+            var dialog = _viewModel.Dialog;
+            if (dialog.IsOpen)
+            {
+                if (dialog.CanClose) dialog.Close();
+                else if (!dialog.IsBusy) dialog.Cancel();
+                else return;
+                e.Handled = true;
+                return;
+            }
+
+            if (!_viewModel.Flow.IsOpen) return;
 
             // Escape closes a step that only shows a choice or a result. It does not stop an uninstall that runs.
             var flow = _viewModel.Flow;
@@ -323,6 +435,25 @@ namespace BCU.AvaloniaUI.Views
         private void OnProgramContainerPrepared(object? sender, ContainerPreparedEventArgs e)
         {
             e.Container.Classes.Set("header", e.Container.DataContext is GroupHeaderViewModel);
+        }
+
+        /// <summary>The title of a group of the help page is an item with the class "header", as in the program list.</summary>
+        private void OnHelpContainerPrepared(object? sender, ContainerPreparedEventArgs e)
+        {
+            e.Container.Classes.Set("header", e.Container.DataContext is HelpHeader);
+        }
+
+        /// <summary>One page of the properties shows at a time. The chip takes the state of its page again after a click.</summary>
+        private void OnPageChipCheckedChanged(object? sender, RoutedEventArgs e)
+        {
+            if (sender is not ToggleButton chip || chip.DataContext is not PropertyPageViewModel page) return;
+            if (chip.IsChecked == page.IsActive) return;
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (chip.DataContext is PropertyPageViewModel current)
+                    chip.SetCurrentValue(ToggleButton.IsCheckedProperty, current.IsActive);
+            });
         }
 
         /// <summary>

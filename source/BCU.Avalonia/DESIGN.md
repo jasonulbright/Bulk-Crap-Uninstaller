@@ -42,7 +42,7 @@ These rules come before every other rule on this page.
 | Window | Default 1440 x 900. Minimum 1040 x 560. Padding 8 around the regions below the title bar, and 8 between two regions. |
 | Region | Each region is a closed round rectangle with an outline on all four sides: the command bar and the status bar are a `Border.bar` (radius 6), the filter pane, the list card and the details pane are a `Border.card` (radius 8). The window background, or Mica, shows between them. |
 | Title bar | 48 high (the height of a title bar with a search box). Icon 16 x 16, 16 from the left edge. Title 16 from the icon. Search box in the center, 520 wide at most. No surface of its own. |
-| Command bar | 48 high. The commands are subtle buttons (no outline at rest). One primary button (accent) at the right edge: Uninstall. |
+| Command bar | 48 high. The commands are subtle buttons (no outline at rest). One primary button (accent) at the right edge: Uninstall. The commands that are used less are in the menu of the "More commands" button (`Button.subtle.icon` with a flyout). A command of the context menu of the list is also in the command bar, in that menu or in the details pane. |
 | Body | Three regions: filter pane 256, list card (free width), details pane 320. |
 | Filter pane | Each setting is a row of height 36: the label takes the free width and has one line, and the switch is at the right edge. All switches are in one column. A label has 24 characters at most (172 wide) and a tooltip. A switch has no state text. A combo box has its label above it and takes the width of the pane. The scroll bar is in the padding of the card, not over the switches. |
 | Status bar | 32 high. |
@@ -50,6 +50,7 @@ These rules come before every other rule on this page.
 | Row | 40 high, radius 6, 4 between rows. The item of the list box is the row. At rest it has no fill and no outline. |
 | Group header | Slim, letter only, Regular weight, no count. It takes no focus and no pointer input. |
 | Flow dialog | `Border.dialog`: radius 8, shadow, padding 24, 900 wide at most, over the smoke layer on the whole window. The notes scroll and leave 120 or more to the list. The buttons stay in view, are 96 wide or more, and one is the accent button. An item of a plan or a result list is a `Border.row.static`. A group of options is a `Border.card.inner`. |
+| Command dialog | `Border.dialog.tool`: the dialog of one command (Modify, MsiExec, properties, the list of windows, help, about), over the same smoke layer. A confirmation and the about page are 548 wide at most. A dialog with a list has the class `wide` and the size of the flow dialog. The command dialog and the flow dialog are never open together. |
 
 Width rules (`Views/ListColumnRules.cs`). The measure is the width of the list card: the width of the window less 608 (the two panes and the spaces). The window follows the card from its first layout on, so the rule holds at each window size and each display scale.
 
@@ -62,7 +63,7 @@ Width rules (`Views/ListColumnRules.cs`). The measure is the width of the list c
 
 The name column takes the free width, 160 at least and 560 at most. The rest of the width goes to an empty track after the size column. A column shows only when the name keeps its width, so no column name is cut. The details pane shows each hidden value.
 
-Keyboard: the first focus is on a row of the list (on the search box while the list is empty). F6 moves the focus to the next region and Shift+F6 to the region before: search box, command bar, filter pane, list, details pane. A region with nothing that takes the focus is not a stop. While the flow dialog is open the focus stays in it.
+Keyboard: the first focus is on a row of the list (on the search box while the list is empty). F6 moves the focus to the next region and Shift+F6 to the region before: search box, command bar, filter pane, list, details pane. A region with nothing that takes the focus is not a stop. While the flow dialog or a command dialog is open the focus stays in it. F1 opens the help page. Alt+Enter opens the properties of the selected application. A key that a menu shows has a `KeyBinding` on the window.
 
 ## 4. Tokens
 
@@ -111,6 +112,7 @@ Open assumptions of the skill that this page keeps. The owner can change each wi
 | Row | Check box, letter tile, name with kind line, columns. Pointer over: fill. Selected: fill and accent outline on all four sides. Never a strip on the left edge. Keyboard focus: outline of 2 on all four sides. A checked row keeps the look of its state: the check box shows the check. |
 | Size map bar | One rounded outline with the accent fill. All bars have the same color. Name, size and share are text. |
 | Dialog (flow) | One accent button, the first of the buttons. The button that changes nothing is always there, and it has the focus when a step opens. |
+| Dialog (command) | One accent button at most, the first of the buttons: the button that starts the command or uses the selection. A dialog that only shows information has none. The last button is Cancel or Close, and it has the focus when the dialog opens. Escape cancels or closes. It does not end the wait for a program that runs: "Stop waiting" does. A command that starts a program shows the command line before the start. The pages of the properties are chips, and one is on. |
 | Search box | Glyph on the left, placeholder text, in the title bar. |
 | Scroll bar, tooltip, menu, expander, progress bar, slider | The style of the skill. No change in a view. |
 

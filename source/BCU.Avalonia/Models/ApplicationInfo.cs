@@ -36,6 +36,12 @@ namespace BCU.AvaloniaUI.Models
         public string InstallSource { get; init; } = string.Empty;
         public string UninstallCommand { get; init; } = string.Empty;
 
+        /// <summary>The command that changes or repairs the application. Empty when it has none.</summary>
+        public string ModifyCommand { get; init; } = string.Empty;
+
+        /// <summary>The Windows Installer product code of the application, with braces. Empty when it has none.</summary>
+        public string ProductCode { get; init; } = string.Empty;
+
         /// <summary>The registry key that holds the uninstall data of the application. Empty when it has none.</summary>
         public string RegistryPath { get; init; } = string.Empty;
         public string AboutUrl { get; init; } = string.Empty;

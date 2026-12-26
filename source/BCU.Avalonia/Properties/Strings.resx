@@ -1053,4 +1053,445 @@
   <data name="Process_NoteNotStopped" xml:space="preserve">
     <value>(not stopped by this program)</value>
   </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>More commands</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Install or configure</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Uninstall quietly</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Uninstall manually</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Uninstall by window</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Uninstall by folder</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Uninstall by file</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Export a batch uninstall script</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>Create a PowerShell remove script for Store apps</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Command dialog</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Command line</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>The application is not in the list of the last scan. Reload the list.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>The application is protected. This program does not change it.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>This command needs administrator rights. Start the program as administrator.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>The application has no command.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>The program did not start: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>The program ended with the exit code {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>The program still runs. This program does not wait for it.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Sample data: no program was started.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>The program runs. This dialog waits for its end.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Stop waiting</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>The application has no modify command.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>Modify {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>This starts the command of the application that changes or repairs it. The program waits for the end of that command and then reads the list again.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>The application has no Windows Installer product code.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>Install or configure {0} with MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec opens the setup of the product. In it you can change, repair or remove the product.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>Uninstall {0} with MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec uninstalls the product and shows its windows. The search for leftovers does not run after it.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>Uninstall {0} quietly with MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec uninstalls the product with a progress bar only and asks no question. The computer does not restart. The search for leftovers does not run after it.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>Start MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Properties of {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Pages of the properties</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Uninstaller file</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Certificate</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Registry</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, shown</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, not shown</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>Reading the properties</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>This page has no values.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Copy the rows of this page as text</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>{0} rows are on the clipboard.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Not available</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>The uninstaller has no certificate.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>The application has no uninstaller file.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Windows Installer runs the uninstall. There is no uninstaller file to show.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>The uninstaller file does not exist.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>The application has no registry key.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Extensions</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Friendly name</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Has a private key</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Issuer</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Issuer name</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Valid to</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Valid from</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Private key</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Public key</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Raw data</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Serial number</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Signature algorithm</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Subject name</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Thumbprint</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Certificate version</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Uninstall by window</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Select the window of the application. The program finds the application that the window belongs to and shows the uninstall confirmation. Nothing is uninstalled before you confirm there.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Open windows</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, program file {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Find the application</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Refresh the list</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>No window of a program was found.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>The windows could not be listed: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Help topics</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Commands</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Shows this page.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Shows the properties of the selected application.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Moves to the next or the previous region of the window: search, command bar, filters, list, details.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Opens the menu of the selected application.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Closes a dialog that shows a choice or a result. It does not stop an uninstall that runs.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Runs the uninstallers of the checked applications. A confirmation lists them first. After the run the program can look for leftovers.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Looks for the files, folders and registry items of the checked applications and lists them. No uninstaller runs. Only the items that you select are deleted.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Starts the command of the selected application that changes or repairs it.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Starts Windows Installer for the selected application: its setup, an uninstall, or a quiet uninstall.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Uninstall by window, folder or file</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Finds the application that a window, a folder or a file belongs to and shows the uninstall confirmation for it.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Scripts</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Writes the uninstall commands of the checked applications to a batch file, or the remove commands of the checked Store apps to a PowerShell file. The program runs neither file.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Shows every value of the selected application, its uninstaller file, its certificate and its registry key.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Open the manual</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>The manual opens in the browser.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>The manual did not open: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>The manual is not installed with this program.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>About this program</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Licence</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Authors</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) and the contributors of Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Uninstall manually: search</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Uninstall manually</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Uninstall manually (preview)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Looking for the files, folders and registry items of the applications</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>No uninstaller runs. These items belong to applications that are still installed. Check each item before you delete it.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Preview. A removal needs administrator rights, so these items are only shown and none is deleted.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: the application is protected and is not searched.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: the application is not in the list of the last scan.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Looking for the application</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>The search for the application failed: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>No application was found.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Applications found: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: the path does not exist.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: a drive or a system folder is not searched.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: no application was found.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Select the folder of the application</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Select a file of the application</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>No selected application has an uninstall command.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>No selected application is a Store app with a package name.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Applications with no command in the script: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>A script with {0} commands is in {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Export a batch uninstall script</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>Create a PowerShell remove script</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>uninstall</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>remove-store-apps</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Batch file</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>PowerShell script</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>These items belong to the applications that you selected. The items with the confidence Good and Very good are selected. A protected item is never deleted.</value>
+  </data>
 </root>

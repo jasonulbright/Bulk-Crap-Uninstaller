@@ -205,13 +205,23 @@ namespace BCU.AvaloniaUI.Tests
 
                 var items = menu!.Items.OfType<MenuItem>().ToList();
                 CollectionAssert.AreEqual(
-                    new object[] { Strings.Details_Copy, Strings.Details_OpenFolder, Strings.Details_OpenRegistryKey, Strings.Command_ExportAccessibleName },
+                    new object[]
+                    {
+                        Strings.Details_Copy, Strings.Details_OpenFolder, Strings.Details_OpenRegistryKey, Strings.Command_Properties,
+                        Strings.Command_Modify, Strings.Command_Msi, Strings.Command_ManualUninstall,
+                        Strings.Command_ExportAccessibleName, Strings.Command_ExportBatchScript, Strings.Command_ExportStoreScript
+                    },
                     items.Select(x => x.Header).ToArray());
                 Assert.AreSame(viewModel.CopyDetailsCommand, items[0].Command);
                 Assert.AreSame(viewModel.OpenInstallFolderCommand, items[1].Command);
                 Assert.AreSame(viewModel.OpenRegistryKeyCommand, items[2].Command);
-                Assert.AreSame(viewModel.ExportCommand, items[3].Command);
-                Assert.IsTrue(items[3].IsEffectivelyEnabled);
+                Assert.AreSame(viewModel.PropertiesCommand, items[3].Command);
+                Assert.AreSame(viewModel.ModifyCommand, items[4].Command);
+                Assert.AreSame(viewModel.ManualUninstallCommand, items[6].Command);
+                Assert.AreSame(viewModel.ExportCommand, items[7].Command);
+                Assert.AreSame(viewModel.ExportBatchScriptCommand, items[8].Command);
+                Assert.AreSame(viewModel.ExportStoreScriptCommand, items[9].Command);
+                Assert.IsTrue(items[7].IsEffectivelyEnabled);
                 Assert.IsFalse(items[0].IsEffectivelyEnabled, "no application is selected");
 
                 menu.Close();

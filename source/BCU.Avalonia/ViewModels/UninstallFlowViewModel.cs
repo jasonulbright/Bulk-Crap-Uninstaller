@@ -207,7 +207,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private static readonly string[] StepProperties =
         {
             nameof(IsOpen), nameof(IsBusy), nameof(IsConfirm), nameof(IsRunning), nameof(IsResults), nameof(IsLeftoverScan),
-            nameof(IsLeftovers), nameof(IsLeftoverRemoval), nameof(IsLeftoverResults), nameof(Title), nameof(CanCancel),
+            nameof(IsLeftovers), nameof(IsLeftoverRemoval), nameof(IsLeftoverResults), nameof(Title), nameof(LeftoversIntro), nameof(CanCancel),
             nameof(CanClose), nameof(CanFindLeftovers), nameof(ShowsStatusRows), nameof(ShowsProgress), nameof(CancelText),
             nameof(CanSelectLeftovers), nameof(ShowsLeftoverSelection), nameof(ShowsRunNotes), nameof(CanOfferStop),
             nameof(ShowsStopOffer), nameof(ShowsRunningProcessWarning), nameof(RunningProcessHint), nameof(RunningProcessListName), nameof(CanRestartElevated),
@@ -232,6 +232,9 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public bool ShowsProgress => IsRunning || IsLeftoverScan || IsLeftoverRemoval;
 
+        /// <summary>The text above the list of leftovers: what the items are and which are selected.</summary>
+        public string LeftoversIntro => _isManual ? Strings.Manual_Intro : Strings.Leftovers_Intro;
+
         public string Title
         {
             get
@@ -240,8 +243,10 @@ namespace BCU.AvaloniaUI.ViewModels
                 {
                     case FlowStep.Running: return _isSimulatedRun ? Strings.Flow_SimulationRunningTitle : Strings.Flow_RunningTitle;
                     case FlowStep.Results: return _isSimulatedRun ? Strings.Flow_SimulationResultsTitle : Strings.Flow_ResultsTitle;
-                    case FlowStep.LeftoverScan: return Strings.Flow_LeftoverScanTitle;
-                    case FlowStep.Leftovers: return _isLeftoverPreview ? Strings.Flow_LeftoverPreviewTitle : Strings.Flow_LeftoversTitle;
+                    case FlowStep.LeftoverScan: return _isManual ? Strings.Manual_ScanTitle : Strings.Flow_LeftoverScanTitle;
+                    case FlowStep.Leftovers:
+                        if (_isManual) return _isLeftoverPreview ? Strings.Manual_PreviewTitle : Strings.Manual_Title;
+                        return _isLeftoverPreview ? Strings.Flow_LeftoverPreviewTitle : Strings.Flow_LeftoversTitle;
                     case FlowStep.LeftoverRemoval: return Strings.Flow_LeftoverRemovalTitle;
                     case FlowStep.LeftoverResults: return Strings.Flow_LeftoverResultsTitle;
                     default: return Strings.Flow_ConfirmTitle;
@@ -1110,6 +1115,59 @@ namespace BCU.AvaloniaUI.ViewModels
             ShowLeftovers(scan);
         }
 
+        /// <summary>True while the flow shows an uninstall by hand: see <see cref="OpenManualAsync" />.</summary>
+        public bool IsManual => _isManual;
+
+        private bool _isManual;
+
+        /// <summary>
+        ///     Opens the flow for an uninstall by hand: it looks for the files, folders and registry items of
+        ///     the applications and lists them. No uninstaller runs. Nothing is deleted before the user selects
+        ///     items and confirms. A scan that fails or is cancelled shows its reason in the list step.
+        /// </summary>
+        public async Task OpenManualAsync(IReadOnlyList<ApplicationInfo> applications)
+        {
+            if (applications == null) throw new ArgumentNullException(nameof(applications));
+            if (_service == null) throw new InvalidOperationException("No uninstall service.");
+            if (IsOpen) throw new InvalidOperationException("The uninstall flow is already open.");
+            if (applications.Count == 0) throw new ArgumentException("No application is selected.", nameof(applications));
+
+            Reset();
+            _applications = applications.ToList();
+            _isManual = true;
+            OnPropertyChanged(nameof(IsManual));
+            var cancellation = BeginStep();
+            ProgressText = Strings.Manual_Scanning;
+            Message = string.Empty;
+            Step = FlowStep.LeftoverScan;
+
+            LeftoverScanResult scan;
+            try
+            {
+                var progress = new UiProgress<string>(text =>
+                {
+                    if (_step == FlowStep.LeftoverScan && ReferenceEquals(_cancellation, cancellation) && !string.IsNullOrEmpty(text))
+                        ProgressText = text;
+                });
+                scan = await _service.FindItemsOfInstalledAsync(_applications, progress, cancellation.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                scan = new LeftoverScanResult(Array.Empty<LeftoverItem>(), null, Strings.Leftovers_ScanCancelled);
+            }
+            catch (Exception ex)
+            {
+                scan = new LeftoverScanResult(Array.Empty<LeftoverItem>(), null,
+                    string.Format(CultureInfo.CurrentCulture, Strings.Leftovers_ScanFailed, ex.Message));
+            }
+            finally
+            {
+                EndStep(cancellation);
+            }
+
+            ShowLeftovers(scan);
+        }
+
         private void ShowLeftovers(LeftoverScanResult scan)
         {
             _scanResult = scan;
@@ -1135,7 +1193,9 @@ namespace BCU.AvaloniaUI.ViewModels
             OnPropertyChanged(nameof(LeftoverItems));
             LeftoverGroups = groups;
             LeftoverNotes = scan.Notes;
-            Message = scan.Problem ?? (scan.IsPreview ? Strings.Leftovers_PreviewNote : string.Empty);
+            Message = scan.Problem ?? (_isManual
+                ? (scan.IsPreview ? Strings.Manual_PreviewNote : Strings.Manual_Warning)
+                : (scan.IsPreview ? Strings.Leftovers_PreviewNote : string.Empty));
             ProgressText = string.Empty;
             SelectLeftovers(scan.IsPreview ? null : DefaultSelectionLevel);
             Step = FlowStep.Leftovers;
@@ -1296,6 +1356,8 @@ namespace BCU.AvaloniaUI.ViewModels
             _runResult = null;
             _scanResult = null;
             _machineChanged = false;
+            _isManual = false;
+            OnPropertyChanged(nameof(IsManual));
             _planVersion++;
             _realRunBlockedReason = null;
             _canRestartElevated = false;

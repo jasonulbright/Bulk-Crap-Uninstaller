@@ -25,7 +25,7 @@ namespace BCU.AvaloniaUI.ViewModels
         public override string ToString() => Label;
     }
 
-    public sealed class MainWindowViewModel : ObservableObject
+    public sealed partial class MainWindowViewModel : ObservableObject
     {
         private static readonly char[] SearchSeparators = { ' ', '\t' };
 
@@ -81,8 +81,11 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <param name="uninstallService">Null for a window that only shows the list. The uninstall commands are then disabled.</param>
         /// <param name="settingsStore">Null for a window that keeps no settings.</param>
         /// <param name="tools">Null for a window without the export and without the commands that show a folder or a registry key.</param>
+        /// <param name="actions">Null for a window without modify, MsiExec, properties, scripts and the lookup by path.</param>
+        /// <param name="windowPicker">Null for a window without the uninstall by window.</param>
         public MainWindowViewModel(IApplicationSource source, IUninstallService? uninstallService = null,
-            ISettingsStore? settingsStore = null, IApplicationTools? tools = null)
+            ISettingsStore? settingsStore = null, IApplicationTools? tools = null, IApplicationActions? actions = null,
+            IWindowPicker? windowPicker = null)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
             _uninstallService = uninstallService;
@@ -94,6 +97,7 @@ namespace BCU.AvaloniaUI.ViewModels
             // The new program reads the settings file when it starts, so the file is written before it starts
             Flow.RestartStarting += () => SaveSettings();
             Flow.RestartStarted += () => CloseRequested?.Invoke();
+            InitializeActions(actions, windowPicker);
 
             Chips = new[]
             {
@@ -326,6 +330,7 @@ namespace BCU.AvaloniaUI.ViewModels
             OnPropertyChanged(nameof(CanOpenInstallFolder));
             OnPropertyChanged(nameof(CanOpenRegistryKey));
             OnPropertyChanged(nameof(ExportTooltip));
+            RaiseActionCommands();
         }
 
         public IReadOnlyList<FilterChipViewModel> Chips { get; }
@@ -961,6 +966,7 @@ namespace BCU.AvaloniaUI.ViewModels
             RaiseUninstallCommands();
             _exportCommand.RaiseCanExecuteChanged();
             OnPropertyChanged(nameof(ExportTooltip));
+            RaiseActionCommands();
         }
     }
 }
