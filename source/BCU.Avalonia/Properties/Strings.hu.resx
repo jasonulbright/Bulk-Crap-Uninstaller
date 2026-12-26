@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>A Mica Windows 11 rendszert igényel. Ha a Mica nem érhető el, az ablak egyszínű hátteret használ.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Sűrűség</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Módosítja a sorok és a vezérlők magasságát és a távolságokat. A szövegméret nem változik.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Kompakt</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Normál</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Kényelmes</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Szűrők és nézet</value>
   </data>

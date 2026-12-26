@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Для Mica потрібна Windows 11. Якщо Mica недоступна, вікно має суцільний фон.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Щільність</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Змінює висоту рядків і елементів керування та інтервали. Розмір тексту не змінюється.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Компактна</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Стандартна</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Вільна</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Фільтри та вигляд</value>
   </data>

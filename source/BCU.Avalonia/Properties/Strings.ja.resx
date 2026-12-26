@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica には Windows 11 が必要です。Mica が使えない場合、ウィンドウは単色の背景を使います。</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>密度</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>行とコントロールの高さと間隔を変更します。文字サイズは変わりません。</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>コンパクト</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>ゆったり</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>フィルターと表示</value>
   </data>

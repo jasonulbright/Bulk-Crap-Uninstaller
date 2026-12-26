@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica vereist Windows 11. Als Mica niet beschikbaar is, gebruikt het venster een effen achtergrond.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Dichtheid</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Wijzigt de hoogte van rijen en besturingselementen en de tussenruimte. De tekstgrootte verandert niet.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Standaard</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Ruim</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Filters en weergave</value>
   </data>

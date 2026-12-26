@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica vyžaduje Windows 11. Když Mica není k dispozici, okno má plné pozadí.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Hustota</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Změní výšku řádků a ovládacích prvků a mezery. Velikost textu se nemění.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Kompaktní</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Standardní</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Volná</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Filtry a zobrazení</value>
   </data>

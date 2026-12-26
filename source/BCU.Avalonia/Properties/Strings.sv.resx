@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica kräver Windows 11. Fönstret använder en enfärgad bakgrund när Mica saknas.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Täthet</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Ändrar höjden på rader och kontroller samt avstånden. Textstorleken ändras inte.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Kompakt</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Luftig</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Filter och vy</value>
   </data>

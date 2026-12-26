@@ -63,9 +63,9 @@
     <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
-        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="19"
+        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="{DynamicResource ChipFocusOuterRadius}"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-          <Border BorderThickness="1" CornerRadius="17"
+          <Border BorderThickness="1" CornerRadius="{DynamicResource ChipFocusInnerRadius}"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}" />
         </Border>
       </FocusAdornerTemplate>

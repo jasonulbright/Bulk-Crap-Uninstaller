@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica için Windows 11 gerekir. Mica yoksa pencere düz bir arka plan kullanır.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Yoğunluk</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Satırların ve denetimlerin yüksekliğini ve boşlukları değiştirir. Metin boyutu değişmez.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Sıkı</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Standart</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Rahat</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Filtreler ve görünüm</value>
   </data>

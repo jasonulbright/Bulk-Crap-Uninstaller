@@ -63,6 +63,7 @@ namespace BCU.AvaloniaUI.Tests
                 {
                     window.Close();
                     Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
+                    Themes.AppDensity.Apply(Application.Current!, Models.DensityLevel.Standard);
                 }
             }, CancellationToken.None);
         }

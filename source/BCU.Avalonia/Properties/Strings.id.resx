@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica memerlukan Windows 11. Jika Mica tidak tersedia, jendela memakai latar polos.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Kepadatan</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Mengubah tinggi baris dan kontrol serta jarak. Ukuran teks tidak berubah.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Ringkas</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Standar</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Lega</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Filter dan tampilan</value>
   </data>

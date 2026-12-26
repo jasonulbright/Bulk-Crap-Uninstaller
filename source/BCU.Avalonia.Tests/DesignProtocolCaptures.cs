@@ -20,6 +20,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Services;
+using BCU.AvaloniaUI.Themes;
 using BCU.AvaloniaUI.ViewModels;
 using BCU.AvaloniaUI.Views;
 using Fluent2;
@@ -74,6 +75,16 @@ namespace BCU.AvaloniaUI.Tests
                 // The widths at which a column comes or goes: the smallest window, 16 more, and each side of a limit
                 foreach (var width in new[] { 1056d, 1215d, 1216d, 1311d, 1312d, 1407d, 1408d })
                     await CaptureMain(folder!, theme, width, 560, 1, MainStates(full: false).First());
+
+                // The density levels (DESIGN.md, section 10): Compact and Comfortable at each size and scale. Standard is the
+                // capture of each state above.
+                foreach (var density in new[] { (Step: 0, Name: "compact"), (Step: 2, Name: "comfortable") })
+                    foreach (var state in DensityStates(density.Step, density.Name))
+                    {
+                        await CaptureMain(folder!, theme, 1440, 900, 1, state);
+                        await CaptureMain(folder!, theme, 1040, 560, 1, state);
+                        await CaptureMain(folder!, theme, 1040, 560, 1.5, state);
+                    }
             }
         }
 
@@ -82,6 +93,25 @@ namespace BCU.AvaloniaUI.Tests
         /// <param name="Actions">Changes the sample actions before the window opens, for a state that needs a gate.</param>
         private sealed record MainState(string Name, Action<MainWindow, MainWindowViewModel, FakeUninstallService> Arrange, bool Loading = false,
             Action<FakeApplicationActions>? Actions = null);
+
+        /// <summary>The states of the density levels: the same window with another step of the density slider.</summary>
+        private static IEnumerable<MainState> DensityStates(int step, string name)
+        {
+            foreach (var state in MainStates(full: false).Where(x => x.Name is "rest" or "row-selected" or "details-actions" or "combo-sort-open" or "dialog-confirm" or "menu-more-open"))
+            {
+                var inner = state;
+                yield return inner with
+                {
+                    Name = "density-" + name + "-" + inner.Name,
+                    Arrange = (window, viewModel, service) =>
+                    {
+                        viewModel.DensityStep = step;
+                        Dispatcher.UIThread.RunJobs();
+                        inner.Arrange(window, viewModel, service);
+                    }
+                };
+            }
+        }
 
         private static IEnumerable<MainState> MainStates(bool full)
         {
@@ -392,6 +422,7 @@ namespace BCU.AvaloniaUI.Tests
                 {
                     window.Close();
                     ResetCaptureTheme();
+                    AppDensity.Apply(Application.Current!, DensityLevel.Standard);
                 }
             }, CancellationToken.None);
         }

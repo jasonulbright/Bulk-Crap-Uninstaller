@@ -4,6 +4,8 @@
   <!--
     Sizes, radius and type. The values are the same in each theme.
     Baseline: stock Fluent 2 / Windows 11. ControlHeight 32 and ControlCornerRadius 4 (SKILL.md, section 4).
+    This is the Standard density level. Themes/Density/Compact.axaml and Comfortable.axaml replace the keys that
+    change with the density (DESIGN.md, section 10).
     The Thickness resources for Margin and Padding of the views are in Themes/DesignTokens.axaml.
   -->
 
@@ -40,6 +42,11 @@
   <CornerRadius x:Key="ToolTipCornerRadius">4</CornerRadius>
   <CornerRadius x:Key="BadgeCornerRadius">10</CornerRadius>
   <CornerRadius x:Key="ChipCornerRadius">16</CornerRadius>
+  <!-- Radius of the focus outline: the radius of the control plus 3 (outer) and plus 1 (inner). The density levels change them with the radius. -->
+  <CornerRadius x:Key="FocusOuterRadius">7</CornerRadius>
+  <CornerRadius x:Key="FocusInnerRadius">5</CornerRadius>
+  <CornerRadius x:Key="ChipFocusOuterRadius">19</CornerRadius>
+  <CornerRadius x:Key="ChipFocusInnerRadius">17</CornerRadius>
 
   <!-- Keys that the Fluent theme reads in its templates. -->
   <x:Double x:Key="CheckBoxMinHeight">32</x:Double>
@@ -49,6 +56,8 @@
   <x:Double x:Key="ControlHeight">32</x:Double>
   <x:Double x:Key="RowHeight">40</x:Double>
   <x:Double x:Key="MenuItemHeight">32</x:Double>
+  <!-- Line height of the name in a row. NaN is the height of the font; the Compact level sets a lower line. -->
+  <x:Double x:Key="RowNameLineHeight">NaN</x:Double>
   <x:Double x:Key="TargetMin">24</x:Double>
   <x:Double x:Key="IconSize">16</x:Double>
   <x:Double x:Key="BadgeHeight">20</x:Double>

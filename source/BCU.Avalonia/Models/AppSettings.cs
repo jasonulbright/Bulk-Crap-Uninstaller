@@ -9,6 +9,22 @@ namespace BCU.AvaloniaUI.Models
         Dark
     }
 
+    /// <summary>
+    ///     The density of the window: the height of the controls and rows, the gaps and the corner radius. The type
+    ///     size does not change. The value is the position of the density slider.
+    /// </summary>
+    public enum DensityLevel
+    {
+        /// <summary>Control 28, row 32 (a step less in each gap).</summary>
+        Compact = 0,
+
+        /// <summary>The stock Fluent 2 values: control 32, row 40, radius 4. The default.</summary>
+        Standard = 1,
+
+        /// <summary>The signed-off mockup: control 36, row 44, radius 6.</summary>
+        Comfortable = 2
+    }
+
     /// <summary>The order of the applications in the list.</summary>
     public enum SortOrder
     {
@@ -38,6 +54,9 @@ namespace BCU.AvaloniaUI.Models
         public const double MaximumWindowSize = 16384;
 
         public ThemeChoice Theme { get; init; }
+
+        /// <summary>The density of the window. Standard is the stock Fluent 2 baseline.</summary>
+        public DensityLevel Density { get; init; } = DensityLevel.Standard;
 
         /// <summary>Use the Mica window material where the system has it.</summary>
         public bool UseMica { get; init; } = true;
@@ -96,6 +115,7 @@ namespace BCU.AvaloniaUI.Models
             return this with
             {
                 Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme,
+                Density = Enum.IsDefined(Density) ? Density : defaults.Density,
                 Filter = Filter == null || Enum.IsDefined(Filter.Value) ? Filter : null,
                 Sort = Enum.IsDefined(Sort) ? Sort : defaults.Sort,
                 Only = Enum.IsDefined(Only) ? Only : defaults.Only,
