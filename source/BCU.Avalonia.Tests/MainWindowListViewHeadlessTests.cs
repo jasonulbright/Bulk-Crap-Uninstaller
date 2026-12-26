@@ -609,6 +609,13 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreEqual("FilterApplyButton", AccentButtons(dialog).Single().Name);
                 Assert.IsTrue(AssertAccessibleNames(dialog, "filter") >= 12);
 
+                // The name of the Not box starts with the visible text, so a voice control user can say it; the sentence is the help text
+                var invert = dialog.GetVisualDescendants().OfType<CheckBox>().First(x => x.Name == "InvertCheck");
+                var invertName = PeerName(invert);
+                Assert.AreEqual(BCU.AvaloniaUI.Properties.Strings.Filter_Invert, invertName);
+                Assert.IsTrue(invertName!.StartsWith((string)invert.Content!, StringComparison.Ordinal));
+                Assert.AreEqual(BCU.AvaloniaUI.Properties.Strings.Filter_InvertTooltip, Avalonia.Automation.AutomationProperties.GetHelpText(invert));
+
                 var cards = dialog.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("card") && x.Classes.Contains("inner")).ToList();
                 Assert.AreEqual(2, cards.Count);
                 foreach (var card in cards)
