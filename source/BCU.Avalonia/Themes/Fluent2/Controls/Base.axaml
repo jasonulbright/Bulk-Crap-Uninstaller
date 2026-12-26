@@ -1,0 +1,89 @@
+<!-- file: Themes/Fluent2/Controls/Base.axaml -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Window surface and text. The solid background is the fallback for Mica. -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilyText}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+  </Style>
+
+  <!-- Fluent2Backdrop sets this class while Windows supplies Mica. -->
+  <Style Selector="Window.mica">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!--
+    Keyboard focus: two lines, both outside the control. The outer line is 2 px and is 1 px to 3 px from the edge
+    of the control. The inner line is 1 px and touches the edge of the control. Radius: the radius of the control
+    plus 3 (outer) and plus 1 (inner). The lines are outside the bounds of the control, so the clip of the adorner is off.
+  -->
+  <Style Selector="AdornerLayer">
+    <Setter Property="DefaultFocusAdorner">
+      <FocusAdornerTemplate>
+        <Border AdornerLayer.IsClipEnabled="False" Margin="{DynamicResource SystemControlFocusVisualMargin}"
+                BorderThickness="{DynamicResource SystemControlFocusVisualPrimaryThickness}"
+                BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
+                CornerRadius="9">
+          <Border BorderThickness="{DynamicResource SystemControlFocusVisualSecondaryThickness}"
+                  BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}"
+                  CornerRadius="7" />
+        </Border>
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Type ramp. A text takes a class; a text without a class is Body. -->
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySmall}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightCaption}" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightBody}" />
+  </Style>
+  <Style Selector="TextBlock.bodyStrong">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightBody}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.bodyLarge">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightBodyLarge}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.subtitle">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilyDisplay}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightSubtitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilyDisplay}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightTitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+  </Style>
+  <!--
+    Label: the text that names a control in the same row. One line; a text that is too long ends with an ellipsis.
+    Set IsEnabled="False" on the row (the Grid) to disable the control and its label together.
+  -->
+  <Style Selector="TextBlock.label">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <Style Selector="TextBlock.label:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+  </Style>
+  <Style Selector="TextBlock.icon">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilyIcon}" />
+    <Setter Property="FontSize" Value="{DynamicResource IconSize}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+</Styles>

@@ -1,0 +1,96 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    The styles that only this application has. They come after Themes/Fluent2/Fluent2.axaml, so a style here wins
+    over a style there. Each control style (button, switch, list, menu and the others) is in Themes/Fluent2.
+    A style here places an element or draws an element that Fluent 2 does not have. See DESIGN.md.
+  -->
+
+  <!-- A cell of a row of the list: one line that ends with an ellipsis. -->
+  <Style Selector="TextBlock.cell">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="Margin" Value="{DynamicResource PadRightSM}" />
+  </Style>
+  <!-- The title of a group of controls in a pane or a dialog. Add it to the class bodyStrong. -->
+  <Style Selector="TextBlock.section">
+    <Setter Property="Margin" Value="{DynamicResource PadBottomXS}" />
+  </Style>
+  <Style Selector="TextBlock.detailLabel">
+    <Setter Property="Margin" Value="{DynamicResource PadDetailLabel}" />
+  </Style>
+  <Style Selector="TextBlock.detailValue">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="{DynamicResource PadBottomSM}" />
+  </Style>
+
+  <!--
+    A column name is a subtle button that sorts the list. It is as high as the smallest pointer target and its
+    text starts at the left edge of the cells of its column.
+  -->
+  <Style Selector="Button.header">
+    <Setter Property="MinHeight" Value="{DynamicResource TargetMin}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource StrokeNone}" />
+    <Setter Property="Padding" Value="{DynamicResource PadHeaderButton}" />
+    <Setter Property="Margin" Value="{DynamicResource MarginHeaderButton}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!--
+    Letter tile: it stands for the icon of an application. Like an icon, it keeps its color in each theme, also in
+    a contrast theme. The letter is white, with a contrast of 4.5:1 or more to each tile color.
+  -->
+  <Style Selector="Border.tile">
+    <Setter Property="Width" Value="{DynamicResource TileSize}" />
+    <Setter Property="Height" Value="{DynamicResource TileSize}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="Border.tile.large">
+    <Setter Property="Width" Value="{DynamicResource TileLargeSize}" />
+    <Setter Property="Height" Value="{DynamicResource TileLargeSize}" />
+  </Style>
+  <Style Selector="Border.tile > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource BcuOnTileBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.tile.large > TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilyDisplay}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+  </Style>
+
+  <!--
+    Size map. A row is a row of the list box with two lines. The bar is a closed round rectangle. All bars have
+    the same color: the name, the size and the share are text, and the length only supports the text.
+    The fill of a row with the pointer over it, or of a selected row, is the highlight color in a contrast theme.
+    The outline of the bar then takes the color of the text on that fill, so the bar stays visible.
+  -->
+  <Style Selector="ListBox.sizeMap ListBoxItem">
+    <Setter Property="Padding" Value="{DynamicResource PadRow}" />
+  </Style>
+  <Style Selector="Border.sizeBar">
+    <Setter Property="Height" Value="{DynamicResource BarHeight}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Border.sizeBar, ListBoxItem:selected Border.sizeBar">
+    <Setter Property="BorderBrush" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+  </Style>
+
+  <!-- The uninstall flow shows lists, so it is wider than a dialog of Surfaces.axaml and takes the height of the window. -->
+  <Style Selector="Border.dialog.flow">
+    <Setter Property="MaxWidth" Value="{DynamicResource FlowDialogMaxWidth}" />
+    <Setter Property="Margin" Value="{DynamicResource MarginDialog}" />
+    <Setter Property="Padding" Value="{DynamicResource PadXL}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <!-- A button of the button row of a dialog. -->
+  <Style Selector="Button.dialogAction">
+    <Setter Property="MinWidth" Value="{DynamicResource DialogButtonMinWidth}" />
+  </Style>
+</Styles>

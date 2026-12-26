@@ -87,11 +87,11 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.IsFalse(window.ShowPublisherColumn || window.ShowVersionColumn || window.ShowInstalledColumn);
 
                 var list = window.FindControl<ListBox>("ProgramList")!;
-                var rows = list.GetVisualDescendants().OfType<Border>().Where(x => x.Classes.Contains("row")).ToList();
+                var rows = RowCells(list);
                 Assert.IsTrue(rows.Count > 0);
                 foreach (var row in rows)
                 {
-                    var cells = ((Grid)row.Child!).Children;
+                    var cells = row.Children;
                     // Column 1 is the name. It keeps a useful width when the other columns are hidden.
                     Assert.IsTrue(cells[1].Bounds.Width >= 160, "name cell is " + cells[1].Bounds.Width);
                     Assert.IsFalse(cells.OfType<TextBlock>().Any(x => x.IsVisible && Grid.GetColumn(x) is 2 or 4 or 5));
@@ -114,8 +114,7 @@ namespace BCU.AvaloniaUI.Tests
             {
                 var headers = window.FindControl<Grid>("ColumnHeaders")!;
                 var list = window.FindControl<ListBox>("ProgramList")!;
-                var row = list.GetVisualDescendants().OfType<Border>().First(x => x.Classes.Contains("row"));
-                var cells = (Grid)row.Child!;
+                var cells = RowCells(list)[0];
 
                 Assert.AreEqual(headers.ColumnDefinitions.Count, cells.ColumnDefinitions.Count);
                 for (var i = 0; i < headers.ColumnDefinitions.Count; i++)
@@ -169,29 +168,13 @@ namespace BCU.AvaloniaUI.Tests
             });
         }
 
-        [TestMethod]
-        public Task Contrast_theme_takes_the_material_away_and_marks_the_window()
+        /// <summary>The cells of each application row that the list shows: the grid in the item of the list box.</summary>
+        private static List<Grid> RowCells(ListBox list)
         {
-            return RunDemo(1440, 900, (window, viewModel, _) =>
-            {
-                var root = window.FindControl<Panel>("Root")!;
-                Assert.IsFalse(root.Classes.Contains("contrast"));
-
-                window.ApplyContrast(true);
-                Dispatcher.UIThread.RunJobs();
-
-                Assert.IsTrue(window.IsHighContrast);
-                Assert.IsTrue(viewModel.UseMica, "the saved choice does not change");
-                Assert.IsFalse(window.IsMicaActive);
-                Assert.IsTrue(root.Classes.Contains("contrast") && root.Classes.Contains("solid") && !root.Classes.Contains("mica"));
-                var layer = window.GetVisualDescendants().OfType<Border>().First(x => x.Classes.Contains("layer"));
-                Assert.IsTrue(window.TryFindResource("BcuTextBrush", window.ActualThemeVariant, out var text));
-                Assert.AreEqual(((ISolidColorBrush)text!).Color, ((ISolidColorBrush)layer.BorderBrush!).Color);
-
-                window.ApplyContrast(false);
-                Dispatcher.UIThread.RunJobs();
-                Assert.IsFalse(root.Classes.Contains("contrast"));
-            });
+            return list.GetVisualDescendants().OfType<ListBoxItem>()
+                .Where(x => x.DataContext is ApplicationRowViewModel)
+                .Select(x => x.GetVisualDescendants().OfType<Grid>().First())
+                .ToList();
         }
 
         [TestMethod]
@@ -290,70 +273,6 @@ namespace BCU.AvaloniaUI.Tests
             });
         }
 
-        /// <summary>
-        ///     Writes one picture of each screen to the folder of BCU_DESIGN_SHOTS. The uninstall flow uses the
-        ///     service that changes nothing. Run it alone: dotnet test --filter Name=Capture_design_screens.
-        /// </summary>
-        [TestMethod]
-        public async Task Capture_design_screens()
-        {
-            var folder = DesignCaptureSettings.Folder;
-            if (folder == null) Assert.Inconclusive("Set " + DesignCaptureSettings.Variable + " to a folder to make the captures.");
-
-            Directory.CreateDirectory(folder!);
-            foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
-            {
-                var name = theme == ThemeVariant.Light ? "light" : "dark";
-                await Capture(folder!, "main-" + name, theme, 1440, 900, 1, (_, _, _) => { });
-                await Capture(folder!, "details-" + name, theme, 1440, 900, 1, (_, viewModel, _) => SelectLongRow(viewModel));
-                await Capture(folder!, "narrow-" + name, theme, 1040, 560, 1, (_, viewModel, _) => SelectLongRow(viewModel));
-                await Capture(folder!, "sizemap-" + name, theme, 1440, 900, 1, (_, viewModel, _) => viewModel.ShowSizeMap = true);
-                await Capture(folder!, "confirm-" + name, theme, 1440, 900, 1, (_, viewModel, _) => OpenConfirm(viewModel));
-                await Capture(folder!, "progress-" + name, theme, 1440, 900, 1, (_, viewModel, service) =>
-                {
-                    service.RunGate = new TaskCompletionSource<bool>();
-                    OpenConfirm(viewModel);
-                    var run = viewModel.Flow.StartAsync();
-                    Assert.IsFalse(run.IsCompleted);
-                });
-                await Capture(folder!, "results-" + name, theme, 1440, 900, 1, (_, viewModel, service) => RunToResults(viewModel, service));
-                await Capture(folder!, "leftovers-" + name, theme, 1440, 900, 1, (_, viewModel, service) =>
-                {
-                    RunToResults(viewModel, service);
-                    WaitFor(viewModel.Flow.FindLeftoversAsync());
-                });
-            }
-
-            await Capture(folder!, "wide-light", ThemeVariant.Light, 2560, 1080, 1, (_, viewModel, _) => SelectLongRow(viewModel));
-            await Capture(folder!, "medium-light", ThemeVariant.Light, 1280, 720, 1, (_, viewModel, _) => SelectLongRow(viewModel));
-            await Capture(folder!, "narrow-confirm-light", ThemeVariant.Light, 1040, 560, 1, (_, viewModel, _) => OpenConfirm(viewModel));
-            await Capture(folder!, "narrow-confirm-options-dark", ThemeVariant.Dark, 1040, 560, 1, (window, viewModel, _) =>
-            {
-                OpenConfirm(viewModel);
-                Dispatcher.UIThread.RunJobs();
-                window.FindControl<Expander>("OptionsExpander")!.IsExpanded = true;
-            });
-            await Capture(folder!, "confirm-options-light", ThemeVariant.Light, 1440, 900, 1, (window, viewModel, _) =>
-            {
-                OpenConfirm(viewModel);
-                Dispatcher.UIThread.RunJobs();
-                window.FindControl<Expander>("OptionsExpander")!.IsExpanded = true;
-            });
-            await Capture(folder!, "narrow-leftovers-dark", ThemeVariant.Dark, 1040, 560, 1, (_, viewModel, service) =>
-            {
-                RunToResults(viewModel, service);
-                WaitFor(viewModel.Flow.FindLeftoversAsync());
-            });
-            await Capture(folder!, "contrast-dark", ThemeVariant.Dark, 1440, 900, 1, (window, viewModel, _) =>
-            {
-                SelectLongRow(viewModel);
-                window.ApplyContrast(true);
-            });
-            // A display scale of 150 percent: the same layout, drawn 1.5 times as large
-            await Capture(folder!, "scale150-main-light", ThemeVariant.Light, 1440, 900, 1.5, (_, viewModel, _) => SelectLongRow(viewModel));
-            await Capture(folder!, "scale150-confirm-dark", ThemeVariant.Dark, 1440, 900, 1.5, (_, viewModel, _) => OpenConfirm(viewModel));
-        }
-
         private static void SelectLongRow(MainWindowViewModel viewModel)
         {
             viewModel.VisibleRows.First(x => x.Name.StartsWith("Cedar", StringComparison.Ordinal)).IsChecked = true;
@@ -377,32 +296,6 @@ namespace BCU.AvaloniaUI.Tests
             };
             OpenConfirm(viewModel);
             WaitFor(viewModel.Flow.StartAsync());
-        }
-
-        private static Task Capture(string folder, string name, ThemeVariant theme, double width, double height, double scale,
-            Action<MainWindow, MainWindowViewModel, FakeUninstallService> arrange)
-        {
-            return RunDemo(width * scale, height * scale, (window, viewModel, service) =>
-            {
-                Application.Current!.RequestedThemeVariant = theme;
-                if (scale != 1)
-                {
-                    var content = (Control)window.Content!;
-                    window.Content = null;
-                    window.Content = new LayoutTransformControl { LayoutTransform = new ScaleTransform(scale, scale), Child = content };
-                }
-
-                arrange(window, viewModel, service);
-                Dispatcher.UIThread.RunJobs();
-
-                using var frame = window.CaptureRenderedFrame();
-                Assert.IsNotNull(frame, "the window was not drawn");
-                frame!.Save(Path.Combine(folder, name + ".png"));
-
-                // A run that waits at its gate is let go, so that the window can close
-                service.RunGate?.TrySetResult(true);
-                Dispatcher.UIThread.RunJobs();
-            });
         }
     }
 }

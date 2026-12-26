@@ -1,0 +1,28 @@
+<!-- file: Themes/Fluent2/Controls/ProgressBar.axaml -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="ProgressBar">
+    <Setter Property="Foreground" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ControlTrackFillColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="2" />
+  </Style>
+  <Style Selector="ProgressBar:horizontal">
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="Height" Value="4" />
+  </Style>
+  <Style Selector="ProgressBar:vertical">
+    <Setter Property="MinWidth" Value="4" />
+    <Setter Property="Width" Value="4" />
+  </Style>
+  <Style Selector="ProgressBar /template/ Border#PART_Indicator">
+    <Setter Property="CornerRadius" Value="2" />
+  </Style>
+  <!-- The state has a text next to the bar. The color only supports the text. -->
+  <Style Selector="ProgressBar.paused">
+    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.error">
+    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+  </Style>
+</Styles>

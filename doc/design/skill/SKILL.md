@@ -205,6 +205,7 @@ The bar is one tab stop when it has more than five buttons: set `KeyboardNavigat
 ### Navigation pane and filter pane (left)
 
 Width 256 (`Width="{DynamicResource PaneWidth}"`; the range is 240 to 320). A `Border.card` (padding 16, from the class) with its own vertical `ScrollViewer`.
+The scroll bar is on top of the right edge of the content. Give the `ScrollViewer` the margin `0,0,-12,0` and its content the margin `0,0,12,0`: the bar is then in the padding of the card and does not cover the switches (see [controls/scroll-bar.md](controls/scroll-bar.md)).
 Content from the top: an optional pane title (`bodyLarge`), a search box (if the pane filters), then groups. A group has a `bodyStrong` title and setting rows of height 36 (`ControlHeight`: a setting row holds a control and is not a list row) with a space of 4. Two groups have a space of 16 between them.
 
 A row that holds a switch is a `Grid ColumnDefinitions="*,Auto"` with `ColumnSpacing="12"` and `Height="{DynamicResource ControlHeight}"`: the label (`TextBlock.label`) on the left, the switch on the right.
@@ -254,6 +255,8 @@ Use a dialog only for a decision that stops the work: a confirmation of a destru
 
 Keyboard: the focus stays in the dialog (`KeyboardNavigation.TabNavigation="Cycle"` on the dialog root). Esc closes it as Cancel. Enter starts the default button. When the dialog closes, the focus goes back to the control that opened it.
 Avalonia has no `ContentDialog`. Build the dialog as an overlay in the window (a `Panel` over the content) or as a modal `Window` (`ShowDialog`). The overlay is the default for a dialog in the main window, because it keeps one window and the smoke layer. See [controls/surfaces.md](controls/surfaces.md).
+
+A list in a dialog whose items take no selection and no pointer action (a plan, a list of results): each item is a `Border.row.static`. A group of options inside a dialog or a card: a `Border.card.inner`. Both are in [controls/surfaces.md](controls/surfaces.md).
 
 ### Settings page
 
@@ -360,6 +363,8 @@ When you write a style for a control that has no card, open its ControlTheme in 
 - The window has access keys or shortcut keys for the most used commands. A shortcut shows in the tooltip of its button and in its menu item.
 - F6 moves the focus between the regions of the window (command bar, panes, list). Shift+F6 goes back. Implement it in the code of the window (see the example below).
 - The first focus of a window is on the main list or the search box. It is never on a destructive button. Set it in the `Opened` handler of the window.
+- A `ListBox` takes no focus itself (`Focusable` is false). To give the focus to a list, give it to a row: `list.ContainerFromIndex(index)` of the selected row or of the first row, after `list.ScrollIntoView(index)`. A call of `list.Focus()` does nothing.
+- A `Button` whose content is a panel (an icon and a text) has the type name of the panel as its UI Automation name (`Avalonia.Controls.StackPanel`). Give such a button `AutomationProperties.Name`. A test must read the name from the automation peer of each control (`ControlAutomationPeer.CreatePeerForElement(control).GetName()`) and fail on an empty name or a type name.
 - Each control has an automation name. A text content is the name. A control with no text content gets `AutomationProperties.Name`, or `AutomationProperties.LabeledBy` when a visible label names it.
 - A state is never color alone. A badge has a text. A chip and a switch report their toggle state.
 - A text that changes without user action (status, progress, error) has `AutomationProperties.LiveSetting`.
@@ -373,7 +378,8 @@ When you write a style for a control that has no card, open its ControlTheme in 
 // EnableRegionKeys(new (Control, Control)[] { (CommandBar, RefreshButton), (FilterPane, FirstFilterSwitch), (ListCard, AppList) }, AppList);
 private void EnableRegionKeys((Control Container, Control Target)[] regions, Control first)
 {
-    Opened += (_, _) => first.Focus(NavigationMethod.Tab);
+    // No navigation method: the focus outline shows from the first key on, not when the window opens.
+    Opened += (_, _) => first.Focus();
     AddHandler(KeyDownEvent, (_, e) =>
     {
         if (e.Key != Key.F6) return;

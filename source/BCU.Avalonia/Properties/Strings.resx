@@ -217,10 +217,10 @@
     <value>Show in list</value>
   </data>
   <data name="Toggle_HideMicrosoft" xml:space="preserve">
-    <value>Hide published by Microsoft</value>
+    <value>Hide Microsoft items</value>
   </data>
   <data name="Toggle_ShowUnregistered" xml:space="preserve">
-    <value>Show unregistered applications</value>
+    <value>Show unregistered apps</value>
   </data>
   <data name="Toggle_ShowSystemComponents" xml:space="preserve">
     <value>Show system components</value>
@@ -232,7 +232,7 @@
     <value>Show tweaks</value>
   </data>
   <data name="Toggle_ShowStoreApps" xml:space="preserve">
-    <value>Show Windows Store apps</value>
+    <value>Show Store apps</value>
   </data>
   <data name="Pane_ListView" xml:space="preserve">
     <value>List view</value>
@@ -260,6 +260,9 @@
   </data>
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica needs Windows 11. The window uses a solid background when Mica is not available.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Filters and view</value>
   </data>
   <data name="Details_AccessibleName" xml:space="preserve">
     <value>Details</value>

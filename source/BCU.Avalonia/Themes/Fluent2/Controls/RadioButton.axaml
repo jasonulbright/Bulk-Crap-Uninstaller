@@ -1,0 +1,83 @@
+<!-- file: Themes/Fluent2/Controls/RadioButton.axaml -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="RadioButton">
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="Padding" Value="8,0,0,0" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="RadioButton:unchecked /template/ ContentPresenter#PART_ContentPresenter, RadioButton:checked /template/ ContentPresenter#PART_ContentPresenter, RadioButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, RadioButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+  </Style>
+
+  <!-- Not checked: circle 20, outline 1 -->
+  <Style Selector="RadioButton:unchecked /template/ Ellipse#OuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource ControlAltFillColorSecondaryBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+  <Style Selector="RadioButton:pointerover /template/ Ellipse#OuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource ControlAltFillColorTertiaryBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+  </Style>
+  <Style Selector="RadioButton:pressed /template/ Ellipse#OuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource ControlAltFillColorQuarternaryBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource ControlStrongStrokeColorDisabledBrush}" />
+  </Style>
+
+  <!-- Checked: accent circle, white dot 12 (pointer over 14, pressed 10) -->
+  <Style Selector="RadioButton:checked /template/ Ellipse#CheckOuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+  <Style Selector="RadioButton:checked /template/ Ellipse#CheckGlyph">
+    <Setter Property="Fill" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+    <Setter Property="Stroke" Value="Transparent" />
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+  </Style>
+  <Style Selector="RadioButton:pointerover /template/ Ellipse#CheckOuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource AccentFillColorSecondaryBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource AccentFillColorSecondaryBrush}" />
+  </Style>
+  <Style Selector="RadioButton:pointerover /template/ Ellipse#CheckGlyph">
+    <Setter Property="Fill" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+    <Setter Property="Stroke" Value="Transparent" />
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+  </Style>
+  <Style Selector="RadioButton:pressed /template/ Ellipse#CheckOuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource AccentFillColorTertiaryBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource AccentFillColorTertiaryBrush}" />
+  </Style>
+  <Style Selector="RadioButton:pressed /template/ Ellipse#CheckGlyph">
+    <Setter Property="Fill" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+    <Setter Property="Stroke" Value="Transparent" />
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+  </Style>
+
+  <!-- Disabled -->
+  <Style Selector="RadioButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+  </Style>
+  <Style Selector="RadioButton:disabled /template/ Ellipse#OuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource ControlAltFillColorDisabledBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource ControlStrongStrokeColorDisabledBrush}" />
+  </Style>
+  <Style Selector="RadioButton:disabled /template/ Ellipse#CheckOuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource AccentFillColorDisabledBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource ControlFillColorTransparentBrush}" />
+  </Style>
+  <Style Selector="RadioButton:disabled /template/ Ellipse#CheckGlyph">
+    <Setter Property="Fill" Value="{DynamicResource TextOnAccentFillColorDisabledBrush}" />
+    <Setter Property="Stroke" Value="Transparent" />
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+  </Style>
+</Styles>

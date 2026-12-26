@@ -61,6 +61,7 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 | `AccentFillColorSecondary` | colorBrandBackgroundHover | `#E60078D4` | `#E60078D4` | Highlight |
 | `AccentFillColorTertiary` | colorBrandBackgroundPressed | `#CC0078D4` | `#CC0078D4` | Highlight |
 | `AccentFillColorDisabled` | colorNeutralBackgroundDisabled | `#37000000` | `#28FFFFFF` | GrayText |
+| `AccentStrokeColorOnSelection` | colorBrandBackground (skill key: the outline of a checked box in a row that has the selection or the pointer) | `#0078D4` | `#0078D4` | HighlightText |
 
 ### Stroke
 

@@ -1,15 +1,21 @@
+using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Avalonia.Styling;
 using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Properties;
+using BCU.AvaloniaUI.Themes;
 using BCU.AvaloniaUI.ViewModels;
+using Fluent2;
 
 namespace BCU.AvaloniaUI.Views
 {
@@ -31,8 +37,73 @@ namespace BCU.AvaloniaUI.Views
             InitializeComponent();
             DataContextChanged += (_, _) => AttachViewModel(DataContext as MainWindowViewModel);
             Closing += OnClosing;
-            Opened += (_, _) => WatchContrast();
-            Closed += (_, _) => UnwatchContrast();
+            // Mica when Windows gives it, and the class "mica" on the window while it shows. See Themes/Fluent2.
+            Fluent2Backdrop.Apply(this);
+            // The first focus is on the list, or on the search box while the list is empty. It is never on a button
+            // that uninstalls. The focus outline shows from the first key on, not when the window opens.
+            Opened += (_, _) => (ListTarget() ?? SearchBox).Focus();
+            AddHandler(KeyDownEvent, OnRegionKey, RoutingStrategies.Tunnel);
+            // The columns follow the width of the list card, from its first layout on
+            ListCard.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == BoundsProperty) ApplyColumnRules();
+            };
+        }
+
+        /// <summary>
+        ///     The row that takes the focus in the list that shows: the selected row, or the first row. A list box
+        ///     takes no focus itself. Null while the list has no row.
+        /// </summary>
+        private Control? ListTarget()
+        {
+            var list = SizeMapList.IsVisible ? SizeMapList : ProgramList;
+            var index = list.SelectedIndex;
+            if (index < 0)
+            {
+                index = 0;
+                foreach (var item in list.Items)
+                {
+                    if (item is not GroupHeaderViewModel) break;
+                    index++;
+                }
+            }
+
+            if (index >= list.ItemCount) return null;
+            list.ScrollIntoView(index);
+            return list.ContainerFromIndex(index);
+        }
+
+        /// <summary>
+        ///     The regions of the window in visual order. Each is its container and the control in it that takes the
+        ///     focus. F6 moves the focus to the next region and Shift+F6 to the region before.
+        /// </summary>
+        internal (Control Container, Control? Target)[] Regions() => new (Control, Control?)[]
+        {
+            (TitleBar, SearchBox),
+            (CommandBarRegion, ReloadButton),
+            (FilterPane, HideMicrosoftSwitch),
+            (ListCard, ListTarget()),
+            (DetailsPane, CopyDetailsButton)
+        };
+
+        private void OnRegionKey(object? sender, KeyEventArgs e)
+        {
+            // While the uninstall flow is open the focus stays in its dialog
+            if (e.Key != Key.F6 || _viewModel == null || _viewModel.Flow.IsOpen) return;
+
+            // A region that shows nothing that can take the focus is not a stop, such as the details pane with no selection
+            var regions = Array.FindAll(Regions(), x => x.Target is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true });
+            if (regions.Length == 0) return;
+
+            var focused = FocusManager?.GetFocusedElement() as Visual;
+            var current = Array.FindIndex(regions,
+                x => focused != null && (ReferenceEquals(x.Container, focused) || x.Container.IsVisualAncestorOf(focused)));
+            var back = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            var next = current < 0
+                ? (back ? regions.Length - 1 : 0)
+                : (current + (back ? -1 : 1) + regions.Length) % regions.Length;
+            regions[next].Target!.Focus(NavigationMethod.Tab);
+            e.Handled = true;
         }
 
         /// <summary>The list shows the publisher column. A narrow window hides it. See <see cref="ListColumnRules" />.</summary>
@@ -56,43 +127,12 @@ namespace BCU.AvaloniaUI.Views
             private set => SetValue(ShowInstalledColumnProperty, value);
         }
 
-        /// <summary>True while the system asks for more contrast (a contrast theme of Windows).</summary>
-        public bool IsHighContrast { get; private set; }
-
         private void ApplyColumnRules()
         {
-            var rules = ListColumnRules.ForWidth(ClientSize.Width);
+            var rules = ListColumnRules.ForWidth(ListCard.Bounds.Width);
             ShowPublisherColumn = rules.ShowPublisher;
             ShowVersionColumn = rules.ShowVersion;
             ShowInstalledColumn = rules.ShowInstalled;
-        }
-
-        private void WatchContrast()
-        {
-            if (PlatformSettings == null) return;
-
-            PlatformSettings.ColorValuesChanged += OnColorValuesChanged;
-            ApplyContrast(PlatformSettings.GetColorValues().ContrastPreference == ColorContrastPreference.High);
-        }
-
-        private void UnwatchContrast()
-        {
-            if (PlatformSettings != null) PlatformSettings.ColorValuesChanged -= OnColorValuesChanged;
-        }
-
-        private void OnColorValuesChanged(object? sender, PlatformColorValues e)
-        {
-            ApplyContrast(e.ContrastPreference == ColorContrastPreference.High);
-        }
-
-        /// <summary>
-        ///     A contrast theme takes the window material away and gives each outline the color of the text. The
-        ///     translucent layers of Mica have no fixed contrast to the text.
-        /// </summary>
-        internal void ApplyContrast(bool highContrast)
-        {
-            IsHighContrast = highContrast;
-            ApplyMaterial();
         }
 
         private void OnClosing(object? sender, WindowClosingEventArgs e)
@@ -143,8 +183,8 @@ namespace BCU.AvaloniaUI.Views
             TrackNormalSize();
         }
 
-        /// <summary>True when the window draws on the Mica material, false when it draws a solid background.</summary>
-        public bool IsMicaActive { get; private set; }
+        /// <summary>True when the window draws on the Mica material, false when it draws the solid background.</summary>
+        public bool IsMicaActive => Classes.Contains("mica");
 
         private void AttachViewModel(MainWindowViewModel? viewModel)
         {
@@ -220,7 +260,7 @@ namespace BCU.AvaloniaUI.Views
 
             if (!_viewModel.Flow.IsOpen)
             {
-                ProgramList.Focus();
+                (ListTarget() ?? SearchBox).Focus();
                 return;
             }
 
@@ -245,12 +285,9 @@ namespace BCU.AvaloniaUI.Views
         {
             base.OnPropertyChanged(change);
 
-            // The system reports the material that it really gave to the window. It is not Mica before Windows 11.
-            if (change.Property == ActualTransparencyLevelProperty) UpdateMaterialClasses();
-            else if (change.Property == ClientSizeProperty || change.Property == WindowStateProperty)
+            if (change.Property == ClientSizeProperty || change.Property == WindowStateProperty)
             {
                 TrackNormalSize();
-                if (change.Property == ClientSizeProperty) ApplyColumnRules();
             }
         }
 
@@ -258,33 +295,51 @@ namespace BCU.AvaloniaUI.Views
         {
             if (_viewModel == null || Application.Current == null) return;
 
-            Application.Current.RequestedThemeVariant = _viewModel.SelectedTheme.Value switch
+            // A contrast theme of Windows comes before this choice. See AppTheme.
+            AppTheme.Choose(Application.Current, _viewModel.SelectedTheme.Value switch
             {
                 ThemeChoice.Light => ThemeVariant.Light,
                 ThemeChoice.Dark => ThemeVariant.Dark,
                 _ => ThemeVariant.Default
-            };
+            });
         }
 
+        /// <summary>
+        ///     Asks Windows for Mica when the user wants it. Windows gives it or not, and Fluent2Backdrop sets the class
+        ///     "mica" on the window only while Windows gives it and no contrast theme is on. Without the class the
+        ///     window has the solid background.
+        /// </summary>
         private void ApplyMaterial()
         {
-            var wantMica = (_viewModel?.UseMica ?? false) && !IsHighContrast;
-            TransparencyLevelHint = wantMica
+            TransparencyLevelHint = _viewModel?.UseMica ?? false
                 ? new[] { WindowTransparencyLevel.Mica, WindowTransparencyLevel.None }
                 : new[] { WindowTransparencyLevel.None };
-            UpdateMaterialClasses();
         }
 
-        private void UpdateMaterialClasses()
+        /// <summary>
+        ///     A group header is an item of the list. The class "header" gives it the header style: no focus, no
+        ///     pointer input and no row outline. The list reuses a container for another item, so each use sets the class.
+        /// </summary>
+        private void OnProgramContainerPrepared(object? sender, ContainerPreparedEventArgs e)
         {
-            // The system can report a material while the XAML of the window is still loading.
-            if (Root == null) return;
+            e.Container.Classes.Set("header", e.Container.DataContext is GroupHeaderViewModel);
+        }
 
-            IsMicaActive = (_viewModel?.UseMica ?? false) && !IsHighContrast
-                           && ActualTransparencyLevel == WindowTransparencyLevel.Mica;
-            Root.Classes.Set("mica", IsMicaActive);
-            Root.Classes.Set("solid", !IsMicaActive);
-            Root.Classes.Set("contrast", IsHighContrast);
+        /// <summary>
+        ///     One quick filter is active at a time, and the view model decides which. A click changes the state of
+        ///     the chip before the view model answers, so the chip takes the state of its filter again afterwards.
+        ///     A click on the active chip then leaves it on.
+        /// </summary>
+        private void OnChipCheckedChanged(object? sender, RoutedEventArgs e)
+        {
+            if (sender is not ToggleButton chip || chip.DataContext is not FilterChipViewModel filter) return;
+            if (chip.IsChecked == filter.IsActive) return;
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (chip.DataContext is FilterChipViewModel current)
+                    chip.SetCurrentValue(ToggleButton.IsCheckedProperty, current.IsActive);
+            });
         }
     }
 }

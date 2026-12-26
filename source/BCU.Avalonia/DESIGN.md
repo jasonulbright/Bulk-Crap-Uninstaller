@@ -5,9 +5,24 @@ This page is the design specification of `BCU.Avalonia`. A change to the window 
 ## 1. Design system
 
 - Design system: Fluent 2, Windows 11 (Microsoft Learn, "Design and code Windows apps").
-- Control library: Avalonia `FluentTheme`.
-- Approved mockup: `doc/design/avalonia-main-window/`. Light with Mica is the default. Dark with Mica is approved too. Where the mockup and Fluent 2 differ, the mockup applies: corner radius 6 and control height 36. Two differences from the mockup stay: the smallest text is 12 (mockup: 11), and the accent is one fixed color.
-- Token file: `Themes/DesignTokens.axaml`. It is the only file with a spacing, size, radius, font size or color value.
+- Skill: `doc/design/skill/` (start at `SKILL.md`). It holds the tokens, the style of each control, the layout rules, the open points and the review checklist. The author of a change reads it first. Where this page and the skill differ, this page applies.
+- Control library: Avalonia `FluentTheme` with the style layer of the skill on top (`Themes/Fluent2/`). No other control library.
+- Approved mockup: `doc/design/avalonia-main-window/`. Light with Mica is the default. Dark with Mica is approved too. Differences from Fluent 2 that stay: corner radius 6 (Fluent 2: 4), control height 36 (Fluent 2: 32), the smallest text is 12 and body text is 14, the accent is the fixed color `#0078D4` in light and in dark, and a row is 40 high.
+- Theme files. They are the only files with a spacing, size, radius, font size or color value.
+
+| File | Content | Source |
+|---|---|---|
+| `Themes/Fluent2/Palette.axaml` | The colors of the light and the dark theme | The skill (`build-recipe.md`). Do not edit it here: change the skill and extract the file again. |
+| `Themes/Fluent2/Metrics.axaml` | Sizes, spacing, radius, type | The skill |
+| `Themes/Fluent2/Fluent2.axaml`, `Themes/Fluent2/Controls/*.axaml` | The style of each control and each surface class | The skill (`controls/*.md`) |
+| `Themes/Fluent2/Motion.axaml`, `Fluent2Motion.cs` | Transitions, only while Windows shows animations | The skill |
+| `Themes/Fluent2/Fluent2HighContrast.cs` | The contrast theme from the Windows system colors | The skill |
+| `Themes/Fluent2/Fluent2Backdrop.cs` | Mica, and the class `mica` on the window while Windows supplies it | The skill |
+| `Themes/DesignTokens.axaml` | Tokens of this application only: the tile colors, the tracks and the paddings of the window | This project |
+| `Themes/AppStyles.axaml` | Styles of this application only: cells, tiles, the size map bar, the flow dialog | This project |
+| `Themes/AppTheme.cs` | The theme choice of the user, and the contrast theme before it | This project |
+
+`App.axaml` loads them in this order: `Palette.axaml`, `Metrics.axaml`, `DesignTokens.axaml`, then the styles `FluentTheme`, `Fluent2.axaml`, `AppStyles.axaml`. A view sets no color, size or weight of its own: it uses a class of the skill (`Button.accent`, `Button.subtle`, `ToggleButton.chip`, `Border.bar`, `Border.card`, `Border.row`, `Border.badge`, `Border.dialog`, `TextBlock.caption`, `TextBlock.bodyStrong`, `TextBlock.label` and the others in `controls/surfaces.md` and `controls/base.md`).
 
 ## 2. Owner rules
 
@@ -24,96 +39,91 @@ These rules come before every other rule on this page.
 
 | Part | Rule |
 |---|---|
-| Window | Default 1440 x 900. Minimum 1040 x 560. |
-| Title bar | 48 high (the height of a title bar with a search box). Icon 16 x 16, 16 from the left edge. Title 16 from the icon. Search box in the center, 520 wide at most. |
-| Command bar | 48 high. One primary button (accent). |
-| Body | Three columns: filter pane 256, list card (free width), details pane 320. |
+| Window | Default 1440 x 900. Minimum 1040 x 560. Padding 8 around the regions below the title bar, and 8 between two regions. |
+| Region | Each region is a closed round rectangle with an outline on all four sides: the command bar and the status bar are a `Border.bar` (radius 6), the filter pane, the list card and the details pane are a `Border.card` (radius 8). The window background, or Mica, shows between them. |
+| Title bar | 48 high (the height of a title bar with a search box). Icon 16 x 16, 16 from the left edge. Title 16 from the icon. Search box in the center, 520 wide at most. No surface of its own. |
+| Command bar | 48 high. The commands are subtle buttons (no outline at rest). One primary button (accent) at the right edge: Uninstall. |
+| Body | Three regions: filter pane 256, list card (free width), details pane 320. |
+| Filter pane | Each setting is a row of height 36: the label takes the free width and has one line, and the switch is at the right edge. All switches are in one column. A label has 24 characters at most (172 wide) and a tooltip. A switch has no state text. A combo box has its label above it and takes the width of the pane. The scroll bar is in the padding of the card, not over the switches. |
 | Status bar | 32 high. |
-| List card | A card with an outline on all four sides, radius 8. It holds the quick filter chips, the column names and the rows. |
-| Row | 40 high, radius 6, 4 between rows. |
-| Group header | 24 high, letter only. |
-| Flow dialog | Radius 8, shadow, 900 wide at most, over a dimmed layer on the whole window. The notes scroll and leave 120 or more to the list. The buttons stay in view. |
+| List card | It holds the quick filter chips, the column names and the rows. |
+| Row | 40 high, radius 6, 4 between rows. The item of the list box is the row. At rest it has no fill and no outline. |
+| Group header | Slim, letter only, Regular weight, no count. It takes no focus and no pointer input. |
+| Flow dialog | `Border.dialog`: radius 8, shadow, padding 24, 900 wide at most, over the smoke layer on the whole window. The notes scroll and leave 120 or more to the list. The buttons stay in view, are 96 wide or more, and one is the accent button. An item of a plan or a result list is a `Border.row.static`. A group of options is a `Border.card.inner`. |
 
-Width rules (`Views/ListColumnRules.cs`). The widths are widths of the window.
+Width rules (`Views/ListColumnRules.cs`). The measure is the width of the list card: the width of the window less 608 (the two panes and the spaces). The window follows the card from its first layout on, so the rule holds at each window size and each display scale.
 
-| Window width | Columns |
-|---|---|
-| 1408 or more | Name, Publisher, Certificate, Version, Installed, Size |
-| 1312 to 1407 | Installed is hidden |
-| 1216 to 1311 | Installed and Version are hidden |
-| less than 1216 | Installed, Version and Publisher are hidden |
+| List card width | Window width | Columns |
+|---|---|---|
+| 800 or more | 1408 or more | Name, Publisher, Certificate, Version, Installed, Size |
+| 704 to 799 | 1312 to 1407 | Installed is hidden |
+| 608 to 703 | 1216 to 1311 | Installed and Version are hidden |
+| less than 608 | less than 1216 | Installed, Version and Publisher are hidden |
 
-The name column takes the free width up to 560. The rest of the width goes to an empty track after the size column. The details pane shows each hidden value.
+The name column takes the free width, 160 at least and 560 at most. The rest of the width goes to an empty track after the size column. A column shows only when the name keeps its width, so no column name is cut. The details pane shows each hidden value.
+
+Keyboard: the first focus is on a row of the list (on the search box while the list is empty). F6 moves the focus to the next region and Shift+F6 to the region before: search box, command bar, filter pane, list, details pane. A region with nothing that takes the focus is not a stop. While the flow dialog is open the focus stays in it.
 
 ## 4. Tokens
 
-Spacing (multiples of 4).
-
-| Token | Value |
-|---|---|
-| `SpaceXS` | 4 |
-| `SpaceSM` | 8 |
-| `SpaceMD` | 12 |
-| `SpaceLG` | 16 |
-| `SpaceXL` | 24 |
-
-Radius.
+The values are in `Themes/Fluent2/Metrics.axaml` and `Themes/Fluent2/Palette.axaml`. The table of each token, with its Fluent 2 name and its value in light, dark and a contrast theme, is in `doc/design/skill/token-map.md`. This section gives the values that the owner set.
 
 | Token | Value | Use |
 |---|---|---|
-| `RadiusControl` | 6 | Rows, bars, buttons, boxes, tiles (the value of the approved mockup) |
-| `RadiusOverlay` | 8 | Cards, the dialog |
-| `RadiusPillBadge` | 10 | Badges (height 20) |
-| `RadiusPillChip` | 18 | Chips (height 36) |
+| `SpaceXS`, `SpaceSM`, `SpaceMD`, `SpaceLG`, `SpaceXL` | 4, 8, 12, 16, 24 | Spacing: multiples of 4 |
+| `ControlCornerRadius` | 6 | Rows, bars, buttons, boxes, tiles |
+| `OverlayCornerRadius` | 8 | Cards, the dialog, flyouts |
+| `SmallCornerRadius`, `ToolTipCornerRadius` | 4 | The box of a check box, a tooltip |
+| `BadgeCornerRadius` | 10 | Badges (height 20) |
+| `ChipCornerRadius` | 18 | Chips (height 36) |
+| `FontSizeCaption` | 12 | Second line of a row, badges, group headers, labels of the details |
+| `FontSizeBody` | 14 | Text, controls, column names (Semibold), section names (Semibold) |
+| `FontSizeBodyLarge` | 18 | Name in the details pane |
+| `FontSizeSubtitle` | 20 | Title of the dialog |
+| `ControlHeight` | 36 | Buttons, boxes, a setting row |
+| `RowHeight` | 40 | A row of a list |
+| `TargetMin` | 24 | The smallest pointer target |
+| `BadgeHeight`, `IconSize` | 20, 16 | |
+| `StrokeThin`, `StrokeFocus` | 1, 2 | Outline, focus outline |
+| `AccentFillColorDefaultBrush` | `#0078D4` | The primary button, the on state, the selected outline. The same in light and dark. |
 
-Type. The font is Segoe UI Variable Text, then Segoe UI. The icons are Segoe Fluent Icons, then Segoe MDL2 Assets.
+Type: the font is Segoe UI Variable, then Segoe UI. The icons are Segoe Fluent Icons, then Segoe MDL2 Assets. Only Regular and Semibold are in use. Semibold is never smaller than 14. No text is smaller than 12. No text is bold or italic. Text is in sentence case. A view sets no font weight: the class of the text sets it.
 
-| Token | Size | Weight | Use |
-|---|---|---|---|
-| `FontCaption` | 12 | Regular | Second line of a row, column names, badges, labels of the details |
-| `FontBody` | 14 | Regular or Semibold | Text, buttons, section names |
-| `FontBodyLarge` | 18 | Semibold | Name in the details pane |
-| `FontSubtitle` | 20 | Semibold | Title of the dialog |
+Color: a view uses the brushes of the palette only by key (`DynamicResource`). The accent does not follow the accent color of the user.
 
-Only Regular and Semibold are in use. Semibold is never smaller than 14. No text is smaller than 12. No text is bold or italic. Text is in sentence case.
+Tokens of the application (`Themes/DesignTokens.axaml`): the eight tile colors with the color of the letter on them, the tracks of the list columns, the paddings of the window, and the sizes of the window. The tile colors are the same in each theme, also in a contrast theme: a tile stands for the icon of the application and gives no state.
 
-Sizes.
+Open assumptions of the skill that this page keeps. The owner can change each with one value:
 
-| Token | Value |
-|---|---|
-| `TargetMin` | 24 |
-| `ControlHeight` | 36 |
-| `RowHeight` | 40 |
-| `GroupHeaderHeight` | 24 |
-| `BadgeHeight` | 20 |
-| `IconSize` | 16 |
-| `TileSize` / `TileLargeSize` | 24 / 40 |
-| `StrokeThin` / `StrokeFocus` | 1 / 2 |
-
-Color. Each brush has a light value and a dark value in `Themes/DesignTokens.axaml`. The view uses the brushes only by key. The accent of the theme controls is fixed (`App.axaml`), so that the switches, the primary button and the selection have one accent with a known contrast.
+- O-02: the smallest text is 12, and body and control text are 14.
+- O-29: a row has no outline at rest. The outline shows with the pointer over the row (fill) and on the selected row (fill and accent outline).
 
 ## 5. Components
 
 | Component | Rule |
 |---|---|
-| Button | 36 high. One accent button for each view. A button with only an icon has an accessible name and a tooltip. |
-| Chip (quick filter) | Pill, outline with a contrast of 3:1 or more, dot and text and count. The active chip has an accent outline and a fill. The chips wrap. |
-| Badge | Pill, 20 high, text 12. The text gives the state. |
-| Switch | The label is a text to the left. The switch has the label as its accessible name. |
-| Row | Check box, letter tile, name with kind line, columns. Hover: fill. Selected: fill and accent outline on all four sides. Keyboard focus: outline of 2 on all four sides. |
-| Size map bar | One rounded outline with a fill. All bars have the same color. Name, size and share are text. |
-| Dialog (flow) | One primary button, the first of the buttons. The button that changes nothing is always there. |
+| Button | 36 high. Standard: fill and outline. `accent`: one for the window and one for each step of the dialog. `subtle`: no fill and no outline at rest, for the command bar and the column names. A button with only an icon, or with an icon and a text, has an accessible name; a button with only an icon has a tooltip too. |
+| Chip (quick filter) | `ToggleButton.chip`: pill, outline with a contrast of 3:1 or more, text and count. The active chip has an accent outline and a fill. A click on the active chip leaves it on. The chips wrap. |
+| Badge | `Border.badge`: pill, 20 high, text 12, outline. The text gives the state. Certificate: Verified `success`, Unverified `caution`, Unregistered and Could not check `attention`, No certificate and Store app neutral. Flow: Completed and Will run `success`, Failed `critical`, Skipped, Protected and Invalid `attention`. |
+| Switch | Off: outline and knob in the gray stroke color of the palette. On: accent fill. The label is a text to the left. The switch has the label as its accessible name. No "On" or "Off" text. |
+| Combo box | 36 high, radius 6, fill and outline of a text control. The list is a flyout with radius 8; the selected item has a fill and an accent outline on all four sides. |
+| Check box, radio button | Box or circle of 20 with the strong stroke color; checked: accent fill with a white mark. |
+| Row | Check box, letter tile, name with kind line, columns. Pointer over: fill. Selected: fill and accent outline on all four sides. Never a strip on the left edge. Keyboard focus: outline of 2 on all four sides. A checked row keeps the look of its state: the check box shows the check. |
+| Size map bar | One rounded outline with the accent fill. All bars have the same color. Name, size and share are text. |
+| Dialog (flow) | One accent button, the first of the buttons. The button that changes nothing is always there, and it has the focus when a step opens. |
 | Search box | Glyph on the left, placeholder text, in the title bar. |
+| Scroll bar, tooltip, menu, expander, progress bar, slider | The style of the skill. No change in a view. |
 
 ## 6. Accessibility
 
-- Contrast: text 4.5:1 or more, parts of controls and state marks 3:1 or more, in light and in dark, on the Mica base color and on the solid colors. `DesignTokenTests` calculates the ratios from the token file.
+- Contrast: text 4.5:1 or more, the outline of a check box, a radio button and a switch and the focus outline 3:1 or more, in light and in dark, on the window color, on a card, on a row with the pointer over it and on a flyout. The accent color has 3:1 or more against the window and a card. `DesignTokenTests` calculates the ratios from the palette. Known value: in dark the accent outline of a selected row in a card has 2.6:1 against the fill of the row and 3.1:1 against the card around it (skill open points O-01 and O-25); the fill is the second sign of the selection.
 - Target: each pointer target is 24 x 24 or more. `Every_pointer_target_is_24_by_24_or_more` measures the window.
-- Keyboard: each function works with the keyboard. Each focused control shows a focus outline.
-- Names: each control has an accessible name. A row has an accessible name of its own.
+- Keyboard: each function works with the keyboard. Each focused control shows a focus outline when the focus came from the keyboard. See the keyboard rule in section 3.
+- Names: each control has an accessible name. A row has an accessible name of its own. `No_control_has_a_type_name_as_its_accessible_name` reads the name of each control from its automation peer.
 - State: never by color only.
-- High contrast: the window takes the Mica material away and gets the class `contrast`. Controls then have a text-colored outline. The colors come from the theme, not from the Windows system colors (open item).
-- Resize: the window works at 1040 x 560 and at 150% scale. A text that does not fit ends with an ellipsis, and the details pane shows the full value.
+- High contrast: a contrast theme of Windows gives a third theme variant. `Fluent2HighContrast` reads the eight system colors (Window, WindowText, ButtonFace, ButtonText, Highlight, HighlightText, Hotlight, GrayText) and gives each key of the palette one of them. The window follows the setting while it runs, takes the Mica material away, and takes the theme choice of the user back when the contrast theme goes off. In a contrast theme each region and each badge is the window color with an outline, a selected row and the primary button have the highlight color, and a disabled control has the gray text color. Each key of the palette must be in the map (a test checks it).
+- Resize: the window works at 1040 x 560 and at 150% scale. A text that does not fit ends with an ellipsis, and the details pane or a tooltip shows the full value.
+- Shutdown: when the main window has closed, the process ends. `ShutdownGuard` ends it after 3 seconds if the message loop or a thread still waits.
 
 ## 7. Verification
 
@@ -130,13 +140,21 @@ set BCU_DESIGN_SHOTS=<folder outside the repository>
 dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj -p:Platform=x64 --filter Name=Capture_design_screens
 ```
 
-The run writes the main view, the details, the narrow view, the size map, the confirmation, the progress, the results and the leftovers in light and in dark, and a wide view, a contrast view and two views at 150%. Screenshots are not committed.
+The run follows the screenshot protocol of the skill (`doc/design/skill/review-checklist.md`, part E). For each of four themes (light, dark, and the contrast themes Aquatic and Desert) it writes:
+
+- a state sheet with each control in each state at 100% and 150%, with a text file of the measured values of each part (size, fill, outline, radius, text color);
+- the open list of a combo box, a menu, a tooltip, and the focus outline of each control type;
+- the main window at 1440 x 900 in each state (rest, selected row, pointer over a row, focus in each region, open boxes, menu, size map, empty, loading, and each step of the flow), four states at 1040 x 560 and at 150%, and the rest state at each width where a column comes or goes.
+
+With the variable set, the other tests use the real font too, and the tests that measure text (the labels of the filter pane, the column names) check that no text is cut. Screenshots are not committed.
 
 The real window with Mica: `BCU.Avalonia.exe --demo`. Do not start an uninstall for a design check: the offscreen run shows the flow.
 
 Checklist for a change:
 
-1. No fixed value in `Views/MainWindow.axaml` (the tests fail).
-2. Each new brush has a light value and a dark value and a contrast test.
-3. Each view is checked at 1040 x 560, 1440 x 900 and a wide size, in light and in dark.
-4. The owner rules in section 2 hold in each screenshot.
+1. Read `doc/design/skill/SKILL.md` and the card of each control that the change uses.
+2. No fixed value in `Views/MainWindow.axaml` or `Themes/AppStyles.axaml` (the tests fail).
+3. A new color is a key of the palette with a light value, a dark value and a system color for the contrast themes. Add it in the skill and extract the theme files again.
+4. Run the review checklist of the skill (parts A to E) on each control and each view that changed.
+5. Each view is checked at 1040 x 560 and 1440 x 900, at 100% and 150%, in light, dark and one contrast theme.
+6. The owner rules in section 2 hold in each screenshot.

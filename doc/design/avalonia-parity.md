@@ -69,7 +69,7 @@ The Windows Forms list has 21 columns. The Avalonia list has six columns. The de
 | Sort by a click on a column header | Done for the six columns. A second use turns the order around. The header says the state as text for a screen reader and shows a mark. | none |
 | Sort order kept between runs | Done (`Sort`, `ReverseSort` in the settings file). | `ISettingsStore` |
 | Choice, order and width of columns | Missing. The six columns are fixed. | none |
-| Auto-resize all columns | Missing. The widths follow the window. | none |
+| Auto-resize all columns | Missing. The widths follow the list card: a column shows only when the name keeps 160 or more, so no column name is cut. | none |
 | Groups | Partial. Groups by first letter for the order by name. The Windows Forms groups follow the sorted column. | none |
 | Check boxes | Done. Always on. The Windows Forms setting that turns them off is missing. | none |
 | Color legend, row colors | Done in another form: the certificate state is a text badge in each row. | none |
@@ -89,7 +89,7 @@ The Windows Forms list has 21 columns. The Avalonia list has six columns. The de
 | Quick filters: default, only basic applications, only system components, everything, only started automatically, only web browsers | Missing. The certificate chips are a different set of quick filters. | `UninstallerListViewUpdater` filter presets (Windows Forms project), `StartupEntries`, `IsWebBrowser` |
 | Certificate filter | Done (chips). The Windows Forms window has no such filter. | none |
 | Show toolbar, settings sidebar, status bar | Missing. The panes are always shown. | none |
-| Use system theme | Done in another form: light, dark and system theme, Mica or solid background. | none |
+| Use system theme | Done in another form: light, dark and system theme, Mica or solid background. A contrast theme of Windows applies while it is on, with the Windows system colors. | none |
 
 ## File menu
 

@@ -35,6 +35,8 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 | checked or indeterminate, pressed | `AccentFillColorTertiary` | `AccentFillColorTertiary` | `TextOnAccentFillColorPrimary` | `TextFillColorPrimary` |
 | checked or indeterminate, disabled | `AccentFillColorDisabled` | `ControlFillColorTransparent` | `TextOnAccentFillColorDisabled` | `TextFillColorDisabled` |
 
+A checked or indeterminate box in a list row or a `Border.row` that has the selection or the pointer has the outline `AccentStrokeColorOnSelection`. In light and dark this is the accent color, the same as the fill. In a contrast theme the row and the box both have the `Highlight` color, and the outline is `HighlightText`, so the box stays a box (open-points.md, O-31). The style is in [surfaces.md](surfaces.md).
+
 ## Focus
 
 The default focus outline around the box and the label.

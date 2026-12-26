@@ -4,8 +4,10 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using BCU.AvaloniaUI.Properties;
 using BCU.AvaloniaUI.Services;
+using BCU.AvaloniaUI.Themes;
 using BCU.AvaloniaUI.ViewModels;
 using BCU.AvaloniaUI.Views;
+using Fluent2;
 
 namespace BCU.AvaloniaUI
 {
@@ -18,8 +20,14 @@ namespace BCU.AvaloniaUI
 
         public override void OnFrameworkInitializationCompleted()
         {
+            // A contrast theme of Windows gives the third variant of the theme. See Themes/Fluent2.
+            AppTheme.Start(this);
+
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
+                // Transitions only when Windows shows animations. A test session has no desktop lifetime and no transitions.
+                Fluent2Motion.Apply(this, typeof(App).Assembly.GetName().Name!);
+
                 IApplicationSource source;
                 IUninstallService uninstallService;
                 ISettingsStore settings;
@@ -49,6 +57,8 @@ namespace BCU.AvaloniaUI
                 if (Program.UseDemoData)
                     window.Title = string.Format(CultureInfo.CurrentCulture, Strings.App_TitleDemo, Strings.App_Title);
                 desktop.MainWindow = window;
+                // The window is gone: the process must end too, also when the message loop or a thread waits
+                window.Closed += (_, _) => ShutdownGuard.ForProcess(0).Start();
                 _ = viewModel.ReloadAsync();
             }
 

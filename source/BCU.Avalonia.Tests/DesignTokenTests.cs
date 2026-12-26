@@ -30,20 +30,45 @@ namespace BCU.AvaloniaUI.Tests
             return path;
         }
 
-        private static XDocument Tokens() => XDocument.Load(SourceFile(Path.Combine("Themes", "DesignTokens.axaml")));
+        /// <summary>The tokens of the application: tile colors, tracks and paddings of the window.</summary>
+        private const string AppTokens = "DesignTokens.axaml";
+
+        /// <summary>The sizes, radius and type of the Fluent 2 skill.</summary>
+        private static readonly string Metrics = Path.Combine("Fluent2", "Metrics.axaml");
+
+        /// <summary>The colors of the Fluent 2 skill for the light and the dark theme.</summary>
+        private static readonly string Palette = Path.Combine("Fluent2", "Palette.axaml");
+
+        private static XDocument Tokens(string file) => XDocument.Load(SourceFile(Path.Combine("Themes", file)));
 
         private static string Key(XElement element) => (string?)element.Attribute(Xaml + "Key") ?? string.Empty;
 
-        private static IEnumerable<XElement> TopLevel(string localName)
+        private static IEnumerable<XElement> TopLevel(string file, string localName)
         {
-            return Tokens().Root!.Elements().Where(x => x.Name.LocalName == localName);
+            return Tokens(file).Root!.Elements().Where(x => x.Name.LocalName == localName);
         }
 
-        private static Dictionary<string, string> Theme(string name)
+        /// <summary>The same kind of token of the application and of the skill.</summary>
+        private static IEnumerable<XElement> TopLevel(string localName)
         {
-            return Tokens().Root!.Descendants()
+            return TopLevel(AppTokens, localName).Concat(TopLevel(Metrics, localName));
+        }
+
+        private static List<XElement> ThemeElements(string name)
+        {
+            return Tokens(Palette).Root!.Descendants()
                 .Single(x => x.Name.LocalName == "ResourceDictionary" && Key(x) == name)
-                .Elements()
+                .Elements().ToList();
+        }
+
+        /// <summary>Each key of one theme of the palette: the colors and the outlines with two colors.</summary>
+        internal static List<string> PaletteKeys(string name) => ThemeElements(name).Select(Key).ToList();
+
+        /// <summary>The colors of one theme of the palette, by key.</summary>
+        internal static Dictionary<string, string> Theme(string name)
+        {
+            return ThemeElements(name)
+                .Where(x => x.Name.LocalName == "SolidColorBrush")
                 .ToDictionary(Key, x => (string)x.Attribute("Color")!, StringComparer.Ordinal);
         }
 
@@ -52,10 +77,12 @@ namespace BCU.AvaloniaUI.Tests
             return text.Split(',').Select(x => double.Parse(x.Trim(), CultureInfo.InvariantCulture)).ToArray();
         }
 
-        [TestMethod]
-        public void Window_has_no_fixed_spacing_size_radius_font_size_or_color()
+        [DataTestMethod]
+        [DataRow("Views", "MainWindow.axaml")]
+        [DataRow("Themes", "AppStyles.axaml")]
+        public void Window_has_no_fixed_spacing_size_radius_font_size_or_color(string folder, string file)
         {
-            var lines = File.ReadAllLines(SourceFile(Path.Combine("Views", "MainWindow.axaml")));
+            var lines = File.ReadAllLines(SourceFile(Path.Combine(folder, file)));
             var fixedValue = new Regex(
                 "\\b(Margin|Padding|Spacing|CornerRadius|FontSize|BorderThickness|StrokeThickness|Width|Height|MinWidth|MaxWidth|MinHeight|MaxHeight|" +
                 "MinimumChildWidth|Value)=\"-?[0-9][0-9,. ]*\"");
@@ -71,7 +98,7 @@ namespace BCU.AvaloniaUI.Tests
                     problems.Add((i + 1).ToString(CultureInfo.InvariantCulture) + ": " + line.Trim());
             }
 
-            Assert.AreEqual(0, problems.Count, "Take these values from Themes/DesignTokens.axaml:\n" + string.Join("\n", problems));
+            Assert.AreEqual(0, problems.Count, "Take these values from Themes/Fluent2/Metrics.axaml, Themes/Fluent2/Palette.axaml or Themes/DesignTokens.axaml:\n" + string.Join("\n", problems));
         }
 
         [TestMethod]
@@ -91,9 +118,15 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public void Sizes_and_spacing_are_multiples_of_4()
         {
-            // A font size and a pill radius follow their own rules. A stroke is 1 pixel.
-            bool IsExempt(string key) => key.StartsWith("Font", StringComparison.Ordinal)
-                                         || key.StartsWith("Stroke", StringComparison.Ordinal);
+            // A font size and a line height follow the type ramp. A stroke is 1 or 2 pixels, and the gap between two
+            // rows and the focus outline are strokes. The padding of a text box and the keys that only the Fluent
+            // theme reads keep the values of WinUI.
+            var exempt = new[]
+            {
+                "Font", "LineHeight", "Stroke", "RowGap", "SystemControlFocusVisual", "TextControlPadding",
+                "TextControlPlaceholderOpacity", "ControlContentThemeFontSize"
+            };
+            bool IsExempt(string key) => exempt.Any(x => key.StartsWith(x, StringComparison.Ordinal));
 
             var checkedCount = 0;
             foreach (var element in TopLevel("Double").Concat(TopLevel("GridLength")).Concat(TopLevel("Thickness")))
@@ -106,22 +139,25 @@ namespace BCU.AvaloniaUI.Tests
                 checkedCount++;
             }
 
-            Assert.IsTrue(checkedCount > 60, "The token file was not read: " + checkedCount);
+            Assert.IsTrue(checkedCount > 60, "The token files were not read: " + checkedCount);
         }
 
         [TestMethod]
-        public void Corner_radius_is_4_for_a_control_and_8_for_an_overlay()
+        public void Corner_radius_is_6_for_a_control_and_8_for_an_overlay()
         {
             var radii = TopLevel("CornerRadius").ToDictionary(Key, x => x.Value);
 
-            Assert.AreEqual("6", radii["RadiusControl"]);
-            Assert.AreEqual("8", radii["RadiusOverlay"]);
+            Assert.AreEqual("6", radii["ControlCornerRadius"]);
+            Assert.AreEqual("8", radii["OverlayCornerRadius"]);
+            Assert.AreEqual("4", radii["SmallCornerRadius"]);
+            Assert.AreEqual("4", radii["ToolTipCornerRadius"]);
 
             // A pill has half the height of its control
             var sizes = TopLevel("Double").ToDictionary(Key, x => double.Parse(x.Value, CultureInfo.InvariantCulture));
-            Assert.AreEqual(sizes["BadgeHeight"] / 2, double.Parse(radii["RadiusPillBadge"], CultureInfo.InvariantCulture));
-            Assert.AreEqual(sizes["ControlHeight"] / 2, double.Parse(radii["RadiusPillChip"], CultureInfo.InvariantCulture));
-            Assert.AreEqual(4, radii.Count, "A new radius needs a rule in DESIGN.md");
+            Assert.AreEqual(sizes["BadgeHeight"] / 2, double.Parse(radii["BadgeCornerRadius"], CultureInfo.InvariantCulture));
+            Assert.AreEqual(sizes["ControlHeight"] / 2, double.Parse(radii["ChipCornerRadius"], CultureInfo.InvariantCulture));
+            Assert.AreEqual(6, radii.Count, "A new radius needs a rule in DESIGN.md");
+            Assert.AreEqual(0, TopLevel(AppTokens, "CornerRadius").Count(), "The application takes each radius from the skill");
         }
 
         [TestMethod]
@@ -129,79 +165,115 @@ namespace BCU.AvaloniaUI.Tests
         {
             var sizes = TopLevel("Double").ToDictionary(Key, x => double.Parse(x.Value, CultureInfo.InvariantCulture));
 
-            foreach (var font in sizes.Where(x => x.Key.StartsWith("Font", StringComparison.Ordinal)))
+            var fonts = sizes.Where(x => x.Key.StartsWith("FontSize", StringComparison.Ordinal)).ToList();
+            Assert.AreEqual(5, fonts.Count);
+            foreach (var font in fonts)
                 Assert.IsTrue(font.Value >= 12, font.Key);
-            Assert.AreEqual(12d, sizes["FontCaption"]);
-            Assert.AreEqual(14d, sizes["FontBody"]);
-            Assert.AreEqual(20d, sizes["FontSubtitle"]);
+            Assert.AreEqual(12d, sizes["FontSizeCaption"]);
+            Assert.AreEqual(14d, sizes["FontSizeBody"]);
+            Assert.AreEqual(14d, sizes["ControlContentThemeFontSize"]);
+            Assert.AreEqual(20d, sizes["FontSizeSubtitle"]);
 
             Assert.IsTrue(sizes["TargetMin"] >= 24);
             Assert.AreEqual(36d, sizes["ControlHeight"]);
-            Assert.IsTrue(sizes["RowHeight"] >= sizes["ControlHeight"]);
+            Assert.AreEqual(40d, sizes["RowHeight"]);
         }
 
         [TestMethod]
         public void Semibold_text_of_the_window_is_never_caption_size()
         {
-            // The smallest Semibold text of Windows 11 is 14. The caption class is 12.
+            // The smallest Semibold text of Windows 11 is 14. The caption class is 12. The classes of the skill set
+            // the weight, so the window sets no weight of its own.
             var text = File.ReadAllText(SourceFile(Path.Combine("Views", "MainWindow.axaml")));
-            foreach (Match element in Regex.Matches(text, "<(TextBlock|Run)\\b[^>]*>"))
+            var elements = Regex.Matches(text, "<(TextBlock|Run)\\b[^>]*>");
+            Assert.IsTrue(elements.Count > 50, "The window was not read: " + elements.Count);
+            foreach (Match element in elements)
             {
-                var isCaption = Regex.IsMatch(element.Value, "Classes=\"[^\"]*\\b(caption|columnHeader|detailLabel|detailValue)\\b");
-                var isStrong = element.Value.Contains("FontWeight=\"SemiBold\"", StringComparison.Ordinal)
-                               || Regex.IsMatch(element.Value, "Classes=\"[^\"]*\\bstrong\\b");
+                var isCaption = Regex.IsMatch(element.Value, "Classes=\"[^\"]*\\b(caption|groupHeader)\\b");
+                var isStrong = Regex.IsMatch(element.Value, "Classes=\"[^\"]*\\b(bodyStrong|subtitle|title)\\b");
                 Assert.IsFalse(isCaption && isStrong, element.Value);
+                Assert.IsFalse(element.Value.Contains("FontWeight=", StringComparison.Ordinal), element.Value);
                 Assert.IsFalse(element.Value.Contains("FontWeight=\"Bold\"", StringComparison.Ordinal), element.Value);
                 Assert.IsFalse(element.Value.Contains("FontStyle=\"Italic\"", StringComparison.Ordinal), element.Value);
             }
         }
 
         [DataTestMethod]
-        [DataRow("Light", "#F3F3F3")]
-        [DataRow("Dark", "#202020")]
-        public void Text_has_a_contrast_of_4_5_and_a_control_outline_of_3(string theme, string micaBase)
+        [DataRow("Light")]
+        [DataRow("Dark")]
+        public void Text_has_a_contrast_of_4_5_and_a_control_outline_of_3(string theme)
         {
             var colors = Theme(theme);
-            // The surfaces that text and controls are on. A translucent layer is taken over the base color of Mica.
+            // The surfaces that text and controls are on. A translucent color is taken over the surface below it.
+            // The base color of Mica is the color of the window, so the solid window stands for both.
+            var window = colors["SolidBackgroundFillColorBaseBrush"];
+            var card = Contrast.Over(colors["CardBackgroundFillColorDefaultBrush"], window);
             var surfaces = new Dictionary<string, string>
             {
-                ["root"] = colors["BcuRootSolidBrush"],
-                ["bar"] = colors["BcuBarSolidBrush"],
-                ["layer"] = colors["BcuLayerSolidBrush"],
-                ["surface"] = colors["BcuSurfaceBrush"],
-                ["hover"] = colors["BcuHoverBrush"],
-                ["selected"] = colors["BcuSelectedBrush"],
-                ["bar on Mica"] = Contrast.Over(colors["BcuBarMicaBrush"], micaBase),
-                ["layer on Mica"] = Contrast.Over(colors["BcuLayerMicaBrush"], micaBase)
+                ["window"] = window,
+                ["card"] = card,
+                ["inner card"] = Contrast.Over(colors["CardBackgroundFillColorSecondaryBrush"], card),
+                ["row with the pointer over it, selected row"] = Contrast.Over(colors["SubtleFillColorSecondaryBrush"], card),
+                ["pressed row"] = Contrast.Over(colors["SubtleFillColorTertiaryBrush"], card),
+                ["control"] = Contrast.Over(colors["ControlFillColorDefaultBrush"], card),
+                ["flyout"] = colors["FlyoutSolidBackgroundFillColorBrush"]
             };
 
             foreach (var surface in surfaces)
             {
-                foreach (var text in new[] { "BcuTextBrush", "BcuText2Brush", "BcuAccentBrush" })
-                    AssertRatio(4.5, colors[text], surface.Value, theme + " " + text + " on " + surface.Key);
-                foreach (var outline in new[]
-                         {
-                             "BcuControlStrokeBrush", "BcuAccentBrush", "BcuDotVerifiedBrush", "BcuDotUnverifiedBrush",
-                             "BcuDotUnregisteredBrush", "BcuDotStoreBrush"
-                         })
-                    AssertRatio(3, colors[outline], surface.Value, theme + " " + outline + " on " + surface.Key);
+                foreach (var text in new[] { "TextFillColorPrimaryBrush", "TextFillColorSecondaryBrush", "AccentTextFillColorPrimaryBrush" })
+                    AssertRatio(4.5, Contrast.Over(colors[text], surface.Value), surface.Value, theme + " " + text + " on " + surface.Key);
+                // The outline of a check box, a radio button and a switch, and the focus outline
+                foreach (var outline in new[] { "ControlStrongStrokeColorDefaultBrush", "FocusStrokeColorOuterBrush" })
+                    AssertRatio(3, Contrast.Over(colors[outline], surface.Value), surface.Value, theme + " " + outline + " on " + surface.Key);
             }
 
-            foreach (var state in new[] { "Verified", "Unverified", "Unregistered", "Store", "None" })
-                AssertRatio(4.5, colors["BcuBadge" + state + "ForegroundBrush"], colors["BcuBadge" + state + "BackgroundBrush"],
-                    theme + " badge " + state);
+            // The accent color is the outline of a selected row and the fill of the primary button. The surface
+            // around them is the window or a card (open points O-01 and O-25 of the skill). The fill of a selected
+            // row and the check mark of a checked box show the state inside the outline.
+            foreach (var name in new[] { "window", "card" })
+                AssertRatio(3, colors["AccentFillColorDefaultBrush"], surfaces[name], theme + " accent color on " + name);
+            AssertRatio(4.5, colors["TextOnAccentFillColorPrimaryBrush"], colors["AccentFillColorDefaultBrush"], theme + " text on the accent color");
+
+            // A badge has the primary text on its state color. The state is the text, not the color.
+            foreach (var state in new[] { "Success", "Caution", "Critical", "Attention", "Neutral" })
+            {
+                var fill = Contrast.Over(colors["SystemFillColor" + state + "BackgroundBrush"], card);
+                AssertRatio(4.5, Contrast.Over(colors["TextFillColorPrimaryBrush"], fill), fill, theme + " badge " + state);
+            }
         }
 
         [TestMethod]
         public void Both_themes_define_the_same_colors()
         {
-            CollectionAssert.AreEquivalent(Theme("Light").Keys.ToList(), Theme("Dark").Keys.ToList());
+            var light = ThemeElements("Light").Select(Key).ToList();
+            Assert.IsTrue(light.Count > 60, "The palette was not read: " + light.Count);
+            CollectionAssert.AreEquivalent(light, ThemeElements("Dark").Select(Key).ToList());
+        }
+
+        [TestMethod]
+        public void Accent_color_is_fixed_in_both_themes()
+        {
+            Assert.AreEqual("#0078D4", Theme("Light")["AccentFillColorDefaultBrush"]);
+            Assert.AreEqual("#0078D4", Theme("Dark")["AccentFillColorDefaultBrush"]);
+        }
+
+        [TestMethod]
+        public void Application_tokens_hold_no_theme_color()
+        {
+            // The colors of the tiles are the only colors of the application. Each other color is a key of the palette.
+            var brushes = TopLevel(AppTokens, "SolidColorBrush").Select(Key).ToList();
+            Assert.IsTrue(brushes.Count > 0);
+            foreach (var key in brushes)
+                Assert.IsTrue(Regex.IsMatch(key, "^Bcu(OnTile|Tile[0-9]+)Brush$"), key);
+            Assert.IsFalse(Tokens(AppTokens).Root!.Descendants().Any(x => x.Name.LocalName == "ResourceDictionary" && Key(x).Length > 0),
+                "The application tokens have a theme dictionary");
         }
 
         [TestMethod]
         public void Letter_on_each_tile_has_a_contrast_of_4_5()
         {
-            var brushes = TopLevel("SolidColorBrush").ToDictionary(Key, x => (string)x.Attribute("Color")!);
+            var brushes = TopLevel(AppTokens, "SolidColorBrush").ToDictionary(Key, x => (string)x.Attribute("Color")!);
 
             for (var i = 0; i < ApplicationRowViewModel.TileCount; i++)
                 AssertRatio(4.5, brushes["BcuOnTileBrush"], brushes[TileBrushConverter.ResourceKey(i)], "tile " + i);
@@ -223,17 +295,17 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [DataTestMethod]
-        [DataRow(1040d, false, false, false)]
-        [DataRow(1215d, false, false, false)]
-        [DataRow(1216d, true, false, false)]
-        [DataRow(1311d, true, false, false)]
-        [DataRow(1312d, true, true, false)]
-        [DataRow(1407d, true, true, false)]
-        [DataRow(1408d, true, true, true)]
-        [DataRow(3440d, true, true, true)]
+        [DataRow(432d, false, false, false)]
+        [DataRow(607d, false, false, false)]
+        [DataRow(608d, true, false, false)]
+        [DataRow(703d, true, false, false)]
+        [DataRow(704d, true, true, false)]
+        [DataRow(799d, true, true, false)]
+        [DataRow(800d, true, true, true)]
+        [DataRow(2832d, true, true, true)]
         [DataRow(0d, true, true, true)]
         [DataRow(double.NaN, true, true, true)]
-        public void A_narrow_window_hides_list_columns(double width, bool publisher, bool version, bool installed)
+        public void A_narrow_list_card_hides_list_columns(double width, bool publisher, bool version, bool installed)
         {
             Assert.AreEqual(new ListColumnRules(publisher, version, installed), ListColumnRules.ForWidth(width));
         }

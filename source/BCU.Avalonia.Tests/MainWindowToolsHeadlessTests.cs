@@ -106,7 +106,7 @@ namespace BCU.AvaloniaUI.Tests
             {
                 var export = window.FindControl<Button>("ExportButton")!;
                 Assert.IsTrue(export.IsEffectivelyVisible && export.IsEffectivelyEnabled);
-                Assert.AreEqual(Strings.Command_Export, export.Content);
+                CollectionAssert.Contains(export.GetVisualDescendants().OfType<TextBlock>().Select(x => x.Text).ToList(), Strings.Command_Export);
                 Assert.AreEqual(Strings.Command_ExportAccessibleName, NameOf(export));
                 Assert.AreEqual(viewModel.ExportTooltip, ToolTip.GetTip(export));
 
