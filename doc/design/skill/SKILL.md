@@ -59,12 +59,12 @@ Rules:
 
 1. Every value starts at stock Fluent 2 / Windows 11: control corner radius 4, overlay corner radius 8, standard control height 32, the accent color of Windows (the system accent; no fixed hex value), and text on the accent as WinUI 3 has it (white in light, black in dark).
 2. A later change is allowed only as a deliberate deviation from the baseline. A deviation cites a dated, quoted owner instruction and is listed in the deviations table of `source/BCU.Avalonia/DESIGN.md`. An "owner rule" with no exact dated quote of the owner stating it as a rule is a defect: withdraw it and return the value to stock.
-3. Feedback that the owner gave before the stock baseline was finished is not a standing rule. Owner, 2026-12-26: "Claude had me give input and accepted tweaks before it completed the UI work. I was not aware until he had already processed my feedback. That lead to the invention of rules about the bcu repo and the mess of unfinished work it left behind."
+3. Feedback that the owner gives before the stock baseline is finished is queued and not applied. It is not a standing rule. A rule that has no dated, quoted owner instruction is withdrawn (see the list of defects in section 8 of `source/BCU.Avalonia/DESIGN.md`).
 4. Finish the stock baseline completely first: apply it to every view and meet the test bar. Ask the owner for feedback only after that. The owner may ask to see work in progress and comment on it. That feedback is not applied during the baseline. Write it down word for word, with the date, in the "Post-baseline feedback queue" of `source/BCU.Avalonia/DESIGN.md`, and keep building stock Fluent 2. Review the queue only after the baseline is finished. Owner, 2026-12-26: "If I ask him to see a work in progress and leave feedback. That feedback does not jump the queue and just be re evaluated post baseline". A remark made in passing never becomes a rule.
 5. Review of the queue: the default is to accept each item as a dated deviation. An agent must not drop or reject an item because it deviates from the baseline or from stock Fluent 2, or for any similar reason: every piece of feedback is a deviation by definition. Owner, 2026-12-26: "He cannot use the reason deviation from baseline. He will." The only valid reasons to drop an item are: it cannot be built in Avalonia (with evidence); it fails accessibility, contrast or high-contrast checks (with the measured result); it directly conflicts with another accepted item; or the owner later withdrew it in writing. Any other drop is a defect.
 6. Finish or explicitly close out unfinished UI work. Do not leave half-applied changes.
 
-The earlier "Owner rules" 5, 6 and 8 of this skill (control radius 6, control height 36, fixed accent `#0078D4`) had no dated owner quote. They are withdrawn. The earlier "Owner rules" 1 to 4 (enclosed rounded rows and bars, no left-edge strips, slim letter group headers, text badges) are recorded only as an agent paraphrase ("Owner rule for the Avalonia design (W-32)", vault session note of 2026-12-24), with no exact quote of the owner. They are withdrawn as rules. They are in the post-baseline feedback queue of `source/BCU.Avalonia/DESIGN.md` for review after the baseline is finished. Until then the stock Fluent 2 value applies, including the Windows 11 selection indicator (an accent pill on the left edge of a selected item).
+The earlier "Owner rules" 5, 6 and 8 of this skill (control radius 6, control height 36, fixed accent `#0078D4`) had no dated owner quote. They are withdrawn. The earlier "Owner rules" 1 to 4 (enclosed rounded rows and bars, no left-edge strips, slim letter group headers, text badges) were recorded only as an agent paraphrase of 2026-12-24, with no exact quote of the owner. They are withdrawn as rules. They are in the post-baseline feedback queue of `source/BCU.Avalonia/DESIGN.md` for review after the baseline is finished. Until then the stock Fluent 2 value applies, including the Windows 11 selection indicator (an accent pill on the left edge of a selected item).
 
 ### Workflow
 
@@ -88,7 +88,7 @@ The `frontend-design` skill is the workflow for every UI task: read the spec, au
 | Command bar | No outline; it is part of the window surface | A bar with an outline on all sides | Stock |
 | Text input | An outline with a strong bottom edge; an accent bottom edge with the focus | The same | Stock |
 | Check box radius | 4 | 4 | 4 |
-| Switch text | "On" and "Off" next to the switch (Windows); label only (Fluent 2 web) | Label only | See open-points.md, O-03 (Avalonia platform point, not a design departure) |
+| Switch text | "On" and "Off" next to the switch (Windows) | Label only, no state text | Stock: the state text is shown (see open-points.md, O-03) |
 | Menu and list shadow | Shadow 16 | None | See open-points.md, O-06 (Avalonia platform limit) |
 | Acrylic on menus | Acrylic | Solid fill | See open-points.md, O-05 (Avalonia platform limit) |
 
@@ -109,10 +109,10 @@ Use a token, never a hex value, in a view. A token is a brush resource: `{Dynami
 | Less important text, icons of inputs | `TextFillColorSecondary` |
 | Disabled text | `TextFillColorDisabled` |
 | A link | `AccentTextFillColorPrimary` |
-| The outline of a card, a bar, a pane | `CardStrokeColorDefault` |
+| The outline of a card, a pane | `CardStrokeColorDefault` |
 | A divider | `DividerStrokeColorDefault` |
 | The outline of an input, a switch, a check box, a chip | `ControlStrongStrokeColorDefault` (contrast 3:1 or more) |
-| The primary action, the on state, the selected outline | `AccentFillColorDefault` |
+| The primary action, the on state, the selection pill | `AccentFillColorDefault` |
 | State: success, caution, critical | `SystemFillColorSuccess`, `SystemFillColorCaution`, `SystemFillColorCritical` with the `...Background` token as fill, and always with a text or an icon |
 
 Text on a control that can have the highlight color in a contrast theme uses the control text tokens: `ControlTextFillColorPrimary` (rest), `ControlTextFillColorActive` (pointer over, selected), `ControlTextFillColorPressed`. In light and dark they have the values of `TextFillColorPrimary` and `TextFillColorSecondary`. In high contrast they change to `ButtonText` and `HighlightText`. If you use `TextFillColorPrimary` on a row that can be selected, the text has no contrast in a contrast theme.
@@ -156,7 +156,7 @@ Each distance is a multiple of 4. The keys `SpaceXS` 4, `SpaceSM` 8, `SpaceMD` 1
 
 | Element | Radius | Key |
 |---|---|---|
-| Control, row, bar, item of a menu | 6 | `ControlCornerRadius` |
+| Control, row, bar, item of a menu | 4 | `ControlCornerRadius` |
 | Dialog, menu, list of a combo box, card, pane | 8 | `OverlayCornerRadius` |
 | Check box, tooltip | 4 | `SmallCornerRadius`, `ToolTipCornerRadius` |
 | Badge, chip, switch | Half of the height | `BadgeCornerRadius`, `ChipCornerRadius` |
@@ -220,7 +220,7 @@ Content from the top: an optional pane title (`bodyLarge`), a search box (if the
 
 A row that holds a switch is a `Grid ColumnDefinitions="*,Auto"` with `ColumnSpacing="12"` and `Height="{DynamicResource ControlHeight}"`: the label (`TextBlock.label`) on the left, the switch on the right.
 - The label has one line, an ellipsis (from the class `label`) and a tooltip with the same text. The tooltip has a function only when the label is cut.
-- The usable label width in a pane of 256 with a switch is 256 - 32 (padding) - 12 (spacing) - 40 (track) = 172. Write labels that fit: at 14 px this is about 24 characters. Shorten the text before you let it wrap. Two words are better than five.
+- The usable label width in a pane of 256 with a switch is 256 - 32 (padding) - 12 (spacing) - 40 (track) - 12 (space after the track) - the width of the state text "On" or "Off". Write labels that fit. Shorten the text before you let it wrap. Two words are better than five.
 - All switches of the pane are in one column on the right edge. All rows have the same height.
 - To disable a setting, set `IsEnabled="False"` on the row `Grid`. The label then has the disabled text color.
 
@@ -423,7 +423,7 @@ A contrast theme of Windows gives eight colors. The theme of this skill maps eac
 
 Rules for a view:
 - Use the tokens. A hex value in a view does not change in a contrast theme.
-- Each surface that you separate with a fill in light and dark also has an outline. In a contrast theme all surfaces have the `Window` color, and only the outline separates them. `Border.bar`, `Border.card` and `Border.dialog` have one.
+- Each surface that you separate with a fill in light and dark also has an outline. In a contrast theme all surfaces have the `Window` color, and only the outline separates them. `Border.card` and `Border.dialog` have one. `Border.bar` has no outline of its own (stock Windows 11).
 - Mica is off. The window root uses the solid background.
 - Do not use opacity to make a disabled state. Use `TextFillColorDisabled`.
 

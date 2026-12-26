@@ -10,7 +10,7 @@ Use a combo box for one choice from a list of more than five options, or when th
 
 Closed: the same fill and outline as a standard button, the selected text on the left, a chevron on the right.
 Open: a list on a flyout surface below the control. The list has an outline on all sides and radius 8. Each item is a round rectangle of radius 4. The selected item has a fill and the accent selection indicator on its left edge.
-Template parts: `Background` (fill and outline), `HighlightBackground` (keyboard focus), `ContentPresenter`, `PlaceholderTextBlock`, `DropDownGlyph`, `DropDownOverlay`, `PART_EditableTextBox`, `PART_Popup`, `PopupBorder`, `PART_ItemsPresenter`.
+Template parts: `Background` (fill and outline), `HighlightBackground` (keyboard focus), `ContentPresenter`, `PlaceholderTextBlock`, `DropDownGlyph`, `DropDownOverlay`, `PART_EditableTextBox`, `PART_Popup`, `PopupBorder`, `PART_ItemsPresenter`. The item style replaces the template of `ComboBoxItem` (`PART_ContentPresenter` and `SelectionPill`).
 
 ## Sizes
 
@@ -18,7 +18,7 @@ Template parts: `Background` (fill and outline), `HighlightBackground` (keyboard
 |---|---|
 | Height | 32 |
 | Padding | 12,0,0,0 |
-| Corner radius | 6 |
+| Corner radius | 4 |
 | Outline | 1 |
 | Chevron | 12, in a column of 32 |
 | Text | 14 |
@@ -27,7 +27,7 @@ Template parts: `Background` (fill and outline), `HighlightBackground` (keyboard
 | Item: height | 32 (`MenuItemHeight`) |
 | Item: margin | 4,2 |
 | Item: padding | 11,0 |
-| Item: radius | 6 |
+| Item: radius | 4 |
 | Width | Stretch to the width of its column (`HorizontalAlignment="Stretch"`). The width of a combo box that takes its width from its content changes with the selected item, so do not use that in a pane or a form. |
 
 ## Tokens per state
@@ -46,8 +46,8 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 | item | rest | `SubtleFillColorTransparent` | none | `TextFillColorPrimary` |
 | item | pointer over | `SubtleFillColorSecondary` | none | `ControlTextFillColorActive` |
 | item | pressed | `SubtleFillColorTertiary` | none | `ControlTextFillColorPressed` |
-| item | selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive` |
-| item | selected, pointer over | `SubtleFillColorTertiary` | `AccentFillColorDefault` | `ControlTextFillColorActive` |
+| item | selected | `SubtleFillColorSecondary` | pill `AccentFillColorDefault` | `ControlTextFillColorActive` |
+| item | selected, pointer over | `SubtleFillColorTertiary` | pill `AccentFillColorDefault` | `ControlTextFillColorActive` |
 | item | disabled | `SubtleFillColorTransparent` | none | `TextFillColorDisabled` |
 
 ## Focus
@@ -107,7 +107,7 @@ Avalonia default (measured, light): fill `#66FFFFFF`, outline `#99000000` on all
 ```
 
 Label position: the label is above the combo box with a space of 8, and the combo box has the width of its column. In a filter pane all combo boxes then have the same width. A label on the left of the combo box is correct only in a form where all controls start at one x position.
-The selected item shows the stock Windows 11 selection indicator: an accent bar (3 x 16) on its left edge, with the fill (see open-points.md, O-01).
+The selected item shows the stock Windows 11 selection indicator: an accent pill (3 x 16, radius 1.5) on its left edge, with the fill (see open-points.md, O-01).
 The list style uses `ComboBox:dropdownopen /template/ Border#PopupBorder`. The chevron style uses `ComboBox:not(:disabled)`. Both parts take their values from the template, so a selector with no state has no effect on them.
 
 ## Style file
@@ -191,42 +191,60 @@ The list style uses `ComboBox:dropdownopen /template/ Border#PopupBorder`. The c
     <Setter Property="Padding" Value="0,2" />
   </Style>
 
-  <!-- An item is a round rectangle. The selected item has a fill and the accent selection indicator on the left edge. -->
+  <!-- An item is a round rectangle. The selected item has a fill and the accent selection pill on the left edge. -->
   <Style Selector="ComboBoxItem">
     <Setter Property="MinHeight" Value="{DynamicResource MenuItemHeight}" />
     <Setter Property="Padding" Value="11,0" />
     <Setter Property="Margin" Value="4,2" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
-    <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    <!-- The template adds the selection pill (3 x 16, radius 1.5) as a child of the item. It shows when the item is selected. -->
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Content="{TemplateBinding Content}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          <Border Name="SelectionPill" Width="3" Height="16" CornerRadius="1.5"
+                  HorizontalAlignment="Left" VerticalAlignment="Center"
+                  Background="{DynamicResource AccentFillColorDefaultBrush}"
+                  IsVisible="False" IsHitTestVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
   </Style>
   <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ComboBoxItem:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorPressedBrush}" />
   </Style>
   <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ Border#SelectionPill">
+    <Setter Property="IsVisible" Value="True" />
   </Style>
   <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ComboBoxItem:selected:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorPressedBrush}" />
   </Style>
   <Style Selector="ComboBoxItem:pointerover TextBlock.secondary, ComboBoxItem:pressed TextBlock.secondary, ComboBoxItem:selected TextBlock.secondary">

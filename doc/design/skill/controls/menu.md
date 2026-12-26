@@ -21,7 +21,7 @@ The menu is a flyout surface with an outline on all sides and radius 8. An item 
 | Item: height | 32 (`MenuItemHeight`) |
 | Item: margin | 4,2 |
 | Item: padding | 11,0 |
-| Item: radius | 6 |
+| Item: radius | 4 |
 | Text | 14; shortcut text 12 |
 | Icon | 16 |
 | Separator | 1 high, margin 0,2 |

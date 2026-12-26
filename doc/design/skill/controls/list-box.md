@@ -10,17 +10,17 @@ For a table, give each row a `Grid` with fixed column widths and put a header ro
 ## Anatomy
 
 A row is a round rectangle of radius 4. A row has no fill at rest. Pointer over: a fill. Selected: a fill and the accent selection indicator on the left edge. Rows have no space between them.
-`ListBoxItem` has one template part, `PART_ContentPresenter`.
+`ListBoxItem` has one template part in the Fluent theme, `PART_ContentPresenter`. The style replaces the template and adds `SelectionPill`, a `Border` that is visible when the row is selected.
 
 ## Sizes
 
 | Property | Value |
 |---|---|
 | Row height | 40 (`RowHeight`) |
-| Row radius | 6 |
+| Row radius | 4 |
 | Row padding | 12,0 |
-| Space between rows | 4 (margin 0,2 on each row, `RowGap`) |
-| Outline of a selected row | 1 |
+| Space between rows | 0 (`RowGap` is 0; the space is inside the row) |
+| Selection pill | 3 x 16, radius 1.5, left edge, centered vertically (`AccentFillColorDefault`) |
 | List padding | 4,2 |
 | Text | 14; secondary text 12 |
 | Icon | 16; app icon 20 or 24 |
@@ -35,8 +35,8 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 | rest | `SubtleFillColorTransparent` | none | `TextFillColorPrimary`; secondary text `TextFillColorSecondary` |
 | pointer over | `SubtleFillColorSecondary` | none | `ControlTextFillColorActive` |
 | pressed | `SubtleFillColorTertiary` | none | `ControlTextFillColorActive` |
-| selected | `SubtleFillColorSecondary` | `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text (also on pointer over and pressed) `ControlGlyphFillColorActive` |
-| selected, pointer over | `SubtleFillColorTertiary` | `AccentFillColorDefault` | `ControlTextFillColorActive` |
+| selected | `SubtleFillColorSecondary` | pill `AccentFillColorDefault` | `ControlTextFillColorActive`; secondary text (also on pointer over and pressed) `ControlGlyphFillColorActive` |
+| selected, pointer over | `SubtleFillColorTertiary` | pill `AccentFillColorDefault` | `ControlTextFillColorActive` |
 | disabled | `SubtleFillColorTransparent` | none | `TextFillColorDisabled` |
 
 ## Focus
@@ -70,7 +70,7 @@ Control type List; pattern Selection, Scroll. A row has the control type ListIte
 |---|---|
 | Type | `Avalonia.Controls.ListBox`, `Avalonia.Controls.ListBoxItem` |
 | ControlTheme | `{x:Type ListBox}` in `Controls/ListBox.xaml`, `{x:Type ListBoxItem}` in `Controls/ListBoxItem.xaml` |
-| Template parts | `ListBox`: `border`, `PART_ScrollViewer`, `PART_ItemsPresenter`. `ListBoxItem`: `PART_ContentPresenter`. |
+| Template parts | `ListBox`: `border`, `PART_ScrollViewer`, `PART_ItemsPresenter`. `ListBoxItem`: `PART_ContentPresenter`; the style template adds `SelectionPill`. |
 | Pseudo-classes | item: `:selected`, `:pointerover`, `:pressed`, `:disabled`, `:focus-visible` |
 | Properties | `SelectionMode`, `ItemsPanel` (a `VirtualizingStackPanel` is the default) |
 | Keys of the Fluent theme that the styles replace | `SystemControlHighlightListAccentLowBrush`, `SystemControlHighlightListAccentMediumBrush`, `SystemControlHighlightListAccentHighBrush`, `SystemControlHighlightListLowBrush`, `SystemControlHighlightListMediumBrush` |
@@ -108,7 +108,7 @@ Limit: Ctrl+A in a list with `SelectionMode="Multiple"` selects each item, also 
 Secondary text in a row has the classes `caption secondary` and no `Foreground` of its own. The row styles give it the color for each state.
 
 Give a row `HorizontalContentAlignment="Stretch"` when its content has columns. Keep the default `VirtualizingStackPanel` for a long list.
-A selected row shows the stock Windows 11 selection indicator: an accent bar on its left edge (see open-points.md, O-01).
+A selected row shows the stock Windows 11 selection indicator: an accent pill (3 x 16, radius 1.5) on its left edge, with the fill (see open-points.md, O-01).
 Windows 11 puts no space between rows (the space is inside the row). The baseline keeps that: no space between rows.
 
 ## Style file
@@ -123,18 +123,38 @@ Windows 11 puts no space between rows (the space is inside the row). The baselin
     <Setter Property="Padding" Value="4,2" />
   </Style>
 
-  <!-- A row is a round rectangle: fill on pointer over; fill and the accent selection indicator on the left edge when selected. -->
+  <!-- A row is a round rectangle: fill on pointer over; fill and the accent selection pill on the left edge when selected. -->
   <Style Selector="ListBoxItem">
     <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="Margin" Value="{DynamicResource RowGap}" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
-    <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    <!-- The template adds the selection pill (3 x 16, radius 1.5) as a child of the item. It shows when the item is selected. -->
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Content="{TemplateBinding Content}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          <Border Name="SelectionPill" Width="3" Height="16" CornerRadius="1.5"
+                  HorizontalAlignment="Left" VerticalAlignment="Center"
+                  Background="{DynamicResource AccentFillColorDefaultBrush}"
+                  IsVisible="False" IsHitTestVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
   </Style>
   <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
@@ -146,22 +166,21 @@ Windows 11 puts no space between rows (the space is inside the row). The baselin
   </Style>
   <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ Border#SelectionPill">
+    <Setter Property="IsVisible" Value="True" />
   </Style>
   <Style Selector="ListBoxItem:selected:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ControlTextFillColorActiveBrush}" />
   </Style>
   <!--

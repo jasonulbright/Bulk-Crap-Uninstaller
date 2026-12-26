@@ -23,7 +23,7 @@ Template parts: `OuterBorder` (track, off), `SwitchKnobBounds` (track, on), `Swi
 | Knob | 12 at rest, 14 on pointer over, 17 x 14 when pressed |
 | Height of the control | 32 (`ControlHeight`): the hit area |
 | Space between label and switch | 12 or more (`SpaceMD`) |
-| Space after the track | 0. The template has a column of 12 after the track; the style removes it with a margin of -12. |
+| Space after the track | 12, then the state text "On" or "Off" (14). This is the template of the Fluent theme; the style does not change it. |
 
 ## Tokens per state
 
@@ -42,7 +42,7 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 ## Focus
 
-The two focus lines around the track, both outside it: the outer line of 2 px with radius 13 and the inner line of 1 px with radius 11 (the track radius 10 plus 3 and plus 1). The style sets its own `FocusAdorner`.
+The two focus lines around the control (the track and the state text), both outside it: the outer line of 2 px with radius 13 and the inner line of 1 px with radius 11 (the track radius 10 plus 3 and plus 1). The style sets its own `FocusAdorner`.
 
 ## Motion
 
@@ -91,7 +91,7 @@ The label has the class `label`: one line, ellipsis, centre, and the disabled te
 The tooltip of the label has the same text as the label. It has a function only when the label is cut. `LabeledBy` gives the full text to a screen reader also when the label is cut.
 The rest state styles use `ToggleSwitch:unchecked` and `ToggleSwitch:checked`. A selector with no state has no effect on these parts, because the template sets their values (see SKILL.md, section "How a style overrides the Fluent theme").
 The label has one line. When the label is too long for the pane, it ends with an ellipsis and a tooltip gives the full text. Do not let the label go to a second line, and do not make the text smaller.
-The style sets `OnContent` and `OffContent` to null. For a switch that shows "On" and "Off", add the class `stateText` and set `OnContent` and `OffContent` in the view (see open-points.md, O-03).
+The switch shows the text "On" or "Off" after the track, as stock Windows 11 does. The style keeps `OnContent` and `OffContent` of the template. Set them in the view only to translate them (see open-points.md, O-03).
 
 ## Style file
 
@@ -105,15 +105,11 @@ The style sets `OnContent` and `OffContent` to null. For a switch that shows "On
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <!-- The label is a separate TextBlock. The switch has no "On" and "Off" text. -->
-    <Setter Property="OnContent" Value="{x:Null}" />
-    <Setter Property="OffContent" Value="{x:Null}" />
-    <!-- The template keeps a column of 12 px after the track. The margin removes it. -->
-    <Setter Property="Margin" Value="0,0,-12,0" />
-    <!-- The focus outline goes around the track (40 x 20), with the radius of a pill. -->
+    <!-- The label is a separate TextBlock. The switch keeps the state text of the template: "On" or "Off" after the track (stock Windows 11). -->
+    <!-- The focus outline goes around the control: the track and the state text. -->
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
-        <Border AdornerLayer.IsClipEnabled="False" Margin="-3,0,9,0" BorderThickness="2" CornerRadius="13"
+        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="13"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
           <Border BorderThickness="1" CornerRadius="11"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}" />
@@ -205,11 +201,6 @@ The style sets `OnContent` and `OffContent` to null. For a switch that shows "On
     <Setter Property="Fill" Value="{DynamicResource TextOnAccentFillColorDisabledBrush}" />
     <Setter Property="Width" Value="12" />
     <Setter Property="Height" Value="12" />
-  </Style>
-
-  <!-- A switch that shows "On" and "Off": set OnContent and OffContent in the view. -->
-  <Style Selector="ToggleSwitch.stateText">
-    <Setter Property="Margin" Value="0" />
   </Style>
 </Styles>
 ```

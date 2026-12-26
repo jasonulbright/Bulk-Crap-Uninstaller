@@ -34,7 +34,7 @@ Cause of all color gaps: `FluentTheme` uses the Windows 10 resource set (`System
 | ToggleButton, checked | Flat accent fill, no outline | Accent fill with outline | Windows 11 values | Small |
 | ToggleSwitch, off | Outline `#99000000` (pointer over `#CC000000`, pressed black), no fill, knob 10 black | Outline `#72000000`, fill `#06000000`, knob 12 `#9E000000` (14 on pointer over, 17 x 14 pressed) | Windows 11 values | Heavy black outline and knob; knob has one size |
 | ToggleSwitch, on | Fill `#0078D7`, knob 10 white | Accent fill, knob 12 white, 14 on pointer over | Windows 11 values | Knob size |
-| ToggleSwitch, layout | "On"/"Off" text after the track, and a column of 12 after the track when the text is removed | Label, and optional state text | Label only, no space after the track | The control takes width from the label in a narrow pane |
+| ToggleSwitch, layout | "On"/"Off" text after the track | Label and state text "On" / "Off" | The same as Windows 11 (the style keeps the state text) | State text takes width from the label in a narrow pane (see open-points.md, O-03) |
 | ToggleSwitch, focus | Rectangle around track and state text | Round outline | Pill outline around the track | Square |
 | CheckBox | Box outline `#99000000`, no fill, radius 3; pressed fill `#99000000` | Outline `#72000000`, fill `#06000000`, radius 4 | Windows 11 values, radius 4 | Heavy outline |
 | RadioButton | Circle outline `#99000000`; dot 8, one size | Outline `#72000000`; dot 12, 14 on pointer over, 10 pressed | Windows 11 values | Heavy outline, small dot |

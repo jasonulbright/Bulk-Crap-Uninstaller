@@ -156,7 +156,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="ControlTextFillColorPressedBrush" Color="#9E000000" />
       <SolidColorBrush x:Key="ControlGlyphFillColorDefaultBrush" Color="#9E000000" />
       <SolidColorBrush x:Key="ControlGlyphFillColorActiveBrush" Color="#9E000000" />
-      <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#005FB8" />
+      <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="{DynamicResource SystemAccentColorDark2}" />
       <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#B3FFFFFF" />
       <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#FFFFFF" />
@@ -245,7 +245,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="ControlTextFillColorPressedBrush" Color="#C5FFFFFF" />
       <SolidColorBrush x:Key="ControlGlyphFillColorDefaultBrush" Color="#C5FFFFFF" />
       <SolidColorBrush x:Key="ControlGlyphFillColorActiveBrush" Color="#C5FFFFFF" />
-      <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#60CDFF" />
+      <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="{DynamicResource SystemAccentColorLight3}" />
       <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#000000" />
       <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#80000000" />
       <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#87FFFFFF" />
@@ -290,7 +290,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#08FFFFFF" />
       <SolidColorBrush x:Key="FlyoutSolidBackgroundFillColorBrush" Color="#2C2C2C" />
       <SolidColorBrush x:Key="SmokeFillColorDefaultBrush" Color="#4D000000" />
-      <SolidColorBrush x:Key="SystemFillColorAttentionBrush" Color="#60CDFF" />
+      <SolidColorBrush x:Key="SystemFillColorAttentionBrush" Color="{DynamicResource SystemAccentColorLight2}" />
       <SolidColorBrush x:Key="SystemFillColorSuccessBrush" Color="#6CCB5F" />
       <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="#FCE100" />
       <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="#FF99A4" />
@@ -411,7 +411,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
   <Thickness x:Key="TextControlPadding">10,0,6,0</Thickness>
   <Thickness x:Key="StrokeThin">1</Thickness>
   <Thickness x:Key="StrokeFocus">2</Thickness>
-  <Thickness x:Key="RowGap">0,2</Thickness>
+  <Thickness x:Key="RowGap">0</Thickness>
 
   <!-- Focus outline: an outer line of 2 px and an inner line of 1 px. Both are outside the control: the margin is -3. -->
   <Thickness x:Key="SystemControlFocusVisualMargin">-3</Thickness>

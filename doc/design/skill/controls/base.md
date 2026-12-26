@@ -17,7 +17,7 @@ Focus outline: two nested borders in the adorner layer. Both lines are outside t
 |---|---|
 | Focus outline | 2 outer + 1 inner |
 | Position | `SystemControlFocusVisualMargin` = -3. Outer line: 3 px to 1 px outside the control. Inner line: 1 px to 0 px outside the control. Nothing is drawn inside the control. |
-| Radius of the focus outline | 9 outer, 7 inner: the radius of the control (4) plus 3 and plus 1 |
+| Radius of the focus outline | 7 outer, 5 inner: the radius of the control (4) plus 3 and plus 1 |
 | Other radii | Chip (radius 16): 19 and 17. Switch track (radius 10): 13 and 11. Each has its own `FocusAdorner`. |
 | Text classes | see SKILL.md, section 5, "Type" |
 
@@ -80,7 +80,7 @@ Avalonia default: focus outline is a square rectangle on the edge of the control
 </StackPanel>
 ```
 
-A control with a radius other than 6 needs its own focus adorner. Its radii are the radius of the control plus 3 (outer) and plus 1 (inner) (see the chip in [toggle-button](toggle-button.md) and the switch in [toggle-switch](toggle-switch.md)).
+A control with a radius other than 4 needs its own focus adorner. Its radii are the radius of the control plus 3 (outer) and plus 1 (inner) (see the chip in [toggle-button](toggle-button.md) and the switch in [toggle-switch](toggle-switch.md)).
 
 ## Style file
 
@@ -112,10 +112,10 @@ A control with a radius other than 6 needs its own focus adorner. Its radii are 
         <Border AdornerLayer.IsClipEnabled="False" Margin="{DynamicResource SystemControlFocusVisualMargin}"
                 BorderThickness="{DynamicResource SystemControlFocusVisualPrimaryThickness}"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
-                CornerRadius="9">
+                CornerRadius="7">
           <Border BorderThickness="{DynamicResource SystemControlFocusVisualSecondaryThickness}"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}"
-                  CornerRadius="7" />
+                  CornerRadius="5" />
         </Border>
       </FocusAdornerTemplate>
     </Setter>

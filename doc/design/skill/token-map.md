@@ -24,7 +24,7 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 | `ControlTextFillColorPressed` | Skill | `#9E000000` | `#C5FFFFFF` | HighlightText |
 | `ControlGlyphFillColorDefault` | Skill | `#9E000000` | `#C5FFFFFF` | ButtonText |
 | `ControlGlyphFillColorActive` | Skill | `#9E000000` | `#C5FFFFFF` | HighlightText |
-| `AccentTextFillColorPrimary` | colorBrandForegroundLink | `#005FB8` | `#60CDFF` | Hotlight |
+| `AccentTextFillColorPrimary` | colorBrandForegroundLink | `SystemAccentColorDark2` | `SystemAccentColorLight3` | Hotlight |
 | `TextOnAccentFillColorPrimary` | colorNeutralForegroundOnBrand | `#FFFFFF` | `#000000` | HighlightText |
 | `TextOnAccentFillColorSecondary` | colorNeutralForegroundOnBrand (pressed) | `#B3FFFFFF` | `#80000000` | HighlightText |
 | `TextOnAccentFillColorDisabled` | colorNeutralForegroundDisabled | `#FFFFFF` | `#87FFFFFF` | Window |
@@ -175,7 +175,7 @@ Computed from the palette values, composited on the window color (`#F3F3F3` ligh
 | spacingHorizontalXXL (24) | 24 | `SpaceXL` | 24 | |
 | spacingHorizontalM (12) | 11,5,11,6 | `ControlPadding` | 12,0 | The height comes from `ControlHeight`, so the vertical padding is 0. |
 | spacingHorizontalMNudge (10) | 10,5,6,6 | `TextControlPadding` | 10,0,6,0 | |
-| (none) | (none) | `RowGap` | 0,2 | Margin of a row: 4 between two rows |
+| (none) | (none) | `RowGap` | 0 | Margin of a row: no space between two rows |
 | (dialog) | 320 to 548 | `DialogMinWidth`, `DialogMaxWidth` | 320, 548 | |
 | shadow64 | dialog shadow | `ShadowDialog` | `0 0 8 0 #1F000000, 0 32 64 0 #24000000` | |
 | shadow16 | flyout shadow | `ShadowFlyout` | `0 0 2 0 #1F000000, 0 8 16 0 #24000000` | For an overlay in the window only (O-06) |
@@ -212,7 +212,7 @@ These keys exist in `Avalonia.Themes.Fluent`. The skill gives them a new value i
 
 | Key | Avalonia default | Skill | File |
 |---|---|---|---|
-| `ControlCornerRadius` | 3 | 6 | `Metrics.axaml` |
+| `ControlCornerRadius` | 3 | 4 | `Metrics.axaml` |
 | `OverlayCornerRadius` | 5 | 8 | `Metrics.axaml` |
 | `ContentControlThemeFontFamily` | `fonts:Inter#Inter, $Default`: Inter when the application adds it, or the default font of the platform | Segoe UI Variable Text | `Metrics.axaml` |
 | `ControlContentThemeFontSize` | 14 | 14 | `Metrics.axaml` |

@@ -43,7 +43,7 @@ Each token is a brush with the key `<token>Brush`. The values per theme (light, 
 
 ## Focus
 
-The default focus outline (radii 9 and 7). The chip has its own focus outline with the radii of a pill: 19 (outer) and 17 (inner), the chip radius 16 plus 3 and plus 1.
+The default focus outline (radii 7 and 5). The chip has its own focus outline with the radii of a pill: 19 (outer) and 17 (inner), the chip radius 16 plus 3 and plus 1.
 
 ## Motion
 
@@ -156,9 +156,9 @@ The checked chip has two signs that do not use color: the outline changes and th
     <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
-        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="21"
+        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" CornerRadius="19"
                 BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-          <Border BorderThickness="1" CornerRadius="19"
+          <Border BorderThickness="1" CornerRadius="17"
                   BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}" />
         </Border>
       </FocusAdornerTemplate>
