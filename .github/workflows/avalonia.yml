@@ -1,6 +1,8 @@
 name: Avalonia
 
-# Builds and tests the Avalonia user interface. It publishes nothing.
+# Builds and tests the Avalonia user interface. It publishes the application to a folder of the runner, with the
+# helper programs of the engine, to prove that the publish command of source\BCU.Avalonia\README.md gives a complete
+# folder. The folder is not uploaded: this is not a release.
 on:
   push:
     branches:
@@ -45,6 +47,29 @@ jobs:
            --no-build --configuration Release -p:Platform=x64
            --logger "trx;LogFileName=BCU.Avalonia.Tests.trx"
            --results-directory "${{ github.workspace }}\TestResults"
+
+    # The same commands as the README. A published folder without a helper program lists fewer applications.
+    - name: Publish the application (x64)
+      run: dotnet publish source\BCU.Avalonia -c Release -r win-x64 --self-contained -o "${{ runner.temp }}\publish\win-x64"
+
+    - name: Publish the application (ARM64)
+      run: dotnet publish source\BCU.Avalonia -c Release -r win-arm64 --self-contained -o "${{ runner.temp }}\publish\win-arm64"
+
+    - name: Check the published folders for the helper programs
+      shell: pwsh
+      run: |
+        $files = @(
+          'BCU.Avalonia.exe', 'BCU-console.exe',
+          'ScriptHelper.exe', 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'WinUpdateHelper.exe',
+          'UninstallerAutomatizer.exe', 'UniversalUninstaller.exe', 'WingetHelper\WingetHelper.exe')
+        $missing = foreach ($folder in 'win-x64', 'win-arm64') {
+          foreach ($file in $files) {
+            $path = Join-Path "${{ runner.temp }}\publish\$folder" $file
+            if (-not (Test-Path -LiteralPath $path)) { "$folder\$file" }
+          }
+        }
+        if ($missing) { $missing | ForEach-Object { Write-Error "Missing in the published folder: $_" }; exit 1 }
+        "All $($files.Count) files are in both folders."
 
     - name: Upload test results
       if: always()

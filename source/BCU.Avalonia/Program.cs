@@ -29,6 +29,9 @@ namespace BCU.AvaloniaUI
             UseDemoData = args.Contains(DemoSwitch, StringComparer.OrdinalIgnoreCase);
         }
 
+        /// <summary>True while an uninstall, a removal of leftovers or a command runs. Set by the application.</summary>
+        internal static Func<bool>? WorkRunning { get; set; }
+
         [STAThread]
         public static int Main(string[] args)
         {
@@ -39,6 +42,10 @@ namespace BCU.AvaloniaUI
             // the process alive after the window closes. The scan only reads, so the process can end at once.
             // The window does not close while an uninstall or a removal of leftovers runs. An uninstaller that
             // was left running after a cancel is a process of its own and goes on.
+            // An uninstall or a removal that is still in progress is not cut off: the process waits for it. The
+            // window does not close while one runs, so this wait is the last protection if work starts anyway.
+            while (WorkRunning?.Invoke() == true) System.Threading.Thread.Sleep(250);
+
             Environment.Exit(exitCode);
             return exitCode;
         }

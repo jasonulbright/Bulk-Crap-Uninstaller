@@ -637,6 +637,9 @@ namespace BCU.AvaloniaUI.ViewModels
             }
         }
 
+        /// <summary>The shortest time between two progress texts of a scan in the status. Zero shows each report.</summary>
+        public TimeSpan ProgressInterval { get; set; } = TimeSpan.FromMilliseconds(250);
+
         public string StatusText
         {
             get => _statusText;
@@ -743,9 +746,14 @@ namespace BCU.AvaloniaUI.ViewModels
             StatusText = Strings.Status_Loading;
             try
             {
+                // A scan reports once for each step of each source. The status text is a live region, so each report
+                // is an event for a screen reader, and a client of UI Automation answers each event on the UI thread.
+                // The text changes at most once in the progress interval; the final status always shows.
+                var throttle = new ProgressThrottle(ProgressInterval);
                 var progress = new Progress<string>(text =>
                 {
-                    if (!cancellation.IsCancellationRequested && !string.IsNullOrEmpty(text)) StatusText = text;
+                    if (cancellation.IsCancellationRequested || string.IsNullOrEmpty(text)) return;
+                    if (throttle.ShouldShow(Environment.TickCount64)) StatusText = text;
                 });
                 var token = cancellation.Token;
                 var result = await _source.GetApplicationsAsync(progress, token);
@@ -758,8 +766,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 await _filterTask;
                 if (!ReferenceEquals(_loadCancellation, cancellation)) return;
 
-                if (result.FailedSources.Count > 0)
-                    SetProblem(string.Format(CultureInfo.CurrentCulture, Strings.Status_SourcesFailed, string.Join(", ", result.FailedSources)));
+                if (result.MissingHelpers.Count > 0 || result.FailedSources.Count > 0)
+                    SetProblem(DescribeScanProblem(result));
                 else if (!HasAdvancedFilterProblem)
                     StatusText = Strings.Status_Ready;
             }
@@ -781,6 +789,21 @@ namespace BCU.AvaloniaUI.ViewModels
                 }
                 cancellation.Dispose();
             }
+        }
+
+        /// <summary>
+        ///     The status text of a scan that did not read every source. A missing helper file is named with its
+        ///     file name and the way to get it, because the names of the sources alone do not tell the cause.
+        /// </summary>
+        internal static string DescribeScanProblem(ApplicationScanResult result)
+        {
+            var culture = CultureInfo.CurrentCulture;
+            var parts = new List<string>();
+            if (result.FailedSources.Count > 0)
+                parts.Add(string.Format(culture, Strings.Status_SourcesFailed, string.Join(", ", result.FailedSources)));
+            if (result.MissingHelpers.Count > 0)
+                parts.Add(string.Format(culture, Strings.Status_HelpersMissing, string.Join(", ", result.MissingHelpers)));
+            return string.Join(" ", parts);
         }
 
         /// <summary>

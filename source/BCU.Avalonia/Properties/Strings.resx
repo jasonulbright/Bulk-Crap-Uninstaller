@@ -213,6 +213,9 @@
   <data name="List_SelectRow" xml:space="preserve">
     <value>Select</value>
   </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>Select {0}</value>
+  </data>
   <data name="Pane_ShowInList" xml:space="preserve">
     <value>Show in list</value>
   </data>
@@ -350,6 +353,9 @@
   </data>
   <data name="Status_SourcesFailed" xml:space="preserve">
     <value>Ready. Some sources could not be read: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Helper files are missing next to the program: {0}. The applications of the sources that use them are not listed. Publish the program again as README.md describes.</value>
   </data>
   <data name="Status_CheckingCertificates" xml:space="preserve">
     <value>Checking certificates ({0} of {1})</value>

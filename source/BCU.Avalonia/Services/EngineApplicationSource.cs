@@ -86,7 +86,18 @@ namespace BCU.AvaloniaUI.Services
             cancellationToken.ThrowIfCancellationRequested();
             _session?.SetScan(ids, entries, failures);
 
-            return new ApplicationScanResult(result, failures.Select(x => x.Source).Distinct().ToList());
+            var missing = HelperPrograms.FindMissing(EngineFolder());
+            foreach (var file in missing)
+                Trace.WriteLine("Helper program is missing: " + file);
+
+            return new ApplicationScanResult(result, failures.Select(x => x.Source).Distinct().ToList(), missing);
+        }
+
+        /// <summary>The folder where the engine looks for the helper programs: the folder of its assembly.</summary>
+        private static string EngineFolder()
+        {
+            var location = typeof(UninstallToolsGlobalConfig).Assembly.Location;
+            return string.IsNullOrEmpty(location) ? AppContext.BaseDirectory : System.IO.Path.GetDirectoryName(location) ?? AppContext.BaseDirectory;
         }
 
         private static bool NeedsCertificate(ApplicationUninstallerEntry entry)

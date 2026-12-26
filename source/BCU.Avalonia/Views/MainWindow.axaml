@@ -114,17 +114,17 @@
               <Button Classes="subtle icon" Command="{Binding SelectAllCommand}"
                       ToolTip.Tip="{x:Static p:Strings.Command_SelectAll}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_SelectAll}">
-                <TextBlock Classes="icon" Text="&#xE8B3;" />
+                <TextBlock Classes="icon" Text="&#xE8B3;" AutomationProperties.AccessibilityView="Raw" />
               </Button>
               <Button Classes="subtle icon" Command="{Binding SelectNoneCommand}"
                       ToolTip.Tip="{x:Static p:Strings.Command_SelectNone}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_SelectNone}">
-                <TextBlock Classes="icon" Text="&#xE8E6;" />
+                <TextBlock Classes="icon" Text="&#xE8E6;" AutomationProperties.AccessibilityView="Raw" />
               </Button>
               <Button Classes="subtle icon" Command="{Binding InvertSelectionCommand}"
                       ToolTip.Tip="{x:Static p:Strings.Command_InvertSelection}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_InvertSelection}">
-                <TextBlock Classes="icon" Text="&#xE8AB;" />
+                <TextBlock Classes="icon" Text="&#xE8AB;" AutomationProperties.AccessibilityView="Raw" />
               </Button>
               <Rectangle Classes="divider vertical" Margin="{StaticResource PadHorizontalXS}" />
               <Button Name="ExportButton" Classes="subtle" Command="{Binding ExportCommand}"
@@ -143,7 +143,7 @@
               <Button Name="MoreButton" Classes="subtle icon"
                       ToolTip.Tip="{x:Static p:Strings.Command_More}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_More}">
-                <TextBlock Classes="icon" Text="&#xE712;" />
+                <TextBlock Classes="icon" Text="&#xE712;" AutomationProperties.AccessibilityView="Raw" />
                 <Button.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedLeft">
                     <MenuItem Header="{x:Static p:Strings.Command_Properties}" InputGesture="Alt+Enter" Command="{Binding PropertiesCommand}" />
@@ -219,7 +219,7 @@
                     Command="{Binding DismissNoticeCommand}"
                     ToolTip.Tip="{x:Static p:Strings.Notice_Dismiss}"
                     AutomationProperties.Name="{x:Static p:Strings.Notice_Dismiss}">
-              <TextBlock Classes="icon" Text="&#xE711;" />
+              <TextBlock Classes="icon" Text="&#xE711;" AutomationProperties.AccessibilityView="Raw" />
             </Button>
           </Grid>
         </Border>
@@ -547,12 +547,12 @@
               <Button Grid.Column="3" Name="AdvancedFilterButton" Classes="subtle icon" Command="{Binding OpenAdvancedFilterCommand}"
                       ToolTip.Tip="{x:Static p:Strings.View_AdvancedFilter}"
                       AutomationProperties.Name="{x:Static p:Strings.View_AdvancedFilter}">
-                <TextBlock Classes="icon" Text="&#xE71C;" />
+                <TextBlock Classes="icon" Text="&#xE71C;" AutomationProperties.AccessibilityView="Raw" />
               </Button>
               <Button Grid.Column="4" Name="ViewOptionsButton" Classes="subtle icon"
                       ToolTip.Tip="{x:Static p:Strings.View_Options}"
                       AutomationProperties.Name="{x:Static p:Strings.View_Options}">
-                <TextBlock Classes="icon" Text="&#xE712;" />
+                <TextBlock Classes="icon" Text="&#xE712;" AutomationProperties.AccessibilityView="Raw" />
                 <Button.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedRight">
                     <MenuItem Name="ColumnsMenuItem" Header="{x:Static p:Strings.View_OptionsColumns}" Command="{Binding OpenColumnsCommand}" />
@@ -760,7 +760,7 @@
                   <v:ColumnGrid Layout="{Binding $parent[v:MainWindow].ListLayout}">
                     <CheckBox v:ColumnGrid.Key="Check" Classes="inline" HorizontalAlignment="Left" VerticalAlignment="Center"
                               IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                              AutomationProperties.Name="{x:Static p:Strings.List_SelectRow}" />
+                              AutomationProperties.Name="{Binding SelectName}" />
                     <Grid v:ColumnGrid.Key="Name" ColumnDefinitions="Auto,*" Margin="{StaticResource PadRightSM}">
                       <Border Classes="tile" VerticalAlignment="Center" Margin="{StaticResource PadRightSM}"
                               Background="{Binding TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
@@ -827,7 +827,7 @@
                     <CheckBox Grid.RowSpan="2" Classes="inline" HorizontalAlignment="Left" VerticalAlignment="Center"
                               IsChecked="{Binding Row.IsChecked, Mode=TwoWay}"
                               IsVisible="{Binding $parent[v:MainWindow].ShowsCheckBoxes}"
-                              AutomationProperties.Name="{x:Static p:Strings.List_SelectRow}" />
+                              AutomationProperties.Name="{Binding Row.SelectName}" />
                     <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto">
                       <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Grid.Column="1" Text="{Binding SizeText}" Margin="{StaticResource PadLeftMD}" />
@@ -845,7 +845,7 @@
 
             <ProgressBar Grid.Row="4" IsIndeterminate="True" VerticalAlignment="Top" Margin="{StaticResource PadHorizontalLG}"
                          IsVisible="{Binding IsLoading}"
-                         AutomationProperties.Name="{Binding StatusText}" />
+                         AutomationProperties.Name="{x:Static p:Strings.Status_Loading}" />
             <TextBlock Grid.Row="4" Name="ListEmpty" Classes="secondary" Text="{x:Static p:Strings.List_Empty}"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        IsVisible="{Binding IsListEmpty}" />

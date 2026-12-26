@@ -246,6 +246,8 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | System component, integrity, protected, product code, quiet uninstall command and custom note as values | `ApplicationInfo`, `ApplicationRowViewModel` |
 | Open web page | `IApplicationTools.OpenWebsite`, `SafeLauncher.CheckUrl` |
 | Time limit of a regular expression of a filter, test of the filters on a background thread, size limit of a list file | `FilterCondition.RegexMatchTimeout`, `FilterMatchResult`, `MainWindowViewModel.SetAdvancedFilterAsync`, `UninstallListFilterService.MaximumFileLength` |
+| Publish with the helper programs (`dotnet publish source\BCU.Avalonia -c Release -r win-x64 --self-contained`, also ARM64), and a status text that names a missing helper file | `BCU.Avalonia.csproj` (`PublishHelperPrograms`), `HelperPrograms`, `MainWindowViewModel.DescribeScanProblem`, `avalonia.yml` |
+| Shutdown guard at the first close request, waits while an uninstall runs; fewer events for a UI Automation client; "Select <name>" for the check box of a row | `ShutdownGuard`, `MainWindow.IsWorkRunning`, `ProgressThrottle`, `ApplicationRowViewModel.SelectName` |
 | Message bar for a failure and live status text while the status bar is hidden | `MainWindowViewModel.HasNotice`, `NoticeBar`, `StatusAnnouncer` |
 | Keys F5, Ctrl+A, Ctrl+Shift+A, Ctrl+I and the same commands in the menu of a row | `MainWindow.AddListKeys`, `RowMenu` |
 | Each command of the command bar in the menu of a row, and a "More commands" submenu in the menu of the view bar | `RowMenu`, `ViewMoreCommandsMenuItem` |

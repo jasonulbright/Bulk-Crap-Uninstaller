@@ -229,9 +229,20 @@ The tests of `EngineUninstallService` use entries that the tests make, with unin
 
 No test stops a program. The tests of `ProcessStopper` pass their own stop action, which only records the call, and use the test process itself as the listed program. No test starts a program with administrator rights, the file manager or Registry Editor: the tests check the start data and replace the start through `EngineSeams` and `ToolSeams`. The export tests write only below `%TEMP%\bcu-fixtures\avalonia4` and remove the folder afterwards.
 
-The workflow `.github/workflows/avalonia.yml` builds both projects for x64 and runs the tests on each push to `feature/avalonia-ui` and on each pull request to it. It publishes nothing.
+The workflow `.github/workflows/avalonia.yml` builds both projects for x64 and runs the tests on each push to `feature/avalonia-ui` and on each pull request to it. It also publishes the application for x64 and ARM64 to a folder of the runner and fails when a helper file is missing from either folder. It uploads nothing: this is not a release.
 
-The project has `IsPublishable` set to false, so `publish.bat` and the solution publish do not put it into a release.
+## Publish
+
+```
+dotnet publish source\BCU.Avalonia -c Release -r win-x64 --self-contained -o bin\publish-avalonia\win-x64
+dotnet publish source\BCU.Avalonia -c Release -r win-arm64 --self-contained -o bin\publish-avalonia\win-arm64
+```
+
+Do not give `-p:Platform`. The command publishes the program, `BCU-console.exe` and the helper programs that the engine starts into the one folder. The engine looks for them next to the program, so a folder without them lists fewer applications. They are `ScriptHelper.exe`, `StoreAppHelper.exe`, `SteamHelper.exe`, `OculusHelper.exe`, `WinUpdateHelper.exe`, `UninstallerAutomatizer.exe`, `UniversalUninstaller.exe` and `WingetHelper\WingetHelper.exe` (WingetHelper has its own folder because it needs a different Windows SDK projection). The project references them with `ReferenceOutputAssembly="false"`, and the target `PublishHelperPrograms` publishes each of them to the same folder with the same runtime and the same self-contained setting, as `publish.bat` does for the Windows Forms release. `-p:PublishHelpers=false` skips that target.
+
+`publish.bat` and the solution publish still do not put the project into a release: `publish.bat` finds the programs of a release by the text of the `OutputType` element, and this project takes it from a property.
+
+When a helper file is missing, the status bar of the window names the files, for example `Ready. Some sources could not be read: ScriptFactory. Helper files are missing next to the program: ScriptHelper.exe. ...`. `HelperPrograms.RequiredFiles` is the list; a test keeps it equal to the project references, to the programs that the engine starts and to the check of the workflow.
 
 ## Sample data
 
