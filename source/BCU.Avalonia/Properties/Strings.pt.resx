@@ -373,7 +373,7 @@
     <value>Desinstaladores selecionados: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} desinstaladores no total, {1}</value>
+    <value>Desinstaladores no total: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Falha na verif.</value>
@@ -442,7 +442,7 @@
     <value>Serão executadas: {0}, ignoradas: {1}</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Desinstalar {0}</value>
+    <value>Desinstalar ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Nenhuma aplicação selecionada pode ser desinstalada.</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} de {1} itens selecionados</value>
+    <value>Itens selecionados: {0} de {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Selecionar Boa e Muito boa</value>
@@ -583,7 +583,7 @@
     <value>Confiança demasiado baixa, nunca eliminado</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Examinei os {0} itens selecionados com confiança abaixo de Boa. Eliminar também.</value>
+    <value>Examinei os itens selecionados com confiança abaixo de Boa (quantidade: {0}). Eliminar também.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Protegido, nunca eliminado</value>
@@ -601,7 +601,7 @@
     <value>Os vestígios não são oferecidos, porque a lista de aplicações instaladas está incompleta. Os ficheiros de uma aplicação em falta na lista pareceriam vestígios. Origens que não foi possível ler: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>A eliminar {0} itens</value>
+    <value>A eliminar itens: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>A remoção dos vestígios falhou: {0}</value>
@@ -652,7 +652,7 @@
     <value>Pré-visualização dos vestígios</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Simular {0}</value>
+    <value>Simular ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulação (teste)</value>
@@ -664,7 +664,7 @@
     <value>Agora só pode ser executada uma simulação. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} programas correm a partir das pastas das aplicações selecionadas</value>
+    <value>Programas que correm a partir das pastas das aplicações selecionadas: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>A verificação dos programas em execução falhou: {0}</value>
@@ -769,7 +769,7 @@
     <value>Os comandos depois da desinstalação não foram executados, porque a execução foi cancelada ou um desinstalador ainda corre.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: antes da desinstalação de {0} aplicações</value>
+    <value>Bulk Crap Uninstaller: antes da desinstalação das aplicações ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>O programa do comando não foi encontrado. Indique o caminho completo dele, ou um nome que esteja numa pasta do sistema ou numa pasta do PATH.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} do tamanho mostrado</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} aplicações com tamanho, {1} no total. {2} aplicações não têm tamanho e não são mostradas.</value>
+    <value>Aplicações com tamanho: {0}, {1} no total. As aplicações sem tamanho não são mostradas: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Mapa de tamanho: aplicações por tamanho, a maior primeiro</value>
@@ -823,7 +823,7 @@
     <value>Nenhuma aplicação da lista tem tamanho</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Nenhuma aplicação da lista tem tamanho. {0} aplicações não são mostradas.</value>
+    <value>Nenhuma aplicação da lista tem tamanho. Aplicações não mostradas: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>O Windows não iniciou o comando.</value>
@@ -832,7 +832,7 @@
     <value>Parar estes programas</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Parar os {0} programas listados? O trabalho não guardado neles será perdido.</value>
+    <value>Parar os programas listados ({0})? O trabalho não guardado neles será perdido.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Parar os programas</value>
@@ -844,10 +844,10 @@
     <value>A parar os programas</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} programas foram parados. Nenhum programa corre agora a partir das pastas.</value>
+    <value>Programas parados: {0}. Nenhum programa corre agora a partir das pastas.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} programas foram parados. {1} programas ainda correm.</value>
+    <value>Programas parados: {0}. Programas que ainda correm: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programas que não foram parados</value>
@@ -892,7 +892,7 @@
     <value>Programas que correm a partir dos vestígios selecionados</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} programas correm a partir dos ficheiros e pastas selecionados</value>
+    <value>Programas que correm a partir dos ficheiros e pastas selecionados: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Reiniciar como administrador</value>
@@ -958,22 +958,22 @@
     <value>Nenhuma das aplicações está na lista atual. Recarregue a lista e exporte de novo.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} aplicações não estavam na lista atual e não foram gravadas.</value>
+    <value>Aplicações que não estavam na lista atual e não foram gravadas: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Dados de exemplo: nenhum ficheiro foi gravado.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Grava as {0} aplicações marcadas num ficheiro JSON ou CSV</value>
+    <value>Grava as aplicações marcadas ({0}) num ficheiro JSON ou CSV</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Grava as {0} aplicações da lista num ficheiro JSON ou CSV. Marque aplicações para gravar só essas.</value>
+    <value>Grava as aplicações da lista ({0}) num ficheiro JSON ou CSV. Marque aplicações para gravar só essas.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>A exportação falhou: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>{0} aplicações exportadas para {1}</value>
+    <value>Aplicações exportadas: {0}, para {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Exportar a lista de aplicações</value>
@@ -1576,7 +1576,7 @@
     <value>Copia as linhas desta página como texto</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} linhas estão na área de transferência.</value>
+    <value>Linhas na área de transferência: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Nome</value>
@@ -1837,7 +1837,7 @@
     <value>Aplicações sem comando no script: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Um script com {0} comandos está em {1}.</value>
+    <value>Um script com os comandos ({0}) está em {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Exportar script em lote de desinstalação</value>
@@ -1873,16 +1873,16 @@
     <value>Ainda instalada: {0}. Quero eliminar os itens selecionados.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>O script em lote terá os comandos de desinstalação de {0} aplicações. Este programa grava o ficheiro e não o executa.</value>
+    <value>O script em lote terá os comandos de desinstalação das aplicações (quantidade: {0}). Este programa grava o ficheiro e não o executa.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>O script PowerShell terá os comandos de remoção de {0} apps da Store. Este programa grava o ficheiro e não o executa.</value>
+    <value>O script PowerShell terá os comandos de remoção das apps da Store (quantidade: {0}). Este programa grava o ficheiro e não o executa.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Guardar script em lote de desinstalação com {0} comandos (este programa não o executa)</value>
+    <value>Guardar script em lote de desinstalação (comandos: {0}; este programa não o executa)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Guardar script PowerShell de remoção com {0} comandos (este programa não o executa)</value>
+    <value>Guardar script PowerShell de remoção (comandos: {0}; este programa não o executa)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Um comando tem um carácter que a página de códigos {0} da linha de comandos não tem. O script não foi gravado.</value>
@@ -1922,5 +1922,65 @@
   </data>
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Detalhes da aplicação</value>
+  </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>As opções mudaram durante a verificação dos programas. Nada foi iniciado. Verifique as opções e inicie novamente.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>A pasta da aplicação não é um caminho completo, por isso não foi eliminada.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>A pasta da aplicação é indicada como uma partilha deste computador, por isso a pasta local não é conhecida e não foi eliminada.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>A pasta da aplicação é indicada com o nome de um fluxo de dados (dois-pontos após a letra da unidade), por isso não foi eliminada.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>A pasta da aplicação é a raiz de uma unidade ou de uma partilha, por isso não foi eliminada.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>A pasta da aplicação é uma pasta do Windows ou do utilizador que outras aplicações usam, por isso não foi eliminada.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>A pasta da aplicação é uma ligação para outra pasta (uma junção, uma ligação simbólica ou outro ponto de nova análise), por isso não foi eliminada.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>O conteúdo da pasta da aplicação não pôde ser lido, por isso a pasta não foi verificada nem eliminada.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>A pasta contém outras aplicações ({0}), por isso não foi eliminada. Elimine manualmente a pasta da aplicação única.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>O sistema não consegue encontrar o ficheiro especificado. Indica que o ficheiro não foi encontrado na localização especificada.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>O sistema não consegue encontrar o caminho especificado. Indica que o caminho especificado não foi encontrado.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Acesso negado. Indica que o utilizador não tem direito de acesso ao recurso especificado.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>O programa não é reconhecido como comando interno ou externo, programa executável ou ficheiro de lote.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Esta aplicação faz parte do Windows e não pode ser desinstalada por utilizador.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>O desinstalador não foi iniciado.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>acesso negado</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>em utilização por outro programa</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>não encontrado</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>só de leitura</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>erro</value>
   </data>
 </root>

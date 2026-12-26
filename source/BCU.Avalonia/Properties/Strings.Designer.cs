@@ -466,7 +466,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} startup entries.
+        ///   Looks up a localized string similar to Startup entries: {0}.
         /// </summary>
         public static string Details_StartupCount {
             get {
@@ -709,7 +709,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} uninstallers selected, {1}.
+        ///   Looks up a localized string similar to Selected uninstallers: {0}, {1}.
         /// </summary>
         public static string Status_Selected {
             get {
@@ -736,7 +736,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} uninstallers in total, {1}.
+        ///   Looks up a localized string similar to Uninstallers in total: {0}, {1}.
         /// </summary>
         public static string Status_Total {
             get {
@@ -1015,7 +1015,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Uninstall {0}.
+        ///   Looks up a localized string similar to Uninstall ({0}).
         /// </summary>
         public static string Confirm_Start {
             get {
@@ -1366,7 +1366,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} of {1} items selected.
+        ///   Looks up a localized string similar to Selected items: {0} of {1}.
         /// </summary>
         public static string Leftovers_Selection {
             get {
@@ -1438,7 +1438,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to I examined the {0} selected items with a confidence below Good. Delete them also..
+        ///   Looks up a localized string similar to I examined the selected items with a confidence below Good (count: {0}). Delete them also..
         /// </summary>
         public static string Leftovers_ConfirmLow {
             get {
@@ -1492,7 +1492,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Deleting {0} items.
+        ///   Looks up a localized string similar to Deleting items: {0}.
         /// </summary>
         public static string Leftovers_Removing {
             get {
@@ -1645,7 +1645,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Simulate {0}.
+        ///   Looks up a localized string similar to Simulate ({0}).
         /// </summary>
         public static string Confirm_StartSimulation {
             get {
@@ -1681,7 +1681,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} programs run from the folders of the selected applications.
+        ///   Looks up a localized string similar to Programs that run from the folders of the selected applications: {0}.
         /// </summary>
         public static string Confirm_ProcessesFound {
             get {
@@ -1996,7 +1996,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Bulk Crap Uninstaller: before the uninstall of {0} applications.
+        ///   Looks up a localized string similar to Bulk Crap Uninstaller: before the uninstall of the applications ({0}).
         /// </summary>
         public static string RestorePoint_Description {
             get {
@@ -2131,7 +2131,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} applications with a size, {1} in total. {2} applications have no size and are not shown..
+        ///   Looks up a localized string similar to Applications with a size: {0}, {1} in total. Applications with no size are not shown: {2}..
         /// </summary>
         public static string SizeMap_Summary {
             get {
@@ -2158,7 +2158,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No application in the list has a size. {0} applications are not shown..
+        ///   Looks up a localized string similar to No application in the list has a size. Applications not shown: {0}..
         /// </summary>
         public static string SizeMap_SummaryNone {
             get {
@@ -2185,7 +2185,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Stop the {0} listed programs? Work in them that is not saved is lost..
+        ///   Looks up a localized string similar to Stop the listed programs ({0})? Work in them that is not saved is lost..
         /// </summary>
         public static string Stop_Confirm {
             get {
@@ -2221,7 +2221,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} programs were stopped. No program runs from the folders now..
+        ///   Looks up a localized string similar to Programs stopped: {0}. No program runs from the folders now..
         /// </summary>
         public static string Stop_AllStopped {
             get {
@@ -2230,7 +2230,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} programs were stopped. {1} programs still run..
+        ///   Looks up a localized string similar to Programs stopped: {0}. Programs that still run: {1}..
         /// </summary>
         public static string Stop_SomeRemain {
             get {
@@ -2365,7 +2365,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} programs run from the selected files and folders.
+        ///   Looks up a localized string similar to Programs that run from the selected files and folders: {0}.
         /// </summary>
         public static string Leftovers_ProcessesFound {
             get {
@@ -2563,7 +2563,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} applications were not in the current list and were not written..
+        ///   Looks up a localized string similar to Applications that were not in the current list and were not written: {0}..
         /// </summary>
         public static string Export_Skipped {
             get {
@@ -2581,7 +2581,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Write the {0} checked applications to a JSON or CSV file.
+        ///   Looks up a localized string similar to Write the checked applications ({0}) to a JSON or CSV file.
         /// </summary>
         public static string Export_TooltipChecked {
             get {
@@ -2590,7 +2590,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Write the {0} applications of the list to a JSON or CSV file. Check applications to write only them..
+        ///   Looks up a localized string similar to Write the applications of the list ({0}) to a JSON or CSV file. Check applications to write only them..
         /// </summary>
         public static string Export_TooltipShown {
             get {
@@ -2608,7 +2608,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Exported {0} applications to {1}.
+        ///   Looks up a localized string similar to Applications exported: {0}, to {1}.
         /// </summary>
         public static string Export_Done {
             get {
@@ -3355,7 +3355,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} rows are on the clipboard..
+        ///   Looks up a localized string similar to Rows on the clipboard: {0}..
         /// </summary>
         public static string Properties_Copied {
             get {
@@ -4138,7 +4138,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A script with {0} commands is in {1}..
+        ///   Looks up a localized string similar to A script with the commands ({0}) is in {1}..
         /// </summary>
         public static string Script_Done {
             get {
@@ -4246,7 +4246,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The batch script will have the uninstall commands of {0} applications. This program writes the file and does not run it..
+        ///   Looks up a localized string similar to The batch script will have the uninstall commands of the applications (count: {0}). This program writes the file and does not run it..
         /// </summary>
         public static string Script_AboutBatch {
             get {
@@ -4255,7 +4255,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The PowerShell script will have the remove commands of {0} Store apps. This program writes the file and does not run it..
+        ///   Looks up a localized string similar to The PowerShell script will have the remove commands of the Store apps (count: {0}). This program writes the file and does not run it..
         /// </summary>
         public static string Script_AboutStore {
             get {
@@ -4264,7 +4264,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Save a batch uninstall script with {0} commands (this program does not run it).
+        ///   Looks up a localized string similar to Save a batch uninstall script (commands: {0}; this program does not run it).
         /// </summary>
         public static string Script_DialogTitleBatchCount {
             get {
@@ -4273,7 +4273,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Save a PowerShell remove script with {0} commands (this program does not run it).
+        ///   Looks up a localized string similar to Save a PowerShell remove script (commands: {0}; this program does not run it).
         /// </summary>
         public static string Script_DialogTitleStoreCount {
             get {
@@ -5245,7 +5245,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The advanced filter is on: {0} filters..
+        ///   Looks up a localized string similar to The advanced filter is on. Filters: {0}..
         /// </summary>
         public static string Filter_Applied {
             get {
@@ -5281,7 +5281,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The uninstall list {0} was opened: {1} filters..
+        ///   Looks up a localized string similar to The uninstall list {0} was opened. Filters: {1}..
         /// </summary>
         public static string Filter_Opened {
             get {
@@ -5457,6 +5457,186 @@ namespace BCU.AvaloniaUI.Properties {
         public static string Details_ScrollName {
             get {
                 return ResourceManager.GetString("Details_ScrollName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The options changed while the programs were checked. Nothing was started. Check the options and start again..
+        /// </summary>
+        public static string Confirm_OptionsChanged {
+            get {
+                return ResourceManager.GetString("Confirm_OptionsChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is not a full path, so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderNoFullPath {
+            get {
+                return ResourceManager.GetString("Engine_FolderNoFullPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is given as a share of this computer, so the local folder is not known and it was not deleted..
+        /// </summary>
+        public static string Engine_FolderLocalShare {
+            get {
+                return ResourceManager.GetString("Engine_FolderLocalShare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is given with the name of a data stream (a colon after the drive letter), so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderStream {
+            get {
+                return ResourceManager.GetString("Engine_FolderStream", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is the root of a drive or of a share, so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderDriveRoot {
+            get {
+                return ResourceManager.GetString("Engine_FolderDriveRoot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is a folder of Windows or of the user that other applications use, so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderShared {
+            get {
+                return ResourceManager.GetString("Engine_FolderShared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder of the application is a link to another folder (a junction, a symbolic link or another reparse point), so it was not deleted..
+        /// </summary>
+        public static string Engine_FolderLink {
+            get {
+                return ResourceManager.GetString("Engine_FolderLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The content of the folder of the application could not be read, so the folder was not checked and not deleted..
+        /// </summary>
+        public static string Engine_FolderUnreadable {
+            get {
+                return ResourceManager.GetString("Engine_FolderUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The folder holds other applications ({0}), so it was not deleted. Delete the folder of the single application by hand..
+        /// </summary>
+        public static string Engine_FolderContainer {
+            get {
+                return ResourceManager.GetString("Engine_FolderContainer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The system cannot find the file specified. Indicates that the file can not be found in specified location..
+        /// </summary>
+        public static string Engine_ExitFileNotFound {
+            get {
+                return ResourceManager.GetString("Engine_ExitFileNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The system cannot find the path specified. Indicates that the specified path can not be found..
+        /// </summary>
+        public static string Engine_ExitPathNotFound {
+            get {
+                return ResourceManager.GetString("Engine_ExitPathNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access is denied. Indicates that user has no access right to specified resource..
+        /// </summary>
+        public static string Engine_ExitAccessDenied {
+            get {
+                return ResourceManager.GetString("Engine_ExitAccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Program is not recognized as an internal or external command, operable program or batch file..
+        /// </summary>
+        public static string Engine_ExitNotRecognized {
+            get {
+                return ResourceManager.GetString("Engine_ExitNotRecognized", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis..
+        /// </summary>
+        public static string Engine_ExitPerUserWindowsApp {
+            get {
+                return ResourceManager.GetString("Engine_ExitPerUserWindowsApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstaller did not start..
+        /// </summary>
+        public static string Engine_NotStarted {
+            get {
+                return ResourceManager.GetString("Engine_NotStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to access denied.
+        /// </summary>
+        public static string Engine_DeleteAccessDenied {
+            get {
+                return ResourceManager.GetString("Engine_DeleteAccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to in use by another program.
+        /// </summary>
+        public static string Engine_DeleteInUse {
+            get {
+                return ResourceManager.GetString("Engine_DeleteInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to not found.
+        /// </summary>
+        public static string Engine_DeleteNotFound {
+            get {
+                return ResourceManager.GetString("Engine_DeleteNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to read-only.
+        /// </summary>
+        public static string Engine_DeleteReadOnly {
+            get {
+                return ResourceManager.GetString("Engine_DeleteReadOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to error.
+        /// </summary>
+        public static string Engine_DeleteOther {
+            get {
+                return ResourceManager.GetString("Engine_DeleteOther", resourceCulture);
             }
         }
     }

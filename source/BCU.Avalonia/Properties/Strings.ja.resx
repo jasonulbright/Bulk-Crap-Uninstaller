@@ -1923,4 +1923,64 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>アプリケーションの詳細</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>プログラムの確認中にオプションが変更されました。何も開始していません。オプションを確認して、もう一度開始してください。</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>アプリケーションのフォルダーが完全パスではないため、削除しませんでした。</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>アプリケーションのフォルダーがこのコンピューターの共有として指定されているため、ローカルフォルダーが不明で、削除しませんでした。</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>アプリケーションのフォルダーがデータストリーム名 (ドライブ文字の後のコロン) で指定されているため、削除しませんでした。</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>アプリケーションのフォルダーがドライブまたは共有のルートであるため、削除しませんでした。</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>アプリケーションのフォルダーが他のアプリケーションも使う Windows またはユーザーのフォルダーであるため、削除しませんでした。</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>アプリケーションのフォルダーが別のフォルダーへのリンク (ジャンクション、シンボリックリンク、その他の再解析ポイント) であるため、削除しませんでした。</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>アプリケーションのフォルダーの内容を読み取れなかったため、フォルダーの確認も削除も行いませんでした。</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>フォルダーに他のアプリケーション ({0}) が含まれているため、削除しませんでした。単独のアプリケーションのフォルダーを手動で削除してください。</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>指定されたファイルが見つかりません。指定の場所にファイルが見つからないことを示します。</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>指定されたパスが見つかりません。指定されたパスが見つからないことを示します。</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>アクセスが拒否されました。ユーザーが指定のリソースへのアクセス権を持たないことを示します。</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>プログラムが内部コマンドまたは外部コマンド、実行可能プログラム、バッチファイルとして認識されません。</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - このアプリは Windows の一部であり、ユーザー単位ではアンインストールできません。</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>アンインストーラーが起動しませんでした。</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>アクセス拒否</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>別のプログラムが使用中</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>見つかりません</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>読み取り専用</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>エラー</value>
+  </data>
 </root>

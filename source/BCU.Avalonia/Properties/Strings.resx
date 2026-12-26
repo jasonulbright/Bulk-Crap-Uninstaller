@@ -313,7 +313,7 @@
     <value>Not available (interactive only)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} startup entries</value>
+    <value>Startup entries: {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>None</value>
@@ -364,10 +364,10 @@
     <value>No uninstallers selected</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>{0} uninstallers selected, {1}</value>
+    <value>Selected uninstallers: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} uninstallers in total, {1}</value>
+    <value>Uninstallers in total: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Could not check</value>
@@ -436,7 +436,7 @@
     <value>{0} will run, {1} skipped</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Uninstall {0}</value>
+    <value>Uninstall ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>No selected application can be uninstalled.</value>
@@ -553,7 +553,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} of {1} items selected</value>
+    <value>Selected items: {0} of {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Select Good and Very good</value>
@@ -577,7 +577,7 @@
     <value>Confidence too low, never deleted</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>I examined the {0} selected items with a confidence below Good. Delete them also.</value>
+    <value>I examined the selected items with a confidence below Good (count: {0}). Delete them also.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Protected, never deleted</value>
@@ -595,7 +595,7 @@
     <value>Leftovers are not offered, because the list of installed applications is incomplete. Files of an application that is missing from the list would look like leftovers. Sources that could not be read: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>Deleting {0} items</value>
+    <value>Deleting items: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>The removal of leftovers failed: {0}</value>
@@ -646,7 +646,7 @@
     <value>Leftover preview</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Simulate {0}</value>
+    <value>Simulate ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulation (dry run)</value>
@@ -658,7 +658,7 @@
     <value>Only a simulation can run now. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} programs run from the folders of the selected applications</value>
+    <value>Programs that run from the folders of the selected applications: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>The check for running programs failed: {0}</value>
@@ -763,7 +763,7 @@
     <value>The commands after the uninstall did not run, because the run was cancelled or an uninstaller still runs.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: before the uninstall of {0} applications</value>
+    <value>Bulk Crap Uninstaller: before the uninstall of the applications ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>The program of the command was not found. Give its full path, or a name that is in a system folder or in a folder of PATH.</value>
@@ -808,7 +808,7 @@
     <value>{0:P1} of the shown size</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} applications with a size, {1} in total. {2} applications have no size and are not shown.</value>
+    <value>Applications with a size: {0}, {1} in total. Applications with no size are not shown: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Size map: applications by size, the largest first</value>
@@ -817,7 +817,7 @@
     <value>No application in the list has a size</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>No application in the list has a size. {0} applications are not shown.</value>
+    <value>No application in the list has a size. Applications not shown: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Windows did not start the command.</value>
@@ -826,7 +826,7 @@
     <value>Stop these programs</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Stop the {0} listed programs? Work in them that is not saved is lost.</value>
+    <value>Stop the listed programs ({0})? Work in them that is not saved is lost.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Stop the programs</value>
@@ -838,10 +838,10 @@
     <value>Stopping the programs</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} programs were stopped. No program runs from the folders now.</value>
+    <value>Programs stopped: {0}. No program runs from the folders now.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} programs were stopped. {1} programs still run.</value>
+    <value>Programs stopped: {0}. Programs that still run: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programs that were not stopped</value>
@@ -886,7 +886,7 @@
     <value>Programs that run from the selected leftovers</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} programs run from the selected files and folders</value>
+    <value>Programs that run from the selected files and folders: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Restart as administrator</value>
@@ -952,22 +952,22 @@
     <value>None of the applications is in the current list. Reload the list and export again.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} applications were not in the current list and were not written.</value>
+    <value>Applications that were not in the current list and were not written: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Sample data: no file was written.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Write the {0} checked applications to a JSON or CSV file</value>
+    <value>Write the checked applications ({0}) to a JSON or CSV file</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Write the {0} applications of the list to a JSON or CSV file. Check applications to write only them.</value>
+    <value>Write the applications of the list ({0}) to a JSON or CSV file. Check applications to write only them.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>The export failed: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>Exported {0} applications to {1}</value>
+    <value>Applications exported: {0}, to {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Export the list of applications</value>
@@ -1369,7 +1369,7 @@
     <value>An advanced filter is on (filters: {0}). It takes the place of the view and of "Show in list".</value>
   </data>
   <data name="Filter_Applied" xml:space="preserve">
-    <value>The advanced filter is on: {0} filters.</value>
+    <value>The advanced filter is on. Filters: {0}.</value>
   </data>
   <data name="Filter_Cleared" xml:space="preserve">
     <value>The advanced filter is off.</value>
@@ -1381,7 +1381,7 @@
     <value>Save uninstall list</value>
   </data>
   <data name="Filter_Opened" xml:space="preserve">
-    <value>The uninstall list {0} was opened: {1} filters.</value>
+    <value>The uninstall list {0} was opened. Filters: {1}.</value>
   </data>
   <data name="Filter_OpenedEmpty" xml:space="preserve">
     <value>The uninstall list {0} has no filters.</value>
@@ -1570,7 +1570,7 @@
     <value>Copy the rows of this page as text</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} rows are on the clipboard.</value>
+    <value>Rows on the clipboard: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Name</value>
@@ -1831,7 +1831,7 @@
     <value>Applications with no command in the script: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>A script with {0} commands is in {1}.</value>
+    <value>A script with the commands ({0}) is in {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Export a batch uninstall script</value>
@@ -1867,16 +1867,16 @@
     <value>Still installed: {0}. I want to delete the selected items.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>The batch script will have the uninstall commands of {0} applications. This program writes the file and does not run it.</value>
+    <value>The batch script will have the uninstall commands of the applications (count: {0}). This program writes the file and does not run it.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>The PowerShell script will have the remove commands of {0} Store apps. This program writes the file and does not run it.</value>
+    <value>The PowerShell script will have the remove commands of the Store apps (count: {0}). This program writes the file and does not run it.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Save a batch uninstall script with {0} commands (this program does not run it)</value>
+    <value>Save a batch uninstall script (commands: {0}; this program does not run it)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Save a PowerShell remove script with {0} commands (this program does not run it)</value>
+    <value>Save a PowerShell remove script (commands: {0}; this program does not run it)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>A command has a character that code page {0} of the command prompt does not have. The script was not written.</value>
@@ -1916,5 +1916,65 @@
   </data>
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Application details</value>
+  </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>The options changed while the programs were checked. Nothing was started. Check the options and start again.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>The folder of the application is not a full path, so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>The folder of the application is given as a share of this computer, so the local folder is not known and it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>The folder of the application is given with the name of a data stream (a colon after the drive letter), so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>The folder of the application is the root of a drive or of a share, so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>The folder of the application is a folder of Windows or of the user that other applications use, so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>The folder of the application is a link to another folder (a junction, a symbolic link or another reparse point), so it was not deleted.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>The content of the folder of the application could not be read, so the folder was not checked and not deleted.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>The folder holds other applications ({0}), so it was not deleted. Delete the folder of the single application by hand.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>The system cannot find the file specified. Indicates that the file can not be found in specified location.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>The system cannot find the path specified. Indicates that the specified path can not be found.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Access is denied. Indicates that user has no access right to specified resource.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Program is not recognized as an internal or external command, operable program or batch file.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - This app is part of Windows and cannot be uninstalled on a per-user basis.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>The uninstaller did not start.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>access denied</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>in use by another program</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>not found</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>read-only</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>error</value>
   </data>
 </root>

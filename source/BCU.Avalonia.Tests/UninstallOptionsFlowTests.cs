@@ -674,6 +674,125 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual(1, service.ProcessChecks);
             Assert.IsTrue(flow.HasRunningProcessWarning);
         }
+
+        // ---- Options that change while the check for running programs runs ----
+
+        private static void StartsNothingWhenChangedDuringCheck(Action<UninstallFlowViewModel> change)
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            var flow = Opened(service);
+            flow.RunCommands = false;
+            var start = flow.StartAsync();
+            Assert.IsTrue(flow.IsCheckingProcesses);
+            Assert.IsFalse(flow.CanEditOptions, "the options are fixed while the check runs");
+
+            change(flow);
+            service.ProcessCheckGate.SetResult(true);
+            Finish(start);
+
+            Assert.AreEqual(0, service.Runs.Count, "a run started with options that the window did not show");
+            Assert.AreEqual(FlowStep.Confirm, flow.Step);
+            Assert.AreEqual(Strings.Confirm_OptionsChanged, flow.Message);
+            Assert.IsTrue(flow.CanEditOptions);
+
+            // The user starts again with the options as the window shows them
+            service.ProcessCheckGate = null;
+            Finish(flow.StartAsync());
+            Assert.AreEqual(1, service.Runs.Count);
+        }
+
+        [TestMethod]
+        public void A_simulation_ticked_during_the_check_starts_no_real_uninstall()
+        {
+            StartsNothingWhenChangedDuringCheck(flow =>
+            {
+                flow.Simulate = true;
+                Assert.AreEqual(string.Format(Strings.Confirm_StartSimulation, 1), flow.StartText);
+            });
+        }
+
+        [TestMethod]
+        public void A_restore_point_ticked_during_the_check_starts_nothing()
+        {
+            StartsNothingWhenChangedDuringCheck(flow => flow.CreateRestorePoint = true);
+        }
+
+        [TestMethod]
+        public void Commands_changed_during_the_check_start_nothing()
+        {
+            StartsNothingWhenChangedDuringCheck(flow =>
+            {
+                flow.RunCommands = true;
+                flow.PreCommandsText = "calc";
+            });
+        }
+
+        [TestMethod]
+        public void A_post_command_edited_during_the_check_starts_nothing()
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            var flow = Opened(service);
+            flow.RunCommands = true;
+            flow.PostCommandsText = "one";
+            var start = flow.StartAsync();
+            flow.PostCommandsText = "one\r\ntwo";
+            service.ProcessCheckGate.SetResult(true);
+            Finish(start);
+
+            Assert.AreEqual(0, service.Runs.Count);
+            Assert.AreEqual(Strings.Confirm_OptionsChanged, flow.Message);
+        }
+
+        [TestMethod]
+        public void The_message_about_changed_options_does_not_stay_after_the_next_start()
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            var flow = Opened(service);
+            flow.RunCommands = false;
+            var start = flow.StartAsync();
+            flow.Simulate = true;
+            service.ProcessCheckGate.SetResult(true);
+            Finish(start);
+            Assert.AreEqual(Strings.Confirm_OptionsChanged, flow.Message);
+
+            // The next start finds a running program and stops at the warning. The old message is gone.
+            service.ProcessCheckGate = null;
+            service.RunningProcesses.Add(Process());
+            Finish(flow.StartAsync());
+
+            Assert.IsTrue(flow.HasRunningProcessWarning);
+            Assert.AreEqual(string.Empty, flow.Message);
+            Assert.AreEqual(0, service.Runs.Count);
+        }
+
+        [TestMethod]
+        public void The_store_choices_changed_during_the_check_start_nothing()
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            var flow = Opened(service, StoreApp("Notes"));
+            var start = flow.StartAsync();
+            flow.StoreAllUsers = true;
+            flow.StoreDeprovision = true;
+            service.ProcessCheckGate.SetResult(true);
+            Finish(start);
+
+            Assert.AreEqual(0, service.Runs.Count);
+            Assert.AreEqual(Strings.Confirm_OptionsChanged, flow.Message);
+        }
+
+        [TestMethod]
+        public void Options_that_stay_as_they_are_during_the_check_start_the_run()
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            var flow = Opened(service);
+            flow.Simulate = true;
+            var start = flow.StartAsync();
+            service.ProcessCheckGate.SetResult(true);
+            Finish(start);
+
+            Assert.AreEqual(1, service.Runs.Count);
+            Assert.IsTrue(service.Runs[0].Options.Simulate);
+        }
     }
 
     /// <summary>A check for running programs that ends when the test completes it.</summary>

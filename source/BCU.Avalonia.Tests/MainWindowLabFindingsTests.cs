@@ -190,6 +190,38 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public Task The_option_controls_are_disabled_while_the_check_for_running_programs_runs()
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            return RunWithService(service, (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+                var names = new[] { "QuietSwitch", "SimulateSwitch", "RestorePointCheck", "RunCommandsCheck", "PreCommandsBox", "PostCommandsBox" };
+                foreach (var name in names)
+                    Assert.IsNotNull(window.FindControl<Control>(name), name + " exists");
+
+                viewModel.Flow.RunCommands = true;
+                foreach (var name in names)
+                    Assert.IsTrue(window.FindControl<Control>(name)!.IsEffectivelyEnabled, name + " before the check");
+
+                var start = viewModel.Flow.StartAsync();
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(viewModel.Flow.IsCheckingProcesses);
+                foreach (var name in names)
+                    Assert.IsFalse(window.FindControl<Control>(name)!.IsEffectivelyEnabled, name + " during the check");
+
+                // The flow closes first, so that no run starts when the check returns
+                viewModel.Flow.Cancel();
+                service.ProcessCheckGate!.SetResult(true);
+                WaitFor(start);
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(0, service.Runs.Count);
+            });
+        }
+
+        [TestMethod]
         public Task A_close_during_the_check_for_running_programs_starts_no_uninstall_when_the_check_returns_empty()
         {
             var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };

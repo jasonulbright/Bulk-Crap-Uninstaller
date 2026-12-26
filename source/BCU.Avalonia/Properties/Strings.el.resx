@@ -319,7 +319,7 @@
     <value>Μη διαθέσιμο (μόνο διαδραστικά)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} καταχωρίσεις εκκίνησης</value>
+    <value>Καταχωρίσεις εκκίνησης: {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>Καμία</value>
@@ -370,10 +370,10 @@
     <value>Δεν επιλέχθηκε απεγκαταστάτης</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>{0} απεγκαταστάτες επιλέχθηκαν, {1}</value>
+    <value>Επιλεγμένοι απεγκαταστάτες: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} απεγκαταστάτες σε σύνολο, {1}</value>
+    <value>Απεγκαταστάτες συνολικά: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Σφάλμα ελέγχου</value>
@@ -442,7 +442,7 @@
     <value>{0} θα εκτελεστούν, {1} θα παραλειφθούν</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Απεγκατάσταση {0}</value>
+    <value>Απεγκατάσταση ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Καμία επιλεγμένη εφαρμογή δεν μπορεί να απεγκατασταθεί.</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} από {1} στοιχεία επιλέχθηκαν</value>
+    <value>Επιλεγμένα στοιχεία: {0} από {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Επιλογή «Καλή» και «Πολύ καλή»</value>
@@ -583,7 +583,7 @@
     <value>Πολύ χαμηλή αξιοπιστία, δεν διαγράφεται ποτέ</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Εξέτασα τα {0} επιλεγμένα στοιχεία με αξιοπιστία χαμηλότερη από «Καλή». Διαγράψτε και αυτά.</value>
+    <value>Εξέτασα τα επιλεγμένα στοιχεία με αξιοπιστία χαμηλότερη από «Καλή» (πλήθος: {0}). Διαγράψτε και αυτά.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Προστατευμένο, δεν διαγράφεται ποτέ</value>
@@ -601,7 +601,7 @@
     <value>Τα υπολείμματα δεν προσφέρονται, επειδή η λίστα των εγκατεστημένων εφαρμογών είναι ελλιπής. Τα αρχεία μιας εφαρμογής που λείπει από τη λίστα θα έμοιαζαν με υπολείμματα. Πηγές που δεν διαβάστηκαν: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>Διαγραφή {0} στοιχείων</value>
+    <value>Διαγραφή στοιχείων: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>Η κατάργηση των υπολειμμάτων απέτυχε: {0}</value>
@@ -652,7 +652,7 @@
     <value>Προεπισκόπηση υπολειμμάτων</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Προσομοίωση {0}</value>
+    <value>Προσομοίωση ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Προσομοίωση (δοκιμαστική εκτέλεση)</value>
@@ -664,7 +664,7 @@
     <value>Τώρα μπορεί να εκτελεστεί μόνο προσομοίωση. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} προγράμματα εκτελούνται από τους φακέλους των επιλεγμένων εφαρμογών</value>
+    <value>Προγράμματα που εκτελούνται από τους φακέλους των επιλεγμένων εφαρμογών: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>Ο έλεγχος για προγράμματα που εκτελούνται απέτυχε: {0}</value>
@@ -769,7 +769,7 @@
     <value>Οι εντολές μετά την απεγκατάσταση δεν εκτελέστηκαν, επειδή η εκτέλεση ακυρώθηκε ή ένας απεγκαταστάτης εκτελείται ακόμα.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: πριν από την απεγκατάσταση {0} εφαρμογών</value>
+    <value>Bulk Crap Uninstaller: πριν από την απεγκατάσταση των εφαρμογών ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>Το πρόγραμμα της εντολής δεν βρέθηκε. Δώστε την πλήρη διαδρομή του ή ένα όνομα που βρίσκεται σε φάκελο συστήματος ή σε φάκελο του PATH.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} του εμφανιζόμενου μεγέθους</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} εφαρμογές με μέγεθος, {1} συνολικά. {2} εφαρμογές δεν έχουν μέγεθος και δεν εμφανίζονται.</value>
+    <value>Εφαρμογές με μέγεθος: {0}, συνολικά {1}. Εφαρμογές χωρίς μέγεθος δεν εμφανίζονται: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Χάρτης μεγέθους: εφαρμογές κατά μέγεθος, η μεγαλύτερη πρώτη</value>
@@ -823,7 +823,7 @@
     <value>Καμία εφαρμογή στη λίστα δεν έχει μέγεθος</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Καμία εφαρμογή στη λίστα δεν έχει μέγεθος. {0} εφαρμογές δεν εμφανίζονται.</value>
+    <value>Καμία εφαρμογή στη λίστα δεν έχει μέγεθος. Εφαρμογές που δεν εμφανίζονται: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Τα Windows δεν ξεκίνησαν την εντολή.</value>
@@ -832,7 +832,7 @@
     <value>Διακοπή αυτών των προγραμμάτων</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Διακοπή των {0} προγραμμάτων της λίστας; Η εργασία σε αυτά που δεν έχει αποθηκευτεί χάνεται.</value>
+    <value>Διακοπή των προγραμμάτων της λίστας ({0}); Η εργασία σε αυτά που δεν έχει αποθηκευτεί χάνεται.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Διακοπή προγραμμάτων</value>
@@ -844,10 +844,10 @@
     <value>Διακοπή των προγραμμάτων</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} προγράμματα σταμάτησαν. Κανένα πρόγραμμα δεν εκτελείται πλέον από τους φακέλους.</value>
+    <value>Προγράμματα που σταμάτησαν: {0}. Κανένα πρόγραμμα δεν εκτελείται πλέον από τους φακέλους.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} προγράμματα σταμάτησαν. {1} προγράμματα εκτελούνται ακόμα.</value>
+    <value>Προγράμματα που σταμάτησαν: {0}. Προγράμματα που εκτελούνται ακόμα: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Προγράμματα που δεν σταμάτησαν</value>
@@ -892,7 +892,7 @@
     <value>Προγράμματα που εκτελούνται από τα επιλεγμένα υπολείμματα</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} προγράμματα εκτελούνται από τα επιλεγμένα αρχεία και φακέλους</value>
+    <value>Προγράμματα που εκτελούνται από τα επιλεγμένα αρχεία και φακέλους: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Επανεκκίνηση ως διαχειριστής</value>
@@ -958,22 +958,22 @@
     <value>Καμία από τις εφαρμογές δεν υπάρχει στην τρέχουσα λίστα. Ανανεώστε τη λίστα και κάντε ξανά εξαγωγή.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} εφαρμογές δεν υπήρχαν στην τρέχουσα λίστα και δεν γράφτηκαν.</value>
+    <value>Εφαρμογές που δεν υπήρχαν στην τρέχουσα λίστα και δεν γράφτηκαν: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Δείγμα δεδομένων: δεν γράφτηκε αρχείο.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Εγγραφή των {0} επιλεγμένων εφαρμογών σε αρχείο JSON ή CSV</value>
+    <value>Εγγραφή των επιλεγμένων εφαρμογών ({0}) σε αρχείο JSON ή CSV</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Εγγραφή των {0} εφαρμογών της λίστας σε αρχείο JSON ή CSV. Επιλέξτε εφαρμογές για να γραφτούν μόνο αυτές.</value>
+    <value>Εγγραφή των εφαρμογών της λίστας ({0}) σε αρχείο JSON ή CSV. Επιλέξτε εφαρμογές για να γραφτούν μόνο αυτές.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>Η εξαγωγή απέτυχε: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>Εξήχθησαν {0} εφαρμογές στο {1}</value>
+    <value>Εφαρμογές που εξήχθησαν: {0}, στο {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Εξαγωγή της λίστας εφαρμογών</value>
@@ -1576,7 +1576,7 @@
     <value>Αντιγράφει τις γραμμές αυτής της σελίδας ως κείμενο</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} γραμμές βρίσκονται στο πρόχειρο.</value>
+    <value>Γραμμές στο πρόχειρο: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Όνομα</value>
@@ -1837,7 +1837,7 @@
     <value>Εφαρμογές χωρίς εντολή στο σενάριο: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Ένα σενάριο με {0} εντολές βρίσκεται στο {1}.</value>
+    <value>Ένα σενάριο με τις εντολές ({0}) βρίσκεται στο {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Εξαγωγή σεναρίου batch απεγκατάστασης</value>
@@ -1873,16 +1873,16 @@
     <value>Ακόμα εγκατεστημένο: {0}. Θέλω να διαγράψω τα επιλεγμένα στοιχεία.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Το σενάριο batch θα έχει τις εντολές απεγκατάστασης {0} εφαρμογών. Αυτό το πρόγραμμα γράφει το αρχείο και δεν το εκτελεί.</value>
+    <value>Το σενάριο batch θα έχει τις εντολές απεγκατάστασης των εφαρμογών (πλήθος: {0}). Αυτό το πρόγραμμα γράφει το αρχείο και δεν το εκτελεί.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>Το σενάριο PowerShell θα έχει τις εντολές κατάργησης {0} εφαρμογών Store. Αυτό το πρόγραμμα γράφει το αρχείο και δεν το εκτελεί.</value>
+    <value>Το σενάριο PowerShell θα έχει τις εντολές κατάργησης των εφαρμογών Store (πλήθος: {0}). Αυτό το πρόγραμμα γράφει το αρχείο και δεν το εκτελεί.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Αποθήκευση σεναρίου batch απεγκατάστασης με {0} εντολές (αυτό το πρόγραμμα δεν το εκτελεί)</value>
+    <value>Αποθήκευση σεναρίου batch απεγκατάστασης (εντολές: {0}· αυτό το πρόγραμμα δεν το εκτελεί)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Αποθήκευση σεναρίου PowerShell κατάργησης με {0} εντολές (αυτό το πρόγραμμα δεν το εκτελεί)</value>
+    <value>Αποθήκευση σεναρίου PowerShell κατάργησης (εντολές: {0}· αυτό το πρόγραμμα δεν το εκτελεί)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Μια εντολή έχει χαρακτήρα που δεν υπάρχει στην κωδική σελίδα {0} της γραμμής εντολών. Το σενάριο δεν γράφτηκε.</value>
@@ -1922,5 +1922,65 @@
   </data>
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Λεπτομέρειες εφαρμογής</value>
+  </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Οι επιλογές άλλαξαν κατά τον έλεγχο των προγραμμάτων. Δεν ξεκίνησε τίποτα. Ελέγξτε τις επιλογές και ξεκινήστε ξανά.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Ο φάκελος της εφαρμογής δεν είναι πλήρης διαδρομή, επομένως δεν διαγράφηκε.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Ο φάκελος της εφαρμογής δίνεται ως κοινόχρηστος φάκελος αυτού του υπολογιστή, επομένως ο τοπικός φάκελος δεν είναι γνωστός και δεν διαγράφηκε.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Ο φάκελος της εφαρμογής δίνεται με το όνομα ροής δεδομένων (άνω και κάτω τελεία μετά το γράμμα μονάδας), επομένως δεν διαγράφηκε.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Ο φάκελος της εφαρμογής είναι η ρίζα μιας μονάδας ή ενός κοινόχρηστου φακέλου, επομένως δεν διαγράφηκε.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Ο φάκελος της εφαρμογής είναι φάκελος των Windows ή του χρήστη που χρησιμοποιούν άλλες εφαρμογές, επομένως δεν διαγράφηκε.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Ο φάκελος της εφαρμογής είναι σύνδεσμος προς άλλον φάκελο (junction, συμβολικός σύνδεσμος ή άλλο σημείο ανάλυσης), επομένως δεν διαγράφηκε.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Το περιεχόμενο του φακέλου της εφαρμογής δεν μπόρεσε να διαβαστεί, επομένως ο φάκελος δεν ελέγχθηκε και δεν διαγράφηκε.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Ο φάκελος περιέχει άλλες εφαρμογές ({0}), επομένως δεν διαγράφηκε. Διαγράψτε με το χέρι τον φάκελο της μεμονωμένης εφαρμογής.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Το σύστημα δεν μπορεί να βρει το καθορισμένο αρχείο. Δείχνει ότι το αρχείο δεν βρέθηκε στην καθορισμένη θέση.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Το σύστημα δεν μπορεί να βρει την καθορισμένη διαδρομή. Δείχνει ότι η καθορισμένη διαδρομή δεν βρέθηκε.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Η πρόσβαση απορρίφθηκε. Δείχνει ότι ο χρήστης δεν έχει δικαίωμα πρόσβασης στον καθορισμένο πόρο.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Το πρόγραμμα δεν αναγνωρίζεται ως εσωτερική ή εξωτερική εντολή, εκτελέσιμο πρόγραμμα ή αρχείο δέσμης.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Αυτή η εφαρμογή αποτελεί μέρος των Windows και δεν μπορεί να απεγκατασταθεί ανά χρήστη.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Το πρόγραμμα απεγκατάστασης δεν ξεκίνησε.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>άρνηση πρόσβασης</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>σε χρήση από άλλο πρόγραμμα</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>δεν βρέθηκε</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>μόνο για ανάγνωση</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>σφάλμα</value>
   </data>
 </root>

@@ -253,6 +253,21 @@ namespace BCU.AvaloniaUI.Tests
             CollectionAssert.AreEquivalent(light, ThemeElements("Dark").Select(Key).ToList());
         }
 
+        [DataTestMethod]
+        [DataRow("Light")]
+        [DataRow("Dark")]
+        public void Accent_pressed_state_has_the_contrast_of_text_and_fill(string theme)
+        {
+            // The pressed accent button: white text on the pressed fill, over the window (open point O-32 of the skill).
+            // The pressed fill is also the fill of a pressed check mark, switch, radio button and slider.
+            var colors = Theme(theme);
+            var window = colors["SolidBackgroundFillColorBaseBrush"];
+            var fill = Contrast.Over(colors["AccentFillColorTertiaryBrush"], window);
+            AssertRatio(4.5, Contrast.Over(colors["TextOnAccentFillColorSecondaryBrush"], fill), fill, theme + " text on the pressed accent fill");
+            if (theme == "Light")
+                AssertRatio(3, fill, window, theme + " pressed accent fill on the window");
+        }
+
         [TestMethod]
         public void Accent_color_is_fixed_in_both_themes()
         {

@@ -333,7 +333,7 @@ namespace BCU.AvaloniaUI.Services
                     // The text of the engine for this case names switches of the console
                     return reason == null || reason == UninstallManager.NoQuietUninstallerMessage
                         ? Strings.Reason_NoQuietUninstaller
-                        : reason;
+                        : EngineText.Localize(reason);
                 default:
                     return string.Empty;
             }
@@ -556,7 +556,7 @@ namespace BCU.AvaloniaUI.Services
             return !cancellationToken.IsCancellationRequested;
         }
 
-        private static UninstallItemStatus Describe(ApplicationInfo application, BulkUninstallEntry entry, bool stillRunning, bool quietOnly)
+        internal static UninstallItemStatus Describe(ApplicationInfo application, BulkUninstallEntry entry, bool stillRunning, bool quietOnly)
         {
             if (stillRunning)
             {
@@ -568,9 +568,10 @@ namespace BCU.AvaloniaUI.Services
             }
 
             var status = entry.CurrentStatus;
-            var message = entry.CurrentError?.Message;
+            // The engine writes some texts in English only: the known cases show in the language of the window
+            var message = EngineText.Localize(entry.CurrentError?.Message);
             if (string.IsNullOrEmpty(message)) message = NotRunReason(status, entry.UninstallerEntry, quietOnly);
-            if (string.IsNullOrEmpty(message)) message = entry.CompletionNote;
+            if (string.IsNullOrEmpty(message)) message = EngineText.Localize(entry.CompletionNote);
 
             return new UninstallItemStatus
             {
@@ -578,7 +579,7 @@ namespace BCU.AvaloniaUI.Services
                 Name = application.Name,
                 Outcome = ToOutcome(status),
                 Message = message ?? string.Empty,
-                FailedItems = entry.FailedItems.Select(x => new FailedItemInfo(x.Path, x.ReasonText, x.Message)).ToList()
+                FailedItems = entry.FailedItems.Select(x => new FailedItemInfo(x.Path, EngineText.DeleteReason(x.Reason), x.Message)).ToList()
             };
         }
 

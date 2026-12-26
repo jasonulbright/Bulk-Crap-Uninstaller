@@ -26,7 +26,7 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 | `ControlGlyphFillColorActive` | Skill | `#9E000000` | `#C5FFFFFF` | HighlightText |
 | `AccentTextFillColorPrimary` | colorBrandForegroundLink | `#005FB8` | `#60CDFF` | Hotlight |
 | `TextOnAccentFillColorPrimary` | colorNeutralForegroundOnBrand | `#FFFFFF` | `#FFFFFF` | HighlightText |
-| `TextOnAccentFillColorSecondary` | colorNeutralForegroundOnBrand (pressed) | `#B3FFFFFF` | `#B3FFFFFF` | HighlightText |
+| `TextOnAccentFillColorSecondary` | colorNeutralForegroundOnBrand (pressed) | `#FFFFFF` | `#FFFFFF` | HighlightText |
 | `TextOnAccentFillColorDisabled` | colorNeutralForegroundDisabled | `#FFFFFF` | `#87FFFFFF` | Window |
 
 ### Control fill
@@ -59,7 +59,7 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 | `SubtleFillColorDisabled` | colorTransparentBackground | `#00FFFFFF` | `#00FFFFFF` | Transparent |
 | `AccentFillColorDefault` | colorBrandBackground | `#0078D4` | `#0078D4` | Highlight |
 | `AccentFillColorSecondary` | colorBrandBackgroundHover | `#E60078D4` | `#E60078D4` | Highlight |
-| `AccentFillColorTertiary` | colorBrandBackgroundPressed | `#CC0078D4` | `#CC0078D4` | Highlight |
+| `AccentFillColorTertiary` | colorBrandBackgroundPressed | `#006CBE` | `#CC0078D4` | Highlight |
 | `AccentFillColorDisabled` | colorNeutralBackgroundDisabled | `#37000000` | `#28FFFFFF` | GrayText |
 | `AccentStrokeColorOnSelection` | colorBrandBackground (skill key: the outline of a checked box in a row that has the selection or the pointer) | `#0078D4` | `#0078D4` | HighlightText |
 
@@ -126,7 +126,7 @@ Windows 11 takes the accent tokens from the accent color of the user. This skill
 |---|---|---|
 | `AccentFillColorDefault` | `SystemAccentColorDark1` (light), `SystemAccentColorLight2` (dark) | `#0078D4` |
 | `AccentFillColorSecondary` | the same at 90% | `#E60078D4` |
-| `AccentFillColorTertiary` | the same at 80% | `#CC0078D4` |
+| `AccentFillColorTertiary` | the same at 80% | `#006CBE` (light), `#CC0078D4` (dark): see open-points.md, O-32 |
 | `TextOnAccentFillColorPrimary` | white (light), black (dark) | white |
 | `AccentTextFillColorPrimary` | `SystemAccentColorDark2` (light), `SystemAccentColorLight3` (dark) | `#005FB8` (light), `#60CDFF` (dark): fixed values |
 
@@ -141,6 +141,8 @@ Computed from the palette values, composited on the window color (`#F3F3F3` ligh
 | `TextFillColorDisabled` on the window | 2.5 | 3.3 | none (disabled) |
 | White on `AccentFillColorDefault` | 4.5 | 4.5 | 4.5 |
 | White on `AccentFillColorSecondary` (pointer over) | 3.9 | 5.2 | 4.5 (see open-points.md, O-15) |
+| `TextOnAccentFillColorSecondary` (white) on `AccentFillColorTertiary` (pressed) | 5.4 | 5.9 | 4.5 (see open-points.md, O-32) |
+| `AccentFillColorTertiary` (pressed) on the window | 4.9 | 2.7 | 3 in light (see open-points.md, O-32) |
 | `AccentTextFillColorPrimary` on the window | 5.7 | 9.1 | 4.5 |
 | `ControlStrongStrokeColorDefault` on the window | 3.3 | 5.8 | 3 |
 | `ControlStrokeColorDefault` on the window | 1.1 | 1.2 | none (see open-points.md, O-07) |

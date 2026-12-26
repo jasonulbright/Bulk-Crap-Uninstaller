@@ -319,7 +319,7 @@
     <value>Indisponible (interactif seulement)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} entrées de démarrage</value>
+    <value>Entrées de démarrage : {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>Aucune</value>
@@ -370,10 +370,10 @@
     <value>Aucun désinstalleur sélectionné</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>{0} désinstalleurs sélectionnés, {1}</value>
+    <value>Désinstalleurs sélectionnés : {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} désinstalleur(s) au total, {1}</value>
+    <value>Désinstalleurs au total : {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Échec vérif.</value>
@@ -442,7 +442,7 @@
     <value>{0} seront exécutées, {1} ignorées</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Désinstaller {0}</value>
+    <value>Désinstaller ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Aucune application sélectionnée ne peut être désinstallée.</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} éléments sélectionnés sur {1}</value>
+    <value>Éléments sélectionnés : {0} sur {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Sélectionner Bon et Très bon</value>
@@ -583,7 +583,7 @@
     <value>Confiance trop faible, jamais supprimé</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>J'ai examiné les {0} éléments sélectionnés avec une confiance inférieure à Bon. Supprimez-les aussi.</value>
+    <value>J'ai examiné les éléments sélectionnés avec une confiance inférieure à Bon (nombre : {0}). Supprimez-les aussi.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Protégé, jamais supprimé</value>
@@ -601,7 +601,7 @@
     <value>Les vestiges ne sont pas proposés, car la liste des applications installées est incomplète. Les fichiers d'une application absente de la liste ressembleraient à des vestiges. Sources non lues : {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>Suppression de {0} éléments</value>
+    <value>Suppression d'éléments : {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>La suppression des vestiges a échoué : {0}</value>
@@ -652,7 +652,7 @@
     <value>Aperçu des vestiges</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Simuler {0}</value>
+    <value>Simuler ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulation (essai à blanc)</value>
@@ -664,7 +664,7 @@
     <value>Seule une simulation peut s'exécuter maintenant. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} programmes s'exécutent depuis les dossiers des applications sélectionnées</value>
+    <value>Programmes qui s'exécutent depuis les dossiers des applications sélectionnées : {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>La recherche des programmes en cours a échoué : {0}</value>
@@ -769,7 +769,7 @@
     <value>Les commandes après la désinstallation ne se sont pas exécutées, car l'exécution a été annulée ou un désinstalleur s'exécute encore.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller : avant la désinstallation de {0} applications</value>
+    <value>Bulk Crap Uninstaller : avant la désinstallation des applications ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>Le programme de la commande est introuvable. Indiquez son chemin complet, ou un nom qui se trouve dans un dossier système ou dans un dossier de PATH.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} de la taille affichée</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} applications avec une taille, {1} au total. {2} applications n'ont pas de taille et ne sont pas affichées.</value>
+    <value>Applications avec une taille : {0}, {1} au total. Les applications sans taille ne sont pas affichées : {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Carte des tailles : applications par taille, la plus grande d'abord</value>
@@ -823,7 +823,7 @@
     <value>Aucune application de la liste n'a de taille</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Aucune application de la liste n'a de taille. {0} applications ne sont pas affichées.</value>
+    <value>Aucune application de la liste n'a de taille. Applications non affichées : {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Windows n'a pas démarré la commande.</value>
@@ -832,7 +832,7 @@
     <value>Arrêter ces programmes</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Arrêter les {0} programmes listés ? Le travail non enregistré qu'ils contiennent est perdu.</value>
+    <value>Arrêter les programmes listés ({0}) ? Le travail non enregistré qu'ils contiennent est perdu.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Arrêter les programmes</value>
@@ -844,10 +844,10 @@
     <value>Arrêt des programmes</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} programmes ont été arrêtés. Aucun programme ne s'exécute plus depuis les dossiers.</value>
+    <value>Programmes arrêtés : {0}. Aucun programme ne s'exécute plus depuis les dossiers.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} programmes ont été arrêtés. {1} programmes s'exécutent encore.</value>
+    <value>Programmes arrêtés : {0}. Programmes encore en cours d'exécution : {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programmes non arrêtés</value>
@@ -892,7 +892,7 @@
     <value>Programmes qui s'exécutent depuis les vestiges sélectionnés</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} programmes s'exécutent depuis les fichiers et dossiers sélectionnés</value>
+    <value>Programmes qui s'exécutent depuis les fichiers et dossiers sélectionnés : {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Redémarrer en administrateur</value>
@@ -958,22 +958,22 @@
     <value>Aucune des applications n'est dans la liste actuelle. Actualisez la liste et exportez de nouveau.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} applications n'étaient pas dans la liste actuelle et n'ont pas été écrites.</value>
+    <value>Applications qui n'étaient pas dans la liste actuelle et n'ont pas été écrites : {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Données d'exemple : aucun fichier n'a été écrit.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Écrit les {0} applications cochées dans un fichier JSON ou CSV</value>
+    <value>Écrit les applications cochées ({0}) dans un fichier JSON ou CSV</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Écrit les {0} applications de la liste dans un fichier JSON ou CSV. Cochez des applications pour écrire seulement celles-ci.</value>
+    <value>Écrit les applications de la liste ({0}) dans un fichier JSON ou CSV. Cochez des applications pour écrire seulement celles-ci.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>L'export a échoué : {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>{0} applications exportées vers {1}</value>
+    <value>Applications exportées : {0}, vers {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Exporter la liste des applications</value>
@@ -1576,7 +1576,7 @@
     <value>Copie les lignes de cette page sous forme de texte</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} lignes sont dans le presse-papiers.</value>
+    <value>Lignes dans le presse-papiers : {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Nom</value>
@@ -1837,7 +1837,7 @@
     <value>Applications sans commande dans le script : {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Un script de {0} commandes est dans {1}.</value>
+    <value>Un script avec les commandes ({0}) est dans {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Exporter un script batch de désinstallation</value>
@@ -1873,16 +1873,16 @@
     <value>Toujours installée : {0}. Je veux supprimer les éléments sélectionnés.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Le script batch contiendra les commandes de désinstallation de {0} applications. Ce programme écrit le fichier et ne l'exécute pas.</value>
+    <value>Le script batch contiendra les commandes de désinstallation des applications (nombre : {0}). Ce programme écrit le fichier et ne l'exécute pas.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>Le script PowerShell contiendra les commandes de retrait de {0} applis Store. Ce programme écrit le fichier et ne l'exécute pas.</value>
+    <value>Le script PowerShell contiendra les commandes de retrait des applis Store (nombre : {0}). Ce programme écrit le fichier et ne l'exécute pas.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Enregistrer un script batch de désinstallation de {0} commandes (ce programme ne l'exécute pas)</value>
+    <value>Enregistrer un script batch de désinstallation (commandes : {0} ; ce programme ne l'exécute pas)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Enregistrer un script PowerShell de retrait de {0} commandes (ce programme ne l'exécute pas)</value>
+    <value>Enregistrer un script PowerShell de retrait (commandes : {0} ; ce programme ne l'exécute pas)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Une commande contient un caractère que la page de code {0} de l'invite de commandes n'a pas. Le script n'a pas été écrit.</value>
@@ -1922,5 +1922,65 @@
   </data>
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Détails de l’application</value>
+  </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Les options ont changé pendant la vérification des programmes. Rien n'a démarré. Vérifiez les options et recommencez.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Le dossier de l'application n'est pas un chemin complet, il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Le dossier de l'application est donné comme un partage de cet ordinateur, le dossier local n'est donc pas connu et il n'a pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Le dossier de l'application est donné avec le nom d'un flux de données (deux-points après la lettre de lecteur), il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Le dossier de l'application est la racine d'un lecteur ou d'un partage, il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Le dossier de l'application est un dossier de Windows ou de l'utilisateur que d'autres applications utilisent, il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Le dossier de l'application est un lien vers un autre dossier (une jonction, un lien symbolique ou un autre point d'analyse), il n'a donc pas été supprimé.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Le contenu du dossier de l'application n'a pas pu être lu, le dossier n'a donc été ni vérifié ni supprimé.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Le dossier contient d'autres applications ({0}), il n'a donc pas été supprimé. Supprimez à la main le dossier de l'application seule.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Le système ne peut pas trouver le fichier spécifié. Indique que le fichier est introuvable à l'emplacement spécifié.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Le système ne peut pas trouver le chemin spécifié. Indique que le chemin spécifié est introuvable.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Accès refusé. Indique que l'utilisateur n'a pas le droit d'accéder à la ressource spécifiée.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Le programme n'est pas reconnu comme commande interne ou externe, programme exécutable ou fichier de commandes.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Cette application fait partie de Windows et ne peut pas être désinstallée par utilisateur.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Le programme de désinstallation ne s'est pas lancé.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>accès refusé</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>utilisé par un autre programme</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>introuvable</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>lecture seule</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>erreur</value>
   </data>
 </root>

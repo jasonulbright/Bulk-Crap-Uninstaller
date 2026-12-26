@@ -98,9 +98,9 @@
       <DockPanel Grid.Row="1" Margin="{StaticResource PadWindow}">
 
         <!-- Command bar: subtle buttons, and the one accent button of the window at the right end. -->
-        <Border Name="CommandBarRegion" Classes="bar" DockPanel.Dock="Top" Height="{StaticResource CommandBarHeight}"
-                IsVisible="{Binding ShowToolbar}">
+        <Border Name="CommandBarRegion" Classes="bar" DockPanel.Dock="Top" Height="{StaticResource CommandBarHeight}" IsVisible="{Binding ShowToolbar}">
           <Grid Name="CommandBar" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}"
+                KeyboardNavigation.TabNavigation="Once"
                 AutomationProperties.Name="{x:Static p:Strings.CommandBar_AccessibleName}">
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
               <Button Name="ReloadButton" Classes="subtle" Command="{Binding ReloadCommand}"
@@ -225,643 +225,650 @@
         </Border>
 
         <!--
-          Filter pane. Each setting is a row of one height: the label takes the free width and has one line, and the
-          switch is at the right edge. All switches are in one column. A box has its label above it and takes the
-          width of the pane.
+          The three columns of the window are in the order of the keyboard: the filter pane, the list, the details
+          pane. A fill child of a DockPanel is laid out last, so a Grid with two auto columns and one fill column
+          keeps the layout and gives Tab the order of the tree.
         -->
-        <Border Name="FilterPane" Classes="card" DockPanel.Dock="Left" Width="{StaticResource PaneWidth}"
-                Margin="{StaticResource PadRegionLeft}" IsVisible="{Binding ShowSettingsPane}"
-                AutomationProperties.Name="{x:Static p:Strings.FilterPane_AccessibleName}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="{StaticResource MarginScrollEdge}">
-            <StackPanel Spacing="{StaticResource SpaceLG}" Margin="{StaticResource PadRightMD}">
-              <!-- An advanced filter takes the place of these switches. They are disabled while it is on. -->
-              <StackPanel Name="ShowInListGroup" Spacing="{StaticResource SpaceXS}" IsEnabled="{Binding CanUseSimpleFilters}">
-                <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_ShowInList}" />
-                <TextBlock Name="ShowInListReplaced" Classes="caption secondary" Text="{x:Static p:Strings.Pane_ShowInListReplaced}"
-                           TextWrapping="Wrap" Margin="{StaticResource PadBottomXS}" IsVisible="{Binding IsAdvancedFilterActive}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="HideMicrosoftLabel" Classes="label" Text="{x:Static p:Strings.Toggle_HideMicrosoft}"
-                             ToolTip.Tip="{x:Static p:Strings.Toggle_HideMicrosoft}" />
-                  <ToggleSwitch Grid.Column="1" Name="HideMicrosoftSwitch"
-                                IsChecked="{Binding HideMicrosoft, Mode=TwoWay}"
-                                AutomationProperties.LabeledBy="{Binding #HideMicrosoftLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Toggle_HideMicrosoft}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="ShowUnregisteredLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowUnregistered}"
-                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowUnregistered}" />
-                  <ToggleSwitch Grid.Column="1"
-                                IsChecked="{Binding ShowUnregistered, Mode=TwoWay}"
-                                AutomationProperties.LabeledBy="{Binding #ShowUnregisteredLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowUnregistered}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="ShowSystemComponentsLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowSystemComponents}"
-                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSystemComponents}" />
-                  <ToggleSwitch Grid.Column="1"
-                                IsChecked="{Binding ShowSystemComponents, Mode=TwoWay}"
-                                AutomationProperties.LabeledBy="{Binding #ShowSystemComponentsLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowSystemComponents}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="ShowProtectedLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowProtected}"
-                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowProtected}" />
-                  <ToggleSwitch Grid.Column="1"
-                                IsChecked="{Binding ShowProtected, Mode=TwoWay}"
-                                AutomationProperties.LabeledBy="{Binding #ShowProtectedLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowProtected}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="ShowTweaksLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowTweaks}"
-                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowTweaks}" />
-                  <ToggleSwitch Grid.Column="1"
-                                IsChecked="{Binding ShowTweaks, Mode=TwoWay}"
-                                AutomationProperties.LabeledBy="{Binding #ShowTweaksLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowTweaks}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="ShowStoreAppsLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowStoreApps}"
-                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowStoreApps}" />
-                  <ToggleSwitch Grid.Column="1"
-                                IsChecked="{Binding ShowStoreApps, Mode=TwoWay}"
-                                AutomationProperties.LabeledBy="{Binding #ShowStoreAppsLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowStoreApps}" />
-                </Grid>
-              </StackPanel>
-
-              <StackPanel Spacing="{StaticResource SpaceXS}">
-                <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_ListView}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="ShowGroupsLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowGroups}"
-                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}" />
-                  <ToggleSwitch Grid.Column="1"
-                                IsChecked="{Binding ShowGroups, Mode=TwoWay}"
-                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}"
-                                AutomationProperties.LabeledBy="{Binding #ShowGroupsLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowGroups}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="ShowSizeMapLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowSizeMap}"
-                             ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}" />
-                  <ToggleSwitch Grid.Column="1" Name="SizeMapSwitch"
-                                IsChecked="{Binding ShowSizeMap, Mode=TwoWay}"
-                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}"
-                                AutomationProperties.LabeledBy="{Binding #ShowSizeMapLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowSizeMap}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="ReverseSortLabel" Classes="label" Text="{x:Static p:Strings.Sort_Reverse}"
-                             ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}" />
-                  <ToggleSwitch Grid.Column="1" Name="ReverseSortSwitch"
-                                IsChecked="{Binding ReverseSort, Mode=TwoWay}"
-                                ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}"
-                                AutomationProperties.LabeledBy="{Binding #ReverseSortLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Sort_Reverse}" />
-                </Grid>
-                <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
-                  <TextBlock Name="SortLabel" Classes="label" Text="{x:Static p:Strings.Sort_Label}" />
-                  <ComboBox Name="SortBox" HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding SortOptions}"
-                            SelectedItem="{Binding SelectedSort, Mode=TwoWay}"
-                            AutomationProperties.LabeledBy="{Binding #SortLabel}"
-                            AutomationProperties.Name="{x:Static p:Strings.Sort_Label}">
-                    <ComboBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:SortOption">
-                        <TextBlock Text="{Binding Label}" />
-                      </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                  </ComboBox>
-                </StackPanel>
-                <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
-                  <TextBlock Name="DoubleClickLabel" Classes="label" Text="{x:Static p:Strings.DoubleClick_Label}"
-                             ToolTip.Tip="{x:Static p:Strings.DoubleClick_Tooltip}" />
-                  <ComboBox Name="DoubleClickBox" HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding DoubleClickOptions}"
-                            SelectedItem="{Binding SelectedDoubleClick, Mode=TwoWay}"
-                            ToolTip.Tip="{x:Static p:Strings.DoubleClick_Tooltip}"
-                            AutomationProperties.LabeledBy="{Binding #DoubleClickLabel}"
-                            AutomationProperties.Name="{x:Static p:Strings.DoubleClick_Label}">
-                    <ComboBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:DoubleClickOption">
-                        <TextBlock Text="{Binding Label}" />
-                      </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                  </ComboBox>
-                </StackPanel>
-              </StackPanel>
-
-              <StackPanel Spacing="{StaticResource SpaceXS}">
-                <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_Appearance}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
-                  <TextBlock Name="MicaLabel" Classes="label" Text="{x:Static p:Strings.Appearance_Mica}"
-                             ToolTip.Tip="{x:Static p:Strings.Appearance_MicaTooltip}" />
-                  <ToggleSwitch Grid.Column="1" Name="MicaSwitch"
-                                IsChecked="{Binding UseMica, Mode=TwoWay}"
-                                ToolTip.Tip="{x:Static p:Strings.Appearance_MicaTooltip}"
-                                AutomationProperties.LabeledBy="{Binding #MicaLabel}"
-                                AutomationProperties.Name="{x:Static p:Strings.Appearance_Mica}" />
-                </Grid>
-                <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
-                  <TextBlock Name="ThemeLabel" Classes="label" Text="{x:Static p:Strings.Appearance_Theme}" />
-                  <ComboBox Name="ThemeBox" HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding ThemeOptions}"
-                            SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
-                            AutomationProperties.LabeledBy="{Binding #ThemeLabel}"
-                            AutomationProperties.Name="{x:Static p:Strings.Appearance_Theme}">
-                    <ComboBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:ThemeOption">
-                        <TextBlock Text="{Binding Label}" />
-                      </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                  </ComboBox>
-                </StackPanel>
-              </StackPanel>
-            </StackPanel>
-          </ScrollViewer>
-        </Border>
-
-        <!-- Details pane -->
-        <Border Name="DetailsPane" Classes="card" DockPanel.Dock="Right" Width="{StaticResource DetailsPaneWidth}"
-                Margin="{StaticResource PadRegionRight}"
-                AutomationProperties.Name="{x:Static p:Strings.Details_AccessibleName}">
-          <Grid RowDefinitions="*,Auto">
-            <TextBlock Classes="secondary" Text="{x:Static p:Strings.Details_NothingSelected}" TextWrapping="Wrap"
-                       IsVisible="{Binding !HasCurrent}" />
-            <ScrollViewer Name="DetailsView" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasCurrent}"
-                          Focusable="True" IsTabStop="True"
-                          AutomationProperties.Name="{x:Static p:Strings.Details_ScrollName}"
-                          Margin="{StaticResource MarginScrollEdge}">
-              <!-- The right side stays free for the scroll bar, which lies over the content. -->
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <!--
+            Filter pane. Each setting is a row of one height: the label takes the free width and has one line, and the
+            switch is at the right edge. All switches are in one column. A box has its label above it and takes the
+            width of the pane.
+          -->
+          <Border Name="FilterPane" Classes="card" Grid.Column="0" Width="{StaticResource PaneWidth}"
+                  Margin="{StaticResource PadRegionLeft}" IsVisible="{Binding ShowSettingsPane}"
+                  AutomationProperties.Name="{x:Static p:Strings.FilterPane_AccessibleName}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="{StaticResource MarginScrollEdge}">
               <StackPanel Spacing="{StaticResource SpaceLG}" Margin="{StaticResource PadRightMD}">
-                <Grid ColumnDefinitions="Auto,*">
-                  <Border Classes="tile large" Margin="{StaticResource PadRightMD}" VerticalAlignment="Top"
-                          Background="{Binding Current.TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
-                    <TextBlock Text="{Binding Current.Initial}" />
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Name="DetailsName" Text="{Binding Current.Name}" Classes="bodyLarge" TextWrapping="Wrap" />
-                    <TextBlock Classes="secondary" Text="{Binding Current.Publisher}" TextWrapping="Wrap" Margin="{StaticResource PadTopXS}" />
+                <!-- An advanced filter takes the place of these switches. They are disabled while it is on. -->
+                <StackPanel Name="ShowInListGroup" Spacing="{StaticResource SpaceXS}" IsEnabled="{Binding CanUseSimpleFilters}">
+                  <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_ShowInList}" />
+                  <TextBlock Name="ShowInListReplaced" Classes="caption secondary" Text="{x:Static p:Strings.Pane_ShowInListReplaced}"
+                             TextWrapping="Wrap" Margin="{StaticResource PadBottomXS}" IsVisible="{Binding IsAdvancedFilterActive}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="HideMicrosoftLabel" Classes="label" Text="{x:Static p:Strings.Toggle_HideMicrosoft}"
+                               ToolTip.Tip="{x:Static p:Strings.Toggle_HideMicrosoft}" />
+                    <ToggleSwitch Grid.Column="1" Name="HideMicrosoftSwitch"
+                                  IsChecked="{Binding HideMicrosoft, Mode=TwoWay}"
+                                  AutomationProperties.LabeledBy="{Binding #HideMicrosoftLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Toggle_HideMicrosoft}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="ShowUnregisteredLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowUnregistered}"
+                               ToolTip.Tip="{x:Static p:Strings.Toggle_ShowUnregistered}" />
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding ShowUnregistered, Mode=TwoWay}"
+                                  AutomationProperties.LabeledBy="{Binding #ShowUnregisteredLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowUnregistered}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="ShowSystemComponentsLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowSystemComponents}"
+                               ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSystemComponents}" />
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding ShowSystemComponents, Mode=TwoWay}"
+                                  AutomationProperties.LabeledBy="{Binding #ShowSystemComponentsLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowSystemComponents}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="ShowProtectedLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowProtected}"
+                               ToolTip.Tip="{x:Static p:Strings.Toggle_ShowProtected}" />
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding ShowProtected, Mode=TwoWay}"
+                                  AutomationProperties.LabeledBy="{Binding #ShowProtectedLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowProtected}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="ShowTweaksLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowTweaks}"
+                               ToolTip.Tip="{x:Static p:Strings.Toggle_ShowTweaks}" />
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding ShowTweaks, Mode=TwoWay}"
+                                  AutomationProperties.LabeledBy="{Binding #ShowTweaksLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowTweaks}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="ShowStoreAppsLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowStoreApps}"
+                               ToolTip.Tip="{x:Static p:Strings.Toggle_ShowStoreApps}" />
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding ShowStoreApps, Mode=TwoWay}"
+                                  AutomationProperties.LabeledBy="{Binding #ShowStoreAppsLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowStoreApps}" />
+                  </Grid>
+                </StackPanel>
+
+                <StackPanel Spacing="{StaticResource SpaceXS}">
+                  <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_ListView}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="ShowGroupsLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowGroups}"
+                               ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}" />
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding ShowGroups, Mode=TwoWay}"
+                                  ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}"
+                                  AutomationProperties.LabeledBy="{Binding #ShowGroupsLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowGroups}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="ShowSizeMapLabel" Classes="label" Text="{x:Static p:Strings.Toggle_ShowSizeMap}"
+                               ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}" />
+                    <ToggleSwitch Grid.Column="1" Name="SizeMapSwitch"
+                                  IsChecked="{Binding ShowSizeMap, Mode=TwoWay}"
+                                  ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}"
+                                  AutomationProperties.LabeledBy="{Binding #ShowSizeMapLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowSizeMap}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="ReverseSortLabel" Classes="label" Text="{x:Static p:Strings.Sort_Reverse}"
+                               ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}" />
+                    <ToggleSwitch Grid.Column="1" Name="ReverseSortSwitch"
+                                  IsChecked="{Binding ReverseSort, Mode=TwoWay}"
+                                  ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}"
+                                  AutomationProperties.LabeledBy="{Binding #ReverseSortLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Sort_Reverse}" />
+                  </Grid>
+                  <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
+                    <TextBlock Name="SortLabel" Classes="label" Text="{x:Static p:Strings.Sort_Label}" />
+                    <ComboBox Name="SortBox" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding SortOptions}"
+                              SelectedItem="{Binding SelectedSort, Mode=TwoWay}"
+                              AutomationProperties.LabeledBy="{Binding #SortLabel}"
+                              AutomationProperties.Name="{x:Static p:Strings.Sort_Label}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SortOption">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
                   </StackPanel>
-                </Grid>
-                <WrapPanel>
-                  <Border Classes="badge" Margin="{StaticResource PadRightSM}"
-                          Classes.success="{Binding Current.IsVerified}"
-                          Classes.caution="{Binding Current.IsUnverified}"
-                          Classes.attention="{Binding Current.IsUnregistered}">
-                    <TextBlock Text="{Binding Current.CertificateText}" />
-                  </Border>
-                  <Border Classes="badge">
-                    <TextBlock Text="{Binding Current.Kind}" />
-                  </Border>
-                </WrapPanel>
-                <Grid Name="DetailsValues" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-                  <TextBlock Grid.Row="0" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Version}" />
-                  <TextBlock Grid.Row="0" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Version}" />
-                  <TextBlock Grid.Row="1" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Installed}" />
-                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.InstallDate}" />
-                  <TextBlock Grid.Row="2" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Size}" />
-                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Size}" />
-                  <TextBlock Grid.Row="3" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Uninstaller}" />
-                  <TextBlock Grid.Row="3" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Kind}" />
-                  <TextBlock Grid.Row="4" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_QuietMode}" />
-                  <TextBlock Grid.Row="4" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.QuietMode}" />
-                  <TextBlock Grid.Row="5" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Architecture}" />
-                  <TextBlock Grid.Row="5" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Architecture}" />
-                  <TextBlock Grid.Row="6" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Startup}" />
-                  <TextBlock Grid.Row="6" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Startup}" />
-                  <TextBlock Grid.Row="7" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_InstallLocation}" />
-                  <TextBlock Grid.Row="7" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.InstallLocation}" />
-                  <TextBlock Grid.Row="8" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_InstallSource}" />
-                  <TextBlock Grid.Row="8" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.InstallSource}" />
-                  <TextBlock Grid.Row="9" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_UninstallCommand}" />
-                  <TextBlock Grid.Row="9" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.UninstallCommand}" />
-                  <TextBlock Grid.Row="10" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_RegistryKey}" />
-                  <TextBlock Grid.Row="10" Grid.Column="1" Name="DetailsRegistryKey" Classes="caption detailValue" Text="{Binding Current.RegistryPath}" />
-                  <TextBlock Grid.Row="11" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Website}" />
-                  <TextBlock Grid.Row="11" Grid.Column="1" Name="DetailsWebsite" Classes="caption detailValue" Text="{Binding Current.AboutUrl}" />
-                  <TextBlock Grid.Row="12" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_QuietUninstallCommand}" />
-                  <TextBlock Grid.Row="12" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.QuietUninstallCommand}" />
-                  <TextBlock Grid.Row="13" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_SystemComponent}" />
-                  <TextBlock Grid.Row="13" Grid.Column="1" Name="DetailsSystemComponent" Classes="caption detailValue" Text="{Binding Current.SystemComponent}" />
-                  <TextBlock Grid.Row="14" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Integrity}" />
-                  <TextBlock Grid.Row="14" Grid.Column="1" Name="DetailsIntegrity" Classes="caption detailValue" Text="{Binding Current.Integrity}" />
-                  <TextBlock Grid.Row="15" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Protected}" />
-                  <TextBlock Grid.Row="15" Grid.Column="1" Name="DetailsProtected" Classes="caption detailValue" Text="{Binding Current.Protected}" />
-                  <TextBlock Grid.Row="16" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_ProductCode}" />
-                  <TextBlock Grid.Row="16" Grid.Column="1" Name="DetailsProductCode" Classes="caption detailValue" Text="{Binding Current.ProductCode}" />
-                  <TextBlock Grid.Row="17" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_CustomNote}" />
-                  <TextBlock Grid.Row="17" Grid.Column="1" Name="DetailsCustomNote" Classes="caption detailValue" Text="{Binding Current.CustomNote}" />
-                </Grid>
+                  <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
+                    <TextBlock Name="DoubleClickLabel" Classes="label" Text="{x:Static p:Strings.DoubleClick_Label}"
+                               ToolTip.Tip="{x:Static p:Strings.DoubleClick_Tooltip}" />
+                    <ComboBox Name="DoubleClickBox" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding DoubleClickOptions}"
+                              SelectedItem="{Binding SelectedDoubleClick, Mode=TwoWay}"
+                              ToolTip.Tip="{x:Static p:Strings.DoubleClick_Tooltip}"
+                              AutomationProperties.LabeledBy="{Binding #DoubleClickLabel}"
+                              AutomationProperties.Name="{x:Static p:Strings.DoubleClick_Label}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DoubleClickOption">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="{StaticResource SpaceXS}">
+                  <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_Appearance}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Height="{StaticResource ControlHeight}">
+                    <TextBlock Name="MicaLabel" Classes="label" Text="{x:Static p:Strings.Appearance_Mica}"
+                               ToolTip.Tip="{x:Static p:Strings.Appearance_MicaTooltip}" />
+                    <ToggleSwitch Grid.Column="1" Name="MicaSwitch"
+                                  IsChecked="{Binding UseMica, Mode=TwoWay}"
+                                  ToolTip.Tip="{x:Static p:Strings.Appearance_MicaTooltip}"
+                                  AutomationProperties.LabeledBy="{Binding #MicaLabel}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Appearance_Mica}" />
+                  </Grid>
+                  <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
+                    <TextBlock Name="ThemeLabel" Classes="label" Text="{x:Static p:Strings.Appearance_Theme}" />
+                    <ComboBox Name="ThemeBox" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding ThemeOptions}"
+                              SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                              AutomationProperties.LabeledBy="{Binding #ThemeLabel}"
+                              AutomationProperties.Name="{x:Static p:Strings.Appearance_Theme}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ThemeOption">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                </StackPanel>
               </StackPanel>
             </ScrollViewer>
-            <!--
-              The actions of the application stay below the scroll area, so that they are always in view and
-              never cut by the edge of the scroll area (DF1). Only the values scroll.
-            -->
-            <StackPanel Grid.Row="1" Margin="{StaticResource PadTopMD}">
-          <WrapPanel Name="DetailsActions" IsVisible="{Binding HasCurrent}">
-            <Button Name="CopyDetailsButton" Margin="{StaticResource PadWrapItem}" Command="{Binding CopyDetailsCommand}"
-                    Content="{x:Static p:Strings.Details_Copy}"
-                    ToolTip.Tip="{x:Static p:Strings.Details_CopyTooltip}" />
-            <Button Name="OpenFolderButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenInstallFolderCommand}"
-                    Content="{x:Static p:Strings.Details_OpenFolder}"
-                    ToolTip.Tip="{x:Static p:Strings.Details_OpenFolderTooltip}"
-                    ToolTip.ShowOnDisabled="True" />
-            <Button Name="OpenRegistryKeyButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenRegistryKeyCommand}"
-                    Content="{x:Static p:Strings.Details_OpenRegistryKey}"
-                    ToolTip.Tip="{x:Static p:Strings.Details_OpenRegistryKeyTooltip}"
-                    ToolTip.ShowOnDisabled="True" />
-            <Button Name="OpenWebsiteButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenWebsiteCommand}"
-                    Content="{x:Static p:Strings.Details_OpenWebsite}"
-                    ToolTip.Tip="{x:Static p:Strings.Details_OpenWebsiteTooltip}"
-                    ToolTip.ShowOnDisabled="True" />
-          </WrapPanel>
-              <!-- A standard button: the accent button of the window is in the command bar. -->
-              <Button Name="UninstallSelectedButton"
-                      HorizontalAlignment="Stretch"
-                      Command="{Binding UninstallCommand}"
-                      Content="{Binding UninstallButtonText}"
-                      ToolTip.Tip="{Binding UninstallTooltip}"
-                      ToolTip.ShowOnDisabled="True" />
-            </StackPanel>
-          </Grid>
-        </Border>
+          </Border>
 
-        <!-- List column -->
-        <Border Name="ListCard" Classes="card" Margin="{StaticResource PadTopSM}" Padding="{StaticResource PadXS}">
-          <Grid>
-            <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="{StaticResource ColumnHeaderTrack}" />
-              <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+          <!-- List column -->
+          <Border Name="ListCard" Classes="card" Grid.Column="1" Margin="{StaticResource PadTopSM}" Padding="{StaticResource PadXS}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="{StaticResource ColumnHeaderTrack}" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
 
-            <!-- Quick filter chips. They wrap to a second line when the window is narrow. -->
-            <ItemsControl Grid.Row="0" Name="ChipList" ItemsSource="{Binding Chips}" Margin="{StaticResource PadChips}"
-                          AutomationProperties.Name="{x:Static p:Strings.Chips_AccessibleName}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <WrapPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:FilterChipViewModel">
-                  <!-- The chip of the active filter is on. The text names the filter and gives its count. -->
-                  <ToggleButton Classes="chip" Margin="{StaticResource PadWrapItem}"
-                                IsChecked="{Binding IsActive, Mode=OneWay}" Command="{Binding SelectCommand}"
-                                IsCheckedChanged="OnChipCheckedChanged"
-                                IsVisible="{Binding IsVisible}"
-                                AutomationProperties.Name="{Binding AccessibleName}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceSM}">
-                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                      <TextBlock Classes="caption" Text="{Binding Count}" VerticalAlignment="Center" />
-                    </StackPanel>
-                  </ToggleButton>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <!--
-              View bar: the view of the list (the quick filters of the Windows Forms window), the advanced filter and
-              the options of the list. It is in the list card, so it stays when the settings pane does not show.
-            -->
-            <Grid Grid.Row="1" Name="ViewBar" ColumnSpacing="{StaticResource SpaceSM}"
-                  Margin="{StaticResource PadViewBar}"
-                  AutomationProperties.Name="{x:Static p:Strings.ViewBar_AccessibleName}">
-              <!-- The view box is next to its label and takes the free width up to its largest width. The rest is empty. -->
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="{StaticResource ViewBoxTrack}" MaxWidth="{StaticResource ViewBoxMaxWidth}" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <TextBlock Name="QuickFilterLabel" Classes="label" Text="{x:Static p:Strings.View_Label}" />
-              <ComboBox Grid.Column="1" Name="QuickFilterBox" HorizontalAlignment="Stretch"
-                        ItemsSource="{Binding QuickFilterOptions}"
-                        SelectedItem="{Binding SelectedQuickFilter, Mode=TwoWay}"
-                        IsEnabled="{Binding CanUseSimpleFilters}"
-                        ToolTip.Tip="{x:Static p:Strings.View_Tooltip}"
-                        AutomationProperties.LabeledBy="{Binding #QuickFilterLabel}"
-                        AutomationProperties.Name="{x:Static p:Strings.View_Label}">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:QuickFilterOption">
-                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-              <Button Grid.Column="3" Name="AdvancedFilterButton" Classes="subtle icon" Command="{Binding OpenAdvancedFilterCommand}"
-                      ToolTip.Tip="{x:Static p:Strings.View_AdvancedFilter}"
-                      AutomationProperties.Name="{x:Static p:Strings.View_AdvancedFilter}">
-                <TextBlock Classes="icon" Text="&#xE71C;" AutomationProperties.AccessibilityView="Raw" />
-              </Button>
-              <Button Grid.Column="4" Name="ViewOptionsButton" Classes="subtle icon"
-                      ToolTip.Tip="{x:Static p:Strings.View_Options}"
-                      AutomationProperties.Name="{x:Static p:Strings.View_Options}">
-                <TextBlock Classes="icon" Text="&#xE712;" AutomationProperties.AccessibilityView="Raw" />
-                <Button.Flyout>
-                  <MenuFlyout Placement="BottomEdgeAlignedRight">
-                    <MenuItem Name="ColumnsMenuItem" Header="{x:Static p:Strings.View_OptionsColumns}" Command="{Binding OpenColumnsCommand}" />
-                    <MenuItem Header="{x:Static p:Strings.View_OptionsAdvancedFilter}" Command="{Binding OpenAdvancedFilterCommand}" />
-                    <MenuItem Header="{x:Static p:Strings.View_OptionsOpenList}" Command="{Binding OpenUninstallListCommand}" />
-                    <Separator />
-                    <MenuItem Header="{x:Static p:Strings.View_OptionsCheckBoxes}" ToggleType="CheckBox"
-                              IsChecked="{Binding ShowCheckBoxes, Mode=TwoWay}" />
-                    <MenuItem Header="{x:Static p:Strings.View_OptionsToolbar}" ToggleType="CheckBox"
-                              IsChecked="{Binding ShowToolbar, Mode=TwoWay}" />
-                    <MenuItem Header="{x:Static p:Strings.View_OptionsSettingsPane}" ToggleType="CheckBox"
-                              IsChecked="{Binding ShowSettingsPane, Mode=TwoWay}" />
-                    <MenuItem Header="{x:Static p:Strings.View_OptionsStatusBar}" ToggleType="CheckBox"
-                              IsChecked="{Binding ShowStatusBar, Mode=TwoWay}" />
-                    <!-- The commands of the command bar that need no row. This menu shows also while the bar does not. -->
-                    <Separator />
-                    <MenuItem Name="ViewMoreCommandsMenuItem" Header="{x:Static p:Strings.Command_More}">
-                      <MenuItem Header="{x:Static p:Strings.Command_Reload}" InputGesture="F5" Command="{Binding ReloadCommand}" />
-                      <MenuItem Header="{x:Static p:Strings.Command_ExportAccessibleName}" Command="{Binding ExportCommand}" />
-                      <MenuItem Header="{x:Static p:Strings.Command_Uninstall}" Command="{Binding UninstallCommand}" />
-                      <MenuItem Header="{x:Static p:Strings.Command_UninstallQuietly}" Command="{Binding UninstallQuietlyCommand}" />
-                      <Separator />
-                      <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
-                      <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
-                      <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
-                      <Separator />
-                      <MenuItem Header="{x:Static p:Strings.Command_Help}" InputGesture="F1" Command="{Binding HelpCommand}" />
-                      <MenuItem Header="{x:Static p:Strings.Command_About}" Command="{Binding AboutCommand}" />
-                    </MenuItem>
-                  </MenuFlyout>
-                </Button.Flyout>
-              </Button>
-            </Grid>
-
-            <!-- The advanced filter is on: it takes the place of the view and of the switches of the settings pane. -->
-            <Border Grid.Row="2" Name="AdvancedFilterBar" Classes="infoBar" Margin="{StaticResource PadViewBar}"
-                    Classes.caution="{Binding HasAdvancedFilterProblem}"
-                    IsVisible="{Binding IsAdvancedFilterActive}"
-                    AutomationProperties.Name="{x:Static p:Strings.View_AdvancedFilter}">
-              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}">
-                <TextBlock Classes="icon attention" Text="&#xE71C;" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
-                <TextBlock Grid.Column="1" Name="AdvancedFilterText" Text="{Binding AdvancedFilterText}" TextWrapping="Wrap"
-                           VerticalAlignment="Center" Margin="{StaticResource PadVerticalSM}"
-                           AutomationProperties.LiveSetting="Polite" />
-                <Button Grid.Column="2" Name="EditAdvancedFilterButton" VerticalAlignment="Center"
-                        Command="{Binding OpenAdvancedFilterCommand}"
-                        Content="{x:Static p:Strings.Filter_Edit}"
-                        AutomationProperties.Name="{x:Static p:Strings.Filter_EditName}" />
-                <Button Grid.Column="3" Name="ClearAdvancedFilterButton" VerticalAlignment="Center"
-                        Command="{Binding ClearAdvancedFilterCommand}"
-                        Content="{x:Static p:Strings.Filter_Clear}"
-                        ToolTip.Tip="{x:Static p:Strings.Filter_ClearTooltip}" />
-              </Grid>
-            </Border>
-
-            <!--
-              Column names. They have the padding of the list, and the outline and the padding of a row, so each name
-              has the left edge of the cells of its column. The names and the rows take their columns from one layout
-              (see ColumnGrid): the columns that the user chose, in the order and with the widths of the user. A narrow
-              window hides columns from the right; the name, the certificate and the size stay. The details pane shows
-              the other values for the selected application. A name of a default column is a button that sorts the list.
-            -->
-            <Border Grid.Row="3" Padding="{StaticResource PadListInset}" IsVisible="{Binding ShowList}">
-              <Border BorderThickness="{StaticResource StrokeThin}" BorderBrush="Transparent" Padding="{StaticResource PadHorizontalMD}">
-                <v:ColumnGrid Name="ColumnHeaders" Layout="{Binding $parent[v:MainWindow].ListLayout}">
-                  <Button v:ColumnGrid.Key="Name" Name="NameHeader" Classes="subtle header" Command="{Binding NameColumn.SortCommand}"
-                          ToolTip.Tip="{Binding NameColumn.AccessibleName}"
-                          AutomationProperties.Name="{Binding NameColumn.AccessibleName}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
-                      <TextBlock Classes="bodyStrong" Text="{Binding NameColumn.Label}" />
-                      <TextBlock Classes="bodyStrong" Text="{Binding NameColumn.DirectionMark}"
-                                 IsVisible="{Binding NameColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    </StackPanel>
-                  </Button>
-                  <Button v:ColumnGrid.Key="Publisher" Name="PublisherHeader" Classes="subtle header" Command="{Binding PublisherColumn.SortCommand}"
-                          ToolTip.Tip="{Binding PublisherColumn.AccessibleName}"
-                          AutomationProperties.Name="{Binding PublisherColumn.AccessibleName}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
-                      <TextBlock Classes="bodyStrong" Text="{Binding PublisherColumn.Label}" />
-                      <TextBlock Classes="bodyStrong" Text="{Binding PublisherColumn.DirectionMark}"
-                                 IsVisible="{Binding PublisherColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    </StackPanel>
-                  </Button>
-                  <Button v:ColumnGrid.Key="Certificate" Name="CertificateHeader" Classes="subtle header" Command="{Binding CertificateColumn.SortCommand}"
-                          ToolTip.Tip="{Binding CertificateColumn.AccessibleName}"
-                          AutomationProperties.Name="{Binding CertificateColumn.AccessibleName}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
-                      <TextBlock Classes="bodyStrong" Text="{Binding CertificateColumn.Label}" />
-                      <TextBlock Classes="bodyStrong" Text="{Binding CertificateColumn.DirectionMark}"
-                                 IsVisible="{Binding CertificateColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    </StackPanel>
-                  </Button>
-                  <Button v:ColumnGrid.Key="Version" Name="VersionHeader" Classes="subtle header" Command="{Binding VersionColumn.SortCommand}"
-                          ToolTip.Tip="{Binding VersionColumn.AccessibleName}"
-                          AutomationProperties.Name="{Binding VersionColumn.AccessibleName}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
-                      <TextBlock Classes="bodyStrong" Text="{Binding VersionColumn.Label}" />
-                      <TextBlock Classes="bodyStrong" Text="{Binding VersionColumn.DirectionMark}"
-                                 IsVisible="{Binding VersionColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    </StackPanel>
-                  </Button>
-                  <Button v:ColumnGrid.Key="Installed" Name="InstalledHeader" Classes="subtle header" Command="{Binding InstalledColumn.SortCommand}"
-                          ToolTip.Tip="{Binding InstalledColumn.AccessibleName}"
-                          AutomationProperties.Name="{Binding InstalledColumn.AccessibleName}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
-                      <TextBlock Classes="bodyStrong" Text="{Binding InstalledColumn.Label}" />
-                      <TextBlock Classes="bodyStrong" Text="{Binding InstalledColumn.DirectionMark}"
-                                 IsVisible="{Binding InstalledColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    </StackPanel>
-                  </Button>
-                  <Button v:ColumnGrid.Key="Size" Name="SizeHeader" Classes="subtle header" Command="{Binding SizeColumn.SortCommand}"
-                          HorizontalAlignment="Right" Margin="{StaticResource PadRightXS}"
-                          ToolTip.Tip="{Binding SizeColumn.AccessibleName}"
-                          AutomationProperties.Name="{Binding SizeColumn.AccessibleName}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
-                      <TextBlock Classes="bodyStrong" Text="{Binding SizeColumn.Label}" />
-                      <TextBlock Classes="bodyStrong" Text="{Binding SizeColumn.DirectionMark}"
-                                 IsVisible="{Binding SizeColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    </StackPanel>
-                  </Button>
-                  <!-- The names of the other columns are text: the list has no order by them. -->
-                  <TextBlock v:ColumnGrid.Key="Kind" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Uninstaller}" />
-                  <TextBlock v:ColumnGrid.Key="Architecture" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Architecture}" />
-                  <TextBlock v:ColumnGrid.Key="Startup" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Startup}" />
-                  <TextBlock v:ColumnGrid.Key="InstallLocation" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_InstallLocation}" />
-                  <TextBlock v:ColumnGrid.Key="InstallSource" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_InstallSource}" />
-                  <TextBlock v:ColumnGrid.Key="UninstallCommand" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_UninstallCommand}" />
-                  <TextBlock v:ColumnGrid.Key="QuietUninstallCommand" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_QuietUninstallCommand}" />
-                  <TextBlock v:ColumnGrid.Key="RegistryKey" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_RegistryKey}" />
-                  <TextBlock v:ColumnGrid.Key="Website" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Website}" />
-                  <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_SystemComponent}" />
-                  <TextBlock v:ColumnGrid.Key="Integrity" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Integrity}" />
-                  <TextBlock v:ColumnGrid.Key="Protected" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Protected}" />
-                  <TextBlock v:ColumnGrid.Key="ProductCode" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_ProductCode}" />
-                  <TextBlock v:ColumnGrid.Key="CustomNote" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_CustomNote}" />
-                </v:ColumnGrid>
-              </Border>
-            </Border>
-
-            <!--
-              Rows. The list box keeps only the visible rows as controls. A row is the item of the list box: a closed
-              round rectangle with a fill for the pointer and a fill and an accent outline when it is selected.
-              A group header is an item with the class header, which the window code sets.
-            -->
-            <ListBox Grid.Row="4" Name="ProgramList" Classes="programs"
-                     IsVisible="{Binding ShowList}"
-                     ItemsSource="{Binding Entries}"
-                     SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
-                     SelectionMode="Single"
-                     ContainerPrepared="OnProgramContainerPrepared"
-                     SelectionChanged="OnProgramSelectionChanged"
-                     DoubleTapped="OnProgramDoubleTapped"
-                     KeyDown="OnProgramKeyDown"
-                     AutomationProperties.Name="{x:Static p:Strings.List_AccessibleName}">
-              <!-- The commands act on the selected application. The details pane has the same commands as buttons. -->
-              <ListBox.ContextMenu>
-                <ContextMenu Name="RowMenu">
-                  <MenuItem Header="{x:Static p:Strings.Details_Copy}" Command="{Binding CopyDetailsCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Details_OpenFolder}" Command="{Binding OpenInstallFolderCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Details_OpenRegistryKey}" Command="{Binding OpenRegistryKeyCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Details_OpenWebsite}" Command="{Binding OpenWebsiteCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Command_Properties}" InputGesture="Alt+Enter" Command="{Binding PropertiesCommand}" />
-                  <Separator />
-                  <MenuItem Header="{x:Static p:Strings.Command_Modify}" Command="{Binding ModifyCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Command_Msi}" IsEnabled="{Binding CanUseMsi}">
-                    <MenuItem Header="{x:Static p:Strings.Command_MsiInstall}" Command="{Binding MsiInstallCommand}" />
-                    <MenuItem Header="{x:Static p:Strings.Command_MsiUninstall}" Command="{Binding MsiUninstallCommand}" />
-                    <MenuItem Header="{x:Static p:Strings.Command_MsiQuietUninstall}" Command="{Binding MsiQuietUninstallCommand}" />
-                  </MenuItem>
-                  <MenuItem Header="{x:Static p:Strings.Command_ManualUninstall}" Command="{Binding ManualUninstallCommand}" />
-                  <Separator />
-                  <MenuItem Header="{x:Static p:Strings.Command_ExportAccessibleName}" Command="{Binding ExportCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Command_ExportBatchScript}" Command="{Binding ExportBatchScriptCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Command_ExportStoreScript}" Command="{Binding ExportStoreScriptCommand}" />
-                  <!-- The commands of the command bar that have a key. The menu is their path while the bar does not show. -->
-                  <Separator />
-                  <MenuItem Header="{x:Static p:Strings.Command_SelectAll}" Command="{Binding SelectAllCommand}" InputGesture="Ctrl+A" />
-                  <MenuItem Header="{x:Static p:Strings.Command_SelectNone}" Command="{Binding SelectNoneCommand}" InputGesture="Ctrl+Shift+A" />
-                  <MenuItem Header="{x:Static p:Strings.Command_InvertSelection}" Command="{Binding InvertSelectionCommand}" InputGesture="Ctrl+I" />
-                  <MenuItem Header="{x:Static p:Strings.Command_Reload}" Command="{Binding ReloadCommand}" InputGesture="F5" />
-                  <!-- The other commands of the command bar, so that each has a path while the bar does not show -->
-                  <Separator />
-                  <MenuItem Header="{x:Static p:Strings.Command_Uninstall}" Command="{Binding UninstallCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Command_UninstallQuietly}" Command="{Binding UninstallQuietlyCommand}" />
-                  <Separator />
-                  <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
-                  <Separator />
-                  <MenuItem Header="{x:Static p:Strings.Command_Help}" InputGesture="F1" Command="{Binding HelpCommand}" />
-                  <MenuItem Header="{x:Static p:Strings.Command_About}" Command="{Binding AboutCommand}" />
-                </ContextMenu>
-              </ListBox.ContextMenu>
-              <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <VirtualizingStackPanel />
-                </ItemsPanelTemplate>
-              </ListBox.ItemsPanel>
-              <ListBox.DataTemplates>
-                <DataTemplate DataType="vm:GroupHeaderViewModel">
-                  <!-- Slim group header: the letter only. -->
-                  <TextBlock Classes="groupHeader" Text="{Binding Title}" />
-                </DataTemplate>
-                <DataTemplate DataType="vm:ApplicationRowViewModel">
-                  <v:ColumnGrid Layout="{Binding $parent[v:MainWindow].ListLayout}">
-                    <CheckBox v:ColumnGrid.Key="Check" Classes="inline" HorizontalAlignment="Left" VerticalAlignment="Center"
-                              IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                              AutomationProperties.Name="{Binding SelectName}" />
-                    <Grid v:ColumnGrid.Key="Name" ColumnDefinitions="Auto,*" Margin="{StaticResource PadRightSM}">
-                      <Border Classes="tile" VerticalAlignment="Center" Margin="{StaticResource PadRightSM}"
-                              Background="{Binding TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
-                        <TextBlock Text="{Binding Initial}" />
-                      </Border>
-                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="caption secondary" Text="{Binding Kind}" TextTrimming="CharacterEllipsis" />
+              <!-- Quick filter chips. They wrap to a second line when the window is narrow. -->
+              <ItemsControl Grid.Row="0" Name="ChipList" ItemsSource="{Binding Chips}" Margin="{StaticResource PadChips}"
+                            AutomationProperties.Name="{x:Static p:Strings.Chips_AccessibleName}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FilterChipViewModel">
+                    <!-- The chip of the active filter is on. The text names the filter and gives its count. -->
+                    <ToggleButton Classes="chip" Margin="{StaticResource PadWrapItem}"
+                                  IsChecked="{Binding IsActive, Mode=OneWay}" Command="{Binding SelectCommand}"
+                                  IsCheckedChanged="OnChipCheckedChanged"
+                                  IsVisible="{Binding IsVisible}"
+                                  AutomationProperties.Name="{Binding AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceSM}">
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                        <TextBlock Classes="caption" Text="{Binding Count}" VerticalAlignment="Center" />
                       </StackPanel>
-                    </Grid>
-                    <TextBlock v:ColumnGrid.Key="Publisher" Classes="cell" Text="{Binding Publisher}" />
-                    <!-- The text of the badge names the certificate state. The color only supports the text. -->
-                    <Border v:ColumnGrid.Key="Certificate" Classes="badge"
-                            Classes.success="{Binding IsVerified}"
-                            Classes.caution="{Binding IsUnverified}"
-                            Classes.attention="{Binding IsUnregistered}">
-                      <TextBlock Text="{Binding CertificateText}" TextTrimming="CharacterEllipsis" />
-                    </Border>
-                    <TextBlock v:ColumnGrid.Key="Version" Classes="cell secondary" Text="{Binding Version}" />
-                    <TextBlock v:ColumnGrid.Key="Installed" Classes="cell secondary" Text="{Binding InstallDate}" />
-                    <TextBlock v:ColumnGrid.Key="Size" Classes="cell" Text="{Binding Size}" HorizontalAlignment="Right" />
-                    <TextBlock v:ColumnGrid.Key="Kind" Classes="cell secondary" Text="{Binding Kind}" />
-                    <TextBlock v:ColumnGrid.Key="Architecture" Classes="cell secondary" Text="{Binding Architecture}" />
-                    <TextBlock v:ColumnGrid.Key="Startup" Classes="cell secondary" Text="{Binding Startup}" />
-                    <TextBlock v:ColumnGrid.Key="InstallLocation" Classes="cell secondary" Text="{Binding InstallLocation}" ToolTip.Tip="{Binding InstallLocation}" />
-                    <TextBlock v:ColumnGrid.Key="InstallSource" Classes="cell secondary" Text="{Binding InstallSource}" ToolTip.Tip="{Binding InstallSource}" />
-                    <TextBlock v:ColumnGrid.Key="UninstallCommand" Classes="cell secondary" Text="{Binding UninstallCommand}" ToolTip.Tip="{Binding UninstallCommand}" />
-                    <TextBlock v:ColumnGrid.Key="QuietUninstallCommand" Classes="cell secondary" Text="{Binding QuietUninstallCommand}" ToolTip.Tip="{Binding QuietUninstallCommand}" />
-                    <TextBlock v:ColumnGrid.Key="RegistryKey" Classes="cell secondary" Text="{Binding RegistryPath}" ToolTip.Tip="{Binding RegistryPath}" />
-                    <TextBlock v:ColumnGrid.Key="Website" Classes="cell secondary" Text="{Binding AboutUrl}" ToolTip.Tip="{Binding AboutUrl}" />
-                    <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="cell secondary" Text="{Binding SystemComponent}" />
-                    <TextBlock v:ColumnGrid.Key="Integrity" Classes="cell secondary" Text="{Binding Integrity}" />
-                    <TextBlock v:ColumnGrid.Key="Protected" Classes="cell secondary" Text="{Binding Protected}" />
-                    <TextBlock v:ColumnGrid.Key="ProductCode" Classes="cell secondary" Text="{Binding ProductCode}" ToolTip.Tip="{Binding ProductCode}" />
-                    <TextBlock v:ColumnGrid.Key="CustomNote" Classes="cell secondary" Text="{Binding CustomNote}" ToolTip.Tip="{Binding CustomNote}" />
+                    </ToggleButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!--
+                View bar: the view of the list (the quick filters of the Windows Forms window), the advanced filter and
+                the options of the list. It is in the list card, so it stays when the settings pane does not show.
+              -->
+              <Grid Grid.Row="1" Name="ViewBar" ColumnSpacing="{StaticResource SpaceSM}"
+                    Margin="{StaticResource PadViewBar}"
+                    AutomationProperties.Name="{x:Static p:Strings.ViewBar_AccessibleName}">
+                <!-- The view box is next to its label and takes the free width up to its largest width. The rest is empty. -->
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="{StaticResource ViewBoxTrack}" MaxWidth="{StaticResource ViewBoxMaxWidth}" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Name="QuickFilterLabel" Classes="label" Text="{x:Static p:Strings.View_Label}" />
+                <ComboBox Grid.Column="1" Name="QuickFilterBox" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding QuickFilterOptions}"
+                          SelectedItem="{Binding SelectedQuickFilter, Mode=TwoWay}"
+                          IsEnabled="{Binding CanUseSimpleFilters}"
+                          ToolTip.Tip="{x:Static p:Strings.View_Tooltip}"
+                          AutomationProperties.LabeledBy="{Binding #QuickFilterLabel}"
+                          AutomationProperties.Name="{x:Static p:Strings.View_Label}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:QuickFilterOption">
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="3" Name="AdvancedFilterButton" Classes="subtle icon" Command="{Binding OpenAdvancedFilterCommand}"
+                        ToolTip.Tip="{x:Static p:Strings.View_AdvancedFilter}"
+                        AutomationProperties.Name="{x:Static p:Strings.View_AdvancedFilter}">
+                  <TextBlock Classes="icon" Text="&#xE71C;" AutomationProperties.AccessibilityView="Raw" />
+                </Button>
+                <Button Grid.Column="4" Name="ViewOptionsButton" Classes="subtle icon"
+                        ToolTip.Tip="{x:Static p:Strings.View_Options}"
+                        AutomationProperties.Name="{x:Static p:Strings.View_Options}">
+                  <TextBlock Classes="icon" Text="&#xE712;" AutomationProperties.AccessibilityView="Raw" />
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                      <MenuItem Name="ColumnsMenuItem" Header="{x:Static p:Strings.View_OptionsColumns}" Command="{Binding OpenColumnsCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.View_OptionsAdvancedFilter}" Command="{Binding OpenAdvancedFilterCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.View_OptionsOpenList}" Command="{Binding OpenUninstallListCommand}" />
+                      <Separator />
+                      <MenuItem Header="{x:Static p:Strings.View_OptionsCheckBoxes}" ToggleType="CheckBox"
+                                IsChecked="{Binding ShowCheckBoxes, Mode=TwoWay}" />
+                      <MenuItem Header="{x:Static p:Strings.View_OptionsToolbar}" ToggleType="CheckBox"
+                                IsChecked="{Binding ShowToolbar, Mode=TwoWay}" />
+                      <MenuItem Header="{x:Static p:Strings.View_OptionsSettingsPane}" ToggleType="CheckBox"
+                                IsChecked="{Binding ShowSettingsPane, Mode=TwoWay}" />
+                      <MenuItem Header="{x:Static p:Strings.View_OptionsStatusBar}" ToggleType="CheckBox"
+                                IsChecked="{Binding ShowStatusBar, Mode=TwoWay}" />
+                      <!-- The commands of the command bar that need no row. This menu shows also while the bar does not. -->
+                      <Separator />
+                      <MenuItem Name="ViewMoreCommandsMenuItem" Header="{x:Static p:Strings.Command_More}">
+                        <MenuItem Header="{x:Static p:Strings.Command_Reload}" InputGesture="F5" Command="{Binding ReloadCommand}" />
+                        <MenuItem Header="{x:Static p:Strings.Command_ExportAccessibleName}" Command="{Binding ExportCommand}" />
+                        <MenuItem Header="{x:Static p:Strings.Command_Uninstall}" Command="{Binding UninstallCommand}" />
+                        <MenuItem Header="{x:Static p:Strings.Command_UninstallQuietly}" Command="{Binding UninstallQuietlyCommand}" />
+                        <Separator />
+                        <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
+                        <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
+                        <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
+                        <Separator />
+                        <MenuItem Header="{x:Static p:Strings.Command_Help}" InputGesture="F1" Command="{Binding HelpCommand}" />
+                        <MenuItem Header="{x:Static p:Strings.Command_About}" Command="{Binding AboutCommand}" />
+                      </MenuItem>
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+
+              <!-- The advanced filter is on: it takes the place of the view and of the switches of the settings pane. -->
+              <Border Grid.Row="2" Name="AdvancedFilterBar" Classes="infoBar" Margin="{StaticResource PadViewBar}"
+                      Classes.caution="{Binding HasAdvancedFilterProblem}"
+                      IsVisible="{Binding IsAdvancedFilterActive}"
+                      AutomationProperties.Name="{x:Static p:Strings.View_AdvancedFilter}">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}">
+                  <TextBlock Classes="icon attention" Text="&#xE71C;" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                  <TextBlock Grid.Column="1" Name="AdvancedFilterText" Text="{Binding AdvancedFilterText}" TextWrapping="Wrap"
+                             VerticalAlignment="Center" Margin="{StaticResource PadVerticalSM}"
+                             AutomationProperties.LiveSetting="Polite" />
+                  <Button Grid.Column="2" Name="EditAdvancedFilterButton" VerticalAlignment="Center"
+                          Command="{Binding OpenAdvancedFilterCommand}"
+                          Content="{x:Static p:Strings.Filter_Edit}"
+                          AutomationProperties.Name="{x:Static p:Strings.Filter_EditName}" />
+                  <Button Grid.Column="3" Name="ClearAdvancedFilterButton" VerticalAlignment="Center"
+                          Command="{Binding ClearAdvancedFilterCommand}"
+                          Content="{x:Static p:Strings.Filter_Clear}"
+                          ToolTip.Tip="{x:Static p:Strings.Filter_ClearTooltip}" />
+                </Grid>
+              </Border>
+
+              <!--
+                Column names. They have the padding of the list, and the outline and the padding of a row, so each name
+                has the left edge of the cells of its column. The names and the rows take their columns from one layout
+                (see ColumnGrid): the columns that the user chose, in the order and with the widths of the user. A narrow
+                window hides columns from the right; the name, the certificate and the size stay. The details pane shows
+                the other values for the selected application. A name of a default column is a button that sorts the list.
+              -->
+              <Border Grid.Row="3" Padding="{StaticResource PadListInset}" IsVisible="{Binding ShowList}">
+                <Border BorderThickness="{StaticResource StrokeThin}" BorderBrush="Transparent" Padding="{StaticResource PadHorizontalMD}">
+                  <v:ColumnGrid Name="ColumnHeaders" Layout="{Binding $parent[v:MainWindow].ListLayout}">
+                    <Button v:ColumnGrid.Key="Name" Name="NameHeader" Classes="subtle header" Command="{Binding NameColumn.SortCommand}"
+                            ToolTip.Tip="{Binding NameColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding NameColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding NameColumn.Label}" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding NameColumn.DirectionMark}"
+                                   IsVisible="{Binding NameColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
+                    <Button v:ColumnGrid.Key="Publisher" Name="PublisherHeader" Classes="subtle header" Command="{Binding PublisherColumn.SortCommand}"
+                            ToolTip.Tip="{Binding PublisherColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding PublisherColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding PublisherColumn.Label}" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding PublisherColumn.DirectionMark}"
+                                   IsVisible="{Binding PublisherColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
+                    <Button v:ColumnGrid.Key="Certificate" Name="CertificateHeader" Classes="subtle header" Command="{Binding CertificateColumn.SortCommand}"
+                            ToolTip.Tip="{Binding CertificateColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding CertificateColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding CertificateColumn.Label}" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding CertificateColumn.DirectionMark}"
+                                   IsVisible="{Binding CertificateColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
+                    <Button v:ColumnGrid.Key="Version" Name="VersionHeader" Classes="subtle header" Command="{Binding VersionColumn.SortCommand}"
+                            ToolTip.Tip="{Binding VersionColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding VersionColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding VersionColumn.Label}" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding VersionColumn.DirectionMark}"
+                                   IsVisible="{Binding VersionColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
+                    <Button v:ColumnGrid.Key="Installed" Name="InstalledHeader" Classes="subtle header" Command="{Binding InstalledColumn.SortCommand}"
+                            ToolTip.Tip="{Binding InstalledColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding InstalledColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding InstalledColumn.Label}" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding InstalledColumn.DirectionMark}"
+                                   IsVisible="{Binding InstalledColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
+                    <Button v:ColumnGrid.Key="Size" Name="SizeHeader" Classes="subtle header" Command="{Binding SizeColumn.SortCommand}"
+                            HorizontalAlignment="Right" Margin="{StaticResource PadRightXS}"
+                            ToolTip.Tip="{Binding SizeColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding SizeColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding SizeColumn.Label}" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding SizeColumn.DirectionMark}"
+                                   IsVisible="{Binding SizeColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
+                    <!-- The names of the other columns are text: the list has no order by them. -->
+                    <TextBlock v:ColumnGrid.Key="Kind" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Uninstaller}" />
+                    <TextBlock v:ColumnGrid.Key="Architecture" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Architecture}" />
+                    <TextBlock v:ColumnGrid.Key="Startup" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Startup}" />
+                    <TextBlock v:ColumnGrid.Key="InstallLocation" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_InstallLocation}" />
+                    <TextBlock v:ColumnGrid.Key="InstallSource" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_InstallSource}" />
+                    <TextBlock v:ColumnGrid.Key="UninstallCommand" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_UninstallCommand}" />
+                    <TextBlock v:ColumnGrid.Key="QuietUninstallCommand" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_QuietUninstallCommand}" />
+                    <TextBlock v:ColumnGrid.Key="RegistryKey" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_RegistryKey}" />
+                    <TextBlock v:ColumnGrid.Key="Website" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Website}" />
+                    <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_SystemComponent}" />
+                    <TextBlock v:ColumnGrid.Key="Integrity" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Integrity}" />
+                    <TextBlock v:ColumnGrid.Key="Protected" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Protected}" />
+                    <TextBlock v:ColumnGrid.Key="ProductCode" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_ProductCode}" />
+                    <TextBlock v:ColumnGrid.Key="CustomNote" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_CustomNote}" />
                   </v:ColumnGrid>
-                </DataTemplate>
-              </ListBox.DataTemplates>
-            </ListBox>
+                </Border>
+              </Border>
 
-            <!-- Size map: the applications with a size, the largest first. It takes the place of the list. -->
-            <TextBlock Grid.Row="3" Name="SizeMapSummary" Classes="caption secondary" Margin="{StaticResource PadHorizontalLG}" VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis"
-                       Text="{Binding SizeMapSummary}" IsVisible="{Binding ShowSizeMap}"
-                       AutomationProperties.LiveSetting="Polite" />
-            <ListBox Grid.Row="4" Name="SizeMapList" Classes="sizeMap"
-                     IsVisible="{Binding ShowSizeMap}"
-                     ItemsSource="{Binding SizeBars}"
-                     SelectedItem="{Binding SelectedSizeBar, Mode=TwoWay}"
-                     SelectionMode="Single"
-                     AutomationProperties.Name="{x:Static p:Strings.SizeMap_AccessibleName}">
-              <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <VirtualizingStackPanel />
-                </ItemsPanelTemplate>
-              </ListBox.ItemsPanel>
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:SizeBarViewModel">
-                  <Grid RowDefinitions="Auto,Auto">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="{StaticResource CheckColumnTrack}" />
-                      <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <CheckBox Grid.RowSpan="2" Classes="inline" HorizontalAlignment="Left" VerticalAlignment="Center"
-                              IsChecked="{Binding Row.IsChecked, Mode=TwoWay}"
-                              IsVisible="{Binding $parent[v:MainWindow].ShowsCheckBoxes}"
-                              AutomationProperties.Name="{Binding Row.SelectName}" />
-                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto">
-                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{Binding SizeText}" Margin="{StaticResource PadLeftMD}" />
-                      <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding ShareText}" MinWidth="{StaticResource ShareMinWidth}"
-                                 TextAlignment="Right" Margin="{StaticResource PadLeftMD}" />
+              <!--
+                Rows. The list box keeps only the visible rows as controls. A row is the item of the list box: a closed
+                round rectangle with a fill for the pointer and a fill and an accent outline when it is selected.
+                A group header is an item with the class header, which the window code sets.
+              -->
+              <ListBox Grid.Row="4" Name="ProgramList" Classes="programs"
+                       IsVisible="{Binding ShowList}"
+                       ItemsSource="{Binding Entries}"
+                       SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                       SelectionMode="Single"
+                       ContainerPrepared="OnProgramContainerPrepared"
+                       SelectionChanged="OnProgramSelectionChanged"
+                       DoubleTapped="OnProgramDoubleTapped"
+                       KeyDown="OnProgramKeyDown"
+                       AutomationProperties.Name="{x:Static p:Strings.List_AccessibleName}">
+                <!-- The commands act on the selected application. The details pane has the same commands as buttons. -->
+                <ListBox.ContextMenu>
+                  <ContextMenu Name="RowMenu">
+                    <MenuItem Header="{x:Static p:Strings.Details_Copy}" Command="{Binding CopyDetailsCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Details_OpenFolder}" Command="{Binding OpenInstallFolderCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Details_OpenRegistryKey}" Command="{Binding OpenRegistryKeyCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Details_OpenWebsite}" Command="{Binding OpenWebsiteCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_Properties}" InputGesture="Alt+Enter" Command="{Binding PropertiesCommand}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_Modify}" Command="{Binding ModifyCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_Msi}" IsEnabled="{Binding CanUseMsi}">
+                      <MenuItem Header="{x:Static p:Strings.Command_MsiInstall}" Command="{Binding MsiInstallCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_MsiUninstall}" Command="{Binding MsiUninstallCommand}" />
+                      <MenuItem Header="{x:Static p:Strings.Command_MsiQuietUninstall}" Command="{Binding MsiQuietUninstallCommand}" />
+                    </MenuItem>
+                    <MenuItem Header="{x:Static p:Strings.Command_ManualUninstall}" Command="{Binding ManualUninstallCommand}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_ExportAccessibleName}" Command="{Binding ExportCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_ExportBatchScript}" Command="{Binding ExportBatchScriptCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_ExportStoreScript}" Command="{Binding ExportStoreScriptCommand}" />
+                    <!-- The commands of the command bar that have a key. The menu is their path while the bar does not show. -->
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_SelectAll}" Command="{Binding SelectAllCommand}" InputGesture="Ctrl+A" />
+                    <MenuItem Header="{x:Static p:Strings.Command_SelectNone}" Command="{Binding SelectNoneCommand}" InputGesture="Ctrl+Shift+A" />
+                    <MenuItem Header="{x:Static p:Strings.Command_InvertSelection}" Command="{Binding InvertSelectionCommand}" InputGesture="Ctrl+I" />
+                    <MenuItem Header="{x:Static p:Strings.Command_Reload}" Command="{Binding ReloadCommand}" InputGesture="F5" />
+                    <!-- The other commands of the command bar, so that each has a path while the bar does not show -->
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_Uninstall}" Command="{Binding UninstallCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_UninstallQuietly}" Command="{Binding UninstallQuietlyCommand}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static p:Strings.Command_Help}" InputGesture="F1" Command="{Binding HelpCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_About}" Command="{Binding AboutCommand}" />
+                  </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.DataTemplates>
+                  <DataTemplate DataType="vm:GroupHeaderViewModel">
+                    <!-- Slim group header: the letter only. -->
+                    <TextBlock Classes="groupHeader" Text="{Binding Title}" />
+                  </DataTemplate>
+                  <DataTemplate DataType="vm:ApplicationRowViewModel">
+                    <v:ColumnGrid Layout="{Binding $parent[v:MainWindow].ListLayout}">
+                      <CheckBox v:ColumnGrid.Key="Check" Classes="inline" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                AutomationProperties.Name="{Binding SelectName}" />
+                      <Grid v:ColumnGrid.Key="Name" ColumnDefinitions="Auto,*" Margin="{StaticResource PadRightSM}">
+                        <Border Classes="tile" VerticalAlignment="Center" Margin="{StaticResource PadRightSM}"
+                                Background="{Binding TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
+                          <TextBlock Text="{Binding Initial}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                          <TextBlock Classes="caption secondary" Text="{Binding Kind}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Kind}" />
+                        </StackPanel>
+                      </Grid>
+                      <TextBlock v:ColumnGrid.Key="Publisher" Classes="cell" Text="{Binding Publisher}" ToolTip.Tip="{Binding Publisher}" />
+                      <!-- The text of the badge names the certificate state. The color only supports the text. -->
+                      <Border v:ColumnGrid.Key="Certificate" Classes="badge"
+                              Classes.success="{Binding IsVerified}"
+                              Classes.caution="{Binding IsUnverified}"
+                              Classes.attention="{Binding IsUnregistered}">
+                        <TextBlock Text="{Binding CertificateText}" TextTrimming="CharacterEllipsis" />
+                      </Border>
+                      <TextBlock v:ColumnGrid.Key="Version" Classes="cell secondary" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" />
+                      <TextBlock v:ColumnGrid.Key="Installed" Classes="cell secondary" Text="{Binding InstallDate}" />
+                      <TextBlock v:ColumnGrid.Key="Size" Classes="cell" Text="{Binding Size}" HorizontalAlignment="Right" />
+                      <TextBlock v:ColumnGrid.Key="Kind" Classes="cell secondary" Text="{Binding Kind}" ToolTip.Tip="{Binding Kind}" />
+                      <TextBlock v:ColumnGrid.Key="Architecture" Classes="cell secondary" Text="{Binding Architecture}" />
+                      <TextBlock v:ColumnGrid.Key="Startup" Classes="cell secondary" Text="{Binding Startup}" />
+                      <TextBlock v:ColumnGrid.Key="InstallLocation" Classes="cell secondary" Text="{Binding InstallLocation}" ToolTip.Tip="{Binding InstallLocation}" />
+                      <TextBlock v:ColumnGrid.Key="InstallSource" Classes="cell secondary" Text="{Binding InstallSource}" ToolTip.Tip="{Binding InstallSource}" />
+                      <TextBlock v:ColumnGrid.Key="UninstallCommand" Classes="cell secondary" Text="{Binding UninstallCommand}" ToolTip.Tip="{Binding UninstallCommand}" />
+                      <TextBlock v:ColumnGrid.Key="QuietUninstallCommand" Classes="cell secondary" Text="{Binding QuietUninstallCommand}" ToolTip.Tip="{Binding QuietUninstallCommand}" />
+                      <TextBlock v:ColumnGrid.Key="RegistryKey" Classes="cell secondary" Text="{Binding RegistryPath}" ToolTip.Tip="{Binding RegistryPath}" />
+                      <TextBlock v:ColumnGrid.Key="Website" Classes="cell secondary" Text="{Binding AboutUrl}" ToolTip.Tip="{Binding AboutUrl}" />
+                      <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="cell secondary" Text="{Binding SystemComponent}" />
+                      <TextBlock v:ColumnGrid.Key="Integrity" Classes="cell secondary" Text="{Binding Integrity}" />
+                      <TextBlock v:ColumnGrid.Key="Protected" Classes="cell secondary" Text="{Binding Protected}" />
+                      <TextBlock v:ColumnGrid.Key="ProductCode" Classes="cell secondary" Text="{Binding ProductCode}" ToolTip.Tip="{Binding ProductCode}" />
+                      <TextBlock v:ColumnGrid.Key="CustomNote" Classes="cell secondary" Text="{Binding CustomNote}" ToolTip.Tip="{Binding CustomNote}" />
+                    </v:ColumnGrid>
+                  </DataTemplate>
+                </ListBox.DataTemplates>
+              </ListBox>
+
+              <!-- Size map: the applications with a size, the largest first. It takes the place of the list. -->
+              <TextBlock Grid.Row="3" Name="SizeMapSummary" Classes="caption secondary" Margin="{StaticResource PadHorizontalLG}" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis"
+                         Text="{Binding SizeMapSummary}" IsVisible="{Binding ShowSizeMap}"
+                         AutomationProperties.LiveSetting="Polite" />
+              <ListBox Grid.Row="4" Name="SizeMapList" Classes="sizeMap"
+                       IsVisible="{Binding ShowSizeMap}"
+                       ItemsSource="{Binding SizeBars}"
+                       SelectedItem="{Binding SelectedSizeBar, Mode=TwoWay}"
+                       SelectionMode="Single"
+                       AutomationProperties.Name="{x:Static p:Strings.SizeMap_AccessibleName}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SizeBarViewModel">
+                    <Grid RowDefinitions="Auto,Auto">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource CheckColumnTrack}" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <CheckBox Grid.RowSpan="2" Classes="inline" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                IsChecked="{Binding Row.IsChecked, Mode=TwoWay}"
+                                IsVisible="{Binding $parent[v:MainWindow].ShowsCheckBoxes}"
+                                AutomationProperties.Name="{Binding Row.SelectName}" />
+                      <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding SizeText}" Margin="{StaticResource PadLeftMD}" />
+                        <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding ShareText}" MinWidth="{StaticResource ShareMinWidth}"
+                                   TextAlignment="Right" Margin="{StaticResource PadLeftMD}" />
+                      </Grid>
+                      <v:FractionPanel Grid.Row="1" Grid.Column="1" Margin="{StaticResource PadTopXS}" MinimumChildWidth="{StaticResource BarMinWidth}"
+                                       Fraction="{Binding Fraction}">
+                        <Border Classes="sizeBar" />
+                      </v:FractionPanel>
                     </Grid>
-                    <v:FractionPanel Grid.Row="1" Grid.Column="1" Margin="{StaticResource PadTopXS}" MinimumChildWidth="{StaticResource BarMinWidth}"
-                                     Fraction="{Binding Fraction}">
-                      <Border Classes="sizeBar" />
-                    </v:FractionPanel>
-                  </Grid>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
 
-            <ProgressBar Grid.Row="4" IsIndeterminate="True" VerticalAlignment="Top" Margin="{StaticResource PadHorizontalLG}"
-                         IsVisible="{Binding IsLoading}"
-                         AutomationProperties.Name="{x:Static p:Strings.Status_Loading}" />
-            <TextBlock Grid.Row="4" Name="ListEmpty" Classes="secondary" Text="{x:Static p:Strings.List_Empty}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                       IsVisible="{Binding IsListEmpty}" />
-            <TextBlock Grid.Row="4" Name="SizeMapEmpty" Classes="secondary" Text="{x:Static p:Strings.SizeMap_Empty}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
-                       IsVisible="{Binding IsSizeMapEmpty}" />
-          </Grid>
-        </Border>
+              <ProgressBar Grid.Row="4" IsIndeterminate="True" VerticalAlignment="Top" Margin="{StaticResource PadHorizontalLG}"
+                           IsVisible="{Binding IsLoading}"
+                           AutomationProperties.Name="{x:Static p:Strings.Status_Loading}" />
+              <TextBlock Grid.Row="4" Name="ListEmpty" Classes="secondary" Text="{x:Static p:Strings.List_Empty}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsVisible="{Binding IsListEmpty}" />
+              <TextBlock Grid.Row="4" Name="SizeMapEmpty" Classes="secondary" Text="{x:Static p:Strings.SizeMap_Empty}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                         IsVisible="{Binding IsSizeMapEmpty}" />
+            </Grid>
+          </Border>
+
+          <!-- Details pane -->
+          <Border Name="DetailsPane" Classes="card" Grid.Column="2" Width="{StaticResource DetailsPaneWidth}"
+                  Margin="{StaticResource PadRegionRight}"
+                  AutomationProperties.Name="{x:Static p:Strings.Details_AccessibleName}">
+            <Grid RowDefinitions="*,Auto">
+              <TextBlock Classes="secondary" Text="{x:Static p:Strings.Details_NothingSelected}" TextWrapping="Wrap"
+                         IsVisible="{Binding !HasCurrent}" />
+              <ScrollViewer Name="DetailsView" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasCurrent}"
+                            Focusable="True" IsTabStop="True"
+                            AutomationProperties.Name="{x:Static p:Strings.Details_ScrollName}"
+                            Margin="{StaticResource MarginScrollEdge}">
+                <!-- The right side stays free for the scroll bar, which lies over the content. -->
+                <StackPanel Spacing="{StaticResource SpaceLG}" Margin="{StaticResource PadRightMD}">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Classes="tile large" Margin="{StaticResource PadRightMD}" VerticalAlignment="Top"
+                            Background="{Binding Current.TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
+                      <TextBlock Text="{Binding Current.Initial}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Name="DetailsName" Text="{Binding Current.Name}" Classes="bodyLarge" TextWrapping="Wrap" />
+                      <TextBlock Classes="secondary" Text="{Binding Current.Publisher}" TextWrapping="Wrap" Margin="{StaticResource PadTopXS}" />
+                    </StackPanel>
+                  </Grid>
+                  <WrapPanel>
+                    <Border Classes="badge" Margin="{StaticResource PadRightSM}"
+                            Classes.success="{Binding Current.IsVerified}"
+                            Classes.caution="{Binding Current.IsUnverified}"
+                            Classes.attention="{Binding Current.IsUnregistered}">
+                      <TextBlock Text="{Binding Current.CertificateText}" />
+                    </Border>
+                    <Border Classes="badge">
+                      <TextBlock Text="{Binding Current.Kind}" />
+                    </Border>
+                  </WrapPanel>
+                  <Grid Name="DetailsValues" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                    <TextBlock Grid.Row="0" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Version}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Version}" />
+                    <TextBlock Grid.Row="1" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Installed}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.InstallDate}" />
+                    <TextBlock Grid.Row="2" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Size}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Size}" />
+                    <TextBlock Grid.Row="3" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Uninstaller}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Kind}" />
+                    <TextBlock Grid.Row="4" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_QuietMode}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.QuietMode}" />
+                    <TextBlock Grid.Row="5" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Architecture}" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Architecture}" />
+                    <TextBlock Grid.Row="6" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Startup}" />
+                    <TextBlock Grid.Row="6" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.Startup}" />
+                    <TextBlock Grid.Row="7" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_InstallLocation}" />
+                    <TextBlock Grid.Row="7" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.InstallLocation}" />
+                    <TextBlock Grid.Row="8" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_InstallSource}" />
+                    <TextBlock Grid.Row="8" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.InstallSource}" />
+                    <TextBlock Grid.Row="9" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_UninstallCommand}" />
+                    <TextBlock Grid.Row="9" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.UninstallCommand}" />
+                    <TextBlock Grid.Row="10" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_RegistryKey}" />
+                    <TextBlock Grid.Row="10" Grid.Column="1" Name="DetailsRegistryKey" Classes="caption detailValue" Text="{Binding Current.RegistryPath}" />
+                    <TextBlock Grid.Row="11" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Website}" />
+                    <TextBlock Grid.Row="11" Grid.Column="1" Name="DetailsWebsite" Classes="caption detailValue" Text="{Binding Current.AboutUrl}" />
+                    <TextBlock Grid.Row="12" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_QuietUninstallCommand}" />
+                    <TextBlock Grid.Row="12" Grid.Column="1" Classes="caption detailValue" Text="{Binding Current.QuietUninstallCommand}" />
+                    <TextBlock Grid.Row="13" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_SystemComponent}" />
+                    <TextBlock Grid.Row="13" Grid.Column="1" Name="DetailsSystemComponent" Classes="caption detailValue" Text="{Binding Current.SystemComponent}" />
+                    <TextBlock Grid.Row="14" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Integrity}" />
+                    <TextBlock Grid.Row="14" Grid.Column="1" Name="DetailsIntegrity" Classes="caption detailValue" Text="{Binding Current.Integrity}" />
+                    <TextBlock Grid.Row="15" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_Protected}" />
+                    <TextBlock Grid.Row="15" Grid.Column="1" Name="DetailsProtected" Classes="caption detailValue" Text="{Binding Current.Protected}" />
+                    <TextBlock Grid.Row="16" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_ProductCode}" />
+                    <TextBlock Grid.Row="16" Grid.Column="1" Name="DetailsProductCode" Classes="caption detailValue" Text="{Binding Current.ProductCode}" />
+                    <TextBlock Grid.Row="17" Classes="caption secondary detailLabel" Text="{x:Static p:Strings.Details_CustomNote}" />
+                    <TextBlock Grid.Row="17" Grid.Column="1" Name="DetailsCustomNote" Classes="caption detailValue" Text="{Binding Current.CustomNote}" />
+                  </Grid>
+                </StackPanel>
+              </ScrollViewer>
+              <!--
+                The actions of the application stay below the scroll area, so that they are always in view and
+                never cut by the edge of the scroll area (DF1). Only the values scroll.
+              -->
+              <StackPanel Grid.Row="1" Margin="{StaticResource PadTopMD}">
+            <WrapPanel Name="DetailsActions" IsVisible="{Binding HasCurrent}">
+              <Button Name="CopyDetailsButton" Margin="{StaticResource PadWrapItem}" Command="{Binding CopyDetailsCommand}"
+                      Content="{x:Static p:Strings.Details_Copy}"
+                      ToolTip.Tip="{x:Static p:Strings.Details_CopyTooltip}" />
+              <Button Name="OpenFolderButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenInstallFolderCommand}"
+                      Content="{x:Static p:Strings.Details_OpenFolder}"
+                      ToolTip.Tip="{x:Static p:Strings.Details_OpenFolderTooltip}"
+                      ToolTip.ShowOnDisabled="True" />
+              <Button Name="OpenRegistryKeyButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenRegistryKeyCommand}"
+                      Content="{x:Static p:Strings.Details_OpenRegistryKey}"
+                      ToolTip.Tip="{x:Static p:Strings.Details_OpenRegistryKeyTooltip}"
+                      ToolTip.ShowOnDisabled="True" />
+              <Button Name="OpenWebsiteButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenWebsiteCommand}"
+                      Content="{x:Static p:Strings.Details_OpenWebsite}"
+                      ToolTip.Tip="{x:Static p:Strings.Details_OpenWebsiteTooltip}"
+                      ToolTip.ShowOnDisabled="True" />
+            </WrapPanel>
+                <!-- A standard button: the accent button of the window is in the command bar. -->
+                <Button Name="UninstallSelectedButton"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding UninstallCommand}"
+                        Content="{Binding UninstallButtonText}"
+                        ToolTip.Tip="{Binding UninstallTooltip}"
+                        ToolTip.ShowOnDisabled="True" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
       </DockPanel>
     </Grid>
 
@@ -899,7 +906,8 @@
               <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadRightMD}">
                 <StackPanel Spacing="{StaticResource SpaceSM}" IsVisible="{Binding IsConfirm}">
                   <TextBlock Text="{x:Static p:Strings.Confirm_Intro}" TextWrapping="Wrap" />
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}"
+                        IsEnabled="{Binding CanEditOptions}">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{x:Static p:Strings.Confirm_QuietChoice}" TextWrapping="Wrap" />
                       <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Confirm_QuietHint}" TextWrapping="Wrap" />
@@ -908,7 +916,8 @@
                                   IsChecked="{Binding PreferQuiet, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Confirm_QuietChoice}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}"
+                        IsEnabled="{Binding CanEditOptions}">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{x:Static p:Strings.Confirm_Simulate}" TextWrapping="Wrap" />
                       <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Confirm_SimulateHint}" TextWrapping="Wrap" />
@@ -943,7 +952,8 @@
                   <Expander Name="OptionsExpander" Header="{x:Static p:Strings.Options_Header}" HorizontalAlignment="Stretch"
                             AutomationProperties.Name="{x:Static p:Strings.Options_Header}">
                     <ScrollViewer MaxHeight="{StaticResource OptionsMaxHeight}" VerticalScrollBarVisibility="Auto">
-                      <StackPanel Spacing="{StaticResource SpaceMD}" Margin="{StaticResource PadRightMD}">
+                      <StackPanel Spacing="{StaticResource SpaceMD}" Margin="{StaticResource PadRightMD}"
+                                  IsEnabled="{Binding CanEditOptions}">
                         <CheckBox Name="RestorePointCheck" IsChecked="{Binding CreateRestorePoint, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Options_RestorePoint}">
                           <StackPanel>

@@ -373,7 +373,7 @@
     <value>Markerade avinstallerare: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} avinstallerare totalt, {1}</value>
+    <value>Avinstallerare totalt: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Kontrollfel</value>
@@ -442,7 +442,7 @@
     <value>Körs: {0}, hoppas över: {1}</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>Avinstallera {0}</value>
+    <value>Avinstallera ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Inget markerat program kan avinstalleras.</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} av {1} poster markerade</value>
+    <value>Markerade poster: {0} av {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Markera Bra och Mycket bra</value>
@@ -583,7 +583,7 @@
     <value>Säkerheten är för låg, tas aldrig bort</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Jag har granskat de {0} markerade posterna med säkerhet under Bra. Ta bort dem också.</value>
+    <value>Jag har granskat de markerade posterna med säkerhet under Bra (antal: {0}). Ta bort dem också.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Skyddad, tas aldrig bort</value>
@@ -601,7 +601,7 @@
     <value>Rester erbjuds inte, eftersom listan över installerade program är ofullständig. Filer från ett program som saknas i listan skulle se ut som rester. Källor som inte kunde läsas: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>Tar bort {0} poster</value>
+    <value>Tar bort poster: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>Borttagningen av rester misslyckades: {0}</value>
@@ -652,7 +652,7 @@
     <value>Förhandsvisning av rester</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>Simulera {0}</value>
+    <value>Simulera ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulering (torrkörning)</value>
@@ -769,7 +769,7 @@
     <value>Kommandona efter avinstallationen kördes inte, eftersom körningen avbröts eller en avinstallerare fortfarande körs.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: före avinstallationen av {0} program</value>
+    <value>Bulk Crap Uninstaller: före avinstallationen av programmen ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>Kommandots program hittades inte. Ange dess fullständiga sökväg, eller ett namn som finns i en systemmapp eller i en mapp i PATH.</value>
@@ -832,7 +832,7 @@
     <value>Stoppa de här programmen</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>Stoppa de {0} listade programmen? Osparat arbete i dem går förlorat.</value>
+    <value>Stoppa de listade programmen ({0})? Osparat arbete i dem går förlorat.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>Stoppa programmen</value>
@@ -964,16 +964,16 @@
     <value>Exempeldata: ingen fil skrevs.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>Skriv de {0} markerade programmen till en JSON- eller CSV-fil</value>
+    <value>Skriv de markerade programmen ({0}) till en JSON- eller CSV-fil</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>Skriv de {0} programmen i listan till en JSON- eller CSV-fil. Markera program för att skriva bara dem.</value>
+    <value>Skriv programmen i listan ({0}) till en JSON- eller CSV-fil. Markera program för att skriva bara dem.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>Exporten misslyckades: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>Exporterade {0} program till {1}</value>
+    <value>Exporterade program: {0}, till {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>Exportera programlistan</value>
@@ -1576,7 +1576,7 @@
     <value>Kopiera raderna på den här sidan som text</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} rader finns i Urklipp.</value>
+    <value>Rader i Urklipp: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Namn</value>
@@ -1837,7 +1837,7 @@
     <value>Program utan kommando i skriptet: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Ett skript med {0} kommandon finns i {1}.</value>
+    <value>Ett skript med kommandona ({0}) finns i {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Exportera ett batchskript för avinstallation</value>
@@ -1873,16 +1873,16 @@
     <value>Fortfarande installerade: {0}. Jag vill ta bort de markerade posterna.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Batchskriptet får avinstallationskommandona för {0} program. Det här programmet skriver filen och kör den inte.</value>
+    <value>Batchskriptet får avinstallationskommandona för programmen (antal: {0}). Det här programmet skriver filen och kör den inte.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>PowerShell-skriptet får borttagningskommandona för {0} Store-appar. Det här programmet skriver filen och kör den inte.</value>
+    <value>PowerShell-skriptet får borttagningskommandona för Store-apparna (antal: {0}). Det här programmet skriver filen och kör den inte.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Spara ett batchskript för avinstallation med {0} kommandon (det här programmet kör det inte)</value>
+    <value>Spara ett batchskript för avinstallation (kommandon: {0}; det här programmet kör det inte)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Spara ett PowerShell-skript för borttagning med {0} kommandon (det här programmet kör det inte)</value>
+    <value>Spara ett PowerShell-skript för borttagning (kommandon: {0}; det här programmet kör det inte)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Ett kommando har ett tecken som kodsida {0} i kommandotolken saknar. Skriptet skrevs inte.</value>
@@ -1922,5 +1922,65 @@
   </data>
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Programinformation</value>
+  </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Alternativen ändrades medan programmen kontrollerades. Inget startades. Kontrollera alternativen och starta igen.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Programmets mapp är inte en fullständig sökväg och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Programmets mapp anges som en delad resurs på den här datorn, så den lokala mappen är okänd och den togs inte bort.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Programmets mapp anges med namnet på en dataström (kolon efter enhetsbokstaven) och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Programmets mapp är roten på en enhet eller en delad resurs och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Programmets mapp är en mapp i Windows eller hos användaren som andra program använder och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Programmets mapp är en länk till en annan mapp (en korsning, en symbolisk länk eller en annan omparsningspunkt) och togs därför inte bort.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Innehållet i programmets mapp kunde inte läsas, så mappen kontrollerades inte och togs inte bort.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Mappen innehåller andra program ({0}) och togs därför inte bort. Ta bort mappen för det enskilda programmet för hand.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Systemet hittar inte filen. Anger att filen inte finns på den angivna platsen.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Systemet hittar inte sökvägen. Anger att den angivna sökvägen inte finns.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Åtkomst nekad. Anger att användaren saknar åtkomsträtt till den angivna resursen.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Programmet känns inte igen som internt eller externt kommando, körbart program eller batchfil.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Den här appen är en del av Windows och kan inte avinstalleras per användare.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Avinstallationsprogrammet startade inte.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>åtkomst nekad</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>används av ett annat program</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>hittades inte</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>skrivskyddad</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>fel</value>
   </data>
 </root>

@@ -1923,4 +1923,64 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Uygulama ayrıntıları</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Programlar denetlenirken seçenekler değişti. Hiçbir şey başlatılmadı. Seçenekleri denetleyin ve yeniden başlatın.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Uygulamanın klasörü tam bir yol olmadığı için silinmedi.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Uygulamanın klasörü bu bilgisayarın bir paylaşımı olarak verildiğinden yerel klasör bilinmiyor ve silinmedi.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Uygulamanın klasörü bir veri akışı adıyla (sürücü harfinden sonra iki nokta) verildiği için silinmedi.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Uygulamanın klasörü bir sürücünün veya paylaşımın kökü olduğu için silinmedi.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Uygulamanın klasörü, diğer uygulamaların kullandığı bir Windows veya kullanıcı klasörü olduğu için silinmedi.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Uygulamanın klasörü başka bir klasöre bağlantı (bağlantı noktası, sembolik bağlantı veya başka bir yeniden ayrıştırma noktası) olduğu için silinmedi.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Uygulama klasörünün içeriği okunamadığından klasör denetlenmedi ve silinmedi.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Klasör başka uygulamalar içerdiği için ({0}) silinmedi. Tek uygulamanın klasörünü elle silin.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Sistem belirtilen dosyayı bulamıyor. Dosyanın belirtilen konumda bulunamadığını gösterir.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Sistem belirtilen yolu bulamıyor. Belirtilen yolun bulunamadığını gösterir.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Erişim engellendi. Kullanıcının belirtilen kaynağa erişim hakkı olmadığını gösterir.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Program iç veya dış komut, çalıştırılabilir program ya da toplu iş dosyası olarak tanınmıyor.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Bu uygulama Windows'un bir parçasıdır ve kullanıcı başına kaldırılamaz.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Kaldırıcı başlamadı.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>erişim engellendi</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>başka bir program kullanıyor</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>bulunamadı</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>salt okunur</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>hata</value>
+  </data>
 </root>

@@ -161,7 +161,8 @@ namespace BCU.AvaloniaUI.ViewModels
         /// </summary>
         public string SelectName => string.Format(CultureInfo.CurrentCulture, Strings.List_SelectRowNamed, Name);
 
-        public override string AccessibleName => string.Join(", ", Name, CertificateText, Publisher, Version, Size);
+        public override string AccessibleName => UninstallText.Join(Name, CertificateText, Info.Publisher,
+            Info.Version, Info.SizeBytes > 0 ? Size : string.Empty);
 
         private static string YesNo(bool value) => value ? Strings.Value_Yes : Strings.Value_No;
 

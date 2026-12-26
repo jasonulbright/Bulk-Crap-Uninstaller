@@ -1923,4 +1923,64 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Az alkalmazás adatai</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>A beállítások megváltoztak a programok ellenőrzése közben. Semmi sem indult el. Ellenőrizze a beállításokat, és indítsa újra.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Az alkalmazás mappája nem teljes elérési út, ezért nem lett törölve.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Az alkalmazás mappája ennek a számítógépnek egy megosztásaként van megadva, ezért a helyi mappa nem ismert, és nem lett törölve.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Az alkalmazás mappája adatfolyam nevével van megadva (kettőspont a meghajtóbetű után), ezért nem lett törölve.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Az alkalmazás mappája egy meghajtó vagy megosztás gyökere, ezért nem lett törölve.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Az alkalmazás mappája a Windows vagy a felhasználó olyan mappája, amelyet más alkalmazások használnak, ezért nem lett törölve.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Az alkalmazás mappája egy másik mappára mutató hivatkozás (csomópont, szimbolikus hivatkozás vagy más újraelemzési pont), ezért nem lett törölve.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Az alkalmazás mappájának tartalma nem olvasható, ezért a mappa nem lett ellenőrizve és nem lett törölve.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>A mappa más alkalmazásokat is tartalmaz ({0}), ezért nem lett törölve. Az egyetlen alkalmazás mappáját törölje kézzel.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>A rendszer nem találja a megadott fájlt. Azt jelzi, hogy a fájl nem található a megadott helyen.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>A rendszer nem találja a megadott elérési utat. Azt jelzi, hogy a megadott elérési út nem található.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>A hozzáférés megtagadva. Azt jelzi, hogy a felhasználónak nincs hozzáférési joga a megadott erőforráshoz.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>A program nem ismerhető fel belső vagy külső parancsként, futtatható programként vagy kötegfájlként.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Ez az alkalmazás a Windows része, és felhasználónként nem távolítható el.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Az eltávolító nem indult el.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>hozzáférés megtagadva</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>másik program használja</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>nem található</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>csak olvasható</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>hiba</value>
+  </data>
 </root>

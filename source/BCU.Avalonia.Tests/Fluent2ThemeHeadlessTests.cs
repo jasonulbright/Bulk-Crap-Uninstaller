@@ -70,6 +70,73 @@ namespace BCU.AvaloniaUI.Tests
             });
         }
 
+        private static Color BaseHigh(MainWindow window)
+        {
+            // A key of the Fluent theme of Avalonia only: the palette of the contrast theme does not set it
+            Assert.IsTrue(Application.Current!.TryGetResource("SystemBaseHighColor", window.ActualThemeVariant, out var value));
+            return (Color)value!;
+        }
+
+        [TestMethod]
+        public Task A_dark_contrast_theme_followed_by_a_light_one_in_one_run_reaches_the_controls()
+        {
+            return RunDemo(1040, 560, (window, viewModel, _) =>
+            {
+                var app = Application.Current!;
+                ApplyCaptureTheme("hc-aquatic");
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(ThemeVariant.Dark, window.ActualThemeVariant.InheritVariant);
+                Assert.AreEqual(Colors.White, BaseHigh(window));
+                Assert.AreEqual(ContrastPalette("hc-aquatic").Window, ColorOf(window.Background));
+
+                ApplyCaptureTheme("hc-desert");
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.IsTrue(AppTheme.IsContrast(app));
+                Assert.AreEqual(Fluent2HighContrast.Variant, window.ActualThemeVariant);
+                Assert.AreEqual(ThemeVariant.Light, window.ActualThemeVariant.InheritVariant);
+                Assert.AreEqual(Colors.Black, BaseHigh(window));
+                Assert.AreEqual(ContrastPalette("hc-desert").Window, ColorOf(window.Background));
+
+                // And back to the dark one
+                ApplyCaptureTheme("hc-aquatic");
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(ThemeVariant.Dark, window.ActualThemeVariant.InheritVariant);
+                Assert.AreEqual(Colors.White, BaseHigh(window));
+            });
+        }
+
+        [TestMethod]
+        public Task A_second_dark_contrast_theme_replaces_the_colors_of_the_first()
+        {
+            return RunDemo(1040, 560, (window, viewModel, _) =>
+            {
+                var app = Application.Current!;
+                var first = ContrastPalette("hc-aquatic");
+                Fluent2HighContrast.Activate(app, first);
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(first.Window, ColorOf(window.Background));
+
+                var second = first with { Window = Color.Parse("#000000"), WindowText = Color.Parse("#FFFF00") };
+                Fluent2HighContrast.Activate(app, second);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.AreEqual(Fluent2HighContrast.Variant, window.ActualThemeVariant);
+                Assert.AreEqual(second.Window, ColorOf(window.Background));
+                Assert.AreEqual(second.WindowText, ColorOf(window.FindControl<TextBlock>("HideMicrosoftLabel")!.Foreground));
+            });
+        }
+
+        [TestMethod]
+        public void Only_the_two_contrast_keys_are_contrast_variants()
+        {
+            Assert.IsTrue(Fluent2HighContrast.IsContrastVariant(new ThemeVariant(Fluent2HighContrast.DarkKey, ThemeVariant.Dark)));
+            Assert.IsTrue(Fluent2HighContrast.IsContrastVariant(new ThemeVariant(Fluent2HighContrast.LightKey, ThemeVariant.Light)));
+            Assert.IsFalse(Fluent2HighContrast.IsContrastVariant(ThemeVariant.Dark));
+            Assert.IsFalse(Fluent2HighContrast.IsContrastVariant(ThemeVariant.Default));
+            Assert.IsFalse(Fluent2HighContrast.IsContrastVariant(null));
+        }
+
         [DataTestMethod]
         [DataRow("hc-aquatic", true)]
         [DataRow("hc-desert", false)]
@@ -268,6 +335,9 @@ namespace BCU.AvaloniaUI.Tests
                 OpenConfirm(viewModel);
                 Dispatcher.UIThread.RunJobs();
                 Assert.AreEqual("FlowStartButton", Accent(dialog).Single().Name);
+                // The uninstall is destructive: no button of the confirmation is the default, Cancel has the focus
+                Assert.IsFalse(dialog.GetVisualDescendants().OfType<Button>().Any(x => x.IsDefault), "a default button in the confirmation");
+                Assert.AreEqual("FlowCancelButton", window.FocusManager?.GetFocusedElement() is Control focused ? focused.Name : null);
 
                 WaitFor(viewModel.Flow.StartAsync());
                 Dispatcher.UIThread.RunJobs();

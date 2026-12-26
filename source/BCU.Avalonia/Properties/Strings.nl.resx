@@ -319,7 +319,7 @@
     <value>Niet beschikbaar (alleen interactief)</value>
   </data>
   <data name="Details_StartupCount" xml:space="preserve">
-    <value>{0} opstartitems</value>
+    <value>Opstartitems: {0}</value>
   </data>
   <data name="Details_StartupNone" xml:space="preserve">
     <value>Geen</value>
@@ -370,10 +370,10 @@
     <value>Geen de-installatieprogramma's geselecteerd</value>
   </data>
   <data name="Status_Selected" xml:space="preserve">
-    <value>{0} de-installatieprogramma's geselecteerd, {1}</value>
+    <value>Geselecteerde de-installatieprogramma's: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>{0} de-installer(s) in totaal, {1}</value>
+    <value>De-installers in totaal: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Controle fout</value>
@@ -442,7 +442,7 @@
     <value>{0} worden uitgevoerd, {1} overgeslagen</value>
   </data>
   <data name="Confirm_Start" xml:space="preserve">
-    <value>{0} de-installeren</value>
+    <value>De-installeren ({0})</value>
   </data>
   <data name="Confirm_NothingToRun" xml:space="preserve">
     <value>Geen enkele geselecteerde toepassing kan worden gede-installeerd.</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>{0} van {1} items geselecteerd</value>
+    <value>Geselecteerde items: {0} van {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Goed en Zeer goed selecteren</value>
@@ -583,7 +583,7 @@
     <value>Betrouwbaarheid te laag, nooit verwijderd</value>
   </data>
   <data name="Leftovers_ConfirmLow" xml:space="preserve">
-    <value>Ik heb de {0} geselecteerde items met een betrouwbaarheid lager dan Goed onderzocht. Verwijder ze ook.</value>
+    <value>Ik heb de geselecteerde items met een betrouwbaarheid lager dan Goed onderzocht (aantal: {0}). Verwijder ze ook.</value>
   </data>
   <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
     <value>Beveiligd, nooit verwijderd</value>
@@ -601,7 +601,7 @@
     <value>Restanten worden niet aangeboden, omdat de lijst met geïnstalleerde toepassingen onvolledig is. Bestanden van een toepassing die in de lijst ontbreekt, zouden op restanten lijken. Bronnen die niet konden worden gelezen: {0}</value>
   </data>
   <data name="Leftovers_Removing" xml:space="preserve">
-    <value>{0} items verwijderen</value>
+    <value>Items verwijderen: {0}</value>
   </data>
   <data name="Leftovers_RemovalFailed" xml:space="preserve">
     <value>Het verwijderen van restanten is mislukt: {0}</value>
@@ -652,7 +652,7 @@
     <value>Voorbeeld van restanten</value>
   </data>
   <data name="Confirm_StartSimulation" xml:space="preserve">
-    <value>{0} simuleren</value>
+    <value>Simuleren ({0})</value>
   </data>
   <data name="Confirm_Simulate" xml:space="preserve">
     <value>Simulatie (proefrun)</value>
@@ -664,7 +664,7 @@
     <value>Nu kan alleen een simulatie worden uitgevoerd. {0}</value>
   </data>
   <data name="Confirm_ProcessesFound" xml:space="preserve">
-    <value>{0} programma's draaien vanuit de mappen van de geselecteerde toepassingen</value>
+    <value>Programma's die draaien vanuit de mappen van de geselecteerde toepassingen: {0}</value>
   </data>
   <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
     <value>De controle op actieve programma's is mislukt: {0}</value>
@@ -769,7 +769,7 @@
     <value>De opdrachten na de de-installatie zijn niet uitgevoerd, omdat de uitvoering is geannuleerd of een de-installatieprogramma nog draait.</value>
   </data>
   <data name="RestorePoint_Description" xml:space="preserve">
-    <value>Bulk Crap Uninstaller: voor de de-installatie van {0} toepassingen</value>
+    <value>Bulk Crap Uninstaller: voor de de-installatie van de toepassingen ({0})</value>
   </data>
   <data name="Commands_FileNotFound" xml:space="preserve">
     <value>Het programma van de opdracht is niet gevonden. Geef het volledige pad op, of een naam die in een systeemmap of in een map van PATH staat.</value>
@@ -814,7 +814,7 @@
     <value>{0:P1} van de getoonde grootte</value>
   </data>
   <data name="SizeMap_Summary" xml:space="preserve">
-    <value>{0} toepassingen met een grootte, {1} in totaal. {2} toepassingen hebben geen grootte en worden niet getoond.</value>
+    <value>Toepassingen met een grootte: {0}, {1} in totaal. Toepassingen zonder grootte worden niet getoond: {2}.</value>
   </data>
   <data name="SizeMap_AccessibleName" xml:space="preserve">
     <value>Groottekaart: toepassingen op grootte, de grootste eerst</value>
@@ -823,7 +823,7 @@
     <value>Geen enkele toepassing in de lijst heeft een grootte</value>
   </data>
   <data name="SizeMap_SummaryNone" xml:space="preserve">
-    <value>Geen enkele toepassing in de lijst heeft een grootte. {0} toepassingen worden niet getoond.</value>
+    <value>Geen enkele toepassing in de lijst heeft een grootte. Niet getoonde toepassingen: {0}.</value>
   </data>
   <data name="Commands_NotStarted" xml:space="preserve">
     <value>Windows heeft de opdracht niet gestart.</value>
@@ -832,7 +832,7 @@
     <value>Deze programma's stoppen</value>
   </data>
   <data name="Stop_Confirm" xml:space="preserve">
-    <value>De {0} genoemde programma's stoppen? Niet-opgeslagen werk daarin gaat verloren.</value>
+    <value>De genoemde programma's stoppen ({0})? Niet-opgeslagen werk daarin gaat verloren.</value>
   </data>
   <data name="Stop_Yes" xml:space="preserve">
     <value>De programma's stoppen</value>
@@ -844,10 +844,10 @@
     <value>De programma's worden gestopt</value>
   </data>
   <data name="Stop_AllStopped" xml:space="preserve">
-    <value>{0} programma's zijn gestopt. Er draait nu geen programma meer vanuit de mappen.</value>
+    <value>Gestopte programma's: {0}. Er draait nu geen programma meer vanuit de mappen.</value>
   </data>
   <data name="Stop_SomeRemain" xml:space="preserve">
-    <value>{0} programma's zijn gestopt. {1} programma's draaien nog.</value>
+    <value>Gestopte programma's: {0}. Programma's die nog draaien: {1}.</value>
   </data>
   <data name="Stop_NotesName" xml:space="preserve">
     <value>Programma's die niet zijn gestopt</value>
@@ -892,7 +892,7 @@
     <value>Programma's die draaien vanuit de geselecteerde restanten</value>
   </data>
   <data name="Leftovers_ProcessesFound" xml:space="preserve">
-    <value>{0} programma's draaien vanuit de geselecteerde bestanden en mappen</value>
+    <value>Programma's die draaien vanuit de geselecteerde bestanden en mappen: {0}</value>
   </data>
   <data name="Restart_Offer" xml:space="preserve">
     <value>Opnieuw starten als administrator</value>
@@ -958,22 +958,22 @@
     <value>Geen van de toepassingen staat in de huidige lijst. Vernieuw de lijst en exporteer opnieuw.</value>
   </data>
   <data name="Export_Skipped" xml:space="preserve">
-    <value>{0} toepassingen stonden niet in de huidige lijst en zijn niet geschreven.</value>
+    <value>Toepassingen die niet in de huidige lijst stonden en niet zijn geschreven: {0}.</value>
   </data>
   <data name="Export_SampleNote" xml:space="preserve">
     <value>Voorbeeldgegevens: er is geen bestand geschreven.</value>
   </data>
   <data name="Export_TooltipChecked" xml:space="preserve">
-    <value>De {0} aangevinkte toepassingen naar een JSON- of CSV-bestand schrijven</value>
+    <value>De aangevinkte toepassingen ({0}) naar een JSON- of CSV-bestand schrijven</value>
   </data>
   <data name="Export_TooltipShown" xml:space="preserve">
-    <value>De {0} toepassingen van de lijst naar een JSON- of CSV-bestand schrijven. Vink toepassingen aan om alleen die te schrijven.</value>
+    <value>De toepassingen van de lijst ({0}) naar een JSON- of CSV-bestand schrijven. Vink toepassingen aan om alleen die te schrijven.</value>
   </data>
   <data name="Export_Failed" xml:space="preserve">
     <value>De export is mislukt: {0}</value>
   </data>
   <data name="Export_Done" xml:space="preserve">
-    <value>{0} toepassingen geëxporteerd naar {1}</value>
+    <value>Geëxporteerde toepassingen: {0}, naar {1}</value>
   </data>
   <data name="Export_DialogTitle" xml:space="preserve">
     <value>De lijst met toepassingen exporteren</value>
@@ -1576,7 +1576,7 @@
     <value>De rijen van deze pagina als tekst kopiëren</value>
   </data>
   <data name="Properties_Copied" xml:space="preserve">
-    <value>{0} rijen staan op het klembord.</value>
+    <value>Rijen op het klembord: {0}.</value>
   </data>
   <data name="Properties_Name" xml:space="preserve">
     <value>Naam</value>
@@ -1837,7 +1837,7 @@
     <value>Toepassingen zonder opdracht in het script: {0}.</value>
   </data>
   <data name="Script_Done" xml:space="preserve">
-    <value>Een script met {0} opdrachten staat in {1}.</value>
+    <value>Een script met de opdrachten ({0}) staat in {1}.</value>
   </data>
   <data name="Script_DialogTitleBatch" xml:space="preserve">
     <value>Batchscript voor de-installatie exporteren</value>
@@ -1873,16 +1873,16 @@
     <value>Nog geïnstalleerd: {0}. Ik wil de geselecteerde items verwijderen.</value>
   </data>
   <data name="Script_AboutBatch" xml:space="preserve">
-    <value>Het batchscript krijgt de de-installatieopdrachten van {0} toepassingen. Dit programma schrijft het bestand en voert het niet uit.</value>
+    <value>Het batchscript krijgt de de-installatieopdrachten van de toepassingen (aantal: {0}). Dit programma schrijft het bestand en voert het niet uit.</value>
   </data>
   <data name="Script_AboutStore" xml:space="preserve">
-    <value>Het PowerShell-script krijgt de verwijderopdrachten van {0} Store-apps. Dit programma schrijft het bestand en voert het niet uit.</value>
+    <value>Het PowerShell-script krijgt de verwijderopdrachten van de Store-apps (aantal: {0}). Dit programma schrijft het bestand en voert het niet uit.</value>
   </data>
   <data name="Script_DialogTitleBatchCount" xml:space="preserve">
-    <value>Een batchscript voor de-installatie met {0} opdrachten opslaan (dit programma voert het niet uit)</value>
+    <value>Een batchscript voor de-installatie opslaan (opdrachten: {0}; dit programma voert het niet uit)</value>
   </data>
   <data name="Script_DialogTitleStoreCount" xml:space="preserve">
-    <value>Een PowerShell-verwijderscript met {0} opdrachten opslaan (dit programma voert het niet uit)</value>
+    <value>Een PowerShell-verwijderscript opslaan (opdrachten: {0}; dit programma voert het niet uit)</value>
   </data>
   <data name="Script_NotInCodePage" xml:space="preserve">
     <value>Een opdracht bevat een teken dat codepagina {0} van de opdrachtprompt niet heeft. Het script is niet geschreven.</value>
@@ -1922,5 +1922,65 @@
   </data>
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Details van de toepassing</value>
+  </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>De opties zijn gewijzigd tijdens de controle van de programma's. Er is niets gestart. Controleer de opties en start opnieuw.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>De map van de toepassing is geen volledig pad en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>De map van de toepassing is opgegeven als een share van deze computer, dus de lokale map is onbekend en is niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>De map van de toepassing is opgegeven met de naam van een gegevensstroom (een dubbele punt na de stationsletter) en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>De map van de toepassing is de hoofdmap van een station of een share en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>De map van de toepassing is een map van Windows of van de gebruiker die andere toepassingen gebruiken en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>De map van de toepassing is een koppeling naar een andere map (een junction, een symbolische koppeling of een ander reparsepunt) en is daarom niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>De inhoud van de map van de toepassing kon niet worden gelezen, dus de map is niet gecontroleerd en niet verwijderd.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>De map bevat andere toepassingen ({0}) en is daarom niet verwijderd. Verwijder de map van de afzonderlijke toepassing met de hand.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>Het systeem kan het opgegeven bestand niet vinden. Geeft aan dat het bestand niet op de opgegeven locatie staat.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>Het systeem kan het opgegeven pad niet vinden. Geeft aan dat het opgegeven pad niet bestaat.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Toegang geweigerd. Geeft aan dat de gebruiker geen toegangsrecht heeft op de opgegeven bron.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Het programma wordt niet herkend als interne of externe opdracht, uitvoerbaar programma of batchbestand.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Deze app is onderdeel van Windows en kan niet per gebruiker worden verwijderd.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Het de-installatieprogramma is niet gestart.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>toegang geweigerd</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>in gebruik door een ander programma</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>niet gevonden</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>alleen-lezen</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>fout</value>
   </data>
 </root>

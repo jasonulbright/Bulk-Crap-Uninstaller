@@ -117,6 +117,70 @@ namespace BCU.AvaloniaUI.Tests
             }
         }
 
+        /// <summary>
+        ///     The texts that show a count, with the index of each count placeholder. The count stands after a colon or in
+        ///     parentheses, so that no noun or verb has to agree with it ("1 items", "1 programs run").
+        /// </summary>
+        private static readonly Dictionary<string, int[]> CountTexts = new()
+        {
+            ["Status_Selected"] = new[] { 0 },
+            ["Leftovers_Removing"] = new[] { 0 },
+            ["Details_StartupCount"] = new[] { 0 },
+            ["Confirm_ProcessesFound"] = new[] { 0 },
+            ["Leftovers_ProcessesFound"] = new[] { 0 },
+            ["Stop_Confirm"] = new[] { 0 },
+            ["Stop_AllStopped"] = new[] { 0 },
+            ["Stop_SomeRemain"] = new[] { 0, 1 },
+            ["Export_Done"] = new[] { 0 },
+            ["Export_Skipped"] = new[] { 0 },
+            ["Export_TooltipChecked"] = new[] { 0 },
+            ["Export_TooltipShown"] = new[] { 0 },
+            ["Script_Done"] = new[] { 0 },
+            ["Properties_Copied"] = new[] { 0 },
+            ["SizeMap_Summary"] = new[] { 0, 2 },
+            ["RestorePoint_Description"] = new[] { 0 },
+            ["Confirm_Start"] = new[] { 0 },
+            ["Confirm_StartSimulation"] = new[] { 0 },
+            ["Status_Total"] = new[] { 0 },
+            ["Leftovers_Selection"] = new[] { 0 },
+            ["Leftovers_ConfirmLow"] = new[] { 0 },
+            ["SizeMap_SummaryNone"] = new[] { 0 },
+            ["Filter_Applied"] = new[] { 0 },
+            ["Filter_Opened"] = new[] { 1 },
+            ["Script_AboutBatch"] = new[] { 0 },
+            ["Script_AboutStore"] = new[] { 0 },
+            ["Script_DialogTitleBatchCount"] = new[] { 0 },
+            ["Script_DialogTitleStoreCount"] = new[] { 0 }
+        };
+
+        private static bool CountIsNeutral(string text, int index)
+        {
+            return Regex.IsMatch(text, @"(?:[:：]\s*|[(（])\{" + index + @"\}");
+        }
+
+        [TestMethod]
+        public void A_text_with_a_count_reads_the_same_for_one_item_in_English()
+        {
+            var english = English();
+            foreach (var pair in CountTexts)
+                foreach (var index in pair.Value)
+                    Assert.IsTrue(CountIsNeutral(english[pair.Key], index), pair.Key + ": " + english[pair.Key]);
+        }
+
+        [TestMethod]
+        public void A_text_with_a_count_does_not_agree_with_the_count_in_a_language_that_inflects_the_noun()
+        {
+            // These languages have no plural form that agrees with a number in a phrase such as "{0} programs".
+            // The other languages put the count after a noun that does not change, or use a plural of their own.
+            foreach (var name in new[] { "ar", "de", "el", "es", "fr", "it", "nl", "pt", "pt-BR", "sv", "cs", "pl", "ru", "sl", "uk" })
+            {
+                var own = Own(new CultureInfo(name));
+                foreach (var pair in CountTexts)
+                    foreach (var index in pair.Value)
+                        Assert.IsTrue(CountIsNeutral(own[pair.Key], index), name + " " + pair.Key + ": " + own[pair.Key]);
+            }
+        }
+
         [TestMethod]
         public void Each_text_with_a_placeholder_formats_in_each_language()
         {

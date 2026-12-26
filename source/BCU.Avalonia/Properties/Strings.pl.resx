@@ -373,7 +373,7 @@
     <value>Zaznaczono dezinstalatorów: {0}, {1}</value>
   </data>
   <data name="Status_Total" xml:space="preserve">
-    <value>Razem {0} dezinstalatorów, {1}</value>
+    <value>Dezinstalatory razem: {0}, {1}</value>
   </data>
   <data name="Certificate_CheckFailed" xml:space="preserve">
     <value>Błąd kontroli</value>
@@ -559,7 +559,7 @@
     <value>{0}</value>
   </data>
   <data name="Leftovers_Selection" xml:space="preserve">
-    <value>Zaznaczono {0} z {1}</value>
+    <value>Zaznaczone elementy: {0} z {1}</value>
   </data>
   <data name="Leftovers_SelectGood" xml:space="preserve">
     <value>Zaznacz Dobre i Bardzo dobre</value>
@@ -1922,5 +1922,65 @@
   </data>
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Szczegóły aplikacji</value>
+  </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Opcje zmieniły się podczas sprawdzania programów. Nic nie zostało uruchomione. Sprawdź opcje i uruchom ponownie.</value>
+  </data>
+  <data name="Engine_FolderNoFullPath" xml:space="preserve">
+    <value>Folder aplikacji nie jest pełną ścieżką, więc nie został usunięty.</value>
+  </data>
+  <data name="Engine_FolderLocalShare" xml:space="preserve">
+    <value>Folder aplikacji jest podany jako udział tego komputera, więc folder lokalny nie jest znany i nie został usunięty.</value>
+  </data>
+  <data name="Engine_FolderStream" xml:space="preserve">
+    <value>Folder aplikacji jest podany z nazwą strumienia danych (dwukropek po literze dysku), więc nie został usunięty.</value>
+  </data>
+  <data name="Engine_FolderDriveRoot" xml:space="preserve">
+    <value>Folder aplikacji jest katalogiem głównym dysku lub udziału, więc nie został usunięty.</value>
+  </data>
+  <data name="Engine_FolderShared" xml:space="preserve">
+    <value>Folder aplikacji jest folderem systemu Windows lub użytkownika, z którego korzystają inne aplikacje, więc nie został usunięty.</value>
+  </data>
+  <data name="Engine_FolderLink" xml:space="preserve">
+    <value>Folder aplikacji jest łączem do innego folderu (punktem połączenia, łączem symbolicznym lub innym punktem ponownej analizy), więc nie został usunięty.</value>
+  </data>
+  <data name="Engine_FolderUnreadable" xml:space="preserve">
+    <value>Nie można było odczytać zawartości folderu aplikacji, więc folder nie został sprawdzony ani usunięty.</value>
+  </data>
+  <data name="Engine_FolderContainer" xml:space="preserve">
+    <value>Folder zawiera inne aplikacje ({0}), więc nie został usunięty. Usuń ręcznie folder pojedynczej aplikacji.</value>
+  </data>
+  <data name="Engine_ExitFileNotFound" xml:space="preserve">
+    <value>System nie może odnaleźć określonego pliku. Oznacza, że nie można znaleźć pliku w podanej lokalizacji.</value>
+  </data>
+  <data name="Engine_ExitPathNotFound" xml:space="preserve">
+    <value>System nie może odnaleźć określonej ścieżki. Oznacza, że nie można znaleźć podanej ścieżki.</value>
+  </data>
+  <data name="Engine_ExitAccessDenied" xml:space="preserve">
+    <value>Odmowa dostępu. Oznacza, że użytkownik nie ma praw dostępu do określonego zasobu.</value>
+  </data>
+  <data name="Engine_ExitNotRecognized" xml:space="preserve">
+    <value>Program nie jest rozpoznawany jako polecenie wewnętrzne lub zewnętrzne, program wykonywalny ani plik wsadowy.</value>
+  </data>
+  <data name="Engine_ExitPerUserWindowsApp" xml:space="preserve">
+    <value>0x80070032 - Ta aplikacja jest częścią systemu Windows i nie można jej odinstalować dla pojedynczego użytkownika.</value>
+  </data>
+  <data name="Engine_NotStarted" xml:space="preserve">
+    <value>Dezinstalator nie został uruchomiony.</value>
+  </data>
+  <data name="Engine_DeleteAccessDenied" xml:space="preserve">
+    <value>odmowa dostępu</value>
+  </data>
+  <data name="Engine_DeleteInUse" xml:space="preserve">
+    <value>używany przez inny program</value>
+  </data>
+  <data name="Engine_DeleteNotFound" xml:space="preserve">
+    <value>nie znaleziono</value>
+  </data>
+  <data name="Engine_DeleteReadOnly" xml:space="preserve">
+    <value>tylko do odczytu</value>
+  </data>
+  <data name="Engine_DeleteOther" xml:space="preserve">
+    <value>błąd</value>
   </data>
 </root>
