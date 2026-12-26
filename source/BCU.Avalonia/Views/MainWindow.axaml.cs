@@ -354,7 +354,7 @@ namespace BCU.AvaloniaUI.Views
         ///     True while an uninstall, the removal of leftovers, a restore point, a command or the run of a setup
         ///     program that this window started is in progress. The shutdown guard ends nothing while it is true.
         /// </summary>
-        internal bool IsWorkRunning => _viewModel != null && (_viewModel.Flow.IsBusy || _viewModel.Dialog.IsBusy);
+        internal bool IsWorkRunning => _viewModel != null && (_viewModel.Flow.IsServiceWorkRunning || _viewModel.Dialog.IsBusy);
 
         /// <summary>
         ///     True when the flow of the uninstall is still in the check for running programs or in the stop of
@@ -406,12 +406,26 @@ namespace BCU.AvaloniaUI.Views
             _viewModel?.CancelLookup();
             _viewModel?.CancelLoad();
             SaveWindowState();
+        }
+
+        /// <summary>
+        ///     Runs after all handlers of Closing. A handler can still cancel the close (a confirmation that the user
+        ///     cancels): then the window stays open, the flow may start again and no guard ends the process.
+        /// </summary>
+        protected override void OnClosing(WindowClosingEventArgs e)
+        {
+            base.OnClosing(e);
+            if (e.Cancel)
+            {
+                _viewModel?.Flow.EndShutdown();
+                return;
+            }
 
             // The window closes now. Closing the window ends the process, but with a UI Automation client attached
             // the UI thread can stall before the Closed event, and the guard that starts there never runs. This
             // guard starts at the request, with a longer time, and it waits while work runs (IsWorkRunning).
-            if (!e.Cancel) _viewModel?.Flow.BeginShutdown();
-            if (!e.Cancel && _closingGuard == null && ClosingGuardFactory != null)
+            _viewModel?.Flow.BeginShutdown();
+            if (_closingGuard == null && ClosingGuardFactory != null)
             {
                 _closingGuard = ClosingGuardFactory(() => IsWorkRunning);
                 _closingGuard.Start();

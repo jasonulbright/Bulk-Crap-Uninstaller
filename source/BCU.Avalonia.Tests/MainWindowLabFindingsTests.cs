@@ -40,6 +40,28 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public Task A_cancelled_close_request_resets_the_shutdown_and_starts_no_guard()
+        {
+            return Run((window, viewModel) =>
+            {
+                window.ClosingGuardFactory = isBusy => new ShutdownGuard(TimeSpan.FromMinutes(5), () => { }, () => { }, isBusy);
+                EventHandler<WindowClosingEventArgs> cancel = (_, e) => e.Cancel = true;
+                window.Closing += cancel;
+
+                window.Close();
+
+                Assert.IsFalse(viewModel.Flow.IsShuttingDown, "the user cancelled the close");
+                Assert.IsNull(window.ClosingGuard);
+
+                window.Closing -= cancel;
+                window.Close();
+
+                Assert.IsTrue(viewModel.Flow.IsShuttingDown);
+                Assert.IsNotNull(window.ClosingGuard);
+            });
+        }
+
+        [TestMethod]
         public Task A_window_without_a_guard_factory_closes_without_a_guard()
         {
             return Run((window, viewModel) =>
