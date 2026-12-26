@@ -147,14 +147,18 @@ namespace BCU.AvaloniaUI.Services
             return new UninstallPlan(applications.Select(x => PlanItem(x, options)).ToList(), options);
         }
 
-        public Task<IReadOnlyList<RunningProcessInfo>> FindRunningProcessesAsync(UninstallPlan plan, CancellationToken cancellationToken)
+        /// <summary>When set, the check for running programs of an uninstall waits for it, as a slow process list does.</summary>
+        public TaskCompletionSource<bool>? ProcessCheckGate { get; set; }
+
+        public async Task<IReadOnlyList<RunningProcessInfo>> FindRunningProcessesAsync(UninstallPlan plan, CancellationToken cancellationToken)
         {
             if (plan == null) throw new ArgumentNullException(nameof(plan));
             ProcessChecks++;
+            if (ProcessCheckGate != null) await ProcessCheckGate.Task.ConfigureAwait(true);
 
             if (ProcessCheckError != null)
-                return Task.FromException<IReadOnlyList<RunningProcessInfo>>(new InvalidOperationException(ProcessCheckError));
-            return Task.FromResult<IReadOnlyList<RunningProcessInfo>>(RunningProcesses.ToList());
+                throw new InvalidOperationException(ProcessCheckError);
+            return RunningProcesses.ToList();
         }
 
         private UninstallPlanItem PlanItem(ApplicationInfo application, UninstallOptions options)

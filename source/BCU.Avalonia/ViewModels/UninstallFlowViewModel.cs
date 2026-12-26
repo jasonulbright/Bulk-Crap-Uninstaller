@@ -480,6 +480,17 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private bool IsProcessWorkRunning => _isCheckingProcesses || _isStoppingProcesses;
 
+        /// <summary>The check for running programs, or the stop of programs, is in progress.</summary>
+        public bool IsProcessWorkInProgress => IsProcessWorkRunning;
+
+        private bool _isShuttingDown;
+
+        /// <summary>
+        ///     The window accepted a request to close. From now on no run and no removal starts, also when a check for
+        ///     running programs that began before the request returns with no program found.
+        /// </summary>
+        public void BeginShutdown() => _isShuttingDown = true;
+
         /// <summary>A real run or a real removal is prepared. A simulation and a preview stop no program.</summary>
         private bool StopAllowedInStep => (_step == FlowStep.Confirm && !_simulate) ||
                                           (_step == FlowStep.Leftovers && !_isLeftoverPreview);
@@ -1066,7 +1077,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
             // The rows that the user confirmed, with the options as they are now
             var plan = new UninstallPlan(_plan.Items, CurrentOptions());
-            if (!await CheckRunningProcessesAsync(plan)) return;
+            if (!await CheckRunningProcessesAsync(plan) || _isShuttingDown) return;
 
             ProcessStopText = string.Empty;
             var cancellation = BeginStep();
@@ -1312,7 +1323,7 @@ namespace BCU.AvaloniaUI.ViewModels
             var scan = _scanResult;
             var selected = CheckedLeftovers();
             if (selected.Count == 0 || !CanRemoveLeftovers || IsProcessWorkRunning) return;
-            if (!await CheckLeftoverProcessesAsync(scan, selected)) return;
+            if (!await CheckLeftoverProcessesAsync(scan, selected) || _isShuttingDown) return;
 
             ProcessStopText = string.Empty;
             var cancellation = BeginStep();

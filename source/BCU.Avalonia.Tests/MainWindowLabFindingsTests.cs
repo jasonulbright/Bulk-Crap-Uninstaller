@@ -130,5 +130,98 @@ namespace BCU.AvaloniaUI.Tests
                 }
             }, CancellationToken.None);
         }
+
+        [TestMethod]
+        public Task A_close_during_the_check_for_running_programs_starts_no_uninstall_when_the_check_returns_empty()
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            return RunWithService(service, (window, viewModel) =>
+            {
+                var guards = 0;
+                window.ClosingGuardFactory = isBusy =>
+                {
+                    guards++;
+                    return new ShutdownGuard(TimeSpan.FromMinutes(5), () => { }, () => { }, isBusy);
+                };
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(FlowStep.Confirm, viewModel.Flow.Step);
+                var start = viewModel.Flow.StartAsync();
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(viewModel.Flow.IsCheckingProcesses, "the check waits at its gate");
+                Assert.AreEqual(1, service.ProcessChecks);
+
+                // The first request does not close the window and closes the flow
+                window.Close();
+                Assert.IsTrue(window.IsVisible, "the window closed during the check");
+                Assert.AreEqual(0, guards);
+                Assert.AreEqual(FlowStep.Closed, viewModel.Flow.Step);
+
+                // The check returns with no program found
+                service.ProcessCheckGate!.SetResult(true);
+                WaitFor(start);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.AreEqual(0, service.Runs.Count, "an uninstall started after the close request");
+                Assert.AreEqual(FlowStep.Closed, viewModel.Flow.Step);
+                Assert.IsFalse(window.IsWorkRunning);
+
+                // The next request closes the window
+                window.Close();
+                Assert.AreEqual(1, guards);
+            });
+        }
+
+        [TestMethod]
+        public Task A_flow_that_got_a_shutdown_starts_no_uninstall_even_when_the_check_returns_in_the_same_step()
+        {
+            var service = new FakeUninstallService { ProcessCheckGate = new TaskCompletionSource<bool>() };
+            return RunWithService(service, (window, viewModel) =>
+            {
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                Dispatcher.UIThread.RunJobs();
+                var start = viewModel.Flow.StartAsync();
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(viewModel.Flow.IsCheckingProcesses);
+
+                // The step and the version of the plan are the same as when the check began
+                viewModel.Flow.BeginShutdown();
+                service.ProcessCheckGate!.SetResult(true);
+                WaitFor(start);
+
+                Assert.AreEqual(0, service.Runs.Count);
+                Assert.AreEqual(FlowStep.Confirm, viewModel.Flow.Step);
+            });
+        }
+
+        [TestMethod]
+        public Task A_close_during_a_running_uninstall_still_only_asks_it_to_stop()
+        {
+            var service = new FakeUninstallService { RunGate = new TaskCompletionSource<bool>() };
+            return RunWithService(service, (window, viewModel) =>
+            {
+                var guards = 0;
+                window.ClosingGuardFactory = isBusy =>
+                {
+                    guards++;
+                    return new ShutdownGuard(TimeSpan.FromMinutes(5), () => { }, () => { }, isBusy);
+                };
+                viewModel.VisibleRows.Single(x => x.Name == "Git").IsChecked = true;
+                viewModel.UninstallCommand.Execute(null);
+                var run = viewModel.Flow.StartAsync();
+                Dispatcher.UIThread.RunJobs();
+                Assert.AreEqual(FlowStep.Running, viewModel.Flow.Step);
+
+                window.Close();
+                WaitFor(run);
+
+                Assert.IsTrue(window.IsVisible);
+                Assert.AreEqual(0, guards);
+                Assert.AreEqual(Strings.Results_Cancelled, viewModel.Flow.Message);
+                Assert.AreEqual(1, service.Runs.Count);
+            });
+        }
     }
 }
