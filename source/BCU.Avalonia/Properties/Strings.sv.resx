@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Programinformation</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Alternativen ändrades medan programmen kontrollerades. Inget startades. Kontrollera alternativen och starta igen.</value>
+  </data>
 </root>

@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Az alkalmazás adatai</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>A beállítások megváltoztak a programok ellenőrzése közben. Semmi sem indult el. Ellenőrizze a beállításokat, és indítsa újra.</value>
+  </data>
 </root>

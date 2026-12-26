@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Podrobnosti aplikacije</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Možnosti so se spremenile med preverjanjem programov. Nič se ni začelo. Preverite možnosti in začnite znova.</value>
+  </data>
 </root>

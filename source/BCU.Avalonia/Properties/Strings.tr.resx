@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Uygulama ayrıntıları</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Programlar denetlenirken seçenekler değişti. Hiçbir şey başlatılmadı. Seçenekleri denetleyin ve yeniden başlatın.</value>
+  </data>
 </root>

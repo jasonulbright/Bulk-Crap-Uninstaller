@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Szczegóły aplikacji</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Opcje zmieniły się podczas sprawdzania programów. Nic nie zostało uruchomione. Sprawdź opcje i uruchom ponownie.</value>
+  </data>
 </root>

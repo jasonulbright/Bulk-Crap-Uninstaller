@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>应用程序详细信息</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>在检查程序期间选项发生了变化。未启动任何操作。请检查选项后重新开始。</value>
+  </data>
 </root>

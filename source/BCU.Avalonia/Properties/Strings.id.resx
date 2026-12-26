@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Detail aplikasi</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Opsi berubah saat program diperiksa. Tidak ada yang dimulai. Periksa opsi lalu mulai lagi.</value>
+  </data>
 </root>

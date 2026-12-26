@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>應用程式詳細資料</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>檢查程式期間選項已變更。未啟動任何動作。請檢查選項後重新開始。</value>
+  </data>
 </root>

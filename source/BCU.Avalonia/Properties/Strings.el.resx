@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Λεπτομέρειες εφαρμογής</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Οι επιλογές άλλαξαν κατά τον έλεγχο των προγραμμάτων. Δεν ξεκίνησε τίποτα. Ελέγξτε τις επιλογές και ξεκινήστε ξανά.</value>
+  </data>
 </root>

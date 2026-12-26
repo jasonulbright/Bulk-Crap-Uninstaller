@@ -899,7 +899,8 @@
               <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadRightMD}">
                 <StackPanel Spacing="{StaticResource SpaceSM}" IsVisible="{Binding IsConfirm}">
                   <TextBlock Text="{x:Static p:Strings.Confirm_Intro}" TextWrapping="Wrap" />
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}"
+                        IsEnabled="{Binding CanEditOptions}">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{x:Static p:Strings.Confirm_QuietChoice}" TextWrapping="Wrap" />
                       <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Confirm_QuietHint}" TextWrapping="Wrap" />
@@ -908,7 +909,8 @@
                                   IsChecked="{Binding PreferQuiet, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Confirm_QuietChoice}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}"
+                        IsEnabled="{Binding CanEditOptions}">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{x:Static p:Strings.Confirm_Simulate}" TextWrapping="Wrap" />
                       <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Confirm_SimulateHint}" TextWrapping="Wrap" />
@@ -943,7 +945,8 @@
                   <Expander Name="OptionsExpander" Header="{x:Static p:Strings.Options_Header}" HorizontalAlignment="Stretch"
                             AutomationProperties.Name="{x:Static p:Strings.Options_Header}">
                     <ScrollViewer MaxHeight="{StaticResource OptionsMaxHeight}" VerticalScrollBarVisibility="Auto">
-                      <StackPanel Spacing="{StaticResource SpaceMD}" Margin="{StaticResource PadRightMD}">
+                      <StackPanel Spacing="{StaticResource SpaceMD}" Margin="{StaticResource PadRightMD}"
+                                  IsEnabled="{Binding CanEditOptions}">
                         <CheckBox Name="RestorePointCheck" IsChecked="{Binding CreateRestorePoint, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Options_RestorePoint}">
                           <StackPanel>

@@ -5459,5 +5459,14 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Details_ScrollName", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The options changed while the programs were checked. Nothing was started. Check the options and start again..
+        /// </summary>
+        public static string Confirm_OptionsChanged {
+            get {
+                return ResourceManager.GetString("Confirm_OptionsChanged", resourceCulture);
+            }
+        }
     }
 }

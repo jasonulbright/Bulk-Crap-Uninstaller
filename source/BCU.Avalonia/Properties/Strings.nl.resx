@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Details van de toepassing</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>De opties zijn gewijzigd tijdens de controle van de programma's. Er is niets gestart. Controleer de opties en start opnieuw.</value>
+  </data>
 </root>

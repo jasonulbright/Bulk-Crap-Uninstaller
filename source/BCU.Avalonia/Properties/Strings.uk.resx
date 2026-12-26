@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Відомості про програму</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Параметри змінилися під час перевірки програм. Нічого не запущено. Перевірте параметри й запустіть знову.</value>
+  </data>
 </root>

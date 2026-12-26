@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Chi tiết ứng dụng</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>Các tùy chọn đã thay đổi trong lúc kiểm tra chương trình. Chưa có gì được bắt đầu. Hãy kiểm tra các tùy chọn và bắt đầu lại.</value>
+  </data>
 </root>

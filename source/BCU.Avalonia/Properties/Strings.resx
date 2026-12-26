@@ -1917,4 +1917,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>Application details</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>The options changed while the programs were checked. Nothing was started. Check the options and start again.</value>
+  </data>
 </root>

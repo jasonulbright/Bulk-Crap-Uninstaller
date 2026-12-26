@@ -1923,4 +1923,7 @@
   <data name="Details_ScrollName" xml:space="preserve">
     <value>アプリケーションの詳細</value>
   </data>
+  <data name="Confirm_OptionsChanged" xml:space="preserve">
+    <value>プログラムの確認中にオプションが変更されました。何も開始していません。オプションを確認して、もう一度開始してください。</value>
+  </data>
 </root>

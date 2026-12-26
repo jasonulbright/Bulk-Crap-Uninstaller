@@ -444,6 +444,20 @@ namespace BCU.AvaloniaUI.ViewModels
             };
         }
 
+        /// <summary>True while the options can be changed. The check for running programs and the stop of programs fix them.</summary>
+        public bool CanEditOptions => !IsProcessWorkRunning;
+
+        internal static bool SameOptions(UninstallOptions a, UninstallOptions b)
+        {
+            return a.PreferQuiet == b.PreferQuiet
+                   && a.Simulate == b.Simulate
+                   && a.CreateRestorePoint == b.CreateRestorePoint
+                   && a.StoreScope == b.StoreScope
+                   && a.StoreDeprovision == b.StoreDeprovision
+                   && a.PreCommands.SequenceEqual(b.PreCommands, StringComparer.Ordinal)
+                   && a.PostCommands.SequenceEqual(b.PostCommands, StringComparer.Ordinal);
+        }
+
         internal static IReadOnlyList<string> CommandLines(string text)
         {
             return (text ?? string.Empty).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
@@ -462,6 +476,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 if (!SetProperty(ref _isCheckingProcesses, value)) return;
                 _startCommand.RaiseCanExecuteChanged();
                 _removeLeftoversCommand.RaiseCanExecuteChanged();
+                OnPropertyChanged(nameof(CanEditOptions));
+                OnPropertyChanged(nameof(IsProcessWorkInProgress));
             }
         }
 
@@ -576,6 +592,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private void RaiseStopState()
         {
+            OnPropertyChanged(nameof(CanEditOptions));
             OnPropertyChanged(nameof(CanOfferStop));
             OnPropertyChanged(nameof(ShowsStopOffer));
             OnPropertyChanged(nameof(StopConfirmText));
@@ -1104,8 +1121,25 @@ namespace BCU.AvaloniaUI.ViewModels
 
             // The rows that the user confirmed, with the options as they are now
             var plan = new UninstallPlan(_plan.Items, CurrentOptions());
-            if (!await CheckRunningProcessesAsync(plan) || _isShuttingDown) return;
+            var version = _planVersion;
+            var applications = _applications;
+            if (!await CheckRunningProcessesAsync(plan) || _isShuttingDown)
+            {
+                // A choice that builds the list again (the quiet uninstallers, the scope of Store apps) ended the check
+                if (!_isShuttingDown && _step == FlowStep.Confirm && version != _planVersion && ReferenceEquals(applications, _applications))
+                    Message = Strings.Confirm_OptionsChanged;
+                return;
+            }
 
+            // The window shows the options as they are now. A run with other options than the window shows would
+            // be a surprise, so a change during the check ends the start and the user starts again.
+            if (_step != FlowStep.Confirm || !SameOptions(plan.Options, CurrentOptions()))
+            {
+                if (_step == FlowStep.Confirm) Message = Strings.Confirm_OptionsChanged;
+                return;
+            }
+
+            Message = string.Empty;
             ProcessStopText = string.Empty;
             var cancellation = BeginStep();
             IsSimulatedRun = plan.Options.Simulate;
