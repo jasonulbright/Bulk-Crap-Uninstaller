@@ -537,10 +537,18 @@ namespace BCU_console
             ["date"] = "InstallDate"
         };
 
+        /// <summary>
+        ///     The applications as the list command writes them in JSON and with --fields. IsProtected is the answer
+        ///     of <see cref="UninstallTargets.IsProtected" />, so that the list names the entries that the uninstall
+        ///     command does not run without --include-protected.
+        /// </summary>
+        public static List<object> Model(IEnumerable<ApplicationUninstallerEntry> entries) =>
+            ApplicationEntrySerializer.ToJsonModel(entries, UninstallTargets.IsProtected).ToList();
+
         /// <summary>The fields of the JSON model, which is also the list of valid field names.</summary>
         public static IReadOnlyList<string> AllFields()
         {
-            var model = ApplicationEntrySerializer.ToJsonModel(new[] { new ApplicationUninstallerEntry() });
+            var model = Model(new[] { new ApplicationUninstallerEntry() });
             return JsonSerializer.SerializeToElement(model)[0].EnumerateObject().Select(x => x.Name).ToList();
         }
 
@@ -576,7 +584,7 @@ namespace BCU_console
         public static List<Dictionary<string, JsonElement>> Project(IEnumerable<ApplicationUninstallerEntry> entries,
             IReadOnlyList<string> fields)
         {
-            var rows = JsonSerializer.SerializeToElement(ApplicationEntrySerializer.ToJsonModel(entries));
+            var rows = JsonSerializer.SerializeToElement(Model(entries));
             var result = new List<Dictionary<string, JsonElement>>();
             foreach (var row in rows.EnumerateArray())
             {

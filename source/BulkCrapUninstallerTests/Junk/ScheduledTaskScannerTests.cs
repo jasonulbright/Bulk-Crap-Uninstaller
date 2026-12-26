@@ -626,5 +626,45 @@ namespace BulkCrapUninstallerTests.Junk
             JunkManager.MarkTargetsAsNotInstalled([scanner], false);
             Assert.IsFalse(scanner.TargetsAreNotInstalled);
         }
+
+        [TestMethod]
+        public void MarkTargetsAsNotInstalled_SetsEveryScannerThatAsksWhetherTheTargetIsInstalled()
+        {
+            var target = App(AppDir);
+            var scanners = new List<UninstallTools.Junk.Finders.JunkCreatorBase>
+            {
+                new ScheduledTaskScanner(), new UninstallTools.Junk.Finders.Drive.SpecificUninstallerKindScanner(),
+                new UninstallTools.Junk.Finders.Drive.InstallLocationScanner()
+            };
+
+            JunkManager.MarkTargetsAsNotInstalled(scanners, true, [target]);
+            Assert.IsTrue(scanners.All(x => x.TargetsAreNotInstalled && x.TargetsOfScan.Single() == target));
+
+            JunkManager.MarkTargetsAsNotInstalled(scanners, false, [target]);
+            Assert.IsTrue(scanners.All(x => !x.TargetsAreNotInstalled && x.TargetsOfScan == null));
+        }
+
+        [TestMethod]
+        public void TargetsAreNotInstalled_ProgramInTheFolderOfAnotherTargetOfTheScan_IsOffered()
+        {
+            // Both applications are uninstalled in the same run. The other one is still installed only in a dry run
+            var other = App(OtherDir, "BcuTestSchedOther");
+            var task = Task(@"\BcuTestVendor\Both", Exec(AppExe, null, OtherDir));
+            ScheduledTaskScanner Scanner(params ApplicationUninstallerEntry[] targetsOfScan)
+            {
+                var scanner = new ScheduledTaskScanner
+                {
+                    Scheduler = new FakeScheduler(), IsStillPresent = _ => true, ScanningUser = ScanningUser,
+                    TargetsAreNotInstalled = true, TargetsOfScan = targetsOfScan
+                };
+                scanner.Setup([other]);
+                return scanner;
+            }
+            var target = App(AppDir);
+
+            Assert.AreEqual(1, Scanner(target, other).FindMatches(target, [task]).Count());
+            // An application that is not a target of the scan is still asked, and it is installed
+            Assert.AreEqual(0, Scanner(target).FindMatches(target, [task]).Count());
+        }
     }
 }

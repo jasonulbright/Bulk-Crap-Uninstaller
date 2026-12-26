@@ -38,13 +38,6 @@ namespace UninstallTools.Junk.Finders.Misc
         /// <summary>The user whose folders the per-user variables of a command name. The user of this process if null.</summary>
         internal TaskUserIdentity ScanningUser { get; set; }
 
-        /// <summary>
-        /// The caller states that no target is installed, so a target is not asked whether it is still present.
-        /// A target that is made from a name and a folder has no registry key, and would count as installed.
-        /// The other applications are still asked.
-        /// </summary>
-        internal bool TargetsAreNotInstalled { get; set; }
-
         public override string CategoryName => Localisation.Junk_Startup_GroupName;
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
@@ -62,7 +55,7 @@ namespace UninstallTools.Junk.Finders.Misc
                 return [];
 
             // The Startup scanner offers the tasks that are attached to the application as startup entries
-            var attached = target.StartupEntries?.OfType<TaskEntry>().Select(x => x.TaskPath)
+            var attached = target.StartupEntries?.OfType<ITaskStartupEntry>().Select(x => x.TaskPath)
                 .Where(x => !string.IsNullOrEmpty(x)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             return FindMatches(target, _tasks.Value.Where(x => attached == null || !attached.Contains(x.Path)));
@@ -112,7 +105,9 @@ namespace UninstallTools.Junk.Finders.Misc
             bool IsInsideOtherApplication(string path) =>
                 path != null && others.Any(x =>
                     (PathTools.IsPathInsideInstallLocation(x.InstallLocation, path) || PathTools.IsPathInsideInstallLocation(x.UninstallerLocation, path))
-                    && (installedOthers.TryGetValue(x, out var installed) ? installed : installedOthers[x] = IsStillPresent(x)));
+                    && (installedOthers.TryGetValue(x, out var installed)
+                        ? installed
+                        : installedOthers[x] = !IsTargetStatedAsNotInstalled(x) && IsStillPresent(x)));
 
             foreach (var task in tasks)
             {

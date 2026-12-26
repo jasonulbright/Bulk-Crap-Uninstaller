@@ -1152,6 +1152,165 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(JunkStatus.Protected, report[0].Status);
         }
 
+        // Applications whose names start with a generic word
+        private static readonly ApplicationUninstallerEntry[] GenericStartApps =
+        {
+            Installed("App Resolver", "Microsoft Corporation"), Installed("Apps Hub", "Contoso"),
+            Installed("Program Shelf", "Contoso"), Installed("Data Lifeguard", "Contoso"),
+            Installed("Update Notifier", "Contoso"), Installed("Uninstall Wizard 3", "Contoso")
+        };
+
+        [TestMethod]
+        [DataRow("app")]
+        [DataRow("App")]
+        [DataRow("apps")]
+        [DataRow("program")]
+        [DataRow("data")]
+        [DataRow("Update")]
+        [DataRow("app-2023.5.8")]
+        [DataRow("app_1.0")]
+        [DataRow("--uninstall")]
+        public void GenericWord_IsNotTheNameOfAnInstalledApplicationThatStartsWithIt(string word)
+        {
+            // Reproduction: "app" could be the installed application "App Resolver", its publisher or its folder
+            Assert.IsTrue(InstalledGuard.IsGenericWord(word), word);
+            Assert.IsNull(new InstalledIndex(GenericStartApps).FindOwner(word), word);
+            foreach (var app in GenericStartApps)
+                Assert.IsFalse(InstalledGuard.NameLooksLike(word, app.DisplayName), word + " / " + app.DisplayName);
+        }
+
+        [TestMethod]
+        [DataRow("App Resolver", "App Resolver")]
+        [DataRow("AppResolver", "App Resolver")]
+        [DataRow("app resolver data", "App Resolver")]
+        [DataRow("Data Lifeguard", "Data Lifeguard")]
+        [DataRow("DataLifeguard", "Data Lifeguard")]
+        [DataRow("Update Notifier", "Update Notifier")]
+        [DataRow("Uninstall Wizard", "Uninstall Wizard 3")]
+        public void NameOfAnInstalledApplicationThatStartsWithAGenericWord_IsStillItsName(string name, string owner)
+        {
+            Assert.IsFalse(InstalledGuard.IsGenericWord(name), name);
+            Assert.IsTrue(InstalledGuard.NameLooksLike(name, owner), name);
+            Assert.AreEqual(owner, new InstalledIndex(GenericStartApps).FindOwner(name)?.DisplayName, name);
+        }
+
+        [TestMethod]
+        public void GenericWord_IsTheNameOfAnInstalledApplicationWithExactlyThatName()
+        {
+            var index = new InstalledIndex(new[] { Installed("App", "Contoso"), Installed("Zq Tool", "Launcher") });
+
+            Assert.IsTrue(InstalledGuard.NameLooksLike("app", "App"));
+            Assert.AreEqual("App", index.FindOwner("app")?.DisplayName);
+            Assert.AreEqual("Zq Tool", index.FindOwner("launcher")?.DisplayName);
+            // The version folder of Squirrel is not the application "App"
+            Assert.IsFalse(InstalledGuard.NameLooksLike("app-2023.5.8", "App"));
+            Assert.IsFalse(InstalledGuard.NameLooksLike("data", "App"));
+        }
+
+        [TestMethod]
+        [DataRow("Launcher_3", "Launcher 3")]
+        [DataRow("Launcher.3", "Launcher 3")]
+        [DataRow("launcher-3", "Launcher 3")]
+        [DataRow("Launcher3", "Launcher 3")]
+        [DataRow("Launcher 3", "Launcher 3")]
+        [DataRow("player-2", "Player 2")]
+        [DataRow("Player_2", "Player 2")]
+        public void GenericWordWithANumber_InAnotherSpelling_IsTheInstalledApplicationWithThatName(string segment, string owner)
+        {
+            var index = new InstalledIndex(new[] { Installed("Launcher 3", "Contoso"), Installed("Player 2", "Contoso") });
+
+            Assert.IsTrue(InstalledGuard.NameLooksLike(segment, owner), segment);
+            Assert.AreEqual(owner, index.FindOwner(segment)?.DisplayName, segment);
+            // The other application, and a name that only starts with the word, are not matched
+            Assert.IsFalse(InstalledGuard.NameLooksLike(segment, owner == "Launcher 3" ? "Player 2" : "Launcher 3"), segment);
+            Assert.IsFalse(InstalledGuard.NameLooksLike("app", "App Resolver"));
+            Assert.IsFalse(InstalledGuard.NameLooksLike("launcher", "Launcher 3"));
+            Assert.IsFalse(InstalledGuard.NameLooksLike("Launcher_4", "Launcher 3"));
+        }
+
+        [TestMethod]
+        public void Run_FolderNamedLikeAnInstalledApplicationWithAGenericName_IsProtected()
+        {
+            UseFixtureRoots("Roaming");
+            try
+            {
+                var items = new[] { "Launcher_3", "player-2", "Launcher.3", "Launcher_4" }
+                    .Select(x => Scored(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, "Roaming", x)), null, null))).ToArray();
+
+                var report = DryRun(items, Installed("Launcher 3", "Contoso"), Installed("Player 2", "Contoso"));
+
+                Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+                Assert.AreEqual(JunkStatus.Protected, report[1].Status);
+                Assert.AreEqual(JunkStatus.Protected, report[2].Status);
+                Assert.AreEqual(JunkStatus.WouldDelete, report[3].Status, report[3].Error);
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        [DataRow("Obsidian")]
+        [DataRow("appdata")]
+        [DataRow("Application Verifier")]
+        [DataRow("app.ico")]
+        [DataRow("1.2.3")]
+        [DataRow("")]
+        [DataRow(null)]
+        public void IsGenericWord_NameOrOtherText_IsNot(string name)
+        {
+            Assert.IsFalse(InstalledGuard.IsGenericWord(name), name);
+        }
+
+        // The uninstall key of a Squirrel application, as the leftover guard reads it
+        private const string SquirrelUninstallKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\zqsomnia";
+        private const string SquirrelFolder = @"C:\Users\zq\AppData\Local\zqsomnia";
+
+        private const string SquirrelUninstallKeyData =
+            "DisplayIcon\n" + SquirrelFolder + "\\app.ico\n" +
+            "DisplayName\nZqsomnia\nDisplayVersion\n2023.5.8\nPublisher\nZq Kong\n" +
+            "InstallLocation\n" + SquirrelFolder + "\\app-2023.5.8\n" +
+            "UninstallString\n\"" + SquirrelFolder + "\\Update.exe\" --uninstall\n" +
+            "QuietUninstallString\n\"" + SquirrelFolder + "\\Update.exe\" --uninstall -s\n";
+
+        [TestMethod]
+        public void DryRun_OwnUninstallKeyOfTheApplication_WouldBeDeleted_WithAppResolverInstalled()
+        {
+            // Reproduction: a dry run of "uninstall /J" reported the uninstall key of the application itself as
+            // Protected, because its DisplayIcon is "app.ico" and "App Resolver" is installed
+            InstalledGuard.KeyData = _ => SquirrelUninstallKeyData;
+            var target = InstalledApp("Zqsomnia", SquirrelFolder, SquirrelUninstallKey);
+            var key = Scored(new RegistryKeyJunk(SquirrelUninstallKey, target, null));
+
+            // The installed applications of a dry run, without the application that is uninstalled
+            var report = DryRun(new[] { key }, GenericStartApps.Concat(VariantApps).ToArray());
+
+            Assert.AreEqual(JunkStatus.WouldDelete, report[0].Status, report[0].Error);
+        }
+
+        [TestMethod]
+        public void DryRun_UninstallKeyThatNamesAnInstalledApplication_IsStillProtected()
+        {
+            // The same key, but a value of it points to a program of an application that stays installed
+            InstalledGuard.KeyData = _ => SquirrelUninstallKeyData + "Helper\nC:\\Tools\\AppResolver\\helper.exe\n";
+            var target = InstalledApp("Zqsomnia", SquirrelFolder, SquirrelUninstallKey);
+            var key = Scored(new RegistryKeyJunk(SquirrelUninstallKey, target, null));
+
+            var report = DryRun(new[] { key }, GenericStartApps);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            StringAssert.Contains(report[0].Error, "App Resolver");
+        }
+
+        [TestMethod]
+        public void DryRun_OwnUninstallKey_WhileTheApplicationCountsAsInstalled_IsProtected()
+        {
+            InstalledGuard.KeyData = _ => SquirrelUninstallKeyData;
+            var target = InstalledApp("Zqsomnia", SquirrelFolder, SquirrelUninstallKey);
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(SquirrelUninstallKey, target, null)) }, target);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+        }
+
         [TestMethod]
         public void Run_ItemFoundForAnInstalledApplication_IsProtected()
         {

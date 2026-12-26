@@ -100,7 +100,12 @@ namespace UninstallTools
         /// <summary>
         ///     The fields written for each application in JSON output. The objects are meant for a JSON serializer.
         /// </summary>
-        public static IEnumerable<object> ToJsonModel(IEnumerable<ApplicationUninstallerEntry> items)
+        /// <param name="isProtected">
+        ///     The value of IsProtected for an application. The value that the scan gave the entry if null. A caller
+        ///     that protects more entries than the scan marks passes its own rule, so that its output states it.
+        /// </param>
+        public static IEnumerable<object> ToJsonModel(IEnumerable<ApplicationUninstallerEntry> items,
+            Func<ApplicationUninstallerEntry, bool> isProtected = null)
         {
             return (items ?? Enumerable.Empty<ApplicationUninstallerEntry>()).Select(x => (object)new
             {
@@ -118,7 +123,7 @@ namespace UninstallTools
                 UninstallerKind = x.UninstallerKind.ToString(),
                 x.UninstallerLocation,
                 Is64Bit = x.Is64Bit.ToString(),
-                x.IsProtected,
+                IsProtected = isProtected?.Invoke(x) ?? x.IsProtected,
                 x.IsRegistered,
                 x.IsOrphaned,
                 x.IsUpdate,

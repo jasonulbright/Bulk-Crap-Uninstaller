@@ -495,7 +495,7 @@ Exit codes:
                 {
                     Count = apps.Count,
                     Applications = fields == null
-                        ? ApplicationEntrySerializer.ToJsonModel(apps)
+                        ? FieldSelection.Model(apps)
                         : FieldSelection.Project(apps, fields).Cast<object>().ToList(),
                     DuplicateGroups = duplicateGroups?.Select(DuplicateGroupModel.From).ToList()
                 }, "list", exitCode, _isElevated, registryProblem));
@@ -691,17 +691,7 @@ Exit codes:
             }
 
             var quietOnly = UninstallTargets.IsQuietOnly(args.PreferQuietUninstallers, args.Unattended, Console.IsInputRedirected);
-            report.Matched = apps.Select(a => new MatchedApplication
-            {
-                DisplayName = a.DisplayName,
-                DisplayVersion = a.DisplayVersion,
-                Publisher = a.Publisher,
-                RegistryKeyName = a.RegistryKeyName,
-                UninstallerKind = a.UninstallerKind.ToString(),
-                IsProtected = UninstallTargets.IsProtected(a),
-                IsValid = a.IsValid,
-                Command = UninstallTargets.CommandToRun(a, args.PreferQuietUninstallers, quietOnly)
-            }).ToList();
+            report.Matched = apps.Select(a => UninstallTargets.Describe(a, args.PreferQuietUninstallers, quietOnly)).ToList();
 
             if (selection == ExitCodes.AmbiguousMatch)
             {
@@ -832,7 +822,7 @@ Exit codes:
             }
 
             // The scan sees the complete list of installed applications, so that files of any other application stay protected
-            var remainingJunk = ScanJunk(() => JunkManager.FindJunk(removed, installed, _ => { }).ToList());
+            var remainingJunk = ScanJunk(() => JunkExecutor.FindLeftoversOfUninstall(removed, installed, isDryRun));
             // The applications that were just uninstalled are the only ones whose files may go
             var stillInstalled = installed.Where(x => !removed.Contains(x)).ToList();
             var candidates = JunkExecutor.Scan(remainingJunk, junkLevel, stillInstalled);
