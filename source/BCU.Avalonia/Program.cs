@@ -36,6 +36,8 @@ namespace BCU.AvaloniaUI
         public static int Main(string[] args)
         {
             ReadSwitches(args);
+            // The language comes before the first window: the texts of a window are read when it is built.
+            Services.UiLanguage.ApplySwitch(args);
             var exitCode = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
             // The engine runs a scan on foreground threads and takes no cancellation token. Such a thread keeps

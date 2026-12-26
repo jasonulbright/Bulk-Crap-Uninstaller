@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture id). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.id.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_Issuer, Certificate_IssuerName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_RawData, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Certificate_Verified, Chip_Unverified, Chip_Verified, Column_Name, Column_Version, Confidence_Good, Details_Version, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Integrity_Good, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Cari menurut nama, penerbit, atau versi</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Cari program</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Muat ulang</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Pilih semua</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Batal pilih</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Balik pilihan</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Hapus instalasi</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Hapus instalasi senyap</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Belum tersedia di versi pratinjau ini</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Semua</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Terverifikasi</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Tidak terverifikasi</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Tak terdaftar</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Aplikasi Store</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - data demo</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Perintah</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Filter cepat</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Terverifikasi</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Belum terverif.</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Tak terdaftar</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Aplikasi Store</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Tanpa sertifikat</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Penerbit</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Sertifikat</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Versi</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Terinstal</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Ukuran</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Tidak ada program yang cocok dengan filter</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Pilih</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>Pilih {0}</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Tampilkan di daftar</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Sembunyikan Microsoft</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Aplikasi tak terdaftar</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Komponen sistem</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Item terlindungi</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Tweak</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Aplikasi Store</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Tampilan daftar</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Tampilkan dalam grup</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Tampilan</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Ikuti pengaturan sistem</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Terang</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Gelap</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Latar Mica</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica memerlukan Windows 11. Jika Mica tidak tersedia, jendela memakai latar polos.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Filter dan tampilan</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Pilih program untuk melihat detailnya</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Versi</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Terinstal</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Ukuran</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Uninstaller</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Mode senyap</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Arsitektur</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Permulaan</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Lokasi</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Sumber instalasi</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Perintah hapus instalasi</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Situs web</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Didukung</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Tidak tersedia (hanya interaktif)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>{0} entri permulaan</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Tidak ada</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Hapus yang dipilih</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Hapus instalasi ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Siap</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Memuat daftar program</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>Daftar tidak dapat dimuat: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Siap. Beberapa sumber tidak dapat dibaca: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>File pendukung tidak ada di samping program: {0}. Aplikasi dari sumber yang memakainya tidak ditampilkan. Publikasikan program lagi seperti yang dijelaskan README.md.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Memeriksa sertifikat ({0} dari {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Tidak ada uninstaller yang dipilih</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>{0} uninstaller dipilih, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>Totalnya ada {0} uninstaller, {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Gagal diperiksa</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Tanpa sertifikat</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Gagal diperiksa</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>Hapus instalasi aplikasi yang dipilih. Konfirmasi ditampilkan lebih dahulu.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>Hapus instalasi aplikasi yang dipilih dengan uninstaller senyapnya, jika ada. Konfirmasi ditampilkan lebih dahulu.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Pilih satu aplikasi atau lebih terlebih dahulu</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>Hapus instalasi memerlukan hak administrator. Jalankan program sebagai administrator.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>Hapus instalasi</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Hapus instalasi aplikasi</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>Menghapus instalasi</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Hasil hapus instalasi</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Mencari sisa file</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Sisa file</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Menghapus sisa file</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>Hasil sisa file</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Batal</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Tutup</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Periksa daftar sebelum Anda melanjutkan. Hanya aplikasi dengan status “Akan dijalankan” yang dihapus instalasinya. Aplikasi yang dilewati tidak pernah dijalankan.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Aplikasi yang dipilih</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Pakai uninstaller senyap jika ada</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>Uninstaller senyap tidak menampilkan dialog. Aplikasi tanpa uninstaller senyap menjalankan uninstaller sendiri beserta dialognya.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>{0} akan dijalankan, {1} dilewati</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>Hapus instalasi {0}</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Tidak ada aplikasi yang dipilih yang dapat dihapus instalasinya.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Akan dijalankan</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Senyap</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>Dengan jendela</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Hapus dari Store</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Hapus folder</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>Aplikasi ini adalah komponen sistem, atau Windows atau aplikasi lain memerlukannya, atau installer-nya menandainya sebagai terlindungi.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Program ini berjalan dengannya atau darinya. Penghapusan akan menghentikan program.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>Uninstaller tidak valid. File atau registrasinya tidak ada.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>Aplikasi ini tidak punya uninstaller senyap.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>Aplikasi tidak ada di daftar saat ini. Muat ulang daftar dan pilih lagi.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>Menunggu</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>Menghapus instalasi</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Selesai</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Gagal</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Dilewati</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Terlindungi</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>Tidak valid</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Masih berjalan</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>{0} dari {1} selesai</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>Batalkan hapus instalasi</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Pembatalan diminta. Aplikasi yang menunggu dilewati. Uninstaller yang sedang berjalan tidak dihentikan: proses berakhir saat uninstaller selesai atau saat waktu tunggu habis.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>Hapus instalasi tidak berjalan: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>Uninstaller masih berjalan saat waktu tunggu habis. Uninstaller tidak dihentikan dan masih dapat selesai atau gagal.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Status tiap aplikasi</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Selesai {0}, gagal {1}, dilewati {2}, terlindungi {3}, tidak valid {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Masih berjalan {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>Hapus instalasi dibatalkan.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Item yang tidak dihapus</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Cari sisa file</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Sisa file hanya ditawarkan untuk aplikasi yang hapus instalasinya selesai</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>Item ini tertinggal setelah hapus instalasi. Periksa setiap item sebelum Anda menghapusnya. Item dengan tingkat keyakinan Baik dan Sangat baik sudah dipilih. Item terlindungi tidak pernah dihapus.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Sisa file menurut tingkat keyakinan</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>Tidak ada sisa file yang ditemukan.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Sisa file yang tidak ditawarkan</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>{0} dari {1} item dipilih</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Pilih Baik dan Sangat baik</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Pilih hanya Sangat baik</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>Batal pilih</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>Hapus {0} yang dipilih</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Simpan semua dan tutup</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Terlindungi, tidak pernah dihapus: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Keyakinan terlalu rendah, tidak pernah dihapus</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>Saya sudah memeriksa {0} item yang dipilih dengan tingkat keyakinan di bawah Baik. Hapus juga item itu.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Terlindungi, tidak pernah dihapus</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Mencari sisa file dari aplikasi yang sudah dihapus instalasinya</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>Pencarian sisa file dibatalkan.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>Pencarian sisa file gagal: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>Sisa file tidak ditawarkan karena daftar aplikasi terinstal tidak lengkap. File dari aplikasi yang tidak ada di daftar akan terlihat seperti sisa file. Sumber yang tidak dapat dibaca: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>Menghapus {0} item</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>Penghapusan sisa file gagal: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Sangat baik</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Baik</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Meragukan</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Buruk</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Tidak diketahui</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Dihapus</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Sudah dihapus</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>Tidak dijangkau</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Hasil tiap item sisa file</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Dihapus {0}, gagal {1}, terlindungi {2}, sudah dihapus {3}, tidak dijangkau {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>Penghapusan dibatalkan. Item yang tidak dijangkau masih ada.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>Cadangan item registry yang dihapus: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Mensimulasikan hapus instalasi</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Hasil simulasi</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Pratinjau sisa file</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>Simulasikan {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Simulasi (uji coba)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>Proses hanya diperagakan. Tidak ada uninstaller atau perintah yang dimulai, tidak ada titik pemulihan yang dibuat, dan tidak ada yang dihapus.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Saat ini hanya simulasi yang dapat berjalan. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>{0} program berjalan dari folder aplikasi yang dipilih</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>Pemeriksaan program yang berjalan gagal: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Program yang berjalan dari folder aplikasi yang dipilih</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Tutup program ini lalu mulai lagi, atau konfirmasikan bahwa Anda melanjutkan. Simulasi tidak menghentikan program apa pun.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Lanjutkan saat program ini berjalan</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>Opsi lainnya</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Buat titik pemulihan sistem lebih dahulu</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Jika titik pemulihan tidak dapat dibuat, tidak ada yang dihapus instalasinya.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Periksa program yang berjalan lebih dahulu</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Menampilkan program yang berjalan dari folder aplikasi yang dipilih. Program dihentikan hanya jika Anda memintanya.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Hapus aplikasi Store untuk</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Pengguna ini</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Semua pengguna</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Cegah juga Windows memasang aplikasi untuk pengguna baru</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Hanya untuk aplikasi yang dipasang Windows untuk setiap pengguna baru. Untuk mendapatkan aplikasi kembali, instal dari Store.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Jalankan perintah sebelum dan sesudah hapus instalasi</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Satu perintah per baris. Perintah berjalan dengan hak program ini. Perintah tidak disimpan.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Perintah sebelum hapus instalasi</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Perintah sesudah hapus instalasi</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>proses {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>Pengguna ini tidak memiliki aplikasi. Untuk menghapusnya, pilih penghapusan untuk semua pengguna.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>Aplikasi pengguna lain tidak dapat didaftar, jadi aplikasi tidak dihapus untuk semua pengguna.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Windows atau aplikasi lain memerlukan aplikasi ini, jadi aplikasi tidak dihapus.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Tidak dimulai, karena titik pemulihan tidak dibuat</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Tidak dimulai, karena proses dibatalkan sebelum uninstaller pertama</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Ini adalah simulasi. Tidak ada yang dihapus instalasinya dan tidak ada yang diubah.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>Proses nyata membuat titik pemulihan sistem lebih dahulu.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>Proses nyata menjalankan perintah ini: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>Titik pemulihan sistem dibuat sebelum hapus instalasi.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>Pemulihan Sistem tidak tersedia atau dimatikan di komputer ini, jadi titik pemulihan tidak dibuat.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows tidak membuat titik pemulihan.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>Titik pemulihan tidak dapat diselesaikan: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Perintah dijalankan: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Perintah gagal: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>Perintah sesudah hapus instalasi tidak dijalankan, karena proses dibatalkan atau uninstaller masih berjalan.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: sebelum hapus instalasi {0} aplikasi</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>Program dari perintah tidak ditemukan. Berikan path lengkapnya, atau nama yang ada di folder sistem atau di folder PATH.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>Proses dibatalkan saat perintah berjalan. Perintah tidak dihentikan.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Catatan tentang proses</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>Pemindaian ini mengikuti simulasi. Aplikasi masih terinstal, jadi tidak ada yang dihapus.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Pratinjau setelah simulasi. Aplikasi masih terinstal, jadi item ini hanya ditampilkan dan tidak ada yang dihapus.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Urutkan menurut</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Penerbit</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Ukuran</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Tanggal instalasi</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Header grup ditampilkan saat daftar diurutkan menurut nama</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Peta ukuran</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Menampilkan satu batang untuk tiap aplikasi sebagai ganti daftar, yang terbesar lebih dahulu</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} dari ukuran yang ditampilkan</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>{0} aplikasi memiliki ukuran, total {1}. {2} aplikasi tidak memiliki ukuran dan tidak ditampilkan.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Peta ukuran: aplikasi menurut ukuran, yang terbesar lebih dahulu</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>Tidak ada aplikasi di daftar yang memiliki ukuran</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>Tidak ada aplikasi di daftar yang memiliki ukuran. {0} aplikasi tidak ditampilkan.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows tidak memulai perintah.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Hentikan program ini</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>Hentikan {0} program yang terdaftar? Pekerjaan di dalamnya yang belum disimpan akan hilang.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Hentikan program</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Jangan hentikan</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>Menghentikan program</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>{0} program dihentikan. Tidak ada program yang berjalan dari folder itu lagi.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>{0} program dihentikan. {1} program masih berjalan.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Program yang tidak dihentikan</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (proses {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Ini adalah program yang Anda pakai sekarang.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>Program tidak ada di daftar pemeriksaan terakhir.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>Program ada di folder Windows.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>Klien Steam diperlukan untuk menghapus aplikasi Steam.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>Nomor proses sekarang milik program lain.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>Program tidak berakhir.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>Penghentian dibatalkan.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Dihentikan</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Sudah berakhir</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Tidak dihentikan</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Tutup program ini lalu mulai lagi, biarkan program ini menghentikannya, atau konfirmasikan bahwa Anda melanjutkan. Program yang dihentikan kehilangan pekerjaan yang belum disimpan.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Program yang berjalan dari sisa file yang dipilih</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>{0} program berjalan dari file dan folder yang dipilih</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Mulai ulang sebagai administrator</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>Hapus instalasi yang nyata memerlukan hak administrator. Program dapat ditutup dan dimulai lagi dengan hak ini.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Tutup program dan mulai lagi dengan hak administrator? Tanda centang di daftar tidak disimpan. Windows dapat meminta Anda mengizinkan program dimulai.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Mulai ulang sekarang</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Jangan mulai ulang</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>Program dimulai lagi dengan hak administrator. Jendela ini ditutup.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>Program tidak dimulai lagi: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>Program tidak diizinkan dimulai pada permintaan Windows.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>File program tidak ditemukan.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>Program sudah memiliki hak administrator.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>Aplikasi tidak memiliki folder instalasi.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>Folder instalasi bukan folder di drive lokal, jadi tidak dibuka.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>Folder instalasi tidak ada.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>Pengelola file Windows tidak ditemukan.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>Aplikasi tidak memiliki kunci registry.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>Kunci registry tidak berada di bawah root registry Windows, jadi tidak dibuka.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Folder instalasi {0} dibuka</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Kunci registry {0} dibuka</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: tidak dibuka. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>Tidak ada file dipilih.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Tidak ada aplikasi yang ada di daftar saat ini. Muat ulang daftar dan ekspor lagi.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>{0} aplikasi tidak ada di daftar saat ini dan tidak ditulis.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Data contoh: tidak ada file yang ditulis.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>Tulis {0} aplikasi yang dicentang ke file JSON atau CSV</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>Tulis {0} aplikasi di daftar ke file JSON atau CSV. Centang aplikasi untuk menulis hanya aplikasi itu.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Ekspor gagal: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>{0} aplikasi diekspor ke {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Ekspor daftar aplikasi</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>applications</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>File JSON</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>File CSV (dipisahkan koma)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>Detail {0} disalin</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Detail tidak disalin: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>Clipboard tidak tersedia.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Ekspor</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>Ekspor daftar ke file</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Kunci registry</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Salin detail</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Salin detail aplikasi ini sebagai teks</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Buka folder instalasi</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Tampilkan folder instalasi di File Explorer. Tersedia untuk folder di drive lokal.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Buka kunci registry</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Tampilkan kunci registry hapus instalasi di Registry Editor. Registry Editor memerlukan hak administrator.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, tidak diurutkan. Gunakan untuk mengurutkan daftar menurut kolom ini.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, diurutkan, terendah lebih dahulu. Gunakan untuk membalik urutan.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, diurutkan, tertinggi lebih dahulu. Gunakan untuk membalik urutan.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Sertifikat</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Versi</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Urutan terbalik</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Nama, penerbit, sertifikat, dan versi dimulai dari nilai terendah. Ukuran dan tanggal instalasi dimulai dari nilai tertinggi. Aplikasi tanpa nilai selalu di akhir.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>Program hanya memuat file dari folder, atau program yang tidak pernah dihentikan.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>Waktu mulai program tidak diketahui.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(memuat file dari folder; tidak dihentikan)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(tidak dihentikan oleh program ini)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Ya</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>Tidak</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Terapkan</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Batal</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>Jendela tidak terbuka.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>Aplikasi tidak memiliki alamat web.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>Alamat web bukan alamat http atau https.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>Halaman web {0} dibuka di browser.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Baik</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Tidak valid</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Tak terdaftar</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Tidak valid, tak terdaftar</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Perintah hapus senyap</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Komponen sistem</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Integritas</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Terlindungi</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Kode produk</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Catatan kustom</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Buka halaman web</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Tampilkan halaman web aplikasi di browser. Hanya alamat http atau https yang dibuka.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Filter lanjutan aktif. Sakelar ini tidak berlaku.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Klik ganda pada baris</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>Tindakan klik ganda pada baris. Enter pada baris melakukan hal yang sama.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Tampilkan detail</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Hapus instalasi</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Tidak melakukan apa-apa</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>Tampilan daftar</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Tampilan</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>Tampilan mengatur sakelar “Tampilkan di daftar”. Sebagian tampilan hanya menampilkan satu jenis aplikasi.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>Bawaan</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Hanya aplikasi dasar</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Hanya komponen sistem</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Semua</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Hanya yang mulai otomatis</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Hanya browser web</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Hanya uninstaller tidak valid</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Kustom</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Filter lanjutan</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Opsi daftar</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Kolom...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Filter lanjutan...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Buka Daftar Pencopotan...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Kotak centang</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Bilah perintah</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Panel pengaturan</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Bilah status</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Kolom</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Pilih kolom daftar, urutannya, dan lebarnya. Jendela sempit menyembunyikan kolom dari kanan. Nama, sertifikat, dan ukuran selalu tampil.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Kolom daftar</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>Tampilkan kolom {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Naikkan</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Turunkan</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>Naikkan kolom {0}</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>Turunkan kolom {0}</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Lebar</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Lebar kolom {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Lebar bebas</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>Lebar adalah angka dari {0} sampai {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>Lebar tidak valid. Ketik angka dari {0} sampai {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Kolom bawaan</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Atur kolom, urutan, dan lebar bawaan di dialog ini.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Filter lanjutan</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>Daftar menampilkan aplikasi yang cocok dengan filter sertakan dan tidak cocok dengan filter kecualikan. Filter cocok jika semua kondisinya cocok. Filter menggantikan tampilan dan sakelar “Tampilkan di daftar”.</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Semua properti</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Teks pembanding</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Daftar hapus instalasi</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>UninstallList</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Berisi</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Sama dengan</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Berisi salah satu kata</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Diawali dengan</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Diakhiri dengan</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Cocok dengan ekspresi reguler</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Lebih besar dari</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Lebih kecil dari</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Sertakan</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Kecualikan</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>Tidak ada filter. Tambahkan filter atau buka daftar hapus instalasi.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Kondisi</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Tambah filter</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Tambah kondisi</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Hapus filter</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>Hapus kondisi</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Buka daftar...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Tempatkan filter dari file daftar hapus instalasi (.bcul) di dialog ini.</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Simpan daftar...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Tulis filter dialog ini ke file daftar hapus instalasi (.bcul).</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Jenis</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>Filter sertakan menampilkan aplikasi yang cocok. Filter kecualikan mengeluarkannya dari daftar.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Properti</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Perbandingan</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Nilai</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Bukan</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>Kondisi cocok jika perbandingan tidak cocok</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Hapus filter</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Lepaskan filter lanjutan dari daftar.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Edit filter lanjutan</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Filter lanjutan aktif (filter: {0}). Filter ini menggantikan tampilan dan “Tampilkan di daftar”.</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>Filter lanjutan aktif: {0} filter.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>Filter lanjutan nonaktif.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Buka Daftar Pencopotan</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Simpan daftar pencopotan pemasangan</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>Daftar hapus instalasi {0} dibuka: {1} filter.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>Daftar hapus instalasi {0} tidak memiliki filter.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>Daftar hapus instalasi tidak dibuka: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>Daftar hapus instalasi {0} disimpan.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>Daftar hapus instalasi tidak disimpan: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>Filter lanjutan tidak dapat diuji: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>File lebih besar dari {0} KB. Daftar hapus instalasi lebih kecil.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>Filter lanjutan sedang menguji aplikasi.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Ekspresi reguler memakan waktu terlalu lama dan dianggap tidak cocok. Filter: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Pesan</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Tutup pesan</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>Perintah lainnya</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Properti</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Ubah</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Instal atau konfigurasi</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Hapus instalasi</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Hapus instalasi senyap</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Hapus instalasi manual</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Hapus instalasi lewat jendela</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Hapus instalasi lewat folder</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Hapus instalasi lewat file</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Ekspor skrip batch hapus instalasi</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>Buat skrip PowerShell untuk menghapus aplikasi Store</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Bantuan</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>Tentang</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Dialog perintah</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Baris perintah</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>Aplikasi tidak ada di daftar pemindaian terakhir. Muat ulang daftar.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>Aplikasi ini terlindungi. Program ini tidak mengubahnya.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>Perintah ini memerlukan hak administrator. Jalankan program sebagai administrator.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>Aplikasi tidak memiliki perintah.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>Program tidak dimulai: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>Program berakhir dengan kode keluar {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>Program masih berjalan. Program ini tidak menunggunya.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Data contoh: tidak ada program yang dimulai.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>Program berjalan. Dialog ini menunggu sampai program berakhir.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Berhenti menunggu</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>Aplikasi tidak memiliki perintah ubah.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>Ubah {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Ini menjalankan perintah aplikasi yang mengubah atau memperbaikinya. Program menunggu perintah itu selesai, lalu membaca daftar lagi.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Ubah</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>Aplikasi tidak memiliki kode produk Windows Installer.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>Instal atau konfigurasi {0} dengan MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec membuka penyiapan produk. Di sana Anda dapat mengubah, memperbaiki, atau menghapus produk.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>Hapus instalasi {0} dengan MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec menghapus instalasi produk dan menampilkan jendelanya. Pencarian sisa file tidak berjalan setelahnya.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>Hapus instalasi {0} secara senyap dengan MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec menghapus instalasi produk hanya dengan bilah kemajuan dan tidak mengajukan pertanyaan. Komputer tidak dimulai ulang. Pencarian sisa file tidak berjalan setelahnya.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>Jalankan MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Properti {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Halaman properti</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Ringkasan</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>File uninstaller</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Sertifikat</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Registry</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, ditampilkan</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, tidak ditampilkan</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Properti</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>Membaca properti</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>Halaman ini tidak memiliki nilai.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Salin</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Salin baris halaman ini sebagai teks</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>{0} baris ada di clipboard.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Nilai</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Tidak tersedia</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>Uninstaller tidak memiliki sertifikat.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>Aplikasi tidak memiliki file uninstaller.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Windows Installer menjalankan hapus instalasi. Tidak ada file uninstaller untuk ditampilkan.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>File uninstaller tidak ada.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>Aplikasi tidak memiliki kunci registry.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Diarsipkan</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Ekstensi</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Nama Tampilan</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Memiliki kunci pribadi</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Penerbit</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Nama Penerbit</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Berlaku hingga</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Berlaku dari</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Kunci Pribadi</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Kunci Publik</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Data Mentah</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Nomor seri</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Algoritma Tanda Tangan</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Subjek</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Nama Subjek</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Sidik jari</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Versi sertifikat</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Hapus instalasi lewat jendela</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Pilih jendela aplikasi. Program mencari aplikasi pemilik jendela itu dan menampilkan konfirmasi hapus instalasi. Tidak ada yang dihapus instalasinya sebelum Anda mengonfirmasi di sana.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Jendela terbuka</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, file program {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Cari aplikasi</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Segarkan daftar</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Tidak ada jendela program yang ditemukan.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>Jendela tidak dapat didaftar: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Bantuan</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Topik bantuan</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Perintah</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Menampilkan halaman ini.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Menampilkan properti aplikasi yang dipilih.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Pindah ke wilayah jendela berikutnya atau sebelumnya: pencarian, bilah perintah, filter, daftar, detail.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Membuka menu aplikasi yang dipilih.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Menutup dialog yang menampilkan pilihan atau hasil. Tidak menghentikan hapus instalasi yang berjalan.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Menjalankan uninstaller aplikasi yang dicentang. Konfirmasi mendaftarkannya lebih dahulu. Setelah proses, program dapat mencari sisa file.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Mencari file, folder, dan item registry aplikasi yang dicentang dan mendaftarkannya. Tidak ada uninstaller yang berjalan. Hanya item yang Anda pilih yang dihapus.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Menjalankan perintah aplikasi yang dipilih yang mengubah atau memperbaikinya.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Menjalankan Windows Installer untuk aplikasi yang dipilih: penyiapannya, hapus instalasi, atau hapus instalasi senyap.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Hapus instalasi lewat jendela, folder, atau file</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Mencari aplikasi pemilik sebuah jendela, folder, atau file dan menampilkan konfirmasi hapus instalasi untuknya.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Skrip</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Menulis perintah hapus instalasi aplikasi yang dicentang ke file batch, atau perintah hapus aplikasi Store yang dicentang ke file PowerShell. Program tidak menjalankan kedua file itu.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Menampilkan semua nilai aplikasi yang dipilih, file uninstaller-nya, sertifikatnya, dan kunci registry-nya.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Buka manual</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>Manual dibuka di browser.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>Manual tidak dibuka: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>Manual tidak terinstal bersama program ini.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Tentang</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>Tentang program ini</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versi</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Lisensi</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Pembuat</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) dan kontributor Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Hapus instalasi manual: pencarian</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Hapus instalasi manual</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Hapus instalasi manual (pratinjau)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Mencari file, folder, dan item registry aplikasi</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>Tidak ada uninstaller yang berjalan. Item ini milik aplikasi yang masih terinstal. Periksa setiap item sebelum Anda menghapusnya.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Pratinjau. Penghapusan memerlukan hak administrator, jadi item ini hanya ditampilkan dan tidak ada yang dihapus.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: aplikasi terlindungi dan tidak dicari.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: aplikasi tidak ada di daftar pemindaian terakhir.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Mencari aplikasi</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Pencarian aplikasi gagal: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>Tidak ada aplikasi yang ditemukan.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Aplikasi ditemukan: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: path tidak ada.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: drive atau folder sistem tidak dicari.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: tidak ada aplikasi yang ditemukan.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Pilih folder aplikasi</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Pilih file aplikasi</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Semua file</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Tidak ada aplikasi yang dipilih yang memiliki perintah hapus instalasi.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Tidak ada aplikasi yang dipilih yang merupakan aplikasi Store dengan nama paket.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Aplikasi tanpa perintah di skrip: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>Skrip dengan {0} perintah ada di {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Ekspor skrip batch hapus instalasi</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>Buat skrip PowerShell untuk menghapus aplikasi</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>uninstall</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>remove-store-apps</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>File batch</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>Skrip PowerShell</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>Item ini milik aplikasi yang Anda pilih. Pada awalnya tidak ada item yang dipilih. Pilih setiap item yang ingin Anda hapus. Item terlindungi tidak pernah dihapus.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Hentikan pencarian</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Hentikan pencarian aplikasi. Tombol: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Pencarian aplikasi dihentikan. Tidak ada yang ditemukan dan tidak ada yang diubah.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Masih terinstal: {0}. Saya ingin menghapus item yang dipilih.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>Skrip batch akan berisi perintah hapus instalasi {0} aplikasi. Program ini menulis file dan tidak menjalankannya.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>Skrip PowerShell akan berisi perintah hapus {0} aplikasi Store. Program ini menulis file dan tidak menjalankannya.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Simpan skrip batch hapus instalasi dengan {0} perintah (program ini tidak menjalankannya)</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Simpan skrip PowerShell hapus aplikasi dengan {0} perintah (program ini tidak menjalankannya)</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>Sebuah perintah memiliki karakter yang tidak ada di code page {0} dari command prompt. Skrip tidak ditulis.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>Tidak ada file yang dipilih. Tidak ada skrip yang ditulis.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>Pencarian aplikasi berakhir saat tugas lain terbuka. Hasilnya tidak dipakai. Mulai pencarian lagi.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>aplikasi tanpa nama</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Membaca ulang daftar aplikasi.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Menandai semua aplikasi yang ditampilkan daftar. Di kotak teks, memilih teks.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Tidak menandai aplikasi apa pun. Tidak melakukan apa-apa saat kotak teks memiliki fokus.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Menandai aplikasi yang tidak bertanda dan melepas tanda dari yang lain. Tidak melakukan apa-apa saat kotak teks memiliki fokus.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>Pada baris daftar: tindakan klik ganda, seperti yang ditentukan pengaturan “Klik ganda pada baris”.</value>
+  </data>
+</root>

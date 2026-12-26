@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture hu). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.hu.resx:
+    About_Version, Certificate_Archived, Certificate_Extensions, Certificate_FriendlyName, Certificate_Issuer, Certificate_IssuerName, Certificate_PrivateKey, Certificate_PublicKey, Certificate_RawData, Certificate_SerialNumber, Certificate_SignatureAlgorithm, Certificate_Subject, Certificate_SubjectName, Certificate_Thumbprint, Column_Name, Column_Version, Confidence_Unknown, Details_Version, Dialog_Cancel, Filter_NameLabel, Filter_OpenTitle, Filter_SaveTitle, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Sort_Version, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default, View_OptionsOpenList
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Keresés név, kiadó vagy verzió szerint</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Programok keresése</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Újratöltés</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Mind kijelölése</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Kijelölés törlése</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Kijelölés megfordítása</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Csendes eltávolítás</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Ebben az előzetes verzióban még nem érhető el</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Mind</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Ellenőrzött</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Ellenőrizetlen</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Regisztrálatlan</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Store-appok</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - bemutató adatok</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Parancsok</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Gyorsszűrők</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Ellenőrzött</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Ellenőrizetlen</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Regisztrálatlan</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Store-alkalm.</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Nincs tanúsítv.</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Kiadó</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Tanúsítvány</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Verzió</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Telepítve</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Méret</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Programok</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Egy program sem felel meg a szűrőknek</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Kijelölés</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>{0} kijelölése</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Megjelenítés a listában</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Microsoft elrejtése</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Regisztrálatlanok</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Rendszerösszetevők</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Védett elemek</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Finomhangolások</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Store-alkalmazások</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Lista nézet</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Csoportos nézet</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Megjelenés</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Téma</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Rendszerbeállítás</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Világos</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Sötét</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Mica háttér</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>A Mica Windows 11 rendszert igényel. Ha a Mica nem érhető el, az ablak egyszínű hátteret használ.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Szűrők és nézet</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Részletek</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>A részletek megtekintéséhez válasszon ki egy programot</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Verzió</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Telepítve</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Méret</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Eltávolító</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Csendes mód</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Architektúra</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Indítás</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Hely</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Telepítési forrás</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Eltávolítási parancs</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Webhely</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Támogatott</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Nem érhető el (csak interaktív)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>{0} indítási bejegyzés</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Nincs</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Kijelöltek eltávolítása</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Eltávolítás ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Kész</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>A programok listájának betöltése</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>A lista nem tölthető be: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Kész. Néhány forrás nem olvasható: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Segédfájlok hiányoznak a program mellől: {0}. Az őket használó források alkalmazásai nem jelennek meg a listában. Tegye közzé újra a programot a README.md leírása szerint.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Tanúsítványok ellenőrzése ({0} / {1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Nincs kijelölt eltávolító</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>{0} eltávolító kijelölve, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>{0} eltávolító, összesen {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Nem ellenőrz.</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Nincs tanúsítvány</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Nem ellenőrizhető</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>Eltávolítja a kijelölt alkalmazásokat. Előbb megerősítés jelenik meg.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>Eltávolítja a kijelölt alkalmazásokat a csendes eltávolítójukkal, ha van. Előbb megerősítés jelenik meg.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Először jelöljön ki egy vagy több alkalmazást</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>Az eltávolításhoz rendszergazdai jog kell. Indítsa el a programot rendszergazdaként.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Alkalmazások eltávolítása</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Az eltávolítás eredménye</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Maradványok keresése</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Maradványok</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Maradványok eltávolítása</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>A maradványok eredménye</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Mégse</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Bezárás</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Folytatás előtt ellenőrizze a listát. Csak a „Futni fog” állapotú alkalmazás lesz eltávolítva. A kihagyott alkalmazás soha nem fut.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Kijelölt alkalmazások</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Csendes eltávolítók használata, ha vannak</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>A csendes eltávolító nem mutat párbeszédablakot. A csendes eltávolító nélküli alkalmazás a saját eltávolítóját futtatja, a saját ablakaival.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>{0} fut, {1} kimarad</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>{0} eltávolítása</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Egyik kijelölt alkalmazás sem távolítható el.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Futni fog</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Csendes</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>Ablakkal</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Store-eltávolítás</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Mappa törlése</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>Az alkalmazás rendszerösszetevő, vagy a Windows vagy másik alkalmazás igényli, vagy a telepítője védettnek jelöli.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Ez a program ezen vagy ebből fut. Az eltávolítás leállítaná a programot.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>Az eltávolító érvénytelen. A fájlja vagy a regisztrációja hiányzik.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>Az alkalmazásnak nincs csendes eltávolítója.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>Az alkalmazás nincs a jelenlegi listában. Töltse újra a listát, és jelölje ki újra.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>Várakozik</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Kész</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Sikertelen</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Kihagyva</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Védett</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>Érvénytelen</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Még fut</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>{0} / {1} befejeződött</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>Eltávolítás megszakítása</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Megszakítást kért. A várakozó alkalmazások kimaradnak. A futó eltávolító nem áll le: a futás akkor ér véget, amikor az eltávolító befejeződik, vagy amikor a várakozási idő lejár.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>Az eltávolítás nem futott le: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>Az eltávolító még futott, amikor a várakozás véget ért. Nem lett leállítva, és még befejeződhet vagy hibázhat.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Az egyes alkalmazások állapota</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Kész: {0}, sikertelen: {1}, kihagyva: {2}, védett: {3}, érvénytelen: {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Még fut: {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>Az eltávolítás megszakadt.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Nem törölt elemek</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Maradványok keresése</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Maradványokat csak olyan alkalmazáshoz kínál, amelynek az eltávolítása befejeződött</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>Ezek az elemek az eltávolítás után megmaradtak. Törlés előtt ellenőrizze az elemeket. A Jó és a Nagyon jó megbízhatóságú elemek ki vannak jelölve. A védett elem soha nem törlődik.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Maradványok megbízhatóság szerint</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>Nem található maradvány.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Nem kínált maradványok</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>{0} / {1} elem kijelölve</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Jó és Nagyon jó kijelölése</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Csak a Nagyon jó kijelölése</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>Kijelölés törlése</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>{0} kijelölt törlése</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Mind marad, bezárás</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Védett, soha nem törlődik: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Túl alacsony megbízhatóság, soha nem törlődik</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>Megvizsgáltam a {0} kijelölt elemet, amelynek megbízhatósága Jó alatti. Ezeket is törölje.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Védett, soha nem törlődik</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Az eltávolított alkalmazások maradványainak keresése</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>A maradványok keresése megszakadt.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>A maradványok keresése sikertelen: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>Maradványokat nem kínál, mert a telepített alkalmazások listája hiányos. A listából hiányzó alkalmazás fájljai maradványnak látszanának. Nem olvasható források: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>{0} elem törlése</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>A maradványok eltávolítása sikertelen: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Nagyon jó</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Jó</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Kétséges</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Rossz</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Ismeretlen</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Törölve</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Már eltávolítva</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>Nem érte el</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Az egyes maradványok eredménye</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Törölve: {0}, sikertelen: {1}, védett: {2}, már eltávolítva: {3}, nem érte el: {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>A törlés megszakadt. A nem elért elemek még megvannak.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>A törölt beállításjegyzék-elemek mentése: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Az eltávolítás szimulálása</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>A szimuláció eredménye</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Maradványok előnézete</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>{0} szimulálása</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Szimuláció (próbafuttatás)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>A futás csak színjáték. Nem indul eltávolító vagy parancs, nem készül visszaállítási pont, és semmi nem törlődik.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Most csak szimuláció futhat. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>{0} program fut a kijelölt alkalmazások mappáiból</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>A futó programok ellenőrzése sikertelen: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>A kijelölt alkalmazások mappáiból futó programok</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Zárja be ezeket a programokat, és kezdje újra, vagy erősítse meg a folytatást. A szimuláció nem állít le programot.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Folytatás, miközben ezek a programok futnak</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>További beállítások</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Előbb visszaállítási pont készítése</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Ha a visszaállítási pont nem készíthető el, semmi nem lesz eltávolítva.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Előbb a futó programok ellenőrzése</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Felsorolja a kijelölt alkalmazások mappáiból futó programokat. Programot csak akkor állít le, ha Ön kéri.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Store-alkalmazások eltávolítása:</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Ez a felhasználó</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Minden felhasználó</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Az új felhasználóknak se telepítse a Windows az alkalmazást</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Csak olyan alkalmazáshoz, amelyet a Windows minden új felhasználónak telepít. Az alkalmazás visszaszerzéséhez telepítse a Store-ból.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Parancsok futtatása az eltávolítás előtt és után</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Soronként egy parancs. A parancs e program jogaival fut. A parancsok nem kerülnek mentésre.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Parancsok az eltávolítás előtt</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Parancsok az eltávolítás után</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>{0}. folyamat</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>Ennek a felhasználónak nincs meg az alkalmazás. Az eltávolításhoz válassza az összes felhasználóra vonatkozó eltávolítást.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>A többi felhasználó alkalmazásai nem sorolhatók fel, ezért az alkalmazás nem lesz eltávolítva az összes felhasználótól.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>A Windows vagy másik alkalmazás igényli ezt az alkalmazást, ezért nem lesz eltávolítva.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Nem indult el, mert a visszaállítási pont nem készült el</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Nem indult el, mert a futás az első eltávolító előtt megszakadt</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Ez szimuláció volt. Semmi nem lett eltávolítva, és semmi nem változott.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>A valódi futás előbb rendszer-visszaállítási pontot készít.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>A valódi futás elindítja ezt a parancsot: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>Az eltávolítás előtt rendszer-visszaállítási pont készült.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>A Rendszervisszaállítás nem érhető el, vagy ki van kapcsolva ezen a számítógépen, ezért nem készült visszaállítási pont.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>A Windows nem készítette el a visszaállítási pontot.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>A visszaállítási pont nem fejezhető be: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>A parancs lefutott: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>A parancs sikertelen: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>Az eltávolítás utáni parancsok nem futottak, mert a futás megszakadt, vagy egy eltávolító még fut.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: {0} alkalmazás eltávolítása előtt</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>A parancs programja nem található. Adja meg a teljes elérési útját, vagy olyan nevet, amely rendszermappában vagy a PATH egyik mappájában van.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>A futás megszakadt, miközben a parancs futott. A parancs nem lett leállítva.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Megjegyzések a futásról</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>A keresés szimuláció után fut. Az alkalmazások még telepítve vannak, ezért semmi nem törlődik.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Előnézet szimuláció után. Az alkalmazások még telepítve vannak, ezért ezek az elemek csak megjelennek, és egyik sem törlődik.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Rendezés</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Kiadó</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Méret</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Telepítés dátuma</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>A csoportfejlécek akkor jelennek meg, ha a lista név szerint van rendezve</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Mérettérkép</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>A lista helyett alkalmazásonként egy sávot mutat, a legnagyobbal kezdve</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>A megjelenített méret {0:P1}-a</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>{0} alkalmazásnak van mérete, összesen {1}. {2} alkalmazásnak nincs mérete, ezért nem jelenik meg.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Mérettérkép: az alkalmazások méret szerint, a legnagyobbal kezdve</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>A lista egyik alkalmazásának sincs mérete</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>A lista egyik alkalmazásának sincs mérete. {0} alkalmazás nem jelenik meg.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>A Windows nem indította el a parancsot.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>E programok leállítása</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>Leállítja a felsorolt {0} programot? A bennük lévő nem mentett munka elvész.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Programok leállítása</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Nem állítom le</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>A programok leállítása</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>{0} program le lett állítva. A mappákból már egy program sem fut.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>{0} program le lett állítva. {1} program még fut.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Nem leállított programok</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} ({1}. folyamat): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Ez az a program, amelyet most használ.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>A program nincs az utolsó ellenőrzés listájában.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>A program a Windows mappában van.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>A Steam-alkalmazás eltávolításához a Steam kliens kell.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>A folyamatszám már másik programhoz tartozik.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>A program nem fejeződött be.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>A leállítás megszakadt.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Leállítva</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Előbb véget ért</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Nem állt le</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Zárja be ezeket a programokat, és kezdje újra, vagy engedje, hogy ez a program leállítsa őket, vagy erősítse meg a folytatást. A leállított program elveszti a nem mentett munkát.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>A kijelölt maradványokból futó programok</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>{0} program fut a kijelölt fájlokból és mappákból</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Újraindítás rendszergazdaként</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>A valódi eltávolításhoz rendszergazdai jog kell. A program bezáródhat, és újraindulhat ezekkel a jogokkal.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Bezárja a programot, és újraindítja rendszergazdai joggal? A lista jelölései nem maradnak meg. A Windows engedélyt kérhet az indításhoz.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Újraindítás most</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Nem indítom újra</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>A program újraindult rendszergazdai joggal. Ez az ablak bezáródik.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>A program nem indult újra: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>Az indítást nem engedélyezte a Windows kérdésénél.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>A programfájl nem található.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>A program már rendszergazdai joggal fut.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>Az alkalmazásnak nincs telepítési mappája.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>A telepítési mappa nem helyi meghajtón van, ezért nem nyílik meg.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>A telepítési mappa nem létezik.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>A Windows fájlkezelője nem található.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>Az alkalmazásnak nincs beállításjegyzékkulcsa.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>A beállításjegyzékkulcs nem a Windows beállításjegyzék gyökere alatt van, ezért nem nyílik meg.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Megnyílt a telepítési mappa: {0}</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Megnyílt a beállításjegyzékkulcs: {0}</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: nem nyílt meg. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>Nem adott meg fájlt.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Egyik alkalmazás sincs a jelenlegi listában. Töltse újra a listát, és exportáljon újra.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>{0} alkalmazás nem volt a jelenlegi listában, ezért nem lett kiírva.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Mintaadatok: nem készült fájl.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>A {0} bejelölt alkalmazást JSON- vagy CSV-fájlba írja</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>A lista {0} alkalmazását JSON- vagy CSV-fájlba írja. Jelöljön be alkalmazásokat, hogy csak azok kerüljenek bele.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Az exportálás sikertelen: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>{0} alkalmazás exportálva ide: {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Az alkalmazások listájának exportálása</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>applications</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>JSON-fájl</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>CSV-fájl (vesszővel elválasztott)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>{0} részletei másolva</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>A részletek nem lettek másolva: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>A vágólap nem érhető el.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Exportálás</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>A lista exportálása fájlba</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Beállításjegyzékkulcs</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Részletek másolása</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Szövegként másolja az alkalmazás részleteit</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Mappa megnyitása</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Megmutatja a telepítési mappát a Fájlkezelőben. Helyi meghajtón lévő mappához érhető el.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Kulcs megnyitása</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Megmutatja az eltávolítási beállításjegyzékkulcsot a Beállításszerkesztőben. A Beállításszerkesztőhöz rendszergazdai jog kell.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, nincs rendezve. Használja a lista e oszlop szerinti rendezéséhez.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, rendezve, a legkisebb elöl. Használja a sorrend megfordításához.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, rendezve, a legnagyobb elöl. Használja a sorrend megfordításához.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Tanúsítvány</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Verzió</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Fordított sorrend</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>A név, a kiadó, a tanúsítvány és a verzió a legkisebb értékkel kezdődik. A méret és a telepítés dátuma a legnagyobb értékkel kezdődik. Az érték nélküli alkalmazás mindig az utolsó.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>A program csak egy fájlt töltött be a mappából, vagy olyan program, amelyet soha nem állít le.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>A program indítási ideje nem ismert.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(fájlt töltött be a mappából; nem állítva le)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(ez a program nem állította le)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Igen</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>Nem</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Alkalmaz</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Mégse</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>Az ablak nincs megnyitva.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>Az alkalmazásnak nincs webcíme.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>A webcím nem http- vagy https-cím.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>{0} weblapja megnyílt a böngészőben.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Jó</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Érvénytelen</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Regisztrálatlan</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Érvénytelen, regisztrálatlan</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Csendes eltávolítás parancsa</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Rendszerösszetevő</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Integritás</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Védett</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Termékkód</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Egyéni megjegyzés</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Weblap megnyitása</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Megmutatja az alkalmazás weblapját a böngészőben. Csak http- vagy https-cím nyílik meg.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Speciális szűrő van bekapcsolva. Ezek a kapcsolók nem érvényesek.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Duplakattintás a soron</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>A soron végzett duplakattintás művelete. A soron lenyomott Enter ugyanezt teszi.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Részletek megjelenítése</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Nincs művelet</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>A lista nézete</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Nézet</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>A nézet beállítja a „Megjelenítés a listában” kapcsolóit. Egyes nézetek csak egyféle alkalmazást mutatnak.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>Alapérték</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Csak alap alkalmazások</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Csak rendszerösszetevők</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Minden</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Csak automatikusan induló</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Csak webböngészők</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Csak érvénytelen eltávolítók</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Egyéni</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Speciális szűrő</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Lista beállításai</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Oszlopok...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Speciális szűrő...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Eltávolítási lista megnyitása...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Jelölőnégyzetek</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Parancssáv</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Beállítások panel</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Állapotsor</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Oszlopok</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Válassza ki a lista oszlopait, sorrendjüket és szélességüket. A keskeny ablak jobbról elrejt oszlopokat. A név, a tanúsítvány és a méret mindig látszik.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>A lista oszlopai</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>{0} oszlop megjelenítése</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Feljebb</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Lejjebb</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>{0} oszlop feljebb</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>{0} oszlop lejjebb</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Szélesség</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>{0} oszlop szélessége</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Szabad szélesség</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>A szélesség {0} és {1} közötti szám.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>A szélesség érvénytelen. Írjon be egy {0} és {1} közötti számot.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Alapértelmezett oszlopok</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Beállítja az alapértelmezett oszlopokat, sorrendet és szélességeket.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Speciális szűrő</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>A lista azt az alkalmazást mutatja, amelyre illik egy befoglaló szűrő, és nem illik rá kizáró szűrő. A szűrő akkor illik, ha minden feltétele illik. A szűrők helyettesítik a nézetet és a „Megjelenítés a listában” kapcsolóit.</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Minden tulajdonság</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Összehasonlítandó szöveg</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>{0}. szűrő</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Eltávolítási lista</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>UninstallList</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Tartalmazza</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Egyenlő</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Tartalmaz bármely szót</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Ezzel kezdődik</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Ezzel végződik</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Illik a reguláris kifejezésre</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Nagyobb mint</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Kisebb mint</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Befoglal</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Kizár</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>{0}. szűrő</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>Nincs szűrő. Adjon hozzá szűrőt, vagy nyisson meg egy eltávolítási listát.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Szűrők</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Feltételek</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Szűrő hozzáadása</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Feltétel hozzáadása</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>A szűrő törlése</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>A feltétel törlése</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Lista megnyitása...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Ebbe a párbeszédablakba tölti egy eltávolításilista-fájl (.bcul) szűrőit.</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Lista mentése...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Eltávolításilista-fájlba (.bcul) írja e párbeszédablak szűrőit.</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Fajta</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>A befoglaló szűrő megmutatja az illő alkalmazásokat. A kizáró szűrő kiveszi őket a listából.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Tulajdonság</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>Összehasonlítás</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Érték</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Nem</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>A feltétel akkor illik, ha az összehasonlítás nem illik</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Szűrő törlése</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Leveszi a speciális szűrőt a listáról.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Szerkesztés</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>A speciális szűrő szerkesztése</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Speciális szűrő van bekapcsolva (szűrők: {0}). Helyettesíti a nézetet és a „Megjelenítés a listában” beállítást.</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>A speciális szűrő be van kapcsolva: {0} szűrő.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>A speciális szűrő ki van kapcsolva.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Eltávolítási lista megnyitása</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Eltávolítási lista mentése</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>Az eltávolítási lista megnyílt: {0}, {1} szűrő.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>Az eltávolítási listában nincs szűrő: {0}</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>Az eltávolítási lista nem nyílt meg: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>Az eltávolítási lista mentve: {0}</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>Az eltávolítási lista nem lett mentve: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>A speciális szűrő nem tesztelhető: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>A fájl nagyobb, mint {0} KB. Az eltávolítási lista kisebb.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>A speciális szűrő teszteli az alkalmazásokat.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Egy reguláris kifejezés túl sokáig tartott, és nem illőnek számít. Szűrők: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Üzenet</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Az üzenet bezárása</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>További parancsok</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Tulajdonságok</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Módosítás</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Telepítés vagy beállítás</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Csendes eltávolítás</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Kézi eltávolítás</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Eltávolítás ablak alapján</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Eltávolítás mappa alapján</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Eltávolítás fájl alapján</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Kötegelt eltávolító szkript exportálása</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>PowerShell-szkript létrehozása Store-alkalmazások eltávolításához</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Súgó</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>Névjegy</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Parancs párbeszédablak</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Parancssor</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>Az alkalmazás nincs az utolsó vizsgálat listájában. Töltse újra a listát.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>Az alkalmazás védett. Ez a program nem módosítja.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>A parancshoz rendszergazdai jog kell. Indítsa el a programot rendszergazdaként.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>Az alkalmazásnak nincs parancsa.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>A program nem indult el: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>A program {0} kilépési kóddal fejeződött be.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>A program még fut. Ez a program nem vár rá.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Mintaadatok: nem indult program.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>A program fut. Ez a párbeszédablak a végére vár.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Várakozás vége</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>Az alkalmazásnak nincs módosító parancsa.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>Módosítja: {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Ez elindítja az alkalmazás parancsát, amely módosítja vagy javítja azt. A program megvárja a parancs végét, majd újra beolvassa a listát.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Módosítás</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>Az alkalmazásnak nincs Windows Installer termékkódja.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>Telepíti vagy beállítja MsiExec segítségével: {0}?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>Az MsiExec megnyitja a termék telepítőjét. Ott módosíthatja, javíthatja vagy eltávolíthatja a terméket.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>Eltávolítja MsiExec segítségével: {0}?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>Az MsiExec eltávolítja a terméket, és megjeleníti az ablakait. Utána nem fut a maradványok keresése.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>Csendesen eltávolítja MsiExec segítségével: {0}?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>Az MsiExec csak folyamatjelzővel távolítja el a terméket, és nem tesz fel kérdést. A számítógép nem indul újra. Utána nem fut a maradványok keresése.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>MsiExec indítása</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>{0} tulajdonságai</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>A tulajdonságok oldalai</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Áttekintés</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Eltávolító fájl</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Tanúsítvány</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Beállításjegyzék</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, megjelenítve</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, nincs megjelenítve</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Tulajdonságok</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>A tulajdonságok beolvasása</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>Ezen az oldalon nincs érték.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Másolás</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Szövegként másolja az oldal sorait</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>{0} sor van a vágólapon.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Érték</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Nem érhető el</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>Az eltávolítónak nincs tanúsítványa.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>Az alkalmazásnak nincs eltávolító fájlja.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>A Windows Installer végzi az eltávolítást. Nincs megjeleníthető eltávolító fájl.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>Az eltávolító fájl nem létezik.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>Az alkalmazásnak nincs beállításjegyzékkulcsa.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Archiválva</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Kiterjesztések</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Rövid név</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Van titkos kulcs</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Kiállító</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Kiállító neve</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Érvényes eddig</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Érvényes ettől</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Titkos kulcs</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Nyilvános kulcs</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Nyers adatok</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Sorozatszám</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Aláírási algoritmus</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Tulajdonos</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Tulajdonos neve</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Ujjlenyomat</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Tanúsítvány verziója</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Eltávolítás ablak alapján</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Válassza ki az alkalmazás ablakát. A program megkeresi az alkalmazást, amelyhez az ablak tartozik, és megmutatja az eltávolítás megerősítését. Semmi nem lesz eltávolítva, amíg ott meg nem erősíti.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Megnyitott ablakok</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, programfájl: {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Alkalmazás keresése</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Lista frissítése</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Nem található programablak.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>Az ablakok nem sorolhatók fel: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Súgó</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Súgótémák</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Billentyűzet</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Parancsok</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Megjeleníti ezt az oldalt.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Megjeleníti a kijelölt alkalmazás tulajdonságait.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Az ablak következő vagy előző területére lép: keresés, parancssáv, szűrők, lista, részletek.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Megnyitja a kijelölt alkalmazás menüjét.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Bezár egy választást vagy eredményt mutató párbeszédablakot. Nem állítja le a futó eltávolítást.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Futtatja a bejelölt alkalmazások eltávolítóit. Előbb egy megerősítés felsorolja őket. A futás után a program maradványokat kereshet.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Megkeresi a bejelölt alkalmazások fájljait, mappáit és beállításjegyzék-elemeit, és felsorolja őket. Nem fut eltávolító. Csak a kijelölt elemek törlődnek.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Elindítja a kijelölt alkalmazás parancsát, amely módosítja vagy javítja azt.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Elindítja a Windows Installert a kijelölt alkalmazáshoz: a telepítőjét, az eltávolítást vagy a csendes eltávolítást.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Eltávolítás ablak, mappa vagy fájl alapján</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Megkeresi az alkalmazást, amelyhez egy ablak, mappa vagy fájl tartozik, és megmutatja hozzá az eltávolítás megerősítését.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Szkriptek</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>A bejelölt alkalmazások eltávolító parancsait kötegfájlba, a bejelölt Store-alkalmazások eltávolító parancsait PowerShell-fájlba írja. A program egyik fájlt sem futtatja.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Megmutatja a kijelölt alkalmazás minden értékét, eltávolító fájlját, tanúsítványát és beállításjegyzékkulcsát.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Kézikönyv megnyitása</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>A kézikönyv megnyílik a böngészőben.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>A kézikönyv nem nyílt meg: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>A kézikönyv nincs telepítve ezzel a programmal.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Névjegy</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>A programról</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Verzió</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Futtatókörnyezet</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Licenc</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Szerzők</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) és a Bulk Crap Uninstaller közreműködői</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Kézi eltávolítás: keresés</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Kézi eltávolítás</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Kézi eltávolítás (előnézet)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Az alkalmazások fájljainak, mappáinak és beállításjegyzék-elemeinek keresése</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>Nem fut eltávolító. Ezek az elemek még telepített alkalmazásokhoz tartoznak. Törlés előtt ellenőrizze az elemeket.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Előnézet. A törléshez rendszergazdai jog kell, ezért ezek az elemek csak megjelennek, és egyik sem törlődik.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: az alkalmazás védett, ezért nem keresi.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: az alkalmazás nincs az utolsó vizsgálat listájában.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Az alkalmazás keresése</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Az alkalmazás keresése sikertelen: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>Nem található alkalmazás.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Talált alkalmazások: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: az útvonal nem létezik.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: meghajtóban vagy rendszermappában nem keres.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: nem található alkalmazás.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Válassza ki az alkalmazás mappáját</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Válassza ki az alkalmazás egy fájlját</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Programok</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Minden fájl</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Egyik kijelölt alkalmazásnak sincs eltávolító parancsa.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Egyik kijelölt alkalmazás sem csomagnévvel rendelkező Store-alkalmazás.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>A szkriptből parancs nélkül kimaradt alkalmazások: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>{0} parancsot tartalmazó szkript van itt: {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Kötegelt eltávolító szkript exportálása</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>PowerShell eltávolító szkript létrehozása</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>uninstall</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>remove-store-apps</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Kötegfájl</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>PowerShell-szkript</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>Ezek az elemek az Ön által kijelölt alkalmazásokhoz tartoznak. Az elején egyik elem sincs kijelölve. Jelölje ki az összes törölni kívánt elemet. A védett elem soha nem törlődik.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Keresés leállítása</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Leállítja az alkalmazás keresését. Billentyű: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Az alkalmazás keresése leállt. Nem található semmi, és semmi nem változott.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Még telepítve: {0}. A kijelölt elemeket törölni akarom.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>A kötegelt szkript {0} alkalmazás eltávolító parancsait fogja tartalmazni. Ez a program kiírja a fájlt, de nem futtatja.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>A PowerShell-szkript {0} Store-alkalmazás eltávolító parancsait fogja tartalmazni. Ez a program kiírja a fájlt, de nem futtatja.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Kötegelt eltávolító szkript mentése, {0} paranccsal (ezt a programot nem futtatja)</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>PowerShell eltávolító szkript mentése, {0} paranccsal (ezt a programot nem futtatja)</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>Egy parancs olyan karaktert tartalmaz, amely nincs a parancssor {0} kódlapján. A szkript nem lett kiírva.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>Nem lett fájl kijelölve. Szkript nem lett kiírva.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>Az alkalmazás keresése egy másik feladat megnyitása közben ért véget. Az eredménye nem lett felhasználva. Indítsa újra a keresést.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>név nélküli alkalmazás</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Újra beolvassa az alkalmazások listáját.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Bejelöli a lista összes alkalmazását. Szövegmezőben kijelöli a szöveget.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Egy alkalmazást sem jelöl be. Nem csinál semmit, amíg szövegmező van fókuszban.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Bejelöli a nem jelölt alkalmazásokat, a többiről leveszi a jelölést. Nem csinál semmit, amíg szövegmező van fókuszban.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>A lista egy során: a duplakattintás művelete, ahogy a „Duplakattintás a soron” beállítás megadja.</value>
+  </data>
+</root>

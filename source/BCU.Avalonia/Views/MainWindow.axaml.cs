@@ -46,6 +46,8 @@ namespace BCU.AvaloniaUI.Views
         public MainWindow()
         {
             InitializeComponent();
+            // Arabic and other right to left languages mirror the window. The dialogs are layers of this window.
+            FlowDirection = UiLanguage.FlowDirectionOf(System.Globalization.CultureInfo.CurrentUICulture);
             DataContextChanged += (_, _) => AttachViewModel(DataContext as MainWindowViewModel);
             Closing += OnClosing;
             // Mica when Windows gives it, and the class "mica" on the window while it shows. See Themes/Fluent2.

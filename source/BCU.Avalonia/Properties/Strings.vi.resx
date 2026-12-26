@@ -1,0 +1,1914 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <!--
+    Machine translation (culture vi). No native speaker has reviewed it. Native review is welcome:
+    see the section Languages of source/BCU.Avalonia/README.md for how to send a correction.
+    These keys use the text of the community translation in source/BulkCrapUninstaller/Properties/Localisable.vi.resx:
+    Certificate_IssuerName, Certificate_SignatureAlgorithm, Certificate_SubjectName, Column_Name, Confidence_Unknown, Dialog_Cancel, Filter_NameLabel, Filter_TextLabel, Flow_Cancel, Flow_LeftoverRemovalTitle, Flow_RunningTitle, Outcome_Running, Properties_Error, Properties_Name, Properties_Value, Sort_Name, Status_Ready, Status_Total, Theme_Dark, Theme_Light, View_Default
+  -->
+  <data name="App_Title" xml:space="preserve">
+    <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Search_Watermark" xml:space="preserve">
+    <value>Tìm theo tên, nhà phát hành hoặc phiên bản</value>
+  </data>
+  <data name="Search_AccessibleName" xml:space="preserve">
+    <value>Tìm chương trình</value>
+  </data>
+  <data name="Command_Reload" xml:space="preserve">
+    <value>Tải lại</value>
+  </data>
+  <data name="Command_SelectAll" xml:space="preserve">
+    <value>Chọn tất cả</value>
+  </data>
+  <data name="Command_SelectNone" xml:space="preserve">
+    <value>Bỏ chọn tất cả</value>
+  </data>
+  <data name="Command_InvertSelection" xml:space="preserve">
+    <value>Đảo lựa chọn</value>
+  </data>
+  <data name="Command_Uninstall" xml:space="preserve">
+    <value>Gỡ cài đặt</value>
+  </data>
+  <data name="Command_UninstallQuietly" xml:space="preserve">
+    <value>Gỡ cài đặt yên lặng</value>
+  </data>
+  <data name="Command_NotAvailableTooltip" xml:space="preserve">
+    <value>Chưa có trong bản xem trước này</value>
+  </data>
+  <data name="Chip_All" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="Chip_Verified" xml:space="preserve">
+    <value>Đã xác minh</value>
+  </data>
+  <data name="Chip_Unverified" xml:space="preserve">
+    <value>Chưa xác minh</value>
+  </data>
+  <data name="Chip_Unregistered" xml:space="preserve">
+    <value>Chưa đăng ký</value>
+  </data>
+  <data name="Chip_StoreApps" xml:space="preserve">
+    <value>Ứng dụng Store</value>
+  </data>
+  <data name="App_TitleDemo" xml:space="preserve">
+    <value>{0} - dữ liệu mẫu</value>
+  </data>
+  <data name="CommandBar_AccessibleName" xml:space="preserve">
+    <value>Lệnh</value>
+  </data>
+  <data name="Chips_AccessibleName" xml:space="preserve">
+    <value>Bộ lọc nhanh</value>
+  </data>
+  <data name="Certificate_Verified" xml:space="preserve">
+    <value>Đã xác minh</value>
+  </data>
+  <data name="Certificate_Unverified" xml:space="preserve">
+    <value>Chưa xác minh</value>
+  </data>
+  <data name="Certificate_Unregistered" xml:space="preserve">
+    <value>Chưa đăng ký</value>
+  </data>
+  <data name="Certificate_StoreApp" xml:space="preserve">
+    <value>Ứng dụng Store</value>
+  </data>
+  <data name="Certificate_NoCertificate" xml:space="preserve">
+    <value>Chưa ký số</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Tên</value>
+  </data>
+  <data name="Column_Publisher" xml:space="preserve">
+    <value>Nhà phát hành</value>
+  </data>
+  <data name="Column_Certificate" xml:space="preserve">
+    <value>Chứng chỉ</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Phiên bản</value>
+  </data>
+  <data name="Column_Installed" xml:space="preserve">
+    <value>Đã cài đặt</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Kích thước</value>
+  </data>
+  <data name="List_AccessibleName" xml:space="preserve">
+    <value>Chương trình</value>
+  </data>
+  <data name="List_Empty" xml:space="preserve">
+    <value>Không có chương trình nào khớp với bộ lọc</value>
+  </data>
+  <data name="List_SelectRow" xml:space="preserve">
+    <value>Chọn</value>
+  </data>
+  <data name="List_SelectRowNamed" xml:space="preserve">
+    <value>Chọn {0}</value>
+  </data>
+  <data name="Pane_ShowInList" xml:space="preserve">
+    <value>Hiện trong danh sách</value>
+  </data>
+  <data name="Toggle_HideMicrosoft" xml:space="preserve">
+    <value>Ẩn mục của Microsoft</value>
+  </data>
+  <data name="Toggle_ShowUnregistered" xml:space="preserve">
+    <value>Hiện mục chưa đăng ký</value>
+  </data>
+  <data name="Toggle_ShowSystemComponents" xml:space="preserve">
+    <value>Hiện thành phần hệ thống</value>
+  </data>
+  <data name="Toggle_ShowProtected" xml:space="preserve">
+    <value>Hiện mục được bảo vệ</value>
+  </data>
+  <data name="Toggle_ShowTweaks" xml:space="preserve">
+    <value>Hiện mục tinh chỉnh</value>
+  </data>
+  <data name="Toggle_ShowStoreApps" xml:space="preserve">
+    <value>Hiện ứng dụng Store</value>
+  </data>
+  <data name="Pane_ListView" xml:space="preserve">
+    <value>Dạng xem danh sách</value>
+  </data>
+  <data name="Toggle_ShowGroups" xml:space="preserve">
+    <value>Hiện mục theo nhóm</value>
+  </data>
+  <data name="Pane_Appearance" xml:space="preserve">
+    <value>Giao diện</value>
+  </data>
+  <data name="Appearance_Theme" xml:space="preserve">
+    <value>Chủ đề</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Theo hệ thống</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Sáng</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Tối</value>
+  </data>
+  <data name="Appearance_Mica" xml:space="preserve">
+    <value>Nền Mica</value>
+  </data>
+  <data name="Appearance_MicaTooltip" xml:space="preserve">
+    <value>Mica cần Windows 11. Khi không có Mica, cửa sổ dùng nền đặc.</value>
+  </data>
+  <data name="FilterPane_AccessibleName" xml:space="preserve">
+    <value>Bộ lọc và dạng xem</value>
+  </data>
+  <data name="Details_AccessibleName" xml:space="preserve">
+    <value>Chi tiết</value>
+  </data>
+  <data name="Details_NothingSelected" xml:space="preserve">
+    <value>Chọn một chương trình để xem chi tiết</value>
+  </data>
+  <data name="Details_Version" xml:space="preserve">
+    <value>Phiên bản</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Đã cài đặt</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Kích thước</value>
+  </data>
+  <data name="Details_Uninstaller" xml:space="preserve">
+    <value>Trình gỡ cài đặt</value>
+  </data>
+  <data name="Details_QuietMode" xml:space="preserve">
+    <value>Chế độ yên lặng</value>
+  </data>
+  <data name="Details_Architecture" xml:space="preserve">
+    <value>Kiến trúc</value>
+  </data>
+  <data name="Details_Startup" xml:space="preserve">
+    <value>Khởi động</value>
+  </data>
+  <data name="Details_InstallLocation" xml:space="preserve">
+    <value>Vị trí</value>
+  </data>
+  <data name="Details_InstallSource" xml:space="preserve">
+    <value>Nguồn cài đặt</value>
+  </data>
+  <data name="Details_UninstallCommand" xml:space="preserve">
+    <value>Lệnh gỡ cài đặt</value>
+  </data>
+  <data name="Details_Website" xml:space="preserve">
+    <value>Trang web</value>
+  </data>
+  <data name="Details_QuietSupported" xml:space="preserve">
+    <value>Hỗ trợ</value>
+  </data>
+  <data name="Details_QuietNotAvailable" xml:space="preserve">
+    <value>Không có (chỉ có chế độ tương tác)</value>
+  </data>
+  <data name="Details_StartupCount" xml:space="preserve">
+    <value>{0} mục khởi động</value>
+  </data>
+  <data name="Details_StartupNone" xml:space="preserve">
+    <value>Không có</value>
+  </data>
+  <data name="Details_UninstallSelected" xml:space="preserve">
+    <value>Gỡ cài đặt mục đã chọn</value>
+  </data>
+  <data name="Details_UninstallCount" xml:space="preserve">
+    <value>Gỡ cài đặt ({0})</value>
+  </data>
+  <data name="Value_Empty" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Group_Digits" xml:space="preserve">
+    <value>0–9</value>
+  </data>
+  <data name="Group_Other" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Sẵn sàng</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Đang tải danh sách chương trình</value>
+  </data>
+  <data name="Status_LoadFailed" xml:space="preserve">
+    <value>Không tải được danh sách: {0}</value>
+  </data>
+  <data name="Status_SourcesFailed" xml:space="preserve">
+    <value>Sẵn sàng. Không đọc được một số nguồn: {0}</value>
+  </data>
+  <data name="Status_HelpersMissing" xml:space="preserve">
+    <value>Thiếu các tệp trợ giúp cạnh chương trình: {0}. Ứng dụng của các nguồn dùng các tệp này không có trong danh sách. Hãy phát hành lại chương trình như README.md mô tả.</value>
+  </data>
+  <data name="Status_CheckingCertificates" xml:space="preserve">
+    <value>Đang kiểm tra chứng chỉ ({0}/{1})</value>
+  </data>
+  <data name="Status_NoneSelected" xml:space="preserve">
+    <value>Chưa chọn trình gỡ cài đặt nào</value>
+  </data>
+  <data name="Status_Selected" xml:space="preserve">
+    <value>Đã chọn {0} trình gỡ cài đặt, {1}</value>
+  </data>
+  <data name="Status_Total" xml:space="preserve">
+    <value>Tổng cộng có {0} trình gỡ cài đặt, {1}</value>
+  </data>
+  <data name="Certificate_CheckFailed" xml:space="preserve">
+    <value>Lỗi kiểm tra</value>
+  </data>
+  <data name="Chip_NoCertificate" xml:space="preserve">
+    <value>Không có chứng chỉ</value>
+  </data>
+  <data name="Chip_CheckFailed" xml:space="preserve">
+    <value>Không kiểm tra được</value>
+  </data>
+  <data name="Command_UninstallTooltip" xml:space="preserve">
+    <value>Gỡ cài đặt các ứng dụng đã chọn. Hộp xác nhận hiện trước.</value>
+  </data>
+  <data name="Command_UninstallQuietlyTooltip" xml:space="preserve">
+    <value>Gỡ cài đặt các ứng dụng đã chọn bằng trình gỡ yên lặng, nếu có. Hộp xác nhận hiện trước.</value>
+  </data>
+  <data name="Command_SelectFirstTooltip" xml:space="preserve">
+    <value>Hãy chọn một hoặc nhiều ứng dụng trước</value>
+  </data>
+  <data name="Uninstall_NeedsAdministrator" xml:space="preserve">
+    <value>Gỡ cài đặt cần quyền quản trị viên. Hãy chạy chương trình với quyền quản trị viên.</value>
+  </data>
+  <data name="Flow_AccessibleName" xml:space="preserve">
+    <value>Gỡ cài đặt</value>
+  </data>
+  <data name="Flow_ConfirmTitle" xml:space="preserve">
+    <value>Gỡ cài đặt ứng dụng</value>
+  </data>
+  <data name="Flow_RunningTitle" xml:space="preserve">
+    <value>Đang gỡ cài đặt</value>
+  </data>
+  <data name="Flow_ResultsTitle" xml:space="preserve">
+    <value>Kết quả gỡ cài đặt</value>
+  </data>
+  <data name="Flow_LeftoverScanTitle" xml:space="preserve">
+    <value>Đang tìm tàn dư</value>
+  </data>
+  <data name="Flow_LeftoversTitle" xml:space="preserve">
+    <value>Tàn dư</value>
+  </data>
+  <data name="Flow_LeftoverRemovalTitle" xml:space="preserve">
+    <value>Đang xóa bỏ các tàn dư</value>
+  </data>
+  <data name="Flow_LeftoverResultsTitle" xml:space="preserve">
+    <value>Kết quả xử lý tàn dư</value>
+  </data>
+  <data name="Flow_Cancel" xml:space="preserve">
+    <value>Hủy</value>
+  </data>
+  <data name="Flow_Close" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Confirm_Intro" xml:space="preserve">
+    <value>Hãy kiểm tra danh sách trước khi tiếp tục. Chỉ ứng dụng có trạng thái “Sẽ chạy” mới được gỡ cài đặt. Ứng dụng bị bỏ qua sẽ không chạy.</value>
+  </data>
+  <data name="Confirm_List" xml:space="preserve">
+    <value>Ứng dụng đã chọn</value>
+  </data>
+  <data name="Confirm_QuietChoice" xml:space="preserve">
+    <value>Dùng trình gỡ yên lặng nếu có</value>
+  </data>
+  <data name="Confirm_QuietHint" xml:space="preserve">
+    <value>Trình gỡ yên lặng không hiện hộp thoại. Ứng dụng không có trình gỡ yên lặng sẽ chạy trình gỡ của chính nó, kèm hộp thoại.</value>
+  </data>
+  <data name="Confirm_Summary" xml:space="preserve">
+    <value>{0} sẽ chạy, {1} bị bỏ qua</value>
+  </data>
+  <data name="Confirm_Start" xml:space="preserve">
+    <value>Gỡ cài đặt {0}</value>
+  </data>
+  <data name="Confirm_NothingToRun" xml:space="preserve">
+    <value>Không thể gỡ cài đặt ứng dụng nào đã chọn.</value>
+  </data>
+  <data name="Plan_WillRun" xml:space="preserve">
+    <value>Sẽ chạy</value>
+  </data>
+  <data name="Method_Quiet" xml:space="preserve">
+    <value>Yên lặng</value>
+  </data>
+  <data name="Method_Loud" xml:space="preserve">
+    <value>Có cửa sổ</value>
+  </data>
+  <data name="Method_Winget" xml:space="preserve">
+    <value>winget</value>
+  </data>
+  <data name="Method_Store" xml:space="preserve">
+    <value>Gỡ ứng dụng Store</value>
+  </data>
+  <data name="Method_FolderDelete" xml:space="preserve">
+    <value>Xóa thư mục</value>
+  </data>
+  <data name="Reason_WithState" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Reason_Protected" xml:space="preserve">
+    <value>Ứng dụng là thành phần hệ thống, hoặc Windows hay ứng dụng khác cần nó, hoặc trình cài đặt của nó đánh dấu là được bảo vệ.</value>
+  </data>
+  <data name="Reason_OwnProgram" xml:space="preserve">
+    <value>Chương trình này chạy từ ứng dụng đó. Nếu gỡ bỏ, chương trình sẽ dừng.</value>
+  </data>
+  <data name="Reason_Invalid" xml:space="preserve">
+    <value>Trình gỡ cài đặt không hợp lệ. Thiếu tệp hoặc thông tin đăng ký của nó.</value>
+  </data>
+  <data name="Reason_NoQuietUninstaller" xml:space="preserve">
+    <value>Ứng dụng không có trình gỡ yên lặng.</value>
+  </data>
+  <data name="Reason_NotInList" xml:space="preserve">
+    <value>Ứng dụng không có trong danh sách hiện tại. Hãy tải lại danh sách và chọn lại ứng dụng.</value>
+  </data>
+  <data name="Outcome_Waiting" xml:space="preserve">
+    <value>Đang chờ</value>
+  </data>
+  <data name="Outcome_Running" xml:space="preserve">
+    <value>Đang gỡ cài đặt</value>
+  </data>
+  <data name="Outcome_Completed" xml:space="preserve">
+    <value>Hoàn tất</value>
+  </data>
+  <data name="Outcome_Failed" xml:space="preserve">
+    <value>Thất bại</value>
+  </data>
+  <data name="Outcome_Skipped" xml:space="preserve">
+    <value>Đã bỏ qua</value>
+  </data>
+  <data name="Outcome_Protected" xml:space="preserve">
+    <value>Được bảo vệ</value>
+  </data>
+  <data name="Outcome_Invalid" xml:space="preserve">
+    <value>Không hợp lệ</value>
+  </data>
+  <data name="Outcome_StillRunning" xml:space="preserve">
+    <value>Vẫn đang chạy</value>
+  </data>
+  <data name="Run_Progress" xml:space="preserve">
+    <value>Đã xong {0}/{1}</value>
+  </data>
+  <data name="Run_Cancel" xml:space="preserve">
+    <value>Hủy gỡ cài đặt</value>
+  </data>
+  <data name="Run_CancelRequested" xml:space="preserve">
+    <value>Đã yêu cầu hủy. Các ứng dụng đang chờ sẽ bị bỏ qua. Trình gỡ cài đặt đang chạy không bị dừng: lần chạy kết thúc khi trình gỡ xong hoặc khi hết thời gian chờ.</value>
+  </data>
+  <data name="Run_Failed" xml:space="preserve">
+    <value>Việc gỡ cài đặt không chạy: {0}</value>
+  </data>
+  <data name="Result_StillRunningNote" xml:space="preserve">
+    <value>Trình gỡ cài đặt vẫn đang chạy khi hết thời gian chờ. Nó không bị dừng và vẫn có thể hoàn tất hoặc thất bại.</value>
+  </data>
+  <data name="Results_List" xml:space="preserve">
+    <value>Trạng thái của từng ứng dụng</value>
+  </data>
+  <data name="Results_Summary" xml:space="preserve">
+    <value>Hoàn tất {0}, Thất bại {1}, Bỏ qua {2}, Được bảo vệ {3}, Không hợp lệ {4}</value>
+  </data>
+  <data name="Results_StillRunning" xml:space="preserve">
+    <value>Vẫn đang chạy {0}</value>
+  </data>
+  <data name="Results_Cancelled" xml:space="preserve">
+    <value>Việc gỡ cài đặt đã bị hủy.</value>
+  </data>
+  <data name="Results_FailedItems" xml:space="preserve">
+    <value>Các mục chưa bị xóa</value>
+  </data>
+  <data name="Results_FindLeftovers" xml:space="preserve">
+    <value>Tìm tàn dư</value>
+  </data>
+  <data name="Results_FindLeftoversTooltip" xml:space="preserve">
+    <value>Chỉ ứng dụng đã gỡ cài đặt xong mới có tàn dư để tìm</value>
+  </data>
+  <data name="Leftovers_Intro" xml:space="preserve">
+    <value>Các mục này còn lại sau khi gỡ cài đặt. Hãy kiểm tra từng mục trước khi xóa. Các mục có độ tin cậy Tốt và Rất tốt đã được chọn. Mục được bảo vệ không bao giờ bị xóa.</value>
+  </data>
+  <data name="Leftovers_List" xml:space="preserve">
+    <value>Mục tàn dư theo độ tin cậy</value>
+  </data>
+  <data name="Leftovers_None" xml:space="preserve">
+    <value>Không tìm thấy tàn dư.</value>
+  </data>
+  <data name="Leftovers_Notes" xml:space="preserve">
+    <value>Tàn dư không được đề xuất</value>
+  </data>
+  <data name="Leftovers_GroupTitle" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Leftovers_Selection" xml:space="preserve">
+    <value>Đã chọn {0}/{1} mục</value>
+  </data>
+  <data name="Leftovers_SelectGood" xml:space="preserve">
+    <value>Chọn Tốt và Rất tốt</value>
+  </data>
+  <data name="Leftovers_SelectVeryGood" xml:space="preserve">
+    <value>Chỉ chọn Rất tốt</value>
+  </data>
+  <data name="Leftovers_SelectNone" xml:space="preserve">
+    <value>Bỏ chọn tất cả</value>
+  </data>
+  <data name="Leftovers_Delete" xml:space="preserve">
+    <value>Xóa {0} mục đã chọn</value>
+  </data>
+  <data name="Leftovers_KeepAll" xml:space="preserve">
+    <value>Giữ tất cả và đóng</value>
+  </data>
+  <data name="Leftovers_ProtectedReason" xml:space="preserve">
+    <value>Được bảo vệ, không bao giờ bị xóa: {0}</value>
+  </data>
+  <data name="Leftovers_TooUncertain" xml:space="preserve">
+    <value>Độ tin cậy quá thấp, không bao giờ bị xóa</value>
+  </data>
+  <data name="Leftovers_ConfirmLow" xml:space="preserve">
+    <value>Tôi đã xem {0} mục đã chọn có độ tin cậy dưới mức Tốt. Cũng xóa các mục đó.</value>
+  </data>
+  <data name="Leftovers_ProtectedNoReason" xml:space="preserve">
+    <value>Được bảo vệ, không bao giờ bị xóa</value>
+  </data>
+  <data name="Leftovers_Scanning" xml:space="preserve">
+    <value>Đang tìm tàn dư của các ứng dụng đã gỡ cài đặt</value>
+  </data>
+  <data name="Leftovers_ScanCancelled" xml:space="preserve">
+    <value>Việc tìm tàn dư đã bị hủy.</value>
+  </data>
+  <data name="Leftovers_ScanFailed" xml:space="preserve">
+    <value>Việc tìm tàn dư thất bại: {0}</value>
+  </data>
+  <data name="Leftovers_IncompleteScan" xml:space="preserve">
+    <value>Không đề xuất tàn dư vì danh sách ứng dụng đã cài đặt chưa đầy đủ. Tệp của ứng dụng thiếu trong danh sách sẽ trông như tàn dư. Các nguồn không đọc được: {0}</value>
+  </data>
+  <data name="Leftovers_Removing" xml:space="preserve">
+    <value>Đang xóa {0} mục</value>
+  </data>
+  <data name="Leftovers_RemovalFailed" xml:space="preserve">
+    <value>Việc xóa tàn dư thất bại: {0}</value>
+  </data>
+  <data name="Confidence_VeryGood" xml:space="preserve">
+    <value>Rất tốt</value>
+  </data>
+  <data name="Confidence_Good" xml:space="preserve">
+    <value>Tốt</value>
+  </data>
+  <data name="Confidence_Questionable" xml:space="preserve">
+    <value>Đáng ngờ</value>
+  </data>
+  <data name="Confidence_Bad" xml:space="preserve">
+    <value>Kém</value>
+  </data>
+  <data name="Confidence_Unknown" xml:space="preserve">
+    <value>Không rõ</value>
+  </data>
+  <data name="LeftoverOutcome_Deleted" xml:space="preserve">
+    <value>Đã xóa</value>
+  </data>
+  <data name="LeftoverOutcome_AlreadyRemoved" xml:space="preserve">
+    <value>Đã xóa từ trước</value>
+  </data>
+  <data name="LeftoverOutcome_NotReached" xml:space="preserve">
+    <value>Chưa xử lý</value>
+  </data>
+  <data name="LeftoverResults_List" xml:space="preserve">
+    <value>Kết quả của từng mục tàn dư</value>
+  </data>
+  <data name="LeftoverResults_Summary" xml:space="preserve">
+    <value>Đã xóa {0}, Thất bại {1}, Được bảo vệ {2}, Đã xóa từ trước {3}, Chưa xử lý {4}</value>
+  </data>
+  <data name="LeftoverResults_Cancelled" xml:space="preserve">
+    <value>Việc xóa đã bị hủy. Các mục chưa xử lý vẫn còn.</value>
+  </data>
+  <data name="LeftoverResults_Backup" xml:space="preserve">
+    <value>Bản sao lưu các mục registry đã xóa: {0}</value>
+  </data>
+  <data name="Flow_SimulationRunningTitle" xml:space="preserve">
+    <value>Đang mô phỏng gỡ cài đặt</value>
+  </data>
+  <data name="Flow_SimulationResultsTitle" xml:space="preserve">
+    <value>Kết quả mô phỏng</value>
+  </data>
+  <data name="Flow_LeftoverPreviewTitle" xml:space="preserve">
+    <value>Xem trước tàn dư</value>
+  </data>
+  <data name="Confirm_StartSimulation" xml:space="preserve">
+    <value>Mô phỏng {0}</value>
+  </data>
+  <data name="Confirm_Simulate" xml:space="preserve">
+    <value>Mô phỏng (chạy thử)</value>
+  </data>
+  <data name="Confirm_SimulateHint" xml:space="preserve">
+    <value>Lần chạy chỉ là diễn thử. Không có trình gỡ cài đặt hay lệnh nào khởi động, không tạo điểm khôi phục và không xóa gì.</value>
+  </data>
+  <data name="Confirm_SimulationOnly" xml:space="preserve">
+    <value>Hiện chỉ có thể mô phỏng. {0}</value>
+  </data>
+  <data name="Confirm_ProcessesFound" xml:space="preserve">
+    <value>{0} chương trình đang chạy từ thư mục của các ứng dụng đã chọn</value>
+  </data>
+  <data name="Confirm_ProcessCheckFailed" xml:space="preserve">
+    <value>Việc kiểm tra chương trình đang chạy thất bại: {0}</value>
+  </data>
+  <data name="Confirm_ProcessList" xml:space="preserve">
+    <value>Chương trình đang chạy từ thư mục của các ứng dụng đã chọn</value>
+  </data>
+  <data name="Confirm_ProcessHint" xml:space="preserve">
+    <value>Hãy đóng các chương trình này rồi bắt đầu lại, hoặc xác nhận để tiếp tục. Mô phỏng không dừng chương trình nào.</value>
+  </data>
+  <data name="Confirm_ProcessAcknowledge" xml:space="preserve">
+    <value>Tiếp tục khi các chương trình này đang chạy</value>
+  </data>
+  <data name="Options_Header" xml:space="preserve">
+    <value>Thêm tùy chọn</value>
+  </data>
+  <data name="Options_RestorePoint" xml:space="preserve">
+    <value>Tạo điểm khôi phục hệ thống trước</value>
+  </data>
+  <data name="Options_RestorePointHint" xml:space="preserve">
+    <value>Nếu không tạo được điểm khôi phục, sẽ không gỡ cài đặt gì.</value>
+  </data>
+  <data name="Options_CheckProcesses" xml:space="preserve">
+    <value>Kiểm tra chương trình đang chạy trước</value>
+  </data>
+  <data name="Options_CheckProcessesHint" xml:space="preserve">
+    <value>Liệt kê các chương trình đang chạy từ thư mục của các ứng dụng đã chọn. Chương trình chỉ bị dừng khi bạn yêu cầu.</value>
+  </data>
+  <data name="Options_StoreScope" xml:space="preserve">
+    <value>Gỡ ứng dụng Store cho</value>
+  </data>
+  <data name="Options_StoreCurrentUser" xml:space="preserve">
+    <value>Người dùng này</value>
+  </data>
+  <data name="Options_StoreAllUsers" xml:space="preserve">
+    <value>Mọi người dùng</value>
+  </data>
+  <data name="Options_StoreDeprovision" xml:space="preserve">
+    <value>Cũng ngăn Windows cài ứng dụng cho người dùng mới</value>
+  </data>
+  <data name="Options_StoreDeprovisionHint" xml:space="preserve">
+    <value>Chỉ dùng cho ứng dụng mà Windows cài cho mỗi người dùng mới. Để có lại ứng dụng, hãy cài từ Store.</value>
+  </data>
+  <data name="Options_Commands" xml:space="preserve">
+    <value>Chạy lệnh trước và sau khi gỡ cài đặt</value>
+  </data>
+  <data name="Options_CommandsHint" xml:space="preserve">
+    <value>Mỗi dòng một lệnh. Lệnh chạy với quyền của chương trình này. Các lệnh không được lưu.</value>
+  </data>
+  <data name="Options_PreCommands" xml:space="preserve">
+    <value>Lệnh trước khi gỡ cài đặt</value>
+  </data>
+  <data name="Options_PostCommands" xml:space="preserve">
+    <value>Lệnh sau khi gỡ cài đặt</value>
+  </data>
+  <data name="Process_Id" xml:space="preserve">
+    <value>tiến trình {0}</value>
+  </data>
+  <data name="Reason_StoreNotForThisUser" xml:space="preserve">
+    <value>Người dùng này không có ứng dụng. Để gỡ ứng dụng, hãy chọn gỡ cho mọi người dùng.</value>
+  </data>
+  <data name="Reason_StoreOtherUsersNotListed" xml:space="preserve">
+    <value>Không liệt kê được ứng dụng của người dùng khác, nên ứng dụng không bị gỡ cho mọi người dùng.</value>
+  </data>
+  <data name="Reason_StoreBlocked" xml:space="preserve">
+    <value>Windows hoặc ứng dụng khác cần ứng dụng này, nên không gỡ.</value>
+  </data>
+  <data name="Reason_NoRestorePoint" xml:space="preserve">
+    <value>Chưa bắt đầu vì không tạo được điểm khôi phục</value>
+  </data>
+  <data name="Reason_CancelledBeforeStart" xml:space="preserve">
+    <value>Chưa bắt đầu vì lần chạy bị hủy trước trình gỡ cài đặt đầu tiên</value>
+  </data>
+  <data name="Note_Simulated" xml:space="preserve">
+    <value>Đây là mô phỏng. Không gỡ cài đặt gì và không thay đổi gì.</value>
+  </data>
+  <data name="Note_RestorePointSimulated" xml:space="preserve">
+    <value>Lần chạy thật sẽ tạo điểm khôi phục hệ thống trước.</value>
+  </data>
+  <data name="Note_CommandSimulated" xml:space="preserve">
+    <value>Lần chạy thật sẽ khởi động lệnh này: {0}</value>
+  </data>
+  <data name="Note_RestorePointCreated" xml:space="preserve">
+    <value>Đã tạo điểm khôi phục hệ thống trước khi gỡ cài đặt.</value>
+  </data>
+  <data name="Note_RestorePointNotAvailable" xml:space="preserve">
+    <value>Khôi phục Hệ thống không có sẵn hoặc đã tắt trên máy này, nên không tạo điểm khôi phục.</value>
+  </data>
+  <data name="Note_RestorePointFailed" xml:space="preserve">
+    <value>Windows không tạo được điểm khôi phục.</value>
+  </data>
+  <data name="Note_RestorePointEndFailed" xml:space="preserve">
+    <value>Không hoàn tất được điểm khôi phục: {0}</value>
+  </data>
+  <data name="Note_CommandRan" xml:space="preserve">
+    <value>Lệnh đã chạy: {0}</value>
+  </data>
+  <data name="Note_CommandFailed" xml:space="preserve">
+    <value>Lệnh thất bại: {0} ({1})</value>
+  </data>
+  <data name="Note_PostCommandsSkipped" xml:space="preserve">
+    <value>Các lệnh sau khi gỡ cài đặt không chạy vì lần chạy bị hủy hoặc một trình gỡ cài đặt vẫn đang chạy.</value>
+  </data>
+  <data name="RestorePoint_Description" xml:space="preserve">
+    <value>Bulk Crap Uninstaller: trước khi gỡ cài đặt {0} ứng dụng</value>
+  </data>
+  <data name="Commands_FileNotFound" xml:space="preserve">
+    <value>Không tìm thấy chương trình của lệnh. Hãy nhập đường dẫn đầy đủ, hoặc một tên nằm trong thư mục hệ thống hay thư mục của PATH.</value>
+  </data>
+  <data name="Commands_LeftRunning" xml:space="preserve">
+    <value>Lần chạy bị hủy khi lệnh đang chạy. Lệnh không bị dừng.</value>
+  </data>
+  <data name="Results_Notes" xml:space="preserve">
+    <value>Ghi chú về lần chạy</value>
+  </data>
+  <data name="Leftovers_PreviewOnly" xml:space="preserve">
+    <value>Việc quét diễn ra sau một mô phỏng. Các ứng dụng vẫn còn được cài đặt, nên không xóa gì.</value>
+  </data>
+  <data name="Leftovers_PreviewNote" xml:space="preserve">
+    <value>Xem trước sau mô phỏng. Các ứng dụng vẫn còn được cài đặt, nên các mục này chỉ được hiển thị và không mục nào bị xóa.</value>
+  </data>
+  <data name="Sort_Label" xml:space="preserve">
+    <value>Sắp xếp theo</value>
+  </data>
+  <data name="Sort_Name" xml:space="preserve">
+    <value>Tên</value>
+  </data>
+  <data name="Sort_Publisher" xml:space="preserve">
+    <value>Nhà phát hành</value>
+  </data>
+  <data name="Sort_Size" xml:space="preserve">
+    <value>Kích thước</value>
+  </data>
+  <data name="Sort_InstallDate" xml:space="preserve">
+    <value>Ngày cài đặt</value>
+  </data>
+  <data name="Toggle_ShowGroupsTooltip" xml:space="preserve">
+    <value>Tiêu đề nhóm hiện khi danh sách được sắp xếp theo tên</value>
+  </data>
+  <data name="Toggle_ShowSizeMap" xml:space="preserve">
+    <value>Hiện bản đồ kích thước</value>
+  </data>
+  <data name="Toggle_ShowSizeMapTooltip" xml:space="preserve">
+    <value>Hiện một thanh cho mỗi ứng dụng thay cho danh sách, ứng dụng lớn nhất trước</value>
+  </data>
+  <data name="SizeMap_Share" xml:space="preserve">
+    <value>{0:P1} kích thước đang hiển thị</value>
+  </data>
+  <data name="SizeMap_Summary" xml:space="preserve">
+    <value>{0} ứng dụng có kích thước, tổng cộng {1}. {2} ứng dụng không có kích thước và không được hiển thị.</value>
+  </data>
+  <data name="SizeMap_AccessibleName" xml:space="preserve">
+    <value>Bản đồ kích thước: ứng dụng theo kích thước, lớn nhất trước</value>
+  </data>
+  <data name="SizeMap_Empty" xml:space="preserve">
+    <value>Không ứng dụng nào trong danh sách có kích thước</value>
+  </data>
+  <data name="SizeMap_SummaryNone" xml:space="preserve">
+    <value>Không ứng dụng nào trong danh sách có kích thước. {0} ứng dụng không được hiển thị.</value>
+  </data>
+  <data name="Commands_NotStarted" xml:space="preserve">
+    <value>Windows không khởi động lệnh.</value>
+  </data>
+  <data name="Stop_Offer" xml:space="preserve">
+    <value>Dừng các chương trình này</value>
+  </data>
+  <data name="Stop_Confirm" xml:space="preserve">
+    <value>Dừng {0} chương trình trong danh sách? Dữ liệu chưa lưu trong các chương trình đó sẽ mất.</value>
+  </data>
+  <data name="Stop_Yes" xml:space="preserve">
+    <value>Dừng các chương trình</value>
+  </data>
+  <data name="Stop_No" xml:space="preserve">
+    <value>Không dừng</value>
+  </data>
+  <data name="Stop_Running" xml:space="preserve">
+    <value>Đang dừng các chương trình</value>
+  </data>
+  <data name="Stop_AllStopped" xml:space="preserve">
+    <value>Đã dừng {0} chương trình. Hiện không còn chương trình nào chạy từ các thư mục.</value>
+  </data>
+  <data name="Stop_SomeRemain" xml:space="preserve">
+    <value>Đã dừng {0} chương trình. Còn {1} chương trình đang chạy.</value>
+  </data>
+  <data name="Stop_NotesName" xml:space="preserve">
+    <value>Chương trình chưa bị dừng</value>
+  </data>
+  <data name="Stop_ResultLine" xml:space="preserve">
+    <value>{0} (tiến trình {1}): {2}. {3}</value>
+  </data>
+  <data name="Stop_OwnProgram" xml:space="preserve">
+    <value>Đây là chương trình bạn đang dùng.</value>
+  </data>
+  <data name="Stop_NotListed" xml:space="preserve">
+    <value>Chương trình không có trong danh sách của lần kiểm tra gần nhất.</value>
+  </data>
+  <data name="Stop_SystemProgram" xml:space="preserve">
+    <value>Chương trình nằm trong thư mục Windows.</value>
+  </data>
+  <data name="Stop_Steam" xml:space="preserve">
+    <value>Cần ứng dụng khách Steam để gỡ ứng dụng Steam.</value>
+  </data>
+  <data name="Stop_OtherProgram" xml:space="preserve">
+    <value>Số tiến trình này hiện thuộc về chương trình khác.</value>
+  </data>
+  <data name="Stop_StillRuns" xml:space="preserve">
+    <value>Chương trình chưa kết thúc.</value>
+  </data>
+  <data name="Stop_Cancelled" xml:space="preserve">
+    <value>Việc dừng đã bị hủy.</value>
+  </data>
+  <data name="StopOutcome_Stopped" xml:space="preserve">
+    <value>Đã dừng</value>
+  </data>
+  <data name="StopOutcome_AlreadyEnded" xml:space="preserve">
+    <value>Đã kết thúc trước</value>
+  </data>
+  <data name="StopOutcome_Refused" xml:space="preserve">
+    <value>Chưa dừng</value>
+  </data>
+  <data name="Confirm_ProcessHintStop" xml:space="preserve">
+    <value>Hãy đóng các chương trình này rồi bắt đầu lại, để chương trình này dừng chúng, hoặc xác nhận để tiếp tục. Chương trình bị dừng sẽ mất dữ liệu chưa lưu.</value>
+  </data>
+  <data name="Leftovers_ProcessList" xml:space="preserve">
+    <value>Chương trình đang chạy từ các tàn dư đã chọn</value>
+  </data>
+  <data name="Leftovers_ProcessesFound" xml:space="preserve">
+    <value>{0} chương trình đang chạy từ các tệp và thư mục đã chọn</value>
+  </data>
+  <data name="Restart_Offer" xml:space="preserve">
+    <value>Chạy lại với quyền quản trị</value>
+  </data>
+  <data name="Restart_Hint" xml:space="preserve">
+    <value>Gỡ cài đặt thật cần quyền quản trị viên. Chương trình có thể đóng và khởi động lại với quyền này.</value>
+  </data>
+  <data name="Restart_Question" xml:space="preserve">
+    <value>Đóng chương trình và khởi động lại với quyền quản trị viên? Các dấu chọn trong danh sách sẽ không được giữ lại. Windows có thể hỏi bạn có cho phép khởi động không.</value>
+  </data>
+  <data name="Restart_Yes" xml:space="preserve">
+    <value>Khởi động lại ngay</value>
+  </data>
+  <data name="Restart_No" xml:space="preserve">
+    <value>Không khởi động lại</value>
+  </data>
+  <data name="Restart_Started" xml:space="preserve">
+    <value>Chương trình đã khởi động lại với quyền quản trị viên. Cửa sổ này sẽ đóng.</value>
+  </data>
+  <data name="Restart_Failed" xml:space="preserve">
+    <value>Chương trình không khởi động lại: {0}</value>
+  </data>
+  <data name="Restart_Cancelled" xml:space="preserve">
+    <value>Bạn không cho phép khởi động ở hộp thoại của Windows.</value>
+  </data>
+  <data name="Restart_NoProgramFile" xml:space="preserve">
+    <value>Không tìm thấy tệp chương trình.</value>
+  </data>
+  <data name="Restart_AlreadyElevated" xml:space="preserve">
+    <value>Chương trình đã có quyền quản trị viên.</value>
+  </data>
+  <data name="Open_NoFolder" xml:space="preserve">
+    <value>Ứng dụng không có thư mục cài đặt.</value>
+  </data>
+  <data name="Open_FolderRefused" xml:space="preserve">
+    <value>Thư mục cài đặt không nằm trên ổ đĩa cục bộ, nên không được mở.</value>
+  </data>
+  <data name="Open_FolderMissing" xml:space="preserve">
+    <value>Thư mục cài đặt không tồn tại.</value>
+  </data>
+  <data name="Open_NoExplorer" xml:space="preserve">
+    <value>Không tìm thấy trình quản lý tệp của Windows.</value>
+  </data>
+  <data name="Open_NoRegistryKey" xml:space="preserve">
+    <value>Ứng dụng không có khóa registry.</value>
+  </data>
+  <data name="Open_RegistryKeyRefused" xml:space="preserve">
+    <value>Khóa registry không nằm dưới một gốc registry của Windows, nên không được mở.</value>
+  </data>
+  <data name="Open_FolderDone" xml:space="preserve">
+    <value>Đã mở thư mục cài đặt của {0}</value>
+  </data>
+  <data name="Open_RegistryKeyDone" xml:space="preserve">
+    <value>Đã mở khóa registry của {0}</value>
+  </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}: không mở được. {1}</value>
+  </data>
+  <data name="Export_NoFile" xml:space="preserve">
+    <value>Chưa chọn tên tệp.</value>
+  </data>
+  <data name="Export_Nothing" xml:space="preserve">
+    <value>Không ứng dụng nào nằm trong danh sách hiện tại. Hãy tải lại danh sách và xuất lại.</value>
+  </data>
+  <data name="Export_Skipped" xml:space="preserve">
+    <value>{0} ứng dụng không nằm trong danh sách hiện tại và không được ghi.</value>
+  </data>
+  <data name="Export_SampleNote" xml:space="preserve">
+    <value>Dữ liệu mẫu: không ghi tệp nào.</value>
+  </data>
+  <data name="Export_TooltipChecked" xml:space="preserve">
+    <value>Ghi {0} ứng dụng đã chọn vào tệp JSON hoặc CSV</value>
+  </data>
+  <data name="Export_TooltipShown" xml:space="preserve">
+    <value>Ghi {0} ứng dụng trong danh sách vào tệp JSON hoặc CSV. Hãy đánh dấu ứng dụng để chỉ ghi chúng.</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Xuất thất bại: {0}</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Đã xuất {0} ứng dụng vào {1}</value>
+  </data>
+  <data name="Export_DialogTitle" xml:space="preserve">
+    <value>Xuất danh sách ứng dụng</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>ung-dung</value>
+  </data>
+  <data name="Export_TypeJson" xml:space="preserve">
+    <value>Tệp JSON</value>
+  </data>
+  <data name="Export_TypeCsv" xml:space="preserve">
+    <value>Tệp CSV (phân tách bằng dấu phẩy)</value>
+  </data>
+  <data name="Copy_Done" xml:space="preserve">
+    <value>Đã sao chép chi tiết của {0}</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Không sao chép được chi tiết: {0}</value>
+  </data>
+  <data name="Copy_NoClipboard" xml:space="preserve">
+    <value>Bảng nhớ tạm không khả dụng.</value>
+  </data>
+  <data name="Command_Export" xml:space="preserve">
+    <value>Xuất</value>
+  </data>
+  <data name="Command_ExportAccessibleName" xml:space="preserve">
+    <value>Xuất danh sách ra tệp</value>
+  </data>
+  <data name="Details_RegistryKey" xml:space="preserve">
+    <value>Khóa registry</value>
+  </data>
+  <data name="Details_CopyLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Sao chép chi tiết</value>
+  </data>
+  <data name="Details_CopyTooltip" xml:space="preserve">
+    <value>Sao chép chi tiết của ứng dụng này dưới dạng văn bản</value>
+  </data>
+  <data name="Details_OpenFolder" xml:space="preserve">
+    <value>Mở thư mục cài đặt</value>
+  </data>
+  <data name="Details_OpenFolderTooltip" xml:space="preserve">
+    <value>Hiện thư mục cài đặt trong File Explorer. Dùng được cho thư mục trên ổ đĩa cục bộ.</value>
+  </data>
+  <data name="Details_OpenRegistryKey" xml:space="preserve">
+    <value>Mở khóa registry</value>
+  </data>
+  <data name="Details_OpenRegistryKeyTooltip" xml:space="preserve">
+    <value>Hiện khóa registry gỡ cài đặt trong Registry Editor. Registry Editor cần quyền quản trị viên.</value>
+  </data>
+  <data name="Column_MarkAscending" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="Column_MarkDescending" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="Column_NotSorted" xml:space="preserve">
+    <value>{0}, chưa sắp xếp. Dùng để sắp xếp danh sách theo cột này.</value>
+  </data>
+  <data name="Column_SortedAscending" xml:space="preserve">
+    <value>{0}, đã sắp xếp, thấp nhất trước. Dùng để đảo thứ tự.</value>
+  </data>
+  <data name="Column_SortedDescending" xml:space="preserve">
+    <value>{0}, đã sắp xếp, cao nhất trước. Dùng để đảo thứ tự.</value>
+  </data>
+  <data name="Sort_Certificate" xml:space="preserve">
+    <value>Chứng chỉ</value>
+  </data>
+  <data name="Sort_Version" xml:space="preserve">
+    <value>Phiên bản</value>
+  </data>
+  <data name="Sort_Reverse" xml:space="preserve">
+    <value>Đảo thứ tự</value>
+  </data>
+  <data name="Sort_ReverseTooltip" xml:space="preserve">
+    <value>Tên, nhà phát hành, chứng chỉ và phiên bản bắt đầu từ giá trị thấp nhất. Kích thước và ngày cài đặt bắt đầu từ giá trị cao nhất. Ứng dụng không có giá trị luôn ở cuối.</value>
+  </data>
+  <data name="Stop_LoadsFileOnly" xml:space="preserve">
+    <value>Chương trình chỉ nạp một tệp từ thư mục, hoặc là chương trình không bao giờ bị dừng.</value>
+  </data>
+  <data name="Stop_NoStartTime" xml:space="preserve">
+    <value>Không biết thời điểm khởi động của chương trình.</value>
+  </data>
+  <data name="Process_NoteModuleOnly" xml:space="preserve">
+    <value>(nạp một tệp từ thư mục; không bị dừng)</value>
+  </data>
+  <data name="Process_NoteNotStopped" xml:space="preserve">
+    <value>(chương trình này không dừng nó)</value>
+  </data>
+  <data name="Value_Yes" xml:space="preserve">
+    <value>Có</value>
+  </data>
+  <data name="Value_No" xml:space="preserve">
+    <value>Không</value>
+  </data>
+  <data name="Dialog_Apply" xml:space="preserve">
+    <value>Áp dụng</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Hủy</value>
+  </data>
+  <data name="Picker_NoWindow" xml:space="preserve">
+    <value>Cửa sổ không mở.</value>
+  </data>
+  <data name="Open_NoWebsite" xml:space="preserve">
+    <value>Ứng dụng không có địa chỉ web.</value>
+  </data>
+  <data name="Open_WebsiteRefused" xml:space="preserve">
+    <value>Địa chỉ web không phải địa chỉ http hoặc https.</value>
+  </data>
+  <data name="Open_WebsiteDone" xml:space="preserve">
+    <value>Đã mở trang web của {0} trong trình duyệt.</value>
+  </data>
+  <data name="Integrity_Good" xml:space="preserve">
+    <value>Tốt</value>
+  </data>
+  <data name="Integrity_Invalid" xml:space="preserve">
+    <value>Không hợp lệ</value>
+  </data>
+  <data name="Integrity_Unregistered" xml:space="preserve">
+    <value>Chưa đăng ký</value>
+  </data>
+  <data name="Integrity_InvalidUnregistered" xml:space="preserve">
+    <value>Không hợp lệ, Chưa đăng ký</value>
+  </data>
+  <data name="Details_QuietUninstallCommand" xml:space="preserve">
+    <value>Lệnh gỡ yên lặng</value>
+  </data>
+  <data name="Details_SystemComponent" xml:space="preserve">
+    <value>Thành phần hệ thống</value>
+  </data>
+  <data name="Details_Integrity" xml:space="preserve">
+    <value>Tính toàn vẹn</value>
+  </data>
+  <data name="Details_Protected" xml:space="preserve">
+    <value>Được bảo vệ</value>
+  </data>
+  <data name="Details_ProductCode" xml:space="preserve">
+    <value>Mã sản phẩm</value>
+  </data>
+  <data name="Details_CustomNote" xml:space="preserve">
+    <value>Ghi chú riêng</value>
+  </data>
+  <data name="Details_OpenWebsite" xml:space="preserve">
+    <value>Mở trang web</value>
+  </data>
+  <data name="Details_OpenWebsiteTooltip" xml:space="preserve">
+    <value>Hiện trang web của ứng dụng trong trình duyệt. Chỉ mở địa chỉ http hoặc https.</value>
+  </data>
+  <data name="Pane_ShowInListReplaced" xml:space="preserve">
+    <value>Một bộ lọc nâng cao đang bật. Các công tắc này không áp dụng.</value>
+  </data>
+  <data name="DoubleClick_Label" xml:space="preserve">
+    <value>Nhấp đúp vào hàng</value>
+  </data>
+  <data name="DoubleClick_Tooltip" xml:space="preserve">
+    <value>Hành động khi nhấp đúp vào một hàng. Nhấn Enter trên hàng cũng làm như vậy.</value>
+  </data>
+  <data name="DoubleClick_ShowDetails" xml:space="preserve">
+    <value>Hiện chi tiết</value>
+  </data>
+  <data name="DoubleClick_Uninstall" xml:space="preserve">
+    <value>Gỡ cài đặt</value>
+  </data>
+  <data name="DoubleClick_DoNothing" xml:space="preserve">
+    <value>Không làm gì</value>
+  </data>
+  <data name="ViewBar_AccessibleName" xml:space="preserve">
+    <value>Dạng xem danh sách</value>
+  </data>
+  <data name="View_Label" xml:space="preserve">
+    <value>Dạng xem</value>
+  </data>
+  <data name="View_Tooltip" xml:space="preserve">
+    <value>Dạng xem đặt các công tắc của “Hiện trong danh sách”. Một số dạng xem chỉ hiện một loại ứng dụng.</value>
+  </data>
+  <data name="View_Default" xml:space="preserve">
+    <value>Mặc định</value>
+  </data>
+  <data name="View_BasicApplications" xml:space="preserve">
+    <value>Chỉ ứng dụng cơ bản</value>
+  </data>
+  <data name="View_SystemComponents" xml:space="preserve">
+    <value>Chỉ thành phần hệ thống</value>
+  </data>
+  <data name="View_Everything" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="View_StartedAutomatically" xml:space="preserve">
+    <value>Chỉ mục tự khởi động</value>
+  </data>
+  <data name="View_WebBrowsers" xml:space="preserve">
+    <value>Chỉ trình duyệt web</value>
+  </data>
+  <data name="View_Invalid" xml:space="preserve">
+    <value>Chỉ trình gỡ không hợp lệ</value>
+  </data>
+  <data name="View_Custom" xml:space="preserve">
+    <value>Tùy chỉnh</value>
+  </data>
+  <data name="View_AdvancedFilter" xml:space="preserve">
+    <value>Bộ lọc nâng cao</value>
+  </data>
+  <data name="View_Options" xml:space="preserve">
+    <value>Tùy chọn danh sách</value>
+  </data>
+  <data name="View_OptionsColumns" xml:space="preserve">
+    <value>Cột...</value>
+  </data>
+  <data name="View_OptionsAdvancedFilter" xml:space="preserve">
+    <value>Bộ lọc nâng cao...</value>
+  </data>
+  <data name="View_OptionsOpenList" xml:space="preserve">
+    <value>Mở danh sách gỡ cài đặt...</value>
+  </data>
+  <data name="View_OptionsCheckBoxes" xml:space="preserve">
+    <value>Hộp kiểm</value>
+  </data>
+  <data name="View_OptionsToolbar" xml:space="preserve">
+    <value>Thanh lệnh</value>
+  </data>
+  <data name="View_OptionsSettingsPane" xml:space="preserve">
+    <value>Ngăn cài đặt</value>
+  </data>
+  <data name="View_OptionsStatusBar" xml:space="preserve">
+    <value>Thanh trạng thái</value>
+  </data>
+  <data name="Columns_Title" xml:space="preserve">
+    <value>Cột</value>
+  </data>
+  <data name="Columns_Lead" xml:space="preserve">
+    <value>Chọn các cột của danh sách, thứ tự và độ rộng của chúng. Cửa sổ hẹp sẽ ẩn các cột từ bên phải. Cột tên, chứng chỉ và kích thước luôn hiện.</value>
+  </data>
+  <data name="Columns_List" xml:space="preserve">
+    <value>Các cột của danh sách</value>
+  </data>
+  <data name="Columns_ShowName" xml:space="preserve">
+    <value>Hiện cột {0}</value>
+  </data>
+  <data name="Columns_MoveUp" xml:space="preserve">
+    <value>Chuyển lên</value>
+  </data>
+  <data name="Columns_MoveDown" xml:space="preserve">
+    <value>Chuyển xuống</value>
+  </data>
+  <data name="Columns_MoveUpName" xml:space="preserve">
+    <value>Chuyển cột {0} lên</value>
+  </data>
+  <data name="Columns_MoveDownName" xml:space="preserve">
+    <value>Chuyển cột {0} xuống</value>
+  </data>
+  <data name="Columns_Width" xml:space="preserve">
+    <value>Độ rộng</value>
+  </data>
+  <data name="Columns_WidthName" xml:space="preserve">
+    <value>Độ rộng của cột {0}</value>
+  </data>
+  <data name="Columns_NameWidth" xml:space="preserve">
+    <value>Độ rộng còn lại</value>
+  </data>
+  <data name="Columns_WidthHint" xml:space="preserve">
+    <value>Độ rộng là một số từ {0} đến {1}.</value>
+  </data>
+  <data name="Columns_WidthInvalid" xml:space="preserve">
+    <value>Độ rộng không hợp lệ. Hãy nhập một số từ {0} đến {1}.</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Cột mặc định</value>
+  </data>
+  <data name="Columns_ResetTooltip" xml:space="preserve">
+    <value>Đặt các cột, thứ tự và độ rộng mặc định vào hộp thoại này.</value>
+  </data>
+  <data name="Filter_Title" xml:space="preserve">
+    <value>Bộ lọc nâng cao</value>
+  </data>
+  <data name="Filter_Lead" xml:space="preserve">
+    <value>Danh sách hiện ứng dụng khớp với một bộ lọc bao gồm và không khớp với bộ lọc loại trừ nào. Một bộ lọc khớp khi mọi điều kiện của nó khớp. Các bộ lọc thay thế dạng xem và các công tắc của “Hiện trong danh sách”.</value>
+  </data>
+  <data name="Filter_AllProperties" xml:space="preserve">
+    <value>Mọi thuộc tính</value>
+  </data>
+  <data name="Filter_ValueWatermark" xml:space="preserve">
+    <value>Văn bản để so sánh</value>
+  </data>
+  <data name="Filter_GroupName" xml:space="preserve">
+    <value>Bộ lọc {0}</value>
+  </data>
+  <data name="Filter_FileKind" xml:space="preserve">
+    <value>Danh sách gỡ cài đặt</value>
+  </data>
+  <data name="Filter_FileName" xml:space="preserve">
+    <value>UninstallList</value>
+  </data>
+  <data name="Filter_Contains" xml:space="preserve">
+    <value>Chứa</value>
+  </data>
+  <data name="Filter_Equals" xml:space="preserve">
+    <value>Bằng</value>
+  </data>
+  <data name="Filter_Any" xml:space="preserve">
+    <value>Chứa một trong các từ</value>
+  </data>
+  <data name="Filter_StartsWith" xml:space="preserve">
+    <value>Bắt đầu bằng</value>
+  </data>
+  <data name="Filter_EndsWith" xml:space="preserve">
+    <value>Kết thúc bằng</value>
+  </data>
+  <data name="Filter_Regex" xml:space="preserve">
+    <value>Khớp với biểu thức chính quy</value>
+  </data>
+  <data name="Filter_GreaterThan" xml:space="preserve">
+    <value>Lớn hơn</value>
+  </data>
+  <data name="Filter_LessThan" xml:space="preserve">
+    <value>Nhỏ hơn</value>
+  </data>
+  <data name="Filter_Include" xml:space="preserve">
+    <value>Bao gồm</value>
+  </data>
+  <data name="Filter_Exclude" xml:space="preserve">
+    <value>Loại trừ</value>
+  </data>
+  <data name="Filter_NewName" xml:space="preserve">
+    <value>Bộ lọc {0}</value>
+  </data>
+  <data name="Filter_None" xml:space="preserve">
+    <value>Chưa có bộ lọc. Hãy thêm bộ lọc hoặc mở một danh sách gỡ cài đặt.</value>
+  </data>
+  <data name="Filter_List" xml:space="preserve">
+    <value>Bộ lọc</value>
+  </data>
+  <data name="Filter_Conditions" xml:space="preserve">
+    <value>Điều kiện</value>
+  </data>
+  <data name="Filter_AddFilter" xml:space="preserve">
+    <value>Thêm bộ lọc</value>
+  </data>
+  <data name="Filter_AddCondition" xml:space="preserve">
+    <value>Thêm điều kiện</value>
+  </data>
+  <data name="Filter_RemoveFilter" xml:space="preserve">
+    <value>Xóa bộ lọc</value>
+  </data>
+  <data name="Filter_RemoveCondition" xml:space="preserve">
+    <value>Xóa điều kiện</value>
+  </data>
+  <data name="Filter_OpenList" xml:space="preserve">
+    <value>Mở danh sách...</value>
+  </data>
+  <data name="Filter_OpenListTooltip" xml:space="preserve">
+    <value>Đặt các bộ lọc của một tệp danh sách gỡ cài đặt (.bcul) vào hộp thoại này.</value>
+  </data>
+  <data name="Filter_SaveList" xml:space="preserve">
+    <value>Lưu danh sách...</value>
+  </data>
+  <data name="Filter_SaveListTooltip" xml:space="preserve">
+    <value>Ghi các bộ lọc của hộp thoại này vào một tệp danh sách gỡ cài đặt (.bcul).</value>
+  </data>
+  <data name="Filter_NameLabel" xml:space="preserve">
+    <value>Tên</value>
+  </data>
+  <data name="Filter_KindLabel" xml:space="preserve">
+    <value>Loại</value>
+  </data>
+  <data name="Filter_KindTooltip" xml:space="preserve">
+    <value>Bộ lọc bao gồm hiện các ứng dụng mà nó khớp. Bộ lọc loại trừ bỏ chúng khỏi danh sách.</value>
+  </data>
+  <data name="Filter_PropertyLabel" xml:space="preserve">
+    <value>Thuộc tính</value>
+  </data>
+  <data name="Filter_ComparisonLabel" xml:space="preserve">
+    <value>So sánh</value>
+  </data>
+  <data name="Filter_TextLabel" xml:space="preserve">
+    <value>Giá trị</value>
+  </data>
+  <data name="Filter_Invert" xml:space="preserve">
+    <value>Không</value>
+  </data>
+  <data name="Filter_InvertTooltip" xml:space="preserve">
+    <value>Điều kiện khớp khi phép so sánh không khớp</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Xóa bộ lọc</value>
+  </data>
+  <data name="Filter_ClearTooltip" xml:space="preserve">
+    <value>Gỡ bộ lọc nâng cao khỏi danh sách.</value>
+  </data>
+  <data name="Filter_Edit" xml:space="preserve">
+    <value>Sửa</value>
+  </data>
+  <data name="Filter_EditName" xml:space="preserve">
+    <value>Sửa bộ lọc nâng cao</value>
+  </data>
+  <data name="Filter_ActiveText" xml:space="preserve">
+    <value>Một bộ lọc nâng cao đang bật (số bộ lọc: {0}). Nó thay thế dạng xem và “Hiện trong danh sách”.</value>
+  </data>
+  <data name="Filter_Applied" xml:space="preserve">
+    <value>Bộ lọc nâng cao đang bật: {0} bộ lọc.</value>
+  </data>
+  <data name="Filter_Cleared" xml:space="preserve">
+    <value>Bộ lọc nâng cao đã tắt.</value>
+  </data>
+  <data name="Filter_OpenTitle" xml:space="preserve">
+    <value>Mở danh sách gỡ cài đặt</value>
+  </data>
+  <data name="Filter_SaveTitle" xml:space="preserve">
+    <value>Lưu danh sách gỡ cài đặt</value>
+  </data>
+  <data name="Filter_Opened" xml:space="preserve">
+    <value>Đã mở danh sách gỡ cài đặt {0}: {1} bộ lọc.</value>
+  </data>
+  <data name="Filter_OpenedEmpty" xml:space="preserve">
+    <value>Danh sách gỡ cài đặt {0} không có bộ lọc.</value>
+  </data>
+  <data name="Filter_OpenFailed" xml:space="preserve">
+    <value>Không mở được danh sách gỡ cài đặt: {0}</value>
+  </data>
+  <data name="Filter_Saved" xml:space="preserve">
+    <value>Đã lưu danh sách gỡ cài đặt {0}.</value>
+  </data>
+  <data name="Filter_SaveFailed" xml:space="preserve">
+    <value>Không lưu được danh sách gỡ cài đặt: {0}</value>
+  </data>
+  <data name="Filter_TestFailed" xml:space="preserve">
+    <value>Không thử được bộ lọc nâng cao: {0}</value>
+  </data>
+  <data name="Filter_FileTooLarge" xml:space="preserve">
+    <value>Tệp lớn hơn {0} KB. Một danh sách gỡ cài đặt nhỏ hơn thế.</value>
+  </data>
+  <data name="Filter_Testing" xml:space="preserve">
+    <value>Bộ lọc nâng cao đang thử các ứng dụng.</value>
+  </data>
+  <data name="Filter_TimedOut" xml:space="preserve">
+    <value>Một biểu thức chính quy chạy quá lâu và được tính là không khớp. Bộ lọc: {0}.</value>
+  </data>
+  <data name="Notice_AccessibleName" xml:space="preserve">
+    <value>Thông báo</value>
+  </data>
+  <data name="Notice_Dismiss" xml:space="preserve">
+    <value>Đóng thông báo</value>
+  </data>
+  <data name="Command_More" xml:space="preserve">
+    <value>Thêm lệnh</value>
+  </data>
+  <data name="Command_Properties" xml:space="preserve">
+    <value>Thuộc tính</value>
+  </data>
+  <data name="Command_Modify" xml:space="preserve">
+    <value>Sửa đổi</value>
+  </data>
+  <data name="Command_Msi" xml:space="preserve">
+    <value>MsiExec</value>
+  </data>
+  <data name="Command_MsiInstall" xml:space="preserve">
+    <value>Cài đặt hoặc cấu hình</value>
+  </data>
+  <data name="Command_MsiUninstall" xml:space="preserve">
+    <value>Gỡ cài đặt</value>
+  </data>
+  <data name="Command_MsiQuietUninstall" xml:space="preserve">
+    <value>Gỡ cài đặt yên lặng</value>
+  </data>
+  <data name="Command_ManualUninstall" xml:space="preserve">
+    <value>Gỡ thủ công</value>
+  </data>
+  <data name="Command_FindByWindow" xml:space="preserve">
+    <value>Gỡ theo cửa sổ</value>
+  </data>
+  <data name="Command_FindByFolder" xml:space="preserve">
+    <value>Gỡ theo thư mục</value>
+  </data>
+  <data name="Command_FindByFile" xml:space="preserve">
+    <value>Gỡ theo tệp</value>
+  </data>
+  <data name="Command_ExportBatchScript" xml:space="preserve">
+    <value>Xuất tập lệnh gỡ hàng loạt</value>
+  </data>
+  <data name="Command_ExportStoreScript" xml:space="preserve">
+    <value>Tạo tập lệnh PowerShell gỡ ứng dụng Store</value>
+  </data>
+  <data name="Command_Help" xml:space="preserve">
+    <value>Trợ giúp</value>
+  </data>
+  <data name="Command_About" xml:space="preserve">
+    <value>Giới thiệu</value>
+  </data>
+  <data name="Tool_AccessibleName" xml:space="preserve">
+    <value>Hộp thoại lệnh</value>
+  </data>
+  <data name="Action_CommandLine" xml:space="preserve">
+    <value>Dòng lệnh</value>
+  </data>
+  <data name="Action_NotInScan" xml:space="preserve">
+    <value>Ứng dụng không có trong danh sách của lần quét gần nhất. Hãy tải lại danh sách.</value>
+  </data>
+  <data name="Action_Protected" xml:space="preserve">
+    <value>Ứng dụng được bảo vệ. Chương trình này không thay đổi nó.</value>
+  </data>
+  <data name="Action_NeedsAdministrator" xml:space="preserve">
+    <value>Lệnh này cần quyền quản trị viên. Hãy chạy chương trình với quyền quản trị viên.</value>
+  </data>
+  <data name="Action_NoCommand" xml:space="preserve">
+    <value>Ứng dụng không có lệnh.</value>
+  </data>
+  <data name="Action_NotStarted" xml:space="preserve">
+    <value>Chương trình không khởi động: {0}</value>
+  </data>
+  <data name="Action_Ended" xml:space="preserve">
+    <value>Chương trình kết thúc với mã thoát {0}.</value>
+  </data>
+  <data name="Action_StillRuns" xml:space="preserve">
+    <value>Chương trình vẫn đang chạy. Chương trình này không chờ nó.</value>
+  </data>
+  <data name="Action_SampleNote" xml:space="preserve">
+    <value>Dữ liệu mẫu: không có chương trình nào được khởi động.</value>
+  </data>
+  <data name="Action_Running" xml:space="preserve">
+    <value>Chương trình đang chạy. Hộp thoại này chờ nó kết thúc.</value>
+  </data>
+  <data name="Action_StopWaiting" xml:space="preserve">
+    <value>Ngừng chờ</value>
+  </data>
+  <data name="Modify_NoCommand" xml:space="preserve">
+    <value>Ứng dụng không có lệnh sửa đổi.</value>
+  </data>
+  <data name="Modify_Title" xml:space="preserve">
+    <value>Sửa đổi {0}?</value>
+  </data>
+  <data name="Modify_Intro" xml:space="preserve">
+    <value>Thao tác này khởi động lệnh của ứng dụng dùng để thay đổi hoặc sửa chữa nó. Chương trình chờ lệnh đó kết thúc rồi đọc lại danh sách.</value>
+  </data>
+  <data name="Modify_Start" xml:space="preserve">
+    <value>Sửa đổi</value>
+  </data>
+  <data name="Msi_NoProductCode" xml:space="preserve">
+    <value>Ứng dụng không có mã sản phẩm Windows Installer.</value>
+  </data>
+  <data name="Msi_TitleInstall" xml:space="preserve">
+    <value>Cài đặt hoặc cấu hình {0} bằng MsiExec?</value>
+  </data>
+  <data name="Msi_IntroInstall" xml:space="preserve">
+    <value>MsiExec mở trình thiết lập của sản phẩm. Trong đó bạn có thể thay đổi, sửa chữa hoặc gỡ bỏ sản phẩm.</value>
+  </data>
+  <data name="Msi_TitleUninstall" xml:space="preserve">
+    <value>Gỡ cài đặt {0} bằng MsiExec?</value>
+  </data>
+  <data name="Msi_IntroUninstall" xml:space="preserve">
+    <value>MsiExec gỡ cài đặt sản phẩm và hiện các cửa sổ của nó. Sau đó không chạy việc tìm tàn dư.</value>
+  </data>
+  <data name="Msi_TitleQuiet" xml:space="preserve">
+    <value>Gỡ yên lặng {0} bằng MsiExec?</value>
+  </data>
+  <data name="Msi_IntroQuiet" xml:space="preserve">
+    <value>MsiExec gỡ cài đặt sản phẩm chỉ với thanh tiến trình và không hỏi gì. Máy tính không khởi động lại. Sau đó không chạy việc tìm tàn dư.</value>
+  </data>
+  <data name="Msi_Start" xml:space="preserve">
+    <value>Chạy MsiExec</value>
+  </data>
+  <data name="Properties_Title" xml:space="preserve">
+    <value>Thuộc tính của {0}</value>
+  </data>
+  <data name="Properties_Pages" xml:space="preserve">
+    <value>Các trang thuộc tính</value>
+  </data>
+  <data name="Properties_PageOverview" xml:space="preserve">
+    <value>Tổng quan</value>
+  </data>
+  <data name="Properties_PageFile" xml:space="preserve">
+    <value>Tệp trình gỡ cài đặt</value>
+  </data>
+  <data name="Properties_PageCertificate" xml:space="preserve">
+    <value>Chứng chỉ</value>
+  </data>
+  <data name="Properties_PageRegistry" xml:space="preserve">
+    <value>Registry</value>
+  </data>
+  <data name="Properties_PageShown" xml:space="preserve">
+    <value>{0}, đang hiện</value>
+  </data>
+  <data name="Properties_PageNotShown" xml:space="preserve">
+    <value>{0}, không hiện</value>
+  </data>
+  <data name="Properties_List" xml:space="preserve">
+    <value>Thuộc tính</value>
+  </data>
+  <data name="Properties_Loading" xml:space="preserve">
+    <value>Đang đọc thuộc tính</value>
+  </data>
+  <data name="Properties_Empty" xml:space="preserve">
+    <value>Trang này không có giá trị.</value>
+  </data>
+  <data name="Properties_Copy" xml:space="preserve">
+    <value>Sao chép</value>
+  </data>
+  <data name="Properties_CopyTooltip" xml:space="preserve">
+    <value>Sao chép các hàng của trang này dưới dạng văn bản</value>
+  </data>
+  <data name="Properties_Copied" xml:space="preserve">
+    <value>{0} hàng đã nằm trong bảng nhớ tạm.</value>
+  </data>
+  <data name="Properties_Name" xml:space="preserve">
+    <value>Tên</value>
+  </data>
+  <data name="Properties_Value" xml:space="preserve">
+    <value>Giá trị</value>
+  </data>
+  <data name="Properties_Error" xml:space="preserve">
+    <value>Không khả dụng</value>
+  </data>
+  <data name="Properties_NoCertificate" xml:space="preserve">
+    <value>Trình gỡ cài đặt không có chứng chỉ.</value>
+  </data>
+  <data name="Properties_NoUninstaller" xml:space="preserve">
+    <value>Ứng dụng không có tệp trình gỡ cài đặt.</value>
+  </data>
+  <data name="Properties_Msi" xml:space="preserve">
+    <value>Windows Installer chạy việc gỡ cài đặt. Không có tệp trình gỡ cài đặt để hiện.</value>
+  </data>
+  <data name="Properties_FileMissing" xml:space="preserve">
+    <value>Tệp trình gỡ cài đặt không tồn tại.</value>
+  </data>
+  <data name="Properties_NoRegistry" xml:space="preserve">
+    <value>Ứng dụng không có khóa registry.</value>
+  </data>
+  <data name="Certificate_Archived" xml:space="preserve">
+    <value>Đã lưu trữ</value>
+  </data>
+  <data name="Certificate_Extensions" xml:space="preserve">
+    <value>Phần mở rộng</value>
+  </data>
+  <data name="Certificate_FriendlyName" xml:space="preserve">
+    <value>Tên dễ nhớ</value>
+  </data>
+  <data name="Certificate_HasPrivateKey" xml:space="preserve">
+    <value>Có khóa bí mật</value>
+  </data>
+  <data name="Certificate_Issuer" xml:space="preserve">
+    <value>Đơn vị cấp</value>
+  </data>
+  <data name="Certificate_IssuerName" xml:space="preserve">
+    <value>Tên đơn vị cấp phát</value>
+  </data>
+  <data name="Certificate_NotAfter" xml:space="preserve">
+    <value>Có hiệu lực đến</value>
+  </data>
+  <data name="Certificate_NotBefore" xml:space="preserve">
+    <value>Có hiệu lực từ</value>
+  </data>
+  <data name="Certificate_PrivateKey" xml:space="preserve">
+    <value>Khóa bí mật</value>
+  </data>
+  <data name="Certificate_PublicKey" xml:space="preserve">
+    <value>Khóa công khai</value>
+  </data>
+  <data name="Certificate_RawData" xml:space="preserve">
+    <value>Dữ liệu thô</value>
+  </data>
+  <data name="Certificate_SerialNumber" xml:space="preserve">
+    <value>Số sê-ri</value>
+  </data>
+  <data name="Certificate_SignatureAlgorithm" xml:space="preserve">
+    <value>Thuật toán ký chữ ký số</value>
+  </data>
+  <data name="Certificate_Subject" xml:space="preserve">
+    <value>Chủ thể</value>
+  </data>
+  <data name="Certificate_SubjectName" xml:space="preserve">
+    <value>Tên đối tượng được cấp</value>
+  </data>
+  <data name="Certificate_Thumbprint" xml:space="preserve">
+    <value>Dấu vân tay</value>
+  </data>
+  <data name="Certificate_Version" xml:space="preserve">
+    <value>Phiên bản chứng chỉ</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Gỡ theo cửa sổ</value>
+  </data>
+  <data name="Picker_Intro" xml:space="preserve">
+    <value>Chọn cửa sổ của ứng dụng. Chương trình tìm ứng dụng mà cửa sổ đó thuộc về và hiện hộp xác nhận gỡ cài đặt. Không gỡ gì trước khi bạn xác nhận ở đó.</value>
+  </data>
+  <data name="Picker_List" xml:space="preserve">
+    <value>Cửa sổ đang mở</value>
+  </data>
+  <data name="Picker_RowName" xml:space="preserve">
+    <value>{0}, tệp chương trình {1}</value>
+  </data>
+  <data name="Picker_Find" xml:space="preserve">
+    <value>Tìm ứng dụng</value>
+  </data>
+  <data name="Picker_Refresh" xml:space="preserve">
+    <value>Làm mới danh sách</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Không tìm thấy cửa sổ của chương trình nào.</value>
+  </data>
+  <data name="Picker_Failed" xml:space="preserve">
+    <value>Không liệt kê được các cửa sổ: {0}</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Trợ giúp</value>
+  </data>
+  <data name="Help_List" xml:space="preserve">
+    <value>Chủ đề trợ giúp</value>
+  </data>
+  <data name="Help_KeysTitle" xml:space="preserve">
+    <value>Bàn phím</value>
+  </data>
+  <data name="Help_CommandsTitle" xml:space="preserve">
+    <value>Lệnh</value>
+  </data>
+  <data name="Help_KeyHelp" xml:space="preserve">
+    <value>Hiện trang này.</value>
+  </data>
+  <data name="Help_KeyProperties" xml:space="preserve">
+    <value>Hiện thuộc tính của ứng dụng đã chọn.</value>
+  </data>
+  <data name="Help_KeyRegions" xml:space="preserve">
+    <value>Chuyển đến vùng kế tiếp hoặc vùng trước của cửa sổ: tìm kiếm, thanh lệnh, bộ lọc, danh sách, chi tiết.</value>
+  </data>
+  <data name="Help_KeyMenu" xml:space="preserve">
+    <value>Mở menu của ứng dụng đã chọn.</value>
+  </data>
+  <data name="Help_KeyEscape" xml:space="preserve">
+    <value>Đóng hộp thoại đang hiện lựa chọn hoặc kết quả. Không dừng việc gỡ cài đặt đang chạy.</value>
+  </data>
+  <data name="Help_Uninstall" xml:space="preserve">
+    <value>Chạy trình gỡ cài đặt của các ứng dụng đã đánh dấu. Hộp xác nhận liệt kê chúng trước. Sau khi chạy, chương trình có thể tìm tàn dư.</value>
+  </data>
+  <data name="Help_Manual" xml:space="preserve">
+    <value>Tìm tệp, thư mục và mục registry của các ứng dụng đã đánh dấu và liệt kê chúng. Không chạy trình gỡ cài đặt nào. Chỉ các mục bạn chọn mới bị xóa.</value>
+  </data>
+  <data name="Help_Modify" xml:space="preserve">
+    <value>Khởi động lệnh của ứng dụng đã chọn dùng để thay đổi hoặc sửa chữa nó.</value>
+  </data>
+  <data name="Help_Msi" xml:space="preserve">
+    <value>Khởi động Windows Installer cho ứng dụng đã chọn: trình thiết lập, gỡ cài đặt hoặc gỡ yên lặng.</value>
+  </data>
+  <data name="Help_FindSubject" xml:space="preserve">
+    <value>Gỡ theo cửa sổ, thư mục hoặc tệp</value>
+  </data>
+  <data name="Help_Find" xml:space="preserve">
+    <value>Tìm ứng dụng mà một cửa sổ, thư mục hoặc tệp thuộc về và hiện hộp xác nhận gỡ cài đặt cho nó.</value>
+  </data>
+  <data name="Help_ScriptSubject" xml:space="preserve">
+    <value>Tập lệnh</value>
+  </data>
+  <data name="Help_Scripts" xml:space="preserve">
+    <value>Ghi lệnh gỡ cài đặt của các ứng dụng đã đánh dấu vào tệp batch, hoặc lệnh gỡ của các ứng dụng Store đã đánh dấu vào tệp PowerShell. Chương trình không chạy tệp nào trong hai tệp này.</value>
+  </data>
+  <data name="Help_Properties" xml:space="preserve">
+    <value>Hiện mọi giá trị của ứng dụng đã chọn, tệp trình gỡ cài đặt, chứng chỉ và khóa registry của nó.</value>
+  </data>
+  <data name="Help_OpenManual" xml:space="preserve">
+    <value>Mở sách hướng dẫn</value>
+  </data>
+  <data name="Help_ManualOpened" xml:space="preserve">
+    <value>Sách hướng dẫn mở trong trình duyệt.</value>
+  </data>
+  <data name="Help_ManualFailed" xml:space="preserve">
+    <value>Không mở được sách hướng dẫn: {0}</value>
+  </data>
+  <data name="Manual_Missing" xml:space="preserve">
+    <value>Sách hướng dẫn không được cài cùng chương trình này.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Giới thiệu</value>
+  </data>
+  <data name="About_List" xml:space="preserve">
+    <value>Về chương trình này</value>
+  </data>
+  <data name="About_Program" xml:space="preserve">
+    <value>Chương trình</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Phiên bản</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Môi trường chạy</value>
+  </data>
+  <data name="About_Licence" xml:space="preserve">
+    <value>Giấy phép</value>
+  </data>
+  <data name="About_LicenceText" xml:space="preserve">
+    <value>Apache License, Version 2.0</value>
+  </data>
+  <data name="About_Authors" xml:space="preserve">
+    <value>Tác giả</value>
+  </data>
+  <data name="About_AuthorsText" xml:space="preserve">
+    <value>Marcin Szeniak (Klocman) và những người đóng góp cho Bulk Crap Uninstaller</value>
+  </data>
+  <data name="Manual_ScanTitle" xml:space="preserve">
+    <value>Gỡ thủ công: tìm kiếm</value>
+  </data>
+  <data name="Manual_Title" xml:space="preserve">
+    <value>Gỡ thủ công</value>
+  </data>
+  <data name="Manual_PreviewTitle" xml:space="preserve">
+    <value>Gỡ thủ công (xem trước)</value>
+  </data>
+  <data name="Manual_Scanning" xml:space="preserve">
+    <value>Đang tìm tệp, thư mục và mục registry của các ứng dụng</value>
+  </data>
+  <data name="Manual_Warning" xml:space="preserve">
+    <value>Không có trình gỡ cài đặt nào chạy. Các mục này thuộc về ứng dụng vẫn còn được cài đặt. Hãy kiểm tra từng mục trước khi xóa.</value>
+  </data>
+  <data name="Manual_PreviewNote" xml:space="preserve">
+    <value>Xem trước. Việc xóa cần quyền quản trị viên, nên các mục này chỉ được hiển thị và không mục nào bị xóa.</value>
+  </data>
+  <data name="Manual_NoteProtected" xml:space="preserve">
+    <value>{0}: ứng dụng được bảo vệ và không được tìm.</value>
+  </data>
+  <data name="Manual_NoteNotInScan" xml:space="preserve">
+    <value>{0}: ứng dụng không có trong danh sách của lần quét gần nhất.</value>
+  </data>
+  <data name="Lookup_Searching" xml:space="preserve">
+    <value>Đang tìm ứng dụng</value>
+  </data>
+  <data name="Lookup_Failed" xml:space="preserve">
+    <value>Việc tìm ứng dụng thất bại: {0}</value>
+  </data>
+  <data name="Lookup_None" xml:space="preserve">
+    <value>Không tìm thấy ứng dụng nào.</value>
+  </data>
+  <data name="Lookup_Found" xml:space="preserve">
+    <value>Ứng dụng tìm thấy: {0}.</value>
+  </data>
+  <data name="Lookup_NotFound" xml:space="preserve">
+    <value>{0}: đường dẫn không tồn tại.</value>
+  </data>
+  <data name="Lookup_SystemFolder" xml:space="preserve">
+    <value>{0}: không tìm trong ổ đĩa hoặc thư mục hệ thống.</value>
+  </data>
+  <data name="Lookup_NothingIn" xml:space="preserve">
+    <value>{0}: không tìm thấy ứng dụng nào.</value>
+  </data>
+  <data name="Lookup_FolderDialogTitle" xml:space="preserve">
+    <value>Chọn thư mục của ứng dụng</value>
+  </data>
+  <data name="Lookup_FileDialogTitle" xml:space="preserve">
+    <value>Chọn một tệp của ứng dụng</value>
+  </data>
+  <data name="Lookup_TypePrograms" xml:space="preserve">
+    <value>Chương trình</value>
+  </data>
+  <data name="Lookup_TypeAll" xml:space="preserve">
+    <value>Mọi tệp</value>
+  </data>
+  <data name="Script_NoCommands" xml:space="preserve">
+    <value>Không ứng dụng nào đã chọn có lệnh gỡ cài đặt.</value>
+  </data>
+  <data name="Script_NoStoreApps" xml:space="preserve">
+    <value>Không ứng dụng nào đã chọn là ứng dụng Store có tên gói.</value>
+  </data>
+  <data name="Script_Skipped" xml:space="preserve">
+    <value>Ứng dụng không có lệnh trong tập lệnh: {0}.</value>
+  </data>
+  <data name="Script_Done" xml:space="preserve">
+    <value>Tập lệnh với {0} lệnh nằm trong {1}.</value>
+  </data>
+  <data name="Script_DialogTitleBatch" xml:space="preserve">
+    <value>Xuất tập lệnh gỡ hàng loạt</value>
+  </data>
+  <data name="Script_DialogTitleStore" xml:space="preserve">
+    <value>Tạo tập lệnh PowerShell gỡ ứng dụng</value>
+  </data>
+  <data name="Script_FileNameBatch" xml:space="preserve">
+    <value>go-cai-dat</value>
+  </data>
+  <data name="Script_FileNameStore" xml:space="preserve">
+    <value>go-ung-dung-store</value>
+  </data>
+  <data name="Script_TypeBatch" xml:space="preserve">
+    <value>Tệp batch</value>
+  </data>
+  <data name="Script_TypePowerShell" xml:space="preserve">
+    <value>Tập lệnh PowerShell</value>
+  </data>
+  <data name="Manual_Intro" xml:space="preserve">
+    <value>Các mục này thuộc về những ứng dụng bạn đã chọn. Ban đầu chưa chọn mục nào. Hãy chọn từng mục bạn muốn xóa. Mục được bảo vệ không bao giờ bị xóa.</value>
+  </data>
+  <data name="Lookup_Cancel" xml:space="preserve">
+    <value>Dừng tìm kiếm</value>
+  </data>
+  <data name="Lookup_CancelTooltip" xml:space="preserve">
+    <value>Dừng việc tìm ứng dụng. Phím: Esc</value>
+  </data>
+  <data name="Lookup_Cancelled" xml:space="preserve">
+    <value>Việc tìm ứng dụng đã dừng. Không tìm thấy gì và không thay đổi gì.</value>
+  </data>
+  <data name="Manual_ConfirmInstalled" xml:space="preserve">
+    <value>Vẫn còn được cài đặt: {0}. Tôi muốn xóa các mục đã chọn.</value>
+  </data>
+  <data name="Script_AboutBatch" xml:space="preserve">
+    <value>Tập lệnh batch sẽ có lệnh gỡ cài đặt của {0} ứng dụng. Chương trình này ghi tệp và không chạy nó.</value>
+  </data>
+  <data name="Script_AboutStore" xml:space="preserve">
+    <value>Tập lệnh PowerShell sẽ có lệnh gỡ của {0} ứng dụng Store. Chương trình này ghi tệp và không chạy nó.</value>
+  </data>
+  <data name="Script_DialogTitleBatchCount" xml:space="preserve">
+    <value>Lưu tập lệnh gỡ hàng loạt với {0} lệnh (chương trình này không chạy nó)</value>
+  </data>
+  <data name="Script_DialogTitleStoreCount" xml:space="preserve">
+    <value>Lưu tập lệnh PowerShell gỡ ứng dụng với {0} lệnh (chương trình này không chạy nó)</value>
+  </data>
+  <data name="Script_NotInCodePage" xml:space="preserve">
+    <value>Một lệnh có ký tự mà bảng mã {0} của dấu nhắc lệnh không có. Chưa ghi tập lệnh.</value>
+  </data>
+  <data name="Script_Cancelled" xml:space="preserve">
+    <value>Chưa chọn tệp. Chưa ghi tập lệnh.</value>
+  </data>
+  <data name="Lookup_Dropped" xml:space="preserve">
+    <value>Việc tìm ứng dụng kết thúc khi một tác vụ khác đang mở. Kết quả không được dùng. Hãy tìm lại.</value>
+  </data>
+  <data name="Manual_NoName" xml:space="preserve">
+    <value>một ứng dụng không có tên</value>
+  </data>
+  <data name="Help_KeyReload" xml:space="preserve">
+    <value>Đọc lại danh sách ứng dụng.</value>
+  </data>
+  <data name="Help_KeySelectAll" xml:space="preserve">
+    <value>Đánh dấu mọi ứng dụng mà danh sách hiện. Trong hộp văn bản, phím này chọn văn bản.</value>
+  </data>
+  <data name="Help_KeySelectNone" xml:space="preserve">
+    <value>Không đánh dấu ứng dụng nào. Không làm gì khi hộp văn bản đang có tiêu điểm.</value>
+  </data>
+  <data name="Help_KeyInvert" xml:space="preserve">
+    <value>Đánh dấu các ứng dụng chưa có dấu và bỏ dấu của các ứng dụng còn lại. Không làm gì khi hộp văn bản đang có tiêu điểm.</value>
+  </data>
+  <data name="Help_KeyEnter" xml:space="preserve">
+    <value>Trên một hàng của danh sách: hành động của nhấp đúp, theo cài đặt “Nhấp đúp vào hàng”.</value>
+  </data>
+</root>
