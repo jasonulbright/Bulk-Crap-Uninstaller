@@ -589,8 +589,8 @@ Keys: Command_Uninstall, Command_UninstallQuietly, Details_UninstallSelected, Co
 | `Stop_No` | Do not stop | Nie zatrzymuj |
 | `Confirm_ProcessHint` | Close these programs and start again, or confirm that you continue. A simulation stops no program. | Zamknij te programy i zacznij od nowa albo potwierdź, że chcesz kontynuować. Symulacja nie zatrzymuje żadnego programu. |
 | `Restart_Question` | Close the program and start it again with administrator rights? The check marks of the list are not kept. Windows can ask you to allow the start. | Zamknąć program i uruchomić go ponownie z uprawnieniami administratora? Zaznaczenia na liście nie zostaną zachowane. Windows może poprosić o zgodę na uruchomienie. |
-| `Chip_Verified` | Verified | Zaufane |
-| `Chip_Unverified` | Unverified | Niezaufane |
+| `Chip_Verified` | Verified | Zweryfikowane |
+| `Chip_Unverified` | Unverified | Niezweryfikowane |
 | `Certificate_NoCertificate` | No certificate | Brak certyfikatu |
 
 ## pt-BR

@@ -1063,7 +1063,7 @@
     <value>(폴더의 파일을 불러옴. 중지하지 않음)</value>
   </data>
   <data name="Process_NoteNotStopped" xml:space="preserve">
-    <value>(중지되지 않음)</value>
+    <value>(이 프로그램이 중지하지 않음)</value>
   </data>
   <data name="Value_Yes" xml:space="preserve">
     <value>예</value>

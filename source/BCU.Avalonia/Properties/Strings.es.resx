@@ -382,7 +382,7 @@
     <value>Sin certificado</value>
   </data>
   <data name="Chip_CheckFailed" xml:space="preserve">
-    <value>No comprobado</value>
+    <value>Error de comprobación</value>
   </data>
   <data name="Command_UninstallTooltip" xml:space="preserve">
     <value>Desinstala las aplicaciones seleccionadas. Antes se muestra una confirmación.</value>

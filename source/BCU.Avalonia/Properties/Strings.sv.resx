@@ -382,7 +382,7 @@
     <value>Inget certifikat</value>
   </data>
   <data name="Chip_CheckFailed" xml:space="preserve">
-    <value>Ej kontrollerad</value>
+    <value>Kontroll misslyckades</value>
   </data>
   <data name="Command_UninstallTooltip" xml:space="preserve">
     <value>Avinstallera de markerade programmen. Först visas en bekräftelse.</value>

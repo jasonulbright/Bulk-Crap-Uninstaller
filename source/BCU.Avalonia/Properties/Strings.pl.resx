@@ -157,10 +157,10 @@
     <value>Wszystkie</value>
   </data>
   <data name="Chip_Verified" xml:space="preserve">
-    <value>Zaufane</value>
+    <value>Zweryfikowane</value>
   </data>
   <data name="Chip_Unverified" xml:space="preserve">
-    <value>Niezaufane</value>
+    <value>Niezweryfikowane</value>
   </data>
   <data name="Chip_Unregistered" xml:space="preserve">
     <value>Bez wpisu</value>
@@ -178,10 +178,10 @@
     <value>Szybkie filtry</value>
   </data>
   <data name="Certificate_Verified" xml:space="preserve">
-    <value>Zaufany</value>
+    <value>Zweryfikowany</value>
   </data>
   <data name="Certificate_Unverified" xml:space="preserve">
-    <value>Niezaufany</value>
+    <value>Niezweryf.</value>
   </data>
   <data name="Certificate_Unregistered" xml:space="preserve">
     <value>Bez wpisu</value>
