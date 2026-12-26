@@ -1984,9 +1984,9 @@
     <value>napaka</value>
   </data>
   <data name="Switch_On" xml:space="preserve">
-    <value>Vklopljeno</value>
+    <value>Vklop</value>
   </data>
   <data name="Switch_Off" xml:space="preserve">
-    <value>Izklopljeno</value>
+    <value>Izklop</value>
   </data>
 </root>

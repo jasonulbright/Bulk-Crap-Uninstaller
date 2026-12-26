@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -71,6 +72,26 @@ namespace BCU.AvaloniaUI.Tests
                     }
                 }
             }
+
+            // The state text of each switch is the word of the tested culture. It is set when the window loads, so a
+            // culture that is set later than the start of the application reaches it. It must fit its column.
+            foreach (var toggle in window.GetVisualDescendants().OfType<ToggleSwitch>().Where(x => x.IsEffectivelyVisible))
+            {
+                if (!Equals(toggle.OnContent, Strings.Switch_On) || !Equals(toggle.OffContent, Strings.Switch_Off))
+                    found.Add(culture + " switch '" + toggle.Name + "' has the state text '" + toggle.OffContent + "' and not '" + Strings.Switch_Off + "'");
+                foreach (var state in toggle.GetVisualDescendants().OfType<ContentPresenter>().Where(x => x.Name is "PART_OnContentPresenter" or "PART_OffContentPresenter" && x.IsEffectivelyVisible))
+                    if (state.Child is TextBlock text && !string.IsNullOrWhiteSpace(text.Text))
+                    {
+                        var needed = new FormattedText(text.Text!, CultureInfo.CurrentUICulture, text.FlowDirection,
+                            new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize, null).Width;
+                        if (needed > state.Bounds.Width + 0.5) found.Add(culture + " switch state text '" + text.Text + "' is cut: needs " + Math.Round(needed) + ", has " + Math.Round(state.Bounds.Width));
+                    }
+            }
+
+            // A label of the filter pane may use two lines: the second line must not end in an ellipsis that hides words
+            foreach (var label in window.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible && x.Classes.Contains("wrap") && !string.IsNullOrWhiteSpace(x.Text)))
+                if (label.TextLayout.TextLines.Any(x => x.HasCollapsed))
+                    found.Add(culture + " label '" + label.Text + "' needs more than two lines");
 
             // The badges of the rows (the state of the certificate) have a fixed column: their text must fit
             foreach (var row in window.FindControl<ListBox>("ProgramList")!.GetVisualDescendants().OfType<ListBoxItem>().Where(x => x.IsEffectivelyVisible).Take(40))

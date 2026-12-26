@@ -1984,9 +1984,9 @@
     <value>errore</value>
   </data>
   <data name="Switch_On" xml:space="preserve">
-    <value>Attivato</value>
+    <value>On</value>
   </data>
   <data name="Switch_Off" xml:space="preserve">
-    <value>Disattivato</value>
+    <value>Off</value>
   </data>
 </root>

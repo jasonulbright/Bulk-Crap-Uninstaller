@@ -248,7 +248,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="HideMicrosoftLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_HideMicrosoft}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_HideMicrosoft}" />
-                    <ToggleSwitch Grid.Column="1" Name="HideMicrosoftSwitch"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="HideMicrosoftSwitch"
                                   IsChecked="{Binding HideMicrosoft, Mode=TwoWay}"
                                   AutomationProperties.LabeledBy="{Binding #HideMicrosoftLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_HideMicrosoft}" />
@@ -256,7 +256,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="ShowUnregisteredLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowUnregistered}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowUnregistered}" />
-                    <ToggleSwitch Grid.Column="1"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
                                   IsChecked="{Binding ShowUnregistered, Mode=TwoWay}"
                                   AutomationProperties.LabeledBy="{Binding #ShowUnregisteredLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowUnregistered}" />
@@ -264,7 +264,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="ShowSystemComponentsLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowSystemComponents}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSystemComponents}" />
-                    <ToggleSwitch Grid.Column="1"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
                                   IsChecked="{Binding ShowSystemComponents, Mode=TwoWay}"
                                   AutomationProperties.LabeledBy="{Binding #ShowSystemComponentsLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowSystemComponents}" />
@@ -272,7 +272,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="ShowProtectedLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowProtected}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowProtected}" />
-                    <ToggleSwitch Grid.Column="1"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
                                   IsChecked="{Binding ShowProtected, Mode=TwoWay}"
                                   AutomationProperties.LabeledBy="{Binding #ShowProtectedLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowProtected}" />
@@ -280,7 +280,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="ShowTweaksLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowTweaks}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowTweaks}" />
-                    <ToggleSwitch Grid.Column="1"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
                                   IsChecked="{Binding ShowTweaks, Mode=TwoWay}"
                                   AutomationProperties.LabeledBy="{Binding #ShowTweaksLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowTweaks}" />
@@ -288,7 +288,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="ShowStoreAppsLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowStoreApps}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowStoreApps}" />
-                    <ToggleSwitch Grid.Column="1"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
                                   IsChecked="{Binding ShowStoreApps, Mode=TwoWay}"
                                   AutomationProperties.LabeledBy="{Binding #ShowStoreAppsLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowStoreApps}" />
@@ -300,7 +300,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="ShowGroupsLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowGroups}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}" />
-                    <ToggleSwitch Grid.Column="1"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
                                   IsChecked="{Binding ShowGroups, Mode=TwoWay}"
                                   ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}"
                                   AutomationProperties.LabeledBy="{Binding #ShowGroupsLabel}"
@@ -309,7 +309,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="ShowSizeMapLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowSizeMap}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}" />
-                    <ToggleSwitch Grid.Column="1" Name="SizeMapSwitch"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="SizeMapSwitch"
                                   IsChecked="{Binding ShowSizeMap, Mode=TwoWay}"
                                   ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}"
                                   AutomationProperties.LabeledBy="{Binding #ShowSizeMapLabel}"
@@ -318,7 +318,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="ReverseSortLabel" Classes="label wrap" Text="{x:Static p:Strings.Sort_Reverse}"
                                ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}" />
-                    <ToggleSwitch Grid.Column="1" Name="ReverseSortSwitch"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="ReverseSortSwitch"
                                   IsChecked="{Binding ReverseSort, Mode=TwoWay}"
                                   ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}"
                                   AutomationProperties.LabeledBy="{Binding #ReverseSortLabel}"
@@ -361,7 +361,7 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
                     <TextBlock Name="MicaLabel" Classes="label wrap" Text="{x:Static p:Strings.Appearance_Mica}"
                                ToolTip.Tip="{x:Static p:Strings.Appearance_MicaTooltip}" />
-                    <ToggleSwitch Grid.Column="1" Name="MicaSwitch"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="MicaSwitch"
                                   IsChecked="{Binding UseMica, Mode=TwoWay}"
                                   ToolTip.Tip="{x:Static p:Strings.Appearance_MicaTooltip}"
                                   AutomationProperties.LabeledBy="{Binding #MicaLabel}"
@@ -912,7 +912,7 @@
                       <TextBlock Text="{x:Static p:Strings.Confirm_QuietChoice}" TextWrapping="Wrap" />
                       <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Confirm_QuietHint}" TextWrapping="Wrap" />
                     </StackPanel>
-                    <ToggleSwitch Grid.Column="1" Name="QuietSwitch"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="QuietSwitch"
                                   IsChecked="{Binding PreferQuiet, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Confirm_QuietChoice}" />
                   </Grid>
@@ -924,7 +924,7 @@
                       <TextBlock Classes="bodyStrong" Name="SimulationOnlyText" Text="{Binding SimulationOnlyText}"
                                  TextWrapping="Wrap" IsVisible="{Binding IsSimulationOnly}" />
                     </StackPanel>
-                    <ToggleSwitch Grid.Column="1" Name="SimulateSwitch"
+                    <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="SimulateSwitch"
                                   IsChecked="{Binding Simulate, Mode=TwoWay}"
                                   IsEnabled="{Binding CanChangeSimulate}"
                                   AutomationProperties.Name="{x:Static p:Strings.Confirm_Simulate}" />
