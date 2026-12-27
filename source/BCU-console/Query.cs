@@ -580,6 +580,12 @@ namespace BCU_console
             return true;
         }
 
+        /// <summary>The columns of "list --format=csv" when --fields is not given.</summary>
+        public static readonly IReadOnlyList<string> DefaultCsvFields = new[]
+        {
+            "DisplayName", "DisplayVersion", "Publisher", "InstallDate", "EstimatedSizeKb", "UninstallerKind"
+        };
+
         /// <summary>One dictionary per application, holding only the chosen fields in the chosen order.</summary>
         public static List<Dictionary<string, JsonElement>> Project(IEnumerable<ApplicationUninstallerEntry> entries,
             IReadOnlyList<string> fields)
@@ -603,6 +609,35 @@ namespace BCU_console
             foreach (var row in rows)
                 yield return string.Join("\t", fields.Select(f => Cell(row[f])));
         }
+
+        /// <summary>
+        ///     Comma separated values as RFC 4180 describes them: a header line, then one line per application. A cell
+        ///     is quoted when it holds a comma, a quote or a line break. A text cell that starts with =, +, - or @ gets a
+        ///     leading apostrophe, so that a spreadsheet does not run the name of an application as a formula.
+        /// </summary>
+        public static IEnumerable<string> ToCsv(IEnumerable<Dictionary<string, JsonElement>> rows, IReadOnlyList<string> fields)
+        {
+            yield return string.Join(",", fields.Select(CsvCell));
+            foreach (var row in rows)
+                yield return string.Join(",", fields.Select(f => CsvCell(CsvValue(row[f]))));
+        }
+
+        private static string CsvValue(JsonElement value)
+        {
+            switch (value.ValueKind)
+            {
+                case JsonValueKind.Null:
+                    return string.Empty;
+                case JsonValueKind.String:
+                    var text = value.GetString() ?? string.Empty;
+                    return text.Length > 0 && text[0] is '=' or '+' or '-' or '@' ? "'" + text : text;
+                default:
+                    return value.GetRawText();
+            }
+        }
+
+        private static string CsvCell(string text) =>
+            text.IndexOfAny(new[] { ',', '"', '\r', '\n' }) < 0 ? text : "\"" + text.Replace("\"", "\"\"") + "\"";
 
         private static string Cell(JsonElement value)
         {

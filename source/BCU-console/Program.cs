@@ -87,7 +87,8 @@ BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export 
                   (xml by default, json when /F=json is passed).
 
 BCU-console list [selection options] [--duplicates] [--fields=<f1,f2>] [--sort=<key[:desc]>] [/Q] [/U] [/V] [/F=<Format>]
- - Display a list of installed applications.
+ - Display a list of installed applications. With /F=csv the list is comma separated values with a
+   header line (the columns of --fields, or name, version, publisher, install date, size in KB and kind).
 
 Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHelper.exe,
  WinUpdateHelper.exe, UninstallerAutomatizer.exe, UniversalUninstaller.exe and the WingetHelper folder
@@ -192,8 +193,8 @@ Switches:
                   also accepted.
  --quiet        - No banner and no progress messages. Results, warnings and errors are still
                   written. (Not the same as /Q.)
- /F=<Format>    - Output format, valid formats are ""json"" and ""xml"" (the default is a plaintext
-                  table for list and an xml file for export). ""--format=<Format>"" is also accepted, and the
+ /F=<Format>    - Output format, valid formats are ""json"", ""xml"" and ""csv"" (the default is a plaintext
+                  table for list and an xml file for export). ""csv"" is valid for list only. ""--format=<Format>"" is also accepted, and the
                   format can be the next argument (""/F json"", ""--format json"").
                   With ""json"" the result of every command, including uninstall, dry runs and
                   errors, is one JSON document on standard output.
@@ -505,6 +506,14 @@ Exit codes:
             if (args.Format == OutputFormat.Xml)
             {
                 _data.WriteLine(ApplicationEntrySerializer.SerializeApplicationEntriesToXml(apps));
+                return FinishList(exitCode, registryProblem);
+            }
+
+            if (args.Format == OutputFormat.Csv)
+            {
+                var csvFields = fields ?? FieldSelection.DefaultCsvFields.ToList();
+                foreach (var line in FieldSelection.ToCsv(FieldSelection.Project(apps, csvFields), csvFields))
+                    _data.WriteLine(line);
                 return FinishList(exitCode, registryProblem);
             }
 

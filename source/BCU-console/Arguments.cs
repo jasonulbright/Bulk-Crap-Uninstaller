@@ -10,7 +10,9 @@ namespace BCU_console
     {
         None,
         Json,
-        Xml
+        Xml,
+        /// <summary>Comma separated values. Valid for "list" only.</summary>
+        Csv
     }
 
     /// <summary>
@@ -140,6 +142,8 @@ namespace BCU_console
                 format = OutputFormat.Json;
             else if (string.Equals(text, "xml", StringComparison.OrdinalIgnoreCase))
                 format = OutputFormat.Xml;
+            else if (string.Equals(text, "csv", StringComparison.OrdinalIgnoreCase))
+                format = OutputFormat.Csv;
             return format != OutputFormat.None;
         }
 
@@ -260,7 +264,7 @@ namespace BCU_console
                     case "/f":
                     case "--format":
                         if (!TryParseFormat(value, out var format))
-                            Fail(result, $"Unsupported format \"{value}\", valid formats are \"json\" and \"xml\"");
+                            Fail(result, $"Unsupported format \"{value}\", valid formats are \"json\", \"xml\" and \"csv\"");
                         else
                             result.Format = format;
                         break;
@@ -304,6 +308,8 @@ namespace BCU_console
 
             if (!isUninstall && a.IncludeProtected)
                 return "--include-protected is valid for uninstall only";
+            if (a.Format == OutputFormat.Csv && !isList)
+                return "--format=csv is valid for list only";
 
             if (isJunk)
                 return ValidateJunk(a);

@@ -67,6 +67,7 @@ BCU-console list --name "Contoso" --format=json
 BCU-console uninstall --name "Contoso Editor" --exact --dry-run
 BCU-console uninstall "C:\lists\old-tools.bcul" /Q /N /J=VeryGood
 BCU-console export apps.json /F=json
+BCU-console list --format=csv > programs.csv
 ```
 
 - Results go to standard output. Progress, warnings and errors go to standard error. With `/F=json` standard output holds one JSON document and nothing else.
