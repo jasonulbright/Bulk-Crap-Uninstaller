@@ -377,12 +377,17 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public async Task An_answer_that_comes_after_the_dialog_closed_changes_nothing()
         {
-            var rig = new Rig();
-            var load = rig.ViewModel.LoadAsync();
-            rig.ViewModel.CancelCommand.Execute(null);
+            // The read is held while the dialog closes, so the answer always comes after the close. Without the gate the
+            // read could end before the Cancel (the test has no synchronization context), and the rows would be filled.
+            var system = new GatedSystem(new FakeStartupSystem()) { HoldLoad = true };
+            var closed = 0;
+            var vm = new StartupManagerViewModel(system, () => closed++);
+            var load = vm.LoadAsync();
+            vm.CancelCommand.Execute(null);
+            system.LoadRelease.Set();
             await load;
-            Assert.AreEqual(1, rig.Closed);
-            Assert.AreEqual(0, rig.ViewModel.Rows.Count);
+            Assert.AreEqual(1, closed);
+            Assert.AreEqual(0, vm.Rows.Count);
         }
 
         /// <summary>A startup system whose actions wait for the test, so the test sees the state while an action runs.</summary>
@@ -580,10 +585,13 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public async Task The_status_line_says_that_the_list_loads()
         {
-            var vm = new StartupManagerViewModel(new FakeStartupSystem());
+            // The read is held: an ungated read could end on another thread before the first assertion
+            var system = new GatedSystem(new FakeStartupSystem()) { HoldLoad = true };
+            var vm = new StartupManagerViewModel(system);
             var load = vm.LoadAsync();
             Assert.AreEqual(Strings.Startup_Loading, vm.StatusText);
             Assert.IsFalse(vm.HasProblem);
+            system.LoadRelease.Set();
             await load;
             Assert.AreEqual(string.Format(Strings.Startup_Count, 5, 5), vm.StatusText);
         }
