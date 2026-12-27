@@ -648,29 +648,29 @@ public static class Mica
 
     // The colors (0xRRGGBB) of the empty band inside the client area: the padding of 8 px around the regions. Three columns at the left
     // edge and three at the right edge, each at 10 heights, and three rows at the bottom edge at 10 widths. A point outside the capture
-    // (the part of the window that is off the screen) is left out. offX and offY: the place of the capture in the client area.
-    public static int[] Band(Img img, int offX, int offY, int cw, int ch)
+    // (the part of the window that is off the screen) is left out. p, w, h: the pixels of the capture; offX and offY: its place in the client area.
+    public static int[] Band(int[] p, int w, int h, int offX, int offY, int cw, int ch)
     {
         var l = new List<int>();
         int[] xs = new int[] { 2, 4, 6, cw - 3, cw - 5, cw - 7 };
         for (int k = 0; k < 10; k++)
         {
             int y = (int)(ch * (0.12 + 0.76 * k / 9.0));
-            foreach (int x in xs) Add(l, img, x - offX, y - offY);
+            foreach (int x in xs) Add(l, p, w, h, x - offX, y - offY);
         }
         int[] ys = new int[] { ch - 3, ch - 5, ch - 7 };
         for (int k = 0; k < 10; k++)
         {
             int x = (int)(cw * (0.10 + 0.80 * k / 9.0));
-            foreach (int y in ys) Add(l, img, x - offX, y - offY);
+            foreach (int y in ys) Add(l, p, w, h, x - offX, y - offY);
         }
         return l.ToArray();
     }
 
-    static void Add(List<int> l, Img img, int x, int y)
+    static void Add(List<int> l, int[] p, int w, int h, int x, int y)
     {
-        if (x < 0 || y < 0 || x >= img.W || y >= img.H) return;
-        l.Add(img.P[y * img.W + x] & 0xFFFFFF);
+        if (x < 0 || y < 0 || x >= w || y >= h) return;
+        l.Add(p[y * w + x] & 0xFFFFFF);
     }
 }
 '@
@@ -1673,7 +1673,7 @@ function Get-MicaSample($Proc) {
     $x0 = [int][Math]::Max($c[0], $screen.X); $y0 = [int][Math]::Max($c[1], $screen.Y)
     $x1 = [int][Math]::Min($c[0] + $c[2], $screen.Right); $y1 = [int][Math]::Min($c[1] + $c[3], $screen.Bottom)
     $img = [Img]::Grab($x0, $y0, ($x1 - $x0), ($y1 - $y0))
-    $px = [Mica]::Band($img, ($x0 - $c[0]), ($y0 - $c[1]), $c[2], $c[3])
+    $px = [Mica]::Band($img.P, $img.W, $img.H, ($x0 - $c[0]), ($y0 - $c[1]), $c[2], $c[3])
     $groups = @($px | Group-Object | Sort-Object Count -Descending)
     $mode = [int]$groups[0].Name
     $far = 0; foreach ($p in $px) { $d = Get-ColorDistance $p $mode; if ($d -gt $far) { $far = $d } }
