@@ -5,7 +5,12 @@
 # of the screen (CopyFromScreen), measures the pixels against the system colors and against the contrast rules,
 # reads the UI Automation tree, and saves a PNG of each state.
 #
-# It changes the settings of Windows (theme, contrast theme, display mode), so it runs only on a hosted GitHub runner.
+# Then, for each display scale (100 as the reference, 125, 150 and 200 percent), it sets the screen mode that allows the
+# scale and the scale itself (DisplayConfigSetDeviceInfo type -4, no sign-out), starts the application fresh with --demo
+# and checks the window: its DPI, the size of the controls, the text rectangles against the glyph pixels, the buttons of
+# the command bar and the details pane, the focus ring of the first tab stop, the contrast, and the minimum size.
+#
+# It changes the settings of Windows (theme, contrast theme, screen mode, display scale), so it runs only on a hosted GitHub runner.
 # It stops at once on any other computer. The script is for Windows PowerShell 5.1 (powershell.exe): the .NET Framework
 # has the UI Automation client that PowerShell 7 does not have.
 param(
@@ -879,6 +884,7 @@ $script:ScaleLegs = New-Object System.Collections.ArrayList
 $script:Covered = $false
 $script:OrigMode = $null
 $script:MinOuter = $null
+$script:CoverName = ''
 
 function Get-ModeTable {
     $table = New-Object System.Collections.ArrayList
@@ -1088,7 +1094,10 @@ function Measure-Focus([string]$Name, $Proc, [double]$Factor) {
     $after = Get-WindowShot $Proc
     $r = $f.Current.BoundingRectangle
     $rc = Convert-Rect $after $r
-    if ($null -eq $after -or $rc[0] -lt 0 -or $rc[1] -lt 0 -or ($rc[0] + $rc[2]) -gt $after.Img.W -or ($rc[1] + $rc[3]) -gt $after.Img.H) {
+    # the caption buttons reach 1 pixel above the screen: the part outside the capture counts as no ring, and 75 % of the element must be on it
+    $visW = if ($after) { [Math]::Min($rc[0] + $rc[2], $after.Img.W) - [Math]::Max($rc[0], 0) } else { 0 }
+    $visH = if ($after) { [Math]::Min($rc[1] + $rc[3], $after.Img.H) - [Math]::Max($rc[1], 0) } else { 0 }
+    if ($null -eq $after -or $visW -lt 0.75 * $rc[2] -or $visH -lt 0.75 * $rc[3]) {
         Add-Check $Name 'Focus ring of the first tab stop' $fn '' 'skip' 'the element is not whole on the screen at this place of the window'
         $before.Img.Bmp.Dispose(); if ($after) { $after.Img.Bmp.Dispose() }
         return
@@ -1147,7 +1156,7 @@ function Invoke-ScaleLeg($Leg) {
         $pixels = -not $script:Covered
         if ($pixels) {
             $c = Resolve-Cover $proc2
-            if ($c -ne '') { $pixels = $false; $script:Covered = $true; Write-Host "Covered by $c" }
+            if ($c -ne '') { $pixels = $false; $script:Covered = $true; $script:CoverName = $c; Write-Host "Covered by $c" }
         }
         # the first tab stop, before anything else takes the focus (a window wider than the screen starts at the left edge)
         if ((Get-AppWindow $proc2.Id).Current.BoundingRectangle.Width -gt [System.Windows.Forms.SystemInformation]::VirtualScreen.Width) { [Win]::MoveTo($hwnd, 0, 0); Start-Sleep -Milliseconds 800 }
@@ -1162,6 +1171,7 @@ function Invoke-ScaleLeg($Leg) {
         $cr = [Win]::ClientRect($hwnd)
         $dipW = $cr[2] / $factor; $dipH = $cr[3] / $factor
         Add-Check $State 'Window at its default size' ('client {0:N0} x {1:N0} DIP' -f $dipW, $dipH) '' 'info' "outer $([int]$wr.Width) x $([int]$wr.Height) px on a screen of $($screen.Width) x $($screen.Height) px = $([Math]::Round($screen.Width / $factor)) x $([Math]::Round($screen.Height / $factor)) DIP"
+        if (-not $pixels) { Add-Check $State 'Pixel checks (text contrast, text pixels, focus ring)' 'no' '' 'skip' "NOT TESTABLE on this runner: the application is covered by $($script:CoverName); the checks of the window DPI and of the UI Automation geometry ran" }
         $found = @{}
         # the places of the window: one, or two when it is larger than the screen
         $xs = @(, $null); $ys = @(, $null)
@@ -1208,9 +1218,10 @@ function Invoke-ScaleLeg($Leg) {
             $okMin = ($wm.Width -ge 1040 -and $wm.Width -le 1072 -and $wm.Height -ge 560 -and $wm.Height -le 600)
             $lim = '1040 x 560 DIP plus the frame (at most 1072 x 600)'
         } elseif ($script:MinOuter) {
+            # the window frame in pixels does not scale in a straight line (16, 18, 22 and 26 px wide at 100, 125, 150 and 200 %)
             $ew = $script:MinOuter[0] * $factor; $eh = $script:MinOuter[1] * $factor
-            $okMin = ([Math]::Abs($wm.Width - $ew) -le 4 -and [Math]::Abs($wm.Height - $eh) -le 4)
-            $lim = ('{0:N0} x {1:N0} px = the size at 100 % times {2} (4 px)' -f $ew, $eh, $factor)
+            $okMin = ([Math]::Abs($wm.Width - $ew) -le 8 -and [Math]::Abs($wm.Height - $eh) -le 8)
+            $lim = ('{0:N0} x {1:N0} px = the size at 100 % times {2} (8 px)' -f $ew, $eh, $factor)
         } else { $okMin = $true; $lim = 'no reference' }
         Add-Check $nameM 'Window at the minimum size' ('outer {0:N0} x {1:N0} px = {2:N1} x {3:N1} DIP' -f $wm.Width, $wm.Height, ($wm.Width / $factor), ($wm.Height / $factor)) $lim $(if ($okMin) { 'pass' } else { 'fail' }) "screen $($screen.Width) x $($screen.Height) px; whole on the screen: $fits"
         if ($fits) {
@@ -1234,6 +1245,7 @@ function Invoke-ScaleLeg($Leg) {
 
 function Invoke-ScaleLegs {
     $script:Covered = ($cover -ne '')
+    $script:CoverName = $cover
     Write-Host '::group::Display modes and the scale of each'
     Stop-OwnApp $proc
     Set-ThemeMode 1
