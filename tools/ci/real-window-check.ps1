@@ -1,0 +1,609 @@
+# Real window checks of the Avalonia application on a hosted GitHub Windows runner.
+#
+# The script starts the published application with --demo in the desktop session of the runner. It puts Windows into
+# each state (light, dark, four contrast themes), waits until the open window follows the state, takes a real capture
+# of the screen (CopyFromScreen), measures the pixels against the system colors and against the contrast rules,
+# reads the UI Automation tree, and saves a PNG of each state.
+#
+# It changes the settings of Windows (theme, contrast theme, display mode), so it runs only on a hosted GitHub runner.
+# It stops at once on any other computer. The script is for Windows PowerShell 5.1 (powershell.exe): the .NET Framework
+# has the UI Automation client that PowerShell 7 does not have.
+param(
+    [Parameter(Mandatory = $true)][string]$AppDir,
+    [string]$OutDir = 'real-window-results',
+    [string]$Leg = 'x64'
+)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version 2
+
+# The guard: never change a setting of a PC that is not a disposable hosted runner.
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+    throw 'This script changes the theme, the contrast theme and the display mode of Windows. It runs only on a GitHub-hosted runner.'
+}
+
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes
+Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+
+public class Stat
+{
+    public int Count;
+    public int Mode;
+    public int Far;
+    public double Ratio;
+}
+
+public class Img
+{
+    public int W, H;
+    public int[] P;
+    public Bitmap Bmp;
+
+    public static Img Grab(int x, int y, int w, int h)
+    {
+        var b = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(b))
+            g.CopyFromScreen(x, y, 0, 0, new Size(w, h), CopyPixelOperation.SourceCopy);
+        var i = new Img();
+        i.W = w; i.H = h; i.Bmp = b; i.P = new int[w * h];
+        var d = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        Marshal.Copy(d.Scan0, i.P, 0, w * h);
+        b.UnlockBits(d);
+        return i;
+    }
+
+    public void Save(string path) { Bmp.Save(path, ImageFormat.Png); }
+
+    public static double Lum(int c)
+    {
+        return 0.2126 * Chan((c >> 16) & 255) + 0.7152 * Chan((c >> 8) & 255) + 0.0722 * Chan(c & 255);
+    }
+
+    static double Chan(int v)
+    {
+        double s = v / 255.0;
+        return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+    }
+
+    public static double Ratio(int a, int b)
+    {
+        double la = Lum(a), lb = Lum(b);
+        double hi = Math.Max(la, lb), lo = Math.Min(la, lb);
+        return (hi + 0.05) / (lo + 0.05);
+    }
+
+    // The most common color of a rectangle and the color with the most contrast against it.
+    public Stat Region(int x, int y, int w, int h)
+    {
+        var s = new Stat();
+        int x0 = Math.Max(0, x), y0 = Math.Max(0, y), x1 = Math.Min(W, x + w), y1 = Math.Min(H, y + h);
+        if (x1 <= x0 || y1 <= y0) return s;
+        var counts = new Dictionary<int, int>();
+        for (int j = y0; j < y1; j++)
+            for (int i = x0; i < x1; i++)
+            {
+                int c = P[j * W + i] & 0xFFFFFF, n;
+                counts.TryGetValue(c, out n);
+                counts[c] = n + 1;
+            }
+        int best = -1, mode = 0;
+        foreach (var kv in counts) if (kv.Value > best) { best = kv.Value; mode = kv.Key; }
+        double far = 1; int farColor = mode;
+        foreach (var kv in counts)
+        {
+            double r = Ratio(kv.Key, mode);
+            if (r > far) { far = r; farColor = kv.Key; }
+        }
+        s.Count = (x1 - x0) * (y1 - y0); s.Mode = mode; s.Far = farColor; s.Ratio = far;
+        return s;
+    }
+
+    // The smallest distance (largest difference of one channel) between a pixel of the rectangle and a color.
+    public int Nearest(int x, int y, int w, int h, int rgb)
+    {
+        int x0 = Math.Max(0, x), y0 = Math.Max(0, y), x1 = Math.Min(W, x + w), y1 = Math.Min(H, y + h);
+        int best = 999;
+        for (int j = y0; j < y1; j++)
+            for (int i = x0; i < x1; i++)
+            {
+                int c = P[j * W + i] & 0xFFFFFF;
+                int d = Math.Max(Math.Abs(((c >> 16) & 255) - ((rgb >> 16) & 255)),
+                        Math.Max(Math.Abs(((c >> 8) & 255) - ((rgb >> 8) & 255)), Math.Abs((c & 255) - (rgb & 255))));
+                if (d < best) best = d;
+            }
+        return best;
+    }
+
+    // The outline of a control: the surface is the most common color of a band of 3 pixels outside the rectangle,
+    // the outline is the color with the most contrast against it in a band of 3 pixels along the edge, inside.
+    public Stat Outline(int x, int y, int w, int h)
+    {
+        var outside = new Dictionary<int, int>();
+        var inside = new List<int>();
+        for (int j = y - 4; j < y + h + 4; j++)
+            for (int i = x - 4; i < x + w + 4; i++)
+            {
+                if (i < 0 || j < 0 || i >= W || j >= H) continue;
+                bool inRect = i >= x && i < x + w && j >= y && j < y + h;
+                int c = P[j * W + i] & 0xFFFFFF;
+                if (!inRect && (i < x - 1 || i >= x + w + 1 || j < y - 1 || j >= y + h + 1))
+                {
+                    int n; outside.TryGetValue(c, out n); outside[c] = n + 1;
+                }
+                else if (inRect && (i < x + 3 || i >= x + w - 3 || j < y + 3 || j >= y + h - 3))
+                {
+                    inside.Add(c);
+                }
+            }
+        var s = new Stat();
+        if (outside.Count == 0 || inside.Count == 0) return s;
+        int best = -1, mode = 0;
+        foreach (var kv in outside) if (kv.Value > best) { best = kv.Value; mode = kv.Key; }
+        double far = 1; int farColor = mode;
+        foreach (var c in inside)
+        {
+            double r = Ratio(c, mode);
+            if (r > far) { far = r; farColor = c; }
+        }
+        s.Count = inside.Count; s.Mode = mode; s.Far = farColor; s.Ratio = far;
+        return s;
+    }
+}
+
+public static class Win
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public struct HIGHCONTRAST { public uint cbSize; public uint dwFlags; public IntPtr lpszDefaultScheme; }
+
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
+    static extern bool SPI(uint action, uint param, ref HIGHCONTRAST hc, uint winIni);
+    [DllImport("user32.dll")] public static extern int GetSysColor(int index);
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, string l, uint flags, uint timeout, out IntPtr res);
+
+    public static uint GetHcFlags()
+    {
+        var hc = new HIGHCONTRAST();
+        hc.cbSize = (uint)Marshal.SizeOf(typeof(HIGHCONTRAST));
+        SPI(0x42, hc.cbSize, ref hc, 0);
+        return hc.dwFlags;
+    }
+
+    public static string SetHc(bool on, string scheme)
+    {
+        var hc = new HIGHCONTRAST();
+        hc.cbSize = (uint)Marshal.SizeOf(typeof(HIGHCONTRAST));
+        hc.dwFlags = on ? 3u : 2u;
+        hc.lpszDefaultScheme = (on && scheme != null) ? Marshal.StringToHGlobalUni(scheme) : IntPtr.Zero;
+        bool ok = SPI(0x43, hc.cbSize, ref hc, 3);
+        int err = Marshal.GetLastWin32Error();
+        return ok ? "ok" : "error " + err;
+    }
+
+    public static void Broadcast(string what)
+    {
+        IntPtr res;
+        SendMessageTimeout((IntPtr)0xFFFF, 0x1A, IntPtr.Zero, what, 2, 5000, out res);
+    }
+
+    // 0xRRGGBB of a system color
+    public static int Sys(int index)
+    {
+        int c = GetSysColor(index);
+        return ((c & 255) << 16) | (c & 0xFF00) | ((c >> 16) & 255);
+    }
+}
+'@
+
+[void][Win]::SetProcessDPIAware()
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+$OutDir = (Resolve-Path $OutDir).Path
+
+$script:Checks = New-Object System.Collections.ArrayList
+$script:States = New-Object System.Collections.ArrayList
+$script:Palettes = @{}
+$script:Signature = $null
+$script:SignatureState = ''
+
+function Hex([int]$c) { return ('#{0:X6}' -f $c) }
+
+function Add-Check([string]$State, [string]$Name, $Value, [string]$Limit, [string]$Status, [string]$Detail) {
+    [void]$script:Checks.Add([pscustomobject]@{ State = $State; Check = $Name; Value = "$Value"; Limit = $Limit; Status = $Status; Detail = $Detail })
+    $line = '[{0}] {1} | {2}: {3} {4} {5}' -f $Status.ToUpper(), $State, $Name, $Value, $Limit, $Detail
+    Write-Host $line
+}
+
+function Get-Palette {
+    return [ordered]@{
+        Window = [Win]::Sys(5); WindowText = [Win]::Sys(8); ButtonFace = [Win]::Sys(15); ButtonText = [Win]::Sys(18)
+        Highlight = [Win]::Sys(13); HighlightText = [Win]::Sys(14); Hotlight = [Win]::Sys(26); GrayText = [Win]::Sys(17)
+    }
+}
+
+function Format-Palette($p) { return (($p.Keys | ForEach-Object { '{0}={1}' -f $_, (Hex $p[$_]) }) -join ' ') }
+
+function Wait-Until([scriptblock]$Condition, [int]$Seconds, [int]$PollMs = 500) {
+    $end = (Get-Date).AddSeconds($Seconds)
+    while ((Get-Date) -lt $end) {
+        if (& $Condition) { return $true }
+        Start-Sleep -Milliseconds $PollMs
+    }
+    return [bool](& $Condition)
+}
+
+# ---------------------------------------------------------------- UI Automation
+$AE = [System.Windows.Automation.AutomationElement]
+function Get-AppWindow([int]$ProcessId) {
+    $cond = New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $ProcessId)
+    $best = $null; $area = 0
+    foreach ($w in $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $cond)) {
+        $r = $w.Current.BoundingRectangle
+        if ($r.IsEmpty) { continue }
+        if (($r.Width * $r.Height) -gt $area) { $best = $w; $area = $r.Width * $r.Height }
+    }
+    return $best
+}
+
+function Get-Tree($Window) {
+    $items = New-Object System.Collections.ArrayList
+    foreach ($e in $Window.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) {
+        try {
+            $c = $e.Current
+            [void]$items.Add([pscustomobject]@{
+                El = $e; Type = ($c.ControlType.ProgrammaticName -replace '^ControlType\.', ''); Name = $c.Name; Id = $c.AutomationId
+                Rect = $c.BoundingRectangle; Enabled = $c.IsEnabled; Off = $c.IsOffscreen; Class = $c.ClassName })
+        } catch { }
+    }
+    return $items
+}
+
+function Test-Visible($i) { return (-not $i.Off) -and (-not $i.Rect.IsEmpty) -and $i.Rect.Width -ge 4 -and $i.Rect.Height -ge 4 }
+
+# ---------------------------------------------------------------- states
+function Set-ThemeMode([int]$Light) {
+    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+    if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+    Set-ItemProperty -Path $key -Name AppsUseLightTheme -Value $Light -Type DWord
+    Set-ItemProperty -Path $key -Name SystemUsesLightTheme -Value $Light -Type DWord
+    [Win]::Broadcast('ImmersiveColorSet')
+}
+
+function Close-SettingsWindow {
+    foreach ($w in $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
+        try {
+            if ($w.Current.ClassName -eq 'ApplicationFrameWindow' -and $w.Current.Name -match 'Settings|Personalization|Themes') {
+                $w.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+            }
+        } catch { }
+    }
+}
+
+# The result of Set-HighContrast: a record of what was tried and what worked.
+function Set-HighContrast($State) {
+    $log = New-Object System.Collections.ArrayList
+    $known = $script:Palettes.Values | ForEach-Object { Format-Palette $_ }
+
+    function Test-Applied {
+        $flags = [Win]::GetHcFlags()
+        if (($flags -band 1) -eq 0) { return $false }
+        $p = Get-Palette
+        if ($State.Window -ne $null -and ($p.Window -ne $State.Window -or $p.WindowText -ne $State.Text)) { return $false }
+        if ($State.Window -eq $null -and ($known -contains (Format-Palette $p))) { return $false }
+        return $true
+    }
+
+    # Route 1: SystemParametersInfo, as the task asks
+    $r = [Win]::SetHc($true, $State.Scheme)
+    [void]$log.Add("SPI_SETHIGHCONTRAST scheme '$($State.Scheme)': $r")
+    if (Wait-Until { Test-Applied } 8) { return [pscustomobject]@{ Applied = $true; Method = 'SPI_SETHIGHCONTRAST'; Log = ($log -join '; ') } }
+    [void]$log.Add("after SPI: flags=$([Win]::GetHcFlags()) palette: $(Format-Palette (Get-Palette))")
+
+    # Route 2: the theme file of Windows
+    $dir = Join-Path $env:SystemRoot 'Resources\Ease of Access Themes'
+    $file = Join-Path $dir $State.File
+    if (-not (Test-Path $file)) {
+        [void]$log.Add("theme file missing: $file; folder: $(if (Test-Path $dir) { (Get-ChildItem $dir | ForEach-Object Name) -join ',' } else { 'not found' })")
+    } else {
+        try {
+            Start-Process -FilePath $file
+            [void]$log.Add("Start-Process '$($State.File)'")
+            $ok = Wait-Until { Test-Applied } 40
+            Start-Sleep -Seconds 2
+            Close-SettingsWindow
+            if ($ok) { return [pscustomobject]@{ Applied = $true; Method = "theme file $($State.File)"; Log = ($log -join '; ') } }
+            [void]$log.Add("after theme file: flags=$([Win]::GetHcFlags()) palette: $(Format-Palette (Get-Palette))")
+        } catch { [void]$log.Add("theme file error: $($_.Exception.Message)") }
+    }
+    return [pscustomobject]@{ Applied = $false; Method = 'none'; Log = ($log -join '; ') }
+}
+
+# ---------------------------------------------------------------- measurement
+function Get-WindowShot($Proc) {
+    [void][Win]::SetCursorPos(2, 2)
+    $win = Get-AppWindow $Proc.Id
+    if ($null -eq $win) { return $null }
+    try { $win.SetFocus() } catch { }
+    [void][Win]::SetForegroundWindow([IntPtr]$win.Current.NativeWindowHandle)
+    Start-Sleep -Milliseconds 700
+    $r = $win.Current.BoundingRectangle
+    $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    $x = [int][Math]::Max($r.X, $screen.X); $y = [int][Math]::Max($r.Y, $screen.Y)
+    $w = [int]([Math]::Min($r.X + $r.Width, $screen.Right) - $x); $h = [int]([Math]::Min($r.Y + $r.Height, $screen.Bottom) - $y)
+    $img = [Img]::Grab($x, $y, $w, $h)
+    return [pscustomobject]@{ Win = $win; Img = $img; X = $x; Y = $y; Rect = $r }
+}
+
+function Convert-Rect($Shot, $r) {
+    return @([int][Math]::Round($r.X - $Shot.X), [int][Math]::Round($r.Y - $Shot.Y), [int][Math]::Round($r.Width), [int][Math]::Round($r.Height))
+}
+
+function Measure-State([string]$Name, $Proc, $Expect) {
+    $shot = Get-WindowShot $Proc
+    if ($null -eq $shot) { Add-Check $Name 'Window found' 'no' '' 'fail' 'No window of the application'; return }
+    $img = $shot.Img
+    $safe = ($Name -replace '[^A-Za-z0-9]+', '-').Trim('-')
+    $img.Save((Join-Path $OutDir "$safe.png"))
+    $tree = Get-Tree $shot.Win
+    if ($Name -in 'Light', 'High Contrast Black') {
+        ($tree | ForEach-Object { '{0}|{1}|{2}|{3}|en={4}|off={5}|{6}' -f $_.Type, $_.Name, $_.Id, $_.Rect, $_.Enabled, $_.Off, $_.Class }) | Set-Content (Join-Path $OutDir "uia-tree-$safe.txt")
+    }
+    $sys = Get-Palette
+
+    # 1. The background of the window
+    $all = $img.Region(0, 0, $img.W, $img.H)
+    if ($Expect.Kind -eq 'hc') {
+        $diff = [Math]::Max([Math]::Abs((($all.Mode -shr 16) -band 255) - (($sys.Window -shr 16) -band 255)), [Math]::Max([Math]::Abs((($all.Mode -shr 8) -band 255) - (($sys.Window -shr 8) -band 255)), [Math]::Abs(($all.Mode -band 255) - ($sys.Window -band 255))))
+        Add-Check $Name 'Window background is COLOR_WINDOW' (Hex $all.Mode) "expected $(Hex $sys.Window)" $(if ($diff -le 2) { 'pass' } else { 'fail' }) "difference $diff"
+    } else {
+        $lum = [Img]::Lum($all.Mode)
+        $okBg = if ($Expect.Light) { $lum -gt 0.6 } else { $lum -lt 0.1 }
+        Add-Check $Name 'Window background follows the theme' (Hex $all.Mode) $(if ($Expect.Light) { 'luminance > 0.6' } else { 'luminance < 0.1' }) $(if ($okBg) { 'pass' } else { 'fail' }) ('luminance {0:N3}' -f $lum)
+    }
+
+    # 2. The texts: contrast against the color behind, and in a contrast theme a system text color
+    $texts = $tree | Where-Object { $_.Type -eq 'Text' -and $_.Enabled -and (Test-Visible $_) }
+    $measured = 0; $minRatio = 999; $worst = ''; $lowList = New-Object System.Collections.ArrayList; $offColor = New-Object System.Collections.ArrayList
+    $allowed = @($sys.WindowText, $sys.ButtonText, $sys.HighlightText, $sys.GrayText, $sys.Hotlight, $sys.Highlight, $sys.Window)
+    foreach ($t in $texts) {
+        $rc = Convert-Rect $shot $t.Rect
+        if ($rc[0] -lt 0 -or $rc[1] -lt 0 -or ($rc[0] + $rc[2]) -gt $img.W -or ($rc[1] + $rc[3]) -gt $img.H) { continue }
+        $s = $img.Region($rc[0], $rc[1], $rc[2], $rc[3])
+        if ($s.Count -eq 0 -or $s.Ratio -le 1.05) { continue }   # no glyph pixels (a text that is the same color as its ground)
+        $measured++
+        if ($s.Ratio -lt $minRatio) { $minRatio = $s.Ratio; $worst = "'$($t.Name)' $(Hex $s.Far) on $(Hex $s.Mode)" }
+        if ($s.Ratio -lt 4.5) { [void]$lowList.Add(("'{0}' {1:N2} {2} on {3}" -f $t.Name, $s.Ratio, (Hex $s.Far), (Hex $s.Mode))) }
+        if ($Expect.Kind -eq 'hc') {
+            $near = ($allowed | ForEach-Object { $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $_) } | Measure-Object -Minimum).Minimum
+            if ($near -gt 24) { [void]$offColor.Add(("'{0}' far color {1}" -f $t.Name, (Hex $s.Far))) }
+        }
+    }
+    if ($measured -eq 0) {
+        Add-Check $Name 'Text contrast' 0 'at least 1 text measured' 'fail' 'No text element could be measured'
+    } else {
+        Add-Check $Name "Text contrast ($measured texts)" ('{0:N2}' -f $minRatio) '>= 4.5' $(if ($lowList.Count -eq 0) { 'pass' } else { 'fail' }) "lowest: $worst; below 4.5: $($lowList -join ' | ')"
+    }
+    if ($Expect.Kind -eq 'hc') {
+        Add-Check $Name 'Text uses a system color' $offColor.Count '0 texts without a system color' $(if ($offColor.Count -eq 0) { 'pass' } else { 'fail' }) ($offColor -join ' | ')
+    }
+
+    # 3. The first row of the list: background and text; the selected row: highlight colors
+    $rows = @($tree | Where-Object { $_.Type -eq 'ListItem' -and (Test-Visible $_) })
+    $selected = @(); $plain = @()
+    foreach ($row in $rows) {
+        $isSel = $false
+        try { $isSel = [bool]$row.El.GetCurrentPropertyValue([System.Windows.Automation.SelectionItemPattern]::IsSelectedProperty) } catch { }
+        if ($isSel) { $selected += $row } else { $plain += $row }
+    }
+    if ($plain.Count -gt 0) {
+        $rc = Convert-Rect $shot $plain[0].Rect
+        $s = $img.Region($rc[0], $rc[1], $rc[2], $rc[3])
+        if ($Expect.Kind -eq 'hc') {
+            $dist = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.Window)
+            Add-Check $Name 'List row background is COLOR_WINDOW' (Hex $s.Mode) "expected $(Hex $sys.Window)" $(if ($s.Mode -eq $sys.Window -or $dist -le 2) { 'pass' } else { 'fail' }) "row '$($plain[0].Name)'"
+        } else {
+            Add-Check $Name 'List row sampled' (Hex $s.Mode) '' 'info' "row '$($plain[0].Name)', text pixel $(Hex $s.Far)"
+        }
+    } else {
+        Add-Check $Name 'List row' 0 'at least 1 unselected row' 'skip' 'No unselected row in the UI Automation tree'
+    }
+    if ($selected.Count -gt 0) {
+        $rc = Convert-Rect $shot $selected[0].Rect
+        $s = $img.Region($rc[0], $rc[1], $rc[2], $rc[3])
+        if ($Expect.Kind -eq 'hc') {
+            $near = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.Highlight)
+            Add-Check $Name 'Selected row uses COLOR_HIGHLIGHT' (Hex $s.Mode) "expected $(Hex $sys.Highlight) on the row" $(if ($near -le 2) { 'pass' } else { 'fail' }) "nearest pixel distance $near, row '$($selected[0].Name)'"
+            $nearText = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.HighlightText)
+            Add-Check $Name 'Selected row text uses COLOR_HIGHLIGHTTEXT' $nearText 'distance <= 24' $(if ($nearText -le 24) { 'pass' } else { 'fail' }) "expected $(Hex $sys.HighlightText)"
+            $ratio = [Img]::Ratio($sys.Highlight, $sys.HighlightText)
+            Add-Check $Name 'HIGHLIGHTTEXT on HIGHLIGHT (system colors)' ('{0:N2}' -f $ratio) '>= 4.5' $(if ($ratio -ge 4.5) { 'pass' } else { 'fail' }) ''
+        } else {
+            Add-Check $Name 'Selected row sampled' (Hex $s.Mode) '' 'info' "text pixel $(Hex $s.Far), ratio $('{0:N2}' -f $s.Ratio)"
+        }
+    } else {
+        Add-Check $Name 'Selected row' 0 'a selected row' 'skip' 'No selected row in the UI Automation tree'
+    }
+
+    # 4. The outline of a check box in a row against the row
+    $box = $tree | Where-Object { $_.Type -eq 'CheckBox' -and $_.Enabled -and (Test-Visible $_) } | Select-Object -First 1
+    if ($box) {
+        $rc = Convert-Rect $shot $box.Rect
+        $o = $img.Outline($rc[0], $rc[1], [Math]::Min($rc[2], 22), $rc[3])
+        if ($o.Count -gt 0) {
+            Add-Check $Name 'Check box outline against its ground' ('{0:N2}' -f $o.Ratio) '>= 3' $(if ($o.Ratio -ge 3) { 'pass' } else { 'fail' }) "$(Hex $o.Far) on $(Hex $o.Mode), '$($box.Name)'"
+        } else { Add-Check $Name 'Check box outline' 0 '' 'skip' 'Not measurable' }
+    } else { Add-Check $Name 'Check box outline' 0 '' 'skip' 'No visible check box' }
+
+    # 5. A button: outline against the ground
+    $btn = $tree | Where-Object { $_.Type -eq 'Button' -and $_.Enabled -and (Test-Visible $_) -and $_.Rect.Width -ge 24 -and $_.Name -notmatch '^(Minimize|Maximize|Restore|Close)' } | Select-Object -First 1
+    if ($btn) {
+        $rc = Convert-Rect $shot $btn.Rect
+        $o = $img.Outline($rc[0], $rc[1], $rc[2], $rc[3])
+        if ($Expect.Kind -eq 'hc') {
+            Add-Check $Name 'Button outline against its ground' ('{0:N2}' -f $o.Ratio) '>= 3' $(if ($o.Ratio -ge 3) { 'pass' } else { 'fail' }) "$(Hex $o.Far) on $(Hex $o.Mode), '$($btn.Name)'"
+        } else {
+            Add-Check $Name 'Button outline against its ground' ('{0:N2}' -f $o.Ratio) 'recorded (the stock Fluent 2 outline is below 3:1)' 'info' "$(Hex $o.Far) on $(Hex $o.Mode), '$($btn.Name)'"
+        }
+    } else { Add-Check $Name 'Button outline' 0 '' 'skip' 'No visible enabled button' }
+
+    # 6. Disabled control (gray text) and link (hotlight) in a contrast theme
+    if ($Expect.Kind -eq 'hc') {
+        $dis = $tree | Where-Object { $_.Type -in 'Button', 'CheckBox', 'ComboBox', 'Edit' -and -not $_.Enabled -and (Test-Visible $_) } | Select-Object -First 1
+        if ($dis) {
+            $rc = Convert-Rect $shot $dis.Rect
+            $near = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.GrayText)
+            Add-Check $Name 'Disabled control uses COLOR_GRAYTEXT' $near 'distance <= 24' $(if ($near -le 24) { 'pass' } else { 'fail' }) "'$($dis.Name)' expected $(Hex $sys.GrayText)"
+        } else { Add-Check $Name 'Disabled control' 0 '' 'skip' 'No disabled control is visible in the main window' }
+        $link = $tree | Where-Object { $_.Type -eq 'Hyperlink' -and (Test-Visible $_) } | Select-Object -First 1
+        if ($link) {
+            $rc = Convert-Rect $shot $link.Rect
+            $near = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.Hotlight)
+            Add-Check $Name 'Link uses COLOR_HOTLIGHT' $near 'distance <= 24' $(if ($near -le 24) { 'pass' } else { 'fail' }) "'$($link.Name)' expected $(Hex $sys.Hotlight)"
+        } else { Add-Check $Name 'Link' 0 '' 'skip' 'No link is visible in the main window' }
+    }
+
+    # 7. The UI Automation tree: names on the main controls
+    $named = @('Button', 'CheckBox', 'ComboBox', 'Edit', 'ListItem', 'TabItem', 'RadioButton', 'Slider', 'MenuItem' )
+    $controls = @($tree | Where-Object { $_.Type -in $named -and (Test-Visible $_) })
+    $unnamed = @($controls | Where-Object { [string]::IsNullOrWhiteSpace($_.Name) })
+    Add-Check $Name 'UI Automation names on the main controls' "$($controls.Count - $unnamed.Count) of $($controls.Count)" 'all named' $(if ($unnamed.Count -eq 0) { 'pass' } else { 'fail' }) (($unnamed | ForEach-Object { '{0} id={1} class={2}' -f $_.Type, $_.Id, $_.Class }) -join ' | ')
+    $signature = (($controls | Where-Object { $_.Type -ne 'ListItem' } | ForEach-Object { '{0}:{1}' -f $_.Type, $_.Name }) | Sort-Object) -join "`n"
+    if (-not $script:Signature) { $script:Signature = $signature; $script:SignatureState = $Name }
+    else {
+        $same = $signature -eq $script:Signature
+        $detail = if ($same) { '' } else { 'differs from ' + $script:SignatureState + ': ' + ((Compare-Object ($script:Signature -split "`n") ($signature -split "`n") | ForEach-Object { $_.SideIndicator + $_.InputObject }) -join ' | ') }
+        Add-Check $Name 'UI Automation tree equals the tree of the first state' "$($controls.Count) controls" 'same names and types' $(if ($same) { 'pass' } else { 'fail' }) $detail
+    }
+    $img.Bmp.Dispose()
+}
+
+# ---------------------------------------------------------------- run
+$resolution = [System.Windows.Forms.SystemInformation]::VirtualScreen
+Write-Host "Runner: OS $([Environment]::OSVersion.Version) arch $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) screen $($resolution.Width)x$($resolution.Height) leg $Leg"
+Write-Host "Initial palette: $(Format-Palette (Get-Palette)) hc flags $([Win]::GetHcFlags())"
+
+$exe = Join-Path $AppDir 'BCU.Avalonia.exe'
+if (-not (Test-Path $exe)) { throw "Not found: $exe" }
+$proc = Start-Process -FilePath $exe -ArgumentList '--demo' -PassThru -WorkingDirectory $AppDir
+$startedId = $proc.Id
+
+$ready = Wait-Until { (-not $proc.HasExited) -and ($w = Get-AppWindow $proc.Id) -and (Get-Tree $w | Where-Object { $_.Type -eq 'ListItem' }) } 90 1500
+if (-not $ready) {
+    Add-Check 'Start' 'Window with list rows' 'no' '' 'fail' "exited=$($proc.HasExited)"
+}
+
+$summary = New-Object System.Collections.ArrayList
+if ($ready) {
+    Start-Sleep -Seconds 3
+    # Select the second row once (the selection stays across the states)
+    try {
+        $tree0 = Get-Tree (Get-AppWindow $proc.Id)
+        $rows0 = @($tree0 | Where-Object { $_.Type -eq 'ListItem' -and (Test-Visible $_) })
+        if ($rows0.Count -ge 2) { $rows0[1].El.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() }
+        Write-Host "List rows: $($rows0.Count); selected the second row"
+    } catch { Write-Host "Select failed: $($_.Exception.Message)" }
+
+    $states = @(
+        @{ Name = 'Light'; Kind = 'theme'; Light = $true },
+        @{ Name = 'Dark'; Kind = 'theme'; Light = $false },
+        @{ Name = 'High Contrast Black'; Kind = 'hc'; Scheme = 'High Contrast Black'; File = 'hcblack.theme'; Window = 0x000000; Text = 0xFFFFFF },
+        @{ Name = 'High Contrast White'; Kind = 'hc'; Scheme = 'High Contrast White'; File = 'hcwhite.theme'; Window = 0xFFFFFF; Text = 0x000000 },
+        @{ Name = 'High Contrast 1'; Kind = 'hc'; Scheme = 'High Contrast #1'; File = 'hc1.theme'; Window = $null; Text = $null },
+        @{ Name = 'High Contrast 2'; Kind = 'hc'; Scheme = 'High Contrast #2'; File = 'hc2.theme'; Window = $null; Text = $null },
+        @{ Name = 'Light after contrast theme'; Kind = 'theme'; Light = $true; Restore = $true }
+    )
+
+    foreach ($st in $states) {
+        $name = $st.Name
+        Write-Host "::group::$name"
+        $record = [ordered]@{ State = $name; Applied = $false; Method = ''; Detail = ''; Palette = ''; FollowSeconds = $null }
+        try {
+            if ($st.Kind -eq 'theme') {
+                if ($st.Restore) {
+                    [void][Win]::SetHc($false, $null)
+                    $aero = Join-Path $env:SystemRoot 'Resources\Themes\aero.theme'
+                    if (-not (Wait-Until { ([Win]::GetHcFlags() -band 1) -eq 0 } 5)) { if (Test-Path $aero) { Start-Process $aero; Start-Sleep 6; Close-SettingsWindow } }
+                }
+                Set-ThemeMode ([int]$st.Light)
+                $record.Applied = $true; $record.Method = 'registry AppsUseLightTheme/SystemUsesLightTheme + WM_SETTINGCHANGE ImmersiveColorSet'
+                if ($st.Restore -and (([Win]::GetHcFlags() -band 1) -ne 0)) { $record.Applied = $false; $record.Detail = 'the contrast theme could not be turned off' }
+            } else {
+                $res = Set-HighContrast $st
+                $record.Applied = $res.Applied; $record.Method = $res.Method; $record.Detail = $res.Log
+            }
+        } catch { $record.Detail = "error: $($_.Exception.Message)" }
+        $pal = Get-Palette
+        $record.Palette = Format-Palette $pal
+        $script:Palettes[$name] = $pal
+
+        if (-not $record.Applied) {
+            Add-Check $name 'State applied' 'no' '' 'skip' "NOT TESTABLE on this runner: $($record.Detail)"
+        } else {
+            # The window must follow the state while it runs (no restart): wait for the background
+            $t0 = Get-Date
+            $followed = Wait-Until {
+                $s = Get-WindowShot $proc
+                if ($null -eq $s) { return $false }
+                $m = $s.Img.Region(0, 0, $s.Img.W, $s.Img.H).Mode; $s.Img.Bmp.Dispose()
+                if ($st.Kind -eq 'hc') { return $m -eq (Get-Palette).Window }
+                $l = [Img]::Lum($m)
+                if ($st.Light) { return $l -gt 0.6 } else { return $l -lt 0.1 }
+            } 25 1000
+            $record.FollowSeconds = [Math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
+            Add-Check $name 'Window follows the state live' "$($record.FollowSeconds) s" 'within 25 s, same process' $(if ($followed -and -not $proc.HasExited -and $proc.Id -eq $startedId) { 'pass' } else { 'fail' }) "process $($proc.Id), exited=$($proc.HasExited)"
+            Start-Sleep -Seconds 2
+            Measure-State $name $proc $st
+        }
+        [void]$summary.Add([pscustomobject]$record)
+        Write-Host '::endgroup::'
+    }
+}
+
+# Restore the default (best effort; the runner is thrown away anyway)
+try {
+    [void][Win]::SetHc($false, $null)
+    Set-ThemeMode 1
+} catch { Write-Host "Restore failed: $($_.Exception.Message)" }
+try { if (-not $proc.HasExited) { Stop-Process -Id $startedId -Force } } catch { }
+
+# ---------------------------------------------------------------- report
+$failed = @($script:Checks | Where-Object Status -eq 'fail')
+$notTestable = @($summary | Where-Object { -not $_.Applied })
+@{ Leg = $Leg; Os = [string][Environment]::OSVersion.Version; Screen = "$($resolution.Width)x$($resolution.Height)"; States = $summary; Checks = $script:Checks } |
+    ConvertTo-Json -Depth 6 | Set-Content (Join-Path $OutDir "results-$Leg.json")
+
+$md = New-Object System.Text.StringBuilder
+[void]$md.AppendLine("## Real window checks ($Leg)")
+[void]$md.AppendLine('')
+[void]$md.AppendLine("Runner OS $([Environment]::OSVersion.Version), screen $($resolution.Width)x$($resolution.Height). Demo data only.")
+[void]$md.AppendLine('')
+[void]$md.AppendLine('| State | Applied | Method | Follow time | System colors |')
+[void]$md.AppendLine('|---|---|---|---|---|')
+foreach ($s in $summary) {
+    $applied = if ($s.Applied) { 'yes' } else { 'NOT TESTABLE' }
+    [void]$md.AppendLine("| $($s.State) | $applied | $($s.Method) | $($s.FollowSeconds) | $($s.Palette) |")
+}
+foreach ($s in $notTestable) { [void]$md.AppendLine(''); [void]$md.AppendLine("Not testable: **$($s.State)**: $($s.Detail)") }
+[void]$md.AppendLine('')
+[void]$md.AppendLine('| State | Check | Value | Limit | Result | Detail |')
+[void]$md.AppendLine('|---|---|---|---|---|---|')
+foreach ($c in $script:Checks) {
+    $detail = ($c.Detail -replace '\|', '/') ; if ($detail.Length -gt 300) { $detail = $detail.Substring(0, 300) + '...' }
+    [void]$md.AppendLine("| $($c.State) | $($c.Check) | $($c.Value) | $($c.Limit) | $($c.Status) | $detail |")
+}
+[void]$md.AppendLine('')
+[void]$md.AppendLine("Failed checks: $($failed.Count). States not testable: $($notTestable.Count).")
+$md.ToString() | Set-Content (Join-Path $OutDir "results-$Leg.md")
+if ($env:GITHUB_STEP_SUMMARY) { $md.ToString() | Add-Content $env:GITHUB_STEP_SUMMARY }
+
+if ($failed.Count -gt 0) { Write-Host "FAILED: $($failed.Count) checks"; exit 1 }
+if (-not $ready) { exit 1 }
+Write-Host 'All applied states passed.'
+exit 0
