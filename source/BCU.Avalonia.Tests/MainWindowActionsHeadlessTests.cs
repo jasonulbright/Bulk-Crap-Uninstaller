@@ -28,7 +28,7 @@ namespace BCU.AvaloniaUI.Tests
     {
         private static Task RunWithActions(Action<MainWindow, MainWindowViewModel, FakeApplicationActions, FakeUninstallService> test)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var data = FakeApplicationSource.CreateSampleData();
                 var actions = new FakeApplicationActions { Known = data };

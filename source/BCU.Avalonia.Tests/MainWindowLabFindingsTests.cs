@@ -161,7 +161,7 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public Task The_progress_bar_of_a_scan_keeps_its_name_while_the_status_changes()
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var source = new PendingSource();
                 var viewModel = new MainWindowViewModel(source);

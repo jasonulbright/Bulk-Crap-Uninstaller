@@ -190,7 +190,7 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public Task The_window_applies_the_saved_density_when_it_opens()
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var store = new Services.InMemorySettingsStore(new AppSettings { Density = DensityLevel.Comfortable });
                 var viewModel = new MainWindowViewModel(new Services.FakeApplicationSource(Services.FakeApplicationSource.CreateDemoData()), null, store);

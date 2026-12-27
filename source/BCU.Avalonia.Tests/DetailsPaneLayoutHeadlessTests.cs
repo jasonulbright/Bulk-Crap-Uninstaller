@@ -24,7 +24,7 @@ namespace BCU.AvaloniaUI.Tests
     {
         private static Task RunScaled(double width, double height, double scale, Action<MainWindow, MainWindowViewModel> test)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var viewModel = new MainWindowViewModel(new FakeApplicationSource(FakeApplicationSource.CreateDemoData()), new FakeUninstallService());
                 viewModel.ReloadAsync().GetAwaiter().GetResult();

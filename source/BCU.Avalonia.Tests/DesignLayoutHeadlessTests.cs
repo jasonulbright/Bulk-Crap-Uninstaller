@@ -47,7 +47,7 @@ namespace BCU.AvaloniaUI.Tests
     {
         private static Task RunDemo(double width, double height, Action<MainWindow, MainWindowViewModel, FakeUninstallService> test)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var service = new FakeUninstallService();
                 var viewModel = new MainWindowViewModel(new FakeApplicationSource(FakeApplicationSource.CreateDemoData()), service);
@@ -235,7 +235,7 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public Task Lead_panel_gives_a_short_lead_its_height_and_the_rest_the_remainder()
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var lead = new Border { Height = 50 };
                 var rest = new Border();

@@ -33,7 +33,7 @@ namespace BCU.AvaloniaUI.Tests
         private static Task RunStartup(double width, double height, Action<MainWindow, MainWindowViewModel, FakeStartupSystem> test,
             Action<FakeStartupSystem>? prepare = null)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var system = new FakeStartupSystem();
                 prepare?.Invoke(system);
