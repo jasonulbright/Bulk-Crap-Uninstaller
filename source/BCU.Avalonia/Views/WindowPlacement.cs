@@ -43,6 +43,7 @@ namespace BCU.AvaloniaUI.Views
             if (clean.WindowLeft is { } left && clean.WindowTop is { } top)
                 position = new PixelPoint((int)Math.Round(left), (int)Math.Round(top));
 
+            // Without a saved place the window opens centred on the primary screen (the first one)
             var target = position is { } corner ? ScreenOf(screens, corner) : screens[0];
             var scale = target.Scaling > 0 ? target.Scaling : 1;
             var limit = new Size(target.WorkingArea.Width / scale, target.WorkingArea.Height / scale);
@@ -61,6 +62,36 @@ namespace BCU.AvaloniaUI.Views
                 Math.Max(Math.Min(defaultSize.Height, limit.Height), Math.Min(minimum.Height, limit.Height)));
             return new WindowPlacementResult(fallback, null, clean.IsMaximized);
         }
+
+        /// <summary>
+        ///     True when the point is the origin of a maximized window: just outside the top left corner of a working
+        ///     area (the frame of a maximized window is a few pixels outside it).
+        /// </summary>
+        internal static bool LooksLikeMaximizedOrigin(IReadOnlyList<ScreenArea>? screens, PixelPoint point)
+        {
+            if (screens == null) return false;
+            foreach (var screen in screens)
+            {
+                var area = screen.WorkingArea;
+                var outside = point.X < area.X || point.Y < area.Y;
+                if (outside && point.X >= area.X - MaximizedFrame && point.X <= area.X && point.Y >= area.Y - MaximizedFrame && point.Y <= area.Y)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>True when the size (device independent pixels) fills the working area of the screen of the place: the size of a maximized window.</summary>
+        internal static bool LooksLikeMaximizedSize(IReadOnlyList<ScreenArea>? screens, PixelPoint? place, Size size)
+        {
+            if (screens == null || screens.Count == 0) return false;
+            var screen = place is { } at ? ScreenOf(screens, new PixelPoint(Math.Max(at.X, -MaximizedFrame), Math.Max(at.Y, -MaximizedFrame))) : screens[0];
+            var scale = screen.Scaling > 0 ? screen.Scaling : 1;
+            return size.Width * scale >= screen.WorkingArea.Width - MaximizedFrame * 2 && size.Height * scale >= screen.WorkingArea.Height - MaximizedFrame * 2;
+        }
+
+        /// <summary>How far the frame of a maximized window reaches outside the working area, in pixels.</summary>
+        internal const int MaximizedFrame = 32;
 
         /// <summary>The screen that holds the point, or the nearest one.</summary>
         internal static ScreenArea ScreenOf(IReadOnlyList<ScreenArea> screens, PixelPoint point)

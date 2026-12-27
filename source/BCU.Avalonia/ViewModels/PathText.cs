@@ -34,6 +34,12 @@ namespace BCU.AvaloniaUI.ViewModels
                     break;
                 }
 
+                // A break between a character and its combining mark would split one letter
+                if (Continues(path[i + 1]))
+                {
+                    continue;
+                }
+
                 if (c is '\\' or '/' or ',' or ';')
                 {
                     text.Append(BreakOpportunity);
@@ -51,6 +57,15 @@ namespace BCU.AvaloniaUI.ViewModels
             }
 
             return text.ToString();
+        }
+
+        /// <summary>True for a character that belongs to the character before it: a combining mark, a joiner, a variation selector or the second half of a surrogate pair.</summary>
+        private static bool Continues(char next)
+        {
+            if (char.IsLowSurrogate(next) || next == '\u200D' || next == '\u200C') return true;
+            var category = char.GetUnicodeCategory(next);
+            return category is System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.SpacingCombiningMark
+                or System.Globalization.UnicodeCategory.EnclosingMark;
         }
     }
 }

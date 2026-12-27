@@ -242,6 +242,31 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public void A_window_with_no_saved_place_is_checked_against_the_first_screen_which_is_the_primary_one()
+        {
+            var primary = new ScreenArea(new PixelRect(0, 0, 1366, 728), 1);
+            var secondary = new ScreenArea(new PixelRect(1366, 0, 3840, 2100), 1);
+
+            var onSmallPrimary = WindowPlacement.Resolve(new AppSettings(), new[] { primary, secondary }, Minimum, Design);
+            Assert.AreEqual(new Size(1366, 728), onSmallPrimary.Size, "the design size does not fit the primary screen");
+
+            var onBigPrimary = WindowPlacement.Resolve(new AppSettings(), new[] { secondary, primary }, Minimum, Design);
+            Assert.IsNull(onBigPrimary.Size, "with the big screen first the design size fits");
+        }
+
+        [TestMethod]
+        public void The_origin_and_the_size_of_a_maximized_window_are_known()
+        {
+            var screens = new[] { Left };
+            Assert.IsTrue(WindowPlacement.LooksLikeMaximizedOrigin(screens, new PixelPoint(-8, -8)));
+            Assert.IsFalse(WindowPlacement.LooksLikeMaximizedOrigin(screens, new PixelPoint(300, 200)));
+            Assert.IsFalse(WindowPlacement.LooksLikeMaximizedOrigin(screens, new PixelPoint(-300, 0)), "a window that is a little off the screen is a normal place");
+            Assert.IsFalse(WindowPlacement.LooksLikeMaximizedOrigin(null, new PixelPoint(-8, -8)));
+            Assert.IsTrue(WindowPlacement.LooksLikeMaximizedSize(screens, new PixelPoint(-8, -8), new Size(1920, 1040)));
+            Assert.IsFalse(WindowPlacement.LooksLikeMaximizedSize(screens, new PixelPoint(300, 200), new Size(1300, 800)));
+        }
+
+        [TestMethod]
         public void Without_a_list_of_screens_the_saved_size_is_used_and_no_place()
         {
             var result = WindowPlacement.Resolve(Saved(1300, 800, 9000, 9000), null, Minimum, Design);

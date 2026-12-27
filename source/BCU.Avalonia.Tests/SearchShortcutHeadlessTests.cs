@@ -78,6 +78,69 @@ namespace BCU.AvaloniaUI.Tests
             });
         }
 
+        [TestMethod]
+        public Task Ctrl_F_does_not_take_the_focus_from_another_text_box_but_works_from_the_search_box()
+        {
+            return RunDemo(1440, 900, (window, viewModel, _) =>
+            {
+                var other = new TextBox { Name = "TestOtherBox" };
+                window.FindControl<Panel>("Root")!.Children.Add(other);
+                Dispatcher.UIThread.RunJobs();
+                var search = window.FindControl<TextBox>("SearchBox")!;
+
+                other.Focus();
+                Assert.IsTrue(other.IsFocused);
+                Assert.IsFalse(window.CanFocusSearch(), "the key belongs to the text box that has the focus");
+                window.KeyPressQwerty(PhysicalKey.F, RawInputModifiers.Control);
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsFalse(search.IsFocused);
+
+                search.Focus();
+                Assert.IsTrue(window.CanFocusSearch(), "from the search box itself it selects the text");
+                window.FindControl<Button>("ReloadButton")!.Focus(NavigationMethod.Tab);
+                Assert.IsTrue(window.CanFocusSearch());
+            });
+        }
+
+        [TestMethod]
+        public Task Maximizing_keeps_the_normal_place_and_size_even_when_the_move_to_the_maximized_origin_comes_first()
+        {
+            return RunWithStore(new BCU.AvaloniaUI.Models.AppSettings { WindowWidth = 1200, WindowHeight = 700, WindowLeft = 300, WindowTop = 200 }, (window, store) =>
+            {
+                Assert.AreEqual(new Avalonia.PixelPoint(300, 200), window.Position);
+
+                // Windows moves the window to the origin of the maximized window while the state is still Normal
+                window.Position = new Avalonia.PixelPoint(-8, -8);
+                window.WindowState = Avalonia.Controls.WindowState.Maximized;
+                Dispatcher.UIThread.RunJobs();
+                window.Close();
+
+                Assert.IsTrue(store.Settings.IsMaximized);
+                Assert.AreEqual(300d, store.Settings.WindowLeft);
+                Assert.AreEqual(200d, store.Settings.WindowTop);
+                Assert.AreEqual(1200d, store.Settings.WindowWidth);
+                Assert.AreEqual(700d, store.Settings.WindowHeight);
+            });
+        }
+
+        [TestMethod]
+        public Task Maximizing_without_an_early_move_keeps_the_normal_place_and_size()
+        {
+            return RunWithStore(new BCU.AvaloniaUI.Models.AppSettings { WindowWidth = 1200, WindowHeight = 700, WindowLeft = 300, WindowTop = 200 }, (window, store) =>
+            {
+                window.WindowState = Avalonia.Controls.WindowState.Maximized;
+                Dispatcher.UIThread.RunJobs();
+                window.Position = new Avalonia.PixelPoint(-8, -8);
+                window.Close();
+
+                Assert.IsTrue(store.Settings.IsMaximized);
+                Assert.AreEqual(300d, store.Settings.WindowLeft);
+                Assert.AreEqual(200d, store.Settings.WindowTop);
+                Assert.AreEqual(1200d, store.Settings.WindowWidth);
+                Assert.AreEqual(700d, store.Settings.WindowHeight);
+            });
+        }
+
         private static Task RunWithStore(BCU.AvaloniaUI.Models.AppSettings saved, System.Action<BCU.AvaloniaUI.Views.MainWindow, BCU.AvaloniaUI.Services.InMemorySettingsStore> test)
         {
             return _session!.DispatchSafe(() =>

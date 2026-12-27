@@ -128,10 +128,13 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public async Task Long_paths_of_the_leftover_window_wrap_in_each_language_at_scale_1_and_2()
+        public async Task Long_paths_of_the_leftover_window_wrap_in_four_languages_at_scale_1_and_2_and_in_all_23_with_the_real_font()
         {
             var failures = new List<string>();
-            foreach (var culture in StringsTests.Cultures)
+            // A small set by default. All 23 languages run with the real font (BCU_DESIGN_SHOTS set), where the check is strict.
+            var cultures = DesignCaptureSettings.IsRequested ? StringsTests.Cultures : StringsTests.Cultures.Where(x => x is "de" or "ar" or "ja" or "ru").ToArray();
+            Assert.IsTrue(DesignCaptureSettings.IsRequested ? cultures.Length == 23 : cultures.Length == 4);
+            foreach (var culture in cultures)
                 foreach (var scale in new[] { 1d, 2d })
                 {
                     await RunLongPathCase(culture, scale, false, failures);
@@ -153,6 +156,14 @@ namespace BCU.AvaloniaUI.Tests
             var longName = new string('y', PathText.LongPart * 3);
             Assert.AreEqual(longName, PathText.Breakable(longName).Replace(PathText.BreakOpportunity.ToString(), ""));
             Assert.AreEqual(2, PathText.Breakable(longName).Count(x => x == PathText.BreakOpportunity));
+
+            // A combining mark stays with its base character: no break before it, at a separator or inside a long part
+            var marked = new string('a', PathText.LongPart - 1) + "e\u0301" + new string('b', 30) + "\\\u0301x";
+            var markedBroken = PathText.Breakable(marked);
+            Assert.AreEqual(marked, markedBroken.Replace(PathText.BreakOpportunity.ToString(), ""));
+            for (var i = 1; i < markedBroken.Length; i++)
+                if (markedBroken[i] == '\u0301') Assert.AreNotEqual(PathText.BreakOpportunity, markedBroken[i - 1], "break before a combining mark at " + i);
+            Assert.IsTrue(markedBroken.Contains(PathText.BreakOpportunity), "the long part still breaks somewhere else");
 
             // A pair of surrogates is never split
             var emoji = new string('a', PathText.LongPart - 1) + "\U0001F600" + "b";

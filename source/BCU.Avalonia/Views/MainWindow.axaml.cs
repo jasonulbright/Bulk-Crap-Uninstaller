@@ -151,8 +151,15 @@ namespace BCU.AvaloniaUI.Views
             KeyBindings.Add(new KeyBinding
             {
                 Gesture = new KeyGesture(Key.F, KeyModifiers.Control),
-                Command = new RelayCommand(FocusSearch, () => _viewModel != null && _viewModel.IsMainEnabled)
+                Command = new RelayCommand(FocusSearch, CanFocusSearch)
             });
+        }
+
+        /// <summary>Ctrl+F works from each place of the window, except from another text box (a dialog has its own), where the key is the text box's.</summary>
+        internal bool CanFocusSearch()
+        {
+            if (_viewModel == null || !_viewModel.IsMainEnabled) return false;
+            return FocusManager?.GetFocusedElement() is not TextBox other || ReferenceEquals(other, SearchBox);
         }
 
         /// <summary>Gives the focus to the search box and selects its text, so that the next key replaces it.</summary>
@@ -509,18 +516,45 @@ namespace BCU.AvaloniaUI.Views
 
         private void TrackNormalSize()
         {
-            if (WindowState == WindowState.Normal && ClientSize.Width > 0 && ClientSize.Height > 0)
+            if (WindowState == WindowState.Normal && ClientSize.Width > 0 && ClientSize.Height > 0 && _normalSize != ClientSize)
+            {
+                if (_normalSize.Width > 0 && !WindowPlacement.LooksLikeMaximizedSize(CurrentScreens(), _normalPosition, _normalSize)) _previousSize = _normalSize;
                 _normalSize = ClientSize;
+            }
         }
 
         /// <summary>The place of the window while it was not maximized or minimized, in device pixels.</summary>
         private PixelPoint? _normalPosition;
 
+        /// <summary>The place before the last move. Windows can send the move to the origin of a maximized window while the state is still Normal.</summary>
+        private PixelPoint? _previousPosition;
+
+        private Size _previousSize;
+
         private void TrackNormalPosition()
         {
             // A minimized window reports a place far off the screens (-32000), which is no place to keep
-            if (WindowState == WindowState.Normal && IsVisible && Position.X > -30000 && Position.Y > -30000)
+            if (WindowState != WindowState.Normal || !IsVisible || Position.X <= -30000 || Position.Y <= -30000) return;
+            if (_normalPosition != Position)
+            {
+                // The origin of a maximized window is no place to go back to, so it never replaces the place before it
+                if (_normalPosition is { } old && !WindowPlacement.LooksLikeMaximizedOrigin(CurrentScreens(), old)) _previousPosition = old;
                 _normalPosition = Position;
+            }
+        }
+
+        /// <summary>
+        ///     The window leaves the normal state. The move or the resize of a maximize can arrive before the state
+        ///     changes, so the place and the size that were just taken can be those of the maximized window. Then the
+        ///     values before them are the normal ones.
+        /// </summary>
+        private void SnapshotNormalState()
+        {
+            var screens = CurrentScreens();
+            if (_normalPosition is { } place && WindowPlacement.LooksLikeMaximizedOrigin(screens, place) && _previousPosition is { } before)
+                _normalPosition = before;
+            if (_normalSize.Width > 0 && WindowPlacement.LooksLikeMaximizedSize(screens, _normalPosition, _normalSize) && _previousSize.Width > 0)
+                _normalSize = _previousSize;
         }
 
         private void SaveWindowState()
@@ -539,7 +573,8 @@ namespace BCU.AvaloniaUI.Views
         {
             var all = Screens?.All;
             if (all == null || all.Count == 0) return null;
-            return all.Select(x => new ScreenArea(x.WorkingArea, x.Scaling)).ToList();
+            // The primary screen is the first: a window with no saved place opens on it
+            return all.OrderBy(x => x.IsPrimary ? 0 : 1).Select(x => new ScreenArea(x.WorkingArea, x.Scaling)).ToList();
         }
 
         /// <summary>
@@ -908,9 +943,15 @@ namespace BCU.AvaloniaUI.Views
         {
             base.OnPropertyChanged(change);
 
-            if (change.Property == ClientSizeProperty || change.Property == WindowStateProperty)
+            if (change.Property == WindowStateProperty && change.GetOldValue<WindowState>() == WindowState.Normal
+                && change.GetNewValue<WindowState>() != WindowState.Normal)
+            {
+                SnapshotNormalState();
+            }
+            else if (change.Property == ClientSizeProperty || change.Property == WindowStateProperty)
             {
                 TrackNormalSize();
+                if (change.Property == WindowStateProperty) TrackNormalPosition();
             }
         }
         /// <summary>Puts the density level on the application. The views take the sizes with DynamicResource, so no restart is needed.</summary>
