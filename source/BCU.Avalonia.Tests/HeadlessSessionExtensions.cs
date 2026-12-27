@@ -43,9 +43,16 @@ namespace BCU.AvaloniaUI.Tests
         public static void DisposeWithin(this HeadlessUnitTestSession session, TimeSpan timeout)
         {
             var dispose = Task.Run(session.Dispose);
-            if (!dispose.Wait(timeout))
+            try
+            {
+                // A fault is thrown as the inner exception; a timeout is a TimeoutException.
+                // After a timeout the Dispose task keeps running on the pool.
+                dispose.WaitAsync(timeout).GetAwaiter().GetResult();
+            }
+            catch (TimeoutException)
+            {
                 throw new TimeoutException("The headless session did not stop in " + timeout + ".");
-            dispose.GetAwaiter().GetResult();
+            }
         }
     }
 }
