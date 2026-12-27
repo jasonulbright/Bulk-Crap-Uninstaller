@@ -108,8 +108,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Build of $p failed with exit code $LASTEXITCODE" }
         }
 
-    # Reads only: help, version and list change nothing. list is accepted with exit code 0 or 6 (6: a source of the
-    # runner could not be read, see doc\console.md).
+    # Reads only: help, version and list change nothing. list must exit with 0 and print lines: exit code 6
+    # (IncompleteScan, see doc\console.md) would mean that a source or a helper program failed.
     - name: Console smoke and helper program check (ARM64)
       shell: pwsh
       run: |
@@ -137,7 +137,8 @@ jobs:
         $code = $LASTEXITCODE
         "list printed $(@($list).Count) lines and exited with $code"
         $list | Select-Object -First 20
-        if ($code -ne 0 -and $code -ne 6) { throw "list exited with $code" }
+        if ($code -ne 0) { throw "list exited with $code, expected 0" }
+        if (@($list).Count -le 0) { throw 'list printed no lines' }
 
     - name: Upload test results (ARM64)
       if: always()
