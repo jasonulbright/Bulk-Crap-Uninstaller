@@ -18,8 +18,8 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 
 # The guard: never change a setting of a PC that is not a disposable hosted runner.
-if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
-    throw 'This script changes the theme, the contrast theme and the display mode of Windows. It runs only on a GitHub-hosted runner.'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or -not $env:GITHUB_RUN_ID -or $env:RUNNER_NAME -notlike 'GitHub Actions*') {
+    throw 'This script changes the theme, the contrast theme and the display mode of Windows. It runs only on a GitHub-hosted runner (GITHUB_ACTIONS, RUNNER_ENVIRONMENT=github-hosted, GITHUB_RUN_ID and a runner name that starts with GitHub Actions).'
 }
 
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms, WindowsBase, UIAutomationClient, UIAutomationTypes
@@ -234,6 +234,10 @@ function Get-Palette {
 }
 
 function Format-Palette($p) { return (($p.Keys | ForEach-Object { '{0}={1}' -f $_, (Hex $p[$_]) }) -join ' ') }
+
+function Get-ColorDistance([int]$a, [int]$b) {
+    return [Math]::Max([Math]::Abs((($a -shr 16) -band 255) - (($b -shr 16) -band 255)), [Math]::Max([Math]::Abs((($a -shr 8) -band 255) - (($b -shr 8) -band 255)), [Math]::Abs(($a -band 255) - ($b -band 255))))
+}
 
 function Wait-Until([scriptblock]$Condition, [int]$Seconds, [int]$PollMs = 500) {
     $end = (Get-Date).AddSeconds($Seconds)
@@ -475,18 +479,31 @@ function Measure-State([string]$Name, $Proc, $Expect) {
     $texts = @($tree | Where-Object { $_.Type -eq 'Text' -and $_.Enabled -and (Test-Shown $_ $limit) })
     Write-Host "Texts shown: $($texts.Count) of $(@($tree | Where-Object Type -eq 'Text').Count)"
     $measured = 0; $minRatio = 999; $worst = ''; $lowList = New-Object System.Collections.ArrayList; $offColor = New-Object System.Collections.ArrayList
-    $allowed = @($sys.WindowText, $sys.ButtonText, $sys.HighlightText, $sys.GrayText, $sys.Hotlight, $sys.Highlight, $sys.Window)
+    $onHighlight = New-Object System.Collections.ArrayList; $onHighlightBad = New-Object System.Collections.ArrayList
     foreach ($t in $texts) {
         $rc = Convert-Rect $shot $t.Rect
         if ($rc[0] -lt 0 -or $rc[1] -lt 0 -or ($rc[0] + $rc[2]) -gt $img.W -or ($rc[1] + $rc[3]) -gt $img.H) { continue }
         $s = $img.Region($rc[0], $rc[1], $rc[2], $rc[3])
-        if ($s.Count -eq 0 -or $s.Ratio -le 1.05) { continue }   # no glyph pixels (a text that is the same color as its ground)
+        if ($s.Count -eq 0) { continue }
         $measured++
+        if ($s.Ratio -le 1.05) {
+            # A text with a name that shows no glyph pixel is invisible: it fails (a text with an empty name is not a text)
+            if ([string]::IsNullOrWhiteSpace($t.Name)) { $measured--; continue }
+            $minRatio = 1.0; $worst = "'$($t.Name)' invisible on $(Hex $s.Mode)"
+            [void]$lowList.Add(("'{0}' 1.00 invisible on {1}" -f $t.Name, (Hex $s.Mode)))
+            continue
+        }
         if ($s.Ratio -lt $minRatio) { $minRatio = $s.Ratio; $worst = "'$($t.Name)' $(Hex $s.Far) on $(Hex $s.Mode)" }
         if ($s.Ratio -lt 4.5) { [void]$lowList.Add(("'{0}' {1:N2} {2} on {3}" -f $t.Name, $s.Ratio, (Hex $s.Far), (Hex $s.Mode))) }
-        if ($Expect.Kind -eq 'hc') {
-            $near = ($allowed | ForEach-Object { $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $_) } | Measure-Object -Minimum).Minimum
-            if ($near -gt 24) { [void]$offColor.Add(("'{0}' far color {1}" -f $t.Name, (Hex $s.Far))) }
+        if ($Expect.Kind -eq 'hc' -and $t.Name.Length -ne 1) {   # a one-letter text is the letter on an app tile: the tile colors are design tokens
+            if ((Get-ColorDistance $s.Mode $sys.Highlight) -le 2) {
+                # on the highlight color: HIGHLIGHTTEXT only
+                [void]$onHighlight.Add($t.Name)
+                if ((Get-ColorDistance $s.Far $sys.HighlightText) -gt 24) { [void]$onHighlightBad.Add(("'{0}' glyph {1}" -f $t.Name, (Hex $s.Far))) }
+            } else {
+                $d = ($sys.WindowText, $sys.ButtonText, $sys.GrayText, $sys.Hotlight | ForEach-Object { Get-ColorDistance $s.Far $_ } | Measure-Object -Minimum).Minimum
+                if ($d -gt 24) { [void]$offColor.Add(("'{0}' glyph {1} on {2}" -f $t.Name, (Hex $s.Far), (Hex $s.Mode))) }
+            }
         }
     }
     if ($measured -eq 0) {
@@ -495,7 +512,8 @@ function Measure-State([string]$Name, $Proc, $Expect) {
         Add-Check $Name "Text contrast ($measured texts)" ('{0:N2}' -f $minRatio) '>= 4.5' $(if ($lowList.Count -eq 0) { 'pass' } else { 'fail' }) "lowest: $worst; below 4.5: $($lowList -join ' | ')"
     }
     if ($Expect.Kind -eq 'hc') {
-        Add-Check $Name 'Text uses a system color' $offColor.Count '0 texts without a system color' $(if ($offColor.Count -eq 0) { 'pass' } else { 'fail' }) ($offColor -join ' | ')
+        Add-Check $Name 'Text glyph color is WINDOWTEXT, BUTTONTEXT, GRAYTEXT or HOTLIGHT' $offColor.Count '0 texts off (tolerance 24)' $(if ($offColor.Count -eq 0) { 'pass' } else { 'fail' }) ($offColor -join ' | ')
+        Add-Check $Name 'Text on COLOR_HIGHLIGHT has the glyph color HIGHLIGHTTEXT' "$($onHighlight.Count) texts, $($onHighlightBad.Count) off" 'at least 1 text, 0 off (tolerance 24)' $(if ($onHighlight.Count -ge 1 -and $onHighlightBad.Count -eq 0) { 'pass' } else { 'fail' }) ($onHighlightBad -join ' | ')
     }
 
     # 3. The first row of the list: background and text; the selected row: highlight colors
@@ -510,8 +528,7 @@ function Measure-State([string]$Name, $Proc, $Expect) {
         $rc = Convert-Rect $shot $plain[0].Rect
         $s = $img.Region($rc[0], $rc[1], $rc[2], $rc[3])
         if ($Expect.Kind -eq 'hc') {
-            $dist = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.Window)
-            Add-Check $Name 'List row background is COLOR_WINDOW' (Hex $s.Mode) "expected $(Hex $sys.Window)" $(if ($s.Mode -eq $sys.Window -or $dist -le 2) { 'pass' } else { 'fail' }) "row '$($plain[0].Name)'"
+            Add-Check $Name 'List row background (most common color) is COLOR_WINDOW' (Hex $s.Mode) "expected $(Hex $sys.Window), difference <= 2" $(if ((Get-ColorDistance $s.Mode $sys.Window) -le 2) { 'pass' } else { 'fail' }) "row '$($plain[0].Name)'"
         } else {
             Add-Check $Name 'List row sampled' (Hex $s.Mode) '' 'info' "row '$($plain[0].Name)', text pixel $(Hex $s.Far)"
         }
@@ -522,10 +539,7 @@ function Measure-State([string]$Name, $Proc, $Expect) {
         $rc = Convert-Rect $shot $selected[0].Rect
         $s = $img.Region($rc[0], $rc[1], $rc[2], $rc[3])
         if ($Expect.Kind -eq 'hc') {
-            $near = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.Highlight)
-            Add-Check $Name 'Selected row uses COLOR_HIGHLIGHT' (Hex $s.Mode) "expected $(Hex $sys.Highlight) on the row" $(if ($near -le 2) { 'pass' } else { 'fail' }) "nearest pixel distance $near, row '$($selected[0].Name)'"
-            $nearText = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.HighlightText)
-            Add-Check $Name 'Selected row text uses COLOR_HIGHLIGHTTEXT' $nearText 'distance <= 24' $(if ($nearText -le 24) { 'pass' } else { 'fail' }) "expected $(Hex $sys.HighlightText)"
+            Add-Check $Name 'Selected row background (most common color) is COLOR_HIGHLIGHT' (Hex $s.Mode) "expected $(Hex $sys.Highlight), difference <= 2" $(if ((Get-ColorDistance $s.Mode $sys.Highlight) -le 2) { 'pass' } else { 'fail' }) "row '$($selected[0].Name)'"
             $ratio = [Img]::Ratio($sys.Highlight, $sys.HighlightText)
             Add-Check $Name 'HIGHLIGHTTEXT on HIGHLIGHT (system colors)' ('{0:N2}' -f $ratio) '>= 4.5' $(if ($ratio -ge 4.5) { 'pass' } else { 'fail' }) ''
         } else {
@@ -589,11 +603,56 @@ function Measure-State([string]$Name, $Proc, $Expect) {
     $img.Bmp.Dispose()
 }
 
+# ---------------------------------------------------------------- report
+function Write-Report {
+    $failed = @($script:Checks | Where-Object Status -eq 'fail')
+    $notTestable = @($summary | Where-Object { -not $_.Applied })
+    @{ Leg = $Leg; Os = [string][Environment]::OSVersion.Version; Screen = "$($resolution.Width)x$($resolution.Height)"; States = $summary; Checks = $script:Checks } |
+        ConvertTo-Json -Depth 6 | Set-Content (Join-Path $OutDir "results-$Leg.json")
+    
+    $md = New-Object System.Text.StringBuilder
+    [void]$md.AppendLine("## Real window checks ($Leg)")
+    [void]$md.AppendLine('')
+    [void]$md.AppendLine("Runner OS $([Environment]::OSVersion.Version), screen $($resolution.Width)x$($resolution.Height). Demo data only.")
+    [void]$md.AppendLine('')
+    [void]$md.AppendLine('| State | Applied | Method | Follow time | System colors |')
+    [void]$md.AppendLine('|---|---|---|---|---|')
+    foreach ($s in $summary) {
+        $applied = if ($s.Applied) { 'yes' } else { 'NOT TESTABLE' }
+        [void]$md.AppendLine("| $($s.State) | $applied | $($s.Method) | $($s.FollowSeconds) | $($s.Palette) |")
+    }
+    foreach ($s in $notTestable) { [void]$md.AppendLine(''); [void]$md.AppendLine("Not testable: **$($s.State)**: $($s.Detail)") }
+    [void]$md.AppendLine('')
+    [void]$md.AppendLine('| State | Check | Value | Limit | Result | Detail |')
+    [void]$md.AppendLine('|---|---|---|---|---|---|')
+    foreach ($c in $script:Checks) {
+        $detail = ($c.Detail -replace '\|', '/') ; if ($detail.Length -gt 300) { $detail = $detail.Substring(0, 300) + '...' }
+        [void]$md.AppendLine("| $($c.State) | $($c.Check) | $($c.Value) | $($c.Limit) | $($c.Status) | $detail |")
+    }
+    [void]$md.AppendLine('')
+    [void]$md.AppendLine("Failed checks: $($failed.Count). States not testable: $($notTestable.Count).")
+    $md.ToString() | Set-Content (Join-Path $OutDir "results-$Leg.md")
+    if ($env:GITHUB_STEP_SUMMARY) { $md.ToString() | Add-Content $env:GITHUB_STEP_SUMMARY }
+}
+
 # ---------------------------------------------------------------- run
 $resolution = [System.Windows.Forms.SystemInformation]::VirtualScreen
 Write-Host "Runner: OS $([Environment]::OSVersion.Version) arch $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) screen $($resolution.Width)x$($resolution.Height) leg $Leg"
 Write-Host "Initial palette: $(Format-Palette (Get-Palette)) hc flags $([Win]::GetHcFlags())"
 
+$proc = $null; $startedId = $null; $ready = $false
+$summary = New-Object System.Collections.ArrayList
+$cover = ''
+$initialLight = $true
+
+# Restore the default (best effort; the runner is thrown away anyway) and stop the application that this script started
+function Restore-Runner {
+    try { [void][Win]::SetHc($false, $null); Set-ThemeMode 1 } catch { Write-Host "Restore failed: $($_.Exception.Message)" }
+    try { if ($startedId) { Stop-Process -Id $startedId -Force -ErrorAction SilentlyContinue } } catch { }
+}
+
+try {
+try {
 $exe = Join-Path $AppDir 'BCU.Avalonia.exe'
 if (-not (Test-Path $exe)) { throw "Not found: $exe" }
 $proc = Start-Process -FilePath $exe -ArgumentList '--demo' -PassThru -WorkingDirectory $AppDir
@@ -604,8 +663,8 @@ if (-not $ready) {
     Add-Check 'Start' 'Window with list rows' 'no' '' 'fail' "exited=$($proc.HasExited)"
 }
 
-$summary = New-Object System.Collections.ArrayList
-$cover = ''
+try { $v = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction Stop).AppsUseLightTheme; if ($v -eq 0) { $initialLight = $false } } catch { }
+Write-Host "Runner was light before the first state: $initialLight"
 if ($ready) {
     Start-Sleep -Seconds 3
     $cover = Resolve-Cover $proc
@@ -674,53 +733,35 @@ if ($ready) {
                 if ($st.Light) { return $l -gt 0.6 } else { return $l -lt 0.1 }
             } 25 1000
             $record.FollowSeconds = [Math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
-            Add-Check $name 'Window follows the state live' "$($record.FollowSeconds) s" 'within 25 s, same process' $(if ($followed -and -not $proc.HasExited -and $proc.Id -eq $startedId) { 'pass' } else { 'fail' }) "process $($proc.Id), exited=$($proc.HasExited)"
+            $liveOk = $followed -and -not $proc.HasExited -and $proc.Id -eq $startedId
+            $liveStatus = if (-not $liveOk) { 'fail' } elseif ($name -eq 'Light' -and $initialLight) { 'info' } else { 'pass' }
+            $liveNote = if ($liveStatus -eq 'info') { 'the runner was already light, so this state does not prove a live change; the change is proven by the Dark state' } else { '' }
+            Add-Check $name 'Window follows the state live' "$($record.FollowSeconds) s" 'within 25 s, same process' $liveStatus "process $($proc.Id), exited=$($proc.HasExited) $liveNote"
             Start-Sleep -Seconds 2
-            Measure-State $name $proc $st
+            try { Measure-State $name $proc $st } catch { Add-Check $name 'Measurement' 'error' '' 'fail' $_.Exception.Message }
         }
         [void]$summary.Add([pscustomobject]$record)
         Write-Host '::endgroup::'
     }
 }
 
-# Restore the default (best effort; the runner is thrown away anyway)
-try {
-    [void][Win]::SetHc($false, $null)
-    Set-ThemeMode 1
-} catch { Write-Host "Restore failed: $($_.Exception.Message)" }
-try { if (-not $proc.HasExited) { Stop-Process -Id $startedId -Force } } catch { }
+} catch {
+    Add-Check 'Run' 'Script error' 'error' 'none' 'fail' "$($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)"
+} finally {
+    Restore-Runner
+}
+} finally {
+    Write-Report
+}
 
-# ---------------------------------------------------------------- report
-$failed = @($script:Checks | Where-Object Status -eq 'fail')
+# Exit code. A state that cannot be applied, or a covered application, never passes by default: only the ARM64 leg may
+# report "not testable", and only when a covering window is named.
+    $failed = @($script:Checks | Where-Object Status -eq 'fail')
 $notTestable = @($summary | Where-Object { -not $_.Applied })
-@{ Leg = $Leg; Os = [string][Environment]::OSVersion.Version; Screen = "$($resolution.Width)x$($resolution.Height)"; States = $summary; Checks = $script:Checks } |
-    ConvertTo-Json -Depth 6 | Set-Content (Join-Path $OutDir "results-$Leg.json")
-
-$md = New-Object System.Text.StringBuilder
-[void]$md.AppendLine("## Real window checks ($Leg)")
-[void]$md.AppendLine('')
-[void]$md.AppendLine("Runner OS $([Environment]::OSVersion.Version), screen $($resolution.Width)x$($resolution.Height). Demo data only.")
-[void]$md.AppendLine('')
-[void]$md.AppendLine('| State | Applied | Method | Follow time | System colors |')
-[void]$md.AppendLine('|---|---|---|---|---|')
-foreach ($s in $summary) {
-    $applied = if ($s.Applied) { 'yes' } else { 'NOT TESTABLE' }
-    [void]$md.AppendLine("| $($s.State) | $applied | $($s.Method) | $($s.FollowSeconds) | $($s.Palette) |")
-}
-foreach ($s in $notTestable) { [void]$md.AppendLine(''); [void]$md.AppendLine("Not testable: **$($s.State)**: $($s.Detail)") }
-[void]$md.AppendLine('')
-[void]$md.AppendLine('| State | Check | Value | Limit | Result | Detail |')
-[void]$md.AppendLine('|---|---|---|---|---|---|')
-foreach ($c in $script:Checks) {
-    $detail = ($c.Detail -replace '\|', '/') ; if ($detail.Length -gt 300) { $detail = $detail.Substring(0, 300) + '...' }
-    [void]$md.AppendLine("| $($c.State) | $($c.Check) | $($c.Value) | $($c.Limit) | $($c.Status) | $detail |")
-}
-[void]$md.AppendLine('')
-[void]$md.AppendLine("Failed checks: $($failed.Count). States not testable: $($notTestable.Count).")
-$md.ToString() | Set-Content (Join-Path $OutDir "results-$Leg.md")
-if ($env:GITHUB_STEP_SUMMARY) { $md.ToString() | Add-Content $env:GITHUB_STEP_SUMMARY }
-
 if ($failed.Count -gt 0) { Write-Host "FAILED: $($failed.Count) checks"; exit 1 }
-if (-not $ready -and $cover -eq '') { exit 1 }
-Write-Host 'All applied states passed.'
+$coveredArm = ($Leg -eq 'arm64' -and $cover -ne '')
+if (-not $coveredArm -and ($notTestable.Count -gt 0 -or $cover -ne '')) { Write-Host "FAILED: not testable states ($($notTestable.Count)) or a covered window ('$cover') on the $Leg leg"; exit 1 }
+if (-not $ready -and -not $coveredArm) { exit 1 }
+if ($coveredArm) { Write-Host "ARM64: not testable, the application is covered by $cover"; exit 0 }
+Write-Host 'All states passed.'
 exit 0

@@ -4,8 +4,25 @@ name: Real window checks
 # four contrast themes, and measures the pixels of the open window (tools/ci/real-window-check.ps1). The runner is a
 # disposable virtual machine, so the script may change the theme settings of Windows there. Screenshots show only
 # the fake data of --demo and go to workflow artifacts, never to the repository.
+# GitHub runs a workflow_dispatch only when the workflow file is on the default branch (master), and this work lives
+# on feature/avalonia-ui. So the workflow also runs on a pull request and on a push to feature/avalonia-ui, limited to
+# the paths that can change the result. It can be started by hand once it reaches master.
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+    - feature/avalonia-ui
+    paths:
+    - source/BCU.Avalonia/**
+    - tools/ci/real-window-check.ps1
+    - .github/workflows/real-window-checks.yml
+  push:
+    branches:
+    - feature/avalonia-ui
+    paths:
+    - source/BCU.Avalonia/**
+    - tools/ci/real-window-check.ps1
+    - .github/workflows/real-window-checks.yml
 
 permissions:
   contents: read
