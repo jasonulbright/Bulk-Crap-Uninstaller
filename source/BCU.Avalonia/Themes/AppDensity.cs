@@ -53,6 +53,8 @@ namespace BCU.AvaloniaUI.Themes
             var dictionary = include.Loaded;
             merged.Add(dictionary);
             Current[app] = dictionary;
+            // The text size file is the last of the resources: it fixes the name line of a row for the size of the text
+            AppTextSize.KeepLast(app);
         }
     }
 }

@@ -90,7 +90,9 @@ BCU-console list [selection options] [--duplicates] [--fields=<f1,f2>] [--sort=<
  - Display a list of installed applications. With /F=csv the list is comma separated values with a
    header line (the columns of --fields, or name, version, publisher, install date, size in KB and kind).
    The field StartupEntries (JSON and --fields) lists the services, tasks, run keys and browser helpers
-   that the scan assigned to each application.
+   that the scan assigned to each application. The field LastUsedEstimate is an estimate of the last use
+   (ISO 8601 in UTC, or null) from the UserAssist list of the current user, the Prefetch folder or the last
+   access time of the program file. It can be wrong or missing.
 
 Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHelper.exe,
  WinUpdateHelper.exe, UninstallerAutomatizer.exe, UniversalUninstaller.exe and the WingetHelper folder
@@ -135,6 +137,8 @@ List output:
                             (DisplayName, DisplayVersion, Publisher, InstallDate, RegistryKeyName, ...)
                             or name, version, size, key, kind. StartupEntries lists the services, tasks,
                             run keys and browser helpers that the scan assigned to the application.
+                            LastUsedEstimate is an estimate of the last use (ISO 8601 UTC, or null; a
+                            best effort that can be wrong or missing).
  --sort <keys>            - name, version, publisher, installdate, size or kind. Add :desc to reverse,
                             separate several keys with commas.
  --duplicates             - list only: show only the products that are in the list more than once:
@@ -466,6 +470,14 @@ Exit codes:
             return null;
         }
 
+        /// <summary>True when the output of the list has the field LastUsedEstimate: the JSON output without --fields, or --fields that name it.</summary>
+        private static bool NeedsLastUsedEstimate(CliArguments args, List<string> fields)
+        {
+            if (args.Format == OutputFormat.Xml) return false;
+            if (fields != null) return fields.Contains("LastUsedEstimate");
+            return args.Format == OutputFormat.Json;
+        }
+
         private static int ProcessListCommand(CliArguments args)
         {
             var problem = Prepare(args, out var filter, out var fields);
@@ -492,6 +504,10 @@ Exit codes:
                 SortSpec.TryApply(apps, args.Sort, out var sorted, out _);
                 apps = sorted.ToList();
             }
+
+            // The estimate of the last use reads the UserAssist list, and more, so it runs only when the output has the field
+            if (NeedsLastUsedEstimate(args, fields))
+                LastUsedEstimator.EstimateAll(apps);
 
             if (args.Format == OutputFormat.Json)
             {

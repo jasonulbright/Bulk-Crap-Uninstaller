@@ -69,6 +69,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private ThemeOption _selectedTheme;
         private DensityLevel _density;
         private IconSizeLevel _iconSize;
+        private TextSizeLevel _textSize;
         private bool _useMica = true;
         private SortOption _selectedSort;
         private bool _reverseSort;
@@ -133,7 +134,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 new SortOption(SortOrder.Certificate, Strings.Sort_Certificate),
                 new SortOption(SortOrder.Version, Strings.Sort_Version),
                 new SortOption(SortOrder.SupportLink, Strings.Column_SupportLink),
-                new SortOption(SortOrder.UpdateLink, Strings.Column_UpdateLink)
+                new SortOption(SortOrder.UpdateLink, Strings.Column_UpdateLink),
+                new SortOption(SortOrder.LastUsed, Strings.Column_LastUsed)
             };
 
             NameColumn = new ColumnHeaderViewModel(SortOrder.Name, Strings.Column_Name, SortByColumn);
@@ -144,10 +146,11 @@ namespace BCU.AvaloniaUI.ViewModels
             SizeColumn = new ColumnHeaderViewModel(SortOrder.Size, Strings.Column_Size, SortByColumn);
             SupportLinkColumn = new ColumnHeaderViewModel(SortOrder.SupportLink, Strings.Column_SupportLink, SortByColumn);
             UpdateLinkColumn = new ColumnHeaderViewModel(SortOrder.UpdateLink, Strings.Column_UpdateLink, SortByColumn);
+            LastUsedColumn = new ColumnHeaderViewModel(SortOrder.LastUsed, Strings.Column_LastUsed, SortByColumn);
             Columns = new[]
             {
                 NameColumn, PublisherColumn, CertificateColumn, VersionColumn, InstalledColumn, SizeColumn,
-                SupportLinkColumn, UpdateLinkColumn
+                SupportLinkColumn, UpdateLinkColumn, LastUsedColumn
             };
 
             // The saved settings are applied before the first list is built, so nothing is saved back here.
@@ -155,6 +158,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _selectedTheme = ThemeOptions.First(x => x.Value == settings.Theme);
             _density = settings.Density;
             _iconSize = settings.IconSize;
+            _textSize = settings.TextSize;
             _useMica = settings.UseMica;
             _activeChip = Chips.FirstOrDefault(x => x.State == settings.Filter) ?? Chips[0];
             _activeChip.IsActive = true;
@@ -215,6 +219,7 @@ namespace BCU.AvaloniaUI.ViewModels
         public ColumnHeaderViewModel SizeColumn { get; }
         public ColumnHeaderViewModel SupportLinkColumn { get; }
         public ColumnHeaderViewModel UpdateLinkColumn { get; }
+        public ColumnHeaderViewModel LastUsedColumn { get; }
 
         /// <summary>The names of the columns of the list, from left to right.</summary>
         public IReadOnlyList<ColumnHeaderViewModel> Columns { get; }
@@ -609,6 +614,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 Theme = _selectedTheme.Value,
                 Density = _density,
                 IconSize = _iconSize,
+                TextSize = _textSize,
                 UseMica = _useMica,
                 Filter = _activeChip.State,
                 HideMicrosoft = _hideMicrosoft,
@@ -1008,6 +1014,9 @@ namespace BCU.AvaloniaUI.ViewModels
                         .ThenBy(x => x.Row.Name, byName),
                     SortOrder.Size => Then(visible.OrderBy(x => x.Row.Info.SizeBytes <= 0),
                             x => x.Row.Info.SizeBytes, Comparer<long>.Default, descending)
+                        .ThenBy(x => x.Row.Name, byName),
+                    SortOrder.LastUsed => Then(visible.OrderBy(x => !x.Row.Info.LastUsedEstimate.HasValue),
+                            x => x.Row.Info.LastUsedEstimate ?? DateTime.MinValue, Comparer<DateTime>.Default, descending)
                         .ThenBy(x => x.Row.Name, byName),
                     SortOrder.InstallDate => Then(visible.OrderBy(x => !x.Row.Info.InstallDate.HasValue),
                             x => x.Row.Info.InstallDate ?? DateTime.MinValue, Comparer<DateTime>.Default, descending)

@@ -154,6 +154,8 @@ namespace UninstallTools
                 // Added after the existing fields, so that the order of the fields of older versions stays
                 x.SupportLink,
                 x.UpdateLink,
+                // The estimate of the last use, ISO 8601 in UTC, or null. It is empty unless LastUsedEstimator ran for the entries.
+                LastUsedEstimate = LastUsedEstimator.ToIso(x.LastUsedEstimate),
             }).ToList();
         }
 

@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Великий</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Розмір тексту</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Розмір тексту у вікні. Рядки та елементи керування збільшуються лише настільки, наскільки потрібно тексту. Вікно одразу застосовує вибір.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Стандартний</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Збільшений</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Максимальний</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Останнє використання (оцінка)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Це оцінка. Дата береться з найкращого джерела, яке її має: списку UserAssist поточного користувача, папки Prefetch або часу останнього доступу до файлу програми. Вона може бути хибною або відсутня. Порожня клітинка означає, що жодне джерело не має дати.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Орієнтовне останнє використання: {0}. Джерело: {1}. Це оцінка, вона може бути хибною або відсутня.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist поточного користувача, зіставлення за шляхом до файлу програми</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist поточного користувача, зіставлення лише за іменем файлу</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>папка Prefetch, зіставлення за іменем файлу</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>час останнього доступу до файлу програми</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Немає дати. Жодне джерело на цьому комп'ютері не показує, коли програму востаннє використовували.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Оцінювання часу останнього використання програм</value>
+  </data>
 </root>

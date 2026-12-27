@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Velké</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Velikost textu</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Velikost textu v okně. Řádky a ovládací prvky rostou jen tak, jak text potřebuje. Okno se řídí výběrem okamžitě.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standardní</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Větší</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Největší</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Naposledy použito (odhad)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Je to odhad. Datum pochází z nejlepšího zdroje, který nějaké má: ze seznamu UserAssist aktuálního uživatele, ze složky Prefetch nebo z času posledního přístupu k souboru programu. Může být nesprávné nebo chybět. Prázdná buňka znamená, že žádný zdroj datum nemá.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Odhadované poslední použití: {0}. Zdroj: {1}. Jde o odhad a může být nesprávný nebo chybět.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist aktuálního uživatele, přiřazeno podle cesty k souboru programu</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist aktuálního uživatele, přiřazeno pouze podle názvu souboru</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>složka Prefetch, přiřazeno podle názvu souboru</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>čas posledního přístupu k souboru programu</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Žádné datum. Žádný zdroj v tomto počítači neuvádí, kdy byla aplikace naposledy použita.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Odhad posledního použití aplikací</value>
+  </data>
 </root>

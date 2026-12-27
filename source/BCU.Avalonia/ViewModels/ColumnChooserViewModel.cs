@@ -39,6 +39,9 @@ namespace BCU.AvaloniaUI.ViewModels
         public ListColumn Column { get; }
         public string Label { get; }
 
+        /// <summary>The explanation that the row shows as a tooltip, or null when the column needs none. Only the estimated column has one.</summary>
+        public string? Description => Column == ListColumn.LastUsed ? Strings.Column_LastUsedTooltip : null;
+
         /// <summary>False for the name, which the list always shows.</summary>
         public bool CanHide => Column != ListColumn.Name;
 
@@ -136,6 +139,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 ListColumn.Website => Strings.Details_Website,
                 ListColumn.SupportLink => Strings.Column_SupportLink,
                 ListColumn.UpdateLink => Strings.Column_UpdateLink,
+                ListColumn.LastUsed => Strings.Column_LastUsed,
                 ListColumn.SystemComponent => Strings.Details_SystemComponent,
                 ListColumn.Integrity => Strings.Details_Integrity,
                 ListColumn.Protected => Strings.Details_Protected,

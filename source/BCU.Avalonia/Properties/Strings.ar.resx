@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>كبير</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>حجم النص</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>حجم النص في النافذة. تكبر الصفوف وعناصر التحكم بالقدر الذي يحتاجه النص فقط. تتبع النافذة الاختيار فورًا.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>قياسي</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>أكبر</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>الأكبر</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>آخر استخدام (تقديري)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>هذا تقدير. يأتي التاريخ من أفضل مصدر يحتوي على تاريخ: قائمة UserAssist للمستخدم الحالي أو مجلد Prefetch أو وقت آخر وصول إلى ملف البرنامج. قد يكون غير صحيح أو مفقودًا. الخلية الفارغة تعني أنه لا يوجد تاريخ في أي مصدر.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>آخر استخدام تقديري: {0}. المصدر: {1}. هذا تقدير وقد يكون غير صحيح أو مفقودًا.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist للمستخدم الحالي، مطابقة حسب مسار ملف البرنامج</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist للمستخدم الحالي، مطابقة حسب اسم الملف فقط</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>مجلد Prefetch، مطابقة حسب اسم الملف</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>وقت آخر وصول إلى ملف البرنامج</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>لا يوجد تاريخ. لا يوجد مصدر على هذا الكمبيوتر يذكر متى استُخدم التطبيق آخر مرة.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>جارٍ تقدير آخر استخدام للتطبيقات</value>
+  </data>
 </root>

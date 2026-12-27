@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Velika</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Velikost besedila</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Velikost besedila v oknu. Vrstice in kontrolniki se povečajo le toliko, kot besedilo potrebuje. Okno takoj upošteva izbiro.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standardna</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Večja</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Največja</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Nazadnje uporabljeno (ocena)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>To je ocena. Datum izvira iz najboljšega vira, ki ga ima: seznama UserAssist trenutnega uporabnika, mape Prefetch ali časa zadnjega dostopa do datoteke programa. Lahko je napačen ali manjka. Prazna celica pomeni, da noben vir nima datuma.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Ocenjena zadnja uporaba: {0}. Vir: {1}. To je ocena in je lahko napačna ali manjka.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist trenutnega uporabnika, ujemanje po poti datoteke programa</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist trenutnega uporabnika, ujemanje samo po imenu datoteke</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>mapa Prefetch, ujemanje po imenu datoteke</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>čas zadnjega dostopa do datoteke programa</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Brez datuma. Noben vir v tem računalniku ne pove, kdaj je bil program nazadnje uporabljen.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Ocenjevanje zadnje uporabe programov</value>
+  </data>
 </root>

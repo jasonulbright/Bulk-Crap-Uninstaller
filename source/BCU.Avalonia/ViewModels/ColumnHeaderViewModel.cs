@@ -54,7 +54,7 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <summary>True when the first order of the column has the lowest value first. Size and date start with the highest.</summary>
         public static bool StartsAscending(SortOrder order)
         {
-            return order != SortOrder.Size && order != SortOrder.InstallDate;
+            return order != SortOrder.Size && order != SortOrder.InstallDate && order != SortOrder.LastUsed;
         }
     }
 

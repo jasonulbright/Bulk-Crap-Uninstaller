@@ -54,6 +54,8 @@ namespace BCU.AvaloniaUI.Services
             foreach (var failure in failures)
                 Trace.WriteLine("Application source failed: " + failure.Source + ": " + failure.Error);
 
+            EstimateLastUsed(entries, progress, cancellationToken);
+
             var result = new List<ApplicationInfo>(entries.Count);
             var ids = new List<string>(entries.Count);
             var scan = Guid.NewGuid().ToString("N");
@@ -91,6 +93,28 @@ namespace BCU.AvaloniaUI.Services
                 Trace.WriteLine("Helper program is missing: " + file);
 
             return new ApplicationScanResult(result, failures.Select(x => x.Source).Distinct().ToList(), missing);
+        }
+
+        /// <summary>
+        ///     Estimates the last use of each application (see <see cref="LastUsedEstimator" />). It runs here, on the thread of the scan and
+        ///     not on the user interface thread. It only reads, its work is limited, and a failure is traced and ignored: the column is
+        ///     empty then.
+        /// </summary>
+        private static void EstimateLastUsed(IEnumerable<ApplicationUninstallerEntry> entries, IProgress<string>? progress, CancellationToken cancellationToken)
+        {
+            try
+            {
+                progress?.Report(Strings.Status_EstimatingLastUse);
+                LastUsedEstimator.EstimateAll(entries, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Trace.WriteLine("Last use not estimated: " + ex.Message);
+            }
         }
 
         /// <summary>The folder where the engine looks for the helper programs: the folder of its assembly.</summary>
@@ -152,6 +176,8 @@ namespace BCU.AvaloniaUI.Services
                 AboutUrl = entry.AboutUrl ?? string.Empty,
                 SupportLink = entry.SupportLink?.Trim() ?? string.Empty,
                 UpdateLink = entry.UpdateLink?.Trim() ?? string.Empty,
+                LastUsedEstimate = entry.LastUsedEstimate,
+                LastUsedSource = entry.LastUsedEstimate == null ? LastUsedSourceKind.None : (LastUsedSourceKind)(int)entry.LastUsedSource,
                 IconPath = ApplicationIcons.Choose(entry.DisplayIconRaw, entry.DisplayIcon),
                 Architecture = entry.Is64Bit == MachineType.Unknown ? string.Empty : entry.Is64Bit.ToString(),
                 StartupEntryCount = entry.StartupEntries?.Count() ?? 0,

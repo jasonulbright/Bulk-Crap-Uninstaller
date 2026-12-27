@@ -30,7 +30,7 @@
                   <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{DynamicResource SpaceXS}">
                     <CheckBox Name="ShowColumnCheck" IsChecked="{Binding IsVisible, Mode=TwoWay}" IsEnabled="{Binding CanHide}"
                               AutomationProperties.Name="{Binding ShowName}">
-                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Description}" />
                     </CheckBox>
                     <Button Grid.Column="1" Name="MoveUpButton" Classes="subtle icon" Command="{Binding MoveUpCommand}"
                             ToolTip.Tip="{x:Static p:Strings.Columns_MoveUp}"

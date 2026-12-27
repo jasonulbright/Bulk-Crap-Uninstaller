@@ -36,8 +36,10 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.Contains(all, "SupportLink");
             CollectionAssert.Contains(all, "UpdateLink");
             // The links are written after the fields of older versions, so a script that reads the columns by position still finds the old ones
-            Assert.AreEqual(all.Count - 2, all.IndexOf("SupportLink"));
-            Assert.AreEqual(all.Count - 1, all.IndexOf("UpdateLink"));
+            // The estimate of the last use follows them, as the last field
+            Assert.AreEqual(all.Count - 3, all.IndexOf("SupportLink"));
+            Assert.AreEqual(all.Count - 2, all.IndexOf("UpdateLink"));
+            Assert.AreEqual(all.Count - 1, all.IndexOf("LastUsedEstimate"));
             Assert.IsTrue(all.IndexOf("AboutUrl") < all.IndexOf("SupportLink"));
         }
 
@@ -106,7 +108,8 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void TheNewPropertiesAreNotComparisonTargets_SoTheWindowsFormsMergeDoesNotChange()
         {
-            foreach (var name in new[] { nameof(ApplicationUninstallerEntry.SupportLink), nameof(ApplicationUninstallerEntry.UpdateLink) })
+            foreach (var name in new[] { nameof(ApplicationUninstallerEntry.SupportLink), nameof(ApplicationUninstallerEntry.UpdateLink),
+                         nameof(ApplicationUninstallerEntry.LastUsedEstimate), nameof(ApplicationUninstallerEntry.LastUsedSource) })
             {
                 var property = typeof(ApplicationUninstallerEntry).GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!;
                 // The attribute is internal, so the test matches its name
@@ -156,7 +159,7 @@ namespace BulkCrapUninstallerTests
 
         // ---- The Windows Forms program does not change ----
 
-        private static readonly string[] NewNames = { "SupportLink", "UpdateLink", "DisplayIconRaw" };
+        private static readonly string[] NewNames = { "SupportLink", "UpdateLink", "DisplayIconRaw", "LastUsedEstimate", "LastUsedSource" };
 
         [TestMethod]
         public void TheNewPropertiesAreNotPublic_SoThePublicReflectionOfTheWindowsFormsProgramDoesNotSeeThem()
@@ -201,6 +204,8 @@ namespace BulkCrapUninstallerTests
                     entry.SupportLink = "https://support.example/";
                     entry.UpdateLink = "https://update.example/";
                     entry.DisplayIconRaw = @"C:\App\app.exe,1";
+                    entry.LastUsedEstimate = new DateTime(2026, 12, 1, 8, 30, 0, DateTimeKind.Utc);
+                    entry.LastUsedSource = LastUsedSource.UserAssistPath;
                 }
                 return entry;
             }

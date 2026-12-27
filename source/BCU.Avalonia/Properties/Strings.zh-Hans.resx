@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>大</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>文本大小</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>窗口中文本的大小。行和控件只会按文本需要增大。窗口会立即应用所选项。</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>较大</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>最大</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>上次使用(估计)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>这是估计值。日期来自有日期的最佳来源:当前用户的 UserAssist 列表、Prefetch 文件夹,或程序文件的上次访问时间。它可能不正确或缺失。空单元格表示没有任何来源有日期。</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>估计的上次使用时间:{0}。来源:{1}。这是估计值,可能不正确或缺失。</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>当前用户的 UserAssist,按程序文件的路径匹配</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>当前用户的 UserAssist,仅按文件名匹配</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>Prefetch 文件夹,按文件名匹配</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>程序文件的上次访问时间</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>无日期。此计算机上没有任何来源说明应用程序上次使用的时间。</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>正在估计应用程序上次使用的时间</value>
+  </data>
 </root>

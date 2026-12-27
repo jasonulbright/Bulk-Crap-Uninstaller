@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Grande</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Tamaño del texto</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>El tamaño del texto de la ventana. Las filas y los controles solo crecen lo que el texto necesita. La ventana sigue la elección al instante.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Estándar</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Más grande</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>El más grande</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Último uso (estimado)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Es una estimación. La fecha procede de la mejor fuente que tenga una: la lista UserAssist del usuario actual, la carpeta Prefetch o la fecha de último acceso del archivo del programa. Puede ser incorrecta o faltar. Una celda vacía significa que ninguna fuente tiene fecha.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Último uso estimado: {0}. Fuente: {1}. Es una estimación y puede ser incorrecta o faltar.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist del usuario actual, asociado por la ruta del archivo del programa</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist del usuario actual, asociado solo por el nombre de archivo</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>carpeta Prefetch, asociada por el nombre de archivo</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>fecha de último acceso del archivo del programa</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Sin fecha. Ninguna fuente de este equipo indica cuándo se usó por última vez la aplicación.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Estimando cuándo se usaron por última vez las aplicaciones</value>
+  </data>
 </root>

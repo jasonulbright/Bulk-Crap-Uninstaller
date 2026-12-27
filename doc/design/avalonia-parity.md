@@ -21,7 +21,7 @@ Counted on 2026-12-27 from the rows of the tables on this page. A row is one lin
 | Section | Done | Partial | Missing | Not planned | Rows |
 |---|---|---|---|---|---|
 | Toolbar | 10 | 1 | 0 | 0 | 11 |
-| List and columns | 28 | 3 | 1 | 1 | 33 |
+| List and columns | 29 | 3 | 1 | 1 | 34 |
 | Filters | 7 | 2 | 0 | 0 | 9 |
 | File menu | 6 | 0 | 0 | 0 | 6 |
 | Context menu and Basic operations menu | 7 | 0 | 6 | 1 | 14 |
@@ -30,10 +30,10 @@ Counted on 2026-12-27 from the rows of the tables on this page. A row is one lin
 | Windows features and Store apps | 2 | 2 | 1 | 0 | 5 |
 | Uninstall flow and advanced uninstall options | 9 | 1 | 7 | 0 | 17 |
 | Junk (leftover) scan options | 4 | 0 | 3 | 0 | 7 |
-| Settings | 6 | 0 | 9 | 0 | 15 |
+| Settings | 7 | 0 | 9 | 0 | 16 |
 | Help menu | 1 | 0 | 1 | 0 | 2 |
 | Command line arguments | 0 | 0 | 1 | 0 | 1 |
-| Total | 84 | 11 | 35 | 2 | 132 |
+| Total | 86 | 11 | 35 | 2 | 134 |
 
 Partial (11): Settings (toolbar and tools menu, counted twice, one row in each section), Custom note, Groups, Tree map, Show updates, Show Windows features, Create a new restore point, Windows features in the list, Windows updates in the list, and progress with skip and run now.
 
@@ -78,7 +78,7 @@ A row in this page that changes status needs a new count here.
 
 ## List and columns
 
-The Windows Forms list has 21 columns. The Avalonia list shows six columns by default and has 22 columns to choose from (all but the user rating, and two more that the Windows Forms list does not have: Support link and Update link). "Chooser" in the table means: the column is off by default and the Columns dialog turns it on. The six default columns and the two link columns sort the list. The details pane shows the values for the selected application.
+The Windows Forms list has 21 columns. The Avalonia list shows six columns by default and has 23 columns to choose from (all but the user rating, and three more that the Windows Forms list does not have: Support link, Update link and Last used (estimated)). "Chooser" in the table means: the column is off by default and the Columns dialog turns it on. The six default columns, the two link columns and the estimated last use sort the list. The details pane shows the values for the selected application.
 
 | Windows Forms column | Avalonia | Reuse |
 |---|---|---|
@@ -95,6 +95,7 @@ The Windows Forms list has 21 columns. The Avalonia list shows six columns by de
 | Install source | Done (chooser, details pane). | `InstallSource` |
 | Support link (no Windows Forms column; request 323) | Done in the Avalonia window only (chooser, sort, details pane). Hidden by default. A cell shows the link text cut with an ellipsis, the full link is the tooltip and the accessible name, and an entry with no link has an empty cell. The row menu has Open and Copy, for http and https links only; no other scheme is opened or copied, and no link opens by itself. The console has the field `SupportLink` in `list --fields` and in the JSON output. | `ApplicationUninstallerEntry.SupportLink` (registry value `HelpLink`), `ApplicationLinks`, `SafeLauncher.CheckUrl` |
 | Update link (no Windows Forms column; request 323) | Done in the Avalonia window only, with the same behavior as the support link. The console has the field `UpdateLink`. | `ApplicationUninstallerEntry.UpdateLink` (registry value `URLUpdateInfo`) |
+| Last used, estimated (no Windows Forms column; request 941) | Done in the Avalonia window only (chooser, sort, details pane). Hidden by default. The header says "estimated". The cell shows a date, or is empty when no source has one. The tooltip of a cell names the source (the UserAssist list by path, the UserAssist list by file name, the Prefetch folder, or the last access time) and says that the date can be wrong or missing. Sorted with the most recent first; an entry with no estimate comes last in both orders. The sources are read only and limited, and the Prefetch folder is skipped when it is not readable. The date of the last write of the program folder is never used. The console has the field `LastUsedEstimate` in `list --fields` and in the JSON output. | `LastUsedEstimator`, `ApplicationUninstallerEntry.LastUsedEstimate` (internal), `ListColumn.LastUsed` |
 | Install location | Done (chooser, details pane). "Open install folder" opens it. | `InstallLocation` |
 | Uninstaller kind | Done (chooser, details pane). | `UninstallerKind` |
 | Registry key | Done (chooser, details pane): the full path. "Open registry key" opens it. | `RegistryPath`, `RegistryKeyName` |
@@ -241,6 +242,7 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Theme | Done. | none |
 | Display density (no Windows Forms setting; the Windows Forms window has the DPI row under "Miscellaneous", which stays Missing) | Done in the Avalonia window only. A slider with three steps in the settings pane (Appearance): Compact, Standard (the default, the stock Fluent 2 values) and Comfortable. It changes the height of the controls, rows and bars, the gaps and the corner radius at once, with no restart. The text size does not change. It is kept in the settings file (`Density`), so a restart with administrator rights keeps it. Works with `--demo` and `--sample-data` (the demo keeps it in memory only). The console has no window, so it has no counterpart and needs none: parity of the command line is not affected. | `ISettingsStore`, `AppDensity` |
 | Icon size of the list (no Windows Forms setting; request 685) | Done in the Avalonia window only. A combo box in the settings pane (Appearance): Small (24, the former size), Medium (32) and Large (40). It changes the size of the application icon in each row at once, with no restart, and is kept in the settings file (`IconSize`). The icon is read from Windows at the size times the display scale. A row is as high as its content needs: the minimum of 40 stays, and the row is taller only when the icon plus the outline (2) needs it (Large at the Standard or Compact density: 42, and Medium at Compact: 34). An application with no readable icon keeps the letter tile. Works with `--demo` and `--sample-data`. The console has no window and needs no counterpart. | `ISettingsStore`, `AppIconSize`, `ApplicationIcons`, `AppIconImage` |
+| Text size (no Windows Forms setting; request 268) | Done in the Avalonia window only. A combo box in the settings pane (Appearance): Standard (the stock Fluent 2 type ramp, the default), Larger (about 115%) and Largest (about 130%). It scales the five sizes and the five line heights of the ramp at once, with no restart, and is kept in the settings file (`TextSize`). The rows and controls grow only as far as the text needs, and a label of the pane wraps instead of being cut. It has the accessible name Text size, works with the keyboard, and works in right-to-left languages. No choice of the font family: it would cut text in 23 languages. The color part is met by the themes of Windows and by its accent color. | `AppTextSize`, `TextSizeLevel`, `Themes/TextSize` |
 | List filters and sort order | Done. | `ISettingsStore` |
 | Language | Done with machine translation. 23 languages, the language of Windows or `--culture`, right to left for Arabic. No native speaker has reviewed the texts; native review is welcome. A back-translation audit of the 23 files is in the section "Language audit" below. A reused community text where the Windows Forms window had the same phrase. See `source/BCU.Avalonia/README.md`, "Languages". No setting in the window. | `Strings.<language>.resx` files, `Localisable.<language>.resx` |
 | Messages: restore points, remove leftovers, loud uninstallers (ask, always, never) | Missing. The flow asks each time with its own steps. | `MessagesRestorePoints`, `MessagesRemoveJunk`, `MessagesAskRemoveLoudItems` |
@@ -325,6 +327,8 @@ Second audit (2026-12-27): the same method covered the 61 keys that were added a
 | System component, integrity, protected, product code, quiet uninstall command and custom note as values | `ApplicationInfo`, `ApplicationRowViewModel` |
 | Open web page | `IApplicationTools.OpenWebsite`, `SafeLauncher.CheckUrl` |
 | Support link and update link: columns, sort, open and copy for web links only | `ApplicationLinks`, `IApplicationTools.CanOpenLink`, `OpenLink`, `MainWindowViewModel.LinksAndIcons` |
+| Text size setting: the type ramp swapped as a resource dictionary, kept after the density | `AppTextSize`, `TextSizeLevel`, `MainWindow.ApplyTextSize` |
+| Last used estimate: UserAssist, Prefetch and last access time, with a fake system for the tests | `LastUsedEstimator`, `ILastUsedSystem`, `EngineApplicationSource`, `ListColumn.LastUsed` |
 | Icon size setting and the icon of an application at the size times the display scale | `AppIconSize`, `IconSizeLevel`, `ApplicationIcons`, `ShellIconLoader`, `AppIconImage` |
 | Time limit of a regular expression of a filter, test of the filters on a background thread, size limit of a list file | `FilterCondition.RegexMatchTimeout`, `FilterMatchResult`, `MainWindowViewModel.SetAdvancedFilterAsync`, `UninstallListFilterService.MaximumFileLength` |
 | Publish with the helper programs (`dotnet publish source\BCU.Avalonia -c Release -r win-x64 --self-contained`, also ARM64), and a status text that names a missing helper file | `BCU.Avalonia.csproj` (`PublishHelperPrograms`), `HelperPrograms`, `MainWindowViewModel.DescribeScanProblem`, `avalonia.yml` |

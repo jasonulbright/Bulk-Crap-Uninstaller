@@ -26,6 +26,7 @@ namespace BCU.AvaloniaUI.Services
             {
                 new LenientLevelConverter<DensityLevel>(DensityLevel.Standard),
                 new LenientLevelConverter<IconSizeLevel>(IconSizeLevel.Small),
+                new LenientLevelConverter<TextSizeLevel>(TextSizeLevel.Standard),
                 new JsonStringEnumConverter()
             }
         };

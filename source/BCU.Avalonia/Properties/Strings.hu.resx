@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Nagy</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Szövegméret</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Az ablakban lévő szöveg mérete. A sorok és a vezérlők csak annyit nőnek, amennyit a szöveg igényel. Az ablak azonnal követi a választást.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Normál</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Nagyobb</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Legnagyobb</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Utoljára használva (becsült)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Becslés. A dátum a legjobb forrásból származik, amelyiknek van adata: az aktuális felhasználó UserAssist listájából, a Prefetch mappából vagy a programfájl utolsó hozzáférési idejéből. Lehet hibás vagy hiányozhat. Az üres cella azt jelenti, hogy egyik forrásnak sincs dátuma.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Becsült utolsó használat: {0}. Forrás: {1}. Ez becslés, ezért hibás lehet vagy hiányozhat.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>Az aktuális felhasználó UserAssist listája, a programfájl útvonala alapján egyeztetve</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>Az aktuális felhasználó UserAssist listája, csak a fájlnév alapján egyeztetve</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>Prefetch mappa, a fájlnév alapján egyeztetve</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>a programfájl utolsó hozzáférési ideje</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Nincs dátum. A számítógépen egyik forrás sem mondja meg, mikor használták utoljára az alkalmazást.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Az alkalmazások utolsó használatának becslése</value>
+  </data>
 </root>

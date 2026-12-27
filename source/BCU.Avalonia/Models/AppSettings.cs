@@ -44,6 +44,22 @@ namespace BCU.AvaloniaUI.Models
     }
 
     /// <summary>
+    ///     The size of the text of the window: the whole type ramp of Fluent 2 is scaled. Rows and controls grow only
+    ///     as far as the text needs. Standard is the stock ramp (caption 12, body 14, subtitle 20, title 28).
+    /// </summary>
+    public enum TextSizeLevel
+    {
+        /// <summary>The stock Fluent 2 type ramp. The default.</summary>
+        Standard = 0,
+
+        /// <summary>About 115% of the stock ramp.</summary>
+        Larger = 1,
+
+        /// <summary>About 130% of the stock ramp.</summary>
+        Largest = 2
+    }
+
+    /// <summary>
     ///     Reads a number that is null or a number. Any other value (a text, an object) gives null, so a damaged
     ///     value of this field does not make the whole settings file unreadable.
     /// </summary>
@@ -86,7 +102,10 @@ namespace BCU.AvaloniaUI.Models
         SupportLink,
 
         /// <summary>By the update link. An application with no update link comes last.</summary>
-        UpdateLink
+        UpdateLink,
+
+        /// <summary>By the estimated last use, the most recent first. An application with no estimate comes last.</summary>
+        LastUsed
     }
 
     /// <summary>
@@ -105,6 +124,9 @@ namespace BCU.AvaloniaUI.Models
 
         /// <summary>The size of the application icon in the rows of the list. Small is the size of the earlier versions.</summary>
         public IconSizeLevel IconSize { get; init; } = IconSizeLevel.Small;
+
+        /// <summary>The size of the text of the window. Standard is the stock Fluent 2 type ramp.</summary>
+        public TextSizeLevel TextSize { get; init; } = TextSizeLevel.Standard;
 
         /// <summary>Use the Mica window material where the system has it.</summary>
         public bool UseMica { get; init; } = true;
@@ -178,6 +200,7 @@ namespace BCU.AvaloniaUI.Models
                 Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme,
                 Density = Enum.IsDefined(Density) ? Density : defaults.Density,
                 IconSize = Enum.IsDefined(IconSize) ? IconSize : defaults.IconSize,
+                TextSize = Enum.IsDefined(TextSize) ? TextSize : defaults.TextSize,
                 Filter = Filter == null || Enum.IsDefined(Filter.Value) ? Filter : null,
                 Sort = Enum.IsDefined(Sort) ? Sort : defaults.Sort,
                 Only = Enum.IsDefined(Only) ? Only : defaults.Only,

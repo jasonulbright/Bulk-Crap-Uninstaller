@@ -29,7 +29,8 @@ namespace BCU.AvaloniaUI.Models
         ProductCode,
         CustomNote,
         SupportLink,
-        UpdateLink
+        UpdateLink,
+        LastUsed
     }
 
     /// <summary>
@@ -89,6 +90,7 @@ namespace BCU.AvaloniaUI.Models
             (ListColumn.Website, false, 200),
             (ListColumn.SupportLink, false, 200),
             (ListColumn.UpdateLink, false, 200),
+            (ListColumn.LastUsed, false, 176),
             (ListColumn.SystemComponent, false, 152),
             (ListColumn.Integrity, false, 144),
             (ListColumn.Protected, false, 96),

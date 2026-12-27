@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Grande</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Dimensione del testo</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>La dimensione del testo nella finestra. Le righe e i controlli crescono solo quanto serve al testo. La finestra segue subito la scelta.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Più grande</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Massima</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Ultimo utilizzo (stimato)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Una stima. La data proviene dalla migliore fonte che ne ha una: l'elenco UserAssist dell'utente corrente, la cartella Prefetch o la data dell'ultimo accesso al file del programma. Può essere errata o mancare. Una cella vuota significa che nessuna fonte ha una data.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Ultimo utilizzo stimato: {0}. Fonte: {1}. È una stima e può essere errata o mancare.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist dell'utente corrente, associato dal percorso del file del programma</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist dell'utente corrente, associato solo dal nome del file</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>cartella Prefetch, associata dal nome del file</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>data dell'ultimo accesso al file del programma</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Nessuna data. Nessuna fonte di questo computer indica quando l'applicazione è stata usata l'ultima volta.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Stima dell'ultimo utilizzo delle applicazioni</value>
+  </data>
 </root>

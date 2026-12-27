@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Stor</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Textstorlek</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Storleken på texten i fönstret. Rader och kontroller växer bara så mycket som texten behöver. Fönstret följer valet direkt.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Större</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Störst</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Senast använd (uppskattad)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>En uppskattning. Datumet kommer från den bästa källa som har ett: UserAssist-listan för den aktuella användaren, mappen Prefetch eller senaste åtkomsttid för programfilen. Det kan vara fel eller saknas. En tom cell betyder att ingen källa har något datum.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Uppskattad senaste användning: {0}. Källa: {1}. Detta är en uppskattning och kan vara fel eller saknas.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist för den aktuella användaren, matchad med sökvägen till programfilen</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist för den aktuella användaren, matchad endast med filnamnet</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>mappen Prefetch, matchad med filnamnet</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>senaste åtkomsttid för programfilen</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Inget datum. Ingen källa på den här datorn anger när programmet användes senast.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Uppskattar när programmen användes senast</value>
+  </data>
 </root>

@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Большой</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Размер текста</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Размер текста в окне. Строки и элементы управления увеличиваются только настолько, насколько нужно тексту. Окно сразу применяет выбор.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Стандартный</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Увеличенный</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Максимальный</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Последнее использование (оценка)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Это оценка. Дата берётся из лучшего источника, у которого она есть: списка UserAssist текущего пользователя, папки Prefetch или времени последнего доступа к файлу программы. Она может быть неверной или отсутствовать. Пустая ячейка означает, что ни у одного источника нет даты.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Предполагаемое последнее использование: {0}. Источник: {1}. Это оценка, она может быть неверной или отсутствовать.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist текущего пользователя, сопоставление по пути к файлу программы</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist текущего пользователя, сопоставление только по имени файла</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>папка Prefetch, сопоставление по имени файла</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>время последнего доступа к файлу программы</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Нет даты. Ни один источник на этом компьютере не показывает, когда приложение использовалось в последний раз.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Оценка времени последнего использования приложений</value>
+  </data>
 </root>

@@ -265,13 +265,15 @@ namespace BCU.AvaloniaUI.Tests
         // (one region is under the open list of the theme box).
         private static readonly Dictionary<string, (int Texts, int Parts, int MaxPartsSkipped, int Rings)> Counts = new()
         {
-            ["main"] = (81, 25, 8, 6),
-            ["settings"] = (69, 22, 9, 5),
-            ["confirm"] = (20, 8, 60, 1),
-            ["progress"] = (15, 5, 54, 1),
-            ["results"] = (16, 5, 54, 1),
-            ["leftovers"] = (15, 9, 72, 1),
-            ["about"] = (12, 0, 54, 1)
+            // The header of the optional column Last used (estimated) is hidden by default: it adds 2 parts that are not shown to each window.
+            // The text size box adds 2 more to the settings, and one group more to the pane, so that the pane scrolled to its end shows fewer items at 1040 x 560.
+            ["main"] = (81, 25, 10, 6),
+            ["settings"] = (67, 20, 13, 5),
+            ["confirm"] = (20, 8, 62, 1),
+            ["progress"] = (15, 5, 56, 1),
+            ["results"] = (16, 5, 56, 1),
+            ["leftovers"] = (15, 9, 74, 1),
+            ["about"] = (12, 0, 56, 1)
         };
 
         private const int MaxTextsSkipped = 0;

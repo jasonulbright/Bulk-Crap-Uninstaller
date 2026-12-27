@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Groß</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Textgröße</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Die Größe des Textes im Fenster. Zeilen und Steuerelemente wachsen nur so weit, wie der Text es braucht. Das Fenster folgt der Auswahl sofort.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Größer</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Am größten</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Zuletzt verwendet (geschätzt)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Eine Schätzung. Das Datum stammt aus der besten Quelle, die eines hat: der UserAssist-Liste des aktuellen Benutzers, dem Prefetch-Ordner oder dem letzten Zugriffszeitpunkt der Programmdatei. Es kann falsch sein oder fehlen. Eine leere Zelle bedeutet, dass keine Quelle ein Datum hat.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Geschätzte letzte Verwendung: {0}. Quelle: {1}. Dies ist eine Schätzung und kann falsch sein oder fehlen.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist des aktuellen Benutzers, zugeordnet über den Pfad der Programmdatei</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist des aktuellen Benutzers, nur über den Dateinamen zugeordnet</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>Prefetch-Ordner, zugeordnet über den Dateinamen</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>letzter Zugriffszeitpunkt der Programmdatei</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Kein Datum. Keine Quelle auf diesem Computer gibt an, wann die Anwendung zuletzt verwendet wurde.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Die letzte Verwendung der Anwendungen wird geschätzt</value>
+  </data>
 </root>

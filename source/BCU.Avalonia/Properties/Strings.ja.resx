@@ -2166,4 +2166,46 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>大</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>文字サイズ</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>ウィンドウ内の文字の大きさです。行とコントロールは、文字に必要な分だけ大きくなります。選択はすぐにウィンドウに反映されます。</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>大きめ</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>最大</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>最終使用日 (推定)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>推定値です。日付は、日付を持つ最も適した情報源から取得します。現在のユーザーの UserAssist の一覧、Prefetch フォルダー、またはプログラム ファイルの最終アクセス日時です。誤っている場合や、取得できない場合があります。空のセルは、どの情報源にも日付がないことを示します。</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>推定の最終使用日: {0}。情報源: {1}。これは推定値であり、誤っている場合や、取得できない場合があります。</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>現在のユーザーの UserAssist (プログラム ファイルのパスで照合)</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>現在のユーザーの UserAssist (ファイル名のみで照合)</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>Prefetch フォルダー (ファイル名で照合)</value>
+  </data>
+  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
+    <value>プログラム ファイルの最終アクセス日時</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>日付なし。このコンピューターには、アプリケーションを最後に使用した日時を示す情報源がありません。</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>アプリケーションの最終使用日を推定しています</value>
+  </data>
 </root>
