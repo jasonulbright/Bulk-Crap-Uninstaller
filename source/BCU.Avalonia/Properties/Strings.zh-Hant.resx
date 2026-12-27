@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>關閉</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>啟動管理員</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>啟動管理員</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>會自行啟動的程式、排程工作、瀏覽器附加元件和服務。已停用的項目會保留在電腦上，但不會啟動。</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>搜尋啟動項目</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>類型</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>所有類型</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>啟動項目</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>排程工作</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>瀏覽器附加元件</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>服務</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>啟動項目</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>已啟用</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>已停用</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}，{1}，{2}。命令: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>停用</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>啟用</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>開啟位置</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>開啟資料夾</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>正在讀取啟動項目</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>找不到啟動項目。</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>沒有符合搜尋的項目。</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>顯示的項目: {0}，總數: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>無法讀取啟動項目: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>已停用 {0}。</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>已啟用 {0}。</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>已刪除 {0}。</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} 未變更: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} 未刪除: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>無法顯示 {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>此項目不在上次讀取的清單中。請重新載入清單。</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>服務在此處僅列出。此視窗不會變更或刪除服務。</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>此項目維持原有狀態。</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>無法讀取工作的狀態。</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>刪除後該項目仍然存在。</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>存取被拒。請以系統管理員身分執行程式以變更此項目。</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>此項目沒有可顯示的位置。</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>要刪除此啟動項目嗎？</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} 將從電腦中移除。位置: {1}。此動作無法復原。若要保留該項目，請改為停用它。</value>
+  </data>
 </root>

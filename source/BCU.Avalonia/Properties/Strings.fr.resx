@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Désactivé</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Gestionnaire de démarrage</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Gestionnaire de démarrage</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programmes, tâches planifiées, modules de navigateur et services qui démarrent seuls. Une entrée désactivée reste sur l'ordinateur et ne démarre pas.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Rechercher dans les entrées de démarrage</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Tous les types</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Entrée de démarrage</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Tâche planifiée</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Module de navigateur</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Entrées de démarrage</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Activée</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Désactivée</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Commande : {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Désactiver</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Activer</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Ouvrir l'emplacement</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Lecture des entrées de démarrage</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Aucune entrée de démarrage trouvée.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Aucune entrée ne correspond à la recherche.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Entrées affichées : {0}, total : {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Les entrées de démarrage n'ont pas pu être lues : {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} désactivée.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} activée.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} supprimée.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} n'a pas été modifiée : {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} n'a pas été supprimée : {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Impossible d'afficher {0} : {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>L'entrée ne figure pas dans la dernière liste lue. Rechargez la liste.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Un service est seulement listé ici. Cette fenêtre ne le modifie pas et ne le supprime pas.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>L'entrée a gardé son état.</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Inconnu</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>L’état de la tâche ne peut pas être lu.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>L’entrée existe encore après la suppression.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Accès refusé. Exécutez le programme en tant qu'administrateur pour modifier cette entrée.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Cette entrée n'a pas d'emplacement à afficher.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Supprimer cette entrée de démarrage ?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} sera supprimée de l'ordinateur. Emplacement : {1}. Cette action est irréversible. Pour conserver l'entrée, désactivez-la à la place.</value>
+  </data>
 </root>

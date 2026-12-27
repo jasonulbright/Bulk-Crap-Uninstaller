@@ -86,9 +86,11 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <param name="windowPicker">Null for a window without the uninstall by window.</param>
         /// <param name="listFilters">Null for a window without the advanced filter.</param>
         /// <param name="filePicker">Null for a window that cannot ask for an uninstall list file.</param>
+        /// <param name="startupSystem">Null for a window without the startup manager.</param>
         public MainWindowViewModel(IApplicationSource source, IUninstallService? uninstallService = null,
             ISettingsStore? settingsStore = null, IApplicationTools? tools = null, IApplicationActions? actions = null,
-            IWindowPicker? windowPicker = null, IListFilterService? listFilters = null, IFilePicker? filePicker = null)
+            IWindowPicker? windowPicker = null, IListFilterService? listFilters = null, IFilePicker? filePicker = null,
+            IStartupSystem? startupSystem = null)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
             _uninstallService = uninstallService;
@@ -158,6 +160,8 @@ namespace BCU.AvaloniaUI.ViewModels
             _windowHeight = settings.WindowHeight;
             _isWindowMaximized = settings.IsMaximized;
             InitListView(settings, listFilters, filePicker);
+            _startupSystem = startupSystem;
+            _openStartupManagerCommand = new RelayCommand(OpenStartupManager, () => CanOpenDialog && _startupSystem != null);
 
             _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading && !Flow.IsOpen && !_isLookingUp);
             _selectAllCommand = new RelayCommand(() => SetChecks(_ => true), () => _visibleRows.Count > 0);

@@ -36,6 +36,8 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private IListFilterService? _listFilters;
         private IFilePicker? _filePicker;
+        private IStartupSystem? _startupSystem;
+        private RelayCommand _openStartupManagerCommand = null!;
         private RelayCommand _openColumnsCommand = null!;
         private RelayCommand _openAdvancedFilterCommand = null!;
         private RelayCommand _clearAdvancedFilterCommand = null!;
@@ -467,6 +469,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _openColumnsCommand?.RaiseCanExecuteChanged();
             _openAdvancedFilterCommand?.RaiseCanExecuteChanged();
             _openUninstallListCommand?.RaiseCanExecuteChanged();
+            _openStartupManagerCommand?.RaiseCanExecuteChanged();
         }
 
         // ----- Columns
@@ -495,6 +498,22 @@ namespace BCU.AvaloniaUI.ViewModels
                 ActiveDialog = null;
                 if (result != null) SetColumns(result);
             });
+        }
+
+        // ----- Startup manager
+
+        /// <summary>Opens the startup manager over the window. The command is off when the window has no startup system.</summary>
+        public ICommand OpenStartupManagerCommand => _openStartupManagerCommand;
+
+        private void OpenStartupManager()
+        {
+            if (!_openStartupManagerCommand.CanExecute(null)) return;
+
+            var manager = new StartupManagerViewModel(_startupSystem!, () => ActiveDialog = null);
+            ActiveDialog = manager;
+            // The task of the read never faults: a failure shows in the status line of the dialog
+            var load = manager.LoadAsync();
+            load.ContinueWith(task => manager.ReportFault(task.Exception), System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);
         }
 
         // ----- Check boxes and double click

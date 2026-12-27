@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Uit</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Opstartbeheer</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Opstartbeheer</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programma's, geplande taken, browserinvoegtoepassingen en services die vanzelf starten. Een uitgeschakeld item blijft op de computer staan en start niet.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Opstartitems zoeken</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Alle typen</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Opstartitem</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Geplande taak</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Browserinvoegtoepassing</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Opstartitems</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Ingeschakeld</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Opdracht: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Uitschakelen</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Inschakelen</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Locatie openen</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Map openen</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Opstartitems worden gelezen</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Geen opstartitems gevonden.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Geen item komt overeen met de zoekopdracht.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Getoonde items: {0}, totaal: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>De opstartitems konden niet worden gelezen: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} uitgeschakeld.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} ingeschakeld.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} verwijderd.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} is niet gewijzigd: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} is niet verwijderd: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>{0} kon niet worden getoond: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Het item staat niet in de laatst gelezen lijst. Laad de lijst opnieuw.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Een service wordt hier alleen weergegeven. Dit venster wijzigt of verwijdert hem niet.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Het item heeft zijn status behouden.</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Onbekend</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>De status van de taak kan niet worden gelezen.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Het item bestaat na het verwijderen nog.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Toegang geweigerd. Voer het programma uit als administrator om dit item te wijzigen.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Dit item heeft geen locatie om te tonen.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Dit opstartitem verwijderen?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} wordt van de computer verwijderd. Locatie: {1}. Dit kan niet ongedaan worden gemaakt. Schakel het item liever uit om het te behouden.</value>
+  </data>
 </root>

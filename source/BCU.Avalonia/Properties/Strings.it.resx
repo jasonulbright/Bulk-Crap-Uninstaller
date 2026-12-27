@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Off</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Gestione avvio</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Gestione avvio</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programmi, attività pianificate, componenti aggiuntivi del browser e servizi che si avviano da soli. Una voce disattivata resta nel computer e non si avvia.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Cerca voci di avvio</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Tutti i tipi</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Voce di avvio</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Attività pianificata</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Componente aggiuntivo del browser</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Servizio</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Voci di avvio</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Attivata</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Disattivata</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Comando: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Disattiva</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Attiva</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Apri percorso</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Apri cartella</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Lettura delle voci di avvio</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Nessuna voce di avvio trovata.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Nessuna voce corrisponde alla ricerca.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Voci mostrate: {0}, totale: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Impossibile leggere le voci di avvio: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} disattivata.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} attivata.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} eliminata.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} non è stata modificata: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} non è stata eliminata: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Impossibile mostrare {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>La voce non è nell'ultimo elenco letto. Ricarica l'elenco.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Un servizio è solo elencato qui. Questa finestra non lo modifica né lo elimina.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>La voce ha mantenuto il suo stato.</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Sconosciuto</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Impossibile leggere lo stato dell’attività.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>La voce esiste ancora dopo l’eliminazione.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Accesso negato. Esegui il programma come amministratore per modificare questa voce.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Questa voce non ha un percorso da mostrare.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Eliminare questa voce di avvio?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} verrà rimossa dal computer. Percorso: {1}. L'operazione non può essere annullata. Per mantenere la voce, disattivala invece.</value>
+  </data>
 </root>

@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Ki</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Indítópult-kezelő</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Indítópult-kezelő</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programok, ütemezett feladatok, böngészőbővítmények és szolgáltatások, amelyek maguktól indulnak. A letiltott bejegyzés a számítógépen marad, de nem indul el.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Indítási bejegyzések keresése</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Típus</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Minden típus</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Indítási bejegyzés</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Ütemezett feladat</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Böngészőbővítmény</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Szolgáltatás</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Indítási bejegyzések</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Engedélyezve</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Letiltva</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Parancs: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Letiltás</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Engedélyezés</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Hely megnyitása</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Mappa megnyitása</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Az indítási bejegyzések olvasása</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Nem található indítási bejegyzés.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Egy bejegyzés sem felel meg a keresésnek.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Megjelenített bejegyzések: {0}, összesen: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Az indítási bejegyzéseket nem sikerült beolvasni: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>Letiltva: {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>Engedélyezve: {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>Törölve: {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>A(z) {0} bejegyzés nem változott: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>A(z) {0} bejegyzés nem lett törölve: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>A(z) {0} bejegyzést nem sikerült megjeleníteni: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>A bejegyzés nincs az utoljára beolvasott listában. Töltse be újra a listát.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>A szolgáltatás itt csak szerepel a listában. Ez az ablak nem módosítja és nem törli.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>A bejegyzés megtartotta az állapotát.</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Ismeretlen</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>A feladat állapota nem olvasható.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>A bejegyzés a törlés után is megvan.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>A hozzáférés megtagadva. Futtassa a programot rendszergazdaként a bejegyzés módosításához.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Ennek a bejegyzésnek nincs megjeleníthető helye.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Törli ezt az indítási bejegyzést?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>A(z) {0} bejegyzés el lesz távolítva a számítógépről. Hely: {1}. Ez nem vonható vissza. A bejegyzés megtartásához inkább tiltsa le.</value>
+  </data>
 </root>

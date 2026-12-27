@@ -1043,7 +1043,7 @@ namespace BCU.AvaloniaUI.Tests
                     Assert.IsTrue(reachable.Contains(command), name + " has no path while the command bar is hidden");
 
                 // These need no row, so the menu of the view options has them
-                Assert.AreEqual(9, noRowItems.Count);
+                Assert.AreEqual(10, noRowItems.Count);
                 foreach (var item in noRowItems)
                     Assert.IsNotNull(item.Command, item.Header?.ToString());
                 var noRow = new HashSet<object>(noRowItems.Select(x => (object)x.Command!));

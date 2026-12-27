@@ -35,6 +35,7 @@ namespace BCU.AvaloniaUI
                 IListFilterService listFilters;
                 IApplicationActions actions;
                 IWindowPicker windowPicker;
+                IStartupSystem startupSystem;
                 if (Program.UsesFakeServices)
                 {
                     // The built-in data never reaches the engine: the uninstall of such an application is acted out.
@@ -49,6 +50,8 @@ namespace BCU.AvaloniaUI
                     // No program starts, no script is written and the list of windows is a fixed list
                     actions = new FakeApplicationActions { Known = data };
                     windowPicker = new FakeWindowPicker();
+                    // The built-in startup entries are a fixed list. Nothing of the computer is read or changed.
+                    startupSystem = new FakeStartupSystem();
                 }
                 else
                 {
@@ -60,10 +63,11 @@ namespace BCU.AvaloniaUI
                     listFilters = new UninstallListFilterService(session);
                     actions = new EngineApplicationActions(session);
                     windowPicker = new SystemWindowPicker();
+                    startupSystem = new EngineStartupSystem();
                 }
 
                 var filePicker = new WindowFilePicker();
-                var viewModel = new MainWindowViewModel(source, uninstallService, settings, tools, actions, windowPicker, listFilters, filePicker);
+                var viewModel = new MainWindowViewModel(source, uninstallService, settings, tools, actions, windowPicker, listFilters, filePicker, startupSystem);
                 var window = new MainWindow { DataContext = viewModel };
                 filePicker.Owner = window;
                 if (Program.UseDemoData)

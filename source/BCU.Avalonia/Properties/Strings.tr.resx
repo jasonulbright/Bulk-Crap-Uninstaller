@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Kapalı</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Başlangıç yöneticisi</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Başlangıç yöneticisi</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Kendiliğinden başlayan programlar, zamanlanmış görevler, tarayıcı eklentileri ve hizmetler. Devre dışı bırakılan öğe bilgisayarda kalır ve başlamaz.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Başlangıç öğelerinde ara</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Tüm türler</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Başlangıç öğesi</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Zamanlanmış görev</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Tarayıcı eklentisi</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Hizmet</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Başlangıç öğeleri</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Etkin</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Devre dışı</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Komut: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Devre dışı bırak</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Etkinleştir</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Konumu aç</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Klasörü aç</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Başlangıç öğeleri okunuyor</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Başlangıç öğesi bulunamadı.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Aramayla eşleşen öğe yok.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Gösterilen öğe: {0}, toplam: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Başlangıç öğeleri okunamadı: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} devre dışı bırakıldı.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} etkinleştirildi.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} silindi.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} değiştirilmedi: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} silinmedi: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>{0} gösterilemedi: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Öğe en son okunan listede yok. Listeyi yeniden yükleyin.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Hizmet burada yalnızca listelenir. Bu pencere onu değiştirmez veya silmez.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Öğe durumunu korudu.</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Bilinmiyor</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Görevin durumu okunamıyor.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Silindikten sonra girdi hâlâ duruyor.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Erişim engellendi. Bu öğeyi değiştirmek için programı yönetici olarak çalıştırın.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Bu öğenin gösterilecek bir konumu yok.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Bu başlangıç öğesi silinsin mi?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} bilgisayardan kaldırılacak. Konum: {1}. Bu işlem geri alınamaz. Öğeyi korumak için bunun yerine devre dışı bırakın.</value>
+  </data>
 </root>

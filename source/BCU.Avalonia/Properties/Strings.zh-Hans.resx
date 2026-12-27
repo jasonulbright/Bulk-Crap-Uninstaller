@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>关</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>启动管理器</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>启动管理器</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>自行启动的程序、计划任务、浏览器加载项和服务。已禁用的条目会保留在计算机上，但不会启动。</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>搜索启动条目</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>所有类型</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>启动条目</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>计划任务</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>浏览器加载项</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>服务</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>启动条目</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}，{1}，{2}。命令: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>禁用</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>启用</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>打开位置</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>正在读取启动条目</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>未找到启动条目。</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>没有与搜索匹配的条目。</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>显示的条目: {0}，总数: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>无法读取启动条目: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>已禁用 {0}。</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>已启用 {0}。</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>已删除 {0}。</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} 未更改: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} 未删除: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>无法显示 {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>该条目不在上次读取的列表中。请重新加载列表。</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>服务在此处仅作列出。此窗口不会更改或删除服务。</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>该条目保持原有状态。</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>无法读取任务的状态。</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>删除后该条目仍然存在。</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>访问被拒绝。请以管理员身份运行程序以更改此条目。</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>此条目没有可显示的位置。</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>要删除此启动条目吗？</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} 将从计算机中删除。位置: {1}。此操作无法撤消。若要保留该条目，请改为禁用它。</value>
+  </data>
 </root>

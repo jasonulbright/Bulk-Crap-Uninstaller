@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Откл.</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Диспетчер автозагрузки</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Диспетчер автозагрузки</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Программы, запланированные задачи, расширения браузера и службы, которые запускаются сами. Отключённая запись остаётся на компьютере и не запускается.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Поиск записей автозагрузки</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Все типы</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Запись автозагрузки</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Запланированная задача</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Расширение браузера</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Служба</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Записи автозагрузки</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Включена</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Отключена</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Команда: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Открыть расположение</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Чтение записей автозагрузки</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Записи автозагрузки не найдены.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Нет записей, подходящих под поиск.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Показано записей: {0}, всего: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Не удалось прочитать записи автозагрузки: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>Отключена запись: {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>Включена запись: {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>Удалена запись: {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>Запись {0} не изменена: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>Запись {0} не удалена: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Не удалось показать {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Записи нет в последнем прочитанном списке. Обновите список.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Служба здесь только показана. Это окно не изменяет и не удаляет её.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Запись сохранила своё состояние.</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Не удалось прочитать состояние задачи.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Запись осталась после удаления.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Отказано в доступе. Запустите программу от имени администратора, чтобы изменить эту запись.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>У этой записи нет расположения для показа.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Удалить эту запись автозагрузки?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>Запись {0} будет удалена с компьютера. Расположение: {1}. Это действие нельзя отменить. Чтобы сохранить запись, отключите её.</value>
+  </data>
 </root>

@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>オフ</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>スタートアップ マネージャー</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>スタートアップ マネージャー</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>自動的に起動するプログラム、タスク スケジューラのタスク、ブラウザーのアドオン、サービスです。無効にしたエントリはコンピューターに残り、起動しません。</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>スタートアップ エントリを検索</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>すべての種類</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>スタートアップ エントリ</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>スケジュールされたタスク</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>ブラウザーのアドオン</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>サービス</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>スタートアップ エントリ</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}、{1}、{2}。コマンド: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>無効にする</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>有効にする</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>場所を開く</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>スタートアップ エントリを読み取っています</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>スタートアップ エントリが見つかりません。</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>検索に一致するエントリはありません。</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>表示中のエントリ: {0}、合計: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>スタートアップ エントリを読み取れませんでした: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} を無効にしました。</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} を有効にしました。</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} を削除しました。</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} は変更されませんでした: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} は削除されませんでした: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>{0} を表示できませんでした: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>このエントリは最後に読み取った一覧にありません。一覧を再読み込みしてください。</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>サービスはここに表示されるだけです。このウィンドウではサービスの変更も削除もしません。</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>エントリの状態は変わりませんでした。</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>タスクの状態を読み取れません。</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>削除後もエントリが残っています。</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>アクセスが拒否されました。このエントリを変更するには、管理者としてプログラムを実行してください。</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>このエントリには表示できる場所がありません。</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>このスタートアップ エントリを削除しますか?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} をコンピューターから削除します。場所: {1}。元に戻すことはできません。エントリを残すには、代わりに無効にしてください。</value>
+  </data>
 </root>

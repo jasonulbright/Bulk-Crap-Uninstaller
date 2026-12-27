@@ -113,6 +113,13 @@ namespace BCU.AvaloniaUI.Tests
             }
         }
 
+        /// <summary>Opens the startup manager and waits for its list. The startup system is the fake.</summary>
+        private static void OpenStartup(MainWindowViewModel viewModel)
+        {
+            viewModel.OpenStartupManagerCommand.Execute(null);
+            WaitFor(((StartupManagerViewModel)viewModel.ActiveDialog!).LoadTask);
+        }
+
         private static IEnumerable<MainState> MainStates(bool full)
         {
             yield return new MainState("rest", (_, _, _) => { });
@@ -301,6 +308,14 @@ namespace BCU.AvaloniaUI.Tests
                 var details = window.FindControl<ScrollViewer>("DetailsView")!;
                 details.Offset = new Vector(0, details.Extent.Height);
             });
+            yield return new MainState("dialog-startup", (_, viewModel, _) => OpenStartup(viewModel));
+            yield return new MainState("dialog-startup-confirm", (_, viewModel, _) =>
+            {
+                OpenStartup(viewModel);
+                var manager = (StartupManagerViewModel)viewModel.ActiveDialog!;
+                manager.SelectedRow = manager.Rows.First(x => x.Name == "Contoso Sync");
+                manager.DeleteCommand.Execute(null);
+            });
             yield return new MainState("dialog-columns", (_, viewModel, _) => viewModel.OpenColumnsCommand.Execute(null));
             yield return new MainState("dialog-columns-width-not-valid", (_, viewModel, _) =>
             {
@@ -387,7 +402,7 @@ namespace BCU.AvaloniaUI.Tests
                 state.Actions?.Invoke(actions);
                 // The file of the picker does not exist, so the command "Open uninstall list" shows its failure
                 var viewModel = new MainWindowViewModel(source, service, null, new FakeApplicationTools(), actions, new FakeWindowPicker(),
-                    new UninstallListFilterService(), new FakeFilePicker { OpenPath = @"C:\Lists\not-there.bcul" });
+                    new UninstallListFilterService(), new FakeFilePicker { OpenPath = @"C:\Lists\not-there.bcul" }, new FakeStartupSystem());
                 var load = viewModel.ReloadAsync();
                 if (!state.Loading) load.GetAwaiter().GetResult();
                 var window = new MainWindow { DataContext = viewModel, Width = width * scale, Height = height * scale };

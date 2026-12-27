@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Vypnuto</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Správce spouštění</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Správce spouštění</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programy, naplánované úlohy, doplňky prohlížeče a služby, které se spouštějí samy. Zakázaná položka zůstane v počítači a nespustí se.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Hledat položky spouštění</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Všechny typy</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Položka spouštění</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Naplánovaná úloha</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Doplněk prohlížeče</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Služba</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Položky spouštění</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Povoleno</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Zakázáno</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Příkaz: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Zakázat</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Povolit</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Odstranit</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Otevřít umístění</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Otevřít složku</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Čtení položek spouštění</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Nebyly nalezeny žádné položky spouštění.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Hledání neodpovídá žádná položka.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Zobrazené položky: {0}, celkem: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Položky spouštění se nepodařilo přečíst: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>Zakázáno: {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>Povoleno: {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>Odstraněno: {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>Položka {0} nebyla změněna: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>Položka {0} nebyla odstraněna: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Položku {0} se nepodařilo zobrazit: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Položka není v naposledy přečteném seznamu. Načtěte seznam znovu.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Služba je zde jen uvedena. Toto okno ji nemění ani neodstraňuje.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Položka si ponechala svůj stav.</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Neznámý</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Stav úlohy nelze přečíst.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Položka po odstranění stále existuje.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Přístup byl odepřen. Chcete-li tuto položku změnit, spusťte program jako správce.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Tato položka nemá umístění, které by šlo zobrazit.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Odstranit tuto položku spouštění?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>Položka {0} bude z počítače odstraněna. Umístění: {1}. Tuto akci nelze vrátit zpět. Chcete-li položku zachovat, raději ji zakažte.</value>
+  </data>
 </root>

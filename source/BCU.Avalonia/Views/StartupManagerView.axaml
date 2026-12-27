@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:BCU.AvaloniaUI.Properties"
+             xmlns:vm="using:BCU.AvaloniaUI.ViewModels"
+             xmlns:v="using:BCU.AvaloniaUI.Views"
+             x:Class="BCU.AvaloniaUI.Views.StartupManagerView"
+             x:DataType="vm:StartupManagerViewModel">
+  <!--
+    The startup manager: the startup entries of the computer, a search and a type box, and the actions on the
+    selected entry. The state of an entry is a word in the row, never a color alone. The delete of an entry asks
+    first, in the place of the list. The look comes from Themes/Fluent2 and Themes/AppStyles.axaml: this file
+    sets no color, no radius, no font size and no control height.
+  -->
+  <UserControl.Styles>
+    <Style Selector="ListBox#StartupList ListBoxItem" x:DataType="vm:StartupRowViewModel">
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+    </Style>
+  </UserControl.Styles>
+  <Border Name="StartupDialog" Classes="dialog form wide"
+          KeyboardNavigation.TabNavigation="Cycle">
+    <!-- The dialog for UI Automation: a window with its title as its name (O2). -->
+    <v:DialogRegion Name="StartupRegion" AutomationProperties.Name="{x:Static p:Strings.Startup_Title}">
+    <Panel>
+      <Grid Name="StartupMain" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" IsVisible="{Binding !IsConfirmingDelete}">
+        <TextBlock Grid.Row="0" Name="StartupTitle" Classes="subtitle" Text="{x:Static p:Strings.Startup_Title}"
+                   AutomationProperties.HeadingLevel="1" />
+        <TextBlock Grid.Row="1" Classes="secondary" Text="{x:Static p:Strings.Startup_Lead}" TextWrapping="Wrap"
+                   Margin="{DynamicResource PadDialogLead}" />
+
+        <!-- Region 1: the search, the type and the reload -->
+        <Grid Grid.Row="2" Name="StartupFilterRegion" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}"
+              Margin="{DynamicResource PadBottomSM}">
+          <TextBox Name="StartupSearchBox" Text="{Binding SearchText, Mode=TwoWay}"
+                   Watermark="{x:Static p:Strings.Startup_Search}"
+                   AutomationProperties.Name="{x:Static p:Strings.Startup_Search}">
+            <TextBox.InnerLeftContent>
+              <TextBlock Classes="icon secondary" Text="&#xE721;" Margin="{DynamicResource PadSearchIcon}"
+                         AutomationProperties.AccessibilityView="Raw" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <ComboBox Grid.Column="1" Name="StartupTypeBox" ItemsSource="{Binding TypeOptions}"
+                    SelectedItem="{Binding SelectedType, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Static p:Strings.Startup_TypeLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:StartupTypeOption">
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Grid.Column="2" Name="StartupReloadButton" Command="{Binding ReloadCommand}"
+                  Content="{x:Static p:Strings.Command_Reload}" />
+        </Grid>
+
+        <!-- Region 2: the list. A row has the name, the state as a word, the type, the command and the place. -->
+        <Panel Grid.Row="3" Name="StartupListRegion">
+          <ListBox Name="StartupList" Classes="detail" ItemsSource="{Binding Rows}"
+                   SelectedItem="{Binding SelectedRow, Mode=TwoWay}" SelectionMode="Single"
+                   AutomationProperties.Name="{x:Static p:Strings.Startup_List}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:StartupRowViewModel">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" ToolTip.Tip="{Binding AccessibleName}">
+                  <StackPanel Spacing="{DynamicResource SpaceXS}">
+                    <TextBlock Classes="bodyStrong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="caption secondary" Text="{Binding Command}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="caption secondary" Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="{DynamicResource SpaceXS}" HorizontalAlignment="Right">
+                    <Border Classes="badge" Classes.success="{Binding IsHealthy}" Classes.caution="{Binding NeedsAttention}"
+                            HorizontalAlignment="Right">
+                      <TextBlock Text="{Binding StateText}" />
+                    </Border>
+                    <TextBlock Classes="caption secondary" Text="{Binding TypeText}" HorizontalAlignment="Right" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <ProgressBar IsIndeterminate="True" VerticalAlignment="Top" IsVisible="{Binding IsLoading}"
+                       AutomationProperties.Name="{x:Static p:Strings.Startup_Loading}" />
+          <TextBlock Name="StartupEmpty" Classes="secondary" Text="{Binding EmptyText}" TextWrapping="Wrap"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasEmptyText}" />
+        </Panel>
+
+        <!-- The count of the entries, or the result of the last action. The icon and the text give the kind of the message. -->
+        <Border Grid.Row="4" Name="StartupStatusBar" Classes="infoBar" Classes.critical="{Binding HasProblem}"
+                Margin="{DynamicResource PadTopMD}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceMD}">
+            <Panel VerticalAlignment="Center">
+              <TextBlock Classes="icon" Text="&#xEA39;" IsVisible="{Binding HasProblem}" AutomationProperties.AccessibilityView="Raw" />
+              <TextBlock Classes="icon" Text="&#xE946;" IsVisible="{Binding !HasProblem}" AutomationProperties.AccessibilityView="Raw" />
+            </Panel>
+            <TextBlock Grid.Column="1" Name="StartupStatus" Text="{Binding StatusText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Margin="{DynamicResource PadVerticalSM}" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="5" Name="StartupActionNote" Classes="caption secondary" Text="{Binding ActionNote}" TextWrapping="Wrap"
+                   IsVisible="{Binding HasActionNote}" Margin="{DynamicResource PadTopSM}" />
+
+        <!-- Region 3: the actions. The button that changes nothing comes last and takes the focus when the dialog opens. -->
+        <Grid Grid.Row="6" Name="StartupActionRegion" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceSM}"
+              Margin="{DynamicResource PadTopLG}">
+          <WrapPanel>
+            <Button Name="StartupToggleButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding ToggleCommand}"
+                    Content="{Binding ToggleText}" AutomationProperties.Name="{Binding ToggleText}" />
+            <Button Name="StartupOpenLocationButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding OpenLocationCommand}"
+                    Content="{x:Static p:Strings.Startup_OpenLocation}" />
+            <Button Name="StartupOpenFolderButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding OpenFolderCommand}"
+                    Content="{x:Static p:Strings.Startup_OpenFolder}" />
+            <Button Name="StartupDeleteButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding DeleteCommand}"
+                    Content="{x:Static p:Strings.Startup_Delete}" />
+          </WrapPanel>
+          <Button Grid.Column="1" Name="DialogCancelButton" Classes="dialogAction" VerticalAlignment="Top"
+                  Command="{Binding CloseCommand}" Content="{x:Static p:Strings.Flow_Close}"
+                  AutomationProperties.Name="{x:Static p:Strings.Flow_Close}" />
+        </Grid>
+      </Grid>
+
+      <!-- The question before a delete. The button that changes nothing takes the focus. -->
+      <Grid Name="StartupConfirm" RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding IsConfirmingDelete}">
+        <TextBlock Name="StartupConfirmTitle" Classes="subtitle" Text="{x:Static p:Strings.Startup_ConfirmTitle}"
+                   AutomationProperties.HeadingLevel="1" />
+        <TextBlock Grid.Row="1" Name="StartupConfirmText" Text="{Binding ConfirmText}" TextWrapping="Wrap"
+                   Margin="{DynamicResource PadDialogLead}" />
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource SpaceSM}"
+                    Margin="{DynamicResource PadTopLG}">
+          <Button Name="StartupConfirmDeleteButton" Classes="accent dialogAction" Command="{Binding ConfirmDeleteCommand}"
+                  Content="{x:Static p:Strings.Startup_Delete}" />
+          <Button Name="StartupConfirmCancelButton" Classes="dialogAction" Command="{Binding CancelDeleteCommand}"
+                  Content="{x:Static p:Strings.Dialog_Cancel}" />
+        </StackPanel>
+      </Grid>
+    </Panel>
+    </v:DialogRegion>
+  </Border>
+</UserControl>

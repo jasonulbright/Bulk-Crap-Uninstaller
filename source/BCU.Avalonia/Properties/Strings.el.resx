@@ -2004,4 +2004,124 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Ανενεργό</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Διαχείριση εκκίνησης</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Διαχείριση εκκίνησης</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Προγράμματα, προγραμματισμένες εργασίες, πρόσθετα προγράμματος περιήγησης και υπηρεσίες που ξεκινούν μόνα τους. Μια απενεργοποιημένη καταχώρηση παραμένει στον υπολογιστή και δεν ξεκινά.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Αναζήτηση καταχωρήσεων εκκίνησης</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Τύπος</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Όλοι οι τύποι</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Καταχώρηση εκκίνησης</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Προγραμματισμένη εργασία</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Πρόσθετο προγράμματος περιήγησης</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Υπηρεσία</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Καταχωρήσεις εκκίνησης</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Ενεργοποιημένη</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Απενεργοποιημένη</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Εντολή: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Απενεργοποίηση</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Ενεργοποίηση</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Άνοιγμα τοποθεσίας</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Άνοιγμα φακέλου</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Ανάγνωση των καταχωρήσεων εκκίνησης</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Δεν βρέθηκαν καταχωρήσεις εκκίνησης.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Καμία καταχώρηση δεν ταιριάζει με την αναζήτηση.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Καταχωρήσεις που εμφανίζονται: {0}, σύνολο: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των καταχωρήσεων εκκίνησης: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>Απενεργοποιήθηκε: {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>Ενεργοποιήθηκε: {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>Διαγράφηκε: {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>Η καταχώρηση {0} δεν άλλαξε: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>Η καταχώρηση {0} δεν διαγράφηκε: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η εμφάνιση της καταχώρησης {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Η καταχώρηση δεν υπάρχει στην τελευταία λίστα που διαβάστηκε. Φορτώστε ξανά τη λίστα.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Μια υπηρεσία εμφανίζεται εδώ μόνο στη λίστα. Αυτό το παράθυρο δεν την αλλάζει ούτε τη διαγράφει.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Η καταχώρηση διατήρησε την κατάστασή της.</value>
+  </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Άγνωστο</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Δεν είναι δυνατή η ανάγνωση της κατάστασης της εργασίας.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Η καταχώρηση υπάρχει ακόμα μετά τη διαγραφή.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Δεν επιτρέπεται η πρόσβαση. Εκτελέστε το πρόγραμμα ως διαχειριστής για να αλλάξετε αυτήν την καταχώρηση.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Αυτή η καταχώρηση δεν έχει τοποθεσία για εμφάνιση.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Να διαγραφεί αυτή η καταχώρηση εκκίνησης;</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>Η καταχώρηση {0} θα αφαιρεθεί από τον υπολογιστή. Τοποθεσία: {1}. Η ενέργεια δεν αναιρείται. Για να κρατήσετε την καταχώρηση, απενεργοποιήστε την.</value>
+  </data>
 </root>
