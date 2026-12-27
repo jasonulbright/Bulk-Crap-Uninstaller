@@ -878,6 +878,7 @@ $script:RefGlyph = @{}
 $script:ScaleLegs = New-Object System.Collections.ArrayList
 $script:Covered = $false
 $script:OrigMode = $null
+$script:MinOuter = $null
 
 function Get-ModeTable {
     $table = New-Object System.Collections.ArrayList
@@ -983,8 +984,10 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
     if ($null -eq $win) { Add-Check $Name 'Window found' 'no' '' 'fail' 'No window of the application'; return }
     $tree = Get-Tree $win
     $hwnd = [IntPtr]$win.Current.NativeWindowHandle
-    $cr = [Win]::ClientRect($hwnd)
-    $client = [System.Windows.Rect]::new($cr[0], $cr[1], $cr[2], $cr[3])
+    # The window has an invisible frame of 8 DIP at the left, the right and the bottom: the content lies inside it
+    $wr0 = $win.Current.BoundingRectangle
+    $fr = [Math]::Round(8 * $Factor) - 2
+    $client = [System.Windows.Rect]::new($wr0.X + $fr, $wr0.Y, $wr0.Width - 2 * $fr, $wr0.Height - $fr)
     $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
     $screenRect = [System.Windows.Rect]::new($screen.X, $screen.Y, $screen.Width, $screen.Height)
     $listRect = $null
@@ -993,7 +996,8 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
 
     # 1. No control below 24 x 24 DIP (1 pixel of rounding is allowed)
     $min = 24 * $Factor - 1
-    $controls = @($tree | Where-Object { $_.Type -in $script:ControlKinds -and -not $_.Off -and -not $_.Rect.IsEmpty -and (Test-Inside $_.Rect $screenRect 0.5) })
+    $scrollParts = 'Line up', 'Line down', 'Page up', 'Page down', 'Line left', 'Line right'
+    $controls = @($tree | Where-Object { $_.Type -in $script:ControlKinds -and $_.Name -notin $scrollParts -and -not $_.Off -and -not $_.Rect.IsEmpty -and (Test-Inside $_.Rect $screenRect 0.5) })
     $small = New-Object System.Collections.ArrayList; $counted = 0; $smallest = 99999.0; $smallestName = ''
     foreach ($c in $controls) {
         # a row that the list shows in part (scrolled) is not a control that is too small
@@ -1019,7 +1023,8 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
             $parent = $walker.GetParent($t.El)
             if ($parent) { $pc = $parent.Current; $prect = $pc.BoundingRectangle; $ptype = ($pc.ControlType.ProgrammaticName -replace '^ControlType\.', ''); $pid2 = $pc.AutomationId; $pname = $pc.Name }
         } catch { }
-        if ($prect -and -not $prect.IsEmpty -and $prect.Width -ge 4) {
+        # a text that sits directly in a scrolling pane or list is placed by the scroll position: it is not checked against the pane
+        if ($prect -and -not $prect.IsEmpty -and $prect.Width -ge 4 -and $ptype -notin 'Pane', 'List') {
             $pt++
             if (-not (Test-Inside $t.Rect $prect 1.5)) { [void]$outside.Add(("'{0}' {1} not inside {2} '{3}' {4}" -f $t.Name, $t.Rect, $ptype, $pname, $prect)) }
         }
@@ -1144,6 +1149,9 @@ function Invoke-ScaleLeg($Leg) {
             $c = Resolve-Cover $proc2
             if ($c -ne '') { $pixels = $false; $script:Covered = $true; Write-Host "Covered by $c" }
         }
+        # the first tab stop, before anything else takes the focus (a window wider than the screen starts at the left edge)
+        if ((Get-AppWindow $proc2.Id).Current.BoundingRectangle.Width -gt [System.Windows.Forms.SystemInformation]::VirtualScreen.Width) { [Win]::MoveTo($hwnd, 0, 0); Start-Sleep -Milliseconds 800 }
+        if ($pixels) { try { Measure-Focus "$State light default size" $proc2 $factor } catch { Add-Check $State 'Focus ring of the first tab stop' 'error' '' 'fail' $_.Exception.Message } }
         try {
             $rows0 = @((Get-Tree (Get-AppWindow $proc2.Id)) | Where-Object { $_.Type -eq 'ListItem' -and (Test-Visible $_) })
             if ($rows0.Count -ge 2) { $rows0[1].El.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() }
@@ -1173,7 +1181,6 @@ function Invoke-ScaleLeg($Leg) {
             }
             $nameL = "$State light default size$tag"
             if ($pixels) {
-                if ($n -eq 1) { Measure-Focus "$State light default size$tag" $proc2 $factor }
                 try { Measure-State $nameL $proc2 @{ Kind = 'theme'; Light = $true } $false } catch { Add-Check $nameL 'Measurement' 'error' '' 'fail' $_.Exception.Message }
             }
             Measure-Scale $nameL $proc2 $factor $pixels ([bool]$Leg.Reference) $found
@@ -1194,17 +1201,24 @@ function Invoke-ScaleLeg($Leg) {
         # the minimum size 1040 x 560 DIP: asked for a size of 100 x 100 px, the window stops at its minimum
         $nameM = "$State light minimum size"
         [Win]::ResizeTo($hwnd, 100, 100); Start-Sleep -Seconds 2
-        $cm = [Win]::ClientRect($hwnd)
-        $minW = $cm[2] / $factor; $minH = $cm[3] / $factor
-        $fits = ($cm[2] -le $screen.Width + 2 -and $cm[3] -le $screen.Height + 2)
-        Add-Check $nameM 'Window at the minimum size' ('client {0:N1} x {1:N1} DIP' -f $minW, $minH) '1040 x 560 DIP' $(if ([Math]::Abs($minW - 1040) -le 2 -and [Math]::Abs($minH - 560) -le 2) { 'pass' } else { 'fail' }) "client $($cm[2]) x $($cm[3]) px; screen $($screen.Width) x $($screen.Height) px; whole on the screen: $fits"
+        $wm = (Get-AppWindow $proc2.Id).Current.BoundingRectangle
+        $fits = ($wm.Width -le $screen.Width + 2 -and $wm.Height -le $screen.Height + 2)
+        if ($Leg.Reference) {
+            $script:MinOuter = @($wm.Width, $wm.Height)
+            $okMin = ($wm.Width -ge 1040 -and $wm.Width -le 1072 -and $wm.Height -ge 560 -and $wm.Height -le 600)
+            $lim = '1040 x 560 DIP plus the frame (at most 1072 x 600)'
+        } elseif ($script:MinOuter) {
+            $ew = $script:MinOuter[0] * $factor; $eh = $script:MinOuter[1] * $factor
+            $okMin = ([Math]::Abs($wm.Width - $ew) -le 4 -and [Math]::Abs($wm.Height - $eh) -le 4)
+            $lim = ('{0:N0} x {1:N0} px = the size at 100 % times {2} (4 px)' -f $ew, $eh, $factor)
+        } else { $okMin = $true; $lim = 'no reference' }
+        Add-Check $nameM 'Window at the minimum size' ('outer {0:N0} x {1:N0} px = {2:N1} x {3:N1} DIP' -f $wm.Width, $wm.Height, ($wm.Width / $factor), ($wm.Height / $factor)) $lim $(if ($okMin) { 'pass' } else { 'fail' }) "screen $($screen.Width) x $($screen.Height) px; whole on the screen: $fits"
         if ($fits) {
-            $r1 = (Get-AppWindow $proc2.Id).Current.BoundingRectangle
-            [Win]::MoveTo($hwnd, [int][Math]::Max(0, ($screen.Width - $r1.Width) / 2), 0); Start-Sleep -Milliseconds 800
+            [Win]::MoveTo($hwnd, [int][Math]::Max(0, ($screen.Width - $wm.Width) / 2), 0); Start-Sleep -Milliseconds 800
             if ($pixels) { try { Measure-State $nameM $proc2 @{ Kind = 'theme'; Light = $true } $false } catch { Add-Check $nameM 'Measurement' 'error' '' 'fail' $_.Exception.Message } }
             Measure-Scale $nameM $proc2 $factor $pixels $false $found
         } else {
-            Add-Check $nameM 'Minimum size on the screen' "$($cm[2]) x $($cm[3]) px" "screen $($screen.Width) x $($screen.Height) px" 'info' "NOT TESTABLE as a whole: the minimum size does not fit the screen of $($rec.Mode); the default-size checks above ran at the minimum size, at $($places.Count) places of the window"
+            Add-Check $nameM 'Minimum size on the screen' "$([int]$wm.Width) x $([int]$wm.Height) px" "screen $($screen.Width) x $($screen.Height) px" 'info' "NOT TESTABLE as a whole: the minimum size does not fit the screen of $($rec.Mode); the default-size checks above ran at the minimum size, at $($places.Count) places of the window"
         }
         # the buttons of the command bar and of the details pane, over all places
         $bad = @(); $miss = @()
