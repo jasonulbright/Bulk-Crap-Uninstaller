@@ -96,7 +96,10 @@ namespace BCU.AvaloniaUI.Tests
             {
                 Dispatcher.UIThread.RunJobs();
                 var pending = window.GetVisualDescendants().OfType<AppIconImage>()
-                    .Any(x => x.IsEffectivelyVisible && !string.IsNullOrEmpty(x.IconPath) && !x.IconPath!.Contains("missing", StringComparison.Ordinal) && !x.HasBitmap);
+                    .Any(x => x.IsEffectivelyVisible && !string.IsNullOrEmpty(x.IconPath) && !x.IconPath!.Contains("missing", StringComparison.Ordinal)
+                        // A control keeps its old bitmap while the bitmap of the new size loads: that one is not ready yet
+                        && (!x.HasBitmap || (x.Source is Bitmap shown && TopLevel.GetTopLevel(x) is { } top
+                            && shown.PixelSize.Width != ApplicationIcons.PixelSize(x.Width, top.RenderScaling))));
                 if (!pending) break;
                 Thread.Sleep(10);
             }
