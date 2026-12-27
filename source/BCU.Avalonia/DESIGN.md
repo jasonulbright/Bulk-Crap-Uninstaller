@@ -69,17 +69,17 @@ Reviewed only after the stock baseline is finished on every view and meets the t
 
 | Id | Feedback, as recorded | Date recorded | Source | Status |
 |---|---|---|---|---|
-| Q-1 | Owner, 2026-12-24, about the left-edge color strip of a row: "this is banned. this is not avalonia. their bars function like windows and run as fully enclosed rounded corner rectangles. not heavy paranthesis left side and bars that run to infinity with no right side ending line. avalonia has standard border drawings for rows that look windows 11 native etc." | 2026-12-24 | Owner, chat | Closed 2026-12-26 as satisfied by the baseline. No deviation. See the decision below. |
+| Q-1 | Owner instruction, 2026-12-24: the rows must be fully enclosed rounded rectangles like native Windows 11 rows, with no one-sided edge strip. | 2026-12-24 | Owner, chat | Closed 2026-12-26 as satisfied by the baseline. No deviation. See the decision below. |
 | Q-2 | Owner, 2026-12-24: "what value do these letter rows provide? are they in the og current ui?" then "slimmer only. no one cares about letter count." | 2026-12-24 | Owner, chat | Accepted 2026-12-26 as D-1. |
 | Q-3 | Owner, 2026-12-24, about the final mockup (corner radius 6, control height 36): "i'll sign off on that" | 2026-12-24 | Owner, chat | Accepted 2026-12-26 as D-2, as the Comfortable density level (Q-5). |
 | Q-4 | One fixed accent color `#0078D4`, not the accent color of Windows. The entry was an agent record of the mockup. No owner message asks for a fixed accent. | 2026-12-25 (agent record) | `doc/design/avalonia-main-window/README.md` | Closed 2026-12-26: no owner instruction exists. The stock system accent stays. Not built, and not a deviation. See the decision below. |
-| Q-5 | Owner, 2026-12-26 13:46 ET: a request for a display scaling slider with density effects, so that the user can run the default density or a leaner, slimmer UI. Accepted by the owner, 2026-12-26 13:47 ET: "Yeah do that please." | 2026-12-26 | Owner, chat | Accepted. Built in the pull request "Add a density setting". See "Q-5 approach and status". |
+| Q-5 | Owner, 2026-12-26 13:46 ET: a request for a display scaling slider with density effects, so that the user can run the default density or a leaner, slimmer UI. The owner accepted the request on 2026-12-26 13:47 ET. | 2026-12-26 | Owner, chat | Accepted. Built in the pull request "Add a density setting". See "Q-5 approach and status". |
 
 #### Review of Q-1 to Q-4 (2026-12-26)
 
 Q-1. The quote bans two shapes: a "heavy" left-side mark that looks like a parenthesis, and bars that run on with no right end. The strip of the mockup was `box-shadow: inset 3px 0 0` in the color of the certificate state. It ran along the full height of the row, followed the corner radius of the row, and had no counterpart on the right side (mockup commit `319edaa8` removed it). The owner also names the positive target: "avalonia has standard border drawings for rows that look windows 11 native". The baseline has these facts, which a read of the theme files shows (`Themes/Fluent2/Controls/ListBox.axaml`, `Surfaces.axaml`):
 
-- A row is a fully enclosed rounded rectangle (radius on all four corners, a 1 px outline that is transparent at rest). `Border.bar` is a rounded rectangle too. No style uses a one-sided `BorderThickness`.
+- A row is a fully enclosed rounded rectangle (radius on all four corners, a 1 px outline that is transparent at rest). `Border.bar` is a rounded rectangle too. No style uses a one-sided `BorderThickness`, except the stock TextBox underline (`1,1,1,2`), which is the one stock exception.
 - The only mark on the left edge is the stock WinUI selection indicator: 3 x 16, radius 1.5, in the middle of the row height (16 of 40, so 40% of the height), shown only on the selected row, with the fill as the second sign. It is not a strip that runs along the row, it carries no certificate state, and it does not look like a parenthesis. It is the standard Windows 11 drawing that the quote asks for.
 - No bar runs open-ended: the size map bar is a rounded bar with all four sides.
 
