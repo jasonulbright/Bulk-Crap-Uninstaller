@@ -139,8 +139,8 @@ public class Img
         return new int[] { t, b };
     }
 
-    // True when a glyph width is clearly narrower than expected: more than max(2 px, 4 %) short (a lost letter is 5 px or more)
-    public static bool LabelShort(int glyphWidth, double expected) { return glyphWidth < expected - Math.Max(2.0, 0.04 * expected); }
+    // True when a glyph width is clearly narrower than expected: more than max(2.5 px, 4 %) short, so 3 px or more (the widest difference of the labels at 125, 150 and 200 % was 2 px, of 32 px)
+    public static bool LabelShort(int glyphWidth, double expected) { return glyphWidth < expected - Math.Max(2.5, 0.04 * expected); }
 
     bool Ink(int mode, int px, int py)
     {
@@ -1227,7 +1227,7 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
         if (-not $Reference) {
             Write-Host "Label widths against 100 % x scale at $Name (difference, glyph width, expected):"
             foreach ($l in ($widths | Sort-Object)) { Write-Host "  $l" }
-            Add-Check $Name 'Control labels as wide as at 100 % times the scale (not trimmed, not cut)' "$sm labels" 'not shorter than 100 % x scale - max(2 px, 4 %)' $(if ($short.Count -eq 0 -and $sm -gt 0) { 'pass' } else { 'fail' }) ($short -join ' | ')
+            Add-Check $Name 'Control labels as wide as at 100 % times the scale (not trimmed, not cut)' "$sm labels" 'not shorter than 100 % x scale - max(2.5 px, 4 %)' $(if ($short.Count -eq 0 -and $sm -gt 0) { 'pass' } else { 'fail' }) ($short -join ' | ')
         }
     }
 
