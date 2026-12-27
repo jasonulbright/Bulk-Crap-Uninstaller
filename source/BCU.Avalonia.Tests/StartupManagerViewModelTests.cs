@@ -401,7 +401,8 @@ namespace BCU.AvaloniaUI.Tests
 
             public IReadOnlyList<StartupItem> Load()
             {
-                if (HoldLoad) LoadRelease.Wait(TimeSpan.FromSeconds(10));
+                if (HoldLoad && !LoadRelease.Wait(TimeSpan.FromSeconds(10)))
+                    throw new TimeoutException("The test did not release the read of the startup system within 10 seconds.");
                 return _inner.Load();
             }
 
