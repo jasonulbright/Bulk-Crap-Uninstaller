@@ -53,11 +53,18 @@ namespace BulkCrapUninstallerTests
                     window.AutoScaleMode = AutoScaleMode.None;
                     using var font = new Font(window.Font.FontFamily, window.Font.SizeInPoints * scale);
                     window.Font = font;
+                    var unscaledPageSize = window.SummaryTable.Parent.Parent.Size;
                     window.Scale(new SizeF(scale, scale));
 
                     var table = window.SummaryTable;
                     var page = table.Parent;
-                    page.Bounds = new Rectangle(Point.Empty, page.Parent.Size);
+                    // A form never grows past the screen, so on a small display (the hosted CI runner is 1024x768)
+                    // the scaled form is cut and so is its page. The page gets its scaled design size instead,
+                    // so the result does not depend on the screen of the machine that runs the test
+                    var tabs = page.Parent;
+                    tabs.Dock = DockStyle.None;
+                    tabs.Size = new Size((int)Math.Round(unscaledPageSize.Width * scale), (int)Math.Round(unscaledPageSize.Height * scale));
+                    page.Bounds = new Rectangle(Point.Empty, tabs.Size);
                     page.PerformLayout();
                     table.PerformLayout();
 
@@ -98,6 +105,7 @@ namespace BulkCrapUninstallerTests
         [DataRow(1f)]
         [DataRow(1.5f)]
         [DataRow(2f)]
+        [DataRow(4f)]
         public void UninstallWizardSummary_ShowsWholeLabelTextInEveryLanguage(float scale)
         {
             var problems = Cultures.SelectMany(x => MeasureSummaryTable(x, scale)).ToList();
