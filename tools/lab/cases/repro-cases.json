@@ -120,7 +120,7 @@
       "publisherPattern": "Microsoft Corporation*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "The report says %USERPROFILE%\\.vscode stays. Create the folder by hand after the install (the program creates it at the first start). Verify: uninstall /Q /U exits with 0, then record if 'BCU-console junk scan --app-name \"Microsoft Visual Studio Code\" --app-publisher \"Microsoft Corporation\"' offers %USERPROFILE%\\.vscode and %APPDATA%\\Code. A folder in the user profile root is outside the junk scan today."
+      "notes": "The report says %USERPROFILE%\\.vscode stays. Create the folder by hand after the install (the program creates it at the first start). Verify: uninstall /Q /U exits with 0, then record if 'BCU-console junk scan --app-name \"Microsoft Visual Studio Code\" --app-publisher \"Microsoft Corporation\"' offers %USERPROFILE%\\.vscode and %APPDATA%\\Code. A folder in the user profile root is outside the junk scan today. The scan must not end with exit code 87 only because other Microsoft applications are installed, and the Start Menu shortcut of the program must not be Protected as an item of another Microsoft application."
     },
     {
       "id": "clash-verge-rev",
@@ -188,7 +188,7 @@
       "publisherPattern": "Opera Software*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "Install for all users. The uninstall key is in HKLM. Verify: listed with the name 'Opera Stable <version>', uninstall /Q /U ends without the Opera uninstall dialog, the entry is gone."
+      "notes": "Install for all users. The uninstall key is in HKLM. Verify: listed with the name 'Opera Stable <version>', uninstall /Q /U ends without the Opera uninstall dialog, the entry is gone. The winget install starts the browser, and the quiet uninstaller does not end while the browser runs. Run two steps. Step 1, browser running: uninstall /Q /U must end as Failed with exit code 3, the error must be 'Uninstaller timed out' followed by the running programs of the install folder (opera.exe with the number of processes), the browser processes must still run, and nothing is removed. Step 2: end the browser processes by hand, run again: Completed, exit code 0. The harness does not end the browser, so the harness run of this case shows step 1."
     },
     {
       "id": "opera-user-other-admin",
@@ -222,7 +222,7 @@
       "publisherPattern": "Opera Software*",
       "expectInList": true,
       "expectUninstallExit": 0,
-      "notes": "Same checks as opera-machine. The report names 'Opera Air Stable' in Programs and Features."
+      "notes": "Same checks as opera-machine, with the two steps for the running browser. The report names 'Opera Air Stable' in Programs and Features."
     },
     {
       "id": "filmora",
@@ -341,7 +341,7 @@
       "publisherPattern": "Microsoft Corporation*",
       "expectInList": true,
       "expectUninstallExit": null,
-      "notes": "Use a self-contained BCU build: a framework-dependent build can lose its own runtime in this case. The script refuses names that match 'Microsoft .NET*', so run by hand. The bundle entry is 'Microsoft .NET Runtime - 8.0.x (x64)'. 'Microsoft .NET Host - 8.0.x (x64)' is an MSI package of the bundle and is a system component. Verify: both are listed (with system components shown), uninstall /Q /U of the bundle entry exits with 0 and removes the package entries, and record the exit code and the message when only the Host entry is uninstalled."
+      "notes": "Use a self-contained BCU build: a framework-dependent build can lose its own runtime in this case. The script refuses names that match 'Microsoft .NET*', so run by hand. The bundle entry is 'Microsoft .NET Runtime - 8.0.x (x64)'. 'Microsoft .NET Host - 8.0.x (x64)' is an MSI package of the bundle and is a system component. Verify: both are listed (with system components shown), uninstall /Q /U of the bundle entry exits with 0 and removes the package entries, and the Host entry alone is not run: uninstall --name of the Host entry with /Q /U gives the status Protected and exit code 3, msiexec is not started, and Matched has IsProtected true. With --include-protected and the bundle installed, record the status and the exit code: the Host entry must not be Completed while its uninstall key is still there."
     },
     {
       "id": "bonjour",

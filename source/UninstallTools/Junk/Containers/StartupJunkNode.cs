@@ -62,14 +62,16 @@ namespace UninstallTools.Junk.Containers
             if (xml == null)
                 return false;
 
-            var reason = GetTaskChangeReason(task, path, ScheduledTaskRules.ReadActions(xml));
+            var reason = GetTaskChangeReason(task, path, ScheduledTaskRules.ReadActions(xml),
+                ScheduledTaskRules.RunsAsUser(xml, TaskUserIdentity.Current));
             if (reason != null)
                 throw new InvalidOperationException($"The scheduled task \"{path}\" is not removed: {reason}.");
 
             return true;
         }
 
-        private string GetTaskChangeReason(ITaskStartupEntry task, string path, IReadOnlyList<ScheduledTaskAction> actions)
+        private string GetTaskChangeReason(ITaskStartupEntry task, string path, IReadOnlyList<ScheduledTaskAction> actions,
+            bool runsAsCurrentUser)
         {
             if (actions == null || actions.Count == 0)
                 return "the task has no action that can be checked";
@@ -89,8 +91,9 @@ namespace UninstallTools.Junk.Containers
 
             foreach (var action in actions)
             {
-                // The same text as the scan made: TaskEntryFactory expands the variables for the current user
-                var program = NormalizeProgram(TaskEntryFactory.ExpandCommand(action.Command));
+                // The same text as the scan made: TaskEntryFactory expands the variables for the current user,
+                // and only for a task that runs as the current user
+                var program = NormalizeProgram(TaskEntryFactory.ExpandCommand(action.Command, runsAsCurrentUser));
                 if (program.Length == 0 || !programsOfApplication.Contains(program))
                     return $"the task now starts \"{action.Command}\", which the scan did not match to the application";
 

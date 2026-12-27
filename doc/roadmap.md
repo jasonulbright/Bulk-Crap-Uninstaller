@@ -17,6 +17,10 @@ A second user interface on Avalonia, next to the Windows Forms one. The goal is 
 - Status of the settings and the size map: the theme, the window background, the filters, the sort order and the window size are saved in a JSON file below the local application data folder of the user. The list can be sorted by name, publisher, size or install date. A size map shows the applications as sorted bars with text labels.
 - Continuous integration: the workflow `.github/workflows/avalonia.yml` builds and tests the two Avalonia projects for x64 on the branch and on pull requests to it.
 
+## Feature requests
+
+The decision for each deferred feature request of the upstream backlog is in [design/feature-request-decisions.md](design/feature-request-decisions.md).
+
 ## Known gaps
 
 - The Windows Forms window has not been checked at 150 and 200 percent display scaling.

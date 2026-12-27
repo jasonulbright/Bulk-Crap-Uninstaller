@@ -87,7 +87,10 @@ BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export 
                   (xml by default, json when /F=json is passed).
 
 BCU-console list [selection options] [--duplicates] [--fields=<f1,f2>] [--sort=<key[:desc]>] [/Q] [/U] [/V] [/F=<Format>]
- - Display a list of installed applications.
+ - Display a list of installed applications. With /F=csv the list is comma separated values with a
+   header line (the columns of --fields, or name, version, publisher, install date, size in KB and kind).
+   The field StartupEntries (JSON and --fields) lists the services, tasks, run keys and browser helpers
+   that the scan assigned to each application.
 
 Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHelper.exe,
  WinUpdateHelper.exe, UninstallerAutomatizer.exe, UniversalUninstaller.exe and the WingetHelper folder
@@ -130,7 +133,8 @@ List output:
  --fields <list>          - Comma separated fields instead of the default columns (tab separated in
                             text, only those properties in JSON). Names are the JSON property names
                             (DisplayName, DisplayVersion, Publisher, InstallDate, RegistryKeyName, ...)
-                            or name, version, size, key, kind.
+                            or name, version, size, key, kind. StartupEntries lists the services, tasks,
+                            run keys and browser helpers that the scan assigned to the application.
  --sort <keys>            - name, version, publisher, installdate, size or kind. Add :desc to reverse,
                             separate several keys with commas.
  --duplicates             - list only: show only the products that are in the list more than once:
@@ -192,8 +196,8 @@ Switches:
                   also accepted.
  --quiet        - No banner and no progress messages. Results, warnings and errors are still
                   written. (Not the same as /Q.)
- /F=<Format>    - Output format, valid formats are ""json"" and ""xml"" (the default is a plaintext
-                  table for list and an xml file for export). ""--format=<Format>"" is also accepted, and the
+ /F=<Format>    - Output format, valid formats are ""json"", ""xml"" and ""csv"" (the default is a plaintext
+                  table for list and an xml file for export). ""csv"" is valid for list only. ""--format=<Format>"" is also accepted, and the
                   format can be the next argument (""/F json"", ""--format json"").
                   With ""json"" the result of every command, including uninstall, dry runs and
                   errors, is one JSON document on standard output.
@@ -495,7 +499,7 @@ Exit codes:
                 {
                     Count = apps.Count,
                     Applications = fields == null
-                        ? ApplicationEntrySerializer.ToJsonModel(apps)
+                        ? FieldSelection.Model(apps)
                         : FieldSelection.Project(apps, fields).Cast<object>().ToList(),
                     DuplicateGroups = duplicateGroups?.Select(DuplicateGroupModel.From).ToList()
                 }, "list", exitCode, _isElevated, registryProblem));
@@ -505,6 +509,14 @@ Exit codes:
             if (args.Format == OutputFormat.Xml)
             {
                 _data.WriteLine(ApplicationEntrySerializer.SerializeApplicationEntriesToXml(apps));
+                return FinishList(exitCode, registryProblem);
+            }
+
+            if (args.Format == OutputFormat.Csv)
+            {
+                var csvFields = fields ?? FieldSelection.DefaultCsvFields.ToList();
+                foreach (var line in FieldSelection.ToCsv(FieldSelection.Project(apps, csvFields), csvFields))
+                    _data.WriteLine(line);
                 return FinishList(exitCode, registryProblem);
             }
 
@@ -691,17 +703,7 @@ Exit codes:
             }
 
             var quietOnly = UninstallTargets.IsQuietOnly(args.PreferQuietUninstallers, args.Unattended, Console.IsInputRedirected);
-            report.Matched = apps.Select(a => new MatchedApplication
-            {
-                DisplayName = a.DisplayName,
-                DisplayVersion = a.DisplayVersion,
-                Publisher = a.Publisher,
-                RegistryKeyName = a.RegistryKeyName,
-                UninstallerKind = a.UninstallerKind.ToString(),
-                IsProtected = a.IsProtected,
-                IsValid = a.IsValid,
-                Command = UninstallTargets.CommandToRun(a, args.PreferQuietUninstallers, quietOnly)
-            }).ToList();
+            report.Matched = apps.Select(a => UninstallTargets.Describe(a, args.PreferQuietUninstallers, quietOnly)).ToList();
 
             if (selection == ExitCodes.AmbiguousMatch)
             {
@@ -832,7 +834,7 @@ Exit codes:
             }
 
             // The scan sees the complete list of installed applications, so that files of any other application stay protected
-            var remainingJunk = ScanJunk(() => JunkManager.FindJunk(removed, installed, _ => { }).ToList());
+            var remainingJunk = ScanJunk(() => JunkExecutor.FindLeftoversOfUninstall(removed, installed, isDryRun));
             // The applications that were just uninstalled are the only ones whose files may go
             var stillInstalled = installed.Where(x => !removed.Contains(x)).ToList();
             var candidates = JunkExecutor.Scan(remainingJunk, junkLevel, stillInstalled);
@@ -969,13 +971,7 @@ Exit codes:
 
                     targets = new List<ApplicationUninstallerEntry>
                     {
-                        new ApplicationUninstallerEntry
-                        {
-                            DisplayName = args.AppName,
-                            Publisher = args.AppPublisher,
-                            InstallLocation = args.AppLocation,
-                            IsRegistered = false
-                        }
+                        JunkExecutor.CreateUninstalledTarget(args.AppName, args.AppPublisher, args.AppLocation)
                     };
                 }
                 else
@@ -996,7 +992,8 @@ Exit codes:
 
                 report.Targets = targets.Select(x => x.DisplayName).ToList();
                 Console.WriteLine($"Looking for leftovers of {targets.Count} application(s)...");
-                found = ScanJunk(() => JunkManager.FindJunk(targets, installed, _ => { }).ToList());
+                // A target that is made from a name was checked above against every installed application
+                found = ScanJunk(() => JunkManager.FindJunk(targets, installed, _ => { }, args.AppName != null).ToList());
             }
 
             if (_cancelRequested)

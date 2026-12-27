@@ -179,6 +179,48 @@ namespace BulkCrapUninstallerTests.Junk
             Assert.AreEqual(0, FullScan(App(registryPath: ExistingRegistryPath)).Count);
         }
 
+        /// <summary>The scan of <see cref="FullScan" /> for a caller that states that the target is not installed.</summary>
+        private List<string> PreviewScan(ApplicationUninstallerEntry target, params ApplicationUninstallerEntry[] others)
+        {
+            target.DisplayName = "ExampleChat";
+            target.InstallLocation ??= _appFolder;
+            var all = new[] { target }.Concat(others).ToList();
+            var scanners = new List<IJunkCreator>
+            {
+                new InstallLocationScanner { TrustEnvironment = _env, LocalAppData = _local },
+                new SpecificUninstallerKindScanner { TrustEnvironment = _env, LocalAppData = _local },
+                new UninstallerLocationScanner(),
+                new CommonDriveJunkScanner { SearchDirs = [_local], TrustEnvironment = _env, LocalAppData = _local }
+            };
+
+            return JunkManager.FindJunk([target], all, _ => { }, scanners, true).Cast<FileSystemJunk>()
+                .Select(x => x.Path.FullName + " | " + x.Confidence.GetConfidence()).OrderBy(x => x).ToList();
+        }
+
+        [TestMethod]
+        public void PreviewScan_ApplicationThatIsStillInstalled_GetsWhatTheScanAfterTheUninstallGets()
+        {
+            // A dry run of an uninstall scans the application while its uninstall key exists
+            var afterUninstall = FullScan(App()).Select(x => x.Path.FullName + " | " + x.Confidence.GetConfidence()).OrderBy(x => x).ToList();
+
+            var preview = PreviewScan(App(registryPath: ExistingRegistryPath));
+
+            Assert.AreEqual(1, afterUninstall.Count);
+            CollectionAssert.AreEqual(afterUninstall, preview);
+        }
+
+        [TestMethod]
+        public void PreviewScan_FolderThatAnotherEntryUses_GetsNothing()
+        {
+            var other = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Example Plugin", RegistryPath = ExistingRegistryPath,
+                InstallLocation = Path.Combine(_appFolder, "plugin")
+            };
+
+            Assert.AreEqual(0, PreviewScan(App(registryPath: ExistingRegistryPath), other).Count);
+        }
+
         [TestMethod]
         public void FullScan_FolderOfAnotherKindWithTheSameName_IsStillFoundByName()
         {

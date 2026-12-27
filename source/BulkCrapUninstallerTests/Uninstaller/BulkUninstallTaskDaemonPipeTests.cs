@@ -98,8 +98,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
             }
             finally
             {
-                if (!daemon.HasExited)
-                    daemon.Kill(true);
+                StartedProcess.KillTree(daemon);
                 daemon.Dispose();
             }
         }
@@ -132,8 +131,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
             }
             finally
             {
-                if (!daemon.HasExited)
-                    daemon.Kill(true);
+                StartedProcess.KillTree(daemon);
                 daemon.Dispose();
             }
         }

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Principal;
 using System.Xml;
 using System.Xml.Linq;
 using Klocman.Tools;
@@ -38,6 +39,82 @@ namespace UninstallTools.Junk
     public sealed record ScheduledTaskAction(bool IsExec, string Command, string ProgramPath, string WorkingDirectory);
 
     /// <summary>
+    /// The user whose applications are scanned: the user that runs the scan. A variable such as %LOCALAPPDATA%
+    /// in the command of a task names a folder of this user only when the task runs as this user.
+    /// </summary>
+    internal sealed class TaskUserIdentity
+    {
+        private static readonly Lazy<TaskUserIdentity> CurrentLazy = new(ReadCurrent);
+
+        private readonly Func<string, string> _accountToSid;
+
+        /// <param name="sid">The security identifier of the user, for example "S-1-5-21-1-2-3-1001".</param>
+        /// <param name="name">The account name with its domain or computer, for example "CONTOSO\user".</param>
+        /// <param name="accountToSid">
+        /// Gets the security identifier of an account name, or null when the name is not known. Used for a name
+        /// that is written in another form than <paramref name="name" />. No name is looked up if null.
+        /// </param>
+        public TaskUserIdentity(string sid, string name, Func<string, string> accountToSid = null)
+        {
+            Sid = sid;
+            Name = name;
+            _accountToSid = accountToSid;
+        }
+
+        public string Sid { get; }
+
+        public string Name { get; }
+
+        /// <summary>The user of this process. Tests pass their own identity to the rules.</summary>
+        public static TaskUserIdentity Current => CurrentLazy.Value;
+
+        private static TaskUserIdentity ReadCurrent()
+        {
+            try
+            {
+                using var identity = WindowsIdentity.GetCurrent();
+                return new TaskUserIdentity(identity.User?.Value, identity.Name, TranslateAccount);
+            }
+            catch (SystemException)
+            {
+                // Without an identity no task is a task of the scanning user
+                return new TaskUserIdentity(null, null);
+            }
+        }
+
+        private static string TranslateAccount(string account)
+        {
+            try
+            {
+                return (new NTAccount(account).Translate(typeof(SecurityIdentifier)) as SecurityIdentifier)?.Value;
+            }
+            catch (SystemException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// True if the user id of a task principal names this user. The Task Scheduler writes a security
+        /// identifier or an account name. False for an empty id and for a name that cannot be resolved.
+        /// </summary>
+        public bool Is(string userId)
+        {
+            var id = userId?.Trim();
+            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(Sid))
+                return false;
+
+            if (id.StartsWith("S-1-", StringComparison.OrdinalIgnoreCase))
+                return id.Equals(Sid, StringComparison.OrdinalIgnoreCase);
+
+            if (!string.IsNullOrEmpty(Name) && id.Equals(Name, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return string.Equals(_accountToSid?.Invoke(id), Sid, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>
     /// Rules that decide which scheduled tasks can be offered as leftovers. Text rules only: nothing here reads the
     /// Task Scheduler, the registry or the file system.
     /// </summary>
@@ -58,8 +135,9 @@ namespace UninstallTools.Junk
         };
 
         /// <summary>
-        /// Variables with a different value for each user. A task can run as another user, so a command that holds
-        /// one of them names a different file than the text expanded for the current user.
+        /// Variables with a different value for each user. A task can run as another user (SYSTEM, a service
+        /// account, a group), and then a command that holds one of them names a different file than the text
+        /// expanded for the user that runs the scan.
         /// </summary>
         private static readonly string[] PerUserVariables =
         {
@@ -141,14 +219,58 @@ namespace UninstallTools.Junk
             return null;
         }
 
+        /// <summary>True if the text holds a variable that has a different value for each user.</summary>
+        internal static bool HasPerUserVariable(string text) =>
+            !string.IsNullOrEmpty(text) && PerUserVariables.Any(x => text.Contains(x, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// True if the actions of the task run as the given user: the principal that the actions name (or the only
+        /// principal) has the user id of that user. False for SYSTEM and every other account, for a group, for a
+        /// task without a principal, and when the XML cannot be read. Windows expands the variables of a command
+        /// for the account that runs the task, so only then does a per-user variable name a folder of that user.
+        /// </summary>
+        internal static bool RunsAsUser(string taskXml, TaskUserIdentity user)
+        {
+            if (string.IsNullOrWhiteSpace(taskXml) || user == null)
+                return false;
+
+            try
+            {
+                var root = XDocument.Parse(taskXml).Root;
+                if (root == null || root.Name.LocalName != "Task")
+                    return false;
+
+                var ns = root.Name.Namespace;
+                var principals = root.Elements(ns + "Principals").Elements(ns + "Principal").ToList();
+                var context = root.Elements(ns + "Actions").Select(x => x.Attribute("Context")?.Value).FirstOrDefault();
+                if (!string.IsNullOrEmpty(context) && principals.Count > 1)
+                    principals = principals.Where(x => string.Equals(x.Attribute("id")?.Value, context, StringComparison.Ordinal)).ToList();
+
+                if (principals.Count != 1 || principals[0].Element(ns + "GroupId") != null)
+                    return false;
+
+                return user.Is(principals[0].Element(ns + "UserId")?.Value);
+            }
+            catch (XmlException)
+            {
+                return false;
+            }
+        }
+
         /// <summary>
         /// Read the actions from the registration XML of a task. Returns null when the XML cannot be read,
-        /// so that such a task is never offered.
+        /// so that such a task is never offered. A path with a variable that differs for each user is resolved
+        /// only when the task runs as the user of this process.
         /// </summary>
-        public static IReadOnlyList<ScheduledTaskAction> ReadActions(string taskXml)
+        public static IReadOnlyList<ScheduledTaskAction> ReadActions(string taskXml) => ReadActions(taskXml, TaskUserIdentity.Current);
+
+        /// <param name="scanningUser">The user whose folders the per-user variables are expanded to.</param>
+        internal static IReadOnlyList<ScheduledTaskAction> ReadActions(string taskXml, TaskUserIdentity scanningUser)
         {
             if (string.IsNullOrWhiteSpace(taskXml))
                 return null;
+
+            var expandPerUserVariables = RunsAsUser(taskXml, scanningUser);
 
             try
             {
@@ -172,8 +294,8 @@ namespace UninstallTools.Junk
 
                     var command = element.Element(ns + "Command")?.Value;
                     var workingDirectory = element.Element(ns + "WorkingDirectory")?.Value;
-                    actions.Add(new ScheduledTaskAction(true, command ?? string.Empty, ResolveFullPath(command),
-                        ResolveFullPath(workingDirectory)));
+                    actions.Add(new ScheduledTaskAction(true, command ?? string.Empty, ResolveFullPath(command, expandPerUserVariables),
+                        ResolveFullPath(workingDirectory, expandPerUserVariables)));
                 }
 
                 return actions;
@@ -187,15 +309,19 @@ namespace UninstallTools.Junk
         /// <summary>
         /// The full path that the text names, or null. Null for a relative path: the Task Scheduler searches for such
         /// a program in the system folders and in the search path, not in the folder of an application. Null also
-        /// for a text with a variable that differs for each user or that is not defined.
+        /// for a text with a variable that is not defined, and for a text with a variable that differs for each
+        /// user unless <paramref name="expandPerUserVariables" /> is set.
         /// </summary>
-        internal static string ResolveFullPath(string text)
+        /// <param name="expandPerUserVariables">
+        /// The task runs as the user of this process, so the per-user variables have the values of this process.
+        /// </param>
+        internal static string ResolveFullPath(string text, bool expandPerUserVariables = false)
         {
             var value = text?.Trim().Trim('"').Trim();
             if (string.IsNullOrEmpty(value))
                 return null;
 
-            if (PerUserVariables.Any(x => value.Contains(x, StringComparison.OrdinalIgnoreCase)))
+            if (!expandPerUserVariables && HasPerUserVariable(value))
                 return null;
 
             try

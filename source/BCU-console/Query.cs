@@ -537,10 +537,18 @@ namespace BCU_console
             ["date"] = "InstallDate"
         };
 
+        /// <summary>
+        ///     The applications as the list command writes them in JSON and with --fields. IsProtected is the answer
+        ///     of <see cref="UninstallTargets.IsProtected" />, so that the list names the entries that the uninstall
+        ///     command does not run without --include-protected.
+        /// </summary>
+        public static List<object> Model(IEnumerable<ApplicationUninstallerEntry> entries) =>
+            ApplicationEntrySerializer.ToJsonModel(entries, UninstallTargets.IsProtected).ToList();
+
         /// <summary>The fields of the JSON model, which is also the list of valid field names.</summary>
         public static IReadOnlyList<string> AllFields()
         {
-            var model = ApplicationEntrySerializer.ToJsonModel(new[] { new ApplicationUninstallerEntry() });
+            var model = Model(new[] { new ApplicationUninstallerEntry() });
             return JsonSerializer.SerializeToElement(model)[0].EnumerateObject().Select(x => x.Name).ToList();
         }
 
@@ -572,11 +580,17 @@ namespace BCU_console
             return true;
         }
 
+        /// <summary>The columns of "list --format=csv" when --fields is not given.</summary>
+        public static readonly IReadOnlyList<string> DefaultCsvFields = new[]
+        {
+            "DisplayName", "DisplayVersion", "Publisher", "InstallDate", "EstimatedSizeKb", "UninstallerKind"
+        };
+
         /// <summary>One dictionary per application, holding only the chosen fields in the chosen order.</summary>
         public static List<Dictionary<string, JsonElement>> Project(IEnumerable<ApplicationUninstallerEntry> entries,
             IReadOnlyList<string> fields)
         {
-            var rows = JsonSerializer.SerializeToElement(ApplicationEntrySerializer.ToJsonModel(entries));
+            var rows = JsonSerializer.SerializeToElement(Model(entries));
             var result = new List<Dictionary<string, JsonElement>>();
             foreach (var row in rows.EnumerateArray())
             {
@@ -595,6 +609,46 @@ namespace BCU_console
             foreach (var row in rows)
                 yield return string.Join("\t", fields.Select(f => Cell(row[f])));
         }
+
+        /// <summary>
+        ///     Comma separated values as RFC 4180 describes them: a header line, then one line per application. A cell
+        ///     is quoted when it holds a comma, a quote or a line break. A text cell gets a leading apostrophe when it
+        ///     starts with a tab, a carriage return or a line feed, or when its text without leading white space starts
+        ///     with =, +, - or @, so that a spreadsheet does not run the name of an application as a formula.
+        /// </summary>
+        public static IEnumerable<string> ToCsv(IEnumerable<Dictionary<string, JsonElement>> rows, IReadOnlyList<string> fields)
+        {
+            yield return string.Join(",", fields.Select(CsvCell));
+            foreach (var row in rows)
+                yield return string.Join(",", fields.Select(f => CsvCell(CsvValue(row[f]))));
+        }
+
+        private static string CsvValue(JsonElement value)
+        {
+            switch (value.ValueKind)
+            {
+                case JsonValueKind.Null:
+                    return string.Empty;
+                case JsonValueKind.String:
+                    var text = value.GetString() ?? string.Empty;
+                    return IsFormulaStart(text) ? "'" + text : text;
+                default:
+                    return value.GetRawText();
+            }
+        }
+
+        private static bool IsFormulaStart(string text)
+        {
+            if (text.Length == 0)
+                return false;
+            if (text[0] is '\t' or '\r' or '\n')
+                return true;
+            var trimmed = text.TrimStart();
+            return trimmed.Length > 0 && trimmed[0] is '=' or '+' or '-' or '@';
+        }
+
+        private static string CsvCell(string text) =>
+            text.IndexOfAny(new[] { ',', '"', '\r', '\n' }) < 0 ? text : "\"" + text.Replace("\"", "\"\"") + "\"";
 
         private static string Cell(JsonElement value)
         {

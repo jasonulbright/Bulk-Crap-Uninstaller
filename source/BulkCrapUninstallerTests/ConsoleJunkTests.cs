@@ -1152,6 +1152,165 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(JunkStatus.Protected, report[0].Status);
         }
 
+        // Applications whose names start with a generic word
+        private static readonly ApplicationUninstallerEntry[] GenericStartApps =
+        {
+            Installed("App Resolver", "Microsoft Corporation"), Installed("Apps Hub", "Contoso"),
+            Installed("Program Shelf", "Contoso"), Installed("Data Lifeguard", "Contoso"),
+            Installed("Update Notifier", "Contoso"), Installed("Uninstall Wizard 3", "Contoso")
+        };
+
+        [TestMethod]
+        [DataRow("app")]
+        [DataRow("App")]
+        [DataRow("apps")]
+        [DataRow("program")]
+        [DataRow("data")]
+        [DataRow("Update")]
+        [DataRow("app-2023.5.8")]
+        [DataRow("app_1.0")]
+        [DataRow("--uninstall")]
+        public void GenericWord_IsNotTheNameOfAnInstalledApplicationThatStartsWithIt(string word)
+        {
+            // Reproduction: "app" could be the installed application "App Resolver", its publisher or its folder
+            Assert.IsTrue(InstalledGuard.IsGenericWord(word), word);
+            Assert.IsNull(new InstalledIndex(GenericStartApps).FindOwner(word), word);
+            foreach (var app in GenericStartApps)
+                Assert.IsFalse(InstalledGuard.NameLooksLike(word, app.DisplayName), word + " / " + app.DisplayName);
+        }
+
+        [TestMethod]
+        [DataRow("App Resolver", "App Resolver")]
+        [DataRow("AppResolver", "App Resolver")]
+        [DataRow("app resolver data", "App Resolver")]
+        [DataRow("Data Lifeguard", "Data Lifeguard")]
+        [DataRow("DataLifeguard", "Data Lifeguard")]
+        [DataRow("Update Notifier", "Update Notifier")]
+        [DataRow("Uninstall Wizard", "Uninstall Wizard 3")]
+        public void NameOfAnInstalledApplicationThatStartsWithAGenericWord_IsStillItsName(string name, string owner)
+        {
+            Assert.IsFalse(InstalledGuard.IsGenericWord(name), name);
+            Assert.IsTrue(InstalledGuard.NameLooksLike(name, owner), name);
+            Assert.AreEqual(owner, new InstalledIndex(GenericStartApps).FindOwner(name)?.DisplayName, name);
+        }
+
+        [TestMethod]
+        public void GenericWord_IsTheNameOfAnInstalledApplicationWithExactlyThatName()
+        {
+            var index = new InstalledIndex(new[] { Installed("App", "Contoso"), Installed("Zq Tool", "Launcher") });
+
+            Assert.IsTrue(InstalledGuard.NameLooksLike("app", "App"));
+            Assert.AreEqual("App", index.FindOwner("app")?.DisplayName);
+            Assert.AreEqual("Zq Tool", index.FindOwner("launcher")?.DisplayName);
+            // The version folder of Squirrel is not the application "App"
+            Assert.IsFalse(InstalledGuard.NameLooksLike("app-2023.5.8", "App"));
+            Assert.IsFalse(InstalledGuard.NameLooksLike("data", "App"));
+        }
+
+        [TestMethod]
+        [DataRow("Launcher_3", "Launcher 3")]
+        [DataRow("Launcher.3", "Launcher 3")]
+        [DataRow("launcher-3", "Launcher 3")]
+        [DataRow("Launcher3", "Launcher 3")]
+        [DataRow("Launcher 3", "Launcher 3")]
+        [DataRow("player-2", "Player 2")]
+        [DataRow("Player_2", "Player 2")]
+        public void GenericWordWithANumber_InAnotherSpelling_IsTheInstalledApplicationWithThatName(string segment, string owner)
+        {
+            var index = new InstalledIndex(new[] { Installed("Launcher 3", "Contoso"), Installed("Player 2", "Contoso") });
+
+            Assert.IsTrue(InstalledGuard.NameLooksLike(segment, owner), segment);
+            Assert.AreEqual(owner, index.FindOwner(segment)?.DisplayName, segment);
+            // The other application, and a name that only starts with the word, are not matched
+            Assert.IsFalse(InstalledGuard.NameLooksLike(segment, owner == "Launcher 3" ? "Player 2" : "Launcher 3"), segment);
+            Assert.IsFalse(InstalledGuard.NameLooksLike("app", "App Resolver"));
+            Assert.IsFalse(InstalledGuard.NameLooksLike("launcher", "Launcher 3"));
+            Assert.IsFalse(InstalledGuard.NameLooksLike("Launcher_4", "Launcher 3"));
+        }
+
+        [TestMethod]
+        public void Run_FolderNamedLikeAnInstalledApplicationWithAGenericName_IsProtected()
+        {
+            UseFixtureRoots("Roaming");
+            try
+            {
+                var items = new[] { "Launcher_3", "player-2", "Launcher.3", "Launcher_4" }
+                    .Select(x => Scored(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, "Roaming", x)), null, null))).ToArray();
+
+                var report = DryRun(items, Installed("Launcher 3", "Contoso"), Installed("Player 2", "Contoso"));
+
+                Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+                Assert.AreEqual(JunkStatus.Protected, report[1].Status);
+                Assert.AreEqual(JunkStatus.Protected, report[2].Status);
+                Assert.AreEqual(JunkStatus.WouldDelete, report[3].Status, report[3].Error);
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        [DataRow("Obsidian")]
+        [DataRow("appdata")]
+        [DataRow("Application Verifier")]
+        [DataRow("app.ico")]
+        [DataRow("1.2.3")]
+        [DataRow("")]
+        [DataRow(null)]
+        public void IsGenericWord_NameOrOtherText_IsNot(string name)
+        {
+            Assert.IsFalse(InstalledGuard.IsGenericWord(name), name);
+        }
+
+        // The uninstall key of a Squirrel application, as the leftover guard reads it
+        private const string SquirrelUninstallKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\zqsomnia";
+        private const string SquirrelFolder = @"C:\Users\zq\AppData\Local\zqsomnia";
+
+        private const string SquirrelUninstallKeyData =
+            "DisplayIcon\n" + SquirrelFolder + "\\app.ico\n" +
+            "DisplayName\nZqsomnia\nDisplayVersion\n2023.5.8\nPublisher\nZq Kong\n" +
+            "InstallLocation\n" + SquirrelFolder + "\\app-2023.5.8\n" +
+            "UninstallString\n\"" + SquirrelFolder + "\\Update.exe\" --uninstall\n" +
+            "QuietUninstallString\n\"" + SquirrelFolder + "\\Update.exe\" --uninstall -s\n";
+
+        [TestMethod]
+        public void DryRun_OwnUninstallKeyOfTheApplication_WouldBeDeleted_WithAppResolverInstalled()
+        {
+            // Reproduction: a dry run of "uninstall /J" reported the uninstall key of the application itself as
+            // Protected, because its DisplayIcon is "app.ico" and "App Resolver" is installed
+            InstalledGuard.KeyData = _ => SquirrelUninstallKeyData;
+            var target = InstalledApp("Zqsomnia", SquirrelFolder, SquirrelUninstallKey);
+            var key = Scored(new RegistryKeyJunk(SquirrelUninstallKey, target, null));
+
+            // The installed applications of a dry run, without the application that is uninstalled
+            var report = DryRun(new[] { key }, GenericStartApps.Concat(VariantApps).ToArray());
+
+            Assert.AreEqual(JunkStatus.WouldDelete, report[0].Status, report[0].Error);
+        }
+
+        [TestMethod]
+        public void DryRun_UninstallKeyThatNamesAnInstalledApplication_IsStillProtected()
+        {
+            // The same key, but a value of it points to a program of an application that stays installed
+            InstalledGuard.KeyData = _ => SquirrelUninstallKeyData + "Helper\nC:\\Tools\\AppResolver\\helper.exe\n";
+            var target = InstalledApp("Zqsomnia", SquirrelFolder, SquirrelUninstallKey);
+            var key = Scored(new RegistryKeyJunk(SquirrelUninstallKey, target, null));
+
+            var report = DryRun(new[] { key }, GenericStartApps);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            StringAssert.Contains(report[0].Error, "App Resolver");
+        }
+
+        [TestMethod]
+        public void DryRun_OwnUninstallKey_WhileTheApplicationCountsAsInstalled_IsProtected()
+        {
+            InstalledGuard.KeyData = _ => SquirrelUninstallKeyData;
+            var target = InstalledApp("Zqsomnia", SquirrelFolder, SquirrelUninstallKey);
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(SquirrelUninstallKey, target, null)) }, target);
+
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+        }
+
         [TestMethod]
         public void Run_ItemFoundForAnInstalledApplication_IsProtected()
         {
@@ -1236,6 +1395,256 @@ namespace BulkCrapUninstallerTests
                 Assert.IsTrue(InstalledGuard.IsSharedSystemFolder(microsoft.FullName, out _));
             }
             finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        // --- names that start with Microsoft
+
+        /// <summary>
+        /// Applications of a computer with Microsoft products. The first one is a folder application whose program
+        /// files have the product name of Windows, as the folders of the WSUS console have.
+        /// </summary>
+        private static readonly ApplicationUninstallerEntry[] MicrosoftApps =
+        {
+            Installed("Microsoft® Windows® Operating System", "Microsoft Corporation", @"C:\BcuFixtureApps\Update Services\Tools"),
+            Installed("Microsoft Edge", "Microsoft Corporation"),
+            Installed("Microsoft Windows Desktop Runtime - 10.0.15 (x64)", "Microsoft Corporation"),
+            Installed("PowerShell 7-x64", "Microsoft Corporation"),
+            Installed("Beyond Compare 5", "Scooter Software Inc.")
+        };
+
+        [TestMethod]
+        [DataRow("Microsoft Visual Studio Code", null)]
+        [DataRow("Microsoft Visual Studio Code", "Microsoft Corporation")]
+        [DataRow("Microsoft Visual Studio Code (User)", "Microsoft")]
+        [DataRow("Microsoft Zq Gone Tool", null)]
+        [DataRow("Zq Gone Tool", "Microsoft Corporation")]
+        public void FindConflictingApplication_NameThatOnlySharesTheWordMicrosoft_IsAccepted(string name, string publisher)
+        {
+            // Reproduction: junk scan --app-name "Microsoft Visual Studio Code" ended with 87, "matches the installed
+            // application Microsoft® Windows® Operating System"
+            Assert.IsNull(InstalledGuard.FindConflictingApplication(name, publisher, MicrosoftApps)?.DisplayName);
+        }
+
+        [TestMethod]
+        [DataRow("Microsoft Edge", null, "Microsoft Edge")]
+        [DataRow("microsoft edge 131", null, "Microsoft Edge")]
+        [DataRow("Edge", null, "Microsoft Edge")]
+        [DataRow("Microsoft Windows Desktop Runtime", null, "Microsoft Windows Desktop Runtime - 10.0.15 (x64)")]
+        [DataRow("Microsoft Windows Operating System", null, "Microsoft® Windows® Operating System")]
+        [DataRow("PowerShell", "Microsoft Corporation", "PowerShell 7-x64")]
+        [DataRow("Beyond Compare", "Microsoft Corporation", "Beyond Compare 5")]
+        [DataRow("Zq Gone Tool", "Scooter Software", "Beyond Compare 5")]
+        public void FindConflictingApplication_InstalledMicrosoftProduct_IsStillRefused(string name, string publisher, string expected)
+        {
+            Assert.AreEqual(expected, InstalledGuard.FindConflictingApplication(name, publisher, MicrosoftApps)?.DisplayName);
+        }
+
+        [TestMethod]
+        [DataRow("Microsoft")]
+        [DataRow("microsoft corporation")]
+        [DataRow("Microsoft Corp.")]
+        public void FindConflictingApplication_NameThatIsOnlyTheVendor_IsRefused(string name)
+        {
+            Assert.IsNotNull(InstalledGuard.FindConflictingApplication(name, null, MicrosoftApps));
+        }
+
+        [TestMethod]
+        public void FindConflictingApplication_InstalledVisualStudioCode_IsRefused()
+        {
+            var apps = MicrosoftApps.Append(Installed("Microsoft Visual Studio Code (User)", "Microsoft Corporation")).ToArray();
+
+            Assert.AreEqual("Microsoft Visual Studio Code (User)",
+                InstalledGuard.FindConflictingApplication("Microsoft Visual Studio Code", null, apps)?.DisplayName);
+        }
+
+        [TestMethod]
+        public void Run_ShortcutBelowTheStartMenu_IsNotAnItemOfMicrosoft()
+        {
+            // Reproduction: ...\Microsoft\Windows\Start Menu\Programs\Kong\Insomnia.lnk was Protected, "is named like
+            // the installed application Microsoft® Windows® Operating System or its publisher"
+            UseFixtureRoots("Roaming", @"Roaming\Microsoft\Windows\Start Menu\Programs", "ProgramData",
+                @"ProgramData\Microsoft\Windows\Start Menu\Programs");
+            try
+            {
+                var userMenu = Path.Combine(_dir, @"Roaming\Microsoft\Windows\Start Menu\Programs");
+                var commonMenu = Path.Combine(_dir, @"ProgramData\Microsoft\Windows\Start Menu\Programs");
+                var files = new[]
+                {
+                    Path.Combine(userMenu, @"Zq Vendor\Zq Gone.lnk"), Path.Combine(commonMenu, @"Zq Vendor\Zq Gone.lnk"),
+                    // Shortcuts of installed applications
+                    Path.Combine(userMenu, "Microsoft Edge.lnk"), Path.Combine(commonMenu, @"Scooter Software\Help.lnk")
+                };
+                foreach (var file in files)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                    File.WriteAllText(file, "x");
+                }
+                var items = files.Select(f => Scored(new FileSystemJunk(new FileInfo(f), null, null))).ToList();
+                items.Add(Scored(new FileSystemJunk(new DirectoryInfo(Path.Combine(userMenu, "Zq Vendor")), null, null)));
+                // A folder of Microsoft itself stays protected
+                items.Add(Scored(new FileSystemJunk(Directory.CreateDirectory(Path.Combine(_dir, @"Roaming\Microsoft\Zq Gone")), null, null)));
+
+                var report = DryRun(items, MicrosoftApps);
+
+                CollectionAssert.AreEqual(
+                    new[]
+                    {
+                        JunkStatus.WouldDelete, JunkStatus.WouldDelete, JunkStatus.Protected, JunkStatus.Protected,
+                        JunkStatus.WouldDelete, JunkStatus.Protected
+                    },
+                    report.Select(x => x.Status).ToArray(), string.Join(" | ", report.Select(x => x.Status + ": " + x.Error)));
+            }
+            finally { InstalledGuard.NameRoots = _savedRoots; }
+        }
+
+        [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Tracing\ZqGone_RASAPI32")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Tracing\ZqGone_RASMANCS")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\zqgone.exe")]
+        [DataRow(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\App Paths\zqgone.exe")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\zqgone.exe")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\zqgone.exe")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\RADAR\HeapLeakDetection\DiagnosedApplications\zqgone.exe")]
+        public void Run_KeyOfAnUninstalledApplicationBelowTheMicrosoftKey_IsNotProtected(string key)
+        {
+            // Reproduction: HKLM\SOFTWARE\Microsoft\Tracing\Update_RASAPI32 was Protected as an item of the
+            // installed application "Microsoft® Windows® Operating System"
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }, MicrosoftApps);
+
+            Assert.AreEqual(JunkStatus.WouldDelete, report.Single().Status, report.Single().Error);
+        }
+
+        [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft")]
+        [DataRow(@"HKEY_CURRENT_USER\Software\Microsoft")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion")]
+        // The keys directly below a container are lists of Windows or keys of Microsoft products
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Tracing")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Zq Gone")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting")]
+        // Keys of Windows and of Microsoft products at any depth, with a name that is not the name of the application
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SMS\Mobile Client")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SMS\Mobile Client\Software Distribution")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\CCM\CcmExec")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\ConfigMgr10\AdminUI")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot")]
+        [DataRow(@"HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Outlook\Profiles")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\ClickToRun\Configuration")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\Zq")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\S-1-5-21-1")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages\Zq")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\Zq\Deep")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Zq Gone\Deep\Deeper")]
+        // The lists themselves
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\UserData")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\RADAR\HeapLeakDetection")]
+        // Keys of installed Microsoft products
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Edge\Extensions")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Edge\Zq\Deep")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PowerShell\7")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Beyond Compare 5")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Scooter Software\Beyond Compare 5")]
+        public void Run_KeyOfWindowsOrOfAnInstalledMicrosoftProduct_IsProtected(string key)
+        {
+            var apps = MicrosoftApps.Concat(new[]
+            {
+                Installed("Configuration Manager Client", "Microsoft Corporation"),
+                Installed("Microsoft 365 Apps for enterprise - en-us", "Microsoft Corporation")
+            }).ToArray();
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)), Scored(new RegistryValueJunk(key, "ZqGone", null, null)) }, apps);
+
+            // A value in such a key is protected with the key, except in a list of Windows
+            Assert.AreEqual(JunkStatus.Protected, report[0].Status);
+            if (InstalledGuard.ApplicationListEntry(key) == null)
+                Assert.AreEqual(JunkStatus.Protected, report[1].Status);
+        }
+
+        [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SMS\Mobile Client")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\Zq")]
+        public void Run_DeepKeyOfWindowsOrOfAMicrosoftProduct_IsProtected_WithAnyListOfApplications(string key)
+        {
+            Assert.AreEqual(JunkStatus.Protected, DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }).Single().Status);
+            Assert.AreEqual(JunkStatus.Protected,
+                DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }, Installed("Beyond Compare 5", "Scooter Software Inc.")).Single().Status);
+        }
+
+        [TestMethod]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\ZqGone Vendor\ZqGone Tool")]
+        [DataRow(@"HKEY_CURRENT_USER\Software\ZqGone Vendor\ZqGone Tool\Settings")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\ZqGone Vendor")]
+        [DataRow(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ZqGone Tool_is1")]
+        public void Run_KeyOfAnUninstalledThirdPartyApplication_IsNotProtected(string key)
+        {
+            var apps = MicrosoftApps.Append(Installed("Configuration Manager Client", "Microsoft Corporation")).ToArray();
+
+            var report = DryRun(new[] { Scored(new RegistryKeyJunk(key, null, null)) }, apps);
+
+            Assert.AreEqual(JunkStatus.WouldDelete, report.Single().Status, report.Single().Error);
+        }
+
+        [TestMethod]
+        public void Run_KeysBelowTheMicrosoftKey_WithNoInstalledApplication_KeepTheContainersProtected()
+        {
+            var keys = new[]
+            {
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft", @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion",
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths",
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Tracing\ZqGone_RASAPI32"
+            };
+
+            var report = DryRun(keys.Select(k => Scored(new RegistryKeyJunk(k, null, null))));
+
+            CollectionAssert.AreEqual(
+                new[] { JunkStatus.Protected, JunkStatus.Protected, JunkStatus.Protected, JunkStatus.WouldDelete },
+                report.Select(x => x.Status).ToArray());
+        }
+
+        [TestMethod]
+        public void Run_ValueBelowAWindowsKey_IsJudgedByItsNameAndData()
+        {
+            const string run = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
+            InstalledGuard.ValueData = junk => junk.ValueName == "ZqGone"
+                ? "\"C:\\BcuFixtureGone\\ZqGone\\zqgone.exe\" /tray"
+                : "\"C:\\BcuFixtureApps\\Scooter\\BCompare.exe\" /tray";
+
+            var report = DryRun(new[]
+            {
+                Scored(new RegistryValueJunk(run, "ZqGone", null, null)),
+                Scored(new RegistryValueJunk(run, "Beyond Compare 5", null, null))
+            }, MicrosoftApps);
+
+            CollectionAssert.AreEqual(new[] { JunkStatus.WouldDelete, JunkStatus.Protected }, report.Select(x => x.Status).ToArray(),
+                string.Join(" | ", report.Select(x => x.Status + ": " + x.Error)));
+        }
+
+        [TestMethod]
+        public void KeySegments_BelowTheMicrosoftKey_TheContainerNamesAreNoOwner()
+        {
+            CollectionAssert.AreEqual(new[] { "ZqGone_RASAPI32" },
+                InstalledGuard.KeySegments(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Tracing\ZqGone_RASAPI32"));
+            CollectionAssert.AreEqual(new[] { "zqgone.exe" },
+                InstalledGuard.KeySegments(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\zqgone.exe"));
+            CollectionAssert.AreEqual(new[] { "zqgone.exe" },
+                InstalledGuard.KeySegments(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\zqgone.exe"));
+            // Outside the software hive, and a vendor whose name only starts with Microsoft, nothing changes
+            CollectionAssert.AreEqual(new[] { "Microsoft", "Office", "Updater" }, InstalledGuard.KeySegments(@"\Microsoft\Office\Updater"));
+            CollectionAssert.AreEqual(new[] { "Microsoft Zq", "Tool" }, InstalledGuard.KeySegments(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft Zq\Tool"));
+            CollectionAssert.AreEqual(new[] { "Zq", "Microsoft", "Windows" }, InstalledGuard.KeySegments(@"HKEY_LOCAL_MACHINE\SOFTWARE\Zq\Microsoft\Windows"));
         }
 
         [TestMethod]

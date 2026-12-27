@@ -27,7 +27,7 @@ namespace BCU_console
                 return UninstallStatus.Invalid;
             if (OwnProcessReason(app) != null)
                 return UninstallStatus.Protected;
-            if (!includeProtected && app.IsProtected)
+            if (!includeProtected && IsProtected(app))
                 return UninstallStatus.Protected;
             if (HasNoQuietUninstaller(app, quietOnly))
                 return UninstallStatus.Skipped;
@@ -35,6 +35,29 @@ namespace BCU_console
                 return UninstallStatus.Skipped;
             return UninstallStatus.Waiting;
         }
+
+        /// <summary>
+        ///     True for an application that is not run without --include-protected: an entry that the scan marks
+        ///     as protected, and a system component (SystemComponent is set in its uninstall key). The installer
+        ///     of a suite or a bundle hides its packages that way, and the suite still needs them.
+        /// </summary>
+        public static bool IsProtected(ApplicationUninstallerEntry app) => app != null && (app.IsProtected || app.SystemComponent);
+
+        /// <summary>
+        ///     The application as the uninstall result lists it in Matched. IsProtected is the answer of
+        ///     <see cref="IsProtected" />, as in the output of the list command (<see cref="FieldSelection.Model" />).
+        /// </summary>
+        public static MatchedApplication Describe(ApplicationUninstallerEntry app, bool preferQuiet, bool quietOnly) => new()
+        {
+            DisplayName = app.DisplayName,
+            DisplayVersion = app.DisplayVersion,
+            Publisher = app.Publisher,
+            RegistryKeyName = app.RegistryKeyName,
+            UninstallerKind = app.UninstallerKind.ToString(),
+            IsProtected = IsProtected(app),
+            IsValid = app.IsValid,
+            Command = CommandToRun(app, preferQuiet, quietOnly)
+        };
 
         /// <summary>
         ///     A run with /Q that nobody attends (/U, or standard input is redirected) starts quiet uninstallers only.
@@ -102,7 +125,7 @@ namespace BCU_console
                     yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName} ({refusal})";
                 else if (target.CurrentStatus != UninstallStatus.Waiting)
                     yield return $"Will not run, {target.CurrentStatus}: {target.UninstallerEntry.DisplayName}";
-                else if (target.UninstallerEntry.IsProtected)
+                else if (IsProtected(target.UninstallerEntry))
                     yield return $"Protected, will run: {target.UninstallerEntry.DisplayName}";
             }
         }

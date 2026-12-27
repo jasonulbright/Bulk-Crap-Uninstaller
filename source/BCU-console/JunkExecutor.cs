@@ -77,6 +77,12 @@ namespace BCU_console
                 return reason != null;
             }
 
+            if (junk is RegistryKeyJunk keyJunk && InstalledGuard.IsSharedWindowsKey(keyJunk.FullRegKeyPath, junk is RegistryValueJunk))
+            {
+                reason = "is a key of Windows or of a Microsoft product";
+                return true;
+            }
+
             if (junk is not FileSystemJunk fileJunk || fileJunk.Path == null)
                 return false;
 
@@ -116,6 +122,34 @@ namespace BCU_console
 
             return false;
         }
+
+        /// <summary>
+        ///     The target of a leftover search for an application that is not installed any more, made from what
+        ///     the caller knows about it. It has no registry key.
+        /// </summary>
+        public static ApplicationUninstallerEntry CreateUninstalledTarget(string name, string publisher, string location) =>
+            new()
+            {
+                DisplayName = name,
+                Publisher = publisher,
+                InstallLocation = location,
+                IsRegistered = false
+            };
+
+        /// <summary>
+        ///     The leftovers of the applications that an uninstall run removed. A dry run removes nothing, so its
+        ///     applications are still installed, and it must list what the real run deletes. The scan is then told
+        ///     that the applications are not installed. Without that, each scanner that offers an item only for an
+        ///     application that is gone (a scheduled task in a subfolder of the library is one) offers nothing in a dry run.
+        /// </summary>
+        /// <param name="removed">The applications whose uninstall is verified, or in a dry run the ones that would run.</param>
+        /// <param name="installed">Every application of the scan before the uninstall, with the removed ones.</param>
+        /// <param name="scanners">The scanners to run. All scanners of the library if null. Tests pass their own.</param>
+        public static List<IJunkResult> FindLeftoversOfUninstall(IList<ApplicationUninstallerEntry> removed,
+            ICollection<ApplicationUninstallerEntry> installed, bool isDryRun, IList<IJunkCreator> scanners = null) =>
+            (scanners == null
+                ? JunkManager.FindJunk(removed, installed, _ => { }, isDryRun)
+                : JunkManager.FindJunk(removed, installed, _ => { }, scanners, isDryRun)).ToList();
 
         /// <summary>True when a registry value points to the folder, or to something below it.</summary>
         public static bool IsReferencedByRegistry(IJunkResult junk, out string reason)

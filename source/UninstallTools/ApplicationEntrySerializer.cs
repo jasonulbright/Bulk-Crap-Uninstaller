@@ -13,6 +13,11 @@ using System.Text;
 using System.Text.Json;
 using System.Xml.Serialization;
 using Klocman.Tools;
+using UninstallTools.Startup;
+using UninstallTools.Startup.Browser;
+using UninstallTools.Startup.Normal;
+using UninstallTools.Startup.Service;
+using UninstallTools.Startup.Task;
 
 namespace UninstallTools
 {
@@ -100,7 +105,12 @@ namespace UninstallTools
         /// <summary>
         ///     The fields written for each application in JSON output. The objects are meant for a JSON serializer.
         /// </summary>
-        public static IEnumerable<object> ToJsonModel(IEnumerable<ApplicationUninstallerEntry> items)
+        /// <param name="isProtected">
+        ///     The value of IsProtected for an application. The value that the scan gave the entry if null. A caller
+        ///     that protects more entries than the scan marks passes its own rule, so that its output states it.
+        /// </param>
+        public static IEnumerable<object> ToJsonModel(IEnumerable<ApplicationUninstallerEntry> items,
+            Func<ApplicationUninstallerEntry, bool> isProtected = null)
         {
             return (items ?? Enumerable.Empty<ApplicationUninstallerEntry>()).Select(x => (object)new
             {
@@ -118,7 +128,7 @@ namespace UninstallTools
                 UninstallerKind = x.UninstallerKind.ToString(),
                 x.UninstallerLocation,
                 Is64Bit = x.Is64Bit.ToString(),
-                x.IsProtected,
+                IsProtected = isProtected?.Invoke(x) ?? x.IsProtected,
                 x.IsRegistered,
                 x.IsOrphaned,
                 x.IsUpdate,
@@ -140,6 +150,39 @@ namespace UninstallTools
                 x.StoreAppPackageType,
                 x.StoreAppFamilyName,
                 StoreAppDataSizeKb = x.StoreAppDataSize.GetKbSize(),
+                StartupEntries = ToStartupModel(x.StartupEntries),
+            }).ToList();
+        }
+
+        /// <summary>
+        ///     The startup items that the scan assigned to an application: a run key or startup folder item
+        ///     (Startup), a scheduled task (Task), a browser helper (BrowserHelper) or a service (Service). The
+        ///     location of a task is its path in the library, and a service has none.
+        ///     Only text that is already in the entry is read, so no query of Windows runs for the model.
+        /// </summary>
+        public static List<object> ToStartupModel(IEnumerable<StartupEntryBase> entries)
+        {
+            return (entries ?? Enumerable.Empty<StartupEntryBase>()).Where(x => x != null).Select(x => (object)new
+            {
+                Type = x switch
+                {
+                    ServiceEntry => "Service",
+                    TaskEntry => "Task",
+                    BrowserHelperEntry => "BrowserHelper",
+                    StartupEntry => "Startup",
+                    _ => "Other"
+                },
+                Name = x.ProgramName,
+                x.Command,
+                x.CommandFilePath,
+                // The parent name of a service or a task starts with a localised word, so it is not a location.
+                // A task is named by its path in the Task Scheduler library, which does not depend on the language
+                Location = x switch
+                {
+                    ServiceEntry => null,
+                    ITaskStartupEntry task => task.TaskPath,
+                    _ => x.FullLongName
+                }
             }).ToList();
         }
 

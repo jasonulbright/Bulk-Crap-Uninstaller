@@ -69,15 +69,20 @@ namespace UninstallTools.Junk
         /// folder, it is a real folder and it holds no other application. Reads the registry and the file system.
         /// Every scanner that offers a folder of a Squirrel entry asks here, so that no scanner offers what another refuses.
         /// </summary>
+        /// <param name="isInstalled">
+        /// Whether the entry counts as installed. The scanner passes its own answer, which is false when the caller
+        /// of the scan states that the targets are not installed. The uninstall key is asked if null.
+        /// </param>
         internal static string GetOfferableFolder(ApplicationUninstallerEntry entry, InstallLocationTrustEnvironment env,
-            string localAppData, System.Collections.Generic.IEnumerable<ApplicationUninstallerEntry> allEntries)
+            string localAppData, System.Collections.Generic.IEnumerable<ApplicationUninstallerEntry> allEntries,
+            Func<ApplicationUninstallerEntry, bool> isInstalled = null)
         {
             var folder = GetOwnedFolder(entry, env, localAppData);
             if (folder == null)
                 return null;
 
             // While the uninstall key exists the folder holds the application
-            if (entry.IsStillPresent() || UninstallerFolderOwnership.IsUsedByOtherEntry(entry, folder, allEntries))
+            if ((isInstalled?.Invoke(entry) ?? entry.IsStillPresent()) || UninstallerFolderOwnership.IsUsedByOtherEntry(entry, folder, allEntries))
                 return null;
 
             // A junction or symbolic link leads to the files of something else
