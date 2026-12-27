@@ -13,6 +13,11 @@ using System.Text;
 using System.Text.Json;
 using System.Xml.Serialization;
 using Klocman.Tools;
+using UninstallTools.Startup;
+using UninstallTools.Startup.Browser;
+using UninstallTools.Startup.Normal;
+using UninstallTools.Startup.Service;
+using UninstallTools.Startup.Task;
 
 namespace UninstallTools
 {
@@ -145,6 +150,32 @@ namespace UninstallTools
                 x.StoreAppPackageType,
                 x.StoreAppFamilyName,
                 StoreAppDataSizeKb = x.StoreAppDataSize.GetKbSize(),
+                StartupEntries = ToStartupModel(x.StartupEntries),
+            }).ToList();
+        }
+
+        /// <summary>
+        ///     The startup items that the scan assigned to an application: a run key or startup folder item
+        ///     (Startup), a scheduled task (Task), a browser helper (BrowserHelper) or a service (Service).
+        ///     Only text that is already in the entry is read, so no query of Windows runs for the model.
+        /// </summary>
+        public static List<object> ToStartupModel(IEnumerable<StartupEntryBase> entries)
+        {
+            return (entries ?? Enumerable.Empty<StartupEntryBase>()).Where(x => x != null).Select(x => (object)new
+            {
+                Type = x switch
+                {
+                    ServiceEntry => "Service",
+                    TaskEntry => "Task",
+                    BrowserHelperEntry => "BrowserHelper",
+                    StartupEntry => "Startup",
+                    _ => "Other"
+                },
+                Name = x.ProgramName,
+                x.Command,
+                x.CommandFilePath,
+                // The parent of a service is a localised word, so it is not a location
+                Location = x is ServiceEntry ? null : x.FullLongName
             }).ToList();
         }
 
