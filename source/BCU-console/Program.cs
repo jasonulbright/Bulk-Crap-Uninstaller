@@ -91,8 +91,8 @@ BCU-console list [selection options] [--duplicates] [--fields=<f1,f2>] [--sort=<
    header line (the columns of --fields, or name, version, publisher, install date, size in KB and kind).
    The field StartupEntries (JSON and --fields) lists the services, tasks, run keys and browser helpers
    that the scan assigned to each application. The field LastUsedEstimate is an estimate of the last use
-   (ISO 8601 in UTC, or null) from the UserAssist list of the current user, the Prefetch folder or the last
-   access time of the program file. It can be wrong or missing.
+   (ISO 8601 in UTC, or null) from the UserAssist list of the current user or the Prefetch folder. It covers
+   only programs that the current user started from the Windows shell. It can be wrong or missing.
 
 Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHelper.exe,
  WinUpdateHelper.exe, UninstallerAutomatizer.exe, UniversalUninstaller.exe and the WingetHelper folder
@@ -478,6 +478,23 @@ Exit codes:
             return args.Format == OutputFormat.Json;
         }
 
+        /// <summary>
+        ///     Runs the estimate of the last use. The estimate is an extra: when it fails for a reason that nobody thought of, the list is
+        ///     still correct, so the failure is traced and the field stays empty. Only a lack of memory goes on.
+        /// </summary>
+        internal static void EstimateLastUsedSafely(IEnumerable<ApplicationUninstallerEntry> apps, Action<IEnumerable<ApplicationUninstallerEntry>> estimate)
+        {
+            try
+            {
+                estimate(apps);
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException))
+            {
+                // An application that the estimate did not reach keeps an empty value. A value that is set is a value of one application.
+                System.Diagnostics.Trace.WriteLine("Last use not estimated: " + ex.Message);
+            }
+        }
+
         private static int ProcessListCommand(CliArguments args)
         {
             var problem = Prepare(args, out var filter, out var fields);
@@ -507,7 +524,7 @@ Exit codes:
 
             // The estimate of the last use reads the UserAssist list, and more, so it runs only when the output has the field
             if (NeedsLastUsedEstimate(args, fields))
-                LastUsedEstimator.EstimateAll(apps);
+                EstimateLastUsedSafely(apps, entries => LastUsedEstimator.EstimateAll(entries));
 
             if (args.Format == OutputFormat.Json)
             {

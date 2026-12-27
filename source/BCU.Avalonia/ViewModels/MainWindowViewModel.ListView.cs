@@ -487,6 +487,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _columns = normalized;
             OnPropertyChanged(nameof(ColumnStates));
             SaveSettings();
+            EstimateLastUsedIfNeeded();
         }
 
         private void OpenColumns()

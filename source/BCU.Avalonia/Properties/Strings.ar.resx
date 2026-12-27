@@ -2185,10 +2185,10 @@
     <value>آخر استخدام (تقديري)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>هذا تقدير. يأتي التاريخ من أفضل مصدر يحتوي على تاريخ: قائمة UserAssist للمستخدم الحالي أو مجلد Prefetch أو وقت آخر وصول إلى ملف البرنامج. قد يكون غير صحيح أو مفقودًا. الخلية الفارغة تعني أنه لا يوجد تاريخ في أي مصدر.</value>
+    <value>هذا تقدير. يأتي التاريخ من أفضل مصدر يحتوي على تاريخ: قائمة UserAssist للمستخدم الحالي أو مجلد Prefetch. تُحتسب فقط البرامج التي بدأها المستخدم الحالي من واجهة Windows. لا تُحتسب عمليات البدء بواسطة مستخدمين آخرين أو الخدمات أو من سطر الأوامر. قد يكون غير صحيح أو مفقودًا. الخلية الفارغة تعني أنه لا يوجد تاريخ في أي مصدر.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>آخر استخدام تقديري: {0}. المصدر: {1}. هذا تقدير وقد يكون غير صحيح أو مفقودًا.</value>
+    <value>آخر استخدام تقديري: {0}. المصدر: {1}. تُحتسب فقط عمليات البدء من واجهة Windows بواسطة المستخدم الحالي، وليس بواسطة مستخدمين آخرين أو الخدمات أو من سطر الأوامر. هذا تقدير وقد يكون غير صحيح أو مفقودًا.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>UserAssist للمستخدم الحالي، مطابقة حسب مسار ملف البرنامج</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>مجلد Prefetch، مطابقة حسب اسم الملف</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>وقت آخر وصول إلى ملف البرنامج</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>لم يتم الفحص: تم بلوغ حد الوقت</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>لا يوجد تاريخ. لا يوجد مصدر على هذا الكمبيوتر يذكر متى استُخدم التطبيق آخر مرة.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>جارٍ تقدير آخر استخدام للتطبيقات</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>لم يتم فحص آخر استخدام لـ {0} تطبيقًا: تم بلوغ حد الوقت</value>
   </data>
 </root>

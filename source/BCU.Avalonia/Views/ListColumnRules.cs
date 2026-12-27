@@ -57,10 +57,15 @@ namespace BCU.AvaloniaUI.Views
                 listWidth >= InstalledMinWidth);
         }
 
-        /// <summary>The width of a column at a text scale: the saved width times the scale, rounded to the 4 pixel grid.</summary>
+        /// <summary>
+        ///     The width of a column at a text scale: the saved width times the scale, rounded to the 4 pixel grid. It never passes the
+        ///     largest width that a user can save (<see cref="ListColumns.MaximumWidth" />), so a column that was saved wide does not grow
+        ///     without a limit and the Name column keeps its room.
+        /// </summary>
         public static double ScaledWidth(double width, double textScale)
         {
-            return Math.Round(width * textScale / 4, MidpointRounding.AwayFromZero) * 4;
+            var scaled = Math.Round(width * textScale / 4, MidpointRounding.AwayFromZero) * 4;
+            return Math.Min(scaled, Math.Max(width, ListColumns.MaximumWidth));
         }
 
         /// <summary>The name, the certificate and the size stay in a narrow window. Each other column can go.</summary>

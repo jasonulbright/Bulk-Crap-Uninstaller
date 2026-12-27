@@ -2185,10 +2185,10 @@
     <value>Senast använd (uppskattad)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>En uppskattning. Datumet kommer från den bästa källa som har ett: UserAssist-listan för den aktuella användaren, mappen Prefetch eller senaste åtkomsttid för programfilen. Det kan vara fel eller saknas. En tom cell betyder att ingen källa har något datum.</value>
+    <value>En uppskattning. Datumet kommer från den bästa källan som har ett: UserAssist-listan för den aktuella användaren eller mappen Prefetch. Bara program som den aktuella användaren startat från Windows-skalet räknas. Starter av andra användare, av tjänster eller från kommandoraden räknas inte. Den kan vara fel eller saknas. En tom cell betyder att ingen källa har ett datum.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>Uppskattad senaste användning: {0}. Källa: {1}. Detta är en uppskattning och kan vara fel eller saknas.</value>
+    <value>Uppskattad senaste användning: {0}. Källa: {1}. Bara starter från skalet av den aktuella användaren räknas, inte starter av andra användare, av tjänster eller från kommandoraden. Detta är en uppskattning och kan vara fel eller saknas.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>UserAssist för den aktuella användaren, matchad med sökvägen till programfilen</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>mappen Prefetch, matchad med filnamnet</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>senaste åtkomsttid för programfilen</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Inte kontrollerad: tidsgränsen nåddes</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>Inget datum. Ingen källa på den här datorn anger när programmet användes senast.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>Uppskattar när programmen användes senast</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Senaste användning kontrollerades inte för {0} program: tidsgränsen nåddes</value>
   </data>
 </root>

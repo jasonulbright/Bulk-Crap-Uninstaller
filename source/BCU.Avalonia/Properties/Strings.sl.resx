@@ -2185,10 +2185,10 @@
     <value>Nazadnje uporabljeno (ocena)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>To je ocena. Datum izvira iz najboljšega vira, ki ga ima: seznama UserAssist trenutnega uporabnika, mape Prefetch ali časa zadnjega dostopa do datoteke programa. Lahko je napačen ali manjka. Prazna celica pomeni, da noben vir nima datuma.</value>
+    <value>Ocena. Datum izvira iz najboljšega vira, ki ga ima: seznama UserAssist trenutnega uporabnika ali mape Prefetch. Štejejo samo programi, ki jih je trenutni uporabnik zagnal iz lupine Windows. Zagoni drugih uporabnikov, storitev ali iz ukazne vrstice se ne štejejo. Lahko je napačen ali manjka. Prazna celica pomeni, da noben vir nima datuma.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>Ocenjena zadnja uporaba: {0}. Vir: {1}. To je ocena in je lahko napačna ali manjka.</value>
+    <value>Ocenjena zadnja uporaba: {0}. Vir: {1}. Štejejo samo zagoni iz lupine s strani trenutnega uporabnika, ne zagoni drugih uporabnikov, storitev ali iz ukazne vrstice. To je ocena in je lahko napačna ali manjka.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>UserAssist trenutnega uporabnika, ujemanje po poti datoteke programa</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>mapa Prefetch, ujemanje po imenu datoteke</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>čas zadnjega dostopa do datoteke programa</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Ni preverjeno: dosežena časovna omejitev</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>Brez datuma. Noben vir v tem računalniku ne pove, kdaj je bil program nazadnje uporabljen.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>Ocenjevanje zadnje uporabe programov</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Zadnja uporaba ni bila preverjena za {0} aplikacij: dosežena časovna omejitev</value>
   </data>
 </root>

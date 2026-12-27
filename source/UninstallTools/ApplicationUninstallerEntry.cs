@@ -131,8 +131,8 @@ namespace UninstallTools
 
         /// <summary>
         ///     The estimated time of the last use of the application in UTC, or null when no source has a date. See
-        ///     <see cref="LastUsedEstimator" />: it is a best effort estimate from the UserAssist list of the current user, the Prefetch
-        ///     folder or the last access time of the program file, and it can be wrong or missing. It is set only by the estimator, never
+        ///     <see cref="LastUsedEstimator" />: it is a best effort estimate from the UserAssist list of the current user or the Prefetch
+        ///     folder, and it can be wrong or missing. It is set only by the estimator, never
         ///     by the scan. Internal for the same reason as <see cref="SupportLink" />: the Avalonia window and the console see it, and the
         ///     parts of the Windows Forms program that list the public properties by reflection do not change. It is not a comparison target.
         /// </summary>

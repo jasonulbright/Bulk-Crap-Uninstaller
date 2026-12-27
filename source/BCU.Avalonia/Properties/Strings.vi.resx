@@ -2185,10 +2185,10 @@
     <value>Dùng lần cuối (ước tính)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>Đây là ước tính. Ngày lấy từ nguồn tốt nhất có dữ liệu: danh sách UserAssist của người dùng hiện tại, thư mục Prefetch hoặc thời gian truy cập cuối của tệp chương trình. Ngày có thể sai hoặc thiếu. Ô trống nghĩa là không nguồn nào có ngày.</value>
+    <value>Đây là ước tính. Ngày lấy từ nguồn tốt nhất có ngày: danh sách UserAssist của người dùng hiện tại hoặc thư mục Prefetch. Chỉ tính các chương trình mà người dùng hiện tại đã khởi động từ shell của Windows. Các lần khởi động bởi người dùng khác, bởi dịch vụ hoặc từ dòng lệnh không được tính. Ngày có thể sai hoặc thiếu. Ô trống nghĩa là không có nguồn nào có ngày.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>Lần dùng cuối ước tính: {0}. Nguồn: {1}. Đây là ước tính và có thể sai hoặc thiếu.</value>
+    <value>Lần dùng gần nhất ước tính: {0}. Nguồn: {1}. Chỉ tính các lần khởi động từ shell bởi người dùng hiện tại, không tính các lần khởi động bởi người dùng khác, bởi dịch vụ hoặc từ dòng lệnh. Đây là ước tính và có thể sai hoặc thiếu.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>UserAssist của người dùng hiện tại, khớp theo đường dẫn của tệp chương trình</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>thư mục Prefetch, khớp theo tên tệp</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>thời gian truy cập cuối của tệp chương trình</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Chưa kiểm tra: đã hết giới hạn thời gian</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>Không có ngày. Không nguồn nào trên máy tính này cho biết lần dùng cuối của ứng dụng.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>Đang ước tính lần dùng cuối của các ứng dụng</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Chưa kiểm tra lần dùng gần nhất của {0} ứng dụng: đã hết giới hạn thời gian</value>
   </data>
 </root>

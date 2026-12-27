@@ -5,6 +5,7 @@ using BCU.AvaloniaUI.Models;
 using BCU.AvaloniaUI.Properties;
 using BCU.AvaloniaUI.Services;
 using BCU.AvaloniaUI.ViewModels;
+using BCU.AvaloniaUI.Views;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using static BCU.AvaloniaUI.Tests.TestData;
@@ -71,7 +72,6 @@ namespace BCU.AvaloniaUI.Tests
         [DataRow(LastUsedSourceKind.UserAssistPath)]
         [DataRow(LastUsedSourceKind.UserAssistName)]
         [DataRow(LastUsedSourceKind.Prefetch)]
-        [DataRow(LastUsedSourceKind.AccessTime)]
         public void Each_source_has_its_own_text_in_the_tooltip(LastUsedSourceKind source)
         {
             var text = ApplicationRowViewModel.LastUsedSourceText(source);
@@ -147,6 +147,133 @@ namespace BCU.AvaloniaUI.Tests
             Assert.IsTrue(rows.Any(x => !x.LastUsedEstimate.HasValue));
             Assert.IsTrue(rows.Where(x => x.LastUsedEstimate.HasValue).All(x => x.LastUsedSource != LastUsedSourceKind.None));
             Assert.IsTrue(rows.Where(x => !x.LastUsedEstimate.HasValue).All(x => x.LastUsedSource == LastUsedSourceKind.None));
+        }
+
+        [TestMethod]
+        public void An_application_that_was_not_checked_says_so_and_is_not_shown_as_having_no_source()
+        {
+            var row = new ApplicationRowViewModel(WithUse("Late", null, LastUsedSourceKind.NotChecked));
+
+            Assert.AreEqual(string.Empty, row.LastUsed, "an empty cell");
+            Assert.AreEqual(Strings.LastUsed_NotChecked, row.LastUsedTip);
+            Assert.AreNotEqual(Strings.LastUsed_Unknown, row.LastUsedTip, "no source was asked, so the text must not say that no source has a date");
+            StringAssert.Contains(row.LastUsedTip.ToLowerInvariant(), "time limit");
+        }
+
+        [TestMethod]
+        public void The_texts_name_the_scope_of_the_estimate_and_the_last_access_time_is_no_source()
+        {
+            foreach (var text in new[] { Strings.LastUsed_Tooltip, Strings.Column_LastUsedTooltip }.Select(x => x.ToLowerInvariant()))
+            {
+                StringAssert.Contains(text, "current user");
+                StringAssert.Contains(text, "shell");
+                StringAssert.Contains(text, "other users");
+                StringAssert.Contains(text, "services");
+                StringAssert.Contains(text, "command line");
+                Assert.IsFalse(text.Contains("access time"), text);
+            }
+        }
+
+        [TestMethod]
+        public void A_scaled_column_width_never_passes_the_largest_width_that_a_user_can_save()
+        {
+            Assert.AreEqual(ListColumns.MaximumWidth, ListColumnRules.ScaledWidth(ListColumns.MaximumWidth, 1.3));
+            Assert.AreEqual(ListColumns.MaximumWidth, ListColumnRules.ScaledWidth(700, 1.3));
+            Assert.AreEqual(780, ListColumnRules.ScaledWidth(600, 1.3), "600 x 1.3 = 780 stays below the largest width");
+            Assert.AreEqual(ListColumns.MaximumWidth, ListColumnRules.ScaledWidth(650, 1.3), "650 x 1.3 = 845 is cut to 800");
+            Assert.AreEqual(176 * 1.3, ListColumnRules.ScaledWidth(176, 1.3), 4, "a normal width is scaled");
+            Assert.AreEqual(176, ListColumnRules.ScaledWidth(176, 1));
+        }
+
+        /// <summary>A source that estimates on request, like the engine source: it records what each scan was asked.</summary>
+        private sealed class OnRequestSource : IApplicationSource
+        {
+            private readonly System.Collections.Generic.List<ApplicationInfo> _apps;
+            public readonly System.Collections.Generic.List<bool> Scans = new();
+            public int NotChecked;
+
+            public OnRequestSource(params ApplicationInfo[] apps) => _apps = apps.ToList();
+            public bool EstimatesLastUsedOnRequest => true;
+            public bool EstimateLastUsed { get; set; }
+
+            public System.Threading.Tasks.Task<ApplicationScanResult> GetApplicationsAsync(IProgress<string>? progress, System.Threading.CancellationToken cancellationToken)
+            {
+                Scans.Add(EstimateLastUsed);
+                return System.Threading.Tasks.Task.FromResult(new ApplicationScanResult(_apps) { LastUsedNotChecked = NotChecked });
+            }
+        }
+
+        private static System.Collections.Generic.IReadOnlyList<ColumnState> WithLastUsed(bool visible)
+        {
+            return ListColumns.Defaults.Select(x => x.Column == ListColumn.LastUsed ? x with { IsVisible = visible } : x).ToList();
+        }
+
+        [TestMethod]
+        public void A_scan_with_the_column_hidden_does_not_estimate_and_showing_the_column_scans_once_more_with_the_estimate()
+        {
+            var source = new OnRequestSource(App("A"), App("B"));
+            var viewModel = new MainWindowViewModel(source, null, new InMemorySettingsStore(), new FakeApplicationTools());
+            viewModel.ReloadAsync().GetAwaiter().GetResult();
+            CollectionAssert.AreEqual(new[] { false }, source.Scans, "hidden by default: the registry is not read for the column");
+
+            viewModel.SetColumns(WithLastUsed(true));
+            for (var i = 0; i < 200 && source.Scans.Count < 2; i++) System.Threading.Thread.Sleep(10);
+            CollectionAssert.AreEqual(new[] { false, true }, source.Scans, "shown on demand: one more scan with the estimate");
+
+            // The same choice again, and hiding the column, ask for nothing
+            viewModel.SetColumns(WithLastUsed(true));
+            viewModel.SetColumns(WithLastUsed(false));
+            System.Threading.Thread.Sleep(100);
+            Assert.AreEqual(2, source.Scans.Count);
+        }
+
+        [TestMethod]
+        public void Sorting_by_the_last_use_asks_for_the_estimate_too_and_a_saved_visible_column_is_estimated_by_the_first_scan()
+        {
+            var source = new OnRequestSource(App("A"));
+            var viewModel = new MainWindowViewModel(source, null, new InMemorySettingsStore(), new FakeApplicationTools());
+            viewModel.ReloadAsync().GetAwaiter().GetResult();
+
+            viewModel.SelectedSort = viewModel.SortOptions.First(x => x.Value == SortOrder.LastUsed);
+            for (var i = 0; i < 200 && source.Scans.Count < 2; i++) System.Threading.Thread.Sleep(10);
+            CollectionAssert.AreEqual(new[] { false, true }, source.Scans);
+
+            var store = new InMemorySettingsStore();
+            store.Save(new AppSettings { Columns = ListColumns.ToSettings(WithLastUsed(true)) });
+            var second = new OnRequestSource(App("A"));
+            var other = new MainWindowViewModel(second, null, store, new FakeApplicationTools());
+            other.ReloadAsync().GetAwaiter().GetResult();
+            CollectionAssert.AreEqual(new[] { true }, second.Scans, "one scan, with the estimate");
+        }
+
+        [TestMethod]
+        public void A_source_that_has_the_dates_already_is_never_scanned_again_for_the_column()
+        {
+            var source = new FakeApplicationSource(new[] { WithUse("A", Used, LastUsedSourceKind.Prefetch) });
+            var viewModel = new MainWindowViewModel(source, null, new InMemorySettingsStore(), new FakeApplicationTools());
+            viewModel.ReloadAsync().GetAwaiter().GetResult();
+            var before = viewModel.Names().Count();
+
+            viewModel.SetColumns(WithLastUsed(true));
+            System.Threading.Thread.Sleep(100);
+
+            Assert.IsFalse(viewModel.IsLoading);
+            Assert.AreEqual(before, viewModel.Names().Count());
+        }
+
+        [TestMethod]
+        public void The_status_text_says_how_many_applications_were_not_checked_because_of_the_time_limit()
+        {
+            var source = new OnRequestSource(App("A")) { NotChecked = 3 };
+            var viewModel = new MainWindowViewModel(source, null, new InMemorySettingsStore(), new FakeApplicationTools());
+            viewModel.ReloadAsync().GetAwaiter().GetResult();
+
+            Assert.AreEqual(string.Format(CultureInfo.CurrentCulture, Strings.Status_LastUseTimeLimit, 3), viewModel.StatusText);
+            Assert.AreNotEqual(Strings.Status_Ready, viewModel.StatusText);
+
+            source.NotChecked = 0;
+            viewModel.ReloadAsync().GetAwaiter().GetResult();
+            Assert.AreEqual(Strings.Status_Ready, viewModel.StatusText);
         }
 
         [TestMethod]

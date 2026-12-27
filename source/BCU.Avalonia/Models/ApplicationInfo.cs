@@ -20,8 +20,8 @@ namespace BCU.AvaloniaUI.Models
         /// <summary>The Prefetch folder of Windows, matched by the file name.</summary>
         Prefetch,
 
-        /// <summary>The last access time of the program file, when the file system keeps it.</summary>
-        AccessTime
+        /// <summary>The application was not checked, because the time limit of the estimate was reached before its turn.</summary>
+        NotChecked
     }
 
     /// <summary>

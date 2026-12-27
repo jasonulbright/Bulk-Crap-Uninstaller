@@ -6243,7 +6243,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An estimate. The date comes from the best source that has one: the UserAssist list of the current user, the Prefetch folder, or the last access time of the program file. It can be wrong or missing. An empty cell means that no source has a date..
+        ///   Looks up a localized string similar to An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date..
         /// </summary>
         public static string Column_LastUsedTooltip {
             get {
@@ -6252,7 +6252,7 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Estimated last use: {0}. Source: {1}. This is an estimate and can be wrong or missing..
+        ///   Looks up a localized string similar to Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing..
         /// </summary>
         public static string LastUsed_Tooltip {
             get {
@@ -6288,11 +6288,11 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to last access time of the program file.
+        ///   Looks up a localized string similar to Not checked: time limit reached.
         /// </summary>
-        public static string LastUsed_SourceAccessTime {
+        public static string LastUsed_NotChecked {
             get {
-                return ResourceManager.GetString("LastUsed_SourceAccessTime", resourceCulture);
+                return ResourceManager.GetString("LastUsed_NotChecked", resourceCulture);
             }
         }
         
@@ -6311,6 +6311,15 @@ namespace BCU.AvaloniaUI.Properties {
         public static string Status_EstimatingLastUse {
             get {
                 return ResourceManager.GetString("Status_EstimatingLastUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last use not checked for {0} applications: time limit reached.
+        /// </summary>
+        public static string Status_LastUseTimeLimit {
+            get {
+                return ResourceManager.GetString("Status_LastUseTimeLimit", resourceCulture);
             }
         }
     }

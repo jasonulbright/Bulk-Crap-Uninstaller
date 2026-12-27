@@ -2185,10 +2185,10 @@
     <value>Último uso (estimado)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>Es una estimación. La fecha procede de la mejor fuente que tenga una: la lista UserAssist del usuario actual, la carpeta Prefetch o la fecha de último acceso del archivo del programa. Puede ser incorrecta o faltar. Una celda vacía significa que ninguna fuente tiene fecha.</value>
+    <value>Una estimación. La fecha procede de la mejor fuente que tenga una: la lista UserAssist del usuario actual o la carpeta Prefetch. Solo cuentan los programas que el usuario actual inició desde el shell de Windows. No se cuentan los inicios por otros usuarios, por servicios ni desde la línea de comandos. Puede ser incorrecta o faltar. Una celda vacía significa que ninguna fuente tiene una fecha.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>Último uso estimado: {0}. Fuente: {1}. Es una estimación y puede ser incorrecta o faltar.</value>
+    <value>Último uso estimado: {0}. Origen: {1}. Solo cuentan los inicios desde el shell por el usuario actual, no los inicios por otros usuarios, por servicios ni desde la línea de comandos. Es una estimación y puede ser incorrecta o faltar.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>UserAssist del usuario actual, asociado por la ruta del archivo del programa</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>carpeta Prefetch, asociada por el nombre de archivo</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>fecha de último acceso del archivo del programa</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>No comprobado: se alcanzó el límite de tiempo</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>Sin fecha. Ninguna fuente de este equipo indica cuándo se usó por última vez la aplicación.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>Estimando cuándo se usaron por última vez las aplicaciones</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>No se comprobó el último uso de {0} aplicaciones: se alcanzó el límite de tiempo</value>
   </data>
 </root>

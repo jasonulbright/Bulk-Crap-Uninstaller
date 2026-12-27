@@ -196,6 +196,7 @@ namespace BCU.AvaloniaUI.Tests
                     Assert.AreEqual(48d, standardBar, 0.01, "stock command bar");
 
                     var rowHeights = new List<double> { standardRow };
+                    var lineHeights = new List<double>();
                     foreach (var index in new[] { 1, 2 })
                     {
                         viewModel.SelectedTextSize = viewModel.TextSizeOptions[index];
@@ -211,18 +212,21 @@ namespace BCU.AvaloniaUI.Tests
                         Assert.IsTrue(row.Bounds.Height >= name.Bounds.Height + kind.Bounds.Height, level + ": the two lines fit in the row");
                         Assert.IsTrue(row.Bounds.Height <= name.Bounds.Height + kind.Bounds.Height + 24, level + ": the row is not higher than its text and its padding (" + row.Bounds.Height + ")");
                         rowHeights.Add(row.Bounds.Height);
+                        lineHeights.Add(name.Bounds.Height + kind.Bounds.Height);
                         // A control keeps its height: the text fits in 32
                         Assert.AreEqual(standardButton, button.Bounds.Height, 0.01, level + " control");
                         Assert.AreEqual(standardBar, bar.Bounds.Height, 0.01, level + " bar");
                         Assert.IsTrue(needed > 0);
                     }
 
-                    // A row grows with the text: Standard is the lowest, Largest is the highest
+                    // The two lines of a row grow with each step of the text size. This holds with each font, also the test font of the headless run.
+                    Assert.IsTrue(lineHeights[0] < lineHeights[1], "the two lines grow from Larger to Largest: " + string.Join(", ", lineHeights));
+                    // A row grows only as far as its text needs: the stock row of 40 has room, so a step can leave it as it is. It never shrinks.
                     Assert.IsTrue(rowHeights[0] <= rowHeights[1] && rowHeights[1] <= rowHeights[2], string.Join(", ", rowHeights));
                     // The headless font has the metrics of a test font: its lines are shorter than the real lines, so only the real font
-                    // (BCU_DESIGN_SHOTS) shows that the larger lines need more than the 40 of the stock row
+                    // (BCU_DESIGN_SHOTS) shows that the larger lines need more than the 40 of the stock row. Each step is then higher.
                     if (DesignCaptureSettings.IsRequested)
-                        Assert.IsTrue(rowHeights[2] > rowHeights[0], "the largest text needs a higher row: " + string.Join(", ", rowHeights));
+                        Assert.IsTrue(rowHeights[0] < rowHeights[1] && rowHeights[1] < rowHeights[2], "each step needs a higher row: " + string.Join(", ", rowHeights));
                 }
                 finally
                 {
@@ -299,8 +303,22 @@ namespace BCU.AvaloniaUI.Tests
             // in the pixel check, at the Standard size too, and the matrix of the display scale (Display_scale_matrix_light) fails in the same
             // way without this change. It is listed in DESIGN.md (section 13, "Open observations") and is left out here, so that this matrix
             // shows only what the text size does.
-            var failures = report.Failures.Where(x => !x.Contains("| focus outline contrast | DialogHost > TextBox#StartupSearchBox", StringComparison.Ordinal)).ToList();
+            // Only this failure, in this dialog, at this window size and scale is left out. Any other failure, and the same check in any
+            // other window, size or scale, counts.
+            var failures = report.Failures.Where(x => !IsKnownStartupFocusFailure(x)).ToList();
             Assert.AreEqual(0, failures.Count, failures.Count + " failures in " + report.Windows + " windows" + Environment.NewLine + FailureText(failures));
+        }
+
+        /// <summary>
+        ///     The one failure that exists without this change (see DESIGN.md, section 13): the focus ring of the search box of the startup
+        ///     manager at the window size 1040 x 560. It does not depend on the text size: the run of the matrix shows it at the Standard
+        ///     size too, in every density and every language, and the display scale matrix of the code before this change fails the same
+        ///     way. It is left out only for the startup manager at the window size 1040 x 560 (the scale does not matter: it shows at 100% and 200%).
+        /// </summary>
+        internal static bool IsKnownStartupFocusFailure(string failure)
+        {
+            return failure.Contains("| focus outline contrast | DialogHost > TextBox#StartupSearchBox", StringComparison.Ordinal)
+                && failure.Contains(" 1040x560 startup", StringComparison.Ordinal);
         }
     }
 }

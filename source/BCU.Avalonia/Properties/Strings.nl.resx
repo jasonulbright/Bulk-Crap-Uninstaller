@@ -2185,10 +2185,10 @@
     <value>Laatst gebruikt (geschat)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>Een schatting. De datum komt uit de beste bron die er een heeft: de UserAssist-lijst van de huidige gebruiker, de map Prefetch of de laatste toegangstijd van het programmabestand. Hij kan onjuist zijn of ontbreken. Een lege cel betekent dat geen enkele bron een datum heeft.</value>
+    <value>Een schatting. De datum komt uit de beste bron die er een heeft: de UserAssist-lijst van de huidige gebruiker of de map Prefetch. Alleen programma’s die de huidige gebruiker vanuit de Windows-shell heeft gestart, tellen mee. Starts door andere gebruikers, door services of vanaf de opdrachtregel tellen niet mee. De schatting kan onjuist zijn of ontbreken. Een lege cel betekent dat geen enkele bron een datum heeft.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>Geschat laatste gebruik: {0}. Bron: {1}. Dit is een schatting en kan onjuist zijn of ontbreken.</value>
+    <value>Geschat laatste gebruik: {0}. Bron: {1}. Alleen starts vanuit de shell door de huidige gebruiker tellen mee, niet starts door andere gebruikers, door services of vanaf de opdrachtregel. Dit is een schatting en kan onjuist zijn of ontbreken.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>UserAssist van de huidige gebruiker, gekoppeld via het pad van het programmabestand</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>map Prefetch, gekoppeld via de bestandsnaam</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>laatste toegangstijd van het programmabestand</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Niet gecontroleerd: tijdslimiet bereikt</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>Geen datum. Geen enkele bron op deze computer geeft aan wanneer de toepassing voor het laatst is gebruikt.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>Het laatste gebruik van de toepassingen wordt geschat</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Laatste gebruik niet gecontroleerd voor {0} toepassingen: tijdslimiet bereikt</value>
   </data>
 </root>

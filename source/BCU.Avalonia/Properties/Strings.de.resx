@@ -2185,10 +2185,10 @@
     <value>Zuletzt verwendet (geschätzt)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>Eine Schätzung. Das Datum stammt aus der besten Quelle, die eines hat: der UserAssist-Liste des aktuellen Benutzers, dem Prefetch-Ordner oder dem letzten Zugriffszeitpunkt der Programmdatei. Es kann falsch sein oder fehlen. Eine leere Zelle bedeutet, dass keine Quelle ein Datum hat.</value>
+    <value>Eine Schätzung. Das Datum stammt aus der besten Quelle, die eines hat: der UserAssist-Liste des aktuellen Benutzers oder dem Prefetch-Ordner. Es zählen nur Programme, die der aktuelle Benutzer über die Windows-Shell gestartet hat. Starts durch andere Benutzer, durch Dienste oder über die Befehlszeile werden nicht gezählt. Es kann falsch sein oder fehlen. Eine leere Zelle bedeutet, dass keine Quelle ein Datum hat.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>Geschätzte letzte Verwendung: {0}. Quelle: {1}. Dies ist eine Schätzung und kann falsch sein oder fehlen.</value>
+    <value>Geschätzte letzte Verwendung: {0}. Quelle: {1}. Es zählen nur Starts über die Shell durch den aktuellen Benutzer, nicht Starts durch andere Benutzer, durch Dienste oder über die Befehlszeile. Dies ist eine Schätzung und kann falsch sein oder fehlen.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>UserAssist des aktuellen Benutzers, zugeordnet über den Pfad der Programmdatei</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>Prefetch-Ordner, zugeordnet über den Dateinamen</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>letzter Zugriffszeitpunkt der Programmdatei</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Nicht geprüft: Zeitlimit erreicht</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>Kein Datum. Keine Quelle auf diesem Computer gibt an, wann die Anwendung zuletzt verwendet wurde.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>Die letzte Verwendung der Anwendungen wird geschätzt</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Die letzte Verwendung wurde für {0} Anwendungen nicht geprüft: Zeitlimit erreicht</value>
   </data>
 </root>

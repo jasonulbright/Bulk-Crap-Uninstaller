@@ -2185,10 +2185,10 @@
     <value>마지막 사용 (추정)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>추정값입니다. 날짜는 날짜가 있는 가장 좋은 원본에서 가져옵니다. 현재 사용자의 UserAssist 목록, Prefetch 폴더 또는 프로그램 파일의 마지막 액세스 시간입니다. 틀리거나 없을 수 있습니다. 빈 셀은 어떤 원본에도 날짜가 없다는 뜻입니다.</value>
+    <value>추정값입니다. 날짜는 날짜가 있는 가장 좋은 원본에서 가져옵니다. 현재 사용자의 UserAssist 목록 또는 Prefetch 폴더입니다. 현재 사용자가 Windows 셸에서 시작한 프로그램만 계산합니다. 다른 사용자, 서비스 또는 명령줄에서 시작한 경우는 계산하지 않습니다. 틀리거나 없을 수 있습니다. 빈 셀은 날짜가 있는 원본이 없음을 의미합니다.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>추정 마지막 사용: {0}. 원본: {1}. 이 값은 추정이며 틀리거나 없을 수 있습니다.</value>
+    <value>추정 마지막 사용: {0}. 원본: {1}. 현재 사용자가 셸에서 시작한 경우만 계산하며, 다른 사용자, 서비스 또는 명령줄에서 시작한 경우는 계산하지 않습니다. 이 값은 추정값이며 틀리거나 없을 수 있습니다.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>현재 사용자의 UserAssist, 프로그램 파일 경로로 일치</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>Prefetch 폴더, 파일 이름으로 일치</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>프로그램 파일의 마지막 액세스 시간</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>확인하지 않음: 시간 제한에 도달했습니다</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>날짜 없음. 이 컴퓨터의 어떤 원본도 응용 프로그램을 마지막으로 사용한 시점을 알려 주지 않습니다.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>응용 프로그램의 마지막 사용 시점을 추정하는 중</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>응용 프로그램 {0}개의 마지막 사용을 확인하지 않았습니다: 시간 제한에 도달했습니다</value>
   </data>
 </root>

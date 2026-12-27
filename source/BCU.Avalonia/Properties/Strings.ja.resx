@@ -2185,10 +2185,10 @@
     <value>最終使用日 (推定)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>推定値です。日付は、日付を持つ最も適した情報源から取得します。現在のユーザーの UserAssist の一覧、Prefetch フォルダー、またはプログラム ファイルの最終アクセス日時です。誤っている場合や、取得できない場合があります。空のセルは、どの情報源にも日付がないことを示します。</value>
+    <value>推定値です。日付は、日付を持つ最も適した情報源から取得します。現在のユーザーの UserAssist の一覧、または Prefetch フォルダーです。現在のユーザーが Windows シェルから起動したプログラムだけが対象です。他のユーザー、サービス、コマンド ラインからの起動は対象外です。誤っている場合や、取得できない場合があります。空のセルは、どの情報源にも日付がないことを示します。</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>推定の最終使用日: {0}。情報源: {1}。これは推定値であり、誤っている場合や、取得できない場合があります。</value>
+    <value>推定の最終使用日: {0}。情報源: {1}。現在のユーザーによるシェルからの起動だけが対象で、他のユーザー、サービス、コマンド ラインからの起動は対象外です。これは推定値であり、誤っている場合や、取得できない場合があります。</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>現在のユーザーの UserAssist (プログラム ファイルのパスで照合)</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>Prefetch フォルダー (ファイル名で照合)</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>プログラム ファイルの最終アクセス日時</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>未確認: 制限時間に達しました</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>日付なし。このコンピューターには、アプリケーションを最後に使用した日時を示す情報源がありません。</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>アプリケーションの最終使用日を推定しています</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>{0} 件のアプリケーションの最終使用日は確認していません: 制限時間に達しました</value>
   </data>
 </root>

@@ -2185,10 +2185,10 @@
     <value>上次使用(估计)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>这是估计值。日期来自有日期的最佳来源:当前用户的 UserAssist 列表、Prefetch 文件夹,或程序文件的上次访问时间。它可能不正确或缺失。空单元格表示没有任何来源有日期。</value>
+    <value>这是估计值。日期来自拥有日期的最佳来源：当前用户的 UserAssist 列表或 Prefetch 文件夹。只统计当前用户从 Windows 外壳启动的程序。其他用户、服务或命令行的启动不计入。该日期可能有误或缺失。空单元格表示没有来源有日期。</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>估计的上次使用时间:{0}。来源:{1}。这是估计值,可能不正确或缺失。</value>
+    <value>估计的上次使用时间：{0}。来源：{1}。只统计当前用户从外壳启动的程序，其他用户、服务或命令行的启动不计入。这是估计值，可能有误或缺失。</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>当前用户的 UserAssist,按程序文件的路径匹配</value>
@@ -2199,13 +2199,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>Prefetch 文件夹,按文件名匹配</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>程序文件的上次访问时间</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>未检查：已达到时间限制</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>无日期。此计算机上没有任何来源说明应用程序上次使用的时间。</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>正在估计应用程序上次使用的时间</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>未检查 {0} 个应用程序的上次使用时间：已达到时间限制</value>
   </data>
 </root>

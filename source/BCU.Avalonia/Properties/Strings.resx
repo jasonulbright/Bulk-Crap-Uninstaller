@@ -2179,10 +2179,10 @@
     <value>Last used (estimated)</value>
   </data>
   <data name="Column_LastUsedTooltip" xml:space="preserve">
-    <value>An estimate. The date comes from the best source that has one: the UserAssist list of the current user, the Prefetch folder, or the last access time of the program file. It can be wrong or missing. An empty cell means that no source has a date.</value>
+    <value>An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date.</value>
   </data>
   <data name="LastUsed_Tooltip" xml:space="preserve">
-    <value>Estimated last use: {0}. Source: {1}. This is an estimate and can be wrong or missing.</value>
+    <value>Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing.</value>
   </data>
   <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
     <value>UserAssist of the current user, matched by the path of the program file</value>
@@ -2193,13 +2193,16 @@
   <data name="LastUsed_SourcePrefetch" xml:space="preserve">
     <value>Prefetch folder, matched by the file name</value>
   </data>
-  <data name="LastUsed_SourceAccessTime" xml:space="preserve">
-    <value>last access time of the program file</value>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Not checked: time limit reached</value>
   </data>
   <data name="LastUsed_Unknown" xml:space="preserve">
     <value>No date. No source on this computer says when the application was last used.</value>
   </data>
   <data name="Status_EstimatingLastUse" xml:space="preserve">
     <value>Estimating when the applications were last used</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Last use not checked for {0} applications: time limit reached</value>
   </data>
 </root>

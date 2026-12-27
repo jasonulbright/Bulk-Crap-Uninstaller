@@ -466,7 +466,34 @@ namespace BCU.AvaloniaUI.ViewModels
                 if (value == null || !SetProperty(ref _selectedSort, value)) return;
                 UpdateColumns();
                 RebuildAndSave();
+                EstimateLastUsedIfNeeded();
             }
+        }
+
+        // ----- Last used (estimated): the estimate reads the registry, so a scan makes it only when the column is shown or sorted by
+
+        private bool _lastUsedScanned;
+        private bool _scanCompleted;
+
+        /// <summary>True when the source makes the estimate on request, and the column "Last used" is shown or the list is sorted by it.</summary>
+        private bool LastUsedWanted => _source.EstimatesLastUsedOnRequest
+            && (_selectedSort.Value == SortOrder.LastUsed || _columns.Any(x => x.Column == ListColumn.LastUsed && x.IsVisible));
+
+        /// <summary>
+        ///     The last scan did not estimate the last use and the user now needs it: scan again. A scan that is running, or a dialog that
+        ///     holds the applications, delays it to the end of the scan.
+        /// </summary>
+        private void EstimateLastUsedIfNeeded()
+        {
+            if (_scanCompleted && !_lastUsedScanned && LastUsedWanted && !IsLoading && !Flow.IsOpen) _ = ReloadAsync();
+        }
+
+        /// <summary>Tells the source whether the next scan estimates the last use.</summary>
+        private void PrepareLastUsedEstimate()
+        {
+            var wanted = LastUsedWanted;
+            if (_source.EstimatesLastUsedOnRequest) _source.EstimateLastUsed = wanted;
+            _lastUsedScanned = wanted;
         }
 
         /// <summary>
@@ -844,6 +871,7 @@ namespace BCU.AvaloniaUI.ViewModels
                     if (throttle.ShouldShow(Environment.TickCount64)) StatusText = text;
                 });
                 var token = cancellation.Token;
+                PrepareLastUsedEstimate();
                 var result = await _source.GetApplicationsAsync(progress, token);
                 if (token.IsCancellationRequested) return;
 
@@ -857,7 +885,10 @@ namespace BCU.AvaloniaUI.ViewModels
                 if (result.MissingHelpers.Count > 0 || result.FailedSources.Count > 0)
                     SetProblem(DescribeScanProblem(result));
                 else if (!HasAdvancedFilterProblem)
-                    StatusText = Strings.Status_Ready;
+                    StatusText = result.LastUsedNotChecked > 0
+                        ? string.Format(CultureInfo.CurrentCulture, Strings.Status_LastUseTimeLimit, result.LastUsedNotChecked)
+                        : Strings.Status_Ready;
+                _scanCompleted = true;
             }
             catch (OperationCanceledException)
             {
@@ -877,6 +908,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 }
                 cancellation.Dispose();
             }
+
+            // The user can have asked for the column while the scan ran
+            EstimateLastUsedIfNeeded();
         }
 
         /// <summary>
@@ -891,6 +925,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 parts.Add(string.Format(culture, Strings.Status_SourcesFailed, string.Join(", ", result.FailedSources)));
             if (result.MissingHelpers.Count > 0)
                 parts.Add(string.Format(culture, Strings.Status_HelpersMissing, string.Join(", ", result.MissingHelpers)));
+            if (result.LastUsedNotChecked > 0)
+                parts.Add(string.Format(culture, Strings.Status_LastUseTimeLimit, result.LastUsedNotChecked));
             return string.Join(" ", parts);
         }
 

@@ -101,10 +101,12 @@ namespace BCU.AvaloniaUI.ViewModels
         ///     The tooltip and the accessible name of the cell: the date, the source that gave it, and the warning that it is an estimate. With
         ///     no date it says that no source has one.
         /// </summary>
-        public string LastUsedTip => Info.LastUsedEstimate.HasValue && Info.LastUsedSource != LastUsedSourceKind.None
-            ? string.Format(CultureInfo.CurrentCulture, Strings.LastUsed_Tooltip,
-                Info.LastUsedEstimate.Value.ToLocalTime().ToString("f", CultureInfo.CurrentCulture), LastUsedSourceText(Info.LastUsedSource))
-            : Strings.LastUsed_Unknown;
+        public string LastUsedTip => Info.LastUsedSource == LastUsedSourceKind.NotChecked
+            ? Strings.LastUsed_NotChecked
+            : Info.LastUsedEstimate.HasValue && Info.LastUsedSource != LastUsedSourceKind.None
+                ? string.Format(CultureInfo.CurrentCulture, Strings.LastUsed_Tooltip,
+                    Info.LastUsedEstimate.Value.ToLocalTime().ToString("f", CultureInfo.CurrentCulture), LastUsedSourceText(Info.LastUsedSource))
+                : Strings.LastUsed_Unknown;
 
         /// <summary>The name of a source in the language of the window, for the tooltip.</summary>
         public static string LastUsedSourceText(LastUsedSourceKind source)
@@ -114,7 +116,6 @@ namespace BCU.AvaloniaUI.ViewModels
                 LastUsedSourceKind.UserAssistPath => Strings.LastUsed_SourceUserAssistPath,
                 LastUsedSourceKind.UserAssistName => Strings.LastUsed_SourceUserAssistName,
                 LastUsedSourceKind.Prefetch => Strings.LastUsed_SourcePrefetch,
-                LastUsedSourceKind.AccessTime => Strings.LastUsed_SourceAccessTime,
                 _ => string.Empty
             };
         }
