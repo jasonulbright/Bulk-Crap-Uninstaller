@@ -168,6 +168,8 @@ public static class Win
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
     // HWND_TOPMOST, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW
+    [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, uint data, IntPtr extra);
+    public static void Click(int x, int y) { SetCursorPos(x, y); mouse_event(2, 0, 0, 0, IntPtr.Zero); mouse_event(4, 0, 0, 0, IntPtr.Zero); }
     public static void SetTopmost(IntPtr h) { SetWindowPos(h, (IntPtr)(-1), 0, 0, 0, 0, 0x43); }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, string l, uint flags, uint timeout, out IntPtr res);
@@ -349,42 +351,71 @@ function Set-HighContrast($State) {
 }
 
 # ---------------------------------------------------------------- cover
-# Another window can cover the application (the ARM64 runner shows a first-run screen). Returns a text that names
-# the covering window, or '' when the application is on top at the middle of its window.
-function Get-Cover($Proc) {
-    $win = Get-AppWindow $Proc.Id
-    if ($null -eq $win) { return 'no window' }
-    $r = $win.Current.BoundingRectangle
-    $h = $AE::FromPoint((New-Object System.Windows.Point(($r.X + $r.Width / 2), ($r.Y + $r.Height / 2))))
-    if ($null -eq $h -or $h.Current.ProcessId -eq $Proc.Id) { return '' }
-    $pn = try { (Get-Process -Id $h.Current.ProcessId).ProcessName } catch { '?' }
-    return "process '$pn' class '$($h.Current.ClassName)' name '$($h.Current.Name)'"
+# Another window can cover the application (the ARM64 runner shows a first-run screen). The top-level windows of the
+# desktop come in Z order, top first. The cover is the first window of another process that fills the screen.
+function Get-CoverElement($Proc) {
+    $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    foreach ($w in $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
+        try {
+            $c = $w.Current
+            if ($c.IsOffscreen) { continue }
+            $r = $c.BoundingRectangle
+            if ($r.IsEmpty -or ($r.Width * $r.Height) -lt (0.9 * $screen.Width * $screen.Height)) { continue }
+            if ($c.ProcessId -eq $Proc.Id) { return $null }
+            if ($c.ClassName -in 'Progman', 'WorkerW', 'Shell_TrayWnd') { continue }
+            return $w
+        } catch { }
+    }
+    return $null
+}
+
+function Format-Element($e) {
+    if ($null -eq $e) { return '' }
+    $c = $e.Current
+    $pn = try { (Get-Process -Id $c.ProcessId).ProcessName } catch { '?' }
+    return "process '$pn' class '$($c.ClassName)' name '$($c.Name)'"
+}
+
+function Write-TopLevelWindows {
+    $n = 0
+    foreach ($w in $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
+        try { Write-Host ('  top-level #{0}: {1} rect {2} offscreen {3}' -f $n, (Format-Element $w), $w.Current.BoundingRectangle, $w.Current.IsOffscreen) } catch { }
+        if (++$n -ge 12) { break }
+    }
 }
 
 function Resolve-Cover($Proc) {
     $win = Get-AppWindow $Proc.Id
     [Win]::SetTopmost([IntPtr]$win.Current.NativeWindowHandle)
     Start-Sleep -Seconds 1
-    $cover = Get-Cover $Proc
+    $cover = Get-CoverElement $Proc
+    if ($cover) { Write-Host 'Top-level windows:'; Write-TopLevelWindows }
     $steps = 0
-    while ($cover -ne '' -and $steps -lt 8) {
+    while ($cover -and $steps -lt 10) {
         $steps++
-        Write-Host "Application is covered by $cover; attempt $steps to move on"
+        Write-Host "Application is covered by $(Format-Element $cover); attempt $steps to move on"
         # a first-run screen: press the forward button of the covering window
         $pressed = $false
-        foreach ($b in $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))) {
-            try {
-                if ($b.Current.ProcessId -ne $Proc.Id -and $b.Current.Name -match '^(Accept|Next|Continue|Skip|Not now|Yes|OK)$' -and -not $b.Current.IsOffscreen) {
-                    Write-Host "Press '$($b.Current.Name)'"
-                    $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $pressed = $true; break
+        $nameCond = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'Next')
+        foreach ($label in 'Accept', 'Next', 'Continue', 'Skip', 'Not now') {
+            $nameCond = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, $label)
+            $b = $cover.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $nameCond)
+            if ($b) {
+                Write-Host "Press '$label' ($($b.Current.ControlType.ProgrammaticName))"
+                try { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $pressed = $true }
+                catch {
+                    $r = $b.Current.BoundingRectangle
+                    [Win]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)); $pressed = $true
                 }
-            } catch { }
+                break
+            }
         }
-        Start-Sleep -Seconds 5
+        if (-not $pressed) { Write-Host 'No forward button found in the covering window' }
+        Start-Sleep -Seconds 6
         [Win]::SetTopmost([IntPtr]$win.Current.NativeWindowHandle)
-        $cover = Get-Cover $Proc
+        $cover = Get-CoverElement $Proc
     }
-    return $cover
+    return (Format-Element $cover)
 }
 
 # ---------------------------------------------------------------- measurement
