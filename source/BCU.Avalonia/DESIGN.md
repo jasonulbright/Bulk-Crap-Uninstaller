@@ -393,7 +393,36 @@ Real window checks (2026-12-27). The workflow `.github/workflows/real-window-che
 - The lowest text value is the same in each state: it is the white letter on the violet tile (`3`, #8A5CC2). The tile colors are the same in each theme (see section 4) and the value is the stock 4.78:1. Each other text is higher. In each contrast theme the most common color of the window and of a list row is `COLOR_WINDOW` (difference 0), the most common color of the selected row is `COLOR_HIGHLIGHT` (difference 2 or less), a disabled command is `COLOR_GRAYTEXT`, and the glyph color of each text (the most contrasting pixel of the text, tolerance 24 of 255 per channel) is `COLOR_WINDOWTEXT`, `COLOR_BTNTEXT`, `COLOR_GRAYTEXT` or `COLOR_HOTLIGHT`, and on a `COLOR_HIGHLIGHT` ground it is `COLOR_HIGHLIGHTTEXT`. The one-letter text on an app tile is exempt (a design token) and is measured for contrast only. 82 texts per state were measured (the texts that UI Automation finds at the middle of their rectangle).
 - The UI Automation tree is intact: 64 of 64 buttons, check boxes, rows, boxes and fields have a name in each state, and the names and types are the same in all seven states.
 - No defect of the window was found, so no code changed.
-- Not testable or not measured: (1) The `windows-11-arm` runner (Windows 10.0.26200) shows the first-run screen "Choose privacy settings" (window class `Shell_OOBEProxy`, drawn above every window, with no UI Automation children that a script can press) over the desktop, so the application is covered. The script reports the ARM64 leg as not testable and saves the screen as `covered-screen.png`; the ARM64 build itself runs the headless tests in the job `test-arm64` of `avalonia.yml` (1033 passed, 11 skipped, 0 failed on 2026-12-27). (2) A link in a contrast theme (`COLOR_HOTLIGHT`): the main window shows no link, so no pixel was measured; the mapping is in the map of `Fluent2HighContrast` and in its test. (3) The stock outline of a button in light and dark (1.43:1 and 1.50:1) is recorded, not asserted, as in the section above. (4) Mica and Narrator. The display scale other than 100% is measured in the next part.
+- Not testable or not measured: (1) The `windows-11-arm` runner (Windows 10.0.26200) shows the first-run screen "Choose privacy settings" (window class `Shell_OOBEProxy`, drawn above every window, with no UI Automation children that a script can press) over the desktop, so the application is covered. The script reports the ARM64 leg as not testable and saves the screen as `covered-screen.png`; the ARM64 build itself runs the headless tests in the job `test-arm64` of `avalonia.yml` (1033 passed, 11 skipped, 0 failed on 2026-12-27). (2) A link in a contrast theme (`COLOR_HOTLIGHT`): the main window shows no link, so no pixel was measured; the mapping is in the map of `Fluent2HighContrast` and in its test. (3) The stock outline of a button in light and dark (1.43:1 and 1.50:1) is recorded, not asserted, as in the section above. (4) Mica as a blur of the wallpaper: see "Mica (2026-12-27)" below; Narrator is not tested. The display scale other than 100% is measured in the next part.
+
+### Mica (2026-12-27)
+
+Question: does the window get the Mica backdrop, and does it show the solid color where the design says so (a contrast theme, transparency effects off)? The script `tools/ci/real-window-check.ps1` measures this in every state of the run. Run (script commit of this section, x64 and arm64 green): https://github.com/jasonulbright/Bulk-Crap-Uninstaller/actions/runs/52131592968.
+
+Method. Mica draws the blurred desktop wallpaper under the window, so the script sets the wallpaper (`SPI_SETDESKWALLPAPER`, a bitmap that it makes in the runner temp folder, restored at the end) to a pure red (#DC1414) and then a pure blue (#143CDC), puts the window in front (Mica draws its fallback color in a window that is not the active window) and reads the most common color of 30 points of the empty band at the edge of the client area (the 8 px padding left of, right of and below the regions; the share of the most common color was 1.0 everywhere). The same color on both wallpapers, equal to the expected solid color within 2 levels, is a solid background. A color that follows the wallpaper is Mica. The script also reads `DwmGetWindowAttribute` 38 (`DWMWA_SYSTEMBACKDROP_TYPE`) and 1029, puts a full-screen red form of its own behind the window (Mica samples the wallpaper, not windows), and sets `EnableTransparency` to 0 under `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` with the broadcast of `ImmersiveColorSet`, in the throwaway runner only, behind the same guard as every other change.
+
+The runner. x64: Windows Server 2025 Datacenter (installation type Server), build 26100.34034, video Microsoft Hyper-V Video 1024 x 768, one `dwm.exe`, composition enabled, `EnableTransparency` 1. ARM64: Windows 10.0.26200 Enterprise (client), the same Hyper-V video.
+
+Measured on x64 (band colors; red wallpaper / blue wallpaper):
+
+| State | Expected solid | Measured | Result |
+|---|---|---|---|
+| Light | #F3F3F3 | #F2F2F2 / #F2F2F2 | The same on both wallpapers: no wallpaper blur |
+| Dark | #202020 | #202020 / #202020 | The same on both wallpapers: no wallpaper blur |
+| High Contrast Black, White, #1, #2 | COLOR_WINDOW | #202020, #FFFAEF, #2D3236, #000000 (equal to COLOR_WINDOW) | Solid, as the design says. Pass |
+| Light after the contrast theme | | #F2F2F2 / #F2F2F2 | Same as Light (the window leaves the solid contrast color again) |
+| Light, transparency effects off, live and after a fresh start | #F3F3F3 | #F2F2F2 / #F2F2F2 | Solid, within 1 level. Pass |
+| Dark, transparency effects off, live and after a fresh start | #202020 | #202020 / #202020 | Solid. Pass |
+| Light, switch "Mica background" off | #F3F3F3 | #F3F3F3 / #F3F3F3 | Exact solid. Pass |
+| Dark, switch "Mica background" off | #202020 | #202020 / #202020 | Exact solid. Pass |
+
+Findings.
+
+1. Mica as a blur of the wallpaper is not testable on the hosted runners. On x64 the band does not follow the wallpaper in Light or Dark, and the red form behind the window changes nothing (#F2F2F2 with and without it, which cannot tell the two apart for a solid color). The runner is a Server SKU with the Hyper-V video adapter and no GPU. On ARM64 the first-run screen `Shell_OOBEProxy` covers the application (the same reason as the pixel checks of the scale part), so only the runner facts and the DWM attribute are read.
+2. The color of the window with the switch on and the switch off differs in Light: #F2F2F2 (switch on) and #F3F3F3 (switch off, the exact `SolidBackgroundFillColorBase`). So with the switch on the window takes the Mica path (the class `mica`, a transparent background) and the system supplies a flat color that is 1 level from the solid color. In Dark the two are equal (#202020), so Dark alone does not show the path. The pixels do not prove that Avalonia reports `WindowTransparencyLevel.Mica`; they prove that the transparent background is composited by the system.
+3. DWM attribute 38 is 0 (automatic) in every state, and 1029 returns an error. That is not a defect: Avalonia 11.3.24 draws Mica through the WinUI composition surface (`ICompositionEffectsSurface.SetBlur(MicaLight or MicaDark)`), not through the DWM attribute. The attribute is recorded and not asserted.
+4. The design promises the solid color in a contrast theme and with transparency effects off. Both hold on the runner: in the four contrast themes the band is exactly COLOR_WINDOW on both wallpapers; with transparency effects off the band is the solid color within 1 level, for the running window and for a fresh start. The check fails the job for a band that is not the solid color in these states. No defect was found, so the application is unchanged.
+5. Not verified: the Mica material itself (the tint of a real wallpaper, the change when the window is not active) needs a PC with a GPU and a client Windows 11. The transparency effects setting was changed in the runner only. A test that follows the Windows setting while the window runs on a real PC is not done: the runner gave the solid color before and after, so it cannot show a change.
 
 ### Real display scales (2026-12-27)
 
@@ -441,7 +470,7 @@ Not verified by these tests:
 - What Narrator says (the tests read the UI Automation names and states, not the speech).
 - A physical monitor. The hosted runner has a virtual display: the scale was set with `DisplayConfigSetDeviceInfo` and the application was started fresh at each scale. Not tested: a change of the scale while the window runs (`WM_DPICHANGED`), a window that moves between two monitors with different scales, the scales 175% and above 200%, the font hinting of a real panel, the scaling of the icon of an application, and the minimum window size at 200% (the largest screen that offers 200% is 1600 x 1200, the window needs 2106 x 1191 px).
 - A real Windows contrast theme on a real PC: the headless tests use the palettes Aquatic and Desert that `Fluent2HighContrast` builds. The real colors that Windows gives are checked on a hosted runner (see "Real window checks" above), not on a real display of a person.
-- Mica, and the open lists, menus and tooltips at a scale other than 1.0: they are separate windows, and the headless popup stays at the scale of 1.0.
+- The open lists, menus and tooltips at a scale other than 1.0: they are separate windows, and the headless popup stays at the scale of 1.0.
 - The thumb of a scroll bar as a pointer target (a scroll bar is not counted in the 24 x 24 check).
 
 ## 10. Density (Q-5, built 2026-12-26)
@@ -486,7 +515,7 @@ Checks (headless tests in `DensityHeadlessTests.cs`, `SettingsTests.cs`):
 
 Tests that locked values that this change moved: `Corner_radius_is_4_for_a_control_and_8_for_an_overlay` (the count of the radius keys is 10, with the four focus outline radii), `Sizes_and_spacing_are_multiples_of_4` (the line height of the row name is exempt like the other line heights) and `Focus_outlines_have_the_radius_of_the_control_plus_3_and_plus_1` (the outline takes its radius from a key; the Standard values are still 7, 5, 19 and 17). The values of the Standard level did not change.
 
-Not verified: what Narrator says for the slider (a test reads the UI Automation values, not the speech), and the real Windows 11 window with Mica at each level (the captures are offscreen).
+Not verified: what Narrator says for the slider (a test reads the UI Automation values, not the speech), and the real Windows 11 window with Mica at each level (the captures are offscreen; the real runner does not draw Mica, see "Mica (2026-12-27)").
 
 ## 11. Test counts
 
