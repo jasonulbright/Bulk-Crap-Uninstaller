@@ -242,7 +242,7 @@ The tests of `EngineUninstallService` use entries that the tests make, with unin
 
 No test stops a program. The tests of `ProcessStopper` pass their own stop action, which only records the call, and use the test process itself as the listed program. No test starts a program with administrator rights, the file manager or Registry Editor: the tests check the start data and replace the start through `EngineSeams` and `ToolSeams`. The export tests write only below `%TEMP%\bcu-fixtures\avalonia4` and remove the folder afterwards.
 
-The workflow `.github/workflows/avalonia.yml` builds both projects for x64 and runs the tests on each push to `feature/avalonia-ui` and on each pull request to it. It also publishes the application for x64 and ARM64 to a folder of the runner and fails when a helper file is missing from either folder. It uploads nothing: this is not a release.
+The workflow `.github/workflows/avalonia.yml` builds both projects for x64 and runs the tests on each push to `feature/avalonia-ui` and on each pull request to it. It also publishes the application for x64 and ARM64 to a folder of the runner and fails when a helper file is missing from either folder. It uploads nothing: this is not a release. The job `test-arm64` runs on a hosted Windows ARM64 runner (`windows-11-arm`, free for public repositories): it builds and runs the same tests with `-p:Platform=ARM64` (the headless platform and the Skia assets work on ARM64, no x64 only dependency), publishes for `win-arm64`, checks that the helper programs are ARM64 files, and runs `BCU-console help`, `--version` and the read only `list`.
 
 ## Publish
 

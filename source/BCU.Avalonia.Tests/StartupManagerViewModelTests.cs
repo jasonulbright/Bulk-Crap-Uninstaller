@@ -69,12 +69,15 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public async Task The_list_is_empty_while_it_loads_and_says_so()
         {
-            var system = new FakeStartupSystem();
+            // The read waits for the test. Without the gate the read of the fake can end on another thread between two
+            // assertions (the test has no synchronization context), as it did on the ARM64 runner.
+            var system = new GatedSystem(new FakeStartupSystem()) { HoldLoad = true };
             var vm = new StartupManagerViewModel(system);
             var load = vm.LoadAsync();
             Assert.IsTrue(vm.IsLoading);
             Assert.AreEqual(Strings.Startup_Loading, vm.EmptyText);
             Assert.IsFalse(vm.ReloadCommand.CanExecute(null));
+            system.LoadRelease.Set();
             await load;
             Assert.IsFalse(vm.IsLoading);
             Assert.AreEqual(string.Empty, vm.EmptyText);
@@ -391,7 +394,16 @@ namespace BCU.AvaloniaUI.Tests
             public System.Threading.ManualResetEventSlim Release { get; } = new(false);
             public int ActionThread { get; private set; }
             public int Reloads => _inner.Loads;
-            public IReadOnlyList<StartupItem> Load() => _inner.Load();
+
+            /// <summary>True: Load waits for LoadRelease (at most 10 seconds).</summary>
+            public bool HoldLoad { get; init; }
+            public System.Threading.ManualResetEventSlim LoadRelease { get; } = new(false);
+
+            public IReadOnlyList<StartupItem> Load()
+            {
+                if (HoldLoad) LoadRelease.Wait(TimeSpan.FromSeconds(10));
+                return _inner.Load();
+            }
 
             private string? Gate(Func<string?> call)
             {
