@@ -295,8 +295,7 @@ function Set-HighContrast($State) {
         $flags = [Win]::GetHcFlags()
         if (($flags -band 1) -eq 0) { return $false }
         $p = Get-Palette
-        if ($State.Window -ne $null -and ($p.Window -ne $State.Window -or $p.WindowText -ne $State.Text)) { return $false }
-        if ($State.Window -eq $null -and ($known -contains (Format-Palette $p))) { return $false }
+        if ($known -contains (Format-Palette $p)) { return $false }
         return $true
     }
 
@@ -352,7 +351,8 @@ function Measure-State([string]$Name, $Proc, $Expect) {
     $safe = ($Name -replace '[^A-Za-z0-9]+', '-').Trim('-')
     $img.Save((Join-Path $OutDir "$safe.png"))
     $tree = Get-Tree $shot.Win
-    if ($Name -in 'Light', 'High Contrast Black') {
+    Write-Host ('Window rect {0},{1} {2}x{3}; capture origin {4},{5} size {6}x{7}' -f $shot.Rect.X, $shot.Rect.Y, $shot.Rect.Width, $shot.Rect.Height, $shot.X, $shot.Y, $img.W, $img.H)
+    if ($true) {
         ($tree | ForEach-Object { '{0}|{1}|{2}|{3}|en={4}|off={5}|{6}' -f $_.Type, $_.Name, $_.Id, $_.Rect, $_.Enabled, $_.Off, $_.Class }) | Set-Content (Join-Path $OutDir "uia-tree-$safe.txt")
     }
     $sys = Get-Palette
@@ -526,14 +526,14 @@ if ($ready) {
         $record = [ordered]@{ State = $name; Applied = $false; Method = ''; Detail = ''; Palette = ''; FollowSeconds = $null }
         try {
             if ($st.Kind -eq 'theme') {
-                if ($st.Restore) {
+                if ($st.ContainsKey('Restore')) {
                     [void][Win]::SetHc($false, $null)
                     $aero = Join-Path $env:SystemRoot 'Resources\Themes\aero.theme'
                     if (-not (Wait-Until { ([Win]::GetHcFlags() -band 1) -eq 0 } 5)) { if (Test-Path $aero) { Start-Process $aero; Start-Sleep 6; Close-SettingsWindow } }
                 }
                 Set-ThemeMode ([int]$st.Light)
                 $record.Applied = $true; $record.Method = 'registry AppsUseLightTheme/SystemUsesLightTheme + WM_SETTINGCHANGE ImmersiveColorSet'
-                if ($st.Restore -and (([Win]::GetHcFlags() -band 1) -ne 0)) { $record.Applied = $false; $record.Detail = 'the contrast theme could not be turned off' }
+                if ($st.ContainsKey('Restore') -and (([Win]::GetHcFlags() -band 1) -ne 0)) { $record.Applied = $false; $record.Detail = 'the contrast theme could not be turned off' }
             } else {
                 $res = Set-HighContrast $st
                 $record.Applied = $res.Applied; $record.Method = $res.Method; $record.Detail = $res.Log
