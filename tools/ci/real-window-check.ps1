@@ -1783,6 +1783,20 @@ function Measure-MicaWindowsBehind($Proc, [bool]$Light) {
     Add-Check 'Light' 'Mica: windows behind the window do not change the band' "form red: $(Hex $withForm.Mode), without the form (wallpaper blue): $(Hex $without)" 'equal within 2' $(if ($same) { 'pass' } else { 'fail' }) "a red full-screen form of this script was behind the application; the wallpaper was blue. Mica samples the wallpaper only. If the background is solid this check cannot tell the two apart"
 }
 
+# The switch "Mica background" of the settings of the window. Off gives the solid window color by the application's own request
+# (TransparencyLevelHint None, no class mica, the brush SolidBackgroundFillColorBase). Returns the state that was read back.
+function Set-MicaSwitch($Proc, [bool]$On) {
+    $win = Get-AppWindow $Proc.Id
+    $cond = New-Object System.Windows.Automation.PropertyCondition($AE::AutomationIdProperty, 'MicaSwitch')
+    $e = $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    if ($null -eq $e) { return 'MicaSwitch not found' }
+    $tp = $e.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    $want = if ($On) { [System.Windows.Automation.ToggleState]::On } else { [System.Windows.Automation.ToggleState]::Off }
+    if ($tp.Current.ToggleState -ne $want) { $tp.Toggle() }
+    Start-Sleep -Seconds 3
+    return "ToggleState $($tp.Current.ToggleState)"
+}
+
 # Transparency effects off (HKCU ...\Themes\Personalize EnableTransparency = 0 and the broadcast of ImmersiveColorSet), in light and in dark:
 # first while the window runs, then a fresh start of the application with the setting already off, then the setting back on
 function Invoke-MicaTransparencyOff {
@@ -1791,6 +1805,15 @@ function Invoke-MicaTransparencyOff {
         Write-Host "::group::Mica, transparency effects off, $n"
         try {
             Set-ThemeMode ([int]$light)
+            Start-Sleep -Seconds 3
+            # The application's own switch: off must give the exact solid color, on gives what the state Light or Dark gave. A difference
+            # between the two colors shows that the window takes the Mica path (class mica, transparent brush) when the switch is on.
+            $sw = Set-MicaSwitch $script:proc $false
+            Write-Host "Mica switch off: $sw"
+            Measure-Mica "$n, Mica switch off" $script:proc 'off' $light
+            $sw = Set-MicaSwitch $script:proc $true
+            Write-Host "Mica switch on: $sw"
+            Measure-Mica "$n, Mica switch on again" $script:proc 'normal' $light '' $n
             Set-Transparency 0
             Start-Sleep -Seconds 4
             Measure-Mica "$n, transparency off (live)" $script:proc 'off' $light
