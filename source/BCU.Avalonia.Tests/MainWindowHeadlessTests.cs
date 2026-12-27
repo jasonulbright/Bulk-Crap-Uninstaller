@@ -49,13 +49,14 @@ namespace BCU.AvaloniaUI.Tests
         [ClassCleanup]
         public static void StopSession()
         {
-            _session?.Dispose();
+            // A dispose that cannot finish fails the class cleanup with a report; it does not hold the test host
+            _session?.DisposeWithin(TimeSpan.FromSeconds(30));
             _session = null;
         }
 
         private static Task Run(Action<MainWindow, MainWindowViewModel> test)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var viewModel = new MainWindowViewModel(new FakeApplicationSource());
                 viewModel.ReloadAsync().GetAwaiter().GetResult();
@@ -194,7 +195,7 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public Task Closing_the_window_during_a_scan_cancels_the_scan()
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var source = new PendingSource();
                 var viewModel = new MainWindowViewModel(source);
@@ -212,7 +213,7 @@ namespace BCU.AvaloniaUI.Tests
 
         private static Task RunWithService(FakeUninstallService service, Action<MainWindow, MainWindowViewModel> test)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var viewModel = new MainWindowViewModel(new FakeApplicationSource(), service);
                 viewModel.ReloadAsync().GetAwaiter().GetResult();
@@ -492,7 +493,7 @@ namespace BCU.AvaloniaUI.Tests
 
         private static Task RunWith(Func<MainWindowViewModel> create, Action<MainWindow, MainWindowViewModel> test)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var viewModel = create();
                 viewModel.ReloadAsync().GetAwaiter().GetResult();

@@ -64,7 +64,7 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public Task F5_keeps_the_focus_in_the_list_when_the_application_is_gone()
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var source = new ChangingSource();
                 var viewModel = new MainWindowViewModel(source, new BCU.AvaloniaUI.Services.FakeUninstallService());
@@ -97,7 +97,7 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public Task A_place_that_the_user_chooses_while_the_reload_runs_keeps_the_focus()
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var source = new ChangingSource();
                 var viewModel = new MainWindowViewModel(source, new BCU.AvaloniaUI.Services.FakeUninstallService());

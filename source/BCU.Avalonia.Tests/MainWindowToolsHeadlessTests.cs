@@ -25,7 +25,7 @@ namespace BCU.AvaloniaUI.Tests
         private static Task RunWithTools(FakeUninstallService? service, FakeApplicationTools tools,
             Action<MainWindow, MainWindowViewModel> test)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var viewModel = new MainWindowViewModel(new FakeApplicationSource(), service, null, tools);
                 viewModel.ReloadAsync().GetAwaiter().GetResult();

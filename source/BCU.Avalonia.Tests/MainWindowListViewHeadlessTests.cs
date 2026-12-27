@@ -41,7 +41,7 @@ namespace BCU.AvaloniaUI.Tests
         private static Task RunList(double width, double height, Action<MainWindow, MainWindowViewModel, ListRig> test,
             AppSettings? settings = null)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var rig = new ListRig();
                 if (settings != null) rig.Settings.Save(settings);

@@ -93,7 +93,7 @@ namespace BCU.AvaloniaUI.Tests
         private static Task RunScaleCase(string theme, double scale, (string Name, int Step) density, double width, double height, string screen,
             bool pixels, string? folder, ScaleReport report)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var where = CaseName(theme, scale, density.Name, width, height, screen);
                 var state = ScreenState(screen);

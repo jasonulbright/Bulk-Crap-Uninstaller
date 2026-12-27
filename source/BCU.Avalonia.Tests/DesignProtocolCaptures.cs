@@ -390,7 +390,7 @@ namespace BCU.AvaloniaUI.Tests
 
         private static Task CaptureMain(string folder, string theme, double width, double height, double scale, MainState state)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 var service = new FakeUninstallService();
                 var source = state.Loading
@@ -687,7 +687,7 @@ namespace BCU.AvaloniaUI.Tests
 
         private static Task CaptureSheet(string folder, string theme, double scale)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 ApplyCaptureTheme(theme);
                 var cells = new List<SheetCell>();
@@ -713,7 +713,7 @@ namespace BCU.AvaloniaUI.Tests
         /// <summary>The focus outline of each control type, and the open list, menu and tooltip.</summary>
         private static Task CaptureSheetOverlays(string folder, string theme)
         {
-            return _session!.Dispatch(() =>
+            return _session!.DispatchSafe(() =>
             {
                 ApplyCaptureTheme(theme);
                 try
