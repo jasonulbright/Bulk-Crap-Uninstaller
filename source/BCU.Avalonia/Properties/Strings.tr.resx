@@ -2110,7 +2110,7 @@
     <value>Görevin durumu okunamıyor.</value>
   </data>
   <data name="Startup_NotDeleted" xml:space="preserve">
-    <value>Silindikten sonra girdi hâlâ duruyor.</value>
+    <value>Silindikten sonra öğe hâlâ duruyor.</value>
   </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Erişim engellendi. Bu öğeyi değiştirmek için programı yönetici olarak çalıştırın.</value>

@@ -285,6 +285,8 @@ No native speaker was available, so each satellite `Strings.<language>.resx` got
 | Total | 12930 | 11936 | 863 | 42 | 89 | |
 
 Counts of ok and minor depend on how strictly a reader judges synonyms; the numbers of wrong and awkward keys are the useful ones. French needed no fix. A language with 0 wrong keys is not proven correct: the audit found no meaning error that a back-translation can show. Terms that a back-translation cannot settle are in the last column. In Dutch, Swedish, Slovene, Ukrainian and Russian one verb covers Delete, Remove and Uninstall, so the distinction of the glossary cannot be kept there. The list of the 40 most important texts of each language is in [avalonia-native-review.md](avalonia-native-review.md), a ten-minute check for a volunteer.
+Second audit (2026-12-27): the same method covered the 61 keys that were added after the first audit (density, startup manager, icon size, link columns, switch words) in all 23 languages. Result: 1403 texts, 1349 ok, 54 awkward, 0 wrong, 0 broken; the 54 awkward texts are fixed. The list of keys, the counts per language and the checklist for native readers are in the last section of `doc/design/avalonia-native-review.md`. No native speaker has read these texts.
+
 
 ## Help menu
 

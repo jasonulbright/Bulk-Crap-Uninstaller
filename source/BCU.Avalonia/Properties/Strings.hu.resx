@@ -2005,10 +2005,10 @@
     <value>Ki</value>
   </data>
   <data name="Command_StartupManager" xml:space="preserve">
-    <value>Indítópult-kezelő</value>
+    <value>Indításkezelő</value>
   </data>
   <data name="Startup_Title" xml:space="preserve">
-    <value>Indítópult-kezelő</value>
+    <value>Indításkezelő</value>
   </data>
   <data name="Startup_Lead" xml:space="preserve">
     <value>Programok, ütemezett feladatok, böngészőbővítmények és szolgáltatások, amelyek maguktól indulnak. A letiltott bejegyzés a számítógépen marad, de nem indul el.</value>

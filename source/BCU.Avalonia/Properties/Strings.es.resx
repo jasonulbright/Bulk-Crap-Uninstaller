@@ -2053,7 +2053,7 @@
     <value>Habilitar</value>
   </data>
   <data name="Startup_Delete" xml:space="preserve">
-    <value>Eliminar</value>
+    <value>Borrar</value>
   </data>
   <data name="Startup_OpenLocation" xml:space="preserve">
     <value>Abrir ubicación</value>
@@ -2083,13 +2083,13 @@
     <value>{0} habilitada.</value>
   </data>
   <data name="Startup_StatusDeleted" xml:space="preserve">
-    <value>{0} eliminada.</value>
+    <value>{0} borrada.</value>
   </data>
   <data name="Startup_ChangeFailed" xml:space="preserve">
     <value>{0} no se cambió: {1}</value>
   </data>
   <data name="Startup_DeleteFailed" xml:space="preserve">
-    <value>{0} no se eliminó: {1}</value>
+    <value>{0} no se borró: {1}</value>
   </data>
   <data name="Startup_OpenFailed" xml:space="preserve">
     <value>No se pudo mostrar {0}: {1}</value>
@@ -2098,7 +2098,7 @@
     <value>La entrada no está en la última lista leída. Vuelva a cargar la lista.</value>
   </data>
   <data name="Startup_ServiceReadOnly" xml:space="preserve">
-    <value>Un servicio solo aparece en la lista. Esta ventana no lo cambia ni lo elimina.</value>
+    <value>Un servicio solo aparece en la lista. Esta ventana no lo cambia ni lo borra.</value>
   </data>
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>La entrada mantuvo su estado.</value>
@@ -2110,7 +2110,7 @@
     <value>No se puede leer el estado de la tarea.</value>
   </data>
   <data name="Startup_NotDeleted" xml:space="preserve">
-    <value>La entrada sigue existiendo después de eliminarla.</value>
+    <value>La entrada sigue existiendo después de borrarla.</value>
   </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Acceso denegado. Ejecute el programa como administrador para cambiar esta entrada.</value>
@@ -2119,7 +2119,7 @@
     <value>Esta entrada no tiene ubicación que mostrar.</value>
   </data>
   <data name="Startup_ConfirmTitle" xml:space="preserve">
-    <value>¿Eliminar esta entrada de inicio?</value>
+    <value>¿Borrar esta entrada de inicio?</value>
   </data>
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} se quitará del equipo. Ubicación: {1}. No se puede deshacer. Para conservar la entrada, deshabilítela en su lugar.</value>

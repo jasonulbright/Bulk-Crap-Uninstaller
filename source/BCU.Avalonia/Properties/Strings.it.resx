@@ -2107,10 +2107,10 @@
     <value>Sconosciuto</value>
   </data>
   <data name="Startup_StateNotReadable" xml:space="preserve">
-    <value>Impossibile leggere lo stato dell’attività.</value>
+    <value>Impossibile leggere lo stato dell'attività.</value>
   </data>
   <data name="Startup_NotDeleted" xml:space="preserve">
-    <value>La voce esiste ancora dopo l’eliminazione.</value>
+    <value>La voce esiste ancora dopo l'eliminazione.</value>
   </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Accesso negato. Esegui il programma come amministratore per modificare questa voce.</value>
