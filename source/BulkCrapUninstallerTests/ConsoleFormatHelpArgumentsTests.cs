@@ -56,9 +56,9 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void Parse_FormatWithUnknownValue_NamesTheValue()
         {
-            var result = ArgumentParser.Parse(new[] { "list", "/F", "csv" });
+            var result = ArgumentParser.Parse(new[] { "list", "/F", "yaml" });
 
-            StringAssert.Contains(result.Error, "csv");
+            StringAssert.Contains(result.Error, "yaml");
         }
 
         [TestMethod]
