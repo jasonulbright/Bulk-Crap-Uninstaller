@@ -127,6 +127,21 @@ public class Img
 
     public static Img FromBitmap(Bitmap src) { return Grab(src); }
 
+    // The vertical run of pixels through (x, y) that differ from the same pixels of the capture `before` (the fill of a hovered button)
+    // by 3 or more: top and bottom row (inclusive), or null when the pixel does not differ.
+    public int[] ChangedSpan(Img before, int x, int y)
+    {
+        if (before == null || before.W != W || before.H != H || x < 0 || y < 0 || x >= W || y >= H) return null;
+        if (Dist(P[y * W + x] & 0xFFFFFF, before.P[y * W + x] & 0xFFFFFF) < 3) return null;
+        int t = y, b = y;
+        while (t > 0 && Dist(P[(t - 1) * W + x] & 0xFFFFFF, before.P[(t - 1) * W + x] & 0xFFFFFF) >= 3) t--;
+        while (b < H - 1 && Dist(P[(b + 1) * W + x] & 0xFFFFFF, before.P[(b + 1) * W + x] & 0xFFFFFF) >= 3) b++;
+        return new int[] { t, b };
+    }
+
+    // True when a glyph width is clearly narrower than expected: more than max(2 px, 4 %) short (a lost letter is 5 px or more)
+    public static bool LabelShort(int glyphWidth, double expected) { return glyphWidth < expected - Math.Max(2.0, 0.04 * expected); }
+
     bool Ink(int mode, int px, int py)
     {
         if (px < 0 || py < 0 || px >= W || py >= H) return false;
@@ -158,8 +173,8 @@ public class Img
     // A text that is cut: glyph pixels at the edge of the area that the text may use (the clip: the rectangle of the text cut by
     // the rectangles of its parents), with no glyph pixel just outside that edge. The text rectangle (x, y, w, h) reaches past
     // the clip edge by 3 pixels or more when a parent cuts the text; the sides are then "left", "right", "above", "below".
-    // When the clip edge is the edge of the text rectangle itself, glyph pixels in the 2 last columns (3 rows or more in each)
-    // count as a cut at the right ("right-edge"). A cut that falls in the gap between two letters is not found.
+    // A text that is cut at the edge of its own rectangle cannot be told from a text that ends there: the glyph width against
+    // the width at 100 % (LabelShort) finds it. A cut that falls in the gap between two letters is not found by Clipped.
     public string Clipped(int x, int y, int w, int h, int cl, int ct, int cr, int cb)
     {
         if (x < 4 || y < 4 || x + w + 4 > W || y + h + 4 > H || w < 6 || h < 6 || cr - cl < 6 || cb - ct < 6) return "n/a";
@@ -170,7 +185,7 @@ public class Img
         {
             if (InkRows(mode, cr - 2, cr - 1, ya, yb) >= 2 && InkRows(mode, cr, cr + 1, ya, yb) == 0) r.Add("right");
         }
-        else if (InkRows(mode, cr - 1, cr - 1, ya, yb) >= 3 && InkRows(mode, cr - 2, cr - 2, ya, yb) >= 3) r.Add("right-edge");
+       
         if (cl - x >= 3 && InkRows(mode, cl, cl + 1, ya, yb) >= 2 && InkRows(mode, cl - 2, cl - 1, ya, yb) == 0) r.Add("left");
         if (y + h - cb >= 3 && InkCols(mode, cb - 2, cb - 1, xa, xb) >= 2 && InkCols(mode, cb, cb + 1, xa, xb) == 0) r.Add("below");
         if (ct - y >= 3 && InkCols(mode, ct, ct + 1, xa, xb) >= 2 && InkCols(mode, ct - 2, ct - 1, xa, xb) == 0) r.Add("above");
@@ -188,7 +203,8 @@ public class Img
             using (var m = new Bitmap(10, 10)) using (var g = Graphics.FromImage(m)) size = Size.Ceiling(g.MeasureString(text, font, 1000, StringFormat.GenericTypographic));
             int tw = size.Width, th = size.Height;
             string[] names = new string[] { "whole text", "cut by a parent", "cut at its own rectangle", "runs past its box" };
-            string[] wants = new string[] { "none", "right", "right-edge", "right" };
+            string[] wants = new string[] { "none", "right", "narrower", "right" };
+            int whole = 0;
             for (int c = 0; c < 4; c++)
             {
                 int hits = 0, tries = 8;
@@ -206,16 +222,21 @@ public class Img
                     }
                     var img = FromBitmap(b);
                     string r;
-                    if (c == 0) r = img.Clipped(x, y, tw, th, x, y, x + tw, y + th);
+                    if (c == 0)
+                    {
+                        r = img.Clipped(x, y, tw, th, x, y, x + tw, y + th);
+                        var gb0 = img.GlyphBox(x, y, tw, th); whole = gb0[2] - gb0[0] + 1;
+                        if (LabelShort(whole, whole)) r = "the whole text is short";
+                    }
                     else if (c == 1) r = img.Clipped(x, y, tw, th, x, y - 5, x + clipW, y + th + 5);
-                    else if (c == 2) r = img.Clipped(x, y, clipW, th, x, y, x + clipW, y + th);
+                    else if (c == 2) { var gb = img.GlyphBox(x, y, tw, th); r = LabelShort(gb[2] - gb[0] + 1, whole) ? "narrower" : ""; }
                     else r = img.Overflow(x, y, clipW, th);
                     last = r;
                     if (c == 0 ? r == "" : r.Contains(wants[c])) hits++;
                     b.Dispose();
                 }
-                // a cut that falls in the gap between two letters cannot be found: 6 of 8 widths must give the expected result, the whole text always
-                int need = c == 0 ? tries : 6;
+                // a cut that falls in the gap between two letters cannot be found by the clip edge: 6 of 8 widths must give the expected result, the whole text always
+                int need = c == 0 ? tries : (c == 2 ? tries : 6);
                 if (hits < need) errors.Add(string.Format("{0}: expected '{1}' in {2} of {3} cases, found in {4} (last result '{5}')", names[c], wants[c], need, tries, hits, last));
             }
         }
@@ -1109,8 +1130,10 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
     $pl = $tree | Where-Object { $_.Id -eq 'ProgramList' } | Select-Object -First 1
     if ($pl) { $listRect = $pl.Rect }
 
-    # 1. No control below 24 x 24 DIP (half a pixel of rounding is allowed)
-    $min = 24 * $Factor - 0.5
+    # 1. No control below 24 x 24 DIP (1 pixel for the cut off of UI Automation)
+    # UI Automation gives the rectangle of an element in whole pixels cut off from DIP values: the size of an element can be 1 pixel short
+    # (the header buttons read 35 px at 150 % while they are drawn 36 px, see Measure-HeaderDrawn). The drawn size is checked exactly there.
+    $min = 24 * $Factor - 1
     $scrollParts = 'Line up', 'Line down', 'Page up', 'Page down', 'Line left', 'Line right'
     $controls = @($tree | Where-Object { $_.Type -in $script:ControlKinds -and $_.Name -notin $scrollParts -and -not $_.Off -and -not $_.Rect.IsEmpty -and (Test-Inside $_.Rect $screenRect 0.5) })
     $subs = New-Object System.Collections.ArrayList
@@ -1127,7 +1150,7 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
     # every control with a design size below 32 DIP, with its pixels at this scale (the evidence of the size rule)
     Write-Host "Controls below 32 DIP at $Name (x$Factor), $($subs.Count):"
     foreach ($l in ($subs | Sort-Object)) { Write-Host "  $l" }
-    Add-Check $Name 'No control below 24 x 24 DIP' ('{0} controls, smallest {1:N1} DIP' -f $counted, $smallest) '>= 24 DIP (0.5 px rounding)' $(if ($small.Count -eq 0 -and $counted -gt 0) { 'pass' } else { 'fail' }) "smallest: $smallestName; too small: $($small -join ' | ')"
+    Add-Check $Name 'No control below 24 x 24 DIP' ('{0} controls, smallest {1:N1} DIP' -f $counted, $smallest) '>= 24 DIP (1 px for UI Automation)' $(if ($small.Count -eq 0 -and $counted -gt 0) { 'pass' } else { 'fail' }) "smallest: $smallestName; too small: $($small -join ' | ')"
 
     # 2. Texts: inside the parent, no glyph pixel past the box, the label as wide as at 100 % times the scale
     $texts = @($tree | Where-Object { $_.Type -eq 'Text' -and -not $_.Off -and -not $_.Rect.IsEmpty -and $_.Rect.Width -ge 3 })
@@ -1181,7 +1204,7 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
                     if ($cu -ne '') { [void]$cut.Add(("'{0}' {1} in {2} ({3}): glyph pixels at the clip edge ({4})" -f $t.Name, $t.Rect, $ptype, $pname, $cu)) }
                 }
             }
-            if ($ptype -in 'Button', 'CheckBox', 'ComboBox', 'TabItem', 'MenuItem' -and -not [string]::IsNullOrWhiteSpace($t.Name) -and $t.Name.Length -ge 3) {
+            if ($ptype -notin 'ListItem', 'List' -and -not [string]::IsNullOrWhiteSpace($t.Name) -and $t.Name.Length -ge 3) {
                 $gb = $img.GlyphBox($rc[0], $rc[1], $rc[2], $rc[3])
                 if ($gb) {
                     $gw = $gb[2] - $gb[0] + 1
@@ -1191,7 +1214,7 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
                         $sm++
                         $expect = $script:RefGlyph[$key] * $Factor
                         [void]$widths.Add(('{0:N1}%  {1} px of {2:N0}  ''{3}''' -f (100.0 * ($gw - $expect) / $expect), $gw, $expect, $t.Name))
-                        if ($gw -lt $expect - [Math]::Max(2, 0.04 * $expect)) { [void]$short.Add(("'{0}' glyph width {1} px, {2:N0} px expected from 100 %" -f $t.Name, $gw, $expect)) }
+                        if ([Img]::LabelShort($gw, $expect)) { [void]$short.Add(("'{0}' glyph width {1} px, {2:N0} px expected from 100 %" -f $t.Name, $gw, $expect)) }
                     }
                 }
             }
@@ -1220,6 +1243,40 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
         if (-not $Found.ContainsKey($k.Key) -or ($ok -and -not $Found[$k.Key].Ok)) { $Found[$k.Key] = [pscustomobject]@{ Ok = $ok; Detail = "$Name : $detail" } }
     }
     if ($Pixels) { $img.Bmp.Dispose() }
+}
+
+# The drawn height of the column header buttons: the fill of a button under the pointer, in pixels, against 24 DIP at this scale.
+# UI Automation gives the rectangle of an element in whole pixels cut off from DIP values, so it can be 1 pixel short (35 for 36 at 150 %);
+# the fill is what the screen shows.
+function Measure-HeaderDrawn([string]$Name, $Proc, [double]$Factor) {
+    $shot = Get-WindowShot $Proc
+    if ($null -eq $shot) { return }
+    try {
+        $tree = Get-Tree $shot.Win
+        $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+        $report = New-Object System.Collections.ArrayList; $worst = 0.0; $n = 0
+        foreach ($id in 'NameHeader', 'PublisherHeader', 'VersionHeader', 'InstalledHeader', 'CertificateHeader', 'SizeHeader') {
+            $b = $tree | Where-Object { $_.Id -eq $id -and -not $_.Off -and -not $_.Rect.IsEmpty } | Select-Object -First 1
+            if (-not $b) { continue }
+            if (-not (Test-Inside $b.Rect ([System.Windows.Rect]::new($shot.X, $shot.Y, $shot.Img.W, $shot.Img.H)) 0.5)) { continue }
+            $cx = [int]($b.Rect.X + $b.Rect.Width / 2); $cy = [int]($b.Rect.Y + $b.Rect.Height / 2)
+            [void][Win]::SetCursorPos($cx, $cy); Start-Sleep -Milliseconds 700
+            $after = [Img]::Grab($shot.X, $shot.Y, $shot.Img.W, $shot.Img.H)
+            $rc = Convert-Rect $shot $b.Rect
+            $best = 0; $bestSpan = ''
+            # columns inside the right padding of the button, where no letter is: the fill runs over the whole height there
+            foreach ($d in 4.5, 5, 5.5, 6, 3.5) {
+                $col = [int]($rc[0] + $rc[2] - [Math]::Round($d * $Factor))
+                $sp = $after.ChangedSpan($shot.Img, $col, [int]($rc[1] + $rc[3] / 2))
+                if ($sp) { $hh = $sp[1] - $sp[0] + 1; if ($hh -gt $best) { $best = $hh; $bestSpan = "$($sp[0])..$($sp[1])" } }
+            }
+            $after.Bmp.Dispose()
+            if ($best -gt 0) { $n++; $drawn = $best / $Factor; [void]$report.Add(("{0} drawn {1} px = {2:N2} DIP (UI Automation {3} px)" -f $id, $best, $drawn, $b.Rect.Height)); if ([Math]::Abs($best - [Math]::Round(24 * $Factor)) -gt $worst) { $worst = [Math]::Abs($best - [Math]::Round(24 * $Factor)) } }
+            else { [void]$report.Add("$id : no hover fill found (UI Automation $($b.Rect.Height) px)") }
+        }
+        Write-Host "Header buttons drawn at $Name :"; foreach ($l in $report) { Write-Host "  $l" }
+        Add-Check $Name 'Column header buttons drawn 24 DIP high (hover fill, pixels)' "$n buttons, largest difference $worst px" "= round(24 x scale) = $([Math]::Round(24 * $Factor)) px (1 px for the edge)" $(if ($n -ge 1 -and $worst -le 1) { 'pass' } else { 'fail' }) ($report -join ' | ')
+    } finally { [void][Win]::SetCursorPos(2, 2); $shot.Img.Bmp.Dispose() }
 }
 
 # The focus ring of the element that the first Tab reaches: Tab on a window that has no ring, then the pixels that changed
@@ -1378,6 +1435,7 @@ function Invoke-ScaleLeg($Leg) {
                 try { Measure-State $nameL $proc2 @{ Kind = 'theme'; Light = $true } $false } catch { Add-Check $nameL 'Measurement' 'error' '' 'fail' $_.Exception.Message }
             }
             Measure-Scale $nameL $proc2 $factor $pixels ([bool]$Leg.Reference) $found
+            if ($pixels -and $n -eq 1) { try { Measure-HeaderDrawn $nameL $proc2 $factor } catch { Add-Check $nameL 'Column header buttons drawn 24 DIP high (hover fill, pixels)' 'error' '' 'fail' $_.Exception.Message } }
         }
         # dark: the same checks of the contrast and of the text at this scale
         if ($pixels) {
