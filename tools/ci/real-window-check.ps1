@@ -22,7 +22,7 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
     throw 'This script changes the theme, the contrast theme and the display mode of Windows. It runs only on a GitHub-hosted runner.'
 }
 
-Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms, WindowsBase, UIAutomationClient, UIAutomationTypes
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System;
 using System.Collections.Generic;
@@ -265,6 +265,27 @@ function Get-Tree($Window) {
     return $items
 }
 
+# True when the element is the one that the screen shows at the middle of its rectangle (not clipped, not covered):
+# the element or its parent is what UI Automation finds at that point.
+function Get-Rid($e) { return ($e.GetRuntimeId() -join ',') }
+function Test-Shown($i, $Limit) {
+    if (-not (Test-Visible $i)) { return $false }
+    $cx = $i.Rect.X + $i.Rect.Width / 2; $cy = $i.Rect.Y + $i.Rect.Height / 2
+    if ($cx -lt $Limit.Left -or $cx -gt $Limit.Right -or $cy -lt $Limit.Top -or $cy -gt $Limit.Bottom) { return $false }
+    try {
+        $mine = Get-Rid $i.El
+        $parent = [System.Windows.Automation.TreeWalker]::RawViewWalker.GetParent($i.El)
+        $theirs = if ($parent) { Get-Rid $parent } else { '' }
+        $h = $AE::FromPoint((New-Object System.Windows.Point($cx, $cy)))
+        for ($n = 0; $n -lt 8 -and $h; $n++) {
+            $r = Get-Rid $h
+            if ($r -eq $mine -or $r -eq $theirs) { return $true }
+            $h = [System.Windows.Automation.TreeWalker]::RawViewWalker.GetParent($h)
+        }
+    } catch { }
+    return $false
+}
+
 function Test-Visible($i) { return (-not $i.Off) -and (-not $i.Rect.IsEmpty) -and $i.Rect.Width -ge 4 -and $i.Rect.Height -ge 4 }
 
 # ---------------------------------------------------------------- states
@@ -369,7 +390,9 @@ function Measure-State([string]$Name, $Proc, $Expect) {
     }
 
     # 2. The texts: contrast against the color behind, and in a contrast theme a system text color
-    $texts = $tree | Where-Object { $_.Type -eq 'Text' -and $_.Enabled -and (Test-Visible $_) }
+    $limit = [System.Windows.Rect]::new($shot.X, $shot.Y, $img.W, $img.H)
+    $texts = @($tree | Where-Object { $_.Type -eq 'Text' -and $_.Enabled -and (Test-Shown $_ $limit) })
+    Write-Host "Texts shown: $($texts.Count) of $(@($tree | Where-Object Type -eq 'Text').Count)"
     $measured = 0; $minRatio = 999; $worst = ''; $lowList = New-Object System.Collections.ArrayList; $offColor = New-Object System.Collections.ArrayList
     $allowed = @($sys.WindowText, $sys.ButtonText, $sys.HighlightText, $sys.GrayText, $sys.Hotlight, $sys.Highlight, $sys.Window)
     foreach ($t in $texts) {
@@ -432,7 +455,7 @@ function Measure-State([string]$Name, $Proc, $Expect) {
     }
 
     # 4. The outline of a check box in a row against the row
-    $box = $tree | Where-Object { $_.Type -eq 'CheckBox' -and $_.Enabled -and (Test-Visible $_) } | Select-Object -First 1
+    $box = $tree | Where-Object { $_.Type -eq 'CheckBox' -and $_.Enabled -and (Test-Shown $_ $limit) } | Select-Object -First 1
     if ($box) {
         $rc = Convert-Rect $shot $box.Rect
         $o = $img.Outline($rc[0], $rc[1], [Math]::Min($rc[2], 22), $rc[3])
@@ -442,7 +465,8 @@ function Measure-State([string]$Name, $Proc, $Expect) {
     } else { Add-Check $Name 'Check box outline' 0 '' 'skip' 'No visible check box' }
 
     # 5. A button: outline against the ground
-    $btn = $tree | Where-Object { $_.Type -eq 'Button' -and $_.Enabled -and (Test-Visible $_) -and $_.Rect.Width -ge 24 -and $_.Name -notmatch '^(Minimize|Maximize|Restore|Close)' } | Select-Object -First 1
+    # 'Copy details' is a button with an outline; the buttons of the command bar have none
+    $btn = $tree | Where-Object { $_.Type -eq 'Button' -and $_.Enabled -and $_.Name -eq 'Copy details' -and (Test-Shown $_ $limit) } | Select-Object -First 1
     if ($btn) {
         $rc = Convert-Rect $shot $btn.Rect
         $o = $img.Outline($rc[0], $rc[1], $rc[2], $rc[3])
@@ -455,7 +479,7 @@ function Measure-State([string]$Name, $Proc, $Expect) {
 
     # 6. Disabled control (gray text) and link (hotlight) in a contrast theme
     if ($Expect.Kind -eq 'hc') {
-        $dis = $tree | Where-Object { $_.Type -in 'Button', 'CheckBox', 'ComboBox', 'Edit' -and -not $_.Enabled -and (Test-Visible $_) } | Select-Object -First 1
+        $dis = $tree | Where-Object { $_.Type -in 'Button', 'CheckBox', 'ComboBox', 'Edit' -and -not $_.Enabled -and (Test-Shown $_ $limit) } | Select-Object -First 1
         if ($dis) {
             $rc = Convert-Rect $shot $dis.Rect
             $near = $img.Nearest($rc[0], $rc[1], $rc[2], $rc[3], $sys.GrayText)
