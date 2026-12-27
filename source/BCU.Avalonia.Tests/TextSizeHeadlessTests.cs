@@ -299,26 +299,8 @@ namespace BCU.AvaloniaUI.Tests
             // The numbers of the run go to the folder. The frames are not saved: the same size of text, scale and language would write one file name twice.
             if (folder != null) WriteMatrixFiles(folder, "text-size", report);
             Assert.IsTrue(report.Windows >= TextCultures.Length * TextSizes.Length * TextScales.Length * MatrixDensities.Length * TextWindowSizes.Length * TextScreens.Length);
-            // One failure is not about the text size: the focus ring of the search box of the startup manager at 1040 x 560 has a ratio of 1
-            // in the pixel check, at the Standard size too, and the matrix of the display scale (Display_scale_matrix_light) fails in the same
-            // way without this change. It is listed in DESIGN.md (section 13, "Open observations") and is left out here, so that this matrix
-            // shows only what the text size does.
-            // Only this failure, in this dialog, at this window size and scale is left out. Any other failure, and the same check in any
-            // other window, size or scale, counts.
-            var failures = report.Failures.Where(x => !IsKnownStartupFocusFailure(x)).ToList();
+            var failures = report.Failures;
             Assert.AreEqual(0, failures.Count, failures.Count + " failures in " + report.Windows + " windows" + Environment.NewLine + FailureText(failures));
-        }
-
-        /// <summary>
-        ///     The one failure that exists without this change (see DESIGN.md, section 13): the focus ring of the search box of the startup
-        ///     manager at the window size 1040 x 560. It does not depend on the text size: the run of the matrix shows it at the Standard
-        ///     size too, in every density and every language, and the display scale matrix of the code before this change fails the same
-        ///     way. It is left out only for the startup manager at the window size 1040 x 560 (the scale does not matter: it shows at 100% and 200%).
-        /// </summary>
-        internal static bool IsKnownStartupFocusFailure(string failure)
-        {
-            return failure.Contains("| focus outline contrast | DialogHost > TextBox#StartupSearchBox", StringComparison.Ordinal)
-                && failure.Contains(" 1040x560 startup", StringComparison.Ordinal);
         }
     }
 }

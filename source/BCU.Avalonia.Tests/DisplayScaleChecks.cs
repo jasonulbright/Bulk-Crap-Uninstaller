@@ -335,7 +335,7 @@ namespace BCU.AvaloniaUI.Tests
                 if (capture != null && baseline != null && !IsCoveredByPopup(window, control))
                 {
                     var focused = capture();
-                    if (focused != null && MeasureFocusOutline(window, where, report, name, FocusRingRect(window, control, adorner), baseline, focused, isTextBox)) ringsMeasured++;
+                    if (focused != null && MeasureFocusOutline(window, control, where, report, name, FocusRingRect(window, control, adorner), baseline, focused, isTextBox)) ringsMeasured++;
                 }
 
                 window.FocusManager?.ClearFocus();
@@ -352,14 +352,18 @@ namespace BCU.AvaloniaUI.Tests
         ///     pixel after the focus along a line across the edge, from 4 inside to 4 outside. A text box shows the
         ///     bottom edge only, so its best side counts. Any other control shows a closed outline: its worst side counts.
         /// </summary>
-        private static bool MeasureFocusOutline(MainWindow window, string where, ScaleReport report, string name, Rect rect, FramePixels before, FramePixels after, bool isTextBox)
+        private static bool MeasureFocusOutline(MainWindow window, Control control, string where, ScaleReport report, string name, Rect rect, FramePixels before, FramePixels after, bool isTextBox)
         {
             var sides = new List<double>();
             var scale = before.Scale;
             // An overlay scroll bar is drawn over the right edge of a list: the ring there has the thumb behind it. Those
-            // points are left out and the measure is recorded under its own name.
+            // points are left out and the measure is recorded under its own name. Only a bar of a scroll viewer that holds the
+            // control counts: a bar of another scroll viewer, for example one of the main window behind an open dialog, is
+            // not drawn over the ring, and leaving its points out removed the bottom edge of the search box of the startup manager.
             var bars = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>()
-                .Where(x => x.IsEffectivelyVisible && x.Bounds.Width > 0 && x.Opacity > 0.01).Select(x => RectIn(window, x)).ToList();
+                .Where(x => x.IsEffectivelyVisible && x.Bounds.Width > 0 && x.Opacity > 0.01
+                    && x.FindAncestorOfType<ScrollViewer>() is { } owner && owner.IsVisualAncestorOf(control))
+                .Select(x => RectIn(window, x)).ToList();
             for (var side = 0; side < 4; side++)
             {
                 var best = 1d;
