@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Style Selector="ComboBox">
     <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
-    <Setter Property="Padding" Value="12,0,0,0" />
+    <Setter Property="Padding" Value="{DynamicResource ComboBoxPadding}" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
@@ -100,7 +100,7 @@
       </ControlTemplate>
     </Setter>
     <Setter Property="MinHeight" Value="{DynamicResource MenuItemHeight}" />
-    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="Padding" Value="{DynamicResource ItemPadding}" />
     <Setter Property="Margin" Value="4,2" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />

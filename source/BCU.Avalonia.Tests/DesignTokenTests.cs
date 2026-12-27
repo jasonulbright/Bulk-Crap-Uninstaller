@@ -144,7 +144,7 @@ namespace BCU.AvaloniaUI.Tests
             // theme reads keep the values of WinUI.
             var exempt = new[]
             {
-                "Font", "LineHeight", "RowNameLineHeight", "Stroke", "RowGap", "SystemControlFocusVisual", "TextControlPadding",
+                "Font", "LineHeight", "RowNameLineHeight", "Stroke", "RowGap", "SystemControlFocusVisual", "TextControlPadding", "ItemPadding",
                 "TextControlPlaceholderOpacity", "ControlContentThemeFontSize"
             };
             bool IsExempt(string key) => exempt.Any(x => key.StartsWith(x, StringComparison.Ordinal));

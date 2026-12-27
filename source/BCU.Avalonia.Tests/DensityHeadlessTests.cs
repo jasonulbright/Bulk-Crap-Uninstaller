@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
@@ -33,19 +34,25 @@ namespace BCU.AvaloniaUI.Tests
         private static readonly XNamespace XamlNs = "http://schemas.microsoft.com/winfx/2006/xaml";
 
         /// <summary>The values of a step, as the density files and the base files give them.</summary>
-        private sealed record Step(int Index, string Name, double Control, double Row, double Radius, double CommandBar, double StatusBar);
+        private sealed record Step(int Index, string Name, double Control, double Row, double Radius, double CommandBar, double StatusBar, double Pad);
 
         private static readonly Step[] Steps =
         {
-            new(0, "Compact", 28, 32, 4, 40, 28),
-            new(1, "Standard", 32, 40, 4, 48, 32),
-            new(2, "Comfortable", 36, 44, 6, 52, 36)
+            new(0, "Compact", 28, 32, 4, 40, 28, 8),
+            new(1, "Standard", 32, 40, 4, 48, 32, 12),
+            new(2, "Comfortable", 36, 44, 6, 52, 36, 16)
         };
 
         private static double Number(string key)
         {
             Assert.IsTrue(Application.Current!.TryGetResource(key, null, out var value), "no resource " + key);
             return (double)value!;
+        }
+
+        private static Thickness Thick(string key)
+        {
+            Assert.IsTrue(Application.Current!.TryGetResource(key, null, out var value), "no resource " + key);
+            return (Thickness)value!;
         }
 
         private static CornerRadius Radius(string key)
@@ -89,8 +96,8 @@ namespace BCU.AvaloniaUI.Tests
                     Assert.IsTrue(baseKeys.ContainsKey(pair.Key), file + " has the key " + pair.Key + " that no base file has");
                     // The type size and the pointer target floor never change with the density
                     Assert.IsFalse(pair.Key.StartsWith("FontSize", StringComparison.Ordinal) || pair.Key.StartsWith("LineHeight", StringComparison.Ordinal) || pair.Key == "TargetMin", file + " " + pair.Key);
-                    if (Regex.IsMatch(pair.Value, "^-?[0-9]+(,-?[0-9]+)*$") && !pair.Key.Contains("LineHeight", StringComparison.Ordinal) && !pair.Key.Contains("Radius", StringComparison.Ordinal) && pair.Key != "RowGap")
-                        // Each size and each gap is on the 4 pixel grid. The 2 between two rows (RowGap) is the one exception, from the mockup.
+                    if (Regex.IsMatch(pair.Value, "^-?[0-9]+(,-?[0-9]+)*$") && !pair.Key.Contains("LineHeight", StringComparison.Ordinal) && !pair.Key.Contains("Radius", StringComparison.Ordinal) && pair.Key != "ItemPadding")
+                        // Each size and each gap is on the 4 pixel grid. The item padding (ItemPadding) is the one exception: it is 1 px less than the grid, because the 1 px outline of the item adds the rest.
                         foreach (var number in pair.Value.Split(',').Select(x => double.Parse(x, CultureInfo.InvariantCulture)))
                             Assert.AreEqual(0d, Math.Abs(number) % 4, file + " " + pair.Key + " is " + pair.Value);
                 }
@@ -135,6 +142,9 @@ namespace BCU.AvaloniaUI.Tests
                     Assert.IsTrue(button.Bounds.Height >= step.Control - 0.5, step.Name + " button " + button.Bounds.Height);
                     var combo = window.FindControl<ComboBox>("ThemeBox")!;
                     Assert.AreEqual(step.Control, combo.Bounds.Height, 0.5, step.Name + " combo box");
+                    Assert.AreEqual(step.Pad, combo.Padding.Left, step.Name + " combo box padding");
+                    Assert.AreEqual(new Thickness(step.Pad, 0, 0, 0), combo.Padding, step.Name + " combo box padding");
+                    Assert.AreEqual(step.Pad - 1, Thick("ItemPadding").Left, step.Name + " item padding");
                     Assert.AreEqual(step.CommandBar, window.FindControl<Control>("CommandBarRegion")!.Bounds.Height, 0.5, step.Name + " command bar");
                     Assert.AreEqual(step.StatusBar, window.FindControl<Control>("StatusBar")!.Bounds.Height, 0.5, step.Name + " status bar");
                     var rows = window.FindControl<ListBox>("ProgramList")!.GetVisualDescendants().OfType<ListBoxItem>()
@@ -216,7 +226,6 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreEqual(1, slider.Value, "Standard is the default");
 
                 var peer = ControlAutomationPeer.CreatePeerForElement(slider);
-                
                 Assert.AreEqual(Strings.Appearance_Density, peer.GetName());
                 Assert.AreEqual(AutomationControlType.Slider, peer.GetAutomationControlType());
                 var value = (IValueProvider)peer;
@@ -243,6 +252,46 @@ namespace BCU.AvaloniaUI.Tests
                 Dispatcher.UIThread.RunJobs();
                 Assert.AreEqual(2, viewModel.DensityStep);
                 viewModel.DensityStep = 1;
+            });
+        }
+
+        [TestMethod]
+        public Task The_density_slider_keeps_its_value_text_and_its_steps_in_a_right_to_left_window()
+        {
+            return RunDemo(1440, 900, (window, viewModel, _) =>
+            {
+                var slider = window.FindControl<DensitySlider>("DensitySlider")!;
+                var peer = ControlAutomationPeer.CreatePeerForElement(slider);
+                try
+                {
+                    slider.FlowDirection = FlowDirection.RightToLeft;
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.AreEqual(FlowDirection.RightToLeft, slider.FlowDirection);
+                    Assert.AreEqual(Strings.Density_Standard, ((IValueProvider)peer).Value);
+
+                    slider.Focus(NavigationMethod.Tab);
+                    Dispatcher.UIThread.RunJobs();
+
+                    // The arrow keys keep the direction of the stock slider: the right arrow raises the value
+                    window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.AreEqual(2, viewModel.DensityStep);
+                    Assert.AreEqual(Strings.Density_Comfortable, ((IValueProvider)peer).Value);
+                    Assert.AreEqual(36, Number("ControlHeight"));
+
+                    window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.None);
+                    window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.None);
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.AreEqual(0, viewModel.DensityStep);
+                    Assert.AreEqual(Strings.Density_Compact, ((IValueProvider)peer).Value);
+                    Assert.AreEqual(28, Number("ControlHeight"));
+                }
+                finally
+                {
+                    slider.FlowDirection = FlowDirection.LeftToRight;
+                    viewModel.DensityStep = 1;
+                    Dispatcher.UIThread.RunJobs();
+                }
             });
         }
 

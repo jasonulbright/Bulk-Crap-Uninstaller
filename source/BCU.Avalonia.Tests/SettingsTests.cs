@@ -87,6 +87,23 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public void An_unknown_density_name_gives_standard_and_keeps_the_other_settings()
+        {
+            foreach (var text in new[] { "\"Huge\"", "\"\"", "-1", "true", "[1]", "null" })
+            {
+                var path = WriteFile("density-unknown", "{ \"Theme\": \"Dark\", \"Density\": " + text + ", \"HideMicrosoft\": true }");
+
+                var loaded = new JsonSettingsStore(path).Load();
+                Assert.AreEqual(DensityLevel.Standard, loaded.Density, text);
+                Assert.AreEqual(ThemeChoice.Dark, loaded.Theme, text);
+                Assert.IsTrue(loaded.HideMicrosoft, text);
+            }
+
+            // A name in other letter case still counts
+            Assert.AreEqual(DensityLevel.Comfortable, new JsonSettingsStore(WriteFile("density-case", "{ \"Density\": \"comfortable\" }")).Load().Density);
+        }
+
+        [TestMethod]
         public void A_file_without_a_density_gives_standard()
         {
             var path = WriteFile("density-missing", "{ \"Theme\": \"Dark\" }");

@@ -20,6 +20,7 @@
   <CornerRadius x:Key="ChipFocusInnerRadius">19</CornerRadius>
   <Thickness x:Key="ControlPadding">16,0</Thickness>
   <Thickness x:Key="TextControlPadding">12,0,8,0</Thickness>
-  <Thickness x:Key="RowGap">0,2</Thickness>
+  <Thickness x:Key="ComboBoxPadding">16,0,0,0</Thickness>
+  <Thickness x:Key="ItemPadding">15,0</Thickness>
   <Thickness x:Key="PadRow">12,12</Thickness>
 </ResourceDictionary>

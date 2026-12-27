@@ -18,6 +18,7 @@ namespace BCU.AvaloniaUI.Themes
         private const string Root = "avares://BCU.Avalonia/Themes/Density/";
 
         private static readonly Dictionary<Application, IResourceProvider> Current = new();
+        private static readonly Dictionary<Application, DensityLevel> Levels = new();
 
         /// <summary>The file of a level. Null for Standard, which has the values of the base files.</summary>
         public static string? FileOf(DensityLevel level)
@@ -34,6 +35,9 @@ namespace BCU.AvaloniaUI.Themes
         public static void Apply(Application app, DensityLevel level)
         {
             if (!(app.Resources is ResourceDictionary resources)) return;
+
+            if (Levels.TryGetValue(app, out var applied) && applied == level) return;
+            Levels[app] = level;
 
             var merged = resources.MergedDictionaries;
             if (Current.TryGetValue(app, out var old))

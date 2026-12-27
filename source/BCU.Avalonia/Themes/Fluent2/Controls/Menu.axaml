@@ -14,7 +14,7 @@
   <!-- An item is a closed round rectangle with a fill on pointer over and on keyboard selection. -->
   <Style Selector="MenuItem">
     <Setter Property="MinHeight" Value="{DynamicResource MenuItemHeight}" />
-    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="Padding" Value="{DynamicResource ItemPadding}" />
     <Setter Property="Margin" Value="4,2" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />

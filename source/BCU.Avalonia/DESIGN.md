@@ -61,7 +61,7 @@ Baseline items that are not yet at the stock value in the code are tracked in se
 | Id | Deviation | Dated owner quote | Date | Status |
 |---|---|---|---|---|
 | D-1 (Q-2) | Group headers of the list are slim (24 high), show the letter only, and show no count. The stock baseline has no slim, letter-only group header, so this is a deviation. | "what value do these letter rows provide? are they in the og current ui?" then "slimmer only. no one cares about letter count." | 2026-12-24 | Accepted. In the code now (`TextBlock.groupHeader`, `Themes/Fluent2/Controls/Surfaces.axaml`). It stays when the density level changes. |
-| D-2 (Q-3) | Corner radius 6 and control height 36 are accepted values of the signed-off mockup. They are the Comfortable density level (control 36, row 44, control radius 6, 2 between rows). The default level is Standard (the stock baseline). | "i'll sign off on that" (the final mockup, which used corner radius 6 and control height 36) | 2026-12-24 | Accepted. Built in section 10 as the Comfortable level of the density slider. The default is Standard. The owner can choose the default level after seeing it: it is the value `Density` of `AppSettings` (one line). |
+| D-2 (Q-3) | Corner radius 6 and control height 36 are accepted values of the signed-off mockup. They are the Comfortable density level (control 36, row 44, control radius 6). The default level is Standard (the stock baseline). | "i'll sign off on that" (the final mockup, which used corner radius 6 and control height 36) | 2026-12-24 | Accepted. Built in section 10 as the Comfortable level of the density slider. The default is Standard. The owner can choose the default level after seeing it: it is the value `Density` of `AppSettings` (one line). |
 
 ### Post-baseline feedback queue
 
@@ -114,7 +114,7 @@ Recorded with Q-5. Status 2026-12-26: accepted and built. Section 10 is the desi
 | Advanced filter bar | A `Border.infoBar` (closed outline, radius 4) below the view bar while an advanced filter is on: a text with the count of filters, and the buttons Edit and Clear. When a regular expression of a filter took too long, or the filters could not be tested, the bar has the class `caution` and the text gives the names of the filters or the reason. While it shows, the view box and the "Show in list" switches are disabled and a caption in the pane says why. |
 | Hidden regions | The command bar, the settings pane and the status bar can be hidden. The list card and the details pane take the room. |
 | Message bar | While the status bar is hidden, a status text that reports a failure shows in a `Border.infoBar.critical` in the place of the status bar: the text (live region, assertive) and a subtle icon button "Close the message". It goes away with the next status text, when the user closes it, or when the status bar shows again. A text `StatusAnnouncer` with no opacity and no hit test keeps the status text in the accessible tree as a polite live region while the status bar is hidden. It is empty while the message bar shows, so a failure is announced one time. |
-| Row | 40 high, radius 4, no space between rows (the Standard density level; Compact is 32 and Comfortable is 44 with radius 6 and 2 between rows, see section 10). The item of the list box is the row. At rest it has no fill and no outline. |
+| Row | 40 high, radius 4, no space between rows (the Standard density level; Compact is 32 and Comfortable is 44 with radius 6, see section 10). The item of the list box is the row. At rest it has no fill and no outline. |
 | Group header | Slim (24 high), letter only, Regular weight, no count. It takes no focus and no pointer input. This is the accepted deviation D-1 (Q-2). |
 | List dialog | The Columns dialog and the Advanced filter dialog are a `Border.dialog` over the smoke layer, as the flow dialog: the window below is disabled, Tab stays in the dialog, the buttons are 96 wide or more, one is the accent button (Apply), and Cancel is the last button and has the focus when the dialog opens. Escape cancels. The focus returns to the control that opened the dialog. Columns: one `Border.row.static` for each column with a check box, the buttons Move up and Move down, and a width box of 96. Advanced filter: one `Border.card.inner` for each filter with its name, its kind (include or exclude) and one `Border.row.static` for each condition; 900 wide at most. A message of a file is a `Border.infoBar`. |
 | Flow dialog | `Border.dialog`: radius 8, shadow, padding 24, 900 wide at most, over the smoke layer on the whole window. The notes scroll and leave 120 or more to the list. The buttons stay in view, are 96 wide or more, and one is the accent button. An item of a plan or a result list is a `Border.row.static`. A group of options is a `Border.card.inner`. |
@@ -350,8 +350,9 @@ Evidence for the numbers. Microsoft Learn, "Compact sizing for controls": WinUI 
 | Control corner radius (`ControlCornerRadius`) | 4 | 4 | 6 |
 | Chip corner radius (half the control height) | 14 | 16 | 18 |
 | Focus outline radius (control radius plus 3 and plus 1) | 7, 5 | 7, 5 | 9, 7 |
-| Gap between rows (`RowGap`) | 0 | 0 | 2 |
+| Gap between rows (`RowGap`) | 0 | 0 | 0 |
 | Control padding (`ControlPadding`) | 8 | 12 | 16 |
+| Padding of a combo box and of a combo box or menu item (`ComboBoxPadding`, `ItemPadding`) | 8 left, 7 | 12 left, 11 | 16 left, 15 |
 | Spacing ramp (`SpaceXS` to `SpaceXL`) and the `Pad` and `Margin` keys that follow it | 4, 4, 8, 12, 16 | 4, 8, 12, 16, 24 | 4, 8, 12, 16, 24 |
 | Line of the name in a row (`RowNameLineHeight`) | 18 | the font | the font |
 | Measured row in the demo list at 100% (headless run) | 36 | 40 | 44 |
@@ -360,7 +361,7 @@ What does not change with the density: every font size and line height of the ty
 
 How it works.
 
-- `Themes/Density/Compact.axaml` and `Comfortable.axaml` hold only the keys that change. They have the key names of `Themes/Fluent2/Metrics.axaml` and `Themes/DesignTokens.axaml`. Standard has no file: it is the base files. A test (`Each_density_file_replaces_only_keys_of_the_base_files_and_keeps_the_grid_and_the_floors`) checks that each key exists in a base file, that a size is on the 4 pixel grid (`RowGap` is the one exception), that no font size, line height or `TargetMin` is in a file, and that the chip is a pill.
+- `Themes/Density/Compact.axaml` and `Comfortable.axaml` hold only the keys that change. They have the key names of `Themes/Fluent2/Metrics.axaml` and `Themes/DesignTokens.axaml`. Standard has no file: it is the base files. A test (`Each_density_file_replaces_only_keys_of_the_base_files_and_keeps_the_grid_and_the_floors`) checks that each key exists in a base file, that a size is on the 4 pixel grid (`ItemPadding` is the one exception: the 1 px outline of the item adds the rest), that no font size, line height or `TargetMin` is in a file, and that the chip is a pill.
 - `Themes/AppDensity.cs` adds the dictionary of the level to the resources of the application after the base dictionaries, and removes the one before it. The later dictionary wins, and each `DynamicResource` follows at once: no restart. `MainWindow` applies the level when the window opens and when the slider moves.
 - The views (`MainWindow.axaml`, `ColumnChooserView.axaml`, `AdvancedFilterView.axaml`) take each spacing, size and padding with `DynamicResource`. They used `StaticResource` before, which reads the value one time. The tracks of a grid (`RowDefinition`, `ColumnDefinition`) keep `StaticResource`, because they are not elements of the tree; none of them depends on the density. The row of the column names has the height `Auto`, so it follows the height of the buttons.
 - `AppSettings.Density` (`Compact`, `Standard`, `Comfortable`, saved as text) is kept in the settings file. A missing or wrong value gives Standard. The window loads it when it starts. With `--demo` and `--sample-data` the slider works and the level is kept in memory only.
@@ -386,4 +387,4 @@ Avalonia suite (`dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj
 | State | Passed | Skipped | Failed | With `BCU_DESIGN_SHOTS` |
 |---|---|---|---|---|
 | Baseline (PR 193) | 799 | 5 | 0 | 804 passed |
-| With the density setting | 810 | 6 | 0 | 816 passed |
+| With the density setting, the padding keys, the right to left test and the tolerant load | 812 | 6 | 0 | 818 passed (15 min) |

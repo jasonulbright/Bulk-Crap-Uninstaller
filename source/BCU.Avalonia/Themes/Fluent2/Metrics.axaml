@@ -68,6 +68,8 @@
   <x:Double x:Key="DialogMaxWidth">548</x:Double>
   <Thickness x:Key="ControlPadding">12,0</Thickness>
   <Thickness x:Key="TextControlPadding">10,0,6,0</Thickness>
+  <Thickness x:Key="ComboBoxPadding">12,0,0,0</Thickness>
+  <Thickness x:Key="ItemPadding">11,0</Thickness>
   <Thickness x:Key="StrokeThin">1</Thickness>
   <Thickness x:Key="StrokeFocus">2</Thickness>
   <Thickness x:Key="RowGap">0</Thickness>
