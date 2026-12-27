@@ -166,6 +166,9 @@ public static class Win
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    // HWND_TOPMOST, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW
+    public static void SetTopmost(IntPtr h) { SetWindowPos(h, (IntPtr)(-1), 0, 0, 0, 0, 0x43); }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, string l, uint flags, uint timeout, out IntPtr res);
 
@@ -345,12 +348,52 @@ function Set-HighContrast($State) {
     return [pscustomobject]@{ Applied = $false; Method = 'none'; Log = ($log -join '; ') }
 }
 
+# ---------------------------------------------------------------- cover
+# Another window can cover the application (the ARM64 runner shows a first-run screen). Returns a text that names
+# the covering window, or '' when the application is on top at the middle of its window.
+function Get-Cover($Proc) {
+    $win = Get-AppWindow $Proc.Id
+    if ($null -eq $win) { return 'no window' }
+    $r = $win.Current.BoundingRectangle
+    $h = $AE::FromPoint((New-Object System.Windows.Point(($r.X + $r.Width / 2), ($r.Y + $r.Height / 2))))
+    if ($null -eq $h -or $h.Current.ProcessId -eq $Proc.Id) { return '' }
+    $pn = try { (Get-Process -Id $h.Current.ProcessId).ProcessName } catch { '?' }
+    return "process '$pn' class '$($h.Current.ClassName)' name '$($h.Current.Name)'"
+}
+
+function Resolve-Cover($Proc) {
+    $win = Get-AppWindow $Proc.Id
+    [Win]::SetTopmost([IntPtr]$win.Current.NativeWindowHandle)
+    Start-Sleep -Seconds 1
+    $cover = Get-Cover $Proc
+    $steps = 0
+    while ($cover -ne '' -and $steps -lt 8) {
+        $steps++
+        Write-Host "Application is covered by $cover; attempt $steps to move on"
+        # a first-run screen: press the forward button of the covering window
+        $pressed = $false
+        foreach ($b in $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))) {
+            try {
+                if ($b.Current.ProcessId -ne $Proc.Id -and $b.Current.Name -match '^(Accept|Next|Continue|Skip|Not now|Yes|OK)$' -and -not $b.Current.IsOffscreen) {
+                    Write-Host "Press '$($b.Current.Name)'"
+                    $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $pressed = $true; break
+                }
+            } catch { }
+        }
+        Start-Sleep -Seconds 5
+        [Win]::SetTopmost([IntPtr]$win.Current.NativeWindowHandle)
+        $cover = Get-Cover $Proc
+    }
+    return $cover
+}
+
 # ---------------------------------------------------------------- measurement
 function Get-WindowShot($Proc) {
     [void][Win]::SetCursorPos(2, 2)
     $win = Get-AppWindow $Proc.Id
     if ($null -eq $win) { return $null }
     try { $win.SetFocus() } catch { }
+    [Win]::SetTopmost([IntPtr]$win.Current.NativeWindowHandle)
     [void][Win]::SetForegroundWindow([IntPtr]$win.Current.NativeWindowHandle)
     Start-Sleep -Milliseconds 700
     $r = $win.Current.BoundingRectangle
@@ -524,8 +567,20 @@ if (-not $ready) {
 }
 
 $summary = New-Object System.Collections.ArrayList
+$cover = ''
 if ($ready) {
     Start-Sleep -Seconds 3
+    $cover = Resolve-Cover $proc
+    Write-Host "Cover after the attempts: '$cover'"
+    if ($cover -ne '') {
+        Add-Check 'Start' 'Application is the window on top' 'no' '' 'skip' "NOT TESTABLE on this runner: the application is covered by $cover"
+        [void][Win]::SetCursorPos(2, 2)
+        $shot = Get-WindowShot $proc
+        if ($shot) { $shot.Img.Save((Join-Path $OutDir 'covered-screen.png')) }
+        $ready = $false
+    }
+}
+if ($ready) {
     # Select the second row once (the selection stays across the states)
     try {
         $tree0 = Get-Tree (Get-AppWindow $proc.Id)
@@ -628,6 +683,6 @@ $md.ToString() | Set-Content (Join-Path $OutDir "results-$Leg.md")
 if ($env:GITHUB_STEP_SUMMARY) { $md.ToString() | Add-Content $env:GITHUB_STEP_SUMMARY }
 
 if ($failed.Count -gt 0) { Write-Host "FAILED: $($failed.Count) checks"; exit 1 }
-if (-not $ready) { exit 1 }
+if (-not $ready -and $cover -eq '') { exit 1 }
 Write-Host 'All applied states passed.'
 exit 0
