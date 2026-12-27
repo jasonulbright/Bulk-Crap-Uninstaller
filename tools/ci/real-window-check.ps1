@@ -206,9 +206,138 @@ public static class Win
         return ((c & 255) << 16) | (c & 0xFF00) | ((c >> 16) & 255);
     }
 }
+
+// The display: resolution modes and the DPI scale of the screen (the undocumented DISPLAYCONFIG_DEVICE_INFO_GET_DPI_SCALE -3
+// and SET_DPI_SCALE -4 that the SetDPI tools use). The scale values of Windows are a fixed list; the packet holds the
+// distance from the recommended value.
+public static class Disp
+{
+    [StructLayout(LayoutKind.Sequential)] public struct Hdr { public int Type; public uint Size; public uint AdLow; public int AdHigh; public uint Id; }
+    [StructLayout(LayoutKind.Sequential)] public struct DpiGet { public Hdr H; public int Min, Cur, Max; }
+    [StructLayout(LayoutKind.Sequential)] public struct DpiSet { public Hdr H; public int Rel; }
+    [DllImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")] static extern int DcGet(ref DpiGet p);
+    [DllImport("user32.dll", EntryPoint = "DisplayConfigSetDeviceInfo")] static extern int DcSet(ref DpiSet p);
+    [DllImport("user32.dll")] static extern int GetDisplayConfigBufferSizes(uint flags, out uint paths, out uint modes);
+    [DllImport("user32.dll")] static extern int QueryDisplayConfig(uint flags, ref uint paths, IntPtr pathArray, ref uint modes, IntPtr modeArray, IntPtr topology);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct DEVMODE
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+        public ushort dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
+        public uint dmFields;
+        public int dmPositionX, dmPositionY;
+        public uint dmDisplayOrientation, dmDisplayFixedOutput;
+        public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+        public ushort dmLogPixels;
+        public uint dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+        public uint dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsEx(string dev, ref DEVMODE dm, IntPtr hwnd, uint flags, IntPtr lp);
+    [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern uint GetDpiForSystem();
+    [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+
+    static readonly int[] Values = new int[] { 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500 };
+
+    // Per-monitor aware (v2): every coordinate that this process reads is a physical pixel, after a change of the scale too.
+    public static string Aware()
+    {
+        if (SetProcessDpiAwarenessContext((IntPtr)(-4))) return "per-monitor v2";
+        if (SetProcessDPIAware()) return "system";
+        return "none";
+    }
+
+    // The first active path: the adapter and the source of the screen. Returns 0 or an error code.
+    static int Source(out Hdr h)
+    {
+        h = new Hdr();
+        uint np, nm;
+        int r = GetDisplayConfigBufferSizes(2, out np, out nm);
+        if (r != 0) return r;
+        IntPtr paths = Marshal.AllocHGlobal((int)np * 72), modes = Marshal.AllocHGlobal((int)nm * 64);
+        try
+        {
+            r = QueryDisplayConfig(2, ref np, paths, ref nm, modes, IntPtr.Zero);
+            if (r != 0) return r;
+            if (np == 0) return -1;
+            h.AdLow = (uint)Marshal.ReadInt32(paths, 0); h.AdHigh = Marshal.ReadInt32(paths, 4); h.Id = (uint)Marshal.ReadInt32(paths, 8);
+            return 0;
+        }
+        finally { Marshal.FreeHGlobal(paths); Marshal.FreeHGlobal(modes); }
+    }
+
+    // {error, minimum, current, maximum, recommended} of the scale in percent
+    public static int[] Scale()
+    {
+        Hdr h; int r = Source(out h);
+        if (r != 0) return new int[] { r, 0, 0, 0, 0 };
+        var g = new DpiGet(); g.H = h; g.H.Type = -3; g.H.Size = (uint)Marshal.SizeOf(typeof(DpiGet));
+        r = DcGet(ref g);
+        if (r != 0) return new int[] { r, 0, 0, 0, 0 };
+        int rec = Math.Abs(g.Min);
+        Func<int, int> at = delegate(int rel) { int i = rec + rel; return (i >= 0 && i < Values.Length) ? Values[i] : 0; };
+        return new int[] { 0, at(g.Min), at(Math.Max(g.Min, Math.Min(g.Max, g.Cur))), at(g.Max), at(0) };
+    }
+
+    // 0 when the scale was set
+    public static int SetScale(int percent)
+    {
+        Hdr h; int r = Source(out h);
+        if (r != 0) return r;
+        var g = new DpiGet(); g.H = h; g.H.Type = -3; g.H.Size = (uint)Marshal.SizeOf(typeof(DpiGet));
+        r = DcGet(ref g);
+        if (r != 0) return r;
+        int idx = Array.IndexOf(Values, percent);
+        if (idx < 0) return -2;
+        int rel = idx - Math.Abs(g.Min);
+        if (rel < g.Min || rel > g.Max) return -3;
+        var s = new DpiSet(); s.H = h; s.H.Type = -4; s.H.Size = (uint)Marshal.SizeOf(typeof(DpiSet)); s.Rel = rel;
+        return DcSet(ref s);
+    }
+
+    static DEVMODE NewMode() { var d = new DEVMODE(); d.dmSize = (ushort)Marshal.SizeOf(typeof(DEVMODE)); return d; }
+
+    // {width, height, frequency}
+    public static int[] Current()
+    {
+        var d = NewMode();
+        if (!EnumDisplaySettings(null, -1, ref d)) return new int[] { 0, 0, 0 };
+        return new int[] { (int)d.dmPelsWidth, (int)d.dmPelsHeight, (int)d.dmDisplayFrequency };
+    }
+
+    // All modes with 32 bits, the width x height of each once, the largest area first
+    public static List<int[]> Modes()
+    {
+        var seen = new Dictionary<string, int[]>();
+        var d = NewMode();
+        for (int i = 0; EnumDisplaySettings(null, i, ref d); i++)
+        {
+            if (d.dmBitsPerPel != 32) continue;
+            string k = d.dmPelsWidth + "x" + d.dmPelsHeight;
+            if (!seen.ContainsKey(k) || seen[k][2] < d.dmDisplayFrequency) seen[k] = new int[] { (int)d.dmPelsWidth, (int)d.dmPelsHeight, (int)d.dmDisplayFrequency };
+        }
+        var list = new List<int[]>(seen.Values);
+        list.Sort(delegate(int[] a, int[] b) { return (b[0] * b[1]).CompareTo(a[0] * a[1]); });
+        return list;
+    }
+
+    // 0 (DISP_CHANGE_SUCCESSFUL) when the mode was set for this session (CDS_FULLSCREEN is not used: no registry write)
+    public static int SetMode(int w, int h)
+    {
+        var d = NewMode();
+        if (!EnumDisplaySettings(null, -1, ref d)) return -100;
+        d.dmPelsWidth = (uint)w; d.dmPelsHeight = (uint)h;
+        d.dmFields = 0x80000 | 0x100000;
+        return ChangeDisplaySettingsEx(null, ref d, IntPtr.Zero, 0, IntPtr.Zero);
+    }
+}
 '@
 
-[void][Win]::SetProcessDPIAware()
+$script:Awareness = [Disp]::Aware()
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
 
@@ -635,10 +764,36 @@ function Write-Report {
     if ($env:GITHUB_STEP_SUMMARY) { $md.ToString() | Add-Content $env:GITHUB_STEP_SUMMARY }
 }
 
+
+# ---------------------------------------------------------------- display probe
+function Write-DisplayProbe {
+    Write-Host '::group::Display probe'
+    Write-Host "DPI awareness of the script: $script:Awareness; system DPI $([Disp]::GetDpiForSystem())"
+    $cur = [Disp]::Current()
+    Write-Host "Current mode: $($cur[0])x$($cur[1]) at $($cur[2]) Hz"
+    $modes = [Disp]::Modes()
+    Write-Host ("Modes (32 bit, largest first): " + (($modes | ForEach-Object { '{0}x{1}@{2}' -f $_[0], $_[1], $_[2] }) -join ' '))
+    $sc = [Disp]::Scale()
+    Write-Host "Scale info: error $($sc[0]) minimum $($sc[1]) current $($sc[2]) maximum $($sc[3]) recommended $($sc[4])"
+    foreach ($k in 'HKCU:\Control Panel\Desktop', 'HKCU:\Control Panel\Desktop\WindowMetrics') {
+        try { $v = Get-ItemProperty $k -ErrorAction Stop; Write-Host "$k : LogPixels=$($v.LogPixels) Win8DpiScaling=$($v.Win8DpiScaling) AppliedDPI=$($v.AppliedDPI) DpiScalingVer=$($v.DpiScalingVer)" } catch { Write-Host "$k : $($_.Exception.Message)" }
+    }
+    try { Get-ChildItem 'HKCU:\Control Panel\Desktop\PerMonitorSettings' -ErrorAction Stop | ForEach-Object { Write-Host "PerMonitorSettings $($_.PSChildName): $((Get-ItemProperty $_.PSPath | Select-Object DpiValue | Out-String).Trim())" } } catch { Write-Host "PerMonitorSettings: none" }
+    # Which scale does each mode allow?
+    foreach ($m in @($modes | Select-Object -First 12)) {
+        $r = [Disp]::SetMode($m[0], $m[1]); Start-Sleep -Seconds 2
+        $now = [Disp]::Current(); $s2 = [Disp]::Scale()
+        Write-Host ("Mode {0}x{1}: ChangeDisplaySettings {2}; now {3}x{4}; scale error {5} min {6} cur {7} max {8} recommended {9}" -f $m[0], $m[1], $r, $now[0], $now[1], $s2[0], $s2[1], $s2[2], $s2[3], $s2[4])
+    }
+    Write-Host '::endgroup::'
+}
+
 # ---------------------------------------------------------------- run
 $resolution = [System.Windows.Forms.SystemInformation]::VirtualScreen
 Write-Host "Runner: OS $([Environment]::OSVersion.Version) arch $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) screen $($resolution.Width)x$($resolution.Height) leg $Leg"
 Write-Host "Initial palette: $(Format-Palette (Get-Palette)) hc flags $([Win]::GetHcFlags())"
+
+Write-DisplayProbe
 
 $proc = $null; $startedId = $null; $ready = $false
 $summary = New-Object System.Collections.ArrayList
