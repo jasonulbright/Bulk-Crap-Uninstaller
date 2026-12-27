@@ -125,6 +125,103 @@ public class Img
         return true;
     }
 
+    public static Img FromBitmap(Bitmap src) { return Grab(src); }
+
+    bool Ink(int mode, int px, int py)
+    {
+        if (px < 0 || py < 0 || px >= W || py >= H) return false;
+        return Dist(P[py * W + px] & 0xFFFFFF, mode) >= 48;
+    }
+
+    // Rows (y0..y1 exclusive) that hold a glyph pixel in the columns xa..xb
+    int InkRows(int mode, int xa, int xb, int y0, int y1)
+    {
+        int n = 0;
+        for (int j = y0; j < y1; j++)
+        {
+            for (int i = xa; i <= xb; i++) if (Ink(mode, i, j)) { n++; break; }
+        }
+        return n;
+    }
+
+    // Columns (x0..x1 exclusive) that hold a glyph pixel in the rows ya..yb
+    int InkCols(int mode, int ya, int yb, int x0, int x1)
+    {
+        int n = 0;
+        for (int i = x0; i < x1; i++)
+        {
+            for (int j = ya; j <= yb; j++) if (Ink(mode, i, j)) { n++; break; }
+        }
+        return n;
+    }
+
+    // A text that is cut: glyph pixels at the edge of the area that the text may use (the clip: the rectangle of the text cut by
+    // the rectangles of its parents), with no glyph pixel just outside that edge. The text rectangle (x, y, w, h) reaches past
+    // the clip edge by 3 pixels or more when a parent cuts the text; the sides are then "left", "right", "above", "below".
+    // When the clip edge is the edge of the text rectangle itself, glyph pixels in the 2 last columns (3 rows or more in each)
+    // count as a cut at the right ("right-edge"). A cut that falls in the gap between two letters is not found.
+    public string Clipped(int x, int y, int w, int h, int cl, int ct, int cr, int cb)
+    {
+        if (x < 4 || y < 4 || x + w + 4 > W || y + h + 4 > H || w < 6 || h < 6 || cr - cl < 6 || cb - ct < 6) return "n/a";
+        int mode = Region(x, y, w, h).Mode;
+        var r = new List<string>();
+        int ya = Math.Max(ct, y), yb = Math.Min(cb, y + h), xa = Math.Max(cl, x), xb = Math.Min(cr, x + w);
+        if (x + w - cr >= 3)
+        {
+            if (InkRows(mode, cr - 2, cr - 1, ya, yb) >= 2 && InkRows(mode, cr, cr + 1, ya, yb) == 0) r.Add("right");
+        }
+        else if (InkRows(mode, cr - 1, cr - 1, ya, yb) >= 3 && InkRows(mode, cr - 2, cr - 2, ya, yb) >= 3) r.Add("right-edge");
+        if (cl - x >= 3 && InkRows(mode, cl, cl + 1, ya, yb) >= 2 && InkRows(mode, cl - 2, cl - 1, ya, yb) == 0) r.Add("left");
+        if (y + h - cb >= 3 && InkCols(mode, cb - 2, cb - 1, xa, xb) >= 2 && InkCols(mode, cb, cb + 1, xa, xb) == 0) r.Add("below");
+        if (ct - y >= 3 && InkCols(mode, ct, ct + 1, xa, xb) >= 2 && InkCols(mode, ct - 2, ct - 1, xa, xb) == 0) r.Add("above");
+        return string.Join(",", r.ToArray());
+    }
+
+    // The proof that Clipped finds a cut: real text drawn by GDI+ in four ways. Returns "" when all four give the expected result.
+    public static string SelfTest()
+    {
+        var errors = new List<string>();
+        using (var font = new Font("Segoe UI", 12f, FontStyle.Regular, GraphicsUnit.Point))
+        {
+            string text = "Uninstall selected programs";
+            Size size;
+            using (var m = new Bitmap(10, 10)) using (var g = Graphics.FromImage(m)) size = Size.Ceiling(g.MeasureString(text, font, 1000, StringFormat.GenericTypographic));
+            int tw = size.Width, th = size.Height;
+            string[] names = new string[] { "whole text", "cut by a parent", "cut at its own rectangle", "runs past its box" };
+            string[] wants = new string[] { "none", "right", "right-edge", "right" };
+            for (int c = 0; c < 4; c++)
+            {
+                int hits = 0, tries = 8;
+                string last = "";
+                for (int k = 0; k < tries; k++)
+                {
+                    var b = new Bitmap(tw + 80, th + 40, PixelFormat.Format32bppArgb);
+                    int x = 20, y = 15, clipW = tw * 30 / 100 + k * (tw * 5 / 100);
+                    using (var g = Graphics.FromImage(b))
+                    {
+                        g.Clear(Color.White);
+                        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+                        if (c == 1 || c == 2) g.SetClip(new Rectangle(x, y - 5, clipW, th + 10));
+                        g.DrawString(text, font, Brushes.Black, x, y, StringFormat.GenericTypographic);
+                    }
+                    var img = FromBitmap(b);
+                    string r;
+                    if (c == 0) r = img.Clipped(x, y, tw, th, x, y, x + tw, y + th);
+                    else if (c == 1) r = img.Clipped(x, y, tw, th, x, y - 5, x + clipW, y + th + 5);
+                    else if (c == 2) r = img.Clipped(x, y, clipW, th, x, y, x + clipW, y + th);
+                    else r = img.Overflow(x, y, clipW, th);
+                    last = r;
+                    if (c == 0 ? r == "" : r.Contains(wants[c])) hits++;
+                    b.Dispose();
+                }
+                // a cut that falls in the gap between two letters cannot be found: 6 of 8 widths must give the expected result, the whole text always
+                int need = c == 0 ? tries : 6;
+                if (hits < need) errors.Add(string.Format("{0}: expected '{1}' in {2} of {3} cases, found in {4} (last result '{5}')", names[c], wants[c], need, tries, hits, last));
+            }
+        }
+        return string.Join("; ", errors.ToArray());
+    }
+
     // The box of the glyph pixels inside the rectangle: left, top, right, bottom (inclusive), or null for no glyph.
     public int[] GlyphBox(int x, int y, int w, int h)
     {
@@ -917,7 +1014,7 @@ function Set-DisplayScale([int]$Percent, $Row) {
     $s = [Disp]::Scale()
     [void]$log.Add("after: DisplayConfigGetDeviceInfo type -3: error $($s[0]) current $($s[2]) maximum $($s[3])")
     Start-Sleep -Seconds 3
-    if ($ok) { return [pscustomobject]@{ Applied = $true; Method = 'DisplayConfigSetDeviceInfo type -4'; Log = ($log -join '; ') } }
+    if ($ok) { return [pscustomobject]@{ Applied = $true; Method = 'DisplayConfigSetDeviceInfo type -4'; Log = ($log -join '; '); ApiError = $r } }
     try {
         $dpi = [int][Math]::Round(96 * $Percent / 100)
         Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name LogPixels -Value $dpi -Type DWord
@@ -927,18 +1024,30 @@ function Set-DisplayScale([int]$Percent, $Row) {
         Set-ItemProperty -Path $wm -Name AppliedDPI -Value $dpi -Type DWord
         [Win]::Broadcast('WindowMetrics')
         [void]$log.Add("registry LogPixels/Win8DpiScaling/AppliedDPI = $dpi, WM_SETTINGCHANGE")
-        return [pscustomobject]@{ Applied = $true; Method = 'registry LogPixels/AppliedDPI + restart of the app (unproven until the window reports its DPI)'; Log = ($log -join '; ') }
+        # the values are read back: only what the registry holds counts as set (the check of the window DPI then shows if it counts)
+        $back = @((Get-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name LogPixels -ErrorAction Stop).LogPixels, (Get-ItemProperty -Path $wm -Name AppliedDPI -ErrorAction Stop).AppliedDPI)
+        [void]$log.Add("registry read back: LogPixels $($back[0]), AppliedDPI $($back[1])")
+        if ($back[0] -eq $dpi -and $back[1] -eq $dpi) {
+            return [pscustomobject]@{ Applied = $true; Method = 'registry LogPixels/AppliedDPI + restart of the app (read back from the registry; the window DPI check decides if it counts)'; Log = ($log -join '; '); ApiError = $r }
+        }
     } catch { [void]$log.Add("registry error: $($_.Exception.Message)") }
-    return [pscustomobject]@{ Applied = $false; Method = 'none'; Log = ($log -join '; '); Reason = "DisplayConfigSetDeviceInfo result $r, scale read back $($s[2]) %" }
+    return [pscustomobject]@{ Applied = $false; Method = 'none'; Log = ($log -join '; '); ApiError = $r; Reason = "DisplayConfigSetDeviceInfo result $r, scale read back $($s[2]) %, error of DisplayConfigGetDeviceInfo $($s[0]), registry method not confirmed" }
 }
 
 function Restore-Display {
-    try { [void][Disp]::SetScale(100) } catch { }
+    $out = New-Object System.Collections.ArrayList
+    try { $r = [Disp]::SetScale(100); [void]$out.Add("SetScale(100) result $r") } catch { [void]$out.Add("SetScale(100) error: $($_.Exception.Message)") }
     try {
         foreach ($n in 'LogPixels', 'Win8DpiScaling') { Remove-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name $n -ErrorAction SilentlyContinue }
         Remove-ItemProperty -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -ErrorAction SilentlyContinue
-    } catch { }
-    try { if ($script:OrigMode -and $script:OrigMode[0] -gt 0) { [void][Disp]::SetMode($script:OrigMode[0], $script:OrigMode[1]) } } catch { }
+        [void]$out.Add('registry values of the scale removed')
+    } catch { [void]$out.Add("registry error: $($_.Exception.Message)") }
+    try {
+        if ($script:OrigMode -and $script:OrigMode[0] -gt 0) { $r = [Disp]::SetMode($script:OrigMode[0], $script:OrigMode[1]); [void]$out.Add("SetMode($($script:OrigMode[0])x$($script:OrigMode[1])) result $r") }
+    } catch { [void]$out.Add("SetMode error: $($_.Exception.Message)") }
+    try { Start-Sleep -Seconds 2; $c = [Disp]::Current(); $sc = [Disp]::Scale(); [void]$out.Add("now: screen $($c[0])x$($c[1]), scale $($sc[2]) % (error $($sc[0]))") } catch { }
+    Write-Host ('Restore-Display: ' + ($out -join '; '))
+    return ($out -join '; ')
 }
 
 # A fresh instance of the application with the demo data and no saved window size, so that it opens at its default size
@@ -1000,37 +1109,58 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
     $pl = $tree | Where-Object { $_.Id -eq 'ProgramList' } | Select-Object -First 1
     if ($pl) { $listRect = $pl.Rect }
 
-    # 1. No control below 24 x 24 DIP (1 pixel of rounding is allowed)
-    $min = 24 * $Factor - 1
+    # 1. No control below 24 x 24 DIP (half a pixel of rounding is allowed)
+    $min = 24 * $Factor - 0.5
     $scrollParts = 'Line up', 'Line down', 'Page up', 'Page down', 'Line left', 'Line right'
     $controls = @($tree | Where-Object { $_.Type -in $script:ControlKinds -and $_.Name -notin $scrollParts -and -not $_.Off -and -not $_.Rect.IsEmpty -and (Test-Inside $_.Rect $screenRect 0.5) })
+    $subs = New-Object System.Collections.ArrayList
     $small = New-Object System.Collections.ArrayList; $counted = 0; $smallest = 99999.0; $smallestName = ''
     foreach ($c in $controls) {
         # a row that the list shows in part (scrolled) is not a control that is too small
         if ($c.Type -eq 'ListItem' -and $listRect -and -not (Test-Inside $c.Rect $listRect 1.5)) { continue }
         $counted++
         $m = [Math]::Min($c.Rect.Width, $c.Rect.Height) / $Factor
+        if ($m -lt 32) { [void]$subs.Add(('{0} ''{1}'' id ''{2}'' {3}x{4} px = {5:N2}x{6:N2} DIP' -f $c.Type, $c.Name, $c.Id, $c.Rect.Width, $c.Rect.Height, ($c.Rect.Width / $Factor), ($c.Rect.Height / $Factor))) }
         if ($m -lt $smallest) { $smallest = $m; $smallestName = "$($c.Type) '$($c.Name)' $($c.Rect.Width)x$($c.Rect.Height) px" }
         if ($c.Rect.Width -lt $min -or $c.Rect.Height -lt $min) { [void]$small.Add(('{0} ''{1}'' {2}x{3} px = {4:N1}x{5:N1} DIP' -f $c.Type, $c.Name, $c.Rect.Width, $c.Rect.Height, ($c.Rect.Width / $Factor), ($c.Rect.Height / $Factor))) }
     }
-    Add-Check $Name 'No control below 24 x 24 DIP' ('{0} controls, smallest {1:N1} DIP' -f $counted, $smallest) '>= 24 DIP (1 px rounding)' $(if ($small.Count -eq 0 -and $counted -gt 0) { 'pass' } else { 'fail' }) "smallest: $smallestName; too small: $($small -join ' | ')"
+    # every control with a design size below 32 DIP, with its pixels at this scale (the evidence of the size rule)
+    Write-Host "Controls below 32 DIP at $Name (x$Factor), $($subs.Count):"
+    foreach ($l in ($subs | Sort-Object)) { Write-Host "  $l" }
+    Add-Check $Name 'No control below 24 x 24 DIP' ('{0} controls, smallest {1:N1} DIP' -f $counted, $smallest) '>= 24 DIP (0.5 px rounding)' $(if ($small.Count -eq 0 -and $counted -gt 0) { 'pass' } else { 'fail' }) "smallest: $smallestName; too small: $($small -join ' | ')"
 
     # 2. Texts: inside the parent, no glyph pixel past the box, the label as wide as at 100 % times the scale
     $texts = @($tree | Where-Object { $_.Type -eq 'Text' -and -not $_.Off -and -not $_.Rect.IsEmpty -and $_.Rect.Width -ge 3 })
     $outside = New-Object System.Collections.ArrayList; $pt = 0
     $past = New-Object System.Collections.ArrayList; $pm = 0
     $short = New-Object System.Collections.ArrayList; $sm = 0
+    $cut = New-Object System.Collections.ArrayList; $cm = 0; $widths = New-Object System.Collections.ArrayList
     $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
     foreach ($t in $texts) {
         $shown = if ($Pixels) { Test-Shown $t $limit } else { Test-Visible $t }
         if (-not $shown) { continue }
         $parent = $null; $prect = $null; $ptype = ''; $pid2 = ''; $pname = ''
+        # the area that the text may use: its rectangle cut by the rectangles of all its parents (the cells of the list too); a text that a
+        # scrolling list or pane shows in part is not checked (the scroll position cuts it, not the layout)
+        $clip = $t.Rect; $scrolled = $false
         try {
             $parent = $walker.GetParent($t.El)
             if ($parent) { $pc = $parent.Current; $prect = $pc.BoundingRectangle; $ptype = ($pc.ControlType.ProgrammaticName -replace '^ControlType\.', ''); $pid2 = $pc.AutomationId; $pname = $pc.Name }
+            $anc = $parent; $depth = 0
+            while ($anc -and $depth -lt 14) {
+                $ac = $anc.Current; $aty = ($ac.ControlType.ProgrammaticName -replace '^ControlType\.', '')
+                if ($aty -eq 'Window') { break }
+                $ar = $ac.BoundingRectangle
+                if ($aty -eq 'List' -or $ac.ClassName -match 'ScrollViewer|ScrollContentPresenter|ListBox$') {
+                    if (-not $ar.IsEmpty -and -not (Test-Inside $t.Rect $ar 1.5)) { $scrolled = $true; break }
+                } elseif (-not $ar.IsEmpty -and $ar.Width -ge 4 -and $ar.Height -ge 4) {
+                    $clip = [System.Windows.Rect]::Intersect($clip, $ar)
+                }
+                $anc = $walker.GetParent($anc); $depth++
+            }
         } catch { }
-        # a text that sits directly in a scrolling pane or list is placed by the scroll position: it is not checked against the pane
-        if ($prect -and -not $prect.IsEmpty -and $prect.Width -ge 4 -and $ptype -notin 'Pane', 'List') {
+        # a text that a scrolling list or pane shows in part is placed by the scroll position: it is not checked against its parent
+        if ($prect -and -not $prect.IsEmpty -and $prect.Width -ge 4 -and -not $scrolled -and $ptype -ne 'List') {
             $pt++
             if (-not (Test-Inside $t.Rect $prect 1.5)) { [void]$outside.Add(("'{0}' {1} not inside {2} '{3}' {4}" -f $t.Name, $t.Rect, $ptype, $pname, $prect)) }
         }
@@ -1042,6 +1172,15 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
                 $pm++
                 if ($o -ne '') { [void]$past.Add(("'{0}' {1}: glyph pixels run past the box ({2})" -f $t.Name, $t.Rect, $o)) }
             }
+            # glyph pixels at the edge of the area that the text may use, with the text reaching past that edge: the text is cut
+            if (-not $scrolled -and -not $clip.IsEmpty) {
+                $cc2 = Convert-Rect $shot $clip
+                $cu = $img.Clipped($rc[0], $rc[1], $rc[2], $rc[3], $cc2[0], $cc2[1], ($cc2[0] + $cc2[2]), ($cc2[1] + $cc2[3]))
+                if ($cu -ne 'n/a') {
+                    $cm++
+                    if ($cu -ne '') { [void]$cut.Add(("'{0}' {1} in {2} ({3}): glyph pixels at the clip edge ({4})" -f $t.Name, $t.Rect, $ptype, $pname, $cu)) }
+                }
+            }
             if ($ptype -in 'Button', 'CheckBox', 'ComboBox', 'TabItem', 'MenuItem' -and -not [string]::IsNullOrWhiteSpace($t.Name) -and $t.Name.Length -ge 3) {
                 $gb = $img.GlyphBox($rc[0], $rc[1], $rc[2], $rc[3])
                 if ($gb) {
@@ -1051,7 +1190,8 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
                     elseif ($script:RefGlyph.ContainsKey($key) -and $script:RefGlyph[$key] -ge 12) {
                         $sm++
                         $expect = $script:RefGlyph[$key] * $Factor
-                        if ($gw -lt $expect - [Math]::Max(3, 0.1 * $expect)) { [void]$short.Add(("'{0}' glyph width {1} px, {2:N0} px expected from 100 %" -f $t.Name, $gw, $expect)) }
+                        [void]$widths.Add(('{0:N1}%  {1} px of {2:N0}  ''{3}''' -f (100.0 * ($gw - $expect) / $expect), $gw, $expect, $t.Name))
+                        if ($gw -lt $expect - [Math]::Max(2, 0.04 * $expect)) { [void]$short.Add(("'{0}' glyph width {1} px, {2:N0} px expected from 100 %" -f $t.Name, $gw, $expect)) }
                     }
                 }
             }
@@ -1060,8 +1200,11 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
     Add-Check $Name 'Text rectangles inside their parent' "$pt texts" 'all inside (1.5 px)' $(if ($outside.Count -eq 0 -and $pt -gt 0) { 'pass' } else { 'fail' }) ($outside -join ' | ')
     if ($Pixels) {
         Add-Check $Name 'No text runs past its box (glyph pixels against the UI Automation text rectangle)' "$pm texts" '0 past the box' $(if ($past.Count -eq 0 -and $pm -gt 0) { 'pass' } else { 'fail' }) ($past -join ' | ')
+        Add-Check $Name 'No text is cut at the edge of its parents (glyph pixels at the clip edge)' "$cm texts" '0 cut' $(if ($cut.Count -eq 0 -and $cm -gt 0) { 'pass' } else { 'fail' }) ($cut -join ' | ')
         if (-not $Reference) {
-            Add-Check $Name 'Control labels as wide as at 100 % times the scale (not trimmed, not cut)' "$sm labels" 'not shorter than 100 % x scale - 10 %' $(if ($short.Count -eq 0 -and $sm -gt 0) { 'pass' } else { 'fail' }) ($short -join ' | ')
+            Write-Host "Label widths against 100 % x scale at $Name (difference, glyph width, expected):"
+            foreach ($l in ($widths | Sort-Object)) { Write-Host "  $l" }
+            Add-Check $Name 'Control labels as wide as at 100 % times the scale (not trimmed, not cut)' "$sm labels" 'not shorter than 100 % x scale - max(2 px, 4 %)' $(if ($short.Count -eq 0 -and $sm -gt 0) { 'pass' } else { 'fail' }) ($short -join ' | ')
         }
     }
 
@@ -1093,32 +1236,54 @@ function Measure-Focus([string]$Name, $Proc, [double]$Factor, $Xs) {
         [void]$befores.Add($b)
     }
     $was = ''
-    try { $f0 = $AE::FocusedElement; $was = "$($f0.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') '$($f0.Current.Name)'" } catch { }
-    [Win]::PressTab()
-    Start-Sleep -Milliseconds 900
-    $f = $null
-    try { $f = $AE::FocusedElement } catch { }
-    if ($null -eq $f -or $f.Current.ProcessId -ne $Proc.Id) { Add-Check $Name 'Element of the first Tab' 'none' 'an element of the application has the focus' 'fail' "focus before Tab: $was"; foreach ($b in $befores) { $b.Img.Bmp.Dispose() }; return }
-    $fn = "$($f.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') '$($f.Current.Name)' id '$($f.Current.AutomationId)'"
+    try { $f0 = $AE::FocusedElement; $was = "$($f0.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') '$($f0.Current.Name)' id '$($f0.Current.AutomationId)'" } catch { }
+    # Tab 8 times from where the focus is (the list) and log the element of each Tab; the focus ring is measured at the first
+    # element that is not a caption button of the window (the caption buttons are not Tab stops in stock Windows)
+    $order = New-Object System.Collections.ArrayList
+    $target = $null; $captionStop = $false
+    for ($t = 1; $t -le 8; $t++) {
+        [Win]::PressTab()
+        Start-Sleep -Milliseconds 900
+        $f = $null
+        try { $f = $AE::FocusedElement } catch { }
+        if ($null -eq $f -or $f.Current.ProcessId -ne $Proc.Id) { [void]$order.Add("Tab ${t}: no element of the application"); continue }
+        $cc = $f.Current
+        $typ = ($cc.ControlType.ProgrammaticName -replace '^ControlType\.', '')
+        $isCaption = ($typ -eq 'Button' -and ($cc.AutomationId -match '^PART_(Minimize|Maximize|Restore|FullScreen|Close)Button$' -or $cc.Name -in 'Minimize', 'Maximize', 'Restore', 'Close', 'Restore Down'))
+        if ($isCaption) { $captionStop = $true }
+        [void]$order.Add(("Tab {0}: {1} '{2}' id '{3}' rect {4}{5}" -f $t, $typ, $cc.Name, $cc.AutomationId, $cc.BoundingRectangle, $(if ($isCaption) { ' (CAPTION BUTTON)' } else { '' })))
+        if ($null -eq $target -and -not $isCaption) { $target = $f; $targetTab = $t; Measure-FocusRing $Name $Proc $Factor $Xs $befores $f $t $was }
+    }
+    Write-Host "Tab order from the list ($was):"
+    foreach ($l in $order) { Write-Host "  $l" }
+    Add-Check $Name 'No caption button of the window is a Tab stop' $(if ($captionStop) { 'a caption button takes the focus' } else { 'none' }) 'no caption button in the first 8 Tab stops' $(if ($captionStop) { 'fail' } else { 'pass' }) "focus before Tab: $was; $($order -join ' | ')"
+    if ($null -eq $target) { Add-Check $Name 'Focus ring of the element that a Tab reaches' 'none' '' 'fail' "no application element that is not a caption button had the focus in 8 Tabs" }
+    foreach ($b in $befores) { $b.Img.Bmp.Dispose() }
+}
+
+# The focus ring of one element: the pixels of its rectangle against the capture before the first Tab, at the place of the window where it is whole
+function Measure-FocusRing([string]$Name, $Proc, [double]$Factor, $Xs, $befores, $f, [int]$Tab, [string]$was) {
+    $win = Get-AppWindow $Proc.Id
+    $hwnd = [IntPtr]$win.Current.NativeWindowHandle
+    $cc = $f.Current
+    $fn = "Tab $Tab : $($cc.ControlType.ProgrammaticName -replace '^ControlType\.', '') '$($cc.Name)' id '$($cc.AutomationId)'"
     $done = $false
     for ($k = $Xs.Count - 1; $k -ge 0 -and -not $done; $k--) {
         if ($null -ne $Xs[$k]) { [Win]::MoveTo($hwnd, [int]$Xs[$k], 0); Start-Sleep -Milliseconds 700 }
         $after = Get-WindowShot $Proc
         if ($null -eq $after) { continue }
-        $rc = Convert-Rect $after $f.Current.BoundingRectangle
-        # the caption buttons reach 1 pixel above the screen: the part outside the capture counts as no ring, and 75 % of the element must be on it
+        $rc = Convert-Rect $after $cc.BoundingRectangle
         $visW = [Math]::Min($rc[0] + $rc[2], $after.Img.W) - [Math]::Max($rc[0], 0)
         $visH = [Math]::Min($rc[1] + $rc[3], $after.Img.H) - [Math]::Max($rc[1], 0)
         if ($visW -ge 0.75 * $rc[2] -and $visH -ge 0.75 * $rc[3]) {
             $ring = $after.Img.FocusRing($befores[$k].Img, $rc[0], $rc[1], $rc[2], $rc[3])
             $after.Img.Save((Join-Path $OutDir ('{0}-focus.png' -f ($Name -replace '[^A-Za-z0-9]+', '-').Trim('-'))))
-            Add-Check $Name 'Focus ring of the element that the first Tab reaches' ('{0:N2}' -f $ring.Ratio) '>= 3 on at least 1 side' $(if ($ring.Sides -ge 1 -and $ring.Ratio -ge 3) { 'pass' } else { 'fail' }) "$fn; focus before Tab: $was; sides with a ring: $($ring.Sides); $($ring.Detail)"
+            Add-Check $Name 'Focus ring of the element that a Tab reaches' ('{0:N2}' -f $ring.Ratio) '>= 3 on at least 1 side' $(if ($ring.Sides -ge 1 -and $ring.Ratio -ge 3) { 'pass' } else { 'fail' }) "$fn; focus before Tab: $was; sides with a ring: $($ring.Sides); $($ring.Detail)"
             $done = $true
         }
         $after.Img.Bmp.Dispose()
     }
-    if (-not $done) { Add-Check $Name 'Focus ring of the element that the first Tab reaches' $fn '' 'skip' 'the element is not whole on the screen at any place of the window' }
-    foreach ($b in $befores) { $b.Img.Bmp.Dispose() }
+    if (-not $done) { Add-Check $Name 'Focus ring of the element that a Tab reaches' $fn '' 'skip' 'the element is not whole on the screen at any place of the window' }
 }
 
 # The theme of the window while it runs (light or dark), the same wait as in the states above
@@ -1137,7 +1302,7 @@ function Set-AndFollow([bool]$Light, $Proc) {
 function Invoke-ScaleLeg($Leg) {
     $pct = $Leg.Scale; $factor = $pct / 100.0
     $row = Select-Mode $pct
-    $rec = [ordered]@{ Scale = $pct; Mode = ''; Applied = $false; Method = ''; Detail = ''; WindowDpi = ''; ExpectedDpi = [int][Math]::Round(96 * $pct / 100); Reference = [bool]$Leg.Reference; Reason = '' }
+    $rec = [ordered]@{ Scale = $pct; Mode = ''; Applied = $false; Method = ''; Detail = ''; WindowDpi = ''; ExpectedDpi = [int][Math]::Round(96 * $pct / 100); Reference = [bool]$Leg.Reference; Reason = ''; ApiError = $null }
     $State = "Scale $pct %"
     if (-not $row) {
         $rec.Detail = "no mode offers $pct % (largest scale of each mode: $(($script:ModeTable | ForEach-Object { '{0}x{1}={2}' -f $_.W, $_.H, $_.Max }) -join ' '))"
@@ -1149,6 +1314,7 @@ function Invoke-ScaleLeg($Leg) {
     $res = Set-DisplayScale $pct $row
     $rec.Applied = $res.Applied; $rec.Method = $res.Method; $rec.Detail = $res.Log
     if ($res.PSObject.Properties['Reason']) { $rec.Reason = $res.Reason }
+    if ($res.PSObject.Properties['ApiError']) { $rec.ApiError = $res.ApiError }
     if (-not $res.Applied) {
         Add-Check $State 'Scale applied' 'no' '' 'fail' "NOT TESTABLE: $($res.Log)"
         [void]$script:ScaleLegs.Add([pscustomobject]$rec); return
@@ -1177,7 +1343,7 @@ function Invoke-ScaleLeg($Leg) {
             $sw0 = [System.Windows.Forms.SystemInformation]::VirtualScreen.Width
             $fx = @(, $null)
             if ($w0.Width -gt $sw0 + 1) { $fx = @(0, [int]($sw0 - $w0.Width)) }
-            try { Measure-Focus "$State light default size" $proc2 $factor $fx } catch { Add-Check $State 'Focus ring of the element that the first Tab reaches' 'error' '' 'fail' $_.Exception.Message }
+            try { Measure-Focus "$State light default size" $proc2 $factor $fx } catch { Add-Check $State 'Focus ring of the element that a Tab reaches' 'error' '' 'fail' $_.Exception.Message }
         }
         try {
             $rows0 = @((Get-Tree (Get-AppWindow $proc2.Id)) | Where-Object { $_.Type -eq 'ListItem' -and (Test-Visible $_) })
@@ -1280,16 +1446,24 @@ function Invoke-ScaleLegs {
     } finally { Restore-Display }
 }
 
-# A scale that cannot be applied: on the ARM64 leg the step is "not testable" with the exact error; on x64 it fails the job,
-# unless all three scales fail for the same tooling reason (then the legs are informational and the reason is recorded).
+# A scale that cannot be applied. On the ARM64 leg the step is "not testable", with the exact error. On x64 the job fails when
+# the mode table is empty, when no scale was measured, or when a scale fails; the only exemption is: all three scales fail with the
+# same non-zero result of the same Windows call (a tooling error that is recorded with its number). "No mode offers the scale"
+# is never an exemption: it is a result of the table, not of the tool.
 function Resolve-ScaleStatus {
-    $bad = @($script:ScaleLegs | Where-Object { -not $_.Reference -and -not $_.Applied })
-    if ($bad.Count -eq 0) { return }
-    $same = ($bad.Count -eq 3 -and @($bad | ForEach-Object { $_.Reason } | Select-Object -Unique).Count -eq 1)
+    $legs = @($script:ScaleLegs | Where-Object { -not $_.Reference })
+    $bad = @($legs | Where-Object { -not $_.Applied })
+    $measured = @($legs | Where-Object { $_.Applied }).Count
+    $same = ($bad.Count -eq 3 -and @($bad | Where-Object { $null -ne $_.ApiError -and $_.ApiError -ne 0 -and $_.Reason -ne '' }).Count -eq 3 -and @($bad | ForEach-Object { "$($_.ApiError)|$($_.Reason)" } | Select-Object -Unique).Count -eq 1)
     foreach ($c in $script:Checks) {
         if ($c.Check -ne 'Scale applied' -or $c.Status -ne 'fail') { continue }
         if ($Leg -eq 'arm64') { $c.Status = 'skip'; $c.Detail = "NOT TESTABLE on the arm64 leg (the scale step): $($c.Detail)" }
-        elseif ($same) { $c.Status = 'info'; $c.Detail = "INFORMATIONAL: all three scales failed for the same tooling reason ($($bad[0].Reason)); $($c.Detail)" }
+        elseif ($same) { $c.Status = 'info'; $c.Detail = "INFORMATIONAL: all three scales failed with the same error of the same Windows call ($($bad[0].Reason)); $($c.Detail)" }
+    }
+    if ($Leg -ne 'arm64') {
+        if ($script:ModeTable.Count -eq 0) { Add-Check 'Scale legs' 'Screen modes listed' '0' '>= 1' 'fail' 'the table of screen modes is empty: no scale can be applied or measured' }
+        elseif ($measured -eq 0 -and -not $same) { Add-Check 'Scale legs' 'At least one scale above 100 % measured' '0 of 3' '>= 1' 'fail' 'no scale of 125, 150 or 200 % was applied and measured' }
+        elseif ($measured -eq 0) { Add-Check 'Scale legs' 'At least one scale above 100 % measured' '0 of 3' '' 'info' "INFORMATIONAL: $($bad[0].Reason)" }
     }
 }
 
@@ -1467,6 +1641,9 @@ if ($ready) {
     }
 }
 
+# The proof that the check of cut texts finds a cut: real text, drawn whole and drawn cut in three ways
+$selfErr = [Img]::SelfTest()
+Add-Check 'Self-test' 'Check of cut texts finds a deliberately cut text' $(if ($selfErr -eq '') { 'found' } else { 'missed' }) 'whole text not flagged; cut by a parent, cut at its own rectangle and run past its box flagged' $(if ($selfErr -eq '') { 'pass' } else { 'fail' }) $selfErr
 if ($appUp) { Invoke-ScaleLegs }
 
 } catch {
