@@ -89,6 +89,8 @@ BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export 
 BCU-console list [selection options] [--duplicates] [--fields=<f1,f2>] [--sort=<key[:desc]>] [/Q] [/U] [/V] [/F=<Format>]
  - Display a list of installed applications. With /F=csv the list is comma separated values with a
    header line (the columns of --fields, or name, version, publisher, install date, size in KB and kind).
+   The field StartupEntries (JSON and --fields) lists the services, tasks, run keys and browser helpers
+   that the scan assigned to each application.
 
 Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHelper.exe,
  WinUpdateHelper.exe, UninstallerAutomatizer.exe, UniversalUninstaller.exe and the WingetHelper folder
@@ -131,7 +133,8 @@ List output:
  --fields <list>          - Comma separated fields instead of the default columns (tab separated in
                             text, only those properties in JSON). Names are the JSON property names
                             (DisplayName, DisplayVersion, Publisher, InstallDate, RegistryKeyName, ...)
-                            or name, version, size, key, kind.
+                            or name, version, size, key, kind. StartupEntries lists the services, tasks,
+                            run keys and browser helpers that the scan assigned to the application.
  --sort <keys>            - name, version, publisher, installdate, size or kind. Add :desc to reverse,
                             separate several keys with commas.
  --duplicates             - list only: show only the products that are in the list more than once:

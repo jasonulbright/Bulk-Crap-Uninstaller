@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Startup;
 using UninstallTools.Startup.Service;
+using UninstallTools.Startup.Task;
 
 namespace BulkCrapUninstallerTests
 {
@@ -25,6 +26,43 @@ namespace BulkCrapUninstallerTests
             public override void Delete() { }
             public override bool StillExists() => true;
             public override void CreateBackup(string backupPath) { }
+        }
+
+        private sealed class FakeTaskEntry : StartupEntryBase, ITaskStartupEntry
+        {
+            public FakeTaskEntry(string path)
+            {
+                ProgramName = "Task";
+                ParentLongName = "Geplante Aufgabe" + path;
+                EntryLongName = "Name";
+                TaskPath = path;
+            }
+
+            public string TaskPath { get; }
+            public int TaskActionCount => 1;
+            public string ReadCurrentTaskXml() => null;
+            public override bool Disabled { get; set; }
+            public override void Delete() { }
+            public override bool StillExists() => true;
+            public override void CreateBackup(string backupPath) { }
+        }
+
+        [TestMethod]
+        public void Model_TaskLocation_IsThePathOfTheTask_AlsoInAnotherCulture()
+        {
+            var culture = System.Globalization.CultureInfo.CurrentUICulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("de-DE");
+                var json = JsonSerializer.SerializeToElement(
+                    ApplicationEntrySerializer.ToStartupModel(new StartupEntryBase[] { new FakeTaskEntry(@"\Contoso\Update") }))[0];
+
+                Assert.AreEqual(@"\Contoso\Update", json.GetProperty("Location").GetString());
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = culture;
+            }
         }
 
         private static ApplicationUninstallerEntry App(params StartupEntryBase[] startups) =>

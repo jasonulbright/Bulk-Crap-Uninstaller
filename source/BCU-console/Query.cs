@@ -612,8 +612,9 @@ namespace BCU_console
 
         /// <summary>
         ///     Comma separated values as RFC 4180 describes them: a header line, then one line per application. A cell
-        ///     is quoted when it holds a comma, a quote or a line break. A text cell that starts with =, +, - or @ gets a
-        ///     leading apostrophe, so that a spreadsheet does not run the name of an application as a formula.
+        ///     is quoted when it holds a comma, a quote or a line break. A text cell gets a leading apostrophe when it
+        ///     starts with a tab, a carriage return or a line feed, or when its text without leading white space starts
+        ///     with =, +, - or @, so that a spreadsheet does not run the name of an application as a formula.
         /// </summary>
         public static IEnumerable<string> ToCsv(IEnumerable<Dictionary<string, JsonElement>> rows, IReadOnlyList<string> fields)
         {
@@ -630,10 +631,20 @@ namespace BCU_console
                     return string.Empty;
                 case JsonValueKind.String:
                     var text = value.GetString() ?? string.Empty;
-                    return text.Length > 0 && text[0] is '=' or '+' or '-' or '@' ? "'" + text : text;
+                    return IsFormulaStart(text) ? "'" + text : text;
                 default:
                     return value.GetRawText();
             }
+        }
+
+        private static bool IsFormulaStart(string text)
+        {
+            if (text.Length == 0)
+                return false;
+            if (text[0] is '\t' or '\r' or '\n')
+                return true;
+            var trimmed = text.TrimStart();
+            return trimmed.Length > 0 && trimmed[0] is '=' or '+' or '-' or '@';
         }
 
         private static string CsvCell(string text) =>

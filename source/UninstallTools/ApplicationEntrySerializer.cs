@@ -156,7 +156,8 @@ namespace UninstallTools
 
         /// <summary>
         ///     The startup items that the scan assigned to an application: a run key or startup folder item
-        ///     (Startup), a scheduled task (Task), a browser helper (BrowserHelper) or a service (Service).
+        ///     (Startup), a scheduled task (Task), a browser helper (BrowserHelper) or a service (Service). The
+        ///     location of a task is its path in the library, and a service has none.
         ///     Only text that is already in the entry is read, so no query of Windows runs for the model.
         /// </summary>
         public static List<object> ToStartupModel(IEnumerable<StartupEntryBase> entries)
@@ -174,8 +175,14 @@ namespace UninstallTools
                 Name = x.ProgramName,
                 x.Command,
                 x.CommandFilePath,
-                // The parent of a service is a localised word, so it is not a location
-                Location = x is ServiceEntry ? null : x.FullLongName
+                // The parent name of a service or a task starts with a localised word, so it is not a location.
+                // A task is named by its path in the Task Scheduler library, which does not depend on the language
+                Location = x switch
+                {
+                    ServiceEntry => null,
+                    ITaskStartupEntry task => task.TaskPath,
+                    _ => x.FullLongName
+                }
             }).ToList();
         }
 

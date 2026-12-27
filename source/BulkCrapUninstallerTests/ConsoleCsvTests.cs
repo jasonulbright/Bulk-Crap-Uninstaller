@@ -89,6 +89,13 @@ namespace BulkCrapUninstallerTests
         [DataRow("+cmd", "'+cmd")]
         [DataRow("-x", "'-x")]
         [DataRow("@SUM(A1)", "'@SUM(A1)")]
+        [DataRow(" =1+1", "' =1+1")]
+        [DataRow("\t=cmd", "'\t=cmd")]
+        [DataRow("\r=cmd", "\"'\r=cmd\"")]
+        [DataRow("\n+cmd", "\"'\n+cmd\"")]
+        [DataRow("  @SUM", "'  @SUM")]
+        [DataRow("a=b", "a=b")]
+        [DataRow("   ", "   ")]
         [DataRow("Plain", "Plain")]
         public void Csv_TextThatStartsLikeAFormula_GetsALeadingApostrophe(string name, string expected)
         {
