@@ -375,11 +375,32 @@ Recorded, not fixable within stock:
 8. The outline of a badge (Verified, Unverified and the others) is 1.13:1 (light), 1.24:1 (dark), 1.46:1 (Aquatic) and 2.15:1 (Desert) against its surface. A badge is a text label, not a control, and the text of a badge is 4.5:1 or more, so the state is readable. The baseline keeps the stock badge.
 9. A scroll bar of a list is drawn over the right edge of a row. The focus outline of a row on that side is on the thumb or the track, so the test leaves the sides that the scroll bar covers out and measures the other sides (7.02:1 and more).
 
+Real window checks (2026-12-27). The workflow `.github/workflows/real-window-checks.yml` (run by hand, `workflow_dispatch`) publishes the application, starts it with `--demo` on a throwaway GitHub-hosted runner and runs `tools/ci/real-window-check.ps1`. The script puts the runner (a disposable virtual machine; it refuses to run anywhere else) into each state while the window runs, takes a real capture of the screen (`CopyFromScreen`) and measures the pixels and the UI Automation tree. The captures go to workflow artifacts only (3 days), never to the repository, and show only the data of `--demo`.
+
+- How each state was applied. Light and dark: the registry values `AppsUseLightTheme` and `SystemUsesLightTheme`, then the broadcast `WM_SETTINGCHANGE` with `ImmersiveColorSet`. Contrast themes: `SystemParametersInfo(SPI_SETHIGHCONTRAST)` with the scheme names High Contrast Black, High Contrast White, High Contrast #1 and High Contrast #2. This worked on `windows-latest` (Windows 10.0.26100) and needed no theme file. On this Windows the four scheme names give the four Windows 11 contrast themes: Black is Aquatic (Window #202020), White is Desert (#FFFAEF), #1 is Dusk (#2D3236) and #2 is Night sky (#000000). The theme files were not needed.
+- The window follows each state while it runs, in the same process, in 0.7 to 0.9 s, from dark to each of the four contrast themes, and back to light. The runner starts in light, so the first Light state is recorded as information and the live change is proven from Dark on.
+- Measured on `windows-latest` (x64), real pixels:
+
+| State | Window background | Selected row | Text on its ground, lowest | Check box outline | Button outline |
+|---|---|---|---|---|---|
+| Light | #FBFBFB | not asserted | 4.78:1 | 3.30:1 | 1.43:1 (stock, recorded) |
+| Dark | #2B2B2B | not asserted | 4.78:1 | 4.65:1 | 1.50:1 (stock, recorded) |
+| High Contrast Black (Aquatic) | COLOR_WINDOW | COLOR_HIGHLIGHT (7.89:1 with HIGHLIGHTTEXT) | 4.78:1 | 11.17:1 | 16.29:1 |
+| High Contrast White (Desert) | COLOR_WINDOW | COLOR_HIGHLIGHT (7.00:1) | 4.78:1 | 7.27:1 | 15.65:1 |
+| High Contrast #1 (Dusk) | COLOR_WINDOW | COLOR_HIGHLIGHT (7.33:1) | 4.78:1 | 7.33:1 | 10.75:1 |
+| High Contrast #2 (Night sky) | COLOR_WINDOW | COLOR_HIGHLIGHT (7.96:1) | 4.78:1 | 11.81:1 | 17.53:1 |
+| Light again, after the contrast themes | #FBFBFB | not asserted | 4.78:1 | 3.30:1 | 1.43:1 |
+
+- The lowest text value is the same in each state: it is the white letter on the violet tile (`3`, #8A5CC2). The tile colors are the same in each theme (see section 4) and the value is the stock 4.78:1. Each other text is higher. In each contrast theme the most common color of the window and of a list row is `COLOR_WINDOW` (difference 0), the most common color of the selected row is `COLOR_HIGHLIGHT` (difference 2 or less), a disabled command is `COLOR_GRAYTEXT`, and the glyph color of each text (the most contrasting pixel of the text, tolerance 24 of 255 per channel) is `COLOR_WINDOWTEXT`, `COLOR_BTNTEXT`, `COLOR_GRAYTEXT` or `COLOR_HOTLIGHT`, and on a `COLOR_HIGHLIGHT` ground it is `COLOR_HIGHLIGHTTEXT`. The one-letter text on an app tile is exempt (a design token) and is measured for contrast only. 82 texts per state were measured (the texts that UI Automation finds at the middle of their rectangle).
+- The UI Automation tree is intact: 64 of 64 buttons, check boxes, rows, boxes and fields have a name in each state, and the names and types are the same in all seven states.
+- No defect of the window was found, so no code changed.
+- Not testable or not measured: (1) The `windows-11-arm` runner (Windows 10.0.26200) shows the first-run screen "Choose privacy settings" (window class `Shell_OOBEProxy`, drawn above every window, with no UI Automation children that a script can press) over the desktop, so the application is covered. The script reports the ARM64 leg as not testable and saves the screen as `covered-screen.png`; the ARM64 build itself runs the headless tests in `avalonia.yml`. (2) A link in a contrast theme (`COLOR_HOTLIGHT`): the main window shows no link, so no pixel was measured; the mapping is in the map of `Fluent2HighContrast` and in its test. (3) The stock outline of a button in light and dark (1.43:1 and 1.50:1) is recorded, not asserted, as in the section above. (4) Mica, the display scale other than 100% (the runner is at 100%, 1024 x 768) and Narrator.
+
 Not verified by these tests:
 
 - What Narrator says (the tests read the UI Automation names and states, not the speech).
 - A real display at 125%, 150% or 200%: the render scaling of the headless window is a test of the layout and the drawing, not of the per-monitor scaling of Windows, of the font hinting or of the scaling of the icon of an application.
-- A real Windows contrast theme: the tests use the palettes Aquatic and Desert that `Fluent2HighContrast` builds, not the colors that Windows gives.
+- A real Windows contrast theme on a real PC: the headless tests use the palettes Aquatic and Desert that `Fluent2HighContrast` builds. The real colors that Windows gives are checked on a hosted runner (see "Real window checks" above), not on a real display of a person.
 - Mica, and the open lists, menus and tooltips at a scale other than 1.0: they are separate windows, and the headless popup stays at the scale of 1.0.
 - The thumb of a scroll bar as a pointer target (a scroll bar is not counted in the 24 x 24 check).
 

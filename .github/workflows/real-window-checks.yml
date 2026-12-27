@@ -1,0 +1,80 @@
+name: Real window checks
+
+# Starts the published Avalonia application with --demo on a hosted Windows runner, puts Windows into light, dark and
+# four contrast themes, and measures the pixels of the open window (tools/ci/real-window-check.ps1). The runner is a
+# disposable virtual machine, so the script may change the theme settings of Windows there. Screenshots show only
+# the fake data of --demo and go to workflow artifacts, never to the repository.
+# GitHub runs a workflow_dispatch only when the workflow file is on the default branch (master), and this work lives
+# on feature/avalonia-ui. So the workflow also runs on a pull request and on a push to feature/avalonia-ui, limited to
+# the paths that can change the result. It can be started by hand once it reaches master.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+    - feature/avalonia-ui
+    paths:
+    - source/BCU.Avalonia/**
+    - tools/ci/real-window-check.ps1
+    - .github/workflows/real-window-checks.yml
+  push:
+    branches:
+    - feature/avalonia-ui
+    paths:
+    - source/BCU.Avalonia/**
+    - tools/ci/real-window-check.ps1
+    - .github/workflows/real-window-checks.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-window-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  real-window:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - leg: x64
+          os: windows-latest
+          rid: win-x64
+        - leg: arm64
+          os: windows-11-arm
+          rid: win-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        persist-credentials: false
+
+    # global.json pins SDK 10 (rollForward latestFeature)
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+
+    # The same command as source\BCU.Avalonia\README.md and avalonia.yml, for the runtime of the leg
+    - name: Publish the application (${{ matrix.rid }})
+      run: dotnet publish source\BCU.Avalonia -c Release -r ${{ matrix.rid }} --self-contained -o "${{ runner.temp }}\publish\${{ matrix.rid }}"
+
+    # Windows PowerShell 5.1: it has the UI Automation client
+    - name: Check the window in each Windows state
+      shell: powershell
+      run: >
+           & "${{ github.workspace }}\tools\ci\real-window-check.ps1"
+           -AppDir "${{ runner.temp }}\publish\${{ matrix.rid }}"
+           -OutDir "${{ runner.temp }}\real-window-results"
+           -Leg ${{ matrix.leg }}
+
+    - name: Upload the captures and the results
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: real-window-${{ matrix.leg }}_${{ github.sha }}
+        path: ${{ runner.temp }}\real-window-results\*
+        retention-days: 3
+        if-no-files-found: warn
