@@ -131,8 +131,10 @@ jobs:
         }
         "All $($files.Count) programs are ARM64."
         $console = Join-Path $dir 'BCU-console.exe'
-        & $console help | Select-Object -First 5
+        # Capture first: a pipe into Select-Object -First stops the program early and clears the exit code
+        $help = & $console help
         if ($LASTEXITCODE -ne 0) { throw "help exited with $LASTEXITCODE" }
+        $help | Select-Object -First 5
         & $console --version
         if ($LASTEXITCODE -ne 0) { throw "--version exited with $LASTEXITCODE" }
         $list = & $console list --sort name
