@@ -380,7 +380,7 @@ function Write-TopLevelWindows {
     $n = 0
     foreach ($w in $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
         try { Write-Host ('  top-level #{0}: {1} rect {2} offscreen {3}' -f $n, (Format-Element $w), $w.Current.BoundingRectangle, $w.Current.IsOffscreen) } catch { }
-        if (++$n -ge 12) { break }
+        if (++$n -ge 30) { break }
     }
 }
 
@@ -389,7 +389,7 @@ function Resolve-Cover($Proc) {
     [Win]::SetTopmost([IntPtr]$win.Current.NativeWindowHandle)
     Start-Sleep -Seconds 1
     $cover = Get-CoverElement $Proc
-    if ($cover) { Write-Host 'Top-level windows:'; Write-TopLevelWindows }
+    Write-Host 'Top-level windows:'; Write-TopLevelWindows
     $steps = 0
     while ($cover -and $steps -lt 10) {
         $steps++
