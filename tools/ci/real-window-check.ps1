@@ -355,15 +355,17 @@ function Set-HighContrast($State) {
 # desktop come in Z order, top first. The cover is the first window of another process that fills the screen.
 function Get-CoverElement($Proc) {
     $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    $appFirst = $false
     foreach ($w in $AE::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
         try {
             $c = $w.Current
             if ($c.IsOffscreen) { continue }
             $r = $c.BoundingRectangle
             if ($r.IsEmpty -or ($r.Width * $r.Height) -lt (0.9 * $screen.Width * $screen.Height)) { continue }
-            if ($c.ProcessId -eq $Proc.Id) { return $null }
+            if ($c.ClassName -eq 'Shell_OOBEProxy') { return $w }   # the first-run screen is drawn above every window, whatever the Z order says
+            if ($c.ProcessId -eq $Proc.Id) { $appFirst = $true; continue }
             if ($c.ClassName -in 'Progman', 'WorkerW', 'Shell_TrayWnd') { continue }
-            return $w
+            if (-not $appFirst) { return $w }
         } catch { }
     }
     return $null
@@ -396,6 +398,11 @@ function Resolve-Cover($Proc) {
         Write-Host "Application is covered by $(Format-Element $cover); attempt $steps to move on"
         # a first-run screen: press the forward button of the covering window
         $pressed = $false
+        $k = 0
+        foreach ($d in $cover.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) {
+            try { Write-Host ('    {0} | {1} | {2}' -f $d.Current.ControlType.ProgrammaticName, $d.Current.Name, $d.Current.AutomationId) } catch { }
+            if (++$k -ge 40) { break }
+        }
         $nameCond = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'Next')
         foreach ($label in 'Accept', 'Next', 'Continue', 'Skip', 'Not now') {
             $nameCond = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, $label)
