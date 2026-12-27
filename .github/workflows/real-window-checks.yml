@@ -6,10 +6,6 @@ name: Real window checks
 # the fake data of --demo and go to workflow artifacts, never to the repository.
 on:
   workflow_dispatch:
-  # TEMPORARY: runs from the pull request of the branch ci/real-contrast-check. Remove this trigger before the merge.
-  pull_request:
-    branches:
-    - feature/avalonia-ui
 
 permissions:
   contents: read
@@ -21,7 +17,6 @@ concurrency:
 jobs:
 
   real-window:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ci/real-contrast-check'
     strategy:
       fail-fast: false
       matrix:
