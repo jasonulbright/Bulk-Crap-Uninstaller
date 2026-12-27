@@ -8,11 +8,11 @@ The design is in `doc/design/avalonia-main-window/`. The comparison with the Win
 
 - Shows the installed applications in one window: search, quick filters by certificate state, views, "Show in list" switches, an advanced filter, a details pane. See "List view".
 - Reads the list from the `UninstallTools` engine. It only reads.
-- Has a light, a dark and a system theme, and a Mica or solid window background. Mica needs Windows 11. The window uses the solid background when the system has no Mica.
+- Has a light, a dark and a system theme, and a Mica or solid window background. Mica needs Windows 11. The window uses the solid background when the system has no Mica. A density slider (Compact, Standard, Comfortable) in the settings pane changes the height of the controls and rows, the gaps and the corner radius at once, with no restart. Standard is the default. The text size does not change.
 - Sorts the list by name, publisher, certificate, version, install date or size. A column name sorts by its column. See "Sort".
 - Exports the list to a JSON or CSV file, copies the details of an application, and opens its install folder, its registry key or its web page. See "List tools".
 - Shows a size map in place of the list. See "Size map".
-- Keeps the theme, the window background, the filters, the view, the columns, the sort order, the list options, the size map switch and the window size between runs. See "Saved settings".
+- Keeps the theme, the density, the window background, the filters, the view, the columns, the sort order, the list options, the size map switch and the window size between runs. See "Saved settings".
 - Uninstalls the checked applications and removes their leftovers, with a simulation, a restore point, a check for running programs with a stop on request, the removal scope of Store apps, and commands before and after the uninstall. See "Uninstall".
 
 The uninstall code was not run against real applications. The tests use a fake service, or the engine service with every access to the system replaced. Check it on a test machine before any use.
@@ -31,7 +31,7 @@ The user interface reaches the engine only through `IApplicationSource`, `IUnins
 
 ## Saved settings
 
-The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, the window size and the maximized state. Each change is saved at once. The window size is saved when the window closes.
+The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the density, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, the window size and the maximized state. Each change is saved at once. The window size is saved when the window closes.
 
 - A file that is missing, damaged, not readable or larger than 64 KiB gives the defaults. A value that is out of range gives the default of that value.
 - A save that fails does not stop the program. The settings then stay for this run only.

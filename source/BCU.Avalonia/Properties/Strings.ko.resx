@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica는 Windows 11이 필요합니다. Mica를 쓸 수 없으면 창은 단색 배경을 사용합니다.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>밀도</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>행과 컨트롤의 높이와 간격을 변경합니다. 텍스트 크기는 변경되지 않습니다.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>좁게</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>표준</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>넓게</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>필터 및 보기</value>
   </data>

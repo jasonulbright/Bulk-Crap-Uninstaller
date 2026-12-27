@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>يتطلب Mica نظام Windows 11. تستخدم النافذة خلفية صلبة عندما لا يتوفر Mica.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>الكثافة</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>يغيّر ارتفاع الصفوف وعناصر التحكم والمسافات. لا يتغير حجم النص.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>مضغوط</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>قياسي</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>مريح</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>عوامل التصفية والعرض</value>
   </data>

@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica richiede Windows 11. Se Mica non è disponibile, la finestra usa uno sfondo a tinta unita.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Densità</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Cambia l'altezza delle righe e dei controlli e la spaziatura. La dimensione del testo non cambia.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Compatta</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Comoda</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Filtri e vista</value>
   </data>

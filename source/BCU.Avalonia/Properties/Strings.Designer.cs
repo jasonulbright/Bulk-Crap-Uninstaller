@@ -86,6 +86,51 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Appearance_MicaTooltip", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Density.
+        /// </summary>
+        public static string Appearance_Density {
+            get {
+                return ResourceManager.GetString("Appearance_Density", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Changes the height of rows and controls and the spacing. The text size does not change..
+        /// </summary>
+        public static string Appearance_DensityTooltip {
+            get {
+                return ResourceManager.GetString("Appearance_DensityTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Compact.
+        /// </summary>
+        public static string Density_Compact {
+            get {
+                return ResourceManager.GetString("Density_Compact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Standard.
+        /// </summary>
+        public static string Density_Standard {
+            get {
+                return ResourceManager.GetString("Density_Standard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Comfortable.
+        /// </summary>
+        public static string Density_Comfortable {
+            get {
+                return ResourceManager.GetString("Density_Comfortable", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Theme.

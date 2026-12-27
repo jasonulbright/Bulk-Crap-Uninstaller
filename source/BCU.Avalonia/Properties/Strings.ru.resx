@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica требует Windows 11. Если Mica недоступна, окно имеет сплошной фон.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Плотность</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Меняет высоту строк и элементов управления и интервалы. Размер текста не меняется.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Компактная</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Стандартная</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Свободная</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Фильтры и вид</value>
   </data>

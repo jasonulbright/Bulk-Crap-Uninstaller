@@ -144,7 +144,7 @@ namespace BCU.AvaloniaUI.Tests
             // theme reads keep the values of WinUI.
             var exempt = new[]
             {
-                "Font", "LineHeight", "Stroke", "RowGap", "SystemControlFocusVisual", "TextControlPadding",
+                "Font", "LineHeight", "RowNameLineHeight", "Stroke", "RowGap", "SystemControlFocusVisual", "TextControlPadding", "ItemPadding",
                 "TextControlPlaceholderOpacity", "ControlContentThemeFontSize"
             };
             bool IsExempt(string key) => exempt.Any(x => key.StartsWith(x, StringComparison.Ordinal));
@@ -177,7 +177,7 @@ namespace BCU.AvaloniaUI.Tests
             var sizes = TopLevel("Double").ToDictionary(Key, x => double.Parse(x.Value, CultureInfo.InvariantCulture));
             Assert.AreEqual(sizes["BadgeHeight"] / 2, double.Parse(radii["BadgeCornerRadius"], CultureInfo.InvariantCulture));
             Assert.AreEqual(sizes["ControlHeight"] / 2, double.Parse(radii["ChipCornerRadius"], CultureInfo.InvariantCulture));
-            Assert.AreEqual(6, radii.Count, "A new radius needs a rule in DESIGN.md");
+            Assert.AreEqual(10, radii.Count, "A new radius needs a rule in DESIGN.md (the four focus outline radii follow the density level, section 10)");
             Assert.AreEqual(0, TopLevel(AppTokens, "CornerRadius").Count(), "The application takes each radius from the skill");
         }
 
@@ -356,17 +356,24 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public void Focus_outlines_have_the_radius_of_the_control_plus_3_and_plus_1()
         {
-            // Control radius 4: the default focus outline is 7 (outer) and 5 (inner). A chip (radius 16) has 19 and 17,
-            // and a switch (height 32, pill) has 19 and 17.
+            // Standard level, control radius 4: the default focus outline is 7 (outer) and 5 (inner). A chip (radius 16) has
+            // 19 and 17, and a switch (height 32, pill) has 19 and 17. The default outline and the outline of a chip take
+            // the radius from a key, so the density levels can change it (the headless density test checks each level).
+            var radii = TopLevel("CornerRadius").ToDictionary(Key, x => x.Value);
+            Assert.AreEqual("7", radii["FocusOuterRadius"]);
+            Assert.AreEqual("5", radii["FocusInnerRadius"]);
+            Assert.AreEqual("19", radii["ChipFocusOuterRadius"]);
+            Assert.AreEqual("17", radii["ChipFocusInnerRadius"]);
+
             string Radii(string file)
             {
                 var text = File.ReadAllText(SourceFile(Path.Combine("Themes", "Fluent2", file)));
                 return string.Join(",", Regex.Matches(text, "FocusAdorner[\\s\\S]*?</FocusAdornerTemplate>").Cast<Match>()
-                    .SelectMany(x => Regex.Matches(x.Value, "CornerRadius=\"([0-9]+)\"").Cast<Match>().Select(y => y.Groups[1].Value)));
+                    .SelectMany(x => Regex.Matches(x.Value, "CornerRadius=\"([^\"]+)\"").Cast<Match>().Select(y => y.Groups[1].Value)));
             }
 
-            Assert.AreEqual("7,5", Radii(Path.Combine("Controls", "Base.axaml")).Split(',').Take(2).Aggregate((a, b) => a + "," + b));
-            Assert.AreEqual("19,17", Radii(Path.Combine("Controls", "ToggleButton.axaml")).Split(',').Take(2).Aggregate((a, b) => a + "," + b));
+            Assert.AreEqual("{DynamicResource FocusOuterRadius},{DynamicResource FocusInnerRadius}", Radii(Path.Combine("Controls", "Base.axaml")));
+            Assert.AreEqual("{DynamicResource ChipFocusOuterRadius},{DynamicResource ChipFocusInnerRadius}", Radii(Path.Combine("Controls", "ToggleButton.axaml")));
             Assert.AreEqual("19,17", Radii(Path.Combine("Controls", "ToggleSwitch.axaml")));
         }
 

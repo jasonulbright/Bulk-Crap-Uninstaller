@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica potrebuje Windows 11. Če Mica ni na voljo, okno uporabi enobarvno ozadje.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Gostota</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Spremeni višino vrstic in kontrolnikov ter razmike. Velikost besedila se ne spremeni.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Strnjena</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Standardna</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Udobna</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Filtri in pogled</value>
   </data>

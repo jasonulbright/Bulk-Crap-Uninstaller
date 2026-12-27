@@ -40,6 +40,7 @@ namespace BCU.AvaloniaUI.Tests
         private static readonly AppSettings Changed = new()
         {
             Theme = ThemeChoice.Dark,
+            Density = DensityLevel.Comfortable,
             UseMica = false,
             Filter = CertificateState.Unverified,
             HideMicrosoft = true,
@@ -55,6 +56,81 @@ namespace BCU.AvaloniaUI.Tests
             WindowHeight = 700,
             IsMaximized = true
         };
+
+        // ---- The density of the window ----
+
+        [TestMethod]
+        public void The_default_density_is_standard_the_stock_baseline()
+        {
+            Assert.AreEqual(DensityLevel.Standard, new AppSettings().Density);
+            Assert.AreEqual(1, (int)DensityLevel.Standard, "the slider position of Standard");
+            Assert.AreEqual(DensityLevel.Standard, new MainWindowViewModel(new FakeApplicationSource()).Density);
+        }
+
+        [TestMethod]
+        public void The_density_is_saved_as_text_and_read_back()
+        {
+            var path = NewPath("density");
+            new JsonSettingsStore(path).Save(new AppSettings { Density = DensityLevel.Compact });
+
+            StringAssert.Contains(File.ReadAllText(path), "\"Density\": \"Compact\"");
+            Assert.AreEqual(DensityLevel.Compact, new JsonSettingsStore(path).Load().Density);
+        }
+
+        [TestMethod]
+        public void A_density_that_is_not_a_level_gives_standard()
+        {
+            var path = WriteFile("density-bad", "{ \"Density\": 7 }");
+
+            Assert.AreEqual(DensityLevel.Standard, new JsonSettingsStore(path).Load().Density);
+            Assert.AreEqual(DensityLevel.Standard, (new AppSettings { Density = (DensityLevel)9 }).Sanitized().Density);
+        }
+
+        [TestMethod]
+        public void An_unknown_density_name_gives_standard_and_keeps_the_other_settings()
+        {
+            foreach (var text in new[] { "\"Huge\"", "\"\"", "-1", "true", "[1]", "null" })
+            {
+                var path = WriteFile("density-unknown", "{ \"Theme\": \"Dark\", \"Density\": " + text + ", \"HideMicrosoft\": true }");
+
+                var loaded = new JsonSettingsStore(path).Load();
+                Assert.AreEqual(DensityLevel.Standard, loaded.Density, text);
+                Assert.AreEqual(ThemeChoice.Dark, loaded.Theme, text);
+                Assert.IsTrue(loaded.HideMicrosoft, text);
+            }
+
+            // A name in other letter case still counts
+            Assert.AreEqual(DensityLevel.Comfortable, new JsonSettingsStore(WriteFile("density-case", "{ \"Density\": \"comfortable\" }")).Load().Density);
+        }
+
+        [TestMethod]
+        public void A_file_without_a_density_gives_standard()
+        {
+            var path = WriteFile("density-missing", "{ \"Theme\": \"Dark\" }");
+
+            var loaded = new JsonSettingsStore(path).Load();
+            Assert.AreEqual(DensityLevel.Standard, loaded.Density);
+            Assert.AreEqual(ThemeChoice.Dark, loaded.Theme);
+        }
+
+        [TestMethod]
+        public void The_view_model_keeps_the_slider_step_and_saves_it()
+        {
+            var store = new InMemorySettingsStore();
+            var viewModel = new MainWindowViewModel(new FakeApplicationSource(), null, store);
+
+            viewModel.DensityStep = 2;
+            Assert.AreEqual(DensityLevel.Comfortable, viewModel.Density);
+            Assert.AreEqual(DensityLevel.Comfortable, store.Load().Density);
+            Assert.AreEqual(Properties.Strings.Density_Comfortable, viewModel.DensityText);
+
+            // A step that is not on the slider changes nothing
+            viewModel.DensityStep = 5;
+            Assert.AreEqual(2, viewModel.DensityStep);
+
+            // The next start reads the saved level
+            Assert.AreEqual(2, new MainWindowViewModel(new FakeApplicationSource(), null, store).DensityStep);
+        }
 
         // ---- The JSON file ----
 

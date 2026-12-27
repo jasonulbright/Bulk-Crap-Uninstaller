@@ -19,15 +19,15 @@
       <TextBlock Grid.Row="0" Name="FilterTitle" Classes="subtitle" Text="{x:Static p:Strings.Filter_Title}"
                  AutomationProperties.HeadingLevel="1" />
       <TextBlock Grid.Row="1" Classes="secondary" Text="{x:Static p:Strings.Filter_Lead}" TextWrapping="Wrap"
-                 Margin="{StaticResource PadDialogLead}" />
+                 Margin="{DynamicResource PadDialogLead}" />
 
       <WrapPanel Grid.Row="2" Name="FilterFileActions">
-        <Button Name="AddFilterButton" Margin="{StaticResource PadWrapItem}" Command="{Binding AddRuleCommand}"
+        <Button Name="AddFilterButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding AddRuleCommand}"
                 Content="{x:Static p:Strings.Filter_AddFilter}" />
-        <Button Name="OpenListButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenListCommand}"
+        <Button Name="OpenListButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding OpenListCommand}"
                 Content="{x:Static p:Strings.Filter_OpenList}"
                 ToolTip.Tip="{x:Static p:Strings.Filter_OpenListTooltip}" />
-        <Button Name="SaveListButton" Margin="{StaticResource PadWrapItem}" Command="{Binding SaveListCommand}"
+        <Button Name="SaveListButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding SaveListCommand}"
                 Content="{x:Static p:Strings.Filter_SaveList}"
                 ToolTip.Tip="{x:Static p:Strings.Filter_SaveListTooltip}" />
       </WrapPanel>
@@ -35,14 +35,14 @@
       <!-- The result of the last file action. The icon and the text give the kind of the message. -->
       <Border Grid.Row="3" Name="FilterMessageBar" Classes="infoBar" Classes.critical="{Binding HasProblem}"
               Classes.success="{Binding !HasProblem}"
-              IsVisible="{Binding HasMessage}" Margin="{StaticResource PadBottomSM}">
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceMD}">
+              IsVisible="{Binding HasMessage}" Margin="{DynamicResource PadBottomSM}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceMD}">
           <Panel VerticalAlignment="Center">
             <TextBlock Classes="icon" Text="&#xEA39;" IsVisible="{Binding HasProblem}" AutomationProperties.AccessibilityView="Raw" />
             <TextBlock Classes="icon success" Text="&#xE73E;" IsVisible="{Binding !HasProblem}" AutomationProperties.AccessibilityView="Raw" />
           </Panel>
           <TextBlock Grid.Column="1" Name="FilterMessage" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center"
-                     Margin="{StaticResource PadVerticalSM}" AutomationProperties.LiveSetting="Polite" />
+                     Margin="{DynamicResource PadVerticalSM}" AutomationProperties.LiveSetting="Polite" />
         </Grid>
       </Border>
 
@@ -50,13 +50,13 @@
         <TextBlock Name="FilterEmpty" Classes="secondary" Text="{x:Static p:Strings.Filter_None}" TextWrapping="Wrap"
                    IsVisible="{Binding HasNoRules}" />
         <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding !HasNoRules}">
-          <ItemsControl Name="FilterList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding Rules}"
+          <ItemsControl Name="FilterList" Margin="{DynamicResource PadRightMD}" ItemsSource="{Binding Rules}"
                         AutomationProperties.Name="{x:Static p:Strings.Filter_List}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FilterRuleViewModel">
-                <Border Classes="card inner" Margin="{StaticResource PadBottomSM}" AutomationProperties.Name="{Binding GroupName}">
-                  <StackPanel Spacing="{StaticResource SpaceSM}">
-                    <Grid ColumnDefinitions="2*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}" RowSpacing="{StaticResource SpaceXS}">
+                <Border Classes="card inner" Margin="{DynamicResource PadBottomSM}" AutomationProperties.Name="{Binding GroupName}">
+                  <StackPanel Spacing="{DynamicResource SpaceSM}">
+                    <Grid ColumnDefinitions="2*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}" RowSpacing="{DynamicResource SpaceXS}">
                       <TextBlock Name="FilterNameLabel" Classes="label" Text="{x:Static p:Strings.Filter_NameLabel}" />
                       <TextBox Grid.Row="1" Name="FilterNameBox" Text="{Binding Name, Mode=TwoWay}"
                                AutomationProperties.LabeledBy="{Binding #FilterNameLabel}"
@@ -86,7 +86,7 @@
                         <DataTemplate x:DataType="vm:FilterConditionViewModel">
                           <Border Classes="row static">
                             <Grid ColumnDefinitions="3*,3*,4*,Auto,Auto" RowDefinitions="Auto,Auto"
-                                  ColumnSpacing="{StaticResource SpaceSM}" RowSpacing="{StaticResource SpaceXS}">
+                                  ColumnSpacing="{DynamicResource SpaceSM}" RowSpacing="{DynamicResource SpaceXS}">
                               <TextBlock Name="PropertyLabel" Classes="label" Text="{x:Static p:Strings.Filter_PropertyLabel}" />
                               <ComboBox Grid.Row="1" Name="PropertyBox" HorizontalAlignment="Stretch"
                                         ItemsSource="{Binding Properties}" SelectedItem="{Binding Property, Mode=TwoWay}"
@@ -141,7 +141,7 @@
       </Panel>
 
       <!-- Actions. The button that changes nothing comes last and takes the focus when the dialog opens. -->
-      <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopLG}">
+      <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopLG}">
         <Button Name="FilterClearButton" Classes="dialogAction" Command="{Binding ClearCommand}"
                 Content="{x:Static p:Strings.Filter_Clear}"
                 ToolTip.Tip="{x:Static p:Strings.Filter_ClearTooltip}"

@@ -21,8 +21,41 @@ namespace BCU.AvaloniaUI.Services
         private static readonly JsonSerializerOptions Options = new()
         {
             WriteIndented = true,
-            Converters = { new JsonStringEnumConverter() }
+            // The density converter comes first: a density name that no level has gives Standard and keeps the other settings
+            Converters = { new LenientDensityConverter(), new JsonStringEnumConverter() }
         };
+
+        /// <summary>
+        ///     Reads a density as its name or its number. A name or a number that is not a level gives Standard, so the
+        ///     other saved settings (the theme and the rest) are not lost. The file keeps the name.
+        /// </summary>
+        private sealed class LenientDensityConverter : JsonConverter<DensityLevel>
+        {
+            public override DensityLevel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            {
+                DensityLevel level;
+                switch (reader.TokenType)
+                {
+                    case JsonTokenType.String:
+                        level = Enum.TryParse(reader.GetString(), true, out DensityLevel parsed) && Enum.IsDefined(parsed) ? parsed : DensityLevel.Standard;
+                        break;
+                    case JsonTokenType.Number:
+                        level = reader.TryGetInt32(out var number) && Enum.IsDefined(typeof(DensityLevel), number) ? (DensityLevel)number : DensityLevel.Standard;
+                        break;
+                    default:
+                        reader.Skip();
+                        level = DensityLevel.Standard;
+                        break;
+                }
+
+                return level;
+            }
+
+            public override void Write(Utf8JsonWriter writer, DensityLevel value, JsonSerializerOptions options)
+            {
+                writer.WriteStringValue(Enum.IsDefined(value) ? value.ToString() : DensityLevel.Standard.ToString());
+            }
+        }
 
         private readonly string _path;
 

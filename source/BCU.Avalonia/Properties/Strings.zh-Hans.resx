@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica 需要 Windows 11。没有 Mica 时，窗口使用纯色背景。</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>密度</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>更改行和控件的高度以及间距。文字大小不变。</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>紧凑</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>舒适</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>筛选和视图</value>
   </data>

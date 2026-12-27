@@ -57,7 +57,6 @@
 
   <!-- Tracks of the window grid and of the panes -->
   <GridLength x:Key="TitleBarTrack">48</GridLength>
-  <GridLength x:Key="ColumnHeaderTrack">32</GridLength>
   <GridLength x:Key="TitleSideTrack">236</GridLength>
   <GridLength x:Key="CheckColumnTrack">32</GridLength>
   <!--

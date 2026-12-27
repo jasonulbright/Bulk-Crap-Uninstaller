@@ -264,6 +264,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica needs Windows 11. The window uses a solid background when Mica is not available.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Changes the height of rows and controls and the spacing. The text size does not change.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Comfortable</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Filters and view</value>
   </data>

@@ -13,12 +13,12 @@
         x:Class="BCU.AvaloniaUI.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{x:Static p:Strings.App_Title}"
-        Width="{StaticResource WindowWidth}" Height="{StaticResource WindowHeight}"
-        MinWidth="{StaticResource WindowMinWidth}" MinHeight="{StaticResource WindowMinHeight}"
+        Width="{DynamicResource WindowWidth}" Height="{DynamicResource WindowHeight}"
+        MinWidth="{DynamicResource WindowMinWidth}" MinHeight="{DynamicResource WindowMinHeight}"
         Icon="avares://BCU.Avalonia/Assets/logo.ico"
         WindowStartupLocation="CenterScreen"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaTitleBarHeightHint="{StaticResource TitleBarHeight}">
+        ExtendClientAreaTitleBarHeightHint="{DynamicResource TitleBarHeight}">
 
   <!--
     The look of each control comes from the styles of the application: Themes/Fluent2 and Themes/AppStyles.axaml.
@@ -76,41 +76,41 @@
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="{StaticResource TitleSideTrack}" />
         </Grid.ColumnDefinitions>
-        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="{StaticResource SpaceLG}"
-                    Margin="{StaticResource PadLeftLG}" IsHitTestVisible="False">
-          <Image Name="TitleIcon" Width="{StaticResource IconSize}" Height="{StaticResource IconSize}" VerticalAlignment="Center"
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="{DynamicResource SpaceLG}"
+                    Margin="{DynamicResource PadLeftLG}" IsHitTestVisible="False">
+          <Image Name="TitleIcon" Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}" VerticalAlignment="Center"
                  Source="avares://BCU.Avalonia/Assets/logo.ico" />
           <TextBlock Name="TitleText" Classes="caption secondary" Text="{Binding $parent[Window].Title}" VerticalAlignment="Center" />
         </StackPanel>
-        <TextBox Grid.Column="1" Name="SearchBox" MaxWidth="{StaticResource SearchMaxWidth}"
+        <TextBox Grid.Column="1" Name="SearchBox" MaxWidth="{DynamicResource SearchMaxWidth}"
                  VerticalAlignment="Center"
                  Text="{Binding SearchText, Mode=TwoWay}"
                  Watermark="{x:Static p:Strings.Search_Watermark}"
                  AutomationProperties.Name="{x:Static p:Strings.Search_AccessibleName}">
           <TextBox.InnerLeftContent>
-            <TextBlock Classes="icon secondary" Text="&#xE721;" Margin="{StaticResource PadSearchIcon}"
+            <TextBlock Classes="icon secondary" Text="&#xE721;" Margin="{DynamicResource PadSearchIcon}"
                        AutomationProperties.AccessibilityView="Raw" />
           </TextBox.InnerLeftContent>
         </TextBox>
       </Grid>
 
       <!-- The regions below the title bar. Each is a closed round rectangle, with 8 around it. -->
-      <DockPanel Grid.Row="1" Margin="{StaticResource PadWindow}">
+      <DockPanel Grid.Row="1" Margin="{DynamicResource PadWindow}">
 
         <!-- Command bar: subtle buttons, and the one accent button of the window at the right end. -->
-        <Border Name="CommandBarRegion" Classes="bar" DockPanel.Dock="Top" Height="{StaticResource CommandBarHeight}" IsVisible="{Binding ShowToolbar}">
-          <Grid Name="CommandBar" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}"
+        <Border Name="CommandBarRegion" Classes="bar" DockPanel.Dock="Top" Height="{DynamicResource CommandBarHeight}" IsVisible="{Binding ShowToolbar}">
+          <Grid Name="CommandBar" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}"
                 KeyboardNavigation.TabNavigation="Once"
                 AutomationProperties.Name="{x:Static p:Strings.CommandBar_AccessibleName}">
-            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}" VerticalAlignment="Center">
               <Button Name="ReloadButton" Classes="subtle" Command="{Binding ReloadCommand}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_Reload}">
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceSM}">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceSM}">
                   <TextBlock Classes="icon" Text="&#xE72C;" AutomationProperties.AccessibilityView="Raw" />
                   <TextBlock Text="{x:Static p:Strings.Command_Reload}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Rectangle Classes="divider vertical" Margin="{StaticResource PadHorizontalXS}" />
+              <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" />
               <Button Classes="subtle icon" Command="{Binding SelectAllCommand}"
                       ToolTip.Tip="{x:Static p:Strings.Command_SelectAll}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_SelectAll}">
@@ -126,12 +126,12 @@
                       AutomationProperties.Name="{x:Static p:Strings.Command_InvertSelection}">
                 <TextBlock Classes="icon" Text="&#xE8AB;" AutomationProperties.AccessibilityView="Raw" />
               </Button>
-              <Rectangle Classes="divider vertical" Margin="{StaticResource PadHorizontalXS}" />
+              <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" />
               <Button Name="ExportButton" Classes="subtle" Command="{Binding ExportCommand}"
                       ToolTip.Tip="{Binding ExportTooltip}"
                       ToolTip.ShowOnDisabled="True"
                       AutomationProperties.Name="{x:Static p:Strings.Command_ExportAccessibleName}">
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceSM}">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceSM}">
                   <TextBlock Classes="icon" Text="&#xEDE1;" AutomationProperties.AccessibilityView="Raw" />
                   <TextBlock Text="{x:Static p:Strings.Command_Export}" VerticalAlignment="Center" />
                 </StackPanel>
@@ -172,7 +172,7 @@
                       Command="{Binding CancelLookupCommand}"
                       Content="{x:Static p:Strings.Lookup_Cancel}"
                       ToolTip.Tip="{x:Static p:Strings.Lookup_CancelTooltip}" />
-              <TextBlock Name="SelectedCount" Classes="caption secondary" VerticalAlignment="Center" Margin="{StaticResource PadLeftSM}"
+              <TextBlock Name="SelectedCount" Classes="caption secondary" VerticalAlignment="Center" Margin="{DynamicResource PadLeftSM}"
                          Text="{Binding SelectionText}" />
             </StackPanel>
             <Button Grid.Column="1" Name="UninstallQuietlyButton" Classes="subtle" VerticalAlignment="Center"
@@ -189,11 +189,11 @@
         </Border>
 
         <!-- Status bar -->
-        <Border Name="StatusBar" Classes="bar" DockPanel.Dock="Bottom" Height="{StaticResource StatusBarHeight}"
-                Margin="{StaticResource PadTopSM}" IsVisible="{Binding ShowStatusBar}">
-          <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="{StaticResource PadHorizontalSM}">
+        <Border Name="StatusBar" Classes="bar" DockPanel.Dock="Bottom" Height="{DynamicResource StatusBarHeight}"
+                Margin="{DynamicResource PadTopSM}" IsVisible="{Binding ShowStatusBar}">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="{DynamicResource PadHorizontalSM}">
             <TextBlock Grid.Column="0" Name="StatusLabel" Classes="caption secondary" VerticalAlignment="Center"
-                       Text="{Binding StatusText}" Margin="{StaticResource PadRightLG}" TextTrimming="CharacterEllipsis" MaxWidth="{StaticResource StatusMaxWidth}"
+                       Text="{Binding StatusText}" Margin="{DynamicResource PadRightLG}" TextTrimming="CharacterEllipsis" MaxWidth="{DynamicResource StatusMaxWidth}"
                        ToolTip.Tip="{Binding StatusText}"
                        AutomationProperties.LiveSetting="Polite" />
             <TextBlock Grid.Column="1" Classes="caption secondary" VerticalAlignment="Center"
@@ -207,13 +207,13 @@
           While the status bar does not show, a status text that reports a failure shows here, in the place of the
           status bar. It goes away with the next status text or when the user closes it.
         -->
-        <Border Name="NoticeBar" Classes="infoBar critical" DockPanel.Dock="Bottom" Margin="{StaticResource PadTopSM}"
+        <Border Name="NoticeBar" Classes="infoBar critical" DockPanel.Dock="Bottom" Margin="{DynamicResource PadTopSM}"
                 IsVisible="{Binding HasNotice}"
                 AutomationProperties.Name="{x:Static p:Strings.Notice_AccessibleName}">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceSM}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceSM}">
             <TextBlock Classes="icon" Text="&#xE783;" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
             <TextBlock Grid.Column="1" Name="NoticeText" Text="{Binding NoticeText}" TextWrapping="Wrap"
-                       VerticalAlignment="Center" Margin="{StaticResource PadVerticalSM}"
+                       VerticalAlignment="Center" Margin="{DynamicResource PadVerticalSM}"
                        AutomationProperties.LiveSetting="Assertive" />
             <Button Grid.Column="2" Name="DismissNoticeButton" Classes="subtle icon" VerticalAlignment="Center"
                     Command="{Binding DismissNoticeCommand}"
@@ -235,17 +235,17 @@
             switch is at the right edge. All switches are in one column. A box has its label above it and takes the
             width of the pane.
           -->
-          <Border Name="FilterPane" Classes="card" Grid.Column="0" Width="{StaticResource PaneWidth}"
-                  Margin="{StaticResource PadRegionLeft}" IsVisible="{Binding ShowSettingsPane}"
+          <Border Name="FilterPane" Classes="card" Grid.Column="0" Width="{DynamicResource PaneWidth}"
+                  Margin="{DynamicResource PadRegionLeft}" IsVisible="{Binding ShowSettingsPane}"
                   AutomationProperties.Name="{x:Static p:Strings.FilterPane_AccessibleName}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="{StaticResource MarginScrollEdge}">
-              <StackPanel Spacing="{StaticResource SpaceLG}" Margin="{StaticResource PadRightMD}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="{DynamicResource MarginScrollEdge}">
+              <StackPanel Spacing="{DynamicResource SpaceLG}" Margin="{DynamicResource PadRightMD}">
                 <!-- An advanced filter takes the place of these switches. They are disabled while it is on. -->
-                <StackPanel Name="ShowInListGroup" Spacing="{StaticResource SpaceXS}" IsEnabled="{Binding CanUseSimpleFilters}">
+                <StackPanel Name="ShowInListGroup" Spacing="{DynamicResource SpaceXS}" IsEnabled="{Binding CanUseSimpleFilters}">
                   <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_ShowInList}" />
                   <TextBlock Name="ShowInListReplaced" Classes="caption secondary" Text="{x:Static p:Strings.Pane_ShowInListReplaced}"
-                             TextWrapping="Wrap" Margin="{StaticResource PadBottomXS}" IsVisible="{Binding IsAdvancedFilterActive}" />
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                             TextWrapping="Wrap" Margin="{DynamicResource PadBottomXS}" IsVisible="{Binding IsAdvancedFilterActive}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="HideMicrosoftLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_HideMicrosoft}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_HideMicrosoft}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="HideMicrosoftSwitch"
@@ -253,7 +253,7 @@
                                   AutomationProperties.LabeledBy="{Binding #HideMicrosoftLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_HideMicrosoft}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="ShowUnregisteredLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowUnregistered}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowUnregistered}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
@@ -261,7 +261,7 @@
                                   AutomationProperties.LabeledBy="{Binding #ShowUnregisteredLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowUnregistered}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="ShowSystemComponentsLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowSystemComponents}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSystemComponents}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
@@ -269,7 +269,7 @@
                                   AutomationProperties.LabeledBy="{Binding #ShowSystemComponentsLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowSystemComponents}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="ShowProtectedLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowProtected}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowProtected}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
@@ -277,7 +277,7 @@
                                   AutomationProperties.LabeledBy="{Binding #ShowProtectedLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowProtected}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="ShowTweaksLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowTweaks}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowTweaks}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
@@ -285,7 +285,7 @@
                                   AutomationProperties.LabeledBy="{Binding #ShowTweaksLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowTweaks}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="ShowStoreAppsLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowStoreApps}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowStoreApps}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
@@ -295,9 +295,9 @@
                   </Grid>
                 </StackPanel>
 
-                <StackPanel Spacing="{StaticResource SpaceXS}">
+                <StackPanel Spacing="{DynamicResource SpaceXS}">
                   <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_ListView}" />
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="ShowGroupsLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowGroups}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowGroupsTooltip}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1"
@@ -306,7 +306,7 @@
                                   AutomationProperties.LabeledBy="{Binding #ShowGroupsLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowGroups}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="ShowSizeMapLabel" Classes="label wrap" Text="{x:Static p:Strings.Toggle_ShowSizeMap}"
                                ToolTip.Tip="{x:Static p:Strings.Toggle_ShowSizeMapTooltip}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="SizeMapSwitch"
@@ -315,7 +315,7 @@
                                   AutomationProperties.LabeledBy="{Binding #ShowSizeMapLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Toggle_ShowSizeMap}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="ReverseSortLabel" Classes="label wrap" Text="{x:Static p:Strings.Sort_Reverse}"
                                ToolTip.Tip="{x:Static p:Strings.Sort_ReverseTooltip}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="ReverseSortSwitch"
@@ -324,7 +324,7 @@
                                   AutomationProperties.LabeledBy="{Binding #ReverseSortLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Sort_Reverse}" />
                   </Grid>
-                  <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
+                  <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopXS}">
                     <TextBlock Name="SortLabel" Classes="label" Text="{x:Static p:Strings.Sort_Label}" />
                     <ComboBox Name="SortBox" HorizontalAlignment="Stretch"
                               ItemsSource="{Binding SortOptions}"
@@ -338,7 +338,7 @@
                       </ComboBox.ItemTemplate>
                     </ComboBox>
                   </StackPanel>
-                  <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
+                  <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopXS}">
                     <TextBlock Name="DoubleClickLabel" Classes="label" Text="{x:Static p:Strings.DoubleClick_Label}"
                                ToolTip.Tip="{x:Static p:Strings.DoubleClick_Tooltip}" />
                     <ComboBox Name="DoubleClickBox" HorizontalAlignment="Stretch"
@@ -356,9 +356,9 @@
                   </StackPanel>
                 </StackPanel>
 
-                <StackPanel Spacing="{StaticResource SpaceXS}">
+                <StackPanel Spacing="{DynamicResource SpaceXS}">
                   <TextBlock Classes="bodyStrong section" Text="{x:Static p:Strings.Pane_Appearance}" />
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" MinHeight="{StaticResource ControlHeight}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" MinHeight="{DynamicResource ControlHeight}">
                     <TextBlock Name="MicaLabel" Classes="label wrap" Text="{x:Static p:Strings.Appearance_Mica}"
                                ToolTip.Tip="{x:Static p:Strings.Appearance_MicaTooltip}" />
                     <ToggleSwitch OnContent="{x:Static p:Strings.Switch_On}" OffContent="{x:Static p:Strings.Switch_Off}" Grid.Column="1" Name="MicaSwitch"
@@ -367,7 +367,7 @@
                                   AutomationProperties.LabeledBy="{Binding #MicaLabel}"
                                   AutomationProperties.Name="{x:Static p:Strings.Appearance_Mica}" />
                   </Grid>
-                  <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopXS}">
+                  <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopXS}">
                     <TextBlock Name="ThemeLabel" Classes="label" Text="{x:Static p:Strings.Appearance_Theme}" />
                     <ComboBox Name="ThemeBox" HorizontalAlignment="Stretch"
                               ItemsSource="{Binding ThemeOptions}"
@@ -381,24 +381,41 @@
                       </ComboBox.ItemTemplate>
                     </ComboBox>
                   </StackPanel>
+                  <!-- Density: three steps. The text size does not change. The window follows the slider at once. -->
+                  <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopXS}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}">
+                      <TextBlock Name="DensityLabel" Classes="label" Text="{x:Static p:Strings.Appearance_Density}"
+                                 ToolTip.Tip="{x:Static p:Strings.Appearance_DensityTooltip}" />
+                      <TextBlock Name="DensityValue" Grid.Column="1" Classes="caption secondary" Text="{Binding DensityText}"
+                                 VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
+                    <v:DensitySlider Name="DensitySlider" HorizontalAlignment="Stretch"
+                                     Minimum="0" Maximum="2" SmallChange="1" LargeChange="1" TickFrequency="1"
+                                     IsSnapToTickEnabled="True" TickPlacement="BottomRight"
+                                     Value="{Binding DensityStep, Mode=TwoWay}"
+                                     ValueText="{Binding DensityText}"
+                                     ToolTip.Tip="{x:Static p:Strings.Appearance_DensityTooltip}"
+                                     AutomationProperties.LabeledBy="{Binding #DensityLabel}"
+                                     AutomationProperties.Name="{x:Static p:Strings.Appearance_Density}" />
+                  </StackPanel>
                 </StackPanel>
               </StackPanel>
             </ScrollViewer>
           </Border>
 
           <!-- List column -->
-          <Border Name="ListCard" Classes="card" Grid.Column="1" Margin="{StaticResource PadTopSM}" Padding="{StaticResource PadXS}">
+          <Border Name="ListCard" Classes="card" Grid.Column="1" Margin="{DynamicResource PadTopSM}" Padding="{DynamicResource PadXS}">
             <Grid>
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="{StaticResource ColumnHeaderTrack}" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
               </Grid.RowDefinitions>
 
               <!-- Quick filter chips. They wrap to a second line when the window is narrow. -->
-              <ItemsControl Grid.Row="0" Name="ChipList" ItemsSource="{Binding Chips}" Margin="{StaticResource PadChips}"
+              <ItemsControl Grid.Row="0" Name="ChipList" ItemsSource="{Binding Chips}" Margin="{DynamicResource PadChips}"
                             AutomationProperties.Name="{x:Static p:Strings.Chips_AccessibleName}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -408,12 +425,12 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:FilterChipViewModel">
                     <!-- The chip of the active filter is on. The text names the filter and gives its count. -->
-                    <ToggleButton Classes="chip" Margin="{StaticResource PadWrapItem}"
+                    <ToggleButton Classes="chip" Margin="{DynamicResource PadWrapItem}"
                                   IsChecked="{Binding IsActive, Mode=OneWay}" Command="{Binding SelectCommand}"
                                   IsCheckedChanged="OnChipCheckedChanged"
                                   IsVisible="{Binding IsVisible}"
                                   AutomationProperties.Name="{Binding AccessibleName}">
-                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceSM}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceSM}">
                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                         <TextBlock Classes="caption" Text="{Binding Count}" VerticalAlignment="Center" />
                       </StackPanel>
@@ -426,8 +443,8 @@
                 View bar: the view of the list (the quick filters of the Windows Forms window), the advanced filter and
                 the options of the list. It is in the list card, so it stays when the settings pane does not show.
               -->
-              <Grid Grid.Row="1" Name="ViewBar" ColumnSpacing="{StaticResource SpaceSM}"
-                    Margin="{StaticResource PadViewBar}"
+              <Grid Grid.Row="1" Name="ViewBar" ColumnSpacing="{DynamicResource SpaceSM}"
+                    Margin="{DynamicResource PadViewBar}"
                     AutomationProperties.Name="{x:Static p:Strings.ViewBar_AccessibleName}">
                 <!-- The view box is next to its label and takes the free width up to its largest width. The rest is empty. -->
                 <Grid.ColumnDefinitions>
@@ -495,14 +512,14 @@
               </Grid>
 
               <!-- The advanced filter is on: it takes the place of the view and of the switches of the settings pane. -->
-              <Border Grid.Row="2" Name="AdvancedFilterBar" Classes="infoBar" Margin="{StaticResource PadViewBar}"
+              <Border Grid.Row="2" Name="AdvancedFilterBar" Classes="infoBar" Margin="{DynamicResource PadViewBar}"
                       Classes.caution="{Binding HasAdvancedFilterProblem}"
                       IsVisible="{Binding IsAdvancedFilterActive}"
                       AutomationProperties.Name="{x:Static p:Strings.View_AdvancedFilter}">
-                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}">
                   <TextBlock Classes="icon attention" Text="&#xE71C;" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
                   <TextBlock Grid.Column="1" Name="AdvancedFilterText" Text="{Binding AdvancedFilterText}" TextWrapping="Wrap"
-                             VerticalAlignment="Center" Margin="{StaticResource PadVerticalSM}"
+                             VerticalAlignment="Center" Margin="{DynamicResource PadVerticalSM}"
                              AutomationProperties.LiveSetting="Polite" />
                   <Button Grid.Column="2" Name="EditAdvancedFilterButton" VerticalAlignment="Center"
                           Command="{Binding OpenAdvancedFilterCommand}"
@@ -522,13 +539,13 @@
                 window hides columns from the right; the name, the certificate and the size stay. The details pane shows
                 the other values for the selected application. A name of a default column is a button that sorts the list.
               -->
-              <Border Grid.Row="3" Padding="{StaticResource PadListInset}" IsVisible="{Binding ShowList}">
-                <Border BorderThickness="{StaticResource StrokeThin}" BorderBrush="Transparent" Padding="{StaticResource PadHorizontalMD}">
+              <Border Grid.Row="3" Padding="{DynamicResource PadListInset}" IsVisible="{Binding ShowList}">
+                <Border BorderThickness="{DynamicResource StrokeThin}" BorderBrush="Transparent" Padding="{DynamicResource PadHorizontalMD}">
                   <v:ColumnGrid Name="ColumnHeaders" Layout="{Binding $parent[v:MainWindow].ListLayout}">
                     <Button v:ColumnGrid.Key="Name" Name="NameHeader" Classes="subtle header" Command="{Binding NameColumn.SortCommand}"
                             ToolTip.Tip="{Binding NameColumn.AccessibleName}"
                             AutomationProperties.Name="{Binding NameColumn.AccessibleName}">
-                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
                         <TextBlock Classes="bodyStrong" Text="{Binding NameColumn.Label}" />
                         <TextBlock Classes="bodyStrong" Text="{Binding NameColumn.DirectionMark}"
                                    IsVisible="{Binding NameColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -537,7 +554,7 @@
                     <Button v:ColumnGrid.Key="Publisher" Name="PublisherHeader" Classes="subtle header" Command="{Binding PublisherColumn.SortCommand}"
                             ToolTip.Tip="{Binding PublisherColumn.AccessibleName}"
                             AutomationProperties.Name="{Binding PublisherColumn.AccessibleName}">
-                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
                         <TextBlock Classes="bodyStrong" Text="{Binding PublisherColumn.Label}" />
                         <TextBlock Classes="bodyStrong" Text="{Binding PublisherColumn.DirectionMark}"
                                    IsVisible="{Binding PublisherColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -546,7 +563,7 @@
                     <Button v:ColumnGrid.Key="Certificate" Name="CertificateHeader" Classes="subtle header" Command="{Binding CertificateColumn.SortCommand}"
                             ToolTip.Tip="{Binding CertificateColumn.AccessibleName}"
                             AutomationProperties.Name="{Binding CertificateColumn.AccessibleName}">
-                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
                         <TextBlock Classes="bodyStrong" Text="{Binding CertificateColumn.Label}" />
                         <TextBlock Classes="bodyStrong" Text="{Binding CertificateColumn.DirectionMark}"
                                    IsVisible="{Binding CertificateColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -555,7 +572,7 @@
                     <Button v:ColumnGrid.Key="Version" Name="VersionHeader" Classes="subtle header" Command="{Binding VersionColumn.SortCommand}"
                             ToolTip.Tip="{Binding VersionColumn.AccessibleName}"
                             AutomationProperties.Name="{Binding VersionColumn.AccessibleName}">
-                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
                         <TextBlock Classes="bodyStrong" Text="{Binding VersionColumn.Label}" />
                         <TextBlock Classes="bodyStrong" Text="{Binding VersionColumn.DirectionMark}"
                                    IsVisible="{Binding VersionColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -564,17 +581,17 @@
                     <Button v:ColumnGrid.Key="Installed" Name="InstalledHeader" Classes="subtle header" Command="{Binding InstalledColumn.SortCommand}"
                             ToolTip.Tip="{Binding InstalledColumn.AccessibleName}"
                             AutomationProperties.Name="{Binding InstalledColumn.AccessibleName}">
-                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
                         <TextBlock Classes="bodyStrong" Text="{Binding InstalledColumn.Label}" />
                         <TextBlock Classes="bodyStrong" Text="{Binding InstalledColumn.DirectionMark}"
                                    IsVisible="{Binding InstalledColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </StackPanel>
                     </Button>
                     <Button v:ColumnGrid.Key="Size" Name="SizeHeader" Classes="subtle header" Command="{Binding SizeColumn.SortCommand}"
-                            HorizontalAlignment="Right" Margin="{StaticResource PadRightXS}"
+                            HorizontalAlignment="Right" Margin="{DynamicResource PadRightXS}"
                             ToolTip.Tip="{Binding SizeColumn.AccessibleName}"
                             AutomationProperties.Name="{Binding SizeColumn.AccessibleName}">
-                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
                         <TextBlock Classes="bodyStrong" Text="{Binding SizeColumn.Label}" />
                         <TextBlock Classes="bodyStrong" Text="{Binding SizeColumn.DirectionMark}"
                                    IsVisible="{Binding SizeColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -668,13 +685,13 @@
                       <CheckBox v:ColumnGrid.Key="Check" Classes="inline" HorizontalAlignment="Left" VerticalAlignment="Center"
                                 IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                 AutomationProperties.Name="{Binding SelectName}" />
-                      <Grid v:ColumnGrid.Key="Name" ColumnDefinitions="Auto,*" Margin="{StaticResource PadRightSM}">
-                        <Border Classes="tile" VerticalAlignment="Center" Margin="{StaticResource PadRightSM}"
+                      <Grid v:ColumnGrid.Key="Name" ColumnDefinitions="Auto,*" Margin="{DynamicResource PadRightSM}">
+                        <Border Classes="tile" VerticalAlignment="Center" Margin="{DynamicResource PadRightSM}"
                                 Background="{Binding TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
                           <TextBlock Text="{Binding Initial}" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                          <TextBlock Text="{Binding Name}" LineHeight="{DynamicResource RowNameLineHeight}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                           <TextBlock Classes="caption secondary" Text="{Binding Kind}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Kind}" />
                         </StackPanel>
                       </Grid>
@@ -709,7 +726,7 @@
               </ListBox>
 
               <!-- Size map: the applications with a size, the largest first. It takes the place of the list. -->
-              <TextBlock Grid.Row="3" Name="SizeMapSummary" Classes="caption secondary" Margin="{StaticResource PadHorizontalLG}" VerticalAlignment="Center"
+              <TextBlock Grid.Row="3" Name="SizeMapSummary" Classes="caption secondary" Margin="{DynamicResource PadHorizontalLG}" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis"
                          Text="{Binding SizeMapSummary}" IsVisible="{Binding ShowSizeMap}"
                          AutomationProperties.LiveSetting="Polite" />
@@ -737,11 +754,11 @@
                                 AutomationProperties.Name="{Binding Row.SelectName}" />
                       <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto">
                         <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{Binding SizeText}" Margin="{StaticResource PadLeftMD}" />
-                        <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding ShareText}" MinWidth="{StaticResource ShareMinWidth}"
-                                   TextAlignment="Right" Margin="{StaticResource PadLeftMD}" />
+                        <TextBlock Grid.Column="1" Text="{Binding SizeText}" Margin="{DynamicResource PadLeftMD}" />
+                        <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding ShareText}" MinWidth="{DynamicResource ShareMinWidth}"
+                                   TextAlignment="Right" Margin="{DynamicResource PadLeftMD}" />
                       </Grid>
-                      <v:FractionPanel Grid.Row="1" Grid.Column="1" Margin="{StaticResource PadTopXS}" MinimumChildWidth="{StaticResource BarMinWidth}"
+                      <v:FractionPanel Grid.Row="1" Grid.Column="1" Margin="{DynamicResource PadTopXS}" MinimumChildWidth="{DynamicResource BarMinWidth}"
                                        Fraction="{Binding Fraction}">
                         <Border Classes="sizeBar" />
                       </v:FractionPanel>
@@ -750,7 +767,7 @@
                 </ListBox.ItemTemplate>
               </ListBox>
 
-              <ProgressBar Grid.Row="4" IsIndeterminate="True" VerticalAlignment="Top" Margin="{StaticResource PadHorizontalLG}"
+              <ProgressBar Grid.Row="4" IsIndeterminate="True" VerticalAlignment="Top" Margin="{DynamicResource PadHorizontalLG}"
                            IsVisible="{Binding IsLoading}"
                            AutomationProperties.Name="{x:Static p:Strings.Status_Loading}" />
               <TextBlock Grid.Row="4" Name="ListEmpty" Classes="secondary" Text="{x:Static p:Strings.List_Empty}"
@@ -763,8 +780,8 @@
           </Border>
 
           <!-- Details pane -->
-          <Border Name="DetailsPane" Classes="card" Grid.Column="2" Width="{StaticResource DetailsPaneWidth}"
-                  Margin="{StaticResource PadRegionRight}"
+          <Border Name="DetailsPane" Classes="card" Grid.Column="2" Width="{DynamicResource DetailsPaneWidth}"
+                  Margin="{DynamicResource PadRegionRight}"
                   AutomationProperties.Name="{x:Static p:Strings.Details_AccessibleName}">
             <Grid RowDefinitions="*,Auto">
               <TextBlock Classes="secondary" Text="{x:Static p:Strings.Details_NothingSelected}" TextWrapping="Wrap"
@@ -772,21 +789,21 @@
               <ScrollViewer Name="DetailsView" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasCurrent}"
                             Focusable="True" IsTabStop="True"
                             AutomationProperties.Name="{x:Static p:Strings.Details_ScrollName}"
-                            Margin="{StaticResource MarginScrollEdge}">
+                            Margin="{DynamicResource MarginScrollEdge}">
                 <!-- The right side stays free for the scroll bar, which lies over the content. -->
-                <StackPanel Spacing="{StaticResource SpaceLG}" Margin="{StaticResource PadRightMD}">
+                <StackPanel Spacing="{DynamicResource SpaceLG}" Margin="{DynamicResource PadRightMD}">
                   <Grid ColumnDefinitions="Auto,*">
-                    <Border Classes="tile large" Margin="{StaticResource PadRightMD}" VerticalAlignment="Top"
+                    <Border Classes="tile large" Margin="{DynamicResource PadRightMD}" VerticalAlignment="Top"
                             Background="{Binding Current.TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
                       <TextBlock Text="{Binding Current.Initial}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                       <TextBlock Name="DetailsName" Text="{Binding Current.Name}" Classes="bodyLarge" TextWrapping="Wrap" />
-                      <TextBlock Classes="secondary" Text="{Binding Current.Publisher}" TextWrapping="Wrap" Margin="{StaticResource PadTopXS}" />
+                      <TextBlock Classes="secondary" Text="{Binding Current.Publisher}" TextWrapping="Wrap" Margin="{DynamicResource PadTopXS}" />
                     </StackPanel>
                   </Grid>
                   <WrapPanel>
-                    <Border Classes="badge" Margin="{StaticResource PadRightSM}"
+                    <Border Classes="badge" Margin="{DynamicResource PadRightSM}"
                             Classes.success="{Binding Current.IsVerified}"
                             Classes.caution="{Binding Current.IsUnverified}"
                             Classes.attention="{Binding Current.IsUnregistered}">
@@ -840,20 +857,20 @@
                 The actions of the application stay below the scroll area, so that they are always in view and
                 never cut by the edge of the scroll area (DF1). Only the values scroll.
               -->
-              <StackPanel Grid.Row="1" Margin="{StaticResource PadTopMD}">
+              <StackPanel Grid.Row="1" Margin="{DynamicResource PadTopMD}">
             <WrapPanel Name="DetailsActions" IsVisible="{Binding HasCurrent}">
-              <Button Name="CopyDetailsButton" Margin="{StaticResource PadWrapItem}" Command="{Binding CopyDetailsCommand}"
+              <Button Name="CopyDetailsButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding CopyDetailsCommand}"
                       Content="{x:Static p:Strings.Details_Copy}"
                       ToolTip.Tip="{x:Static p:Strings.Details_CopyTooltip}" />
-              <Button Name="OpenFolderButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenInstallFolderCommand}"
+              <Button Name="OpenFolderButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding OpenInstallFolderCommand}"
                       Content="{x:Static p:Strings.Details_OpenFolder}"
                       ToolTip.Tip="{x:Static p:Strings.Details_OpenFolderTooltip}"
                       ToolTip.ShowOnDisabled="True" />
-              <Button Name="OpenRegistryKeyButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenRegistryKeyCommand}"
+              <Button Name="OpenRegistryKeyButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding OpenRegistryKeyCommand}"
                       Content="{x:Static p:Strings.Details_OpenRegistryKey}"
                       ToolTip.Tip="{x:Static p:Strings.Details_OpenRegistryKeyTooltip}"
                       ToolTip.ShowOnDisabled="True" />
-              <Button Name="OpenWebsiteButton" Margin="{StaticResource PadWrapItem}" Command="{Binding OpenWebsiteCommand}"
+              <Button Name="OpenWebsiteButton" Margin="{DynamicResource PadWrapItem}" Command="{Binding OpenWebsiteCommand}"
                       Content="{x:Static p:Strings.Details_OpenWebsite}"
                       ToolTip.Tip="{x:Static p:Strings.Details_OpenWebsiteTooltip}"
                       ToolTip.ShowOnDisabled="True" />
@@ -900,13 +917,13 @@
             The notes of the step, then its list. The notes scroll when they are long, so the list keeps a part of the
             height in a small window and the buttons stay in view.
           -->
-          <v:LeadPanel Grid.Row="1" MinimumRest="{StaticResource FlowListMinHeight}" Spacing="{StaticResource SpaceMD}"
-                       Margin="{StaticResource PadTopMD}">
+          <v:LeadPanel Grid.Row="1" MinimumRest="{DynamicResource FlowListMinHeight}" Spacing="{DynamicResource SpaceMD}"
+                       Margin="{DynamicResource PadTopMD}">
             <ScrollViewer Name="FlowLead" VerticalScrollBarVisibility="Auto">
-              <StackPanel Spacing="{StaticResource SpaceSM}" Margin="{StaticResource PadRightMD}">
-                <StackPanel Spacing="{StaticResource SpaceSM}" IsVisible="{Binding IsConfirm}">
+              <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadRightMD}">
+                <StackPanel Spacing="{DynamicResource SpaceSM}" IsVisible="{Binding IsConfirm}">
                   <TextBlock Text="{x:Static p:Strings.Confirm_Intro}" TextWrapping="Wrap" />
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}"
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}"
                         IsEnabled="{Binding CanEditOptions}">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{x:Static p:Strings.Confirm_QuietChoice}" TextWrapping="Wrap" />
@@ -916,7 +933,7 @@
                                   IsChecked="{Binding PreferQuiet, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Confirm_QuietChoice}" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}"
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}"
                         IsEnabled="{Binding CanEditOptions}">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{x:Static p:Strings.Confirm_Simulate}" TextWrapping="Wrap" />
@@ -931,14 +948,14 @@
                   </Grid>
                   <Border Name="RestartGroup" Classes="card inner" IsVisible="{Binding CanRestartElevated}"
                           AutomationProperties.Name="{x:Static p:Strings.Restart_Offer}">
-                    <StackPanel Spacing="{StaticResource SpaceSM}">
+                    <StackPanel Spacing="{DynamicResource SpaceSM}">
                       <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Restart_Hint}" TextWrapping="Wrap" />
                       <Button Name="RestartButton" IsVisible="{Binding ShowsRestartOffer}"
                               Command="{Binding RequestRestartCommand}" Content="{x:Static p:Strings.Restart_Offer}" />
-                      <StackPanel Spacing="{StaticResource SpaceSM}" IsVisible="{Binding IsRestartConfirmVisible}">
+                      <StackPanel Spacing="{DynamicResource SpaceSM}" IsVisible="{Binding IsRestartConfirmVisible}">
                         <TextBlock Classes="bodyStrong" Name="RestartQuestion" Text="{x:Static p:Strings.Restart_Question}"
                                    TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceSM}">
+                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceSM}">
                           <Button Name="RestartConfirmButton" Command="{Binding ConfirmRestartCommand}"
                                   Content="{x:Static p:Strings.Restart_Yes}" />
                           <Button Name="RestartCancelButton" Command="{Binding CancelRestartCommand}"
@@ -951,8 +968,8 @@
                              IsVisible="{Binding HasRestartMessage}" AutomationProperties.LiveSetting="Polite" />
                   <Expander Name="OptionsExpander" Header="{x:Static p:Strings.Options_Header}" HorizontalAlignment="Stretch"
                             AutomationProperties.Name="{x:Static p:Strings.Options_Header}">
-                    <ScrollViewer MaxHeight="{StaticResource OptionsMaxHeight}" VerticalScrollBarVisibility="Auto">
-                      <StackPanel Spacing="{StaticResource SpaceMD}" Margin="{StaticResource PadRightMD}"
+                    <ScrollViewer MaxHeight="{DynamicResource OptionsMaxHeight}" VerticalScrollBarVisibility="Auto">
+                      <StackPanel Spacing="{DynamicResource SpaceMD}" Margin="{DynamicResource PadRightMD}"
                                   IsEnabled="{Binding CanEditOptions}">
                         <CheckBox Name="RestorePointCheck" IsChecked="{Binding CreateRestorePoint, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Options_RestorePoint}">
@@ -970,7 +987,7 @@
                         </CheckBox>
                         <Border Name="StoreScopeGroup" Classes="card inner" IsVisible="{Binding HasStoreApps}"
                                 AutomationProperties.Name="{x:Static p:Strings.Options_StoreScope}">
-                          <StackPanel Spacing="{StaticResource SpaceXS}">
+                          <StackPanel Spacing="{DynamicResource SpaceXS}">
                             <TextBlock Classes="bodyStrong" Text="{x:Static p:Strings.Options_StoreScope}" TextWrapping="Wrap" />
                             <RadioButton Name="StoreCurrentUserRadio" GroupName="StoreScope"
                                          IsChecked="{Binding StoreCurrentUser, Mode=TwoWay}"
@@ -978,7 +995,7 @@
                             <RadioButton Name="StoreAllUsersRadio" GroupName="StoreScope"
                                          IsChecked="{Binding StoreAllUsers, Mode=TwoWay}"
                                          Content="{x:Static p:Strings.Options_StoreAllUsers}" />
-                            <CheckBox Name="StoreDeprovisionCheck" Margin="{StaticResource PadLeftXL}"
+                            <CheckBox Name="StoreDeprovisionCheck" Margin="{DynamicResource PadLeftXL}"
                                       IsEnabled="{Binding StoreAllUsers}"
                                       IsChecked="{Binding StoreDeprovision, Mode=TwoWay}"
                                       AutomationProperties.Name="{x:Static p:Strings.Options_StoreDeprovision}">
@@ -991,7 +1008,7 @@
                           </StackPanel>
                         </Border>
                         <Border Classes="card inner" AutomationProperties.Name="{x:Static p:Strings.Options_Commands}">
-                          <StackPanel Spacing="{StaticResource SpaceSM}">
+                          <StackPanel Spacing="{DynamicResource SpaceSM}">
                             <CheckBox Name="RunCommandsCheck" IsChecked="{Binding RunCommands, Mode=TwoWay}"
                                       AutomationProperties.Name="{x:Static p:Strings.Options_Commands}">
                               <StackPanel>
@@ -1000,12 +1017,12 @@
                               </StackPanel>
                             </CheckBox>
                             <TextBlock Classes="caption" Text="{x:Static p:Strings.Options_PreCommands}" />
-                            <TextBox Name="PreCommandsBox" AcceptsReturn="True" MinHeight="{StaticResource CommandBoxMinHeight}" MaxHeight="{StaticResource CommandBoxMaxHeight}" TextWrapping="NoWrap"
+                            <TextBox Name="PreCommandsBox" AcceptsReturn="True" MinHeight="{DynamicResource CommandBoxMinHeight}" MaxHeight="{DynamicResource CommandBoxMaxHeight}" TextWrapping="NoWrap"
                                      IsEnabled="{Binding RunCommands}"
                                      Text="{Binding PreCommandsText, Mode=TwoWay}"
                                      AutomationProperties.Name="{x:Static p:Strings.Options_PreCommands}" />
                             <TextBlock Classes="caption" Text="{x:Static p:Strings.Options_PostCommands}" />
-                            <TextBox Name="PostCommandsBox" AcceptsReturn="True" MinHeight="{StaticResource CommandBoxMinHeight}" MaxHeight="{StaticResource CommandBoxMaxHeight}" TextWrapping="NoWrap"
+                            <TextBox Name="PostCommandsBox" AcceptsReturn="True" MinHeight="{DynamicResource CommandBoxMinHeight}" MaxHeight="{DynamicResource CommandBoxMaxHeight}" TextWrapping="NoWrap"
                                      IsEnabled="{Binding RunCommands}"
                                      Text="{Binding PostCommandsText, Mode=TwoWay}"
                                      AutomationProperties.Name="{x:Static p:Strings.Options_PostCommands}" />
@@ -1027,10 +1044,10 @@
                 -->
                 <Border Name="RunningProcessWarning" Classes="card inner" IsVisible="{Binding ShowsRunningProcessWarning}"
                         AutomationProperties.Name="{Binding RunningProcessListName}">
-                  <StackPanel Spacing="{StaticResource SpaceSM}">
+                  <StackPanel Spacing="{DynamicResource SpaceSM}">
                     <TextBlock Classes="bodyStrong" Name="RunningProcessText" Text="{Binding RunningProcessText}" TextWrapping="Wrap"
                                AutomationProperties.LiveSetting="Assertive" />
-                    <ScrollViewer MaxHeight="{StaticResource NoteListMaxHeight}" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer MaxHeight="{DynamicResource NoteListMaxHeight}" VerticalScrollBarVisibility="Auto">
                       <ItemsControl Name="RunningProcessList" ItemsSource="{Binding RunningProcesses}"
                                     AutomationProperties.Name="{Binding RunningProcessListName}">
                         <ItemsControl.ItemTemplate>
@@ -1056,10 +1073,10 @@
                                IsVisible="{Binding IsStoppingProcesses}" AutomationProperties.LiveSetting="Polite" />
                     <Button Name="StopProcessesButton" IsVisible="{Binding ShowsStopOffer}"
                             Command="{Binding RequestStopProcessesCommand}" Content="{x:Static p:Strings.Stop_Offer}" />
-                    <StackPanel Spacing="{StaticResource SpaceSM}" IsVisible="{Binding IsStopConfirmVisible}">
+                    <StackPanel Spacing="{DynamicResource SpaceSM}" IsVisible="{Binding IsStopConfirmVisible}">
                       <TextBlock Classes="bodyStrong" Name="StopQuestion" Text="{Binding StopConfirmText}" TextWrapping="Wrap"
                                  AutomationProperties.LiveSetting="Assertive" />
-                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceSM}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceSM}">
                         <Button Name="StopConfirmButton" Command="{Binding ConfirmStopProcessesCommand}"
                                 Content="{x:Static p:Strings.Stop_Yes}" />
                         <Button Name="StopCancelButton" Command="{Binding CancelStopProcessesCommand}"
@@ -1083,9 +1100,9 @@
                            IsVisible="{Binding HasMessage}" AutomationProperties.LiveSetting="Polite" />
                 <TextBlock Text="{Binding BackupText}" TextWrapping="Wrap"
                            IsVisible="{Binding IsLeftoverResults}" />
-                <StackPanel Spacing="{StaticResource SpaceXS}" IsVisible="{Binding ShowsRunNotes}">
+                <StackPanel Spacing="{DynamicResource SpaceXS}" IsVisible="{Binding ShowsRunNotes}">
                   <TextBlock Classes="bodyStrong" Text="{x:Static p:Strings.Results_Notes}" />
-                  <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Results_Notes}" MaxHeight="{StaticResource NoteListMaxHeight}" VerticalScrollBarVisibility="Auto">
+                  <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Results_Notes}" MaxHeight="{DynamicResource NoteListMaxHeight}" VerticalScrollBarVisibility="Auto">
                     <ItemsControl Name="RunNoteList" ItemsSource="{Binding RunNotes}"
                                   AutomationProperties.Name="{x:Static p:Strings.Results_Notes}">
                       <ItemsControl.ItemTemplate>
@@ -1102,18 +1119,18 @@
             <Panel>
               <!-- Confirmation: each application with its method and its state -->
               <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Confirm_List}" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsConfirm}">
-                <ItemsControl Name="PlanList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding PlanRows}"
+                <ItemsControl Name="PlanList" Margin="{DynamicResource PadRightMD}" ItemsSource="{Binding PlanRows}"
                               AutomationProperties.Name="{x:Static p:Strings.Confirm_List}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PlanRowViewModel">
                       <Border Classes="row static" AutomationProperties.Name="{Binding AccessibleName}">
-                        <StackPanel Spacing="{StaticResource SpaceXS}">
+                        <StackPanel Spacing="{DynamicResource SpaceXS}">
                           <Grid ColumnDefinitions="*,Auto,Auto">
                             <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Border Grid.Column="1" Classes="badge" Margin="{StaticResource PadLeftSM}" VerticalAlignment="Center">
+                            <Border Grid.Column="1" Classes="badge" Margin="{DynamicResource PadLeftSM}" VerticalAlignment="Center">
                               <TextBlock Text="{Binding MethodText}" />
                             </Border>
-                            <Border Grid.Column="2" Classes="badge" Classes.success="{Binding WillRun}" Margin="{StaticResource PadLeftSM}">
+                            <Border Grid.Column="2" Classes="badge" Classes.success="{Binding WillRun}" Margin="{DynamicResource PadLeftSM}">
                               <TextBlock Text="{Binding StateText}" />
                             </Border>
                           </Grid>
@@ -1128,15 +1145,15 @@
 
               <!-- Progress and results: the status of each application -->
               <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Results_List}" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowsStatusRows}">
-                <ItemsControl Name="StatusList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding StatusRows}"
+                <ItemsControl Name="StatusList" Margin="{DynamicResource PadRightMD}" ItemsSource="{Binding StatusRows}"
                               AutomationProperties.Name="{x:Static p:Strings.Results_List}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:StatusRowViewModel">
                       <Border Classes="row static" AutomationProperties.Name="{Binding AccessibleName}">
-                        <StackPanel Spacing="{StaticResource SpaceXS}">
+                        <StackPanel Spacing="{DynamicResource SpaceXS}">
                           <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Border Grid.Column="1" Classes="badge" Margin="{StaticResource PadLeftSM}"
+                            <Border Grid.Column="1" Classes="badge" Margin="{DynamicResource PadLeftSM}"
                                     Classes.success="{Binding IsCompleted}"
                                     Classes.attention="{Binding IsRunning}"
                                     Classes.critical="{Binding IsFailed}">
@@ -1145,12 +1162,12 @@
                           </Grid>
                           <TextBlock Classes="secondary caption" Text="{Binding Message}" TextWrapping="Wrap"
                                      IsVisible="{Binding HasMessage}" />
-                          <StackPanel Spacing="{StaticResource SpaceXS}" IsVisible="{Binding HasFailedItems}">
+                          <StackPanel Spacing="{DynamicResource SpaceXS}" IsVisible="{Binding HasFailedItems}">
                             <TextBlock Classes="bodyStrong" Text="{x:Static p:Strings.Results_FailedItems}" />
                             <ItemsControl ItemsSource="{Binding FailedItems}">
                               <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:FailedItemInfo">
-                                  <StackPanel Margin="{StaticResource PadTopXS}">
+                                  <StackPanel Margin="{DynamicResource PadTopXS}">
                                     <TextBlock Classes="caption" Text="{Binding Path}" TextWrapping="Wrap" />
                                     <TextBlock Classes="secondary caption" TextWrapping="Wrap">
                                       <Run Text="{Binding Reason}" /><Run Text=" - " /><Run Text="{Binding Message}" />
@@ -1169,7 +1186,7 @@
 
               <!-- Leftovers: the items of each confidence level -->
               <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding IsLeftovers}">
-                <StackPanel Grid.Row="0" Spacing="{StaticResource SpaceXS}" Margin="{StaticResource PadBottomMD}" IsVisible="{Binding HasLeftoverNotes}">
+                <StackPanel Grid.Row="0" Spacing="{DynamicResource SpaceXS}" Margin="{DynamicResource PadBottomMD}" IsVisible="{Binding HasLeftoverNotes}">
                   <TextBlock Classes="bodyStrong" Text="{x:Static p:Strings.Leftovers_Notes}" />
                   <ItemsControl ItemsSource="{Binding LeftoverNotes}">
                     <ItemsControl.ItemTemplate>
@@ -1179,22 +1196,22 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
-                <WrapPanel Grid.Row="1" Name="LeftoverSelectionBar" Margin="{StaticResource PadBottomSM}" IsVisible="{Binding ShowsLeftoverSelection}">
-                  <Button Margin="{StaticResource PadWrapItem}" Command="{Binding SelectGoodCommand}"
+                <WrapPanel Grid.Row="1" Name="LeftoverSelectionBar" Margin="{DynamicResource PadBottomSM}" IsVisible="{Binding ShowsLeftoverSelection}">
+                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectGoodCommand}"
                           Content="{x:Static p:Strings.Leftovers_SelectGood}" />
-                  <Button Margin="{StaticResource PadWrapItem}" Command="{Binding SelectVeryGoodCommand}"
+                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectVeryGoodCommand}"
                           Content="{x:Static p:Strings.Leftovers_SelectVeryGood}" />
-                  <Button Margin="{StaticResource PadWrapItem}" Command="{Binding SelectNoneCommand}"
+                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectNoneCommand}"
                           Content="{x:Static p:Strings.Leftovers_SelectNone}" />
                   <TextBlock Classes="bodyStrong" Name="LeftoverSelectionText" Text="{Binding LeftoverSelectionText}" VerticalAlignment="Center"
                              AutomationProperties.LiveSetting="Polite" />
-                  <CheckBox Name="LowConfidenceConfirm" Margin="{StaticResource PadWrapItem}"
+                  <CheckBox Name="LowConfidenceConfirm" Margin="{DynamicResource PadWrapItem}"
                             IsVisible="{Binding NeedsLowConfidenceConfirmation}"
                             IsChecked="{Binding LowConfidenceConfirmed, Mode=TwoWay}"
                             Content="{Binding LowConfidenceConfirmText}"
                             AutomationProperties.Name="{Binding LowConfidenceConfirmText}" />
                   <!-- Uninstall manually: the applications of the checked items are still installed -->
-                  <CheckBox Name="InstalledConfirm" Margin="{StaticResource PadWrapItem}"
+                  <CheckBox Name="InstalledConfirm" Margin="{DynamicResource PadWrapItem}"
                             IsVisible="{Binding NeedsInstalledConfirmation}"
                             IsChecked="{Binding InstalledConfirmed, Mode=TwoWay}"
                             Content="{Binding InstalledConfirmText}"
@@ -1203,11 +1220,11 @@
                 <TextBlock Grid.Row="2" Classes="secondary" Text="{x:Static p:Strings.Leftovers_None}" TextWrapping="Wrap"
                            IsVisible="{Binding HasNoLeftovers}" />
                 <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.Leftovers_List}" Grid.Row="2" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !HasNoLeftovers}">
-                  <ItemsControl Name="LeftoverList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding LeftoverGroups}"
+                  <ItemsControl Name="LeftoverList" Margin="{DynamicResource PadRightMD}" ItemsSource="{Binding LeftoverGroups}"
                                 AutomationProperties.Name="{x:Static p:Strings.Leftovers_List}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:LeftoverGroupViewModel">
-                        <StackPanel Margin="{StaticResource PadBottomMD}">
+                        <StackPanel Margin="{DynamicResource PadBottomMD}">
                           <TextBlock Classes="bodyStrong section" Text="{Binding Title}" AutomationProperties.HeadingLevel="2" />
                           <ItemsControl ItemsSource="{Binding Items}">
                             <ItemsControl.ItemTemplate>
@@ -1215,11 +1232,11 @@
                                 <Border Classes="row static" Classes.selected="{Binding IsChecked}">
                                   <Panel>
                                     <Grid ColumnDefinitions="Auto,*,Auto">
-                                      <CheckBox Grid.Column="0" Classes="inline" VerticalAlignment="Top" Margin="{StaticResource PadRightSM}"
+                                      <CheckBox Grid.Column="0" Classes="inline" VerticalAlignment="Top" Margin="{DynamicResource PadRightSM}"
                                                 IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                 IsEnabled="{Binding CanSelect}"
                                                 AutomationProperties.Name="{Binding AccessibleName}" />
-                                      <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
+                                      <StackPanel Grid.Column="1" Spacing="{DynamicResource SpaceXS}" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
                                         <TextBlock Classes="secondary caption" TextWrapping="Wrap">
                                           <Run Text="{Binding Kind}" /><Run Text=" - " /><Run Text="{Binding Application}" />
@@ -1227,7 +1244,7 @@
                                         <TextBlock Classes="bodyStrong" Text="{Binding ProtectedText}" TextWrapping="Wrap"
                                                    IsVisible="{Binding IsBlocked}" />
                                       </StackPanel>
-                                      <Border Grid.Column="2" Classes="badge" Margin="{StaticResource PadLeftSM}" VerticalAlignment="Top">
+                                      <Border Grid.Column="2" Classes="badge" Margin="{DynamicResource PadLeftSM}" VerticalAlignment="Top">
                                         <TextBlock Text="{Binding ConfidenceText}" />
                                       </Border>
                                     </Grid>
@@ -1246,15 +1263,15 @@
 
               <!-- Leftover results -->
               <ScrollViewer v:ScrollBarAutomation.RegionName="{x:Static p:Strings.LeftoverResults_List}" VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsLeftoverResults}">
-                <ItemsControl Name="LeftoverResultList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding LeftoverResults}"
+                <ItemsControl Name="LeftoverResultList" Margin="{DynamicResource PadRightMD}" ItemsSource="{Binding LeftoverResults}"
                               AutomationProperties.Name="{x:Static p:Strings.LeftoverResults_List}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:LeftoverResultRowViewModel">
                       <Border Classes="row static" AutomationProperties.Name="{Binding AccessibleName}">
-                        <StackPanel Spacing="{StaticResource SpaceXS}">
+                        <StackPanel Spacing="{DynamicResource SpaceXS}">
                           <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Text="{Binding Path}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Border Grid.Column="1" Classes="badge" Margin="{StaticResource PadLeftSM}"
+                            <Border Grid.Column="1" Classes="badge" Margin="{DynamicResource PadLeftSM}"
                                     Classes.success="{Binding IsDeleted}"
                                     Classes.critical="{Binding IsFailed}">
                               <TextBlock Text="{Binding StatusText}" />
@@ -1272,7 +1289,7 @@
           </v:LeadPanel>
 
           <!-- Actions. The button that changes nothing comes last and takes the focus when a step opens. -->
-          <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="{StaticResource SpaceSM}" HorizontalAlignment="Right" Margin="{StaticResource PadTopLG}">
+          <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="{DynamicResource SpaceSM}" HorizontalAlignment="Right" Margin="{DynamicResource PadTopLG}">
             <Button Name="FlowStartButton" Classes="accent dialogAction" IsVisible="{Binding IsConfirm}"
                     Command="{Binding StartCommand}" Content="{Binding StartText}" />
             <Button Name="FlowFindLeftoversButton" Classes="accent dialogAction" IsVisible="{Binding IsResults}"
@@ -1343,14 +1360,14 @@
             <TextBlock Grid.Row="0" Name="ToolTitle" Text="{Binding Title}" Classes="subtitle" TextWrapping="Wrap"
                        AutomationProperties.HeadingLevel="1" />
 
-            <Panel Grid.Row="1" Margin="{StaticResource PadTopMD}">
+            <Panel Grid.Row="1" Margin="{DynamicResource PadTopMD}">
 
               <!-- Modify and MsiExec: what starts, why it cannot start, and its result -->
-              <StackPanel Name="ActionPanel" Spacing="{StaticResource SpaceMD}" IsVisible="{Binding IsAction}">
+              <StackPanel Name="ActionPanel" Spacing="{DynamicResource SpaceMD}" IsVisible="{Binding IsAction}">
                 <TextBlock Name="ActionIntro" Text="{Binding ActionIntro}" TextWrapping="Wrap" />
                 <Border Name="ActionCommandGroup" Classes="card inner" IsVisible="{Binding HasActionCommandLine}"
                         AutomationProperties.Name="{x:Static p:Strings.Action_CommandLine}">
-                  <StackPanel Spacing="{StaticResource SpaceXS}">
+                  <StackPanel Spacing="{DynamicResource SpaceXS}">
                     <TextBlock Classes="caption secondary" Text="{x:Static p:Strings.Action_CommandLine}" />
                     <TextBlock Name="ActionCommandLine" Text="{Binding ActionCommandLine}" TextWrapping="Wrap" />
                   </StackPanel>
@@ -1374,7 +1391,7 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PropertyPageViewModel">
-                      <ToggleButton Classes="chip" Margin="{StaticResource PadWrapItem}"
+                      <ToggleButton Classes="chip" Margin="{DynamicResource PadWrapItem}"
                                     IsChecked="{Binding IsActive, Mode=OneWay}" Command="{Binding SelectCommand}"
                                     IsCheckedChanged="OnPageChipCheckedChanged"
                                     Content="{Binding Label}"
@@ -1393,7 +1410,7 @@
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Classes="secondary" Text="{Binding Name}" TextWrapping="Wrap"
-                                   Margin="{StaticResource PadRightMD}" />
+                                   Margin="{DynamicResource PadRightMD}" />
                         <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
                       </Grid>
                     </DataTemplate>
@@ -1408,8 +1425,8 @@
               </Grid>
 
               <!-- Uninstall by window: the windows of the programs that run -->
-              <Grid Name="PickerPanel" RowDefinitions="Auto,*" RowSpacing="{StaticResource SpaceMD}" IsVisible="{Binding IsWindowPicker}">
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}">
+              <Grid Name="PickerPanel" RowDefinitions="Auto,*" RowSpacing="{DynamicResource SpaceMD}" IsVisible="{Binding IsWindowPicker}">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}">
                   <TextBlock Grid.Column="0" Text="{x:Static p:Strings.Picker_Intro}" TextWrapping="Wrap" VerticalAlignment="Center" />
                   <Button Grid.Column="1" Name="PickerRefreshButton" Classes="subtle" VerticalAlignment="Top"
                           Command="{Binding RefreshWindowsCommand}"
@@ -1421,7 +1438,7 @@
                          AutomationProperties.Name="{x:Static p:Strings.Picker_List}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:WindowRowViewModel">
-                      <StackPanel Spacing="{StaticResource SpaceXS}" ToolTip.Tip="{Binding AccessibleName}">
+                      <StackPanel Spacing="{DynamicResource SpaceXS}" ToolTip.Tip="{Binding AccessibleName}">
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="caption secondary" Text="{Binding File}" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
@@ -1449,7 +1466,7 @@
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Grid.Column="0" Classes="bodyStrong" Text="{Binding Subject}" TextWrapping="Wrap"
-                                 Margin="{StaticResource PadRightMD}" />
+                                 Margin="{DynamicResource PadRightMD}" />
                       <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
                     </Grid>
                   </DataTemplate>
@@ -1462,7 +1479,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="s:PropertyRow">
                     <Border Classes="row static" AutomationProperties.Name="{Binding AccessibleName}">
-                      <StackPanel Spacing="{StaticResource SpaceXS}">
+                      <StackPanel Spacing="{DynamicResource SpaceXS}">
                         <TextBlock Classes="caption secondary" Text="{Binding Name}" />
                         <TextBlock Text="{Binding Value}" TextWrapping="Wrap" />
                       </StackPanel>
@@ -1473,11 +1490,11 @@
             </Panel>
 
             <!-- A note of the dialog, then the actions. The button that changes nothing comes last. -->
-            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMD}" Margin="{StaticResource PadTopLG}">
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}" Margin="{DynamicResource PadTopLG}">
               <TextBlock Grid.Column="0" Name="ToolMessage" Classes="caption" Text="{Binding Message}" TextWrapping="Wrap"
                          VerticalAlignment="Center" IsVisible="{Binding HasMessage}"
                          AutomationProperties.LiveSetting="Polite" />
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource SpaceSM}" HorizontalAlignment="Right">
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{DynamicResource SpaceSM}" HorizontalAlignment="Right">
                 <Button Name="ToolStartButton" Classes="accent dialogAction" IsVisible="{Binding ShowsStartAction}"
                         Command="{Binding StartActionCommand}" Content="{Binding ActionStartText}" />
                 <Button Name="ToolPickButton" Classes="accent dialogAction" IsVisible="{Binding IsWindowPicker}"

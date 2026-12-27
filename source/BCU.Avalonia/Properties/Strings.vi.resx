@@ -270,6 +270,21 @@
   <data name="Appearance_MicaTooltip" xml:space="preserve">
     <value>Mica cần Windows 11. Khi không có Mica, cửa sổ dùng nền đặc.</value>
   </data>
+  <data name="Appearance_Density" xml:space="preserve">
+    <value>Mật độ</value>
+  </data>
+  <data name="Appearance_DensityTooltip" xml:space="preserve">
+    <value>Thay đổi chiều cao của hàng và điều khiển cùng khoảng cách. Cỡ chữ không thay đổi.</value>
+  </data>
+  <data name="Density_Compact" xml:space="preserve">
+    <value>Gọn</value>
+  </data>
+  <data name="Density_Standard" xml:space="preserve">
+    <value>Tiêu chuẩn</value>
+  </data>
+  <data name="Density_Comfortable" xml:space="preserve">
+    <value>Thoải mái</value>
+  </data>
   <data name="FilterPane_AccessibleName" xml:space="preserve">
     <value>Bộ lọc và dạng xem</value>
   </data>

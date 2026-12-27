@@ -18,16 +18,16 @@
       <TextBlock Grid.Row="0" Name="ColumnsTitle" Classes="subtitle" Text="{x:Static p:Strings.Columns_Title}"
                  AutomationProperties.HeadingLevel="1" />
       <TextBlock Grid.Row="1" Classes="secondary" Text="{x:Static p:Strings.Columns_Lead}" TextWrapping="Wrap"
-                 Margin="{StaticResource PadDialogLead}" />
+                 Margin="{DynamicResource PadDialogLead}" />
 
       <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-        <ItemsControl Name="ColumnList" Margin="{StaticResource PadRightMD}" ItemsSource="{Binding Items}"
+        <ItemsControl Name="ColumnList" Margin="{DynamicResource PadRightMD}" ItemsSource="{Binding Items}"
                       AutomationProperties.Name="{x:Static p:Strings.Columns_List}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ColumnChoiceViewModel">
               <Border Classes="row static" Classes.selected="{Binding IsVisible}">
                 <Panel>
-                  <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceXS}">
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{DynamicResource SpaceXS}">
                     <CheckBox Name="ShowColumnCheck" IsChecked="{Binding IsVisible, Mode=TwoWay}" IsEnabled="{Binding CanHide}"
                               AutomationProperties.Name="{Binding ShowName}">
                       <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
@@ -42,7 +42,7 @@
                             AutomationProperties.Name="{Binding MoveDownName}">
                       <TextBlock Classes="icon" Text="&#xE70D;" AutomationProperties.AccessibilityView="Raw" />
                     </Button>
-                    <Panel Grid.Column="3" Width="{StaticResource ColumnWidthBoxWidth}" Margin="{StaticResource PadLeftSM}">
+                    <Panel Grid.Column="3" Width="{DynamicResource ColumnWidthBoxWidth}" Margin="{DynamicResource PadLeftSM}">
                       <TextBox Name="ColumnWidthBox" Text="{Binding WidthText, Mode=TwoWay}" IsVisible="{Binding HasWidth}"
                                Classes.error="{Binding !IsWidthValid}"
                                ToolTip.Tip="{x:Static p:Strings.Columns_Width}"
@@ -60,10 +60,10 @@
       </ScrollViewer>
 
       <TextBlock Grid.Row="3" Name="ColumnsWidthHint" Classes="caption secondary" Text="{Binding WidthHint}" TextWrapping="Wrap"
-                 Margin="{StaticResource PadTopMD}" AutomationProperties.LiveSetting="Polite" />
+                 Margin="{DynamicResource PadTopMD}" AutomationProperties.LiveSetting="Polite" />
 
       <!-- Actions. The button that changes nothing comes last and takes the focus when the dialog opens. -->
-      <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSM}" Margin="{StaticResource PadTopLG}">
+      <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopLG}">
         <Button Name="ColumnsResetButton" Classes="dialogAction" Command="{Binding ResetCommand}"
                 Content="{x:Static p:Strings.Columns_Reset}"
                 ToolTip.Tip="{x:Static p:Strings.Columns_ResetTooltip}" />

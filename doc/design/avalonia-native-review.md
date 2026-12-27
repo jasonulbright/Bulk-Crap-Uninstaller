@@ -1,6 +1,6 @@
 # Native review checklist: the 40 most important texts per language
 
-This page is for a volunteer who reads one language. The texts are machine translations that an independent back-translation audit checked (see the Language row in [avalonia-parity.md](avalonia-parity.md)). Read the 40 texts of your language (about ten minutes), compare each with the English text, and send a correction as a pull request or an issue (see `source/BCU.Avalonia/README.md`, "Languages").
+This page is for a volunteer who reads one language. The texts are machine translations that an independent back-translation audit checked (see the Language row in [avalonia-parity.md](avalonia-parity.md)). Read the 40 texts of your language and the 5 density texts at the end of this page (about ten minutes), compare each with the English text, and send a correction as a pull request or an issue (see `source/BCU.Avalonia/README.md`, "Languages").
 
 What to check first: a text that says Delete where English says Uninstall (or the other way round), a missing "not", a Cancel that reads as Close, a Protected that reads as Skipped, and a count `{0}` that reads as a name. Keep `{0}`, `{1}`, access keys, the product names and the key names. Keep a label short: the buttons and badges have a fixed width.
 
@@ -1042,3 +1042,237 @@ Keys: Command_Uninstall, Command_UninstallQuietly, Details_UninstallSelected, Co
 | `Chip_Verified` | Verified | 已驗證 |
 | `Chip_Unverified` | Unverified | 未驗證 |
 | `Certificate_NoCertificate` | No certificate | 無憑證 |
+
+# Density setting: 5 more texts per language
+
+These five texts belong to the density slider of the settings pane (the label, its tooltip and the three levels). Check them in the same way as the 40 texts above. The slider shows the level name as its value, so each level name must be one short word that a screen reader can say. Keys: Appearance_Density, Appearance_DensityTooltip, Density_Compact, Density_Standard, Density_Comfortable
+
+## ar (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | الكثافة |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | يغيّر ارتفاع الصفوف وعناصر التحكم والمسافات. لا يتغير حجم النص. |
+| `Density_Compact` | Compact | مضغوط |
+| `Density_Standard` | Standard | قياسي |
+| `Density_Comfortable` | Comfortable | مريح |
+
+## cs (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Hustota |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Změní výšku řádků a ovládacích prvků a mezery. Velikost textu se nemění. |
+| `Density_Compact` | Compact | Kompaktní |
+| `Density_Standard` | Standard | Standardní |
+| `Density_Comfortable` | Comfortable | Volná |
+
+## de (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Dichte |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Ändert die Höhe der Zeilen und Steuerelemente und die Abstände. Die Textgröße ändert sich nicht. |
+| `Density_Compact` | Compact | Kompakt |
+| `Density_Standard` | Standard | Standard |
+| `Density_Comfortable` | Comfortable | Komfortabel |
+
+## el (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Πυκνότητα |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Αλλάζει το ύψος των γραμμών και των στοιχείων ελέγχου και τα διαστήματα. Το μέγεθος του κειμένου δεν αλλάζει. |
+| `Density_Compact` | Compact | Συμπαγής |
+| `Density_Standard` | Standard | Τυπική |
+| `Density_Comfortable` | Comfortable | Άνετη |
+
+## es (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Densidad |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Cambia la altura de las filas y los controles y el espaciado. El tamaño del texto no cambia. |
+| `Density_Compact` | Compact | Compacta |
+| `Density_Standard` | Standard | Estándar |
+| `Density_Comfortable` | Comfortable | Cómoda |
+
+## fr (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Densité |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Modifie la hauteur des lignes et des contrôles et les espacements. La taille du texte ne change pas. |
+| `Density_Compact` | Compact | Compacte |
+| `Density_Standard` | Standard | Standard |
+| `Density_Comfortable` | Comfortable | Confortable |
+
+## hu (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Sűrűség |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Módosítja a sorok és a vezérlők magasságát és a távolságokat. A szövegméret nem változik. |
+| `Density_Compact` | Compact | Kompakt |
+| `Density_Standard` | Standard | Normál |
+| `Density_Comfortable` | Comfortable | Kényelmes |
+
+## id (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Kepadatan |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Mengubah tinggi baris dan kontrol serta jarak. Ukuran teks tidak berubah. |
+| `Density_Compact` | Compact | Ringkas |
+| `Density_Standard` | Standard | Standar |
+| `Density_Comfortable` | Comfortable | Lega |
+
+## it (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Densità |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Cambia l'altezza delle righe e dei controlli e la spaziatura. La dimensione del testo non cambia. |
+| `Density_Compact` | Compact | Compatta |
+| `Density_Standard` | Standard | Standard |
+| `Density_Comfortable` | Comfortable | Comoda |
+
+## ja (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | 密度 |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | 行とコントロールの高さと間隔を変更します。文字サイズは変わりません。 |
+| `Density_Compact` | Compact | コンパクト |
+| `Density_Standard` | Standard | 標準 |
+| `Density_Comfortable` | Comfortable | ゆったり |
+
+## ko (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | 밀도 |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | 행과 컨트롤의 높이와 간격을 변경합니다. 텍스트 크기는 변경되지 않습니다. |
+| `Density_Compact` | Compact | 좁게 |
+| `Density_Standard` | Standard | 표준 |
+| `Density_Comfortable` | Comfortable | 넓게 |
+
+## nl (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Dichtheid |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Wijzigt de hoogte van rijen en besturingselementen en de tussenruimte. De tekstgrootte verandert niet. |
+| `Density_Compact` | Compact | Compact |
+| `Density_Standard` | Standard | Standaard |
+| `Density_Comfortable` | Comfortable | Ruim |
+
+## pl (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Gęstość |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Zmienia wysokość wierszy i kontrolek oraz odstępy. Rozmiar tekstu się nie zmienia. |
+| `Density_Compact` | Compact | Zwarta |
+| `Density_Standard` | Standard | Standardowa |
+| `Density_Comfortable` | Comfortable | Przestronna |
+
+## pt-BR (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Densidade |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Altera a altura das linhas e dos controles e o espaçamento. O tamanho do texto não muda. |
+| `Density_Compact` | Compact | Compacta |
+| `Density_Standard` | Standard | Padrão |
+| `Density_Comfortable` | Comfortable | Confortável |
+
+## pt (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Densidade |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Altera a altura das linhas e dos controlos e o espaçamento. O tamanho do texto não muda. |
+| `Density_Compact` | Compact | Compacta |
+| `Density_Standard` | Standard | Padrão |
+| `Density_Comfortable` | Comfortable | Confortável |
+
+## ru (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Плотность |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Меняет высоту строк и элементов управления и интервалы. Размер текста не меняется. |
+| `Density_Compact` | Compact | Компактная |
+| `Density_Standard` | Standard | Стандартная |
+| `Density_Comfortable` | Comfortable | Свободная |
+
+## sl (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Gostota |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Spremeni višino vrstic in kontrolnikov ter razmike. Velikost besedila se ne spremeni. |
+| `Density_Compact` | Compact | Strnjena |
+| `Density_Standard` | Standard | Standardna |
+| `Density_Comfortable` | Comfortable | Udobna |
+
+## sv (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Täthet |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Ändrar höjden på rader och kontroller samt avstånden. Textstorleken ändras inte. |
+| `Density_Compact` | Compact | Kompakt |
+| `Density_Standard` | Standard | Standard |
+| `Density_Comfortable` | Comfortable | Luftig |
+
+## tr (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Yoğunluk |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Satırların ve denetimlerin yüksekliğini ve boşlukları değiştirir. Metin boyutu değişmez. |
+| `Density_Compact` | Compact | Sıkı |
+| `Density_Standard` | Standard | Standart |
+| `Density_Comfortable` | Comfortable | Rahat |
+
+## uk (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Щільність |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Змінює висоту рядків і елементів керування та інтервали. Розмір тексту не змінюється. |
+| `Density_Compact` | Compact | Компактна |
+| `Density_Standard` | Standard | Стандартна |
+| `Density_Comfortable` | Comfortable | Вільна |
+
+## vi (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | Mật độ |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Thay đổi chiều cao của hàng và điều khiển cùng khoảng cách. Cỡ chữ không thay đổi. |
+| `Density_Compact` | Compact | Gọn |
+| `Density_Standard` | Standard | Tiêu chuẩn |
+| `Density_Comfortable` | Comfortable | Thoải mái |
+
+## zh-Hans (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | 密度 |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | 更改行和控件的高度以及间距。文字大小不变。 |
+| `Density_Compact` | Compact | 紧凑 |
+| `Density_Standard` | Standard | 标准 |
+| `Density_Comfortable` | Comfortable | 舒适 |
+
+## zh-Hant (density)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_Density` | Density | 密度 |
+| `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | 變更列與控制項的高度及間距。文字大小不變。 |
+| `Density_Compact` | Compact | 精簡 |
+| `Density_Standard` | Standard | 標準 |
+| `Density_Comfortable` | Comfortable | 舒適 |

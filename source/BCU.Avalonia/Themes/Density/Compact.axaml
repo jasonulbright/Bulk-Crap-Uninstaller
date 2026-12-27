@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Density level Compact: control 28, row 32, bars 40 and 28, a step less in each gap and padding. Windows App SDK Compact is 24 for a control; 28 keeps the 4 pixel grid and the 20 pixel line of the 14 pixel text.
+    The keys replace the keys of the same name in Metrics.axaml and DesignTokens.axaml. AppDensity adds this
+    file to the resources of the application after them, so the later file wins and each DynamicResource follows.
+    Type sizes and the 24 x 24 pointer target are not in this file: density never changes them.
+  -->
+  <x:Double x:Key="ControlHeight">28</x:Double>
+  <x:Double x:Key="CheckBoxMinHeight">28</x:Double>
+  <x:Double x:Key="MenuItemHeight">28</x:Double>
+  <x:Double x:Key="RowHeight">32</x:Double>
+  <x:Double x:Key="CommandBarHeight">40</x:Double>
+  <x:Double x:Key="StatusBarHeight">28</x:Double>
+  <!-- The name line of a row is 18 high (the font needs about 19), so a row is 36 high and not 40. -->
+  <x:Double x:Key="RowNameLineHeight">18</x:Double>
+  <CornerRadius x:Key="ChipCornerRadius">14</CornerRadius>
+  <CornerRadius x:Key="ChipFocusOuterRadius">17</CornerRadius>
+  <CornerRadius x:Key="ChipFocusInnerRadius">15</CornerRadius>
+  <Thickness x:Key="ControlPadding">8,0</Thickness>
+  <Thickness x:Key="TextControlPadding">8,0,4,0</Thickness>
+  <Thickness x:Key="ComboBoxPadding">8,0,0,0</Thickness>
+  <Thickness x:Key="ItemPadding">7,0</Thickness>
+  <Thickness x:Key="RowGap">0</Thickness>
+  <x:Double x:Key="SpaceXS">4</x:Double>
+  <x:Double x:Key="SpaceSM">4</x:Double>
+  <x:Double x:Key="SpaceMD">8</x:Double>
+  <x:Double x:Key="SpaceLG">12</x:Double>
+  <x:Double x:Key="SpaceXL">16</x:Double>
+  <Thickness x:Key="PadXS">4</Thickness>
+  <Thickness x:Key="PadSM">4</Thickness>
+  <Thickness x:Key="PadMD">8</Thickness>
+  <Thickness x:Key="PadLG">12</Thickness>
+  <Thickness x:Key="PadXL">16</Thickness>
+  <Thickness x:Key="PadHorizontalXS">4,0</Thickness>
+  <Thickness x:Key="PadHorizontalSM">4,0</Thickness>
+  <Thickness x:Key="PadHorizontalMD">8,0</Thickness>
+  <Thickness x:Key="PadHorizontalLG">12,0</Thickness>
+  <Thickness x:Key="PadLeftSM">4,0,0,0</Thickness>
+  <Thickness x:Key="PadLeftMD">8,0,0,0</Thickness>
+  <Thickness x:Key="PadLeftLG">12,0,0,0</Thickness>
+  <Thickness x:Key="PadLeftXL">16,0,0,0</Thickness>
+  <Thickness x:Key="PadRightXS">0,0,4,0</Thickness>
+  <Thickness x:Key="PadRightSM">0,0,4,0</Thickness>
+  <Thickness x:Key="PadRightMD">0,0,8,0</Thickness>
+  <Thickness x:Key="PadRightLG">0,0,12,0</Thickness>
+  <Thickness x:Key="PadTopXS">0,4,0,0</Thickness>
+  <Thickness x:Key="PadTopSM">0,4,0,0</Thickness>
+  <Thickness x:Key="PadTopMD">0,8,0,0</Thickness>
+  <Thickness x:Key="PadTopLG">0,12,0,0</Thickness>
+  <Thickness x:Key="PadBottomXS">0,0,0,4</Thickness>
+  <Thickness x:Key="PadTopLGSM">0,8,0,4</Thickness>
+  <Thickness x:Key="MarginTopSM">0,4,0,0</Thickness>
+  <Thickness x:Key="MarginTopMD">0,8,0,0</Thickness>
+  <Thickness x:Key="MarginTopXL">0,16,0,0</Thickness>
+  <Thickness x:Key="PadBottomSM">0,0,0,4</Thickness>
+  <Thickness x:Key="PadBottomMD">0,0,0,8</Thickness>
+  <Thickness x:Key="PadWrapItem">0,0,4,4</Thickness>
+  <Thickness x:Key="PadRow">8,4</Thickness>
+  <Thickness x:Key="PadDetailLabel">0,0,8,4</Thickness>
+  <Thickness x:Key="PadViewBar">4,0,4,4</Thickness>
+  <Thickness x:Key="PadVerticalSM">0,4</Thickness>
+  <Thickness x:Key="PadDialogLead">0,4,0,12</Thickness>
+</ResourceDictionary>

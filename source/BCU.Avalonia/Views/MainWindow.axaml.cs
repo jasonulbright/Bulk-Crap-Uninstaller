@@ -565,6 +565,7 @@ namespace BCU.AvaloniaUI.Views
             OnChecksReplaced();
 
             ApplyTheme();
+            ApplyDensity();
             ApplyMaterial();
             ApplyWindowState();
         }
@@ -676,6 +677,7 @@ namespace BCU.AvaloniaUI.Views
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(MainWindowViewModel.SelectedTheme)) ApplyTheme();
+            else if (e.PropertyName == nameof(MainWindowViewModel.Density)) ApplyDensity();
             else if (e.PropertyName == nameof(MainWindowViewModel.UseMica)) ApplyMaterial();
             else if (e.PropertyName is nameof(MainWindowViewModel.ColumnStates) or nameof(MainWindowViewModel.ShowCheckBoxes)) ApplyColumnRules();
             else if (e.PropertyName == nameof(MainWindowViewModel.ActiveDialog)) OnActiveDialogChanged();
@@ -857,6 +859,13 @@ namespace BCU.AvaloniaUI.Views
             {
                 TrackNormalSize();
             }
+        }
+
+        /// <summary>Puts the density level on the application. The views take the sizes with DynamicResource, so no restart is needed.</summary>
+        private void ApplyDensity()
+        {
+            if (_viewModel == null || Application.Current == null) return;
+            AppDensity.Apply(Application.Current, _viewModel.Density);
         }
 
         private void ApplyTheme()

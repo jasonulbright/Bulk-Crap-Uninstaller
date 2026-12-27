@@ -67,6 +67,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private string _totalText = string.Empty;
         private string _uninstallButtonText = Strings.Details_UninstallSelected;
         private ThemeOption _selectedTheme;
+        private DensityLevel _density;
         private bool _useMica = true;
         private SortOption _selectedSort;
         private bool _reverseSort;
@@ -139,6 +140,7 @@ namespace BCU.AvaloniaUI.ViewModels
             // The saved settings are applied before the first list is built, so nothing is saved back here.
             var settings = (settingsStore?.Load() ?? new AppSettings()).Sanitized();
             _selectedTheme = ThemeOptions.First(x => x.Value == settings.Theme);
+            _density = settings.Density;
             _useMica = settings.UseMica;
             _activeChip = Chips.FirstOrDefault(x => x.State == settings.Filter) ?? Chips[0];
             _activeChip.IsActive = true;
@@ -561,6 +563,7 @@ namespace BCU.AvaloniaUI.ViewModels
             return new AppSettings
             {
                 Theme = _selectedTheme.Value,
+                Density = _density,
                 UseMica = _useMica,
                 Filter = _activeChip.State,
                 HideMicrosoft = _hideMicrosoft,
@@ -721,6 +724,38 @@ namespace BCU.AvaloniaUI.ViewModels
                 // A list control sets null while its items change. The theme then stays as it is.
                 if (value != null && SetProperty(ref _selectedTheme, value)) SaveSettings();
             }
+        }
+
+        /// <summary>The density of the window as the position of the slider: 0 Compact, 1 Standard, 2 Comfortable.</summary>
+        public int DensityStep
+        {
+            get => (int)_density;
+            set
+            {
+                if (!Enum.IsDefined(typeof(DensityLevel), value)) return;
+                var level = (DensityLevel)value;
+                if (level == _density) return;
+                _density = level;
+                OnPropertyChanged(nameof(DensityStep));
+                OnPropertyChanged(nameof(Density));
+                OnPropertyChanged(nameof(DensityText));
+                SaveSettings();
+            }
+        }
+
+        public DensityLevel Density => _density;
+
+        /// <summary>The name of the density level, in the language of the window. It is the value text of the slider.</summary>
+        public string DensityText => DensityName(_density);
+
+        public static string DensityName(DensityLevel level)
+        {
+            return level switch
+            {
+                DensityLevel.Compact => Strings.Density_Compact,
+                DensityLevel.Comfortable => Strings.Density_Comfortable,
+                _ => Strings.Density_Standard
+            };
         }
 
         /// <summary>Use the Mica window material where the system has it. False for a solid background.</summary>
