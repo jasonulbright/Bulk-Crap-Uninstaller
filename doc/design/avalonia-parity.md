@@ -14,6 +14,46 @@ The Windows Forms application stays the supported user interface. This page is a
 
 "Reuse" names the class that holds the logic today. A class in `BulkCrapUninstaller` (the Windows Forms project) cannot be referenced from the Avalonia project. Such a class must first move into `UninstallTools` or `KlocTools` without a change of behavior, as `ExternalCommands.ResolveFile` did.
 
+## Counts
+
+Counted on 2026-12-27 from the rows of the tables on this page. A row is one line of a table with a status in its Avalonia column. The status tables, the language audit and the lists at the end are not counted. Each row that is marked Missing was checked against the code of `source/BCU.Avalonia`: no command, setting or text for it exists there.
+
+| Section | Done | Partial | Missing | Not planned | Rows |
+|---|---|---|---|---|---|
+| Toolbar | 10 | 1 | 0 | 0 | 11 |
+| List and columns | 28 | 3 | 1 | 1 | 33 |
+| Filters | 7 | 2 | 0 | 0 | 9 |
+| File menu | 6 | 0 | 0 | 0 | 6 |
+| Context menu and Basic operations menu | 7 | 0 | 6 | 1 | 14 |
+| Advanced operations menu | 2 | 0 | 4 | 0 | 6 |
+| Tools menu | 2 | 2 | 2 | 0 | 6 |
+| Windows features and Store apps | 2 | 2 | 1 | 0 | 5 |
+| Uninstall flow and advanced uninstall options | 9 | 1 | 7 | 0 | 17 |
+| Junk (leftover) scan options | 4 | 0 | 3 | 0 | 7 |
+| Settings | 6 | 0 | 9 | 0 | 15 |
+| Help menu | 1 | 0 | 1 | 0 | 2 |
+| Command line arguments | 0 | 0 | 1 | 0 | 1 |
+| Total | 84 | 11 | 35 | 2 | 132 |
+
+Partial (11): Settings (toolbar and tools menu, counted twice, one row in each section), Custom note, Groups, Tree map, Show updates, Show Windows features, Create a new restore point, Windows features in the list, Windows updates in the list, and progress with skip and run now.
+
+Not planned (2): User rating and Rate.
+
+Missing (35), by section:
+
+- List and columns: Auto-resize all columns.
+- Context menu: Copy to clipboard of one value (program name, product code, full registry path, uninstall string), Copy to clipboard: Advanced, Open in Explorer for the uninstaller location and the source location, Search online, Exclude and Include as commands of a row, Run.
+- Advanced operations: Rename, Delete registry key, Create backup, Take ownership.
+- Tools: Clean up "Program Files" folders, and the five Windows tools (Troubleshoot uninstallation problems, Disk Cleanup, Install .NET 3.5, Programs and Features, System Recovery).
+- Windows features and Store apps: the Store app scan options.
+- Uninstall flow: concurrent uninstallers, intelligent uninstaller sorting, quiet automation and its daemon, prevent shutdown, close the progress window automatically, winget options, and the switch to disable the protection of entries (missing on purpose).
+- Leftovers: open an item in Explorer or Regedit and copy its path, export the list of items, leftover scan without an uninstall.
+- Settings: the three ask, always, never messages, the Uninstallation tab, Application detection, Folders, Caches, saved external commands (missing on purpose), Miscellaneous (the update check, statistics and ratings contact a server and are not planned), Reset settings, Setup wizard on the first start.
+- Help menu: Check for updates, Submit feedback, Uninstall BCUninstaller, the debug window.
+- Command line arguments: load a `.bcul` list from the command line.
+
+A row in this page that changes status needs a new count here.
+
 ## Rules for each new feature
 
 - The window reaches the engine only through an interface in `Services` (`IApplicationSource`, `IUninstallService`, `IApplicationTools`, `IApplicationActions`, `IWindowPicker`, `ISettingsStore`, `IListFilterService`, `IFilePicker`, `IStartupSystem`). Each interface has a fake for the tests and for `--sample-data`.
@@ -90,8 +130,8 @@ The Windows Forms list has 21 columns. The Avalonia list shows six columns by de
 | View invalid | Done as the view "Only invalid uninstallers". An invalid uninstaller is shown as Skipped in the flow. | `IsValid` |
 | Quick filters: default, only basic applications, only system components, everything, only started automatically, only web browsers | Done as the "View" box of the view bar, next to the certificate chips. A view sets the "Show in list" switches as the Windows Forms menu does, and the last three add a condition. A switch that the user changes gives the view "Custom". Difference: the default view is the default of the Avalonia switches, which shows Microsoft applications; the Windows Forms default filter hides them. | the presets of `MainWindow` quick filters (Windows Forms project), copied as values; `StartupEntries`, `IsWebBrowser` |
 | Certificate filter | Done (chips). The Windows Forms window has no such filter. | none |
-| Show toolbar, settings sidebar, status bar | Done. Three switches in the menu of the view bar, kept in the settings file. F6 goes through the regions that show. Without the command bar each of its commands keeps a path. The menu of a row has each command of the command bar and of its "More commands" menu. The menu of the view bar has a "More commands" submenu with the commands that need no row: Reload, Export, Uninstall, Uninstall quietly, Uninstall by window, by folder and by file, Help and About. The keys F5 (Reload), Ctrl+A (Select all), Ctrl+Shift+A (Select none), Ctrl+I (Invert selection), F1 (Help) and Alt+Enter (Properties) also work. The three keys that change the marks do nothing for the list while a text box has the focus. Without the status bar the status text stays a live region for a screen reader, and a status text that reports a failure shows in a message bar in the place of the status bar until the next status text or until the user closes it. While the message bar shows, only the message bar announces the text. | `ISettingsStore` |
-| Use system theme | Done in another form: light, dark and system theme, Mica or solid background. A contrast theme of Windows applies while it is on, with the Windows system colors. Checked with real Windows contrast themes on a hosted runner (`source/BCU.Avalonia/DESIGN.md` section 9). | none |
+| Show toolbar, settings sidebar, status bar | Done. Three switches in the menu of the view bar, kept in the settings file. F6 goes through the regions that show. Without the command bar each of its commands keeps a path. The menu of a row has each command of the command bar and of its "More commands" menu, except the startup manager. The menu of the view bar has a "More commands" submenu with the 10 commands that need no row: Reload, Export, Uninstall, Uninstall quietly, Uninstall by window, by folder and by file, Startup manager, Help and About. The startup manager is in this submenu and in the "More" menu of the command bar only. The keys F5 (Reload), Ctrl+A (Select all), Ctrl+Shift+A (Select none), Ctrl+I (Invert selection), F1 (Help) and Alt+Enter (Properties) also work. The three keys that change the marks do nothing for the list while a text box has the focus. Without the status bar the status text stays a live region for a screen reader, and a status text that reports a failure shows in a message bar in the place of the status bar until the next status text or until the user closes it. While the message bar shows, only the message bar announces the text. | `ISettingsStore` |
+| Use system theme | Done in another form: light, dark and system theme, Mica or solid background. A contrast theme of Windows applies while it is on, with the Windows system colors. Checked with the four contrast themes of Windows (High Contrast Black, High Contrast White, High Contrast #1 and #2) on a hosted x64 runner (`source/BCU.Avalonia/DESIGN.md` section 9). The color of a link in a contrast theme is not measured: the main window shows no link. | none |
 
 ## File menu
 
@@ -108,7 +148,7 @@ The Windows Forms list has 21 columns. The Avalonia list shows six columns by de
 
 | Windows Forms | Avalonia | Reuse |
 |---|---|---|
-| Uninstall, Uninstall quietly | Done in the command bar. Not in the context menu. | see "Toolbar" |
+| Uninstall, Uninstall quietly | Done in the command bar and in the menu of a row. | see "Toolbar" |
 | Uninstall manually | Done. The leftover steps of the uninstall flow list the items of the checked applications with a warning. No uninstaller runs. No item is selected at the start, and the removal needs a confirmation that names the applications as still installed. Without administrator rights the list is a preview. A protected application is not searched. Nothing is offered after an incomplete scan of the list. The Windows Forms window can also remove the entry of the application from the list. The Avalonia window does not. | `JunkManager.FindJunk`, `ApplicationLookup.GetEntriesThatProtectFolders`, `JunkExecutor` |
 | MsiExec: install or configure, uninstall, quiet uninstall | Done. A dialog shows the command line and asks first. The commands need administrator rights, and a protected application is refused. | `SingleEntryActions.CheckMsi`, `GetMsiCommandLine`, `UninstallManager.UninstallUsingMsi`, `MsiUninstallModes` |
 | Copy to clipboard: full information | Done. "Copy details" copies the values of the details pane as text, one line for each value. | `ApplicationRowViewModel.DetailsText` |
@@ -215,7 +255,7 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 
 ### Language audit (back-translation)
 
-No native speaker was available, so each satellite `Strings.<language>.resx` got an independent back-translation audit. For each language, every text that is not a reused community text and not identical to English was translated back to English from the translated text alone (without the English text), and then compared with `Strings.resx`. The groups about Uninstall, Remove, Delete, Leftovers, Protected, Skipped, Stop, Cancel, Keep, the confirmation texts, the simulation, the restore point and the certificate texts were checked first in each language. A key is ok (same meaning), minor (wording differs, meaning the same), wrong (the meaning differs: negation, object, a milder or stronger destructive verb, Cancel and Close, Delete and Remove, Protected and Skipped, unit, or a placeholder in the wrong role) or awkward (ungrammatical or unnatural). Each wrong and awkward text was fixed in the satellite file; placeholders, access keys, key names and product names were kept. The audit was done by language-model readers, one for each language, with the same method. It is not a native review. The language files keep the machine translation note.
+No native speaker was available, so each satellite `Strings.<language>.resx` got an independent back-translation audit. For each language, every text that is not a reused community text and not identical to English was translated back to English from the translated text alone (without the English text), and then compared with `Strings.resx`. The groups about Uninstall, Remove, Delete, Leftovers, Protected, Skipped, Stop, Cancel, Keep, the confirmation texts, the simulation, the restore point and the certificate texts were checked first in each language. A key is ok (same meaning), minor (wording differs, meaning the same), wrong (the meaning differs: negation, object, a milder or stronger destructive verb, Cancel and Close, Delete and Remove, Protected and Skipped, unit, or a placeholder in the wrong role) or awkward (ungrammatical or unnatural). Each wrong and awkward text was fixed in the satellite file; placeholders, access keys, key names and product names were kept. The audit was done by language-model readers, one for each language, with the same method, on 2026-12-26. It is not a native review. It covers the keys that existed that day. The texts of the density setting, the startup manager, the icon size and the link columns came later and are not in the table. The language files keep the machine translation note.
 
 | Language | Audited | ok | minor | wrong (fixed) | awkward (fixed) | Unsure keys for native review |
 |---|---|---|---|---|---|---|
@@ -265,7 +305,7 @@ Counts of ok and minor depend on how strictly a reader judges synonyms; the numb
 |---|---|---|
 | Load a `.bcul` list from the command line | Missing. | `UninstallList`, `StartupArgumentTools` (Windows Forms project) |
 
-## What this change added
+## Where the features are in the code
 
 | Feature | Where |
 |---|---|
@@ -288,7 +328,11 @@ Counts of ok and minor depend on how strictly a reader judges synonyms; the numb
 | Publish with the helper programs (`dotnet publish source\BCU.Avalonia -c Release -r win-x64 --self-contained`, also ARM64), and a status text that names a missing helper file | `BCU.Avalonia.csproj` (`PublishHelperPrograms`), `HelperPrograms`, `MainWindowViewModel.DescribeScanProblem`, `avalonia.yml` |
 | Shutdown guard at the first close request, waits while an uninstall runs; fewer events for a UI Automation client; "Select <name>" for the check box of a row | `ShutdownGuard`, `MainWindow.IsWorkRunning`, `ProgressThrottle`, `ApplicationRowViewModel.SelectName` |
 | Message bar for a failure and live status text while the status bar is hidden | `MainWindowViewModel.HasNotice`, `NoticeBar`, `StatusAnnouncer` |
-| Keys F5, Ctrl+A, Ctrl+Shift+A, Ctrl+I and the same commands in the menu of a row (Ctrl+F is the search box and has no command) | `MainWindow.AddListKeys`, `RowMenu` |
+| Keys F5, Ctrl+A, Ctrl+Shift+A, Ctrl+I and the same commands in the menu of a row (Ctrl+F gives the focus to the search box and has no command) | `MainWindow.AddListKeys`, `RowMenu` |
+| Startup manager: list, disable, enable, delete and open the location of startup entries | `IStartupSystem`, `EngineStartupSystem`, `StartupManagerViewModel`, `StartupManagerView` |
+| Position of the window saved and checked against the screens at start | `WindowPlacement`, `AppSettings.WindowLeft`, `WindowTop` |
+| Density setting with three levels | `AppDensity`, `DensityLevel`, `DensitySlider` |
+| Real window checks on a hosted runner (light, dark, four contrast themes, four display scales) and the ARM64 test run | `tools/ci/real-window-check.ps1`, `real-window-checks.yml`, `avalonia.yml`, `ci.yaml` |
 | Each command of the command bar in the menu of a row, and a "More commands" submenu in the menu of the view bar | `RowMenu`, `ViewMoreCommandsMenuItem` |
 | Without check boxes, a bar of the size map selects its row in the list | `MainWindowViewModel.SetSelectedRows`, `ChecksReplaced` |
 | Modify; MsiExec install or configure, uninstall, quiet uninstall | `IApplicationActions.CheckModify`, `ModifyAsync`, `CheckMsi`, `RunMsiAsync`; `ToolDialogViewModel` |
@@ -312,6 +356,6 @@ These need no change of the computer and no new engine code. They are the next c
 
 1. Copy of one value (name, product code, registry path, uninstall command).
 2. Open the uninstaller folder and the source folder with `SafeLauncher`.
-3. Sort by the columns of the chooser, and a drag of a column edge for its width.
+3. Sort by the other columns of the chooser (the two link columns sort already), and a drag of a column edge for its width.
 4. Load a `.bcul` list from the command line (`IListFilterService.Load`).
 5. Exclude and Include of the selected rows as commands (a filter for the advanced filter).

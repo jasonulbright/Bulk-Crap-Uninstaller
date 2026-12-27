@@ -2,36 +2,40 @@
 
 The Avalonia user interface of Bulk Crap Uninstaller. It is a work in progress on the `feature/avalonia-ui` branch. The Windows Forms application stays the supported user interface.
 
-The design is in `doc/design/avalonia-main-window/`. The comparison with the Windows Forms main window, feature by feature, is in `doc/design/avalonia-parity.md`.
+The design study is in `doc/design/avalonia-main-window/`. The design rules are in `DESIGN.md` in this folder. The comparison with the Windows Forms main window, feature by feature, with the counts of Done, Partial, Missing and Not planned, is in `doc/design/avalonia-parity.md`. What is verified, and what is not, is in "Verification status" below.
 
 ## What it does now
 
 - Shows the installed applications in one window: search, quick filters by certificate state, views, "Show in list" switches, an advanced filter, a details pane. See "List view".
 - Reads the list from the `UninstallTools` engine. It only reads.
-- Has a light, a dark and a system theme, and a Mica or solid window background. Mica needs Windows 11. The window uses the solid background when the system has no Mica. A density slider (Compact, Standard, Comfortable) in the settings pane changes the height of the controls and rows, the gaps and the corner radius at once, with no restart. Standard is the default. The text size does not change.
-- Sorts the list by name, publisher, certificate, version, install date or size. A column name sorts by its column. See "Sort".
-- Exports the list to a JSON or CSV file, copies the details of an application, and opens its install folder, its registry key or its web page. See "List tools".
+- Has a light, a dark and a system theme, and a Mica or solid window background. Mica needs Windows 11. The window uses the solid background when the system has no Mica. While a Windows contrast theme is on, the window uses the system colors of that theme. A density slider (Compact, Standard, Comfortable) in the settings pane changes the height of the controls and rows, the gaps and the corner radius at once, with no restart. Standard is the default. The text size does not change. A box "Icon size" (Small 24, Medium 32, Large 40 pixels) sets the size of the application icon in each row.
+- Sorts the list by name, publisher, certificate, version, install date, size, support link or update link. A column name sorts by its column. See "Sort".
+- Exports the list to a JSON or CSV file, copies the details of an application, and opens its install folder, its registry key, its web page, its support link or its update link. See "List tools".
 - Shows a size map in place of the list. See "Size map".
-- Keeps the theme, the density, the window background, the filters, the view, the columns, the sort order, the list options, the size map switch and the window size between runs. See "Saved settings".
+- Has 22 list columns to choose from. The list shows six by default. See "List view".
+- Opens the Properties of an application, runs Modify and the MsiExec commands, finds an application by window, folder or file, lists the leftovers of an application that is still installed ("Uninstall manually"), writes a batch uninstall script and a PowerShell remove script for Store apps, opens the startup manager, and shows Help and About. See "Tools".
+- Keeps the theme, the density, the icon size, the window background, the filters, the view, the columns, the sort order, the list options, the size map switch and the size and position of the window between runs. See "Saved settings".
 - Uninstalls the checked applications and removes their leftovers, with a simulation, a restore point, a check for running programs with a stop on request, the removal scope of Store apps, and commands before and after the uninstall. See "Uninstall".
+- Has texts in 23 languages. All are machine translations. See "Languages".
 
-The uninstall code was not run against real applications. The tests use a fake service, or the engine service with every access to the system replaced. Check it on a test machine before any use.
+The repository has no record of an uninstall of a real application with this window. The tests use a fake service, or the engine service with every access to the system replaced. Check the uninstall on a test machine before any use. See "Verification status".
 
 ## Structure
 
 | Folder | Content |
 |---|---|
 | `Models` | `ApplicationInfo`, the data of one application as the window shows it. `AppSettings`, the saved settings. `UninstallOptions` and the other data of an uninstall. No reference to the engine. |
-| `Services` | `IApplicationSource` and its two implementations. `EngineApplicationSource` calls the engine. `FakeApplicationSource` returns a fixed list for the designer, the tests and the sample data switch. `IUninstallService` and its two implementations: `EngineUninstallService` calls the engine, `FakeUninstallService` acts out an uninstall and changes nothing. `EngineSession` holds the applications of the last scan for both engine services. `EngineSeams` holds the parts of the uninstall service that reach the system outside the uninstall task: restore points, external commands, the process list, the stop of a program and the start with administrator rights. `IApplicationTools` and its two implementations: `EngineApplicationTools` writes the export and starts the file manager and Registry Editor, `FakeApplicationTools` records the requests and does nothing. `SafeLauncher` checks a folder and a registry path before anything starts. `ToolSeams` holds the file write and the starts. `IListFilterService` and its implementation `UninstallListFilterService`: it tests applications against the filters of an uninstall list with `UninstallTools.Lists.UninstallList`, and reads and writes `.bcul` files; without a session it tests the built-in data. `IFilePicker` asks for a file: `WindowFilePicker` (in `Views`) shows the dialog of the system, `FakeFilePicker` returns a path that a test sets. `ISettingsStore` and its two implementations: `JsonSettingsStore` reads and writes the settings file, `InMemorySettingsStore` keeps the settings for one run. |
-| `ViewModels` | The logic of the window: filters, groups, selection, status texts, and the uninstall flow (`UninstallFlowViewModel`). No Avalonia types. |
-| `Views` | The XAML of the window and the code that applies the theme, the window material and the saved window size. `FractionPanel` gives a bar of the size map its length. `ColumnGrid` gives the column names and each row the columns of one layout. `ColumnChooserView` and `AdvancedFilterView` are the two dialogs of the list. |
-| `Properties` | `Strings.resx`, all texts of the user interface. |
+| `Services` | `IApplicationSource` and its two implementations. `EngineApplicationSource` calls the engine. `FakeApplicationSource` returns a fixed list for the designer, the tests and the sample data switch. `IUninstallService` and its two implementations: `EngineUninstallService` calls the engine, `FakeUninstallService` acts out an uninstall and changes nothing. `EngineSession` holds the applications of the last scan for both engine services. `EngineSeams` holds the parts of the uninstall service that reach the system outside the uninstall task: restore points, external commands, the process list, the stop of a program and the start with administrator rights. `IApplicationTools` and its two implementations: `EngineApplicationTools` writes the export and starts the file manager and Registry Editor, `FakeApplicationTools` records the requests and does nothing. `SafeLauncher` checks a folder and a registry path before anything starts. `ToolSeams` holds the file write and the starts. `IListFilterService` and its implementation `UninstallListFilterService`: it tests applications against the filters of an uninstall list with `UninstallTools.Lists.UninstallList`, and reads and writes `.bcul` files; without a session it tests the built-in data. `IFilePicker` asks for a file: `WindowFilePicker` (in `Views`) shows the dialog of the system, `FakeFilePicker` returns a path that a test sets. `ISettingsStore` and its two implementations: `JsonSettingsStore` reads and writes the settings file, `InMemorySettingsStore` keeps the settings for one run. `IApplicationActions` and its two implementations (`EngineApplicationActions`, `FakeApplicationActions`): Properties, Modify, MsiExec, the lookup of applications and the two script exports. `IWindowPicker` (`SystemWindowPicker`, `FakeWindowPicker`) lists the open windows. `IStartupSystem` and its two implementations (`EngineStartupSystem`, `FakeStartupSystem`) reach `StartupManager` of the engine. `ApplicationIcons` and `ShellIconLoader` read the icon of an application at the size times the display scale, and `ApplicationLinks` checks and shows the support and update links. |
+| `ViewModels` | The logic of the window: filters, groups, selection, status texts, the uninstall flow (`UninstallFlowViewModel`), the startup manager (`StartupManagerViewModel`) and the command dialogs (`ToolDialogViewModel`). No Avalonia types. |
+| `Views` | The XAML of the window and the code that applies the theme, the window material and the saved window size and position (`WindowPlacement`). `FractionPanel` gives a bar of the size map its length. `ColumnGrid` gives the column names and each row the columns of one layout. `ColumnChooserView`, `AdvancedFilterView` and `StartupManagerView` are the dialogs of the list and of the startup manager. `DensitySlider` is the slider of the density. `AppIconImage` shows the icon of an application. |
+| `Themes` | The Fluent 2 theme files (`Fluent2/`), the density files (`Density/`), the icon size files (`IconSize/`), `DesignTokens.axaml` and `AppStyles.axaml`. See "Design". |
+| `Properties` | `Strings.resx`, all texts of the user interface, and the 23 files `Strings.<language>.resx`. |
 
-The user interface reaches the engine only through `IApplicationSource`, `IUninstallService`, `IApplicationTools` and `IListFilterService`, and the settings file only through `ISettingsStore`.
+The user interface reaches the engine only through `IApplicationSource`, `IUninstallService`, `IApplicationTools`, `IApplicationActions`, `IWindowPicker`, `IStartupSystem`, `IListFilterService` and `IFilePicker`, and the settings file only through `ISettingsStore`.
 
 ## Saved settings
 
-The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the density, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, the window size, the window position and the maximized state. Each change is saved at once. The window size and position are saved when the window closes.
+The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the density, the icon size, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, the window size, the window position and the maximized state. Each change is saved at once. The window size and position are saved when the window closes.
 
 - A file that is missing, damaged, not readable or larger than 64 KiB gives the defaults. A value that is out of range gives the default of that value.
 - A save that fails does not stop the program. The settings then stay for this run only.
@@ -43,9 +47,9 @@ The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the
 
 The "Sort by" box of the "List view" pane and the column names above the list set the same value.
 
-- A column name is a button. The first use sorts by the column. A second use turns the order around. The button shows a mark, and its accessible name says the state as text ("Size, sorted, highest first").
-- Name, publisher, certificate and version start with the lowest value. Size and install date start with the highest value. "Reverse order" turns the order around.
-- An application with no size, no install date or no version is last in both directions.
+- The name of a default column and the name of a link column (when the column shows) is a button. The first use sorts by the column. A second use turns the order around. The button shows a mark, and its accessible name says the state as text ("Size, sorted, highest first").
+- Name, publisher, certificate, version, support link and update link start with the lowest value. Size and install date start with the highest value. "Reverse order" turns the order around.
+- An application with no size, no install date, no version, no support link or no update link is last in both directions.
 - Version compares the parts of the text as numbers where both are numbers, so 2.10 is after 2.5.
 - Groups by first letter are shown for the order by name only.
 
@@ -60,6 +64,7 @@ These commands only read. They are in the command bar, in the details pane and i
 | Open install folder | Shows the install folder in File Explorer. |
 | Open registry key | Shows the uninstall registry key in Registry Editor. |
 | Open web page | Opens the web address of the application (the About URL of its registry entry) in the default browser. |
+| Open or copy the support link, open or copy the update link | In the menu of a row. Each command works only for an `http` or `https` link. The links come from the registry values `HelpLink` and `URLUpdateInfo`. A link of any other kind is shown in its column and in the details, and its commands are off. No link opens by itself. |
 
 Export:
 
@@ -73,7 +78,7 @@ Open:
 - The folder and the registry path come from the entry of the last scan, not from the text of the row.
 - A folder is opened only when it is a full path on a drive letter and it exists. A network path (`\\server\share`), a device path (`\\?\`), a relative path, a shell name and a text with a quote or a control character are refused. The Windows Forms window opens a network path. `explorer.exe` is started by its full path in the Windows folder, without the shell, with the folder as its one argument in quotes.
 - A registry path is opened only when it is below one of the five registry roots (`HKEY_LOCAL_MACHINE` and the others) and has at most 1024 characters. `RegistryTools.OpenRegKeyInRegedit` of the engine opens it, the code of the Windows Forms window. That code writes the path to the `LastKey` value of Registry Editor for the current user and starts `regedit.exe`. Registry Editor needs administrator rights, so the command reports an error when the program runs without them.
-- A web address is opened only when it is an absolute `http` or `https` address of at most 2048 characters with a host, with no user name or password, and with no white space, control character or quote character (`SafeLauncher.CheckUrl`). A file path, a `file:` address and each other scheme are refused. The checked address is given to the shell, which starts the default browser. The Windows Forms window gives the shell the value as it is.
+- A web address is opened, and a support link or an update link is opened or copied, only when it is an absolute `http` or `https` address of at most 2048 characters with a host, with no user name or password, and with no white space, control character or quote character (`SafeLauncher.CheckUrl`). A file path, a `file:` address and each other scheme are refused. The checked address is given to the shell, which starts the default browser. The Windows Forms window gives the shell the value as it is.
 - `--sample-data` uses `FakeApplicationTools`: no file is written and no program starts. The status line says so for an export.
 
 ## List view
@@ -98,7 +103,7 @@ Advanced filter:
 Columns:
 
 - "Columns" of the menu opens a dialog with each column: show or hide, move up or down, and the width (48 to 800, in steps of 4). The name always shows and takes the free width. "Default columns" puts the six default columns back.
-- The list has 20 columns: the six default columns and uninstaller, architecture, startup, install location, install source, uninstall command, quiet uninstall command, registry key, website, system component, integrity, protected, product code and custom note. Only the six default columns sort the list.
+- The list has 22 columns: the six default columns and uninstaller, architecture, startup, install location, install source, uninstall command, quiet uninstall command, registry key, website, system component, integrity, protected, product code, custom note, support link and update link. The six default columns and the two link columns (200 wide, hidden by default) sort the list.
 - A window that is too narrow hides columns from the end of the order. The name, the certificate and the size stay.
 - The custom note is read from the notes of the Windows Forms application (`CustomNotesManager`). This window does not write a note.
 
@@ -116,6 +121,21 @@ The "Size map" switch in the "Show in list" pane shows one row for each applicat
 - An application with no size has no row. The line above the rows gives the number of such applications.
 - A row is a list item: the arrow keys move between rows, and a selected row fills the details pane. The accessible name of a row is its name, its size and its share.
 - The check box of a row is the check box of the same application in the list.
+
+## Tools
+
+These commands are in the "More commands" menu of the command bar and in the menu of a row. The commands that need no row are also in the "More commands" submenu of the menu of the view bar. Each dialog is a layer over the main window. A command that changes the computer shows what it will run, asks first, and is refused by the service also when a rule forbids it. `doc/design/avalonia-parity.md` gives the differences from the Windows Forms window.
+
+| Command | What it does |
+|---|---|
+| Properties (Alt+Enter) | A dialog with four pages: overview (the full property list), uninstaller file, certificate and registry. "Copy" copies the rows of a page. |
+| Modify | Shows the modify command line and asks first. It needs administrator rights, and a protected application is refused. |
+| MsiExec: install or configure, uninstall, quiet uninstall | Shows the command line and asks first. The same rules as Modify. |
+| Uninstall by window, by folder, by file | Finds applications from an open window, from one or more folders or from a file, and gives them to the confirmation step of the uninstall flow. A drive and a system folder are not searched. "Stop the search" and Escape end a search. |
+| Uninstall manually | The leftover steps of the uninstall flow, for the checked applications that are still installed. No uninstaller runs. No item is selected at the start. The removal needs a confirmation that names the applications as still installed. Without administrator rights the list is a preview. |
+| Batch uninstall script, PowerShell remove script for Store apps | Write a script file. The program never runs the file. |
+| Startup manager | A dialog with every startup entry that `StartupManager.GetAllStartupItems` finds: run keys, startup folders, scheduled tasks, browser helpers and services. The state is the word "Enabled", "Disabled" or "Unknown". "Disable" and "Enable" change one selected entry. "Delete" asks first. "Open location" and "Open folder" show where the entry is. A service is listed only: "Disable" and "Delete" are off for it. Entries of the machine need administrator rights. |
+| Help (F1), About | Help lists the keys and the commands and opens the manual. About shows the program name, the version, the runtime, the licence and the authors. |
 
 ## Uninstall
 
@@ -202,7 +222,7 @@ The Windows Forms program has no such code: its manifest asks for administrator 
 - A tree map with nested rectangles, and sizes of single folders. The size map uses the size that the engine gives for each application.
 - Reviewed translations. The texts exist in 23 languages, but all of them are machine translations or reused community text. See "Languages".
 - Texts of the engine (errors, refusal reasons, reasons that an uninstall is not verified) are shown as the engine gives them. Some name switches of the console.
-- The other features of the Windows Forms main window. `doc/design/avalonia-parity.md` lists them.
+- The other features of the Windows Forms main window that the parity page marks Partial, Missing or Not planned. `doc/design/avalonia-parity.md` lists them.
 
 ## Texts
 
@@ -216,13 +236,15 @@ Every text that the user sees is in `Properties/Strings.resx`.
 
 ## Languages
 
-The window has texts in the 23 languages of the Windows Forms window: ar, cs, de, el, es, fr, hu, id, it, ja, ko, nl, pl, pt-BR, pt, ru, sl, sv, tr, uk, vi, zh-Hans and zh-Hant. English is the neutral text in `Strings.resx`. Each language is a file `Properties/Strings.<language>.resx` with all keys of `Strings.resx` (620 at the time of writing).
+The window has texts in the 23 languages of the Windows Forms window: ar, cs, de, el, es, fr, hu, id, it, ja, ko, nl, pl, pt-BR, pt, ru, sl, sv, tr, uk, vi, zh-Hans and zh-Hant. English is the neutral text in `Strings.resx`. Each language is a file `Properties/Strings.<language>.resx` with all keys of `Strings.resx` (685 on 2026-12-27).
 
 **These texts are machine translations. No native speaker has reviewed them. Native review is welcome.** The top of each `Strings.<language>.resx` says the same, and lists the keys that use community text.
 
+A back-translation audit by language-model readers ran on 2026-12-26 (`doc/design/avalonia-parity.md`, "Language audit"). It is not a native review. It covers the texts that existed that day. The texts of the startup manager, the density setting, the icon size and the link columns came later and are not audited. `doc/design/avalonia-native-review.md` lists the most important texts for a native reader: it has no text of the startup manager.
+
 - Language of the window. .NET reads the UI language of Windows. A regional language falls back to its parent (`de-AT` to `de`, `zh-CN` to `zh-Hans`, `zh-TW` to `zh-Hant`, `pt-PT` to `pt`). A language with no file shows the English text. The switch `--culture=<name>` (or `--culture <name>`) sets another UI language for one start, for example `BCU.Avalonia.exe --demo --culture=ja`. It sets the UI language only: numbers and dates keep the regional format. `zh` means `zh-Hans`; use `zh-Hant` for Traditional Chinese. A name that is not a culture, or a language with no texts (for example `xx`), is ignored, and when the switch is given more than once the last valid name counts. The restart with administrator rights passes the switch on (`--culture=<name>`) when the window was started with it, and no argument otherwise. `Services/UiLanguage.cs` reads the switch before the first window is built, because a window reads its texts when it is built.
 - Right to left. `MainWindow` sets `FlowDirection` from `CultureInfo.TextInfo.IsRightToLeft` (Arabic). The command bar, the three regions, the list and the dialogs mirror, because the dialogs are layers of the main window. The product names, the placeholders and the key names stay in Latin letters.
-- What was reused. Where the Windows Forms window had the same phrase (a match by the English text, with the access key and a final colon or ellipsis ignored, and the same placeholders), the community text of `source/BulkCrapUninstaller/Properties/Localisable.<language>.resx` is used: 884 of 13708 texts (zh-Hans 44, uk 44, ja 44, fr 44, ar 44 and so on; 21 to 44 keys for each language). There are 14 keys in all languages (the names `Name` and `Value`, `Default`, `Ready`, `Uninstalling`, `Not available`, the certificate properties `Signature algorithm` and `Subject name`, and the status text with the count of uninstallers), 12 more in almost all languages (`Version`, `Cancel`, `Unknown`, `Light`, `Dark`, `Open uninstall list`, `Save uninstall list`, `Removing leftovers`, and the names of certificate properties such as `Thumbprint`), and a few in some languages (`Issuer`, `Verified`, `Unverified`, `Good`). The keys of a language are in the comment at the top of its file. A reused text got a capital first letter where the English text has one, and `Method_Winget` stays `winget`. Some community texts were not reused and are machine translated instead: they were wrong for the Avalonia window (vi `Version` was "Certificate version"; es, pt and pt-BR `Issuer` was "Publisher"; ru `Issuer` was "Sender"), were left in English (zh-Hant `Issuer`, nl `Raw data`), had English words in brackets (vi), or did not fit the narrow certificate column (el `Unverified`).
+- What was reused. Where the Windows Forms window had the same phrase (a match by the English text, with the access key and a final colon or ellipsis ignored, and the same placeholders), the community text of `source/BulkCrapUninstaller/Properties/Localisable.<language>.resx` is used: 884 of 15755 texts (685 keys in each of the 23 languages; zh-Hans 44, uk 44, ja 44, fr 44, ar 44 and so on; 21 to 44 keys for each language). There are 14 keys in all languages (the names `Name` and `Value`, `Default`, `Ready`, `Uninstalling`, `Not available`, the certificate properties `Signature algorithm` and `Subject name`, and the status text with the count of uninstallers), 22 more in 18 to 22 of the 23 languages (`Version`, `Cancel`, `Unknown`, `Light`, `Dark`, `Open uninstall list`, `Save uninstall list`, `Removing leftovers`, and the names of certificate properties such as `Thumbprint`), and a few in some languages (`Issuer`, `Verified`, `Unverified`, `Good`). The keys of a language are in the comment at the top of its file. A reused text got a capital first letter where the English text has one, and `Method_Winget` stays `winget`. Some community texts were not reused and are machine translated instead: they were wrong for the Avalonia window (vi `Version` was "Certificate version"; es, pt and pt-BR `Issuer` was "Publisher"; ru `Issuer` was "Sender"), were left in English (zh-Hant `Issuer`, nl `Raw data`), had English words in brackets (vi), or did not fit the narrow certificate column (el `Unverified`).
 - Length. The filter pane has a fixed width. A label of a switch has one line and an ellipsis with a tooltip, so a translation of a label keeps to the width: about 24 Latin letters at 14 pixels. The state badge of the certificate column is about 86 pixels wide at 12 pixels. The translators shortened a text where the language needs more room (for example `Certificate_CheckFailed`, `Certificate_NoCertificate`, `Toggle_HideMicrosoft`), and several badge texts are abbreviations (`Error de verif.`, `Без сертиф.`, `Εφαρμ. Store`). Sentences of the dialogs wrap and may be longer than the English text. The longest ones compared with the English text are Dutch `Properties_PageFile` (about 2.4 times), Dutch and Italian `Flow_ResultsTitle`, Portuguese and German `Export_NoFile`, and Dutch `Status_NoneSelected` (about 1.7 to 1.9 times). The checks of the next point cover the main window and the confirmation dialog. The other dialogs were not measured in other languages.
 - Tests. `StringsTests` checks that the Designer class and the resource file have the same keys, that each language has each key (the list of keys that a language may inherit is empty), that no text is empty, that the placeholders (`{0}`, `{1}`, with their format) are the same as in the English text, that the product names (Bulk Crap Uninstaller, Microsoft, Windows, Mica, winget, PowerShell) and the key names (Esc) stay, that a line break is kept, and that the labels and badges stay short. `MainWindowHeadlessTests` (`LocalizationHeadlessTests.cs`) opens the window in ar, ja, de and ru and checks the texts and the flow direction, the mirrored regions, and that each region stays inside the window. The check that no text is cut (all 23 languages, at 1440 x 900 and 1040 x 560, with the confirmation dialog, the badges and the column names) needs the real font: set `BCU_DESIGN_SHOTS` to a folder, as `DESIGN.md` says. Without the variable it is reported as skipped. `Capture_localized_screens` writes screenshots of the window and of the confirmation dialog in ar, ja, de and ru (`BCU_LOCALE_SHOTS` names other languages). The captures are not committed.
 - How a native speaker helps. The process is the one of the Windows Forms window (`CONTRIBUTING.md`, "How to help translate"): open the folder `source/BCU.Avalonia/Properties` in the ResxTranslator, change the column of your language, and send the changed `Strings.<language>.resx` as a pull request (or open an issue with the corrections). Do not change a placeholder such as `{0}`, a product name or a key name. Keep a label short. Remove the machine translation note from the top of a file only when a native speaker has reviewed the whole file. A new key is added to `Strings.resx` and to `Strings.Designer.cs`, and `StringsTests` then fails for each language that does not have it: add an English text to the satellite file as a first value, or a translation.
@@ -242,7 +264,14 @@ The tests of `EngineUninstallService` use entries that the tests make, with unin
 
 No test stops a program. The tests of `ProcessStopper` pass their own stop action, which only records the call, and use the test process itself as the listed program. No test starts a program with administrator rights, the file manager or Registry Editor: the tests check the start data and replace the start through `EngineSeams` and `ToolSeams`. The export tests write only below `%TEMP%\bcu-fixtures\avalonia4` and remove the folder afterwards.
 
-The workflow `.github/workflows/avalonia.yml` builds both projects for x64 and runs the tests on each push to `feature/avalonia-ui` and on each pull request to it. It also publishes the application for x64 and ARM64 to a folder of the runner and fails when a helper file is missing from either folder. It uploads nothing: this is not a release. The job `test-arm64` runs on a hosted Windows ARM64 runner (`windows-11-arm`, free for public repositories): it builds and runs the same tests with `-p:Platform=ARM64` (the headless platform and the Skia assets work on ARM64, no x64 only dependency), publishes for `win-arm64`, checks that the helper programs are ARM64 files, and runs `BCU-console help`, `--version` and the read only `list`.
+Three workflows in `.github/workflows` check the branch. `avalonia.yml` runs on each push to `feature/avalonia-ui` and on each pull request to it. `ci.yaml` runs on each pull request and on each push to `master`. `real-window-checks.yml` is described below.
+
+- `avalonia.yml`, job `build-and-test` (`windows-latest`): builds both projects for x64 and runs the tests. It also publishes the application for x64 and ARM64 to a folder of the runner and fails when a helper file is missing from either folder. It uploads nothing: this is not a release.
+- `avalonia.yml`, job `test-arm64` (`windows-11-arm`, a hosted Windows ARM64 runner, free for public repositories): builds and runs the same tests with `-p:Platform=ARM64` (the headless platform and the Skia assets work on ARM64, no x64 only dependency), publishes for `win-arm64`, checks that the helper programs are ARM64 files, and runs `BCU-console help`, `--version` and the read only `list`.
+- `ci.yaml`, jobs `build` (`windows-2022`) and `test-arm64` (`windows-11-arm`): the job `build` builds the whole solution for Any CPU, x64 and ARM64 and runs the tests of `BulkCrapUninstallerTests`. The job `test-arm64` runs the same tests on ARM64, builds the console and its helper programs for ARM64, checks that they are ARM64 files and runs `BCU-console help`, `--version` and `list`.
+- `real-window-checks.yml`: starts the published application with `--demo` on a hosted runner and measures the open window in each Windows state. It runs on a pull request or a push to `feature/avalonia-ui` that changes `source/BCU.Avalonia`, `tools/ci/real-window-check.ps1` or the workflow, and by hand from the default branch. See "Verification status".
+
+On 2026-12-27 the x64 job and the ARM64 job each ran 1044 Avalonia tests: 1033 passed, 11 skipped, 0 failed. Each of the 11 skipped tests needs `BCU_DESIGN_SHOTS` (see `DESIGN.md`, section 7).
 
 ## Publish
 
@@ -262,6 +291,37 @@ When a helper file is missing, the status bar of the window names the files, for
 `BCU.Avalonia.exe --sample-data` opens the window with the fixed list of `FakeApplicationSource`. No scan of the computer runs. An uninstall in this mode uses `FakeUninstallService`: the flow shows every step, and nothing on the computer changes.
 
 `BCU.Avalonia.exe --demo` opens the window with 80 made-up applications (`FakeApplicationSource.CreateDemoData`). The list has every certificate state, protected items, system components, tweaks, Windows Store apps, unregistered applications and applications with an uninstaller that is not valid. The title of the window ends with "demo data". The services are the same as for `--sample-data`: no scan runs, no file is written, no program starts and nothing on the computer changes. Use this mode for screenshots and for design checks. The switch `--culture=<name>` combines with both modes (see "Languages").
+
+## Verification status
+
+State on 2026-12-27. `DESIGN.md`, sections 7, 9 and 11, has the measured values.
+
+Verified:
+
+| Check | Where it runs | What it covers |
+|---|---|---|
+| Headless tests (`BCU.Avalonia.Tests`) | `avalonia.yml`, on each push and pull request: x64 on `windows-latest` and ARM64 on `windows-11-arm` | View models, services with fakes, settings files, the engine services with every access to the system replaced, the layout of the window, keys, focus, UI Automation names and values on the Avalonia headless platform, contrast calculated from the palette, and the 23 language files. 1044 tests: 1033 passed, 11 skipped, 0 failed, on both runners. Each skipped test needs `BCU_DESIGN_SHOTS` and the real font. |
+| Real window on a hosted runner, x64 | `real-window-checks.yml`, leg `x64` (`windows-latest`) | The published application with `--demo` in a real Windows session. The script sets Windows to light, to dark, and to the four contrast themes (High Contrast Black, High Contrast White, High Contrast #1, High Contrast #2). It sets the display scale to 100, 125, 150 and 200 percent. It measures real pixels (text contrast, glyph colors, selected row, check box outline, focus outline), the UI Automation tree (names, control sizes, Tab order) and that the window follows a change of the Windows state while it runs. |
+| ARM64 test run | `avalonia.yml` and `ci.yaml`, job `test-arm64` (`windows-11-arm`) | The same tests as x64, the publish for `win-arm64`, the machine type of each program, and `BCU-console help`, `--version` and `list`. The tests of `BulkCrapUninstallerTests` also run there. |
+| Scale matrix with the real font | A local run with `BCU_DESIGN_SHOTS`, 2026-12-26 | The four `Display_scale_matrix_*` tests: text, contrast and focus outline in the pixels, at four scales, three density levels and two window sizes, in light, dark and two contrast themes. The workflow runs skip them. |
+
+Partly verified:
+
+| Check | What is missing |
+|---|---|
+| Real window on a hosted runner, ARM64 (`windows-11-arm`) | A first-run screen of Windows ("Microsoft account", window class `Shell_OOBEProxy`) covers the application. The script records the pixel checks as not testable. The checks of UI Automation run: window DPI, sizes, the 12 buttons of the command bar and the details pane, the minimum size. |
+
+Not verified:
+
+| What | Why |
+|---|---|
+| What Narrator says | The tests and the script read the UI Automation names, values and states. No check runs a screen reader, and a test cannot read speech. |
+| The Mica material | The headless platform cannot draw it, and no script check asserts it. The window uses the solid background when Windows gives no Mica. |
+| More than one monitor | The hosted runner has one virtual display. No check moves the window between monitors with different scales, or changes the scale while the window runs (`WM_DPICHANGED`). |
+| The color of a link in a contrast theme (`COLOR_HOTLIGHT`) | The main window shows no link, so the script has nothing to measure. The map to `COLOR_HOTLIGHT` is in `Fluent2HighContrast` and in a unit test. |
+| A native review of the translations | No native speaker has read the 23 languages. The texts are machine translations. The audit of 2026-12-26 was done by language-model readers and does not cover the texts added after that day. |
+| A physical monitor | The hosted runner has a virtual display. The font drawing of a real panel, the scales 175 percent and above 200 percent, and the window size at 200 percent on a screen that is smaller than the minimum size are not tested. |
+| An uninstall of a real application | The tests replace every access to the system. The repository has no record of a real uninstall, restore point, command or leftover removal with this window. |
 
 ## Design
 

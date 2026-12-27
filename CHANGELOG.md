@@ -184,6 +184,7 @@ Changes since v6.3. No release or version number has been assigned.
 - Target Windows SDK 10.0.19041 so that newer package APIs can be used (#41).
 - Replace COM references with managed code and late binding, so the solution builds with `dotnet build` (#4).
 - Build the C++ launcher with the installed toolset, and build x64 and ARM64 in CI (#25).
+- Run the tests of `BulkCrapUninstallerTests` and BCU-console on a hosted Windows ARM64 runner (`windows-11-arm`) in CI, and check that the console and its helper programs are ARM64 files and in one folder. Before, ARM64 was only built (#204).
 - Add tests for deletion safety paths (#24).
 - Lower the installer LZMA dictionary to 64 MB (#10).
 - Update the Visual Studio requirement and the repository links in the documentation (#67).

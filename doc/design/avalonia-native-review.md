@@ -1,6 +1,8 @@
 # Native review checklist: the 40 most important texts per language
 
-This page is for a volunteer who reads one language. The texts are machine translations that an independent back-translation audit checked (see the Language row in [avalonia-parity.md](avalonia-parity.md)). Read the 40 texts of your language and the 5 density texts at the end of this page (about ten minutes), compare each with the English text, and send a correction as a pull request or an issue (see `source/BCU.Avalonia/README.md`, "Languages").
+This page is for a volunteer who reads one language. The texts are machine translations that an independent back-translation audit checked (see the Language row in [avalonia-parity.md](avalonia-parity.md)). Read the 40 texts of your language, the 5 density texts and the 14 icon size and link texts at the end of this page, compare each with the English text, and send a correction as a pull request or an issue (see `source/BCU.Avalonia/README.md`, "Languages").
+
+These lists are not complete. The texts of the startup manager, the command dialogs (Properties, Modify, MsiExec, Help, About, the lookup of applications), the advanced filter and the columns dialog are not in them. The files `source/BCU.Avalonia/Properties/Strings.<language>.resx` hold every text.
 
 What to check first: a text that says Delete where English says Uninstall (or the other way round), a missing "not", a Cancel that reads as Close, a Protected that reads as Skipped, and a count `{0}` that reads as a name. Keep `{0}`, `{1}`, access keys, the product names and the key names. Keep a label short: the buttons and badges have a fixed width.
 
