@@ -597,6 +597,84 @@ public static class Disp
 }
 '@
 
+# The Mica material: the system backdrop type of the window (DWM), the desktop wallpaper that Mica samples, and the pixels of the
+# empty band at the edge of the client area (the 8 px padding of the window, which holds no control).
+Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class Mica
+{
+    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int value, int size);
+    [DllImport("dwmapi.dll")] static extern int DwmIsCompositionEnabled(out bool enabled);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool SpiSet(uint action, uint param, string value, uint winIni);
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool SpiGet(uint action, uint param, StringBuilder value, uint winIni);
+
+    // The result code and the value of a DWM window attribute: 38 DWMWA_SYSTEMBACKDROP_TYPE (0 auto, 1 none, 2 Mica, 3 acrylic,
+    // 4 tabbed), 1029 DWMWA_MICA_EFFECT (the undocumented value of Windows 11 build 22000), 20 DWMWA_USE_IMMERSIVE_DARK_MODE, 14 DWMWA_CLOAKED.
+    public static int[] Attr(IntPtr h, int attr)
+    {
+        int v; int hr = DwmGetWindowAttribute(h, attr, out v, 4);
+        return new int[] { hr, v };
+    }
+
+    public static bool Composition() { bool b; DwmIsCompositionEnabled(out b); return b; }
+    public static long Foreground() { return GetForegroundWindow().ToInt64(); }
+
+    // SPI_GETDESKWALLPAPER and SPI_SETDESKWALLPAPER (update the user profile, send the change)
+    public static string GetWallpaper() { var sb = new StringBuilder(520); SpiGet(0x73, 520, sb, 0); return sb.ToString(); }
+    public static string SetWallpaper(string path)
+    {
+        bool ok = SpiSet(0x14, 0, path, 3);
+        return ok ? "ok" : "error " + Marshal.GetLastWin32Error();
+    }
+
+    // A bitmap of one color for the wallpaper
+    public static void SolidBitmap(string path, int w, int h, int r, int g, int b)
+    {
+        using (var bmp = new Bitmap(w, h, PixelFormat.Format24bppRgb))
+        {
+            using (var gr = Graphics.FromImage(bmp)) gr.Clear(Color.FromArgb(r, g, b));
+            bmp.Save(path, ImageFormat.Bmp);
+        }
+    }
+
+    // The colors (0xRRGGBB) of the empty band inside the client area: the padding of 8 px around the regions. Three columns at the left
+    // edge and three at the right edge, each at 10 heights, and three rows at the bottom edge at 10 widths. A point outside the capture
+    // (the part of the window that is off the screen) is left out. offX and offY: the place of the capture in the client area.
+    public static int[] Band(Img img, int offX, int offY, int cw, int ch)
+    {
+        var l = new List<int>();
+        int[] xs = new int[] { 2, 4, 6, cw - 3, cw - 5, cw - 7 };
+        for (int k = 0; k < 10; k++)
+        {
+            int y = (int)(ch * (0.12 + 0.76 * k / 9.0));
+            foreach (int x in xs) Add(l, img, x - offX, y - offY);
+        }
+        int[] ys = new int[] { ch - 3, ch - 5, ch - 7 };
+        for (int k = 0; k < 10; k++)
+        {
+            int x = (int)(cw * (0.10 + 0.80 * k / 9.0));
+            foreach (int y in ys) Add(l, img, x - offX, y - offY);
+        }
+        return l.ToArray();
+    }
+
+    static void Add(List<int> l, Img img, int x, int y)
+    {
+        if (x < 0 || y < 0 || x >= img.W || y >= img.H) return;
+        l.Add(img.P[y * img.W + x] & 0xFFFFFF);
+    }
+}
+'@
+
 $script:Awareness = [Disp]::Aware()
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
@@ -1525,6 +1603,210 @@ function Resolve-ScaleStatus {
     }
 }
 
+# ---------------------------------------------------------------- Mica
+# The question: does the window get the Mica backdrop, and does it show the solid color (SolidBackgroundFillColorBase) where the
+# design says so: in a contrast theme and with transparency effects off? Mica draws the blurred desktop wallpaper under the window,
+# so the empty band at the edge of the window (the padding between the regions) is measured on two desktop wallpapers of very
+# different colors. The same pixels on both wallpapers, equal to the solid color of the state, is the solid background. Pixels that
+# follow the wallpaper are Mica. The runner may not draw Mica; the DWM attribute 38 (system backdrop type) is read next to the pixels.
+$script:MicaInit = $false
+$script:MicaOriginalWallpaper = $null
+$script:MicaWallpapers = @{}
+$script:MicaVerdicts = @{}
+$script:MicaTransparencyTouched = $false
+
+function Set-Transparency([int]$On) {
+    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+    if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+    Set-ItemProperty -Path $key -Name EnableTransparency -Value $On -Type DWord
+    $script:MicaTransparencyTouched = $true
+    [Win]::Broadcast('ImmersiveColorSet')
+}
+
+function Restore-Wallpaper {
+    if ($null -ne $script:MicaOriginalWallpaper) {
+        try { [void][Mica]::SetWallpaper($script:MicaOriginalWallpaper) } catch { Write-Host "Wallpaper restore failed: $($_.Exception.Message)" }
+        $script:MicaOriginalWallpaper = $null
+    }
+}
+
+function Initialize-Mica {
+    if ($script:MicaInit) { return }
+    $script:MicaInit = $true
+    $dir = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+    $script:MicaOriginalWallpaper = [Mica]::GetWallpaper()
+    $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    # a pure red and a pure blue: Mica takes the color of the wallpaper under the window, so the two must give two different backgrounds
+    foreach ($w in @(@('red', 220, 20, 20), @('blue', 20, 60, 220))) {
+        $f = Join-Path $dir "mica-wallpaper-$($w[0]).bmp"
+        [Mica]::SolidBitmap($f, [Math]::Max($screen.Width, 1920), [Math]::Max($screen.Height, 1200), $w[1], $w[2], $w[3])
+        $script:MicaWallpapers[$w[0]] = [pscustomobject]@{ Name = $w[0]; File = $f; Rgb = ($w[1] -shl 16) -bor ($w[2] -shl 8) -bor $w[3] }
+    }
+    Write-Host "Original wallpaper: '$($script:MicaOriginalWallpaper)'; test wallpapers: $(($script:MicaWallpapers.Values | ForEach-Object { '{0} {1}' -f $_.Name, (Hex $_.Rgb) }) -join ', ')"
+}
+
+# Facts of the runner image that decide whether Mica can be drawn
+function Write-MicaFacts($Proc) {
+    $v = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+    $os = "$($v.ProductName) | edition $($v.EditionID) | installation type $($v.InstallationType) | build $($v.CurrentBuild).$($v.UBR) | version $($v.DisplayVersion)"
+    $gpu = try { (Get-CimInstance Win32_VideoController | ForEach-Object { "$($_.Name) (driver $($_.DriverVersion), $($_.CurrentHorizontalResolution)x$($_.CurrentVerticalResolution))" }) -join '; ' } catch { "error: $($_.Exception.Message)" }
+    $tr = try { (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction Stop).EnableTransparency } catch { 'not set' }
+    $dwm = @(Get-Process -Name dwm -ErrorAction SilentlyContinue).Count
+    Add-Check 'Mica' 'Runner image' $v.CurrentBuild 'Mica needs build 22621 or later (system backdrop type) and a compositor' 'info' "$os | video: $gpu | dwm.exe processes: $dwm | composition enabled: $([Mica]::Composition()) | EnableTransparency before the run: $tr"
+    $win = Get-AppWindow $Proc.Id
+    if ($win) {
+        $h = [IntPtr]$win.Current.NativeWindowHandle
+        $a = [Mica]::Attr($h, 38); $b = [Mica]::Attr($h, 1029)
+        Add-Check 'Mica' 'DWM attribute 38 (system backdrop type) of the window at start' $a[1] '2 = Mica' 'info' "result code $($a[0]); attribute 1029 (Mica effect) $($b[1]) result code $($b[0]); window handle $($h.ToInt64())"
+    }
+}
+
+# The empty band of the window: the most common color, its share and the largest distance from it. The window is put in front first
+# (Mica draws its fallback color while the window is not the active window).
+function Get-MicaSample($Proc) {
+    $shot = Get-WindowShot $Proc
+    if ($null -eq $shot) { return $null }
+    $shot.Img.Bmp.Dispose()
+    $h = [IntPtr]$shot.Win.Current.NativeWindowHandle
+    $c = [Win]::ClientRect($h)
+    $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    $x0 = [int][Math]::Max($c[0], $screen.X); $y0 = [int][Math]::Max($c[1], $screen.Y)
+    $x1 = [int][Math]::Min($c[0] + $c[2], $screen.Right); $y1 = [int][Math]::Min($c[1] + $c[3], $screen.Bottom)
+    $img = [Img]::Grab($x0, $y0, ($x1 - $x0), ($y1 - $y0))
+    $px = [Mica]::Band($img, ($x0 - $c[0]), ($y0 - $c[1]), $c[2], $c[3])
+    $groups = @($px | Group-Object | Sort-Object Count -Descending)
+    $mode = [int]$groups[0].Name
+    $far = 0; foreach ($p in $px) { $d = Get-ColorDistance $p $mode; if ($d -gt $far) { $far = $d } }
+    return [pscustomobject]@{
+        Mode = $mode; Count = $px.Count; Share = [Math]::Round($groups[0].Count / $px.Count, 2); Far = $far
+        Foreground = ([Mica]::Foreground() -eq $h.ToInt64()); Client = ('{0},{1} {2}x{3}' -f $c[0], $c[1], $c[2], $c[3]); Img = $img; Handle = $h
+    }
+}
+
+# The color of the desktop itself: the application is minimized for a moment and five points of the screen are read
+function Get-DesktopColors($Proc) {
+    $win = Get-AppWindow $Proc.Id
+    $wp = $win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
+    $wp.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized)
+    Start-Sleep -Seconds 2
+    $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    $out = @()
+    foreach ($f in @(@(0.5, 0.5), @(0.8, 0.3), @(0.3, 0.7), @(0.6, 0.15), @(0.9, 0.6))) {
+        $i = [Img]::Grab([int]($screen.X + $screen.Width * $f[0]), [int]($screen.Y + $screen.Height * $f[1]), 1, 1)
+        $out += (Hex ($i.P[0] -band 0xFFFFFF)); $i.Bmp.Dispose()
+    }
+    $wp.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Normal)
+    Start-Sleep -Seconds 2
+    return ($out -join ' ')
+}
+
+# solid: both wallpapers give the expected color; wallpaper: the pixels follow the wallpaper; other: neither
+function Get-MicaVerdict([int]$A, [int]$B, [int]$Expected) {
+    if ((Get-ColorDistance $A $Expected) -le 2 -and (Get-ColorDistance $B $Expected) -le 2) { return 'solid' }
+    if ((Get-ColorDistance $A $B) -ge 6) { return 'wallpaper' }
+    return 'other'
+}
+
+# $Kind: 'normal' (Mica is possible), 'hc' (a contrast theme: the doc says solid, the color COLOR_WINDOW), 'off' (transparency effects off: the doc says solid)
+# $Baseline: the key of the verdict of an earlier state that this state must equal (Mica comes back), or ''
+function Measure-Mica([string]$Name, $Proc, [string]$Kind, [bool]$Light, [string]$Key = '', [string]$Baseline = '', [bool]$Desktop = $false) {
+    Initialize-Mica
+    $win = Get-AppWindow $Proc.Id
+    if ($null -eq $win) { Add-Check $Name 'Mica: window found' 'no' '' 'fail' 'No window of the application'; return }
+    $h = [IntPtr]$win.Current.NativeWindowHandle
+    $expected = if ($Kind -eq 'hc') { (Get-Palette).Window } elseif ($Light) { 0xF3F3F3 } else { 0x202020 }
+    $safe = ($Name -replace '[^A-Za-z0-9]+', '-').Trim('-')
+    $res = @{}
+    try {
+        foreach ($wp in @($script:MicaWallpapers['red'], $script:MicaWallpapers['blue'])) {
+            $r = [Mica]::SetWallpaper($wp.File)
+            Start-Sleep -Seconds 3
+            $desk = if ($Desktop) { Get-DesktopColors $Proc } else { '' }
+            $s1 = Get-MicaSample $Proc
+            Start-Sleep -Milliseconds 1500
+            $s2 = Get-MicaSample $Proc
+            if ($null -eq $s1 -or $null -eq $s2) { Add-Check $Name 'Mica: band sampled' 'no' '' 'fail' 'No window of the application'; return }
+            $s2.Img.Save((Join-Path $OutDir "mica-$safe-$($wp.Name).png")); $s1.Img.Bmp.Dispose(); $s2.Img.Bmp.Dispose()
+            $res[$wp.Name] = [pscustomobject]@{ Set = $r; Wallpaper = (Hex $wp.Rgb); First = $s1.Mode; S = $s2; Desktop = $desk; Stable = ($s1.Mode -eq $s2.Mode) }
+        }
+    } finally {
+        [void][Mica]::SetWallpaper($script:MicaOriginalWallpaper)
+    }
+    $red = $res['red']; $blue = $res['blue']
+    $a38 = [Mica]::Attr($h, 38); $a1029 = [Mica]::Attr($h, 1029); $dark = [Mica]::Attr($h, 20)
+    Add-Check $Name 'Mica: DWM system backdrop type (attribute 38)' $a38[1] '0 auto, 1 none, 2 Mica, 3 acrylic, 4 tabbed' 'info' "result code $($a38[0]); attribute 1029 $($a1029[1]) (code $($a1029[0])); immersive dark mode $($dark[1]); foreground window is the application: red $($red.S.Foreground), blue $($blue.S.Foreground); client $($red.S.Client)"
+    $detail = "wallpaper red $($red.Wallpaper): band $(Hex $red.S.Mode) (first read $(Hex $red.First), share $($red.S.Share) of $($red.S.Count) points, largest distance $($red.S.Far)); wallpaper blue $($blue.Wallpaper): band $(Hex $blue.S.Mode) (first read $(Hex $blue.First), share $($blue.S.Share) of $($blue.S.Count) points, largest distance $($blue.S.Far)); expected solid color $(Hex $expected)"
+    if ($Desktop) { $detail += "; desktop pixels with the window minimized: red [$($red.Desktop)], blue [$($blue.Desktop)]" }
+    $reliable = ($red.S.Count -ge 20 -and $blue.S.Count -ge 20 -and $red.S.Share -ge 0.6 -and $blue.S.Share -ge 0.6 -and $red.S.Foreground -and $blue.S.Foreground -and $red.Stable -and $blue.Stable)
+    if (-not $reliable) {
+        Add-Check $Name 'Mica: pixels of the empty band' "$(Hex $red.S.Mode) / $(Hex $blue.S.Mode)" 'a stable band of one color, window in front' 'fail' "the measurement is not reliable. $detail"
+        return
+    }
+    $verdict = Get-MicaVerdict $red.S.Mode $blue.S.Mode $expected
+    $script:MicaLast = $blue.S.Mode
+    if ($Key -ne '') { $script:MicaVerdicts[$Key] = $verdict }
+    $value = "red $(Hex $red.S.Mode), blue $(Hex $blue.S.Mode): $verdict"
+    if ($Kind -eq 'hc') {
+        Add-Check $Name 'Mica: a contrast theme shows the solid window color' $value "both wallpapers give COLOR_WINDOW $(Hex $expected)" $(if ($verdict -eq 'solid') { 'pass' } else { 'fail' }) $detail
+    } elseif ($Kind -eq 'off') {
+        Add-Check $Name 'Mica: transparency effects off show the solid color' $value "both wallpapers give $(Hex $expected)" $(if ($verdict -eq 'solid') { 'pass' } else { 'fail' }) $detail
+    } elseif ($Baseline -ne '') {
+        $was = $script:MicaVerdicts[$Baseline]
+        if ($was -eq 'wallpaper') { Add-Check $Name 'Mica: the material is back' $value "same as $Baseline (wallpaper)" $(if ($verdict -eq 'wallpaper') { 'pass' } else { 'fail' }) $detail }
+        else { Add-Check $Name 'Mica: the material is back' $value "same as $Baseline ($was)" $(if ($verdict -eq $was) { 'pass' } else { 'info' }) "NOT TESTABLE as Mica: the state $Baseline did not show Mica. $detail" }
+    } else {
+        $status = switch ($verdict) { 'wallpaper' { 'pass' } 'solid' { 'skip' } default { 'info' } }
+        $note = if ($verdict -eq 'solid') { "NOT TESTABLE: this runner shows the solid color $(Hex $expected) on both wallpapers, so no Mica is drawn (attribute 38 is $($a38[1])). " } else { '' }
+        Add-Check $Name 'Mica: the window background is the Mica material' $value 'the pixels follow the wallpaper' $status "$note$detail"
+    }
+}
+
+# Mica samples the wallpaper only, not the windows behind the window: a full-screen red form under the application must not change the band
+function Measure-MicaWindowsBehind($Proc, [bool]$Light) {
+    Initialize-Mica
+    [void][Mica]::SetWallpaper($script:MicaWallpapers['blue'].File)
+    $form = New-Object System.Windows.Forms.Form
+    try {
+        $form.FormBorderStyle = 'None'; $form.ShowInTaskbar = $false; $form.StartPosition = 'Manual'
+        $form.Bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen
+        $form.BackColor = [System.Drawing.Color]::FromArgb(220, 20, 20)
+        $form.Show()
+        for ($i = 0; $i -lt 10; $i++) { [System.Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 300 }
+        $withForm = Get-MicaSample $Proc
+        $withForm.Img.Bmp.Dispose()
+    } finally {
+        $form.Close(); $form.Dispose()
+        [void][Mica]::SetWallpaper($script:MicaOriginalWallpaper)
+    }
+    $without = $script:MicaLast
+    $same = ((Get-ColorDistance $withForm.Mode $without) -le 2)
+    Add-Check 'Light' 'Mica: windows behind the window do not change the band' "form red: $(Hex $withForm.Mode), without the form (wallpaper blue): $(Hex $without)" 'equal within 2' $(if ($same) { 'pass' } else { 'fail' }) "a red full-screen form of this script was behind the application; the wallpaper was blue. Mica samples the wallpaper only. If the background is solid this check cannot tell the two apart"
+}
+
+# Transparency effects off (HKCU ...\Themes\Personalize EnableTransparency = 0 and the broadcast of ImmersiveColorSet), in light and in dark:
+# first while the window runs, then a fresh start of the application with the setting already off, then the setting back on
+function Invoke-MicaTransparencyOff {
+    foreach ($light in $true, $false) {
+        $n = if ($light) { 'Light' } else { 'Dark' }
+        Write-Host "::group::Mica, transparency effects off, $n"
+        try {
+            Set-ThemeMode ([int]$light)
+            Set-Transparency 0
+            Start-Sleep -Seconds 4
+            Measure-Mica "$n, transparency off (live)" $script:proc 'off' $light
+            Stop-OwnApp $script:proc
+            $f = Start-FreshApp
+            $script:proc = $f.Proc
+            if (-not $f.Up) { Add-Check "$n, transparency off (fresh start)" 'Window with list rows' 'no' '' 'fail' 'The application did not come up'; continue }
+            Measure-Mica "$n, transparency off (fresh start)" $script:proc 'off' $light
+            Set-Transparency 1
+            Start-Sleep -Seconds 4
+            Measure-Mica "$n, transparency back on" $script:proc 'normal' $light '' $n
+        } catch { Add-Check "$n, transparency off" 'Mica measurement' 'error' '' 'fail' "$($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)" }
+        Write-Host '::endgroup::'
+    }
+}
+
 # ---------------------------------------------------------------- report
 function Write-Report {
     Resolve-ScaleStatus
@@ -1600,6 +1882,8 @@ $initialLight = $true
 # Restore the default (best effort; the runner is thrown away anyway) and stop the application that this script started
 function Restore-Runner {
     try { [void][Win]::SetHc($false, $null); Set-ThemeMode 1 } catch { Write-Host "Restore failed: $($_.Exception.Message)" }
+    try { if ($script:MicaTransparencyTouched) { Set-Transparency 1 } } catch { Write-Host "Restore of the transparency effects failed: $($_.Exception.Message)" }
+    try { Restore-Wallpaper } catch { }
     try { if ($startedId) { Stop-Process -Id $startedId -Force -ErrorAction SilentlyContinue } } catch { }
     Restore-Display
 }
@@ -1621,6 +1905,7 @@ try { $v = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Th
 Write-Host "Runner was light before the first state: $initialLight"
 if ($ready) {
     Start-Sleep -Seconds 3
+    try { Write-MicaFacts $proc } catch { Add-Check 'Mica' 'Runner image' 'error' '' 'fail' $_.Exception.Message }
     $cover = Resolve-Cover $proc
     Write-Host "Cover after the attempts: '$cover'"
     if ($cover -ne '') {
@@ -1693,10 +1978,23 @@ if ($ready) {
             Add-Check $name 'Window follows the state live' "$($record.FollowSeconds) s" 'within 25 s, same process' $liveStatus "process $($proc.Id), exited=$($proc.HasExited) $liveNote"
             Start-Sleep -Seconds 2
             try { Measure-State $name $proc $st } catch { Add-Check $name 'Measurement' 'error' '' 'fail' $_.Exception.Message }
+            # The Mica material, or the solid color, in this state
+            try {
+                $mKind = if ($st.Kind -eq 'hc') { 'hc' } else { 'normal' }
+                $mLight = ($st.ContainsKey('Light') -and [bool]$st.Light)
+                $mKey = if ($st.Kind -eq 'theme' -and -not $st.ContainsKey('Restore')) { $name } else { '' }
+                $mBase = if ($st.ContainsKey('Restore')) { 'Light' } else { '' }
+                Measure-Mica $name $proc $mKind $mLight $mKey $mBase ($name -eq 'Light')
+                if ($name -eq 'Light') { Measure-MicaWindowsBehind $proc $true }
+            } catch { Add-Check $name 'Mica measurement' 'error' '' 'fail' "$($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)" }
         }
         [void]$summary.Add([pscustomobject]$record)
         Write-Host '::endgroup::'
     }
+
+    # Transparency effects off, in light and in dark (the application is started fresh in this part; $script:proc is the new process)
+    try { Invoke-MicaTransparencyOff } catch { Add-Check 'Mica' 'Transparency effects off' 'error' '' 'fail' "$($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)" }
+    try { Set-Transparency 1; Set-ThemeMode 1 } catch { }
 }
 
 # The proof that the check of cut texts finds a cut: real text, drawn whole and drawn cut in three ways
