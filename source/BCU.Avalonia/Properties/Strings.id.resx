@@ -2004,4 +2004,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Nonaktif</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Pengelola startup</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Pengelola startup</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Program, tugas terjadwal, pengaya peramban, dan layanan yang berjalan sendiri. Entri yang dinonaktifkan tetap ada di komputer dan tidak berjalan.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Cari entri startup</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Jenis</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Semua jenis</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Entri startup</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Tugas terjadwal</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Pengaya peramban</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Layanan</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Entri startup</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Aktif</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Perintah: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Nonaktifkan</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Aktifkan</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Hapus</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Buka lokasi</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Buka folder</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Membaca entri startup</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Entri startup tidak ditemukan.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Tidak ada entri yang cocok dengan pencarian.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Entri ditampilkan: {0}, total: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Entri startup tidak dapat dibaca: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} dinonaktifkan.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} diaktifkan.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} dihapus.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} tidak diubah: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} tidak dihapus: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Tidak dapat menampilkan {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Entri tidak ada di daftar yang terakhir dibaca. Muat ulang daftar.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Layanan hanya ditampilkan di sini. Jendela ini tidak mengubah atau menghapusnya.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Entri tetap pada statusnya.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Akses ditolak. Jalankan program sebagai administrator untuk mengubah entri ini.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Entri ini tidak punya lokasi untuk ditampilkan.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Hapus entri startup ini?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} akan dihapus dari komputer. Lokasi: {1}. Tindakan ini tidak dapat dibatalkan. Untuk mempertahankan entri, nonaktifkan saja.</value>
+  </data>
 </root>

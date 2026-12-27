@@ -159,6 +159,8 @@
                     <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
                     <Separator />
+                    <MenuItem Name="StartupManagerMenuItem" Header="{x:Static p:Strings.Command_StartupManager}" Command="{Binding OpenStartupManagerCommand}" />
+                    <Separator />
                     <MenuItem Header="{x:Static p:Strings.Command_ExportBatchScript}" Command="{Binding ExportBatchScriptCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Command_ExportStoreScript}" Command="{Binding ExportStoreScriptCommand}" />
                     <Separator />
@@ -502,6 +504,8 @@
                         <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
                         <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
                         <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
+                        <Separator />
+                        <MenuItem Name="ViewStartupManagerMenuItem" Header="{x:Static p:Strings.Command_StartupManager}" Command="{Binding OpenStartupManagerCommand}" />
                         <Separator />
                         <MenuItem Header="{x:Static p:Strings.Command_Help}" InputGesture="F1" Command="{Binding HelpCommand}" />
                         <MenuItem Header="{x:Static p:Strings.Command_About}" Command="{Binding AboutCommand}" />
@@ -1331,6 +1335,9 @@
           </DataTemplate>
           <DataTemplate DataType="vm:AdvancedFilterViewModel">
             <v:AdvancedFilterView />
+          </DataTemplate>
+          <DataTemplate DataType="vm:StartupManagerViewModel">
+            <v:StartupManagerView />
           </DataTemplate>
         </ContentControl.DataTemplates>
       </ContentControl>

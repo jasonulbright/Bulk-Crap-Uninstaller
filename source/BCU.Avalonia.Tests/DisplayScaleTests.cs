@@ -38,7 +38,7 @@ namespace BCU.AvaloniaUI.Tests
         private static readonly (double Width, double Height)[] MatrixSizes = { (1040, 560), (1440, 900) };
 
         /// <summary>The main window, and the five dialogs of the flow and of the commands. The settings are the pane of the window, scrolled to its end.</summary>
-        private static readonly string[] MatrixScreens = { "main", "settings", "confirm", "progress", "results", "leftovers", "about" };
+        private static readonly string[] MatrixScreens = { "main", "settings", "confirm", "progress", "results", "leftovers", "about", "startup", "startup-confirm" };
 
         private static MainState ScreenState(string screen)
         {
@@ -51,6 +51,8 @@ namespace BCU.AvaloniaUI.Tests
                 "results" => Named("dialog-results-error"),
                 "leftovers" => Named("dialog-leftovers"),
                 "about" => Named("tool-about"),
+                "startup" => ListViewStates().First(x => x.Name == "dialog-startup"),
+                "startup-confirm" => ListViewStates().First(x => x.Name == "dialog-startup-confirm"),
                 "settings" => new MainState("settings", (window, _, _) =>
                 {
                     // The settings are the pane at the left: the end of it holds the Appearance group with the theme and the density
@@ -65,7 +67,7 @@ namespace BCU.AvaloniaUI.Tests
             };
         }
 
-        private static bool IsDialogScreen(string screen) => screen is "confirm" or "progress" or "results" or "leftovers" or "about";
+        private static bool IsDialogScreen(string screen) => screen is "confirm" or "progress" or "results" or "leftovers" or "about" or "startup" or "startup-confirm";
 
         /// <summary>Lets the tree and the drawing catch up with a change, without the wait of Settle().</summary>
         private static void Settle(int ticks)
@@ -98,7 +100,7 @@ namespace BCU.AvaloniaUI.Tests
                 var service = new FakeUninstallService();
                 var data = FakeApplicationSource.CreateDemoData();
                 var viewModel = new MainWindowViewModel(new FakeApplicationSource(FakeApplicationSource.CreateDemoData()), service, null, new FakeApplicationTools(),
-                    new FakeApplicationActions { Known = data }, new FakeWindowPicker(), new UninstallListFilterService(), new FakeFilePicker { OpenPath = @"C:\Lists\not-there.bcul" });
+                    new FakeApplicationActions { Known = data }, new FakeWindowPicker(), new UninstallListFilterService(), new FakeFilePicker { OpenPath = @"C:\Lists\not-there.bcul" }, new FakeStartupSystem());
                 viewModel.ReloadAsync().GetAwaiter().GetResult();
                 var window = new MainWindow { DataContext = viewModel, Width = width, Height = height };
                 window.Show();

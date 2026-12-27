@@ -2004,4 +2004,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Wył.</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Menedżer autostartu</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Menedżer autostartu</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programy, zaplanowane zadania, dodatki przeglądarki i usługi, które uruchamiają się samodzielnie. Wyłączony wpis pozostaje na komputerze i nie uruchamia się.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Szukaj wpisów autostartu</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Wszystkie typy</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Wpis autostartu</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Zaplanowane zadanie</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Dodatek przeglądarki</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Usługa</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Wpisy autostartu</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Włączony</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Wyłączony</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Polecenie: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Wyłącz</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Włącz</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Otwórz lokalizację</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Otwórz folder</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Odczytywanie wpisów autostartu</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Nie znaleziono wpisów autostartu.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Żaden wpis nie pasuje do wyszukiwania.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Wyświetlone wpisy: {0}, razem: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Nie można odczytać wpisów autostartu: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>Wyłączono: {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>Włączono: {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>Usunięto: {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>Nie zmieniono wpisu {0}: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>Nie usunięto wpisu {0}: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Nie można wyświetlić wpisu {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Wpisu nie ma na ostatnio odczytanej liście. Wczytaj listę ponownie.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Usługa jest tu tylko wyświetlana. To okno jej nie zmienia ani nie usuwa.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Wpis zachował swój stan.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Odmowa dostępu. Uruchom program jako administrator, aby zmienić ten wpis.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Ten wpis nie ma lokalizacji do wyświetlenia.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Usunąć ten wpis autostartu?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>Wpis {0} zostanie usunięty z komputera. Lokalizacja: {1}. Tej operacji nie można cofnąć. Aby zachować wpis, wyłącz go zamiast tego.</value>
+  </data>
 </root>

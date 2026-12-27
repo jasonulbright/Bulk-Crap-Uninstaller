@@ -2004,4 +2004,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Izklop</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Upravitelj zagona</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Upravitelj zagona</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programi, načrtovana opravila, razširitve brskalnika in storitve, ki se zaženejo sami. Onemogočen vnos ostane v računalniku in se ne zažene.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Iskanje vnosov zagona</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Vrsta</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Vse vrste</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Vnos zagona</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Načrtovano opravilo</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Razširitev brskalnika</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Storitev</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Vnosi zagona</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Omogočeno</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Onemogočeno</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Ukaz: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Onemogoči</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Omogoči</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Izbriši</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Odpri mesto</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Odpri mapo</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Branje vnosov zagona</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Vnosov zagona ni.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Nobenega vnosa ni, ki bi ustrezal iskanju.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Prikazani vnosi: {0}, skupaj: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Vnosov zagona ni bilo mogoče prebrati: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>Onemogočeno: {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>Omogočeno: {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>Izbrisano: {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>Vnos {0} ni bil spremenjen: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>Vnos {0} ni bil izbrisan: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Vnosa {0} ni bilo mogoče prikazati: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Vnosa ni na zadnjem prebranem seznamu. Znova naložite seznam.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Storitev je tu samo navedena. To okno je ne spreminja in ne briše.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Vnos je obdržal svoje stanje.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Dostop zavrnjen. Za spremembo tega vnosa zaženite program kot skrbnik.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Ta vnos nima mesta, ki bi ga bilo mogoče prikazati.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Izbrisati ta vnos zagona?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>Vnos {0} bo odstranjen iz računalnika. Mesto: {1}. Tega ni mogoče razveljaviti. Če želite vnos obdržati, ga raje onemogočite.</value>
+  </data>
 </root>

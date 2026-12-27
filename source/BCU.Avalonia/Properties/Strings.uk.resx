@@ -2004,4 +2004,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Вимк.</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Диспетчер автозапуску</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Диспетчер автозапуску</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Програми, заплановані завдання, розширення браузера та служби, які запускаються самі. Вимкнений запис залишається на комп'ютері й не запускається.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Пошук записів автозапуску</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Усі типи</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Запис автозапуску</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Заплановане завдання</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Розширення браузера</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Служба</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Записи автозапуску</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Увімкнено</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Команда: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Вимкнути</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Увімкнути</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Відкрити розташування</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Відкрити папку</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Читання записів автозапуску</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Записів автозапуску не знайдено.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Жоден запис не відповідає пошуку.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Показано записів: {0}, усього: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Не вдалося прочитати записи автозапуску: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>Вимкнено запис: {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>Увімкнено запис: {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>Видалено запис: {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>Запис {0} не змінено: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>Запис {0} не видалено: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Не вдалося показати {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Запису немає в останньому прочитаному списку. Оновіть список.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Службу тут лише показано. Це вікно не змінює і не видаляє її.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Запис зберіг свій стан.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>У доступі відмовлено. Запустіть програму від імені адміністратора, щоб змінити цей запис.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Цей запис не має розташування для показу.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Видалити цей запис автозапуску?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>Запис {0} буде видалено з комп'ютера. Розташування: {1}. Цю дію не можна скасувати. Щоб зберегти запис, вимкніть його.</value>
+  </data>
 </root>

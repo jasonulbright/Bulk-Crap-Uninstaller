@@ -2004,4 +2004,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Av</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Startprogramhanterare</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Startprogramhanterare</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Program, schemalagda aktiviteter, webbläsartillägg och tjänster som startar av sig själva. En inaktiverad post finns kvar på datorn men startar inte.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Sök bland startposter</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Alla typer</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Startpost</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Schemalagd aktivitet</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Webbläsartillägg</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Tjänst</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Startposter</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Aktiverad</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Inaktiverad</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Kommando: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Inaktivera</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Aktivera</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Öppna plats</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Öppna mapp</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Läser startposterna</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Inga startposter hittades.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Ingen post matchar sökningen.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Visade poster: {0}, totalt: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Startposterna kunde inte läsas: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} inaktiverad.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} aktiverad.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} borttagen.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} ändrades inte: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} togs inte bort: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Det gick inte att visa {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Posten finns inte i den senast lästa listan. Läs in listan igen.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>En tjänst visas bara i listan. Det här fönstret ändrar eller tar inte bort den.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Posten behöll sitt tillstånd.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Åtkomst nekad. Kör programmet som administratör för att ändra den här posten.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Den här posten har ingen plats att visa.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Ta bort den här startposten?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} tas bort från datorn. Plats: {1}. Det går inte att ångra. Om du vill behålla posten kan du inaktivera den i stället.</value>
+  </data>
 </root>

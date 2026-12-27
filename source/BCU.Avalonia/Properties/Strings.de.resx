@@ -2004,4 +2004,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Aus</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Autostart-Manager</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Autostart-Manager</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programme, geplante Aufgaben, Browser-Erweiterungen und Dienste, die von selbst starten. Ein deaktivierter Eintrag bleibt auf dem Computer und startet nicht.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Autostart-Einträge durchsuchen</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Alle Typen</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Autostart-Eintrag</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Geplante Aufgabe</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Browser-Erweiterung</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Dienst</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Autostart-Einträge</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Aktiviert</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Deaktiviert</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Befehl: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Deaktivieren</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Aktivieren</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Speicherort öffnen</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Autostart-Einträge werden gelesen</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>Keine Autostart-Einträge gefunden.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Kein Eintrag entspricht der Suche.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Angezeigte Einträge: {0}, insgesamt: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>Die Autostart-Einträge konnten nicht gelesen werden: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} deaktiviert.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} aktiviert.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} gelöscht.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} wurde nicht geändert: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} wurde nicht gelöscht: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>{0} konnte nicht angezeigt werden: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>Der Eintrag ist nicht in der zuletzt gelesenen Liste. Laden Sie die Liste neu.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Ein Dienst wird hier nur aufgelistet. Dieses Fenster ändert oder löscht ihn nicht.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>Der Eintrag hat seinen Zustand behalten.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Zugriff verweigert. Führen Sie das Programm als Administrator aus, um diesen Eintrag zu ändern.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Dieser Eintrag hat keinen Speicherort zum Anzeigen.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Diesen Autostart-Eintrag löschen?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} wird vom Computer entfernt. Speicherort: {1}. Das kann nicht rückgängig gemacht werden. Um den Eintrag zu behalten, deaktivieren Sie ihn stattdessen.</value>
+  </data>
 </root>

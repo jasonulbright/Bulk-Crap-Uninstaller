@@ -2004,4 +2004,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Desactivado</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Administrador de inicio</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Administrador de inicio</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programas, tareas programadas, complementos del navegador y servicios que se inician solos. Una entrada deshabilitada permanece en el equipo y no se inicia.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Buscar entradas de inicio</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>Todos los tipos</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Entrada de inicio</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Tarea programada</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Complemento del navegador</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Servicio</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Entradas de inicio</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Habilitada</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Deshabilitada</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Comando: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Deshabilitar</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Habilitar</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Abrir ubicación</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Abrir carpeta</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Leyendo las entradas de inicio</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>No se encontraron entradas de inicio.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>Ninguna entrada coincide con la búsqueda.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Entradas mostradas: {0}, total: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>No se pudieron leer las entradas de inicio: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>{0} deshabilitada.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>{0} habilitada.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>{0} eliminada.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} no se cambió: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} no se eliminó: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>No se pudo mostrar {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>La entrada no está en la última lista leída. Vuelva a cargar la lista.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>Un servicio solo aparece en la lista. Esta ventana no lo cambia ni lo elimina.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>La entrada mantuvo su estado.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Acceso denegado. Ejecute el programa como administrador para cambiar esta entrada.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>Esta entrada no tiene ubicación que mostrar.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>¿Eliminar esta entrada de inicio?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} se quitará del equipo. Ubicación: {1}. No se puede deshacer. Para conservar la entrada, deshabilítela en su lugar.</value>
+  </data>
 </root>

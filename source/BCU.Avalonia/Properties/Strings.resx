@@ -1998,4 +1998,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>Off</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>Startup manager</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>Startup manager</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>Search startup entries</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>All types</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>Startup entry</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>Scheduled task</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>Browser add-on</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>Startup entries</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}, {1}, {2}. Command: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>Disable</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>Open location</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>Reading the startup entries</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>No startup entries found.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>No entry matches the search.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>Entries shown: {0}, total: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>The startup entries could not be read: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>Disabled {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>Enabled {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>Deleted {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>{0} was not changed: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>{0} was not deleted: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>Could not show {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>The entry is not in the last list that was read. Reload the list.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>A service is only listed here. This window does not change or delete it.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>The entry kept its state.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>Access is denied. Run the program as an administrator to change this entry.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>This entry has no place to show.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>Delete this startup entry?</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>{0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead.</value>
+  </data>
 </root>

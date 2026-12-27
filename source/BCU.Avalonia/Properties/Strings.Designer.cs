@@ -5702,5 +5702,338 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Switch_Off", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Startup manager.
+        /// </summary>
+        public static string Command_StartupManager {
+            get {
+                return ResourceManager.GetString("Command_StartupManager", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Startup manager.
+        /// </summary>
+        public static string Startup_Title {
+            get {
+                return ResourceManager.GetString("Startup_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start.
+        /// </summary>
+        public static string Startup_Lead {
+            get {
+                return ResourceManager.GetString("Startup_Lead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search startup entries.
+        /// </summary>
+        public static string Startup_Search {
+            get {
+                return ResourceManager.GetString("Startup_Search", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type.
+        /// </summary>
+        public static string Startup_TypeLabel {
+            get {
+                return ResourceManager.GetString("Startup_TypeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All types.
+        /// </summary>
+        public static string Startup_TypeAll {
+            get {
+                return ResourceManager.GetString("Startup_TypeAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Startup entry.
+        /// </summary>
+        public static string Startup_TypeStartup {
+            get {
+                return ResourceManager.GetString("Startup_TypeStartup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scheduled task.
+        /// </summary>
+        public static string Startup_TypeTask {
+            get {
+                return ResourceManager.GetString("Startup_TypeTask", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Browser add-on.
+        /// </summary>
+        public static string Startup_TypeBrowser {
+            get {
+                return ResourceManager.GetString("Startup_TypeBrowser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service.
+        /// </summary>
+        public static string Startup_TypeService {
+            get {
+                return ResourceManager.GetString("Startup_TypeService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Startup entries.
+        /// </summary>
+        public static string Startup_List {
+            get {
+                return ResourceManager.GetString("Startup_List", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enabled.
+        /// </summary>
+        public static string Startup_StateEnabled {
+            get {
+                return ResourceManager.GetString("Startup_StateEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disabled.
+        /// </summary>
+        public static string Startup_StateDisabled {
+            get {
+                return ResourceManager.GetString("Startup_StateDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, {2}. Command: {3}.
+        /// </summary>
+        public static string Startup_RowName {
+            get {
+                return ResourceManager.GetString("Startup_RowName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disable.
+        /// </summary>
+        public static string Startup_Disable {
+            get {
+                return ResourceManager.GetString("Startup_Disable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enable.
+        /// </summary>
+        public static string Startup_Enable {
+            get {
+                return ResourceManager.GetString("Startup_Enable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string Startup_Delete {
+            get {
+                return ResourceManager.GetString("Startup_Delete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open location.
+        /// </summary>
+        public static string Startup_OpenLocation {
+            get {
+                return ResourceManager.GetString("Startup_OpenLocation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string Startup_OpenFolder {
+            get {
+                return ResourceManager.GetString("Startup_OpenFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reading the startup entries.
+        /// </summary>
+        public static string Startup_Loading {
+            get {
+                return ResourceManager.GetString("Startup_Loading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No startup entries found.
+        /// </summary>
+        public static string Startup_Empty {
+            get {
+                return ResourceManager.GetString("Startup_Empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No entry matches the search.
+        /// </summary>
+        public static string Startup_NoMatch {
+            get {
+                return ResourceManager.GetString("Startup_NoMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entries shown: {0}, total: {1}.
+        /// </summary>
+        public static string Startup_Count {
+            get {
+                return ResourceManager.GetString("Startup_Count", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The startup entries could not be read: {0}.
+        /// </summary>
+        public static string Startup_LoadFailed {
+            get {
+                return ResourceManager.GetString("Startup_LoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disabled {0}.
+        /// </summary>
+        public static string Startup_StatusDisabled {
+            get {
+                return ResourceManager.GetString("Startup_StatusDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enabled {0}.
+        /// </summary>
+        public static string Startup_StatusEnabled {
+            get {
+                return ResourceManager.GetString("Startup_StatusEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deleted {0}.
+        /// </summary>
+        public static string Startup_StatusDeleted {
+            get {
+                return ResourceManager.GetString("Startup_StatusDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was not changed: {1}.
+        /// </summary>
+        public static string Startup_ChangeFailed {
+            get {
+                return ResourceManager.GetString("Startup_ChangeFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was not deleted: {1}.
+        /// </summary>
+        public static string Startup_DeleteFailed {
+            get {
+                return ResourceManager.GetString("Startup_DeleteFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not show {0}: {1}.
+        /// </summary>
+        public static string Startup_OpenFailed {
+            get {
+                return ResourceManager.GetString("Startup_OpenFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The entry is not in the last list that was read. Reload the list.
+        /// </summary>
+        public static string Startup_Gone {
+            get {
+                return ResourceManager.GetString("Startup_Gone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A service is only listed here. This window does not change or delete it.
+        /// </summary>
+        public static string Startup_ServiceReadOnly {
+            get {
+                return ResourceManager.GetString("Startup_ServiceReadOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The entry kept its state.
+        /// </summary>
+        public static string Startup_NotChanged {
+            get {
+                return ResourceManager.GetString("Startup_NotChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access is denied. Run the program as an administrator to change this entry.
+        /// </summary>
+        public static string Startup_AccessDenied {
+            get {
+                return ResourceManager.GetString("Startup_AccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This entry has no place to show.
+        /// </summary>
+        public static string Startup_NoLocation {
+            get {
+                return ResourceManager.GetString("Startup_NoLocation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete this startup entry?.
+        /// </summary>
+        public static string Startup_ConfirmTitle {
+            get {
+                return ResourceManager.GetString("Startup_ConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead.
+        /// </summary>
+        public static string Startup_ConfirmBody {
+            get {
+                return ResourceManager.GetString("Startup_ConfirmBody", resourceCulture);
+            }
+        }
     }
 }

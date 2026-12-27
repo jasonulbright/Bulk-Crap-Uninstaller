@@ -2004,4 +2004,115 @@
   <data name="Switch_Off" xml:space="preserve">
     <value>إيقاف</value>
   </data>
+  <data name="Command_StartupManager" xml:space="preserve">
+    <value>مدير بدء التشغيل</value>
+  </data>
+  <data name="Startup_Title" xml:space="preserve">
+    <value>مدير بدء التشغيل</value>
+  </data>
+  <data name="Startup_Lead" xml:space="preserve">
+    <value>البرامج والمهام المجدولة وإضافات المتصفح والخدمات التي تبدأ من تلقاء نفسها. يبقى الإدخال المعطّل على الكمبيوتر ولا يبدأ.</value>
+  </data>
+  <data name="Startup_Search" xml:space="preserve">
+    <value>بحث في إدخالات بدء التشغيل</value>
+  </data>
+  <data name="Startup_TypeLabel" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Startup_TypeAll" xml:space="preserve">
+    <value>كل الأنواع</value>
+  </data>
+  <data name="Startup_TypeStartup" xml:space="preserve">
+    <value>إدخال بدء تشغيل</value>
+  </data>
+  <data name="Startup_TypeTask" xml:space="preserve">
+    <value>مهمة مجدولة</value>
+  </data>
+  <data name="Startup_TypeBrowser" xml:space="preserve">
+    <value>إضافة متصفح</value>
+  </data>
+  <data name="Startup_TypeService" xml:space="preserve">
+    <value>خدمة</value>
+  </data>
+  <data name="Startup_List" xml:space="preserve">
+    <value>إدخالات بدء التشغيل</value>
+  </data>
+  <data name="Startup_StateEnabled" xml:space="preserve">
+    <value>مفعّل</value>
+  </data>
+  <data name="Startup_StateDisabled" xml:space="preserve">
+    <value>معطّل</value>
+  </data>
+  <data name="Startup_RowName" xml:space="preserve">
+    <value>{0}، {1}، {2}. الأمر: {3}</value>
+  </data>
+  <data name="Startup_Disable" xml:space="preserve">
+    <value>تعطيل</value>
+  </data>
+  <data name="Startup_Enable" xml:space="preserve">
+    <value>تفعيل</value>
+  </data>
+  <data name="Startup_Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Startup_OpenLocation" xml:space="preserve">
+    <value>فتح الموقع</value>
+  </data>
+  <data name="Startup_OpenFolder" xml:space="preserve">
+    <value>فتح المجلد</value>
+  </data>
+  <data name="Startup_Loading" xml:space="preserve">
+    <value>جارٍ قراءة إدخالات بدء التشغيل</value>
+  </data>
+  <data name="Startup_Empty" xml:space="preserve">
+    <value>لم يتم العثور على إدخالات بدء التشغيل.</value>
+  </data>
+  <data name="Startup_NoMatch" xml:space="preserve">
+    <value>لا يوجد إدخال يطابق البحث.</value>
+  </data>
+  <data name="Startup_Count" xml:space="preserve">
+    <value>الإدخالات المعروضة: {0}، الإجمالي: {1}</value>
+  </data>
+  <data name="Startup_LoadFailed" xml:space="preserve">
+    <value>تعذّرت قراءة إدخالات بدء التشغيل: {0}</value>
+  </data>
+  <data name="Startup_StatusDisabled" xml:space="preserve">
+    <value>تم تعطيل {0}.</value>
+  </data>
+  <data name="Startup_StatusEnabled" xml:space="preserve">
+    <value>تم تفعيل {0}.</value>
+  </data>
+  <data name="Startup_StatusDeleted" xml:space="preserve">
+    <value>تم حذف {0}.</value>
+  </data>
+  <data name="Startup_ChangeFailed" xml:space="preserve">
+    <value>لم يتم تغيير {0}: {1}</value>
+  </data>
+  <data name="Startup_DeleteFailed" xml:space="preserve">
+    <value>لم يتم حذف {0}: {1}</value>
+  </data>
+  <data name="Startup_OpenFailed" xml:space="preserve">
+    <value>تعذّر عرض {0}: {1}</value>
+  </data>
+  <data name="Startup_Gone" xml:space="preserve">
+    <value>الإدخال غير موجود في آخر قائمة تمت قراءتها. أعد تحميل القائمة.</value>
+  </data>
+  <data name="Startup_ServiceReadOnly" xml:space="preserve">
+    <value>الخدمة مدرجة هنا فقط. لا تغيّر هذه النافذة الخدمة ولا تحذفها.</value>
+  </data>
+  <data name="Startup_NotChanged" xml:space="preserve">
+    <value>احتفظ الإدخال بحالته.</value>
+  </data>
+  <data name="Startup_AccessDenied" xml:space="preserve">
+    <value>تم رفض الوصول. شغّل البرنامج كمسؤول لتغيير هذا الإدخال.</value>
+  </data>
+  <data name="Startup_NoLocation" xml:space="preserve">
+    <value>ليس لهذا الإدخال موقع لعرضه.</value>
+  </data>
+  <data name="Startup_ConfirmTitle" xml:space="preserve">
+    <value>هل تريد حذف إدخال بدء التشغيل هذا؟</value>
+  </data>
+  <data name="Startup_ConfirmBody" xml:space="preserve">
+    <value>ستتم إزالة {0} من الكمبيوتر. الموقع: {1}. لا يمكن التراجع عن ذلك. للاحتفاظ بالإدخال، عطّله بدلاً من ذلك.</value>
+  </data>
 </root>
