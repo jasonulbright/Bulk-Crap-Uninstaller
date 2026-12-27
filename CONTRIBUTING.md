@@ -39,7 +39,7 @@ The managed projects also build with the .NET 10 SDK (`global.json` pins SDK 10)
 
 Some of the tests require running as 64bit to pass, or some specific applications to be installed.
 
-Continuous integration (`.github/workflows/ci.yaml`) builds the solution for Any CPU, x64 and ARM64, builds the launcher, and runs the tests on `windows-2022`. A pull request should pass the same build and test commands locally. Add or update a test for every behavior change.
+Continuous integration (`.github/workflows/ci.yaml`) builds the solution for Any CPU, x64 and ARM64, builds the launcher, and runs the tests on `windows-2022`. A second job runs the same tests, and a smoke run of BCU-console, on a hosted Windows ARM64 runner (`windows-11-arm`). A pull request should pass the same build and test commands locally. Add or update a test for every behavior change.
 
 Tests and checks must never run uninstallers or delete files on the machine that runs them. Use temporary folders and fixtures.
 

@@ -27,7 +27,9 @@ Built from this mockup: the search box in the title bar, the quick filter chips,
 
 Built after the skeleton: the uninstall and quiet uninstall actions. They open a flow over the window: confirmation, progress, results and leftovers. Each row of the flow is an enclosed rounded rectangle, and each state and each confidence level is a text. See `source/BCU.Avalonia/README.md`.
 
-Not built yet: the search options, the size map, the "After uninstall" settings, and the Properties, Custom note, Settings and About commands.
+Built after that: the size map, the Properties, Modify, MsiExec, Help and About commands, the startup manager, the view bar with the advanced filter, the column chooser, the density setting, the icon size setting, the support and update link columns, and texts in 23 languages. The comparison with the Windows Forms window is in `doc/design/avalonia-parity.md`.
+
+Not built yet: the search options, the "After uninstall" settings, the Settings window of the Windows Forms application, and the other features that the parity page marks Missing.
 
 Differences from the mockup:
 
@@ -35,8 +37,8 @@ Differences from the mockup:
 - The list column is a card with an outline on all four sides. The title bar, the command bar and the status bar have no separator lines, so that no element has a border on one side only.
 - A click on a row shows its details. The check box of the row marks it for the next action.
 - The theme and background switches are in the left pane under "Appearance".
-- The smallest text is 12 (mockup: 11). This is the smallest size that Fluent 2 permits. The corner radius of 6 and the control height of 36 are the values of the mockup. See `source/BCU.Avalonia/DESIGN.md`.
-- The switches, the primary button and the selection use one fixed accent color, not the accent color of Windows.
+- The smallest text is 12 (mockup: 11). This is the smallest size that Fluent 2 permits. The corner radius of 6 and the control height of 36 are the values of the mockup. The window uses the stock values (radius 4, height 32) by default, and the mockup values are its Comfortable density level. See `source/BCU.Avalonia/DESIGN.md`.
+- The mockup uses one fixed accent color. The window uses the accent color of Windows, as stock Fluent 2 does.
 - The Publisher, Version and Installed columns hide in a narrow window, so the name stays readable. The quick filter chips wrap to more lines.
 - The icons are glyphs of Segoe Fluent Icons. The title bar shows the application icon.
 - The outline of a chip and the colors of the dots and the letter tiles are darker, so that they have the necessary contrast.
