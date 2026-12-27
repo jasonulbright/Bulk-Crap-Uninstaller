@@ -209,4 +209,16 @@
   <Style Selector="Border.row:pointerover CheckBox:checked /template/ Border#NormalRectangle, Border.row.selected CheckBox:checked /template/ Border#NormalRectangle, Border.row:pointerover CheckBox:indeterminate /template/ Border#NormalRectangle, Border.row.selected CheckBox:indeterminate /template/ Border#NormalRectangle">
     <Setter Property="BorderBrush" Value="{DynamicResource AccentStrokeColorOnSelectionBrush}" />
   </Style>
+  <!--
+    An unchecked box in a row that has the selection or the pointer. In a contrast theme the row has the highlight
+    color and the outline of the box would keep the button text color, which has no contrast on it (1.46:1 in the
+    Aquatic theme). The key has the value of the stock outline in light and dark, and the highlight text color in a
+    contrast theme. A pressed or a disabled box keeps its stock outline.
+  -->
+  <Style Selector="ListBoxItem:pointerover CheckBox:unchecked:not(:pressed):not(:disabled) /template/ Border#NormalRectangle, ListBoxItem:selected CheckBox:unchecked:not(:pressed):not(:disabled) /template/ Border#NormalRectangle">
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorOnHighlightBrush}" />
+  </Style>
+  <Style Selector="Border.row:pointerover CheckBox:unchecked:not(:pressed):not(:disabled) /template/ Border#NormalRectangle, Border.row.selected CheckBox:unchecked:not(:pressed):not(:disabled) /template/ Border#NormalRectangle">
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorOnHighlightBrush}" />
+  </Style>
 </Styles>
