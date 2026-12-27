@@ -259,6 +259,29 @@ namespace BCU.AvaloniaUI.Tests
         /// <summary>The regions of a window that has no dialog open, with the name of the control that holds each one.</summary>
         private static readonly string[] MainRegions = { "TitleBar", "CommandBarRegion", "FilterPane", "ViewBar", "ProgramList", "DetailsPane" };
 
+        // Lowest counts of measured items and highest counts of skipped items per screen, from the last full run of the matrix
+        // (4 themes, 4 scales, 3 densities, 2 sizes). A text or a part that stops being measured makes the run fail.
+        // The screen is the last word of the case name. The main window has 6 focus rings, a dialog 1, and the settings screen 5
+        // (one region is under the open list of the theme box).
+        private static readonly Dictionary<string, (int Texts, int Parts, int MaxPartsSkipped, int Rings)> Counts = new()
+        {
+            ["main"] = (81, 25, 8, 6),
+            ["settings"] = (69, 22, 9, 5),
+            ["confirm"] = (20, 8, 60, 1),
+            ["progress"] = (15, 5, 54, 1),
+            ["results"] = (16, 5, 54, 1),
+            ["leftovers"] = (15, 9, 72, 1),
+            ["about"] = (12, 0, 54, 1)
+        };
+
+        private const int MaxTextsSkipped = 0;
+
+        private static (int Texts, int Parts, int MaxPartsSkipped, int Rings) CountsOf(string where)
+        {
+            var screen = where.Substring(where.LastIndexOf(' ') + 1);
+            return Counts.TryGetValue(screen, out var counts) ? counts : (0, 0, int.MaxValue, 1);
+        }
+
         private static readonly string[] DialogRegions = { "FlowDialog", "ToolDialog", "DialogHost" };
 
         /// <summary>The first tab stop of each region: the control and the name of the region.</summary>
@@ -289,6 +312,7 @@ namespace BCU.AvaloniaUI.Tests
             window.FocusManager?.ClearFocus();
             Settle(1);
             var baseline = capture?.Invoke();
+            var ringsMeasured = 0;
             foreach (var (region, control) in stops)
             {
                 var name = region + " > " + Label(control);
@@ -309,12 +333,16 @@ namespace BCU.AvaloniaUI.Tests
                 if (capture != null && baseline != null && !IsCoveredByPopup(window, control))
                 {
                     var focused = capture();
-                    if (focused != null) MeasureFocusOutline(window, where, report, name, FocusRingRect(window, control, adorner), baseline, focused, isTextBox);
+                    if (focused != null && MeasureFocusOutline(window, where, report, name, FocusRingRect(window, control, adorner), baseline, focused, isTextBox)) ringsMeasured++;
                 }
 
                 window.FocusManager?.ClearFocus();
                 Settle(1);
             }
+
+            // Each region of the window has a ring that is measured. A ring with no side that can be measured is a failure,
+            // and so is a window where fewer rings were measured than the count of its screen.
+            if (capture != null && baseline != null) report.Measure(where, "focus rings measured", ringsMeasured, CountsOf(where).Rings, "rings");
         }
 
         /// <summary>
@@ -322,7 +350,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     pixel after the focus along a line across the edge, from 4 inside to 4 outside. A text box shows the
         ///     bottom edge only, so its best side counts. Any other control shows a closed outline: its worst side counts.
         /// </summary>
-        private static void MeasureFocusOutline(MainWindow window, string where, ScaleReport report, string name, Rect rect, FramePixels before, FramePixels after, bool isTextBox)
+        private static bool MeasureFocusOutline(MainWindow window, string where, ScaleReport report, string name, Rect rect, FramePixels before, FramePixels after, bool isTextBox)
         {
             var sides = new List<double>();
             var scale = before.Scale;
@@ -364,9 +392,11 @@ namespace BCU.AvaloniaUI.Tests
                 if (sampled > 0 && covered == 0) sides.Add(best);
             }
 
-            if (sides.Count == 0) return;
+            report.Measure(where, "focus ring sides measured", sides.Count, 1, name);
+            if (sides.Count == 0) return false;
             var value = isTextBox ? sides.Max() : sides.Min();
             report.Measure(where, "focus outline contrast", value, 3, name + (isTextBox ? " (best side)" : " (worst side)") + (value < 3 ? " [sides top/bottom/left/right " + string.Join("/", sides.Select(x => x.ToString("0.0"))) + ", rect " + rect + "]" : ""));
+            return true;
         }
 
         private static Color Opaque(Color color) => ContrastMath.Over(color, 1, Colors.White);
@@ -396,6 +426,7 @@ namespace BCU.AvaloniaUI.Tests
             var low = new Dictionary<string, (double Value, double Limit, string Element)>();
             var counted = 0;
             var exempt = 0;
+            var skipped = 0;
             foreach (var text in window.GetVisualDescendants().OfType<TextBlock>())
             {
                 if (!text.IsEffectivelyVisible || string.IsNullOrWhiteSpace(text.Text) || text.Bounds.Width <= 0 || text.Bounds.Height <= 0) continue;
@@ -407,7 +438,12 @@ namespace BCU.AvaloniaUI.Tests
                     continue;
                 }
 
-                if (text.Foreground is not ISolidColorBrush brush) continue;
+                if (text.Foreground is not ISolidColorBrush brush)
+                {
+                    skipped++;
+                    continue;
+                }
+
                 var rect = RectIn(window, text).Intersect(new Rect(0, 0, window.Bounds.Width, window.Bounds.Height));
                 if (rect.Width <= 0 || rect.Height <= 0) continue;
                 var surface = Opaque(frame.Surface(rect));
@@ -424,7 +460,9 @@ namespace BCU.AvaloniaUI.Tests
             }
 
             foreach (var pair in low) report.Measure(where, pair.Key == "icon" ? "icon contrast (lowest)" : "text contrast (lowest)", pair.Value.Value, pair.Value.Limit, pair.Value.Element);
-            report.Measure(where, "texts measured", counted, 1, "texts");
+            // The lowest counts of the last full run (672 windows). A text that stops being measured makes the run fail.
+            report.Measure(where, "texts measured", counted, CountsOf(where).Texts, "texts");
+            report.Measure(where, "texts skipped, not a solid brush (fewer is better)", -skipped, -MaxTextsSkipped, "texts");
             report.Measure(where, "disabled texts exempt", exempt, 0, "texts");
         }
 
@@ -499,10 +537,18 @@ namespace BCU.AvaloniaUI.Tests
         internal static void CheckComponentContrast(MainWindow window, string where, ScaleReport report, FramePixels frame)
         {
             var lowest = new Dictionary<string, (double Value, string Element, bool Required)>();
+            var partsMeasured = 0;
+            var partsSkipped = 0;
 
             void Take(string kind, Control part, Control owner, bool fill, bool bestSide = false, bool required = true, bool either = false)
             {
-                if (part.Bounds.Width <= 2 || part.Bounds.Height <= 2 || !part.IsEffectivelyVisible || !owner.IsEffectivelyEnabled || EffectiveOpacity(part) < 0.01 || !IsShown(window, part)) return;
+                if (part.Bounds.Width <= 2 || part.Bounds.Height <= 2 || !part.IsEffectivelyVisible || !owner.IsEffectivelyEnabled || EffectiveOpacity(part) < 0.01 || !IsShown(window, part))
+                {
+                    partsSkipped++;
+                    return;
+                }
+
+                partsMeasured++;
                 var rect = RectIn(window, part);
                 var outside = OuterSurface(frame, rect);
                 var (brush, opacity) = BrushOf(part, fill);
@@ -568,6 +614,8 @@ namespace BCU.AvaloniaUI.Tests
                 }
             }
 
+            report.Measure(where, "parts measured", partsMeasured, CountsOf(where).Parts, "parts");
+            report.Measure(where, "parts skipped, not shown or disabled (fewer is better)", -partsSkipped, -CountsOf(where).MaxPartsSkipped, "parts");
             foreach (var pair in lowest) report.Measure(where, "outline or pill contrast: " + pair.Key, pair.Value.Value, pair.Value.Required ? 3 : 0, pair.Value.Element);
         }
     }

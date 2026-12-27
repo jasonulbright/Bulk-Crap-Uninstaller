@@ -237,6 +237,39 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual(0, report.Failures.Count, theme + ": " + report.Failures.Count + " failures in " + report.Windows + " windows" + Environment.NewLine + FailureText(report.Failures));
         }
 
+        // ---- The outline of a check box in a row ----
+
+        [TestMethod]
+        public Task A_pressed_or_disabled_unchecked_box_in_a_row_with_the_pointer_keeps_its_stock_outline_in_light_and_dark()
+        {
+            return RunDemo(1440, 900, (window, _, _) =>
+            {
+                foreach (var theme in new[] { "light", "dark" })
+                {
+                    ApplyCaptureTheme(theme);
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+                    var box = window.GetVisualDescendants().OfType<CheckBox>().First(x => x.IsChecked == false && x.FindAncestorOfType<ListBoxItem>() != null && x.IsEffectivelyVisible);
+                    var row = box.FindAncestorOfType<ListBoxItem>()!;
+                    var outline = Part<Border>(box, "NormalRectangle");
+                    var rowPseudo = (IPseudoClasses)row.Classes;
+                    var boxPseudo = (IPseudoClasses)box.Classes;
+                    rowPseudo.Set(":pointerover", true);
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.AreEqual(ResourceColor(window, "ControlStrongStrokeColorOnHighlightBrush"), ColorOf(outline.BorderBrush), theme + ": rest box in a row with the pointer");
+                    boxPseudo.Set(":pressed", true);
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.AreEqual(ResourceColor(window, "ControlStrongStrokeColorDisabledBrush"), ColorOf(outline.BorderBrush), theme + ": pressed box in a row with the pointer");
+                    boxPseudo.Set(":pressed", false);
+                    box.IsEnabled = false;
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.AreEqual(ResourceColor(window, "ControlStrongStrokeColorDisabledBrush"), ColorOf(outline.BorderBrush), theme + ": disabled box in a row with the pointer");
+                    box.IsEnabled = true;
+                    rowPseudo.Set(":pointerover", false);
+                }
+            });
+        }
+
         // ---- The scale itself ----
 
         [DataTestMethod]
