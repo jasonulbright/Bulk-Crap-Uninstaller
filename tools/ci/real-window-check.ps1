@@ -1079,33 +1079,46 @@ function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bo
     if ($Pixels) { $img.Bmp.Dispose() }
 }
 
-# The focus ring of the first tab stop: Tab on a window that has no ring, then the pixels that changed around the element
-function Measure-Focus([string]$Name, $Proc, [double]$Factor) {
-    $before = Get-WindowShot $Proc
-    if ($null -eq $before) { Add-Check $Name 'Window found' 'no' '' 'fail' 'No window of the application'; return }
+# The focus ring of the element that the first Tab reaches: Tab on a window that has no ring, then the pixels that changed
+# around the element. $Xs are the places of the window (a window wider than the screen is shown at the left and at the
+# right edge): a capture before the Tab at each place, and the ring is measured at the place where the element is whole.
+function Measure-Focus([string]$Name, $Proc, [double]$Factor, $Xs) {
+    $win = Get-AppWindow $Proc.Id
+    $hwnd = [IntPtr]$win.Current.NativeWindowHandle
+    $befores = New-Object System.Collections.ArrayList
+    foreach ($x in $Xs) {
+        if ($null -ne $x) { [Win]::MoveTo($hwnd, [int]$x, 0); Start-Sleep -Milliseconds 700 }
+        $b = Get-WindowShot $Proc
+        if ($null -eq $b) { Add-Check $Name 'Window found' 'no' '' 'fail' 'No window of the application'; return }
+        [void]$befores.Add($b)
+    }
     $was = ''
-    try { $f0 = $AE::FocusedElement; $was = "$($f0.Current.ControlType.ProgrammaticName) '$($f0.Current.Name)'" } catch { }
+    try { $f0 = $AE::FocusedElement; $was = "$($f0.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') '$($f0.Current.Name)'" } catch { }
     [Win]::PressTab()
     Start-Sleep -Milliseconds 900
     $f = $null
     try { $f = $AE::FocusedElement } catch { }
-    if ($null -eq $f -or $f.Current.ProcessId -ne $Proc.Id) { Add-Check $Name 'First tab stop' 'none' 'an element of the application has the focus' 'fail' "focus before Tab: $was"; $before.Img.Bmp.Dispose(); return }
+    if ($null -eq $f -or $f.Current.ProcessId -ne $Proc.Id) { Add-Check $Name 'Element of the first Tab' 'none' 'an element of the application has the focus' 'fail' "focus before Tab: $was"; foreach ($b in $befores) { $b.Img.Bmp.Dispose() }; return }
     $fn = "$($f.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') '$($f.Current.Name)' id '$($f.Current.AutomationId)'"
-    $after = Get-WindowShot $Proc
-    $r = $f.Current.BoundingRectangle
-    $rc = Convert-Rect $after $r
-    # the caption buttons reach 1 pixel above the screen: the part outside the capture counts as no ring, and 75 % of the element must be on it
-    $visW = if ($after) { [Math]::Min($rc[0] + $rc[2], $after.Img.W) - [Math]::Max($rc[0], 0) } else { 0 }
-    $visH = if ($after) { [Math]::Min($rc[1] + $rc[3], $after.Img.H) - [Math]::Max($rc[1], 0) } else { 0 }
-    if ($null -eq $after -or $visW -lt 0.75 * $rc[2] -or $visH -lt 0.75 * $rc[3]) {
-        Add-Check $Name 'Focus ring of the first tab stop' $fn '' 'skip' 'the element is not whole on the screen at this place of the window'
-        $before.Img.Bmp.Dispose(); if ($after) { $after.Img.Bmp.Dispose() }
-        return
+    $done = $false
+    for ($k = $Xs.Count - 1; $k -ge 0 -and -not $done; $k--) {
+        if ($null -ne $Xs[$k]) { [Win]::MoveTo($hwnd, [int]$Xs[$k], 0); Start-Sleep -Milliseconds 700 }
+        $after = Get-WindowShot $Proc
+        if ($null -eq $after) { continue }
+        $rc = Convert-Rect $after $f.Current.BoundingRectangle
+        # the caption buttons reach 1 pixel above the screen: the part outside the capture counts as no ring, and 75 % of the element must be on it
+        $visW = [Math]::Min($rc[0] + $rc[2], $after.Img.W) - [Math]::Max($rc[0], 0)
+        $visH = [Math]::Min($rc[1] + $rc[3], $after.Img.H) - [Math]::Max($rc[1], 0)
+        if ($visW -ge 0.75 * $rc[2] -and $visH -ge 0.75 * $rc[3]) {
+            $ring = $after.Img.FocusRing($befores[$k].Img, $rc[0], $rc[1], $rc[2], $rc[3])
+            $after.Img.Save((Join-Path $OutDir ('{0}-focus.png' -f ($Name -replace '[^A-Za-z0-9]+', '-').Trim('-'))))
+            Add-Check $Name 'Focus ring of the element that the first Tab reaches' ('{0:N2}' -f $ring.Ratio) '>= 3 on at least 1 side' $(if ($ring.Sides -ge 1 -and $ring.Ratio -ge 3) { 'pass' } else { 'fail' }) "$fn; focus before Tab: $was; sides with a ring: $($ring.Sides); $($ring.Detail)"
+            $done = $true
+        }
+        $after.Img.Bmp.Dispose()
     }
-    $ring = $after.Img.FocusRing($before.Img, $rc[0], $rc[1], $rc[2], $rc[3])
-    $after.Img.Save((Join-Path $OutDir (('{0}-focus.png' -f ($Name -replace '[^A-Za-z0-9]+', '-').Trim('-')))))
-    Add-Check $Name 'Focus ring of the first tab stop' ('{0:N2}' -f $ring.Ratio) '>= 3 on at least 1 side' $(if ($ring.Sides -ge 1 -and $ring.Ratio -ge 3) { 'pass' } else { 'fail' }) "$fn; focus before Tab: $was; sides with a ring: $($ring.Sides); $($ring.Detail)"
-    $before.Img.Bmp.Dispose(); $after.Img.Bmp.Dispose()
+    if (-not $done) { Add-Check $Name 'Focus ring of the element that the first Tab reaches' $fn '' 'skip' 'the element is not whole on the screen at any place of the window' }
+    foreach ($b in $befores) { $b.Img.Bmp.Dispose() }
 }
 
 # The theme of the window while it runs (light or dark), the same wait as in the states above
@@ -1158,9 +1171,14 @@ function Invoke-ScaleLeg($Leg) {
             $c = Resolve-Cover $proc2
             if ($c -ne '') { $pixels = $false; $script:Covered = $true; $script:CoverName = $c; Write-Host "Covered by $c" }
         }
-        # the first tab stop, before anything else takes the focus (a window wider than the screen starts at the left edge)
-        if ((Get-AppWindow $proc2.Id).Current.BoundingRectangle.Width -gt [System.Windows.Forms.SystemInformation]::VirtualScreen.Width) { [Win]::MoveTo($hwnd, 0, 0); Start-Sleep -Milliseconds 800 }
-        if ($pixels) { try { Measure-Focus "$State light default size" $proc2 $factor } catch { Add-Check $State 'Focus ring of the first tab stop' 'error' '' 'fail' $_.Exception.Message } }
+        # the element of the first Tab, before anything else takes the focus
+        if ($pixels) {
+            $w0 = (Get-AppWindow $proc2.Id).Current.BoundingRectangle
+            $sw0 = [System.Windows.Forms.SystemInformation]::VirtualScreen.Width
+            $fx = @(, $null)
+            if ($w0.Width -gt $sw0 + 1) { $fx = @(0, [int]($sw0 - $w0.Width)) }
+            try { Measure-Focus "$State light default size" $proc2 $factor $fx } catch { Add-Check $State 'Focus ring of the element that the first Tab reaches' 'error' '' 'fail' $_.Exception.Message }
+        }
         try {
             $rows0 = @((Get-Tree (Get-AppWindow $proc2.Id)) | Where-Object { $_.Type -eq 'ListItem' -and (Test-Visible $_) })
             if ($rows0.Count -ge 2) { $rows0[1].El.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() }
