@@ -7,6 +7,8 @@ name: Real window checks
 # GitHub runs a workflow_dispatch only when the workflow file is on the default branch (master), and this work lives
 # on feature/avalonia-ui. So the workflow also runs on a pull request and on a push to feature/avalonia-ui, limited to
 # the paths that can change the result. It can be started by hand once it reaches master.
+# In each state the script also sets a red and a blue desktop wallpaper and reads the window background, to see whether the window
+# shows Mica or the solid color; it turns the transparency effects of Windows off and on in the runner for the same check.
 # After the themes the script sets the display scale of the runner to 100 (reference), 125, 150 and 200 percent and the
 # screen mode that Windows allows for it, starts the application fresh for each scale and checks the window there.
 on:
