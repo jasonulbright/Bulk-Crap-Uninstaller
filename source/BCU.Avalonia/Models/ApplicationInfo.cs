@@ -3,6 +3,28 @@ using System;
 namespace BCU.AvaloniaUI.Models
 {
     /// <summary>
+    ///     Where the estimate of the last use of an application came from. The Avalonia window shows it in the tooltip of the cell,
+    ///     so the user sees which source gave the date and how sure it is. It mirrors the source of the engine.
+    /// </summary>
+    public enum LastUsedSourceKind
+    {
+        /// <summary>No source had a date.</summary>
+        None = 0,
+
+        /// <summary>The UserAssist list of the current user, matched by the path of the program file.</summary>
+        UserAssistPath,
+
+        /// <summary>The UserAssist list of the current user, matched by the file name only.</summary>
+        UserAssistName,
+
+        /// <summary>The Prefetch folder of Windows, matched by the file name.</summary>
+        Prefetch,
+
+        /// <summary>The application was not checked, because the time limit of the estimate was reached before its turn.</summary>
+        NotChecked
+    }
+
+    /// <summary>
     ///     One installed application as the user interface shows it. It holds no reference to the engine,
     ///     so that view models work with any <see cref="Services.IApplicationSource" />.
     /// </summary>
@@ -51,6 +73,15 @@ namespace BCU.AvaloniaUI.Models
 
         /// <summary>The update link of the uninstall key (URLUpdateInfo), trimmed. Empty when there is none. It is not checked.</summary>
         public string UpdateLink { get; init; } = string.Empty;
+
+        /// <summary>
+        ///     The estimated time of the last use in UTC, or null when no source has a date. It is a best effort estimate and can be
+        ///     wrong or missing (see <see cref="LastUsedSource" />). It is never a fact.
+        /// </summary>
+        public DateTime? LastUsedEstimate { get; init; }
+
+        /// <summary>The source of <see cref="LastUsedEstimate" />. <see cref="LastUsedSourceKind.None" /> when there is no estimate.</summary>
+        public LastUsedSourceKind LastUsedSource { get; init; }
 
         /// <summary>
         ///     The file that holds the icon of the application, as the uninstall data names it (DisplayIcon, with a

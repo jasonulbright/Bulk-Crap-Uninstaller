@@ -69,6 +69,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private ThemeOption _selectedTheme;
         private DensityLevel _density;
         private IconSizeLevel _iconSize;
+        private TextSizeLevel _textSize;
         private bool _useMica = true;
         private SortOption _selectedSort;
         private bool _reverseSort;
@@ -133,7 +134,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 new SortOption(SortOrder.Certificate, Strings.Sort_Certificate),
                 new SortOption(SortOrder.Version, Strings.Sort_Version),
                 new SortOption(SortOrder.SupportLink, Strings.Column_SupportLink),
-                new SortOption(SortOrder.UpdateLink, Strings.Column_UpdateLink)
+                new SortOption(SortOrder.UpdateLink, Strings.Column_UpdateLink),
+                new SortOption(SortOrder.LastUsed, Strings.Column_LastUsed)
             };
 
             NameColumn = new ColumnHeaderViewModel(SortOrder.Name, Strings.Column_Name, SortByColumn);
@@ -144,10 +146,11 @@ namespace BCU.AvaloniaUI.ViewModels
             SizeColumn = new ColumnHeaderViewModel(SortOrder.Size, Strings.Column_Size, SortByColumn);
             SupportLinkColumn = new ColumnHeaderViewModel(SortOrder.SupportLink, Strings.Column_SupportLink, SortByColumn);
             UpdateLinkColumn = new ColumnHeaderViewModel(SortOrder.UpdateLink, Strings.Column_UpdateLink, SortByColumn);
+            LastUsedColumn = new ColumnHeaderViewModel(SortOrder.LastUsed, Strings.Column_LastUsed, SortByColumn);
             Columns = new[]
             {
                 NameColumn, PublisherColumn, CertificateColumn, VersionColumn, InstalledColumn, SizeColumn,
-                SupportLinkColumn, UpdateLinkColumn
+                SupportLinkColumn, UpdateLinkColumn, LastUsedColumn
             };
 
             // The saved settings are applied before the first list is built, so nothing is saved back here.
@@ -155,6 +158,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _selectedTheme = ThemeOptions.First(x => x.Value == settings.Theme);
             _density = settings.Density;
             _iconSize = settings.IconSize;
+            _textSize = settings.TextSize;
             _useMica = settings.UseMica;
             _activeChip = Chips.FirstOrDefault(x => x.State == settings.Filter) ?? Chips[0];
             _activeChip.IsActive = true;
@@ -215,6 +219,7 @@ namespace BCU.AvaloniaUI.ViewModels
         public ColumnHeaderViewModel SizeColumn { get; }
         public ColumnHeaderViewModel SupportLinkColumn { get; }
         public ColumnHeaderViewModel UpdateLinkColumn { get; }
+        public ColumnHeaderViewModel LastUsedColumn { get; }
 
         /// <summary>The names of the columns of the list, from left to right.</summary>
         public IReadOnlyList<ColumnHeaderViewModel> Columns { get; }
@@ -461,7 +466,34 @@ namespace BCU.AvaloniaUI.ViewModels
                 if (value == null || !SetProperty(ref _selectedSort, value)) return;
                 UpdateColumns();
                 RebuildAndSave();
+                EstimateLastUsedIfNeeded();
             }
+        }
+
+        // ----- Last used (estimated): the estimate reads the registry, so a scan makes it only when the column is shown or sorted by
+
+        private bool _lastUsedScanned;
+        private bool _scanCompleted;
+
+        /// <summary>True when the source makes the estimate on request, and the column "Last used" is shown or the list is sorted by it.</summary>
+        private bool LastUsedWanted => _source.EstimatesLastUsedOnRequest
+            && (_selectedSort.Value == SortOrder.LastUsed || _columns.Any(x => x.Column == ListColumn.LastUsed && x.IsVisible));
+
+        /// <summary>
+        ///     The last scan did not estimate the last use and the user now needs it: scan again. A scan that is running, or a dialog that
+        ///     holds the applications, delays it to the end of the scan.
+        /// </summary>
+        private void EstimateLastUsedIfNeeded()
+        {
+            if (_scanCompleted && !_lastUsedScanned && LastUsedWanted && !IsLoading && !Flow.IsOpen) _ = ReloadAsync();
+        }
+
+        /// <summary>Tells the source whether the next scan estimates the last use.</summary>
+        private void PrepareLastUsedEstimate()
+        {
+            var wanted = LastUsedWanted;
+            if (_source.EstimatesLastUsedOnRequest) _source.EstimateLastUsed = wanted;
+            _lastUsedScanned = wanted;
         }
 
         /// <summary>
@@ -609,6 +641,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 Theme = _selectedTheme.Value,
                 Density = _density,
                 IconSize = _iconSize,
+                TextSize = _textSize,
                 UseMica = _useMica,
                 Filter = _activeChip.State,
                 HideMicrosoft = _hideMicrosoft,
@@ -838,6 +871,7 @@ namespace BCU.AvaloniaUI.ViewModels
                     if (throttle.ShouldShow(Environment.TickCount64)) StatusText = text;
                 });
                 var token = cancellation.Token;
+                PrepareLastUsedEstimate();
                 var result = await _source.GetApplicationsAsync(progress, token);
                 if (token.IsCancellationRequested) return;
 
@@ -851,7 +885,10 @@ namespace BCU.AvaloniaUI.ViewModels
                 if (result.MissingHelpers.Count > 0 || result.FailedSources.Count > 0)
                     SetProblem(DescribeScanProblem(result));
                 else if (!HasAdvancedFilterProblem)
-                    StatusText = Strings.Status_Ready;
+                    StatusText = result.LastUsedNotChecked > 0
+                        ? string.Format(CultureInfo.CurrentCulture, Strings.Status_LastUseTimeLimit, result.LastUsedNotChecked)
+                        : Strings.Status_Ready;
+                _scanCompleted = true;
             }
             catch (OperationCanceledException)
             {
@@ -871,6 +908,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 }
                 cancellation.Dispose();
             }
+
+            // The user can have asked for the column while the scan ran
+            EstimateLastUsedIfNeeded();
         }
 
         /// <summary>
@@ -885,6 +925,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 parts.Add(string.Format(culture, Strings.Status_SourcesFailed, string.Join(", ", result.FailedSources)));
             if (result.MissingHelpers.Count > 0)
                 parts.Add(string.Format(culture, Strings.Status_HelpersMissing, string.Join(", ", result.MissingHelpers)));
+            if (result.LastUsedNotChecked > 0)
+                parts.Add(string.Format(culture, Strings.Status_LastUseTimeLimit, result.LastUsedNotChecked));
             return string.Join(" ", parts);
         }
 
@@ -1008,6 +1050,9 @@ namespace BCU.AvaloniaUI.ViewModels
                         .ThenBy(x => x.Row.Name, byName),
                     SortOrder.Size => Then(visible.OrderBy(x => x.Row.Info.SizeBytes <= 0),
                             x => x.Row.Info.SizeBytes, Comparer<long>.Default, descending)
+                        .ThenBy(x => x.Row.Name, byName),
+                    SortOrder.LastUsed => Then(visible.OrderBy(x => !x.Row.Info.LastUsedEstimate.HasValue),
+                            x => x.Row.Info.LastUsedEstimate ?? DateTime.MinValue, Comparer<DateTime>.Default, descending)
                         .ThenBy(x => x.Row.Name, byName),
                     SortOrder.InstallDate => Then(visible.OrderBy(x => !x.Row.Info.InstallDate.HasValue),
                             x => x.Row.Info.InstallDate ?? DateTime.MinValue, Comparer<DateTime>.Default, descending)

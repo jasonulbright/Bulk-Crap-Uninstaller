@@ -91,11 +91,11 @@ namespace BCU.AvaloniaUI.Tests
         ///     first frame of the case (nothing has the focus) is saved to the folder when it is given.
         /// </summary>
         private static Task RunScaleCase(string theme, double scale, (string Name, int Step) density, double width, double height, string screen,
-            bool pixels, string? folder, ScaleReport report)
+            bool pixels, string? folder, ScaleReport report, TextSizeLevel textSize = TextSizeLevel.Standard, string? tag = null)
         {
             return _session!.DispatchSafe(() =>
             {
-                var where = CaseName(theme, scale, density.Name, width, height, screen);
+                var where = CaseName(theme, scale, density.Name, width, height, screen) + (textSize == TextSizeLevel.Standard ? "" : " text " + textSize) + (tag == null ? "" : " " + tag);
                 var state = ScreenState(screen);
                 var service = new FakeUninstallService();
                 var data = FakeApplicationSource.CreateDemoData();
@@ -109,6 +109,7 @@ namespace BCU.AvaloniaUI.Tests
                     Dispatcher.UIThread.RunJobs();
                     ApplyCaptureTheme(theme);
                     viewModel.DensityStep = density.Step;
+                    viewModel.SelectedTextSize = viewModel.TextSizeOptions.First(x => x.Value == textSize);
                     DisplayScale.Apply(window, scale);
                     Dispatcher.UIThread.RunJobs();
                     window.UpdateLayout();
@@ -179,6 +180,7 @@ namespace BCU.AvaloniaUI.Tests
                     window.Close();
                     ResetCaptureTheme();
                     AppDensity.Apply(Application.Current!, DensityLevel.Standard);
+                    AppTextSize.Apply(Application.Current!, TextSizeLevel.Standard);
                 }
             }, CancellationToken.None);
         }

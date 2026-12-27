@@ -2166,4 +2166,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Büyük</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Metin boyutu</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Penceredeki metnin boyutu. Satırlar ve denetimler yalnızca metnin gerektirdiği kadar büyür. Pencere seçimi hemen uygular.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standart</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Daha büyük</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>En büyük</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Son kullanım (tahmini)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Bir tahmindir. Tarih, tarihi olan en iyi kaynaktan gelir: geçerli kullanıcının UserAssist listesi veya Prefetch klasörü. Yalnızca geçerli kullanıcının Windows kabuğundan başlattığı programlar sayılır. Diğer kullanıcıların, hizmetlerin veya komut satırının başlatmaları sayılmaz. Yanlış olabilir veya eksik olabilir. Boş bir hücre, hiçbir kaynağın tarihi olmadığı anlamına gelir.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Tahmini son kullanım: {0}. Kaynak: {1}. Yalnızca geçerli kullanıcının kabuktan başlatmaları sayılır; diğer kullanıcıların, hizmetlerin veya komut satırının başlatmaları sayılmaz. Bu bir tahmindir ve yanlış olabilir veya eksik olabilir.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>Geçerli kullanıcının UserAssist listesi, program dosyasının yoluyla eşleştirildi</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>Geçerli kullanıcının UserAssist listesi, yalnızca dosya adıyla eşleştirildi</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>Prefetch klasörü, dosya adıyla eşleştirildi</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Denetlenmedi: zaman sınırına ulaşıldı</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Tarih yok. Bu bilgisayardaki hiçbir kaynak uygulamanın en son ne zaman kullanıldığını belirtmiyor.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Uygulamaların son kullanım zamanı tahmin ediliyor</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>{0} uygulama için son kullanım denetlenmedi: zaman sınırına ulaşıldı</value>
+  </data>
 </root>

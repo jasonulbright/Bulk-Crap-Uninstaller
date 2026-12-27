@@ -299,7 +299,8 @@ namespace BCU.AvaloniaUI.Views
         private void ApplyColumnRules()
         {
             var showCheckBoxes = _viewModel?.ShowCheckBoxes ?? true;
-            var layout = ListColumnRules.Layout(ListCard.Bounds.Width, _viewModel?.ColumnStates, showCheckBoxes);
+            var layout = ListColumnRules.Layout(ListCard.Bounds.Width, _viewModel?.ColumnStates, showCheckBoxes,
+                AppTextSize.ScaleOf(_viewModel?.TextSize ?? TextSizeLevel.Standard));
             if (!layout.Equals(ListLayout)) ListLayout = layout;
 
             ShowPublisherColumn = layout.Shows(nameof(ListColumn.Publisher));
@@ -654,6 +655,7 @@ namespace BCU.AvaloniaUI.Views
 
             ApplyTheme();
             ApplyDensity();
+            ApplyTextSize();
             ApplyIconSize();
             ApplyMaterial();
             ApplyWindowState();
@@ -768,6 +770,11 @@ namespace BCU.AvaloniaUI.Views
             if (e.PropertyName == nameof(MainWindowViewModel.SelectedTheme)) ApplyTheme();
             else if (e.PropertyName == nameof(MainWindowViewModel.Density)) ApplyDensity();
             else if (e.PropertyName == nameof(MainWindowViewModel.IconSize)) ApplyIconSize();
+            else if (e.PropertyName == nameof(MainWindowViewModel.TextSize))
+            {
+                ApplyTextSize();
+                ApplyColumnRules();
+            }
             else if (e.PropertyName == nameof(MainWindowViewModel.UseMica)) ApplyMaterial();
             else if (e.PropertyName is nameof(MainWindowViewModel.ColumnStates) or nameof(MainWindowViewModel.ShowCheckBoxes)) ApplyColumnRules();
             else if (e.PropertyName == nameof(MainWindowViewModel.ActiveDialog)) OnActiveDialogChanged();
@@ -961,6 +968,22 @@ namespace BCU.AvaloniaUI.Views
         {
             if (_viewModel == null || Application.Current == null) return;
             AppDensity.Apply(Application.Current, _viewModel.Density);
+        }
+
+        /// <summary>
+        ///     Puts the text size on the application and the style class of the level on the window. The views take the type
+        ///     ramp with DynamicResource, so no restart is needed. The class lets the labels of the settings wrap on as many
+        ///     lines as the text needs.
+        /// </summary>
+        private void ApplyTextSize()
+        {
+            if (_viewModel == null || Application.Current == null) return;
+            AppTextSize.Apply(Application.Current, _viewModel.TextSize);
+            foreach (var level in Enum.GetValues<TextSizeLevel>())
+            {
+                var name = AppTextSize.ClassOf(level);
+                if (name != null) Classes.Set(name, level == _viewModel.TextSize);
+            }
         }
 
         /// <summary>Puts the icon size of the rows on the application. The rows take the size with DynamicResource, so no restart is needed.</summary>

@@ -130,6 +130,18 @@ namespace UninstallTools
         internal string DisplayIconRaw { get; set; }
 
         /// <summary>
+        ///     The estimated time of the last use of the application in UTC, or null when no source has a date. See
+        ///     <see cref="LastUsedEstimator" />: it is a best effort estimate from the UserAssist list of the current user or the Prefetch
+        ///     folder, and it can be wrong or missing. It is set only by the estimator, never
+        ///     by the scan. Internal for the same reason as <see cref="SupportLink" />: the Avalonia window and the console see it, and the
+        ///     parts of the Windows Forms program that list the public properties by reflection do not change. It is not a comparison target.
+        /// </summary>
+        internal DateTime? LastUsedEstimate { get; set; }
+
+        /// <summary>The source that gave <see cref="LastUsedEstimate" />. <see cref="LastUsedSource.None" /> when there is no estimate.</summary>
+        internal LastUsedSource LastUsedSource { get; set; }
+
+        /// <summary>
         ///     Product code used by msiexec. If it wasn't found, returns Guid.Empty.
         /// </summary>
         [ComparisonTarget]

@@ -143,4 +143,15 @@
   <Style Selector="Button.dialogAction">
     <Setter Property="MinWidth" Value="{DynamicResource DialogButtonMinWidth}" />
   </Style>
+  <!--
+    A larger text size (Themes/TextSize): the pane is as wide as before, so a label of a setting wraps on as many lines as it
+    needs and is not cut. The row is a minimum height and grows with the label. The window carries the class.
+  -->
+  <Style Selector="Window.textLarger TextBlock.label, Window.textLargest TextBlock.label">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <!-- The labels that may use two lines at the stock size use as many lines as they need. -->
+  <Style Selector="Window.textLarger TextBlock.label.wrap, Window.textLargest TextBlock.label.wrap">
+    <Setter Property="MaxLines" Value="{DynamicResource LabelMaxLinesUnlimited}" />
+  </Style>
 </Styles>

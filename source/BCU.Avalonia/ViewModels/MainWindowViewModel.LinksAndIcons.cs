@@ -25,6 +25,21 @@ namespace BCU.AvaloniaUI.ViewModels
         public override string ToString() => Label;
     }
 
+    /// <summary>One choice of the text size box. The label is in the language of the window.</summary>
+    public sealed class TextSizeOption
+    {
+        public TextSizeOption(TextSizeLevel value, string label)
+        {
+            Value = value;
+            Label = label;
+        }
+
+        public TextSizeLevel Value { get; }
+        public string Label { get; }
+
+        public override string ToString() => Label;
+    }
+
     /// <summary>
     ///     The support link and the update link of the current application (copy and open), and the icon size of
     ///     the rows. A link is only opened or copied when it is an http or https address, and only when the user
@@ -37,6 +52,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private RelayCommand _copySupportLinkCommand = null!;
         private RelayCommand _copyUpdateLinkCommand = null!;
         private IReadOnlyList<IconSizeOption> _iconSizeOptions = Array.Empty<IconSizeOption>();
+        private IReadOnlyList<TextSizeOption> _textSizeOptions = Array.Empty<TextSizeOption>();
 
         private void InitLinks()
         {
@@ -87,6 +103,37 @@ namespace BCU.AvaloniaUI.ViewModels
             catch (Exception ex)
             {
                 SetProblem(string.Format(CultureInfo.CurrentCulture, Strings.Copy_Failed, ex.Message));
+            }
+        }
+
+        // ----- Text size
+
+        /// <summary>The choices of the text size box: Standard, Larger and Largest.</summary>
+        public IReadOnlyList<TextSizeOption> TextSizeOptions =>
+            _textSizeOptions.Count > 0
+                ? _textSizeOptions
+                : _textSizeOptions = new[]
+                {
+                    new TextSizeOption(TextSizeLevel.Standard, Strings.TextSize_Standard),
+                    new TextSizeOption(TextSizeLevel.Larger, Strings.TextSize_Larger),
+                    new TextSizeOption(TextSizeLevel.Largest, Strings.TextSize_Largest)
+                };
+
+        /// <summary>The size of the text of the window. The window follows a change at once and the choice is saved.</summary>
+        public TextSizeLevel TextSize => _textSize;
+
+        /// <summary>The selected choice of the text size box.</summary>
+        public TextSizeOption SelectedTextSize
+        {
+            get => TextSizeOptions.First(x => x.Value == _textSize);
+            set
+            {
+                // A list control sets null while its items change. The size then stays as it is.
+                if (value == null || value.Value == _textSize) return;
+                _textSize = value.Value;
+                OnPropertyChanged(nameof(SelectedTextSize));
+                OnPropertyChanged(nameof(TextSize));
+                SaveSettings();
             }
         }
 

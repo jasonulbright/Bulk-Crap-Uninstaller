@@ -6187,5 +6187,140 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("IconSize_Large", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text size.
+        /// </summary>
+        public static string Appearance_TextSize {
+            get {
+                return ResourceManager.GetString("Appearance_TextSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once..
+        /// </summary>
+        public static string Appearance_TextSizeTooltip {
+            get {
+                return ResourceManager.GetString("Appearance_TextSizeTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Standard.
+        /// </summary>
+        public static string TextSize_Standard {
+            get {
+                return ResourceManager.GetString("TextSize_Standard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Larger.
+        /// </summary>
+        public static string TextSize_Larger {
+            get {
+                return ResourceManager.GetString("TextSize_Larger", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Largest.
+        /// </summary>
+        public static string TextSize_Largest {
+            get {
+                return ResourceManager.GetString("TextSize_Largest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last used (estimated).
+        /// </summary>
+        public static string Column_LastUsed {
+            get {
+                return ResourceManager.GetString("Column_LastUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date..
+        /// </summary>
+        public static string Column_LastUsedTooltip {
+            get {
+                return ResourceManager.GetString("Column_LastUsedTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing..
+        /// </summary>
+        public static string LastUsed_Tooltip {
+            get {
+                return ResourceManager.GetString("LastUsed_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UserAssist of the current user, matched by the path of the program file.
+        /// </summary>
+        public static string LastUsed_SourceUserAssistPath {
+            get {
+                return ResourceManager.GetString("LastUsed_SourceUserAssistPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UserAssist of the current user, matched by the file name only.
+        /// </summary>
+        public static string LastUsed_SourceUserAssistName {
+            get {
+                return ResourceManager.GetString("LastUsed_SourceUserAssistName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prefetch folder, matched by the file name.
+        /// </summary>
+        public static string LastUsed_SourcePrefetch {
+            get {
+                return ResourceManager.GetString("LastUsed_SourcePrefetch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not checked: time limit reached.
+        /// </summary>
+        public static string LastUsed_NotChecked {
+            get {
+                return ResourceManager.GetString("LastUsed_NotChecked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No date. No source on this computer says when the application was last used..
+        /// </summary>
+        public static string LastUsed_Unknown {
+            get {
+                return ResourceManager.GetString("LastUsed_Unknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Estimating when the applications were last used.
+        /// </summary>
+        public static string Status_EstimatingLastUse {
+            get {
+                return ResourceManager.GetString("Status_EstimatingLastUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last use not checked for {0} applications: time limit reached.
+        /// </summary>
+        public static string Status_LastUseTimeLimit {
+            get {
+                return ResourceManager.GetString("Status_LastUseTimeLimit", resourceCulture);
+            }
+        }
     }
 }

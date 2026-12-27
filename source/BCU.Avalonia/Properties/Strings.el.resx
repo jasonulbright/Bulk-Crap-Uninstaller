@@ -2166,4 +2166,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Μεγάλο</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Μέγεθος κειμένου</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Το μέγεθος του κειμένου στο παράθυρο. Οι γραμμές και τα στοιχεία ελέγχου μεγαλώνουν μόνο όσο χρειάζεται το κείμενο. Το παράθυρο ακολουθεί την επιλογή αμέσως.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Τυπικό</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Μεγαλύτερο</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Μέγιστο</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Τελευταία χρήση (εκτίμηση)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Εκτίμηση. Η ημερομηνία προέρχεται από την καλύτερη πηγή που έχει μία: τη λίστα UserAssist του τρέχοντος χρήστη ή τον φάκελο Prefetch. Μετρούν μόνο τα προγράμματα που ο τρέχων χρήστης ξεκίνησε από το κέλυφος των Windows. Οι εκκινήσεις από άλλους χρήστες, από υπηρεσίες ή από τη γραμμή εντολών δεν μετρούν. Μπορεί να είναι λανθασμένη ή να λείπει. Ένα κενό κελί σημαίνει ότι καμία πηγή δεν έχει ημερομηνία.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Εκτιμώμενη τελευταία χρήση: {0}. Πηγή: {1}. Μετρούν μόνο οι εκκινήσεις από το κέλυφος από τον τρέχοντα χρήστη, όχι οι εκκινήσεις από άλλους χρήστες, από υπηρεσίες ή από τη γραμμή εντολών. Πρόκειται για εκτίμηση και μπορεί να είναι λανθασμένη ή να λείπει.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist του τρέχοντος χρήστη, αντιστοίχιση με τη διαδρομή του αρχείου του προγράμματος</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist του τρέχοντος χρήστη, αντιστοίχιση μόνο με το όνομα αρχείου</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>φάκελος Prefetch, αντιστοίχιση με το όνομα αρχείου</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Δεν ελέγχθηκε: συμπληρώθηκε το χρονικό όριο</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Καμία ημερομηνία. Καμία πηγή σε αυτόν τον υπολογιστή δεν δείχνει πότε χρησιμοποιήθηκε τελευταία φορά η εφαρμογή.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Εκτίμηση της τελευταίας χρήσης των εφαρμογών</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Η τελευταία χρήση δεν ελέγχθηκε για {0} εφαρμογές: συμπληρώθηκε το χρονικό όριο</value>
+  </data>
 </root>

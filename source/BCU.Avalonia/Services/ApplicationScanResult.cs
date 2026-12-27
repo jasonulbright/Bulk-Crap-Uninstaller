@@ -27,5 +27,11 @@ namespace BCU.AvaloniaUI.Services
         ///     that use them cannot list their applications.
         /// </summary>
         public IReadOnlyList<string> MissingHelpers { get; }
+
+        /// <summary>
+        ///     The number of applications whose last use was not checked, because the time limit of the estimate was reached. It is not a
+        ///     failure of a source: the scan is complete, only the estimate of these applications is missing.
+        /// </summary>
+        public int LastUsedNotChecked { get; init; }
     }
 }

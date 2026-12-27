@@ -2166,4 +2166,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>大</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>文字大小</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>視窗中文字的大小。列和控制項只會依文字所需增大。視窗會立即套用所選項目。</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>較大</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>最大</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>上次使用(估計)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>這是估計值。日期來自擁有日期的最佳來源：目前使用者的 UserAssist 清單或 Prefetch 資料夾。只計算目前使用者從 Windows 殼層啟動的程式。其他使用者、服務或命令列的啟動不計入。日期可能有誤或遺失。空白儲存格表示沒有來源有日期。</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>估計的上次使用時間：{0}。來源：{1}。只計算目前使用者從殼層啟動的程式，其他使用者、服務或命令列的啟動不計入。這是估計值，可能有誤或遺失。</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>目前使用者的 UserAssist,依程式檔案的路徑比對</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>目前使用者的 UserAssist,僅依檔案名稱比對</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>Prefetch 資料夾,依檔案名稱比對</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>未檢查：已達到時間限制</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>無日期。此電腦上沒有任何來源說明應用程式上次使用的時間。</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>正在估計應用程式上次使用的時間</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>未檢查 {0} 個應用程式的上次使用時間：已達到時間限制</value>
+  </data>
 </root>

@@ -2166,4 +2166,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Duży</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Rozmiar tekstu</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Rozmiar tekstu w oknie. Wiersze i kontrolki rosną tylko tyle, ile potrzebuje tekst. Okno od razu stosuje wybór.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standardowy</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Większy</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Największy</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Ostatnie użycie (szacowane)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Szacunek. Data pochodzi z najlepszego źródła, które ją ma: listy UserAssist bieżącego użytkownika lub folderu Prefetch. Liczą się tylko programy uruchomione przez bieżącego użytkownika z powłoki systemu Windows. Uruchomienia przez innych użytkowników, przez usługi lub z wiersza polecenia nie są liczone. Może być błędna lub jej może brakować. Pusta komórka oznacza, że żadne źródło nie ma daty.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Szacowane ostatnie użycie: {0}. Źródło: {1}. Liczą się tylko uruchomienia z powłoki przez bieżącego użytkownika, a nie uruchomienia przez innych użytkowników, przez usługi lub z wiersza polecenia. To jest szacunek i może być błędny lub go może brakować.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist bieżącego użytkownika, dopasowane według ścieżki pliku programu</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist bieżącego użytkownika, dopasowane tylko według nazwy pliku</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>folder Prefetch, dopasowany według nazwy pliku</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Nie sprawdzono: osiągnięto limit czasu</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Brak daty. Żadne źródło na tym komputerze nie podaje, kiedy aplikacja była ostatnio używana.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Szacowanie ostatniego użycia aplikacji</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Nie sprawdzono ostatniego użycia dla {0} aplikacji: osiągnięto limit czasu</value>
+  </data>
 </root>

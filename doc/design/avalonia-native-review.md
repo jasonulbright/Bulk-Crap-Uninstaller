@@ -1281,7 +1281,7 @@ These five texts belong to the density slider of the settings pane (the label, i
 
 # Icon size and link columns: 14 more texts per language
 
-These 14 texts belong to the icon size setting of the settings pane and to the optional columns Support link and Update link of the list (the two column names, the four menu commands, the three status texts, the setting label with its tooltip, and the three sizes). Check them in the same way as the texts above. A size name must be one short word, because the combo box shows it as its value. The texts are machine translations (D-29).
+These 14 texts belong to the icon size setting of the settings pane and to the optional columns Support link and Update link of the list (the two column names, the four menu commands, the three status texts, the setting label with its tooltip, and the three sizes). Check them in the same way as the texts above. A size name must be one short word, because the combo box shows it as its value. The texts are machine translations.
 
 ## ar (icon size and links)
 
@@ -1719,6 +1719,470 @@ These 14 texts belong to the icon size setting of the settings pane and to the o
 | `IconSize_Small` | Small | 小 |
 | `IconSize_Medium` | Medium | 中 |
 | `IconSize_Large` | Large | 大 |
+
+# Text size and last used column: 15 more texts per language
+
+These 15 texts belong to the text size setting of the settings pane (the label with its tooltip and the three sizes), to the optional column "Last used (estimated)" of the list (the column name, its tooltip, the tooltip of a cell, the three source names, the text for an application that was not checked, and the text for no date), and to two status texts of the scan. Check them in the same way as the texts above. The words "estimated" and "estimate" must stay in the column name and the tooltips: the date is never a fact, and the tooltip must say that it can be wrong or missing. A size name must be one short word, because the combo box shows it as its value. The tooltip of a cell has two values: {0} is the date and {1} is the source. The texts are machine translations.
+
+## ar (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | حجم النص |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | حجم النص في النافذة. تكبر الصفوف وعناصر التحكم بالقدر الذي يحتاجه النص فقط. تتبع النافذة الاختيار فورًا. |
+| `TextSize_Standard` | Standard | قياسي |
+| `TextSize_Larger` | Larger | أكبر |
+| `TextSize_Largest` | Largest | الأكبر |
+| `Column_LastUsed` | Last used (estimated) | آخر استخدام (تقديري) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | هذا تقدير. يأتي التاريخ من أفضل مصدر يحتوي على تاريخ: قائمة UserAssist للمستخدم الحالي أو مجلد Prefetch. تُحتسب فقط البرامج التي بدأها المستخدم الحالي من واجهة Windows. لا تُحتسب عمليات البدء بواسطة مستخدمين آخرين أو الخدمات أو من سطر الأوامر. قد يكون غير صحيح أو مفقودًا. الخلية الفارغة تعني أنه لا يوجد تاريخ في أي مصدر. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | آخر استخدام تقديري: {0}. المصدر: {1}. تُحتسب فقط عمليات البدء من واجهة Windows بواسطة المستخدم الحالي، وليس بواسطة مستخدمين آخرين أو الخدمات أو من سطر الأوامر. هذا تقدير وقد يكون غير صحيح أو مفقودًا. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist للمستخدم الحالي، مطابقة حسب مسار ملف البرنامج |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist للمستخدم الحالي، مطابقة حسب اسم الملف فقط |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | مجلد Prefetch، مطابقة حسب اسم الملف |
+| `LastUsed_NotChecked` | Not checked: time limit reached | لم يتم الفحص: تم بلوغ حد الوقت |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | لا يوجد تاريخ. لا يوجد مصدر على هذا الكمبيوتر يذكر متى استُخدم التطبيق آخر مرة. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | جارٍ تقدير آخر استخدام للتطبيقات |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | لم يتم فحص آخر استخدام لـ {0} تطبيقًا: تم بلوغ حد الوقت |
+
+## cs (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Velikost textu |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Velikost textu v okně. Řádky a ovládací prvky rostou jen tak, jak text potřebuje. Okno se řídí výběrem okamžitě. |
+| `TextSize_Standard` | Standard | Standardní |
+| `TextSize_Larger` | Larger | Větší |
+| `TextSize_Largest` | Largest | Největší |
+| `Column_LastUsed` | Last used (estimated) | Naposledy použito (odhad) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Odhad. Datum pochází z nejlepšího zdroje, který nějaké má: ze seznamu UserAssist aktuálního uživatele nebo ze složky Prefetch. Počítají se jen programy, které aktuální uživatel spustil z prostředí Windows. Spuštění jinými uživateli, službami nebo z příkazového řádku se nepočítají. Může být nesprávný nebo chybět. Prázdná buňka znamená, že žádný zdroj nemá datum. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Odhadované poslední použití: {0}. Zdroj: {1}. Počítají se jen spuštění z prostředí aktuálním uživatelem, ne spuštění jinými uživateli, službami nebo z příkazového řádku. Je to odhad a může být nesprávný nebo chybět. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist aktuálního uživatele, přiřazeno podle cesty k souboru programu |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist aktuálního uživatele, přiřazeno pouze podle názvu souboru |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | složka Prefetch, přiřazeno podle názvu souboru |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Nezkontrolováno: dosaženo časového limitu |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Žádné datum. Žádný zdroj v tomto počítači neuvádí, kdy byla aplikace naposledy použita. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Odhad posledního použití aplikací |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Poslední použití nebylo zkontrolováno u {0} aplikací: dosaženo časového limitu |
+
+## de (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Textgröße |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Die Größe des Textes im Fenster. Zeilen und Steuerelemente wachsen nur so weit, wie der Text es braucht. Das Fenster folgt der Auswahl sofort. |
+| `TextSize_Standard` | Standard | Standard |
+| `TextSize_Larger` | Larger | Größer |
+| `TextSize_Largest` | Largest | Am größten |
+| `Column_LastUsed` | Last used (estimated) | Zuletzt verwendet (geschätzt) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Eine Schätzung. Das Datum stammt aus der besten Quelle, die eines hat: der UserAssist-Liste des aktuellen Benutzers oder dem Prefetch-Ordner. Es zählen nur Programme, die der aktuelle Benutzer über die Windows-Shell gestartet hat. Starts durch andere Benutzer, durch Dienste oder über die Befehlszeile werden nicht gezählt. Es kann falsch sein oder fehlen. Eine leere Zelle bedeutet, dass keine Quelle ein Datum hat. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Geschätzte letzte Verwendung: {0}. Quelle: {1}. Es zählen nur Starts über die Shell durch den aktuellen Benutzer, nicht Starts durch andere Benutzer, durch Dienste oder über die Befehlszeile. Dies ist eine Schätzung und kann falsch sein oder fehlen. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist des aktuellen Benutzers, zugeordnet über den Pfad der Programmdatei |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist des aktuellen Benutzers, nur über den Dateinamen zugeordnet |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | Prefetch-Ordner, zugeordnet über den Dateinamen |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Nicht geprüft: Zeitlimit erreicht |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Kein Datum. Keine Quelle auf diesem Computer gibt an, wann die Anwendung zuletzt verwendet wurde. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Die letzte Verwendung der Anwendungen wird geschätzt |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Die letzte Verwendung wurde für {0} Anwendungen nicht geprüft: Zeitlimit erreicht |
+
+## el (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Μέγεθος κειμένου |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Το μέγεθος του κειμένου στο παράθυρο. Οι γραμμές και τα στοιχεία ελέγχου μεγαλώνουν μόνο όσο χρειάζεται το κείμενο. Το παράθυρο ακολουθεί την επιλογή αμέσως. |
+| `TextSize_Standard` | Standard | Τυπικό |
+| `TextSize_Larger` | Larger | Μεγαλύτερο |
+| `TextSize_Largest` | Largest | Μέγιστο |
+| `Column_LastUsed` | Last used (estimated) | Τελευταία χρήση (εκτίμηση) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Εκτίμηση. Η ημερομηνία προέρχεται από την καλύτερη πηγή που έχει μία: τη λίστα UserAssist του τρέχοντος χρήστη ή τον φάκελο Prefetch. Μετρούν μόνο τα προγράμματα που ο τρέχων χρήστης ξεκίνησε από το κέλυφος των Windows. Οι εκκινήσεις από άλλους χρήστες, από υπηρεσίες ή από τη γραμμή εντολών δεν μετρούν. Μπορεί να είναι λανθασμένη ή να λείπει. Ένα κενό κελί σημαίνει ότι καμία πηγή δεν έχει ημερομηνία. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Εκτιμώμενη τελευταία χρήση: {0}. Πηγή: {1}. Μετρούν μόνο οι εκκινήσεις από το κέλυφος από τον τρέχοντα χρήστη, όχι οι εκκινήσεις από άλλους χρήστες, από υπηρεσίες ή από τη γραμμή εντολών. Πρόκειται για εκτίμηση και μπορεί να είναι λανθασμένη ή να λείπει. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist του τρέχοντος χρήστη, αντιστοίχιση με τη διαδρομή του αρχείου του προγράμματος |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist του τρέχοντος χρήστη, αντιστοίχιση μόνο με το όνομα αρχείου |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | φάκελος Prefetch, αντιστοίχιση με το όνομα αρχείου |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Δεν ελέγχθηκε: συμπληρώθηκε το χρονικό όριο |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Καμία ημερομηνία. Καμία πηγή σε αυτόν τον υπολογιστή δεν δείχνει πότε χρησιμοποιήθηκε τελευταία φορά η εφαρμογή. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Εκτίμηση της τελευταίας χρήσης των εφαρμογών |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Η τελευταία χρήση δεν ελέγχθηκε για {0} εφαρμογές: συμπληρώθηκε το χρονικό όριο |
+
+## es (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Tamaño del texto |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | El tamaño del texto de la ventana. Las filas y los controles solo crecen lo que el texto necesita. La ventana sigue la elección al instante. |
+| `TextSize_Standard` | Standard | Estándar |
+| `TextSize_Larger` | Larger | Más grande |
+| `TextSize_Largest` | Largest | El más grande |
+| `Column_LastUsed` | Last used (estimated) | Último uso (estimado) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Una estimación. La fecha procede de la mejor fuente que tenga una: la lista UserAssist del usuario actual o la carpeta Prefetch. Solo cuentan los programas que el usuario actual inició desde el shell de Windows. No se cuentan los inicios por otros usuarios, por servicios ni desde la línea de comandos. Puede ser incorrecta o faltar. Una celda vacía significa que ninguna fuente tiene una fecha. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Último uso estimado: {0}. Origen: {1}. Solo cuentan los inicios desde el shell por el usuario actual, no los inicios por otros usuarios, por servicios ni desde la línea de comandos. Es una estimación y puede ser incorrecta o faltar. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist del usuario actual, asociado por la ruta del archivo del programa |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist del usuario actual, asociado solo por el nombre de archivo |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | carpeta Prefetch, asociada por el nombre de archivo |
+| `LastUsed_NotChecked` | Not checked: time limit reached | No comprobado: se alcanzó el límite de tiempo |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Sin fecha. Ninguna fuente de este equipo indica cuándo se usó por última vez la aplicación. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Estimando cuándo se usaron por última vez las aplicaciones |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | No se comprobó el último uso de {0} aplicaciones: se alcanzó el límite de tiempo |
+
+## fr (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Taille du texte |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Taille du texte dans la fenêtre. Les lignes et les contrôles ne grandissent que selon les besoins du texte. La fenêtre suit le choix immédiatement. |
+| `TextSize_Standard` | Standard | Standard |
+| `TextSize_Larger` | Larger | Plus grand |
+| `TextSize_Largest` | Largest | Le plus grand |
+| `Column_LastUsed` | Last used (estimated) | Dernière utilisation (estimée) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Une estimation. La date provient de la meilleure source qui en a une : la liste UserAssist de l’utilisateur actuel ou le dossier Prefetch. Seuls comptent les programmes que l’utilisateur actuel a lancés depuis le shell Windows. Les lancements par d’autres utilisateurs, par des services ou en ligne de commande ne sont pas comptés. Elle peut être fausse ou absente. Une cellule vide signifie qu’aucune source n’a de date. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Dernière utilisation estimée : {0}. Source : {1}. Seuls comptent les lancements depuis le shell par l’utilisateur actuel, pas ceux par d’autres utilisateurs, par des services ou en ligne de commande. Il s’agit d’une estimation, qui peut être fausse ou absente. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist de l'utilisateur actuel, associé par le chemin du fichier du programme |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist de l'utilisateur actuel, associé par le nom de fichier seulement |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | dossier Prefetch, associé par le nom de fichier |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Non vérifié : limite de temps atteinte |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Aucune date. Aucune source de cet ordinateur n'indique quand l'application a été utilisée pour la dernière fois. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Estimation de la dernière utilisation des applications |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Dernière utilisation non vérifiée pour {0} applications : limite de temps atteinte |
+
+## hu (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Szövegméret |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Az ablakban lévő szöveg mérete. A sorok és a vezérlők csak annyit nőnek, amennyit a szöveg igényel. Az ablak azonnal követi a választást. |
+| `TextSize_Standard` | Standard | Normál |
+| `TextSize_Larger` | Larger | Nagyobb |
+| `TextSize_Largest` | Largest | Legnagyobb |
+| `Column_LastUsed` | Last used (estimated) | Utoljára használva (becsült) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Becslés. A dátum a legjobb olyan forrásból származik, amely rendelkezik vele: az aktuális felhasználó UserAssist-listájából vagy a Prefetch mappából. Csak azok a programok számítanak, amelyeket az aktuális felhasználó a Windows shellből indított. Más felhasználók, szolgáltatások vagy a parancssor általi indítások nem számítanak. Lehet hibás vagy hiányozhat. Az üres cella azt jelenti, hogy egyik forrásnak sincs dátuma. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Becsült utolsó használat: {0}. Forrás: {1}. Csak az aktuális felhasználó shellből történő indításai számítanak, a más felhasználók, szolgáltatások vagy a parancssor általi indítások nem. Ez egy becslés, és lehet hibás vagy hiányozhat. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | Az aktuális felhasználó UserAssist listája, a programfájl útvonala alapján egyeztetve |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | Az aktuális felhasználó UserAssist listája, csak a fájlnév alapján egyeztetve |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | Prefetch mappa, a fájlnév alapján egyeztetve |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Nincs ellenőrizve: az időkorlát elérve |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Nincs dátum. A számítógépen egyik forrás sem mondja meg, mikor használták utoljára az alkalmazást. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Az alkalmazások utolsó használatának becslése |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Az utolsó használatot {0} alkalmazásnál nem ellenőrizte: az időkorlát elérve |
+
+## id (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Ukuran teks |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Ukuran teks di jendela. Baris dan kontrol hanya membesar sesuai kebutuhan teks. Jendela mengikuti pilihan saat itu juga. |
+| `TextSize_Standard` | Standard | Standar |
+| `TextSize_Larger` | Larger | Lebih besar |
+| `TextSize_Largest` | Largest | Terbesar |
+| `Column_LastUsed` | Last used (estimated) | Terakhir digunakan (perkiraan) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Perkiraan. Tanggal berasal dari sumber terbaik yang memilikinya: daftar UserAssist milik pengguna saat ini atau folder Prefetch. Hanya program yang dijalankan pengguna saat ini dari shell Windows yang dihitung. Peluncuran oleh pengguna lain, oleh layanan, atau dari baris perintah tidak dihitung. Tanggal bisa salah atau tidak ada. Sel kosong berarti tidak ada sumber yang memiliki tanggal. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Perkiraan penggunaan terakhir: {0}. Sumber: {1}. Hanya peluncuran dari shell oleh pengguna saat ini yang dihitung, bukan peluncuran oleh pengguna lain, oleh layanan, atau dari baris perintah. Ini adalah perkiraan dan bisa salah atau tidak ada. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist pengguna saat ini, dicocokkan dengan jalur file program |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist pengguna saat ini, dicocokkan hanya dengan nama file |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | folder Prefetch, dicocokkan dengan nama file |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Tidak diperiksa: batas waktu tercapai |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Tidak ada tanggal. Tidak ada sumber di komputer ini yang menyatakan kapan aplikasi terakhir digunakan. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Memperkirakan kapan aplikasi terakhir digunakan |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Penggunaan terakhir tidak diperiksa untuk {0} aplikasi: batas waktu tercapai |
+
+## it (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Dimensione del testo |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | La dimensione del testo nella finestra. Le righe e i controlli crescono solo quanto serve al testo. La finestra segue subito la scelta. |
+| `TextSize_Standard` | Standard | Standard |
+| `TextSize_Larger` | Larger | Più grande |
+| `TextSize_Largest` | Largest | Massima |
+| `Column_LastUsed` | Last used (estimated) | Ultimo utilizzo (stimato) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Una stima. La data proviene dalla migliore fonte che ne ha una: l’elenco UserAssist dell’utente corrente o la cartella Prefetch. Contano solo i programmi avviati dall’utente corrente dalla shell di Windows. Gli avvii da parte di altri utenti, di servizi o dalla riga di comando non vengono contati. Può essere errata o mancare. Una cella vuota significa che nessuna fonte ha una data. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Ultimo utilizzo stimato: {0}. Fonte: {1}. Contano solo gli avvii dalla shell da parte dell’utente corrente, non quelli di altri utenti, di servizi o dalla riga di comando. Questa è una stima e può essere errata o mancare. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist dell'utente corrente, associato dal percorso del file del programma |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist dell'utente corrente, associato solo dal nome del file |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | cartella Prefetch, associata dal nome del file |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Non verificato: limite di tempo raggiunto |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Nessuna data. Nessuna fonte di questo computer indica quando l'applicazione è stata usata l'ultima volta. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Stima dell'ultimo utilizzo delle applicazioni |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Ultimo utilizzo non verificato per {0} applicazioni: limite di tempo raggiunto |
+
+## ja (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | 文字サイズ |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | ウィンドウ内の文字の大きさです。行とコントロールは、文字に必要な分だけ大きくなります。選択はすぐにウィンドウに反映されます。 |
+| `TextSize_Standard` | Standard | 標準 |
+| `TextSize_Larger` | Larger | 大きめ |
+| `TextSize_Largest` | Largest | 最大 |
+| `Column_LastUsed` | Last used (estimated) | 最終使用日 (推定) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | 推定値です。日付は、日付を持つ最も適した情報源から取得します。現在のユーザーの UserAssist の一覧、または Prefetch フォルダーです。現在のユーザーが Windows シェルから起動したプログラムだけが対象です。他のユーザー、サービス、コマンド ラインからの起動は対象外です。誤っている場合や、取得できない場合があります。空のセルは、どの情報源にも日付がないことを示します。 |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | 推定の最終使用日: {0}。情報源: {1}。現在のユーザーによるシェルからの起動だけが対象で、他のユーザー、サービス、コマンド ラインからの起動は対象外です。これは推定値であり、誤っている場合や、取得できない場合があります。 |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | 現在のユーザーの UserAssist (プログラム ファイルのパスで照合) |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | 現在のユーザーの UserAssist (ファイル名のみで照合) |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | Prefetch フォルダー (ファイル名で照合) |
+| `LastUsed_NotChecked` | Not checked: time limit reached | 未確認: 制限時間に達しました |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | 日付なし。このコンピューターには、アプリケーションを最後に使用した日時を示す情報源がありません。 |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | アプリケーションの最終使用日を推定しています |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | {0} 件のアプリケーションの最終使用日は確認していません: 制限時間に達しました |
+
+## ko (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | 텍스트 크기 |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | 창에 표시되는 텍스트의 크기입니다. 행과 컨트롤은 텍스트에 필요한 만큼만 커집니다. 선택은 즉시 창에 반영됩니다. |
+| `TextSize_Standard` | Standard | 표준 |
+| `TextSize_Larger` | Larger | 더 크게 |
+| `TextSize_Largest` | Largest | 가장 크게 |
+| `Column_LastUsed` | Last used (estimated) | 마지막 사용 (추정) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | 추정값입니다. 날짜는 날짜가 있는 가장 좋은 원본에서 가져옵니다. 현재 사용자의 UserAssist 목록 또는 Prefetch 폴더입니다. 현재 사용자가 Windows 셸에서 시작한 프로그램만 계산합니다. 다른 사용자, 서비스 또는 명령줄에서 시작한 경우는 계산하지 않습니다. 틀리거나 없을 수 있습니다. 빈 셀은 날짜가 있는 원본이 없음을 의미합니다. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | 추정 마지막 사용: {0}. 원본: {1}. 현재 사용자가 셸에서 시작한 경우만 계산하며, 다른 사용자, 서비스 또는 명령줄에서 시작한 경우는 계산하지 않습니다. 이 값은 추정값이며 틀리거나 없을 수 있습니다. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | 현재 사용자의 UserAssist, 프로그램 파일 경로로 일치 |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | 현재 사용자의 UserAssist, 파일 이름만으로 일치 |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | Prefetch 폴더, 파일 이름으로 일치 |
+| `LastUsed_NotChecked` | Not checked: time limit reached | 확인하지 않음: 시간 제한에 도달했습니다 |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | 날짜 없음. 이 컴퓨터의 어떤 원본도 응용 프로그램을 마지막으로 사용한 시점을 알려 주지 않습니다. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | 응용 프로그램의 마지막 사용 시점을 추정하는 중 |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | 응용 프로그램 {0}개의 마지막 사용을 확인하지 않았습니다: 시간 제한에 도달했습니다 |
+
+## nl (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Tekstgrootte |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | De grootte van de tekst in het venster. Rijen en besturingselementen worden alleen zo groot als de tekst nodig heeft. Het venster volgt de keuze direct. |
+| `TextSize_Standard` | Standard | Standaard |
+| `TextSize_Larger` | Larger | Groter |
+| `TextSize_Largest` | Largest | Grootst |
+| `Column_LastUsed` | Last used (estimated) | Laatst gebruikt (geschat) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Een schatting. De datum komt uit de beste bron die er een heeft: de UserAssist-lijst van de huidige gebruiker of de map Prefetch. Alleen programma’s die de huidige gebruiker vanuit de Windows-shell heeft gestart, tellen mee. Starts door andere gebruikers, door services of vanaf de opdrachtregel tellen niet mee. De schatting kan onjuist zijn of ontbreken. Een lege cel betekent dat geen enkele bron een datum heeft. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Geschat laatste gebruik: {0}. Bron: {1}. Alleen starts vanuit de shell door de huidige gebruiker tellen mee, niet starts door andere gebruikers, door services of vanaf de opdrachtregel. Dit is een schatting en kan onjuist zijn of ontbreken. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist van de huidige gebruiker, gekoppeld via het pad van het programmabestand |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist van de huidige gebruiker, alleen gekoppeld via de bestandsnaam |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | map Prefetch, gekoppeld via de bestandsnaam |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Niet gecontroleerd: tijdslimiet bereikt |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Geen datum. Geen enkele bron op deze computer geeft aan wanneer de toepassing voor het laatst is gebruikt. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Het laatste gebruik van de toepassingen wordt geschat |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Laatste gebruik niet gecontroleerd voor {0} toepassingen: tijdslimiet bereikt |
+
+## pl (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Rozmiar tekstu |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Rozmiar tekstu w oknie. Wiersze i kontrolki rosną tylko tyle, ile potrzebuje tekst. Okno od razu stosuje wybór. |
+| `TextSize_Standard` | Standard | Standardowy |
+| `TextSize_Larger` | Larger | Większy |
+| `TextSize_Largest` | Largest | Największy |
+| `Column_LastUsed` | Last used (estimated) | Ostatnie użycie (szacowane) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Szacunek. Data pochodzi z najlepszego źródła, które ją ma: listy UserAssist bieżącego użytkownika lub folderu Prefetch. Liczą się tylko programy uruchomione przez bieżącego użytkownika z powłoki systemu Windows. Uruchomienia przez innych użytkowników, przez usługi lub z wiersza polecenia nie są liczone. Może być błędna lub jej może brakować. Pusta komórka oznacza, że żadne źródło nie ma daty. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Szacowane ostatnie użycie: {0}. Źródło: {1}. Liczą się tylko uruchomienia z powłoki przez bieżącego użytkownika, a nie uruchomienia przez innych użytkowników, przez usługi lub z wiersza polecenia. To jest szacunek i może być błędny lub go może brakować. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist bieżącego użytkownika, dopasowane według ścieżki pliku programu |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist bieżącego użytkownika, dopasowane tylko według nazwy pliku |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | folder Prefetch, dopasowany według nazwy pliku |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Nie sprawdzono: osiągnięto limit czasu |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Brak daty. Żadne źródło na tym komputerze nie podaje, kiedy aplikacja była ostatnio używana. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Szacowanie ostatniego użycia aplikacji |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Nie sprawdzono ostatniego użycia dla {0} aplikacji: osiągnięto limit czasu |
+
+## pt-BR (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Tamanho do texto |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | O tamanho do texto da janela. As linhas e os controles crescem apenas o quanto o texto precisa. A janela segue a escolha imediatamente. |
+| `TextSize_Standard` | Standard | Padrão |
+| `TextSize_Larger` | Larger | Maior |
+| `TextSize_Largest` | Largest | Máximo |
+| `Column_LastUsed` | Last used (estimated) | Último uso (estimado) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Uma estimativa. A data vem da melhor fonte que tiver uma: a lista UserAssist do usuário atual ou a pasta Prefetch. Contam apenas os programas que o usuário atual iniciou pelo shell do Windows. Inícios por outros usuários, por serviços ou pela linha de comando não são contados. Pode estar errada ou ausente. Uma célula vazia significa que nenhuma fonte tem uma data. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Último uso estimado: {0}. Fonte: {1}. Contam apenas os inícios pelo shell feitos pelo usuário atual, não os inícios por outros usuários, por serviços ou pela linha de comando. Isto é uma estimativa e pode estar errada ou ausente. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist do usuário atual, associado pelo caminho do arquivo do programa |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist do usuário atual, associado somente pelo nome do arquivo |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | pasta Prefetch, associada pelo nome do arquivo |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Não verificado: limite de tempo atingido |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Sem data. Nenhuma fonte deste computador informa quando o aplicativo foi usado pela última vez. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Estimando quando os aplicativos foram usados pela última vez |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | O último uso não foi verificado para {0} aplicativos: limite de tempo atingido |
+
+## pt (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Tamanho do texto |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | O tamanho do texto na janela. As linhas e os controlos só crescem o que o texto precisar. A janela segue a escolha de imediato. |
+| `TextSize_Standard` | Standard | Padrão |
+| `TextSize_Larger` | Larger | Maior |
+| `TextSize_Largest` | Largest | Máximo |
+| `Column_LastUsed` | Last used (estimated) | Última utilização (estimada) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Uma estimativa. A data vem da melhor fonte que tiver uma: a lista UserAssist do utilizador atual ou a pasta Prefetch. Contam apenas os programas que o utilizador atual iniciou a partir do shell do Windows. Inícios por outros utilizadores, por serviços ou a partir da linha de comandos não são contados. Pode estar errada ou em falta. Uma célula vazia significa que nenhuma fonte tem uma data. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Última utilização estimada: {0}. Origem: {1}. Contam apenas os inícios a partir do shell pelo utilizador atual, não os inícios por outros utilizadores, por serviços ou a partir da linha de comandos. Isto é uma estimativa e pode estar errada ou em falta. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist do utilizador atual, associado pelo caminho do ficheiro do programa |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist do utilizador atual, associado apenas pelo nome do ficheiro |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | pasta Prefetch, associada pelo nome do ficheiro |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Não verificado: limite de tempo atingido |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Sem data. Nenhuma origem neste computador indica quando a aplicação foi utilizada pela última vez. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | A estimar quando as aplicações foram utilizadas pela última vez |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | A última utilização não foi verificada para {0} aplicações: limite de tempo atingido |
+
+## ru (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Размер текста |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Размер текста в окне. Строки и элементы управления увеличиваются только настолько, насколько нужно тексту. Окно сразу применяет выбор. |
+| `TextSize_Standard` | Standard | Стандартный |
+| `TextSize_Larger` | Larger | Увеличенный |
+| `TextSize_Largest` | Largest | Максимальный |
+| `Column_LastUsed` | Last used (estimated) | Последнее использование (оценка) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Оценка. Дата берётся из лучшего источника, который её имеет: списка UserAssist текущего пользователя или папки Prefetch. Учитываются только программы, которые текущий пользователь запустил из оболочки Windows. Запуски другими пользователями, службами или из командной строки не учитываются. Дата может быть неверной или отсутствовать. Пустая ячейка означает, что ни один источник не имеет даты. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Оценка последнего использования: {0}. Источник: {1}. Учитываются только запуски из оболочки текущим пользователем, а не запуски другими пользователями, службами или из командной строки. Это оценка, она может быть неверной или отсутствовать. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist текущего пользователя, сопоставление по пути к файлу программы |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist текущего пользователя, сопоставление только по имени файла |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | папка Prefetch, сопоставление по имени файла |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Не проверено: достигнут предел времени |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Нет даты. Ни один источник на этом компьютере не показывает, когда приложение использовалось в последний раз. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Оценка времени последнего использования приложений |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Последнее использование не проверено для приложений: {0}. Достигнут предел времени |
+
+## sl (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Velikost besedila |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Velikost besedila v oknu. Vrstice in kontrolniki se povečajo le toliko, kot besedilo potrebuje. Okno takoj upošteva izbiro. |
+| `TextSize_Standard` | Standard | Standardna |
+| `TextSize_Larger` | Larger | Večja |
+| `TextSize_Largest` | Largest | Največja |
+| `Column_LastUsed` | Last used (estimated) | Nazadnje uporabljeno (ocena) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Ocena. Datum izvira iz najboljšega vira, ki ga ima: seznama UserAssist trenutnega uporabnika ali mape Prefetch. Štejejo samo programi, ki jih je trenutni uporabnik zagnal iz lupine Windows. Zagoni drugih uporabnikov, storitev ali iz ukazne vrstice se ne štejejo. Lahko je napačen ali manjka. Prazna celica pomeni, da noben vir nima datuma. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Ocenjena zadnja uporaba: {0}. Vir: {1}. Štejejo samo zagoni iz lupine s strani trenutnega uporabnika, ne zagoni drugih uporabnikov, storitev ali iz ukazne vrstice. To je ocena in je lahko napačna ali manjka. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist trenutnega uporabnika, ujemanje po poti datoteke programa |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist trenutnega uporabnika, ujemanje samo po imenu datoteke |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | mapa Prefetch, ujemanje po imenu datoteke |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Ni preverjeno: dosežena časovna omejitev |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Brez datuma. Noben vir v tem računalniku ne pove, kdaj je bil program nazadnje uporabljen. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Ocenjevanje zadnje uporabe programov |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Zadnja uporaba ni bila preverjena za {0} aplikacij: dosežena časovna omejitev |
+
+## sv (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Textstorlek |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Storleken på texten i fönstret. Rader och kontroller växer bara så mycket som texten behöver. Fönstret följer valet direkt. |
+| `TextSize_Standard` | Standard | Standard |
+| `TextSize_Larger` | Larger | Större |
+| `TextSize_Largest` | Largest | Störst |
+| `Column_LastUsed` | Last used (estimated) | Senast använd (uppskattad) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | En uppskattning. Datumet kommer från den bästa källan som har ett: UserAssist-listan för den aktuella användaren eller mappen Prefetch. Bara program som den aktuella användaren startat från Windows-skalet räknas. Starter av andra användare, av tjänster eller från kommandoraden räknas inte. Den kan vara fel eller saknas. En tom cell betyder att ingen källa har ett datum. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Uppskattad senaste användning: {0}. Källa: {1}. Bara starter från skalet av den aktuella användaren räknas, inte starter av andra användare, av tjänster eller från kommandoraden. Detta är en uppskattning och kan vara fel eller saknas. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist för den aktuella användaren, matchad med sökvägen till programfilen |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist för den aktuella användaren, matchad endast med filnamnet |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | mappen Prefetch, matchad med filnamnet |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Inte kontrollerad: tidsgränsen nåddes |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Inget datum. Ingen källa på den här datorn anger när programmet användes senast. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Uppskattar när programmen användes senast |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Senaste användning kontrollerades inte för {0} program: tidsgränsen nåddes |
+
+## tr (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Metin boyutu |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Penceredeki metnin boyutu. Satırlar ve denetimler yalnızca metnin gerektirdiği kadar büyür. Pencere seçimi hemen uygular. |
+| `TextSize_Standard` | Standard | Standart |
+| `TextSize_Larger` | Larger | Daha büyük |
+| `TextSize_Largest` | Largest | En büyük |
+| `Column_LastUsed` | Last used (estimated) | Son kullanım (tahmini) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Bir tahmindir. Tarih, tarihi olan en iyi kaynaktan gelir: geçerli kullanıcının UserAssist listesi veya Prefetch klasörü. Yalnızca geçerli kullanıcının Windows kabuğundan başlattığı programlar sayılır. Diğer kullanıcıların, hizmetlerin veya komut satırının başlatmaları sayılmaz. Yanlış olabilir veya eksik olabilir. Boş bir hücre, hiçbir kaynağın tarihi olmadığı anlamına gelir. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Tahmini son kullanım: {0}. Kaynak: {1}. Yalnızca geçerli kullanıcının kabuktan başlatmaları sayılır; diğer kullanıcıların, hizmetlerin veya komut satırının başlatmaları sayılmaz. Bu bir tahmindir ve yanlış olabilir veya eksik olabilir. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | Geçerli kullanıcının UserAssist listesi, program dosyasının yoluyla eşleştirildi |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | Geçerli kullanıcının UserAssist listesi, yalnızca dosya adıyla eşleştirildi |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | Prefetch klasörü, dosya adıyla eşleştirildi |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Denetlenmedi: zaman sınırına ulaşıldı |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Tarih yok. Bu bilgisayardaki hiçbir kaynak uygulamanın en son ne zaman kullanıldığını belirtmiyor. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Uygulamaların son kullanım zamanı tahmin ediliyor |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | {0} uygulama için son kullanım denetlenmedi: zaman sınırına ulaşıldı |
+
+## uk (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Розмір тексту |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Розмір тексту у вікні. Рядки та елементи керування збільшуються лише настільки, наскільки потрібно тексту. Вікно одразу застосовує вибір. |
+| `TextSize_Standard` | Standard | Стандартний |
+| `TextSize_Larger` | Larger | Збільшений |
+| `TextSize_Largest` | Largest | Максимальний |
+| `Column_LastUsed` | Last used (estimated) | Останнє використання (оцінка) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Оцінка. Дата береться з найкращого джерела, яке її має: списку UserAssist поточного користувача або папки Prefetch. Враховуються лише програми, які поточний користувач запустив з оболонки Windows. Запуски іншими користувачами, службами або з командного рядка не враховуються. Вона може бути неправильною або відсутньою. Порожня клітинка означає, що жодне джерело не має дати. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Оцінка останнього використання: {0}. Джерело: {1}. Враховуються лише запуски з оболонки поточним користувачем, а не запуски іншими користувачами, службами або з командного рядка. Це оцінка, вона може бути неправильною або відсутньою. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist поточного користувача, зіставлення за шляхом до файлу програми |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist поточного користувача, зіставлення лише за іменем файлу |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | папка Prefetch, зіставлення за іменем файлу |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Не перевірено: досягнуто ліміт часу |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Немає дати. Жодне джерело на цьому комп'ютері не показує, коли програму востаннє використовували. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Оцінювання часу останнього використання програм |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Останнє використання не перевірено для застосунків: {0}. Досягнуто ліміт часу |
+
+## vi (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | Cỡ chữ |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | Cỡ chữ trong cửa sổ. Các hàng và điều khiển chỉ lớn lên đến mức chữ cần. Cửa sổ áp dụng lựa chọn ngay. |
+| `TextSize_Standard` | Standard | Tiêu chuẩn |
+| `TextSize_Larger` | Larger | Lớn hơn |
+| `TextSize_Largest` | Largest | Lớn nhất |
+| `Column_LastUsed` | Last used (estimated) | Dùng lần cuối (ước tính) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | Đây là ước tính. Ngày lấy từ nguồn tốt nhất có ngày: danh sách UserAssist của người dùng hiện tại hoặc thư mục Prefetch. Chỉ tính các chương trình mà người dùng hiện tại đã khởi động từ shell của Windows. Các lần khởi động bởi người dùng khác, bởi dịch vụ hoặc từ dòng lệnh không được tính. Ngày có thể sai hoặc thiếu. Ô trống nghĩa là không có nguồn nào có ngày. |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | Lần dùng gần nhất ước tính: {0}. Nguồn: {1}. Chỉ tính các lần khởi động từ shell bởi người dùng hiện tại, không tính các lần khởi động bởi người dùng khác, bởi dịch vụ hoặc từ dòng lệnh. Đây là ước tính và có thể sai hoặc thiếu. |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | UserAssist của người dùng hiện tại, khớp theo đường dẫn của tệp chương trình |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | UserAssist của người dùng hiện tại, chỉ khớp theo tên tệp |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | thư mục Prefetch, khớp theo tên tệp |
+| `LastUsed_NotChecked` | Not checked: time limit reached | Chưa kiểm tra: đã hết giới hạn thời gian |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | Không có ngày. Không nguồn nào trên máy tính này cho biết lần dùng cuối của ứng dụng. |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | Đang ước tính lần dùng cuối của các ứng dụng |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | Chưa kiểm tra lần dùng gần nhất của {0} ứng dụng: đã hết giới hạn thời gian |
+
+## zh-Hans (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | 文本大小 |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | 窗口中文本的大小。行和控件只会按文本需要增大。窗口会立即应用所选项。 |
+| `TextSize_Standard` | Standard | 标准 |
+| `TextSize_Larger` | Larger | 较大 |
+| `TextSize_Largest` | Largest | 最大 |
+| `Column_LastUsed` | Last used (estimated) | 上次使用(估计) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | 这是估计值。日期来自拥有日期的最佳来源：当前用户的 UserAssist 列表或 Prefetch 文件夹。只统计当前用户从 Windows 外壳启动的程序。其他用户、服务或命令行的启动不计入。该日期可能有误或缺失。空单元格表示没有来源有日期。 |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | 估计的上次使用时间：{0}。来源：{1}。只统计当前用户从外壳启动的程序，其他用户、服务或命令行的启动不计入。这是估计值，可能有误或缺失。 |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | 当前用户的 UserAssist,按程序文件的路径匹配 |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | 当前用户的 UserAssist,仅按文件名匹配 |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | Prefetch 文件夹,按文件名匹配 |
+| `LastUsed_NotChecked` | Not checked: time limit reached | 未检查：已达到时间限制 |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | 无日期。此计算机上没有任何来源说明应用程序上次使用的时间。 |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | 正在估计应用程序上次使用的时间 |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | 未检查 {0} 个应用程序的上次使用时间：已达到时间限制 |
+
+## zh-Hant (text size and last used)
+
+| Key | English | Current text |
+|---|---|---|
+| `Appearance_TextSize` | Text size | 文字大小 |
+| `Appearance_TextSizeTooltip` | The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. | 視窗中文字的大小。列和控制項只會依文字所需增大。視窗會立即套用所選項目。 |
+| `TextSize_Standard` | Standard | 標準 |
+| `TextSize_Larger` | Larger | 較大 |
+| `TextSize_Largest` | Largest | 最大 |
+| `Column_LastUsed` | Last used (estimated) | 上次使用(估計) |
+| `Column_LastUsedTooltip` | An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date. | 這是估計值。日期來自擁有日期的最佳來源：目前使用者的 UserAssist 清單或 Prefetch 資料夾。只計算目前使用者從 Windows 殼層啟動的程式。其他使用者、服務或命令列的啟動不計入。日期可能有誤或遺失。空白儲存格表示沒有來源有日期。 |
+| `LastUsed_Tooltip` | Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing. | 估計的上次使用時間：{0}。來源：{1}。只計算目前使用者從殼層啟動的程式，其他使用者、服務或命令列的啟動不計入。這是估計值，可能有誤或遺失。 |
+| `LastUsed_SourceUserAssistPath` | UserAssist of the current user, matched by the path of the program file | 目前使用者的 UserAssist,依程式檔案的路徑比對 |
+| `LastUsed_SourceUserAssistName` | UserAssist of the current user, matched by the file name only | 目前使用者的 UserAssist,僅依檔案名稱比對 |
+| `LastUsed_SourcePrefetch` | Prefetch folder, matched by the file name | Prefetch 資料夾,依檔案名稱比對 |
+| `LastUsed_NotChecked` | Not checked: time limit reached | 未檢查：已達到時間限制 |
+| `LastUsed_Unknown` | No date. No source on this computer says when the application was last used. | 無日期。此電腦上沒有任何來源說明應用程式上次使用的時間。 |
+| `Status_EstimatingLastUse` | Estimating when the applications were last used | 正在估計應用程式上次使用的時間 |
+| `Status_LastUseTimeLimit` | Last use not checked for {0} applications: time limit reached | 未檢查 {0} 個應用程式的上次使用時間：已達到時間限制 |
 
 # Audit 2: the texts added after the first audit
 

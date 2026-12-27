@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
@@ -56,6 +57,17 @@ namespace BCU.AvaloniaUI.Views
                 listWidth >= InstalledMinWidth);
         }
 
+        /// <summary>
+        ///     The width of a column at a text scale: the saved width times the scale, rounded to the 4 pixel grid. It never passes the
+        ///     largest width that a user can save (<see cref="ListColumns.MaximumWidth" />), so a column that was saved wide does not grow
+        ///     without a limit and the Name column keeps its room.
+        /// </summary>
+        public static double ScaledWidth(double width, double textScale)
+        {
+            var scaled = Math.Round(width * textScale / 4, MidpointRounding.AwayFromZero) * 4;
+            return Math.Min(scaled, Math.Max(width, ListColumns.MaximumWidth));
+        }
+
         /// <summary>The name, the certificate and the size stay in a narrow window. Each other column can go.</summary>
         public static bool AlwaysShows(ListColumn column)
         {
@@ -68,9 +80,12 @@ namespace BCU.AvaloniaUI.Views
         ///     width: the columns are taken from left to right, and from the first one that does not fit on, none
         ///     shows. With the default columns the result is that of <see cref="ForWidth" />.
         /// </summary>
-        public static ColumnLayout Layout(double listWidth, IReadOnlyList<ColumnState>? columns, bool showCheckBoxes)
+        public static ColumnLayout Layout(double listWidth, IReadOnlyList<ColumnState>? columns, bool showCheckBoxes, double textScale = 1)
         {
-            var chosen = ListColumns.Normalize(columns).Where(x => x.IsVisible).ToList();
+            // The text size setting makes the text of the columns wider. The width of a column grows with it, on the 4 pixel grid, so a
+            // badge or a column name is not cut. At the scale 1 (Standard) each width is the saved width.
+            var chosen = ListColumns.Normalize(columns).Where(x => x.IsVisible)
+                .Select(x => textScale > 1 && x.Column != ListColumn.Name ? x with { Width = ScaledWidth(x.Width, textScale) } : x).ToList();
             var unlimited = double.IsNaN(listWidth) || listWidth <= 0;
 
             var used = CardOverhead + (showCheckBoxes ? CheckWidth : 0) + NameReserve +
@@ -86,7 +101,10 @@ namespace BCU.AvaloniaUI.Views
                 if (state.Column == ListColumn.Name)
                 {
                     // The name takes the free width before the empty column at the right end does
-                    tracks.Add(new ColumnTrack(state.Column.ToString(), new GridLength(1000, GridUnitType.Star), NameMinWidth, NameMaxWidth, true));
+                    // The name is the one column that ends with an ellipsis (its tooltip has the whole name), so with a larger text it gives
+                    // way: its smallest width holds the same number of characters, which are wider
+                    var nameMin = textScale > 1 ? Math.Floor(NameMinWidth / textScale / 4) * 4 : NameMinWidth;
+                    tracks.Add(new ColumnTrack(state.Column.ToString(), new GridLength(1000, GridUnitType.Star), nameMin, NameMaxWidth, true));
                     continue;
                 }
 

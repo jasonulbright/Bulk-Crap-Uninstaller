@@ -2160,4 +2160,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Large</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Text size</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>The size of the text in the window. Rows and controls grow only as far as the text needs. The window follows the choice at once.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Larger</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Largest</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Last used (estimated)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>An estimate. The date comes from the best source that has one: the UserAssist list of the current user, or the Prefetch folder. It counts only programs that the current user started from the Windows shell. Starts by other users, by services or from the command line are not counted. It can be wrong or missing. An empty cell means that no source has a date.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Estimated last use: {0}. Source: {1}. Only starts from the shell by the current user count, not starts by other users, by services or from the command line. This is an estimate and can be wrong or missing.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist of the current user, matched by the path of the program file</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist of the current user, matched by the file name only</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>Prefetch folder, matched by the file name</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Not checked: time limit reached</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>No date. No source on this computer says when the application was last used.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Estimating when the applications were last used</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Last use not checked for {0} applications: time limit reached</value>
+  </data>
 </root>

@@ -21,6 +21,7 @@ namespace BCU.AvaloniaUI.Services
     {
         private readonly bool _checkCertificates;
         private readonly EngineSession? _session;
+        private volatile bool _estimateLastUsed;
 
         /// <param name="checkCertificates">
         ///     Read and verify the certificate of each uninstaller after the scan. Without it every registered
@@ -33,12 +34,22 @@ namespace BCU.AvaloniaUI.Services
             _session = session;
         }
 
-        public Task<ApplicationScanResult> GetApplicationsAsync(IProgress<string>? progress, CancellationToken cancellationToken)
+        public bool EstimatesLastUsedOnRequest => true;
+
+        public bool EstimateLastUsed
         {
-            return Task.Run(() => Scan(progress, cancellationToken), cancellationToken);
+            get => _estimateLastUsed;
+            set => _estimateLastUsed = value;
         }
 
-        private ApplicationScanResult Scan(IProgress<string>? progress, CancellationToken cancellationToken)
+        public Task<ApplicationScanResult> GetApplicationsAsync(IProgress<string>? progress, CancellationToken cancellationToken)
+        {
+            // The choice is read once, on the thread of the caller: a change during the scan applies to the next scan
+            var estimate = _estimateLastUsed;
+            return Task.Run(() => Scan(progress, estimate, cancellationToken), cancellationToken);
+        }
+
+        private ApplicationScanResult Scan(IProgress<string>? progress, bool estimateLastUsed, CancellationToken cancellationToken)
         {
             // The default reporter of the engine opens a Windows Forms dialog. Errors of a scan go to the trace output instead.
             UninstallToolsGlobalConfig.SuppressDialogs = true;
@@ -53,6 +64,8 @@ namespace BCU.AvaloniaUI.Services
 
             foreach (var failure in failures)
                 Trace.WriteLine("Application source failed: " + failure.Source + ": " + failure.Error);
+
+            var notChecked = estimateLastUsed ? EstimateLastUsedOf(entries, progress, cancellationToken) : 0;
 
             var result = new List<ApplicationInfo>(entries.Count);
             var ids = new List<string>(entries.Count);
@@ -90,7 +103,30 @@ namespace BCU.AvaloniaUI.Services
             foreach (var file in missing)
                 Trace.WriteLine("Helper program is missing: " + file);
 
-            return new ApplicationScanResult(result, failures.Select(x => x.Source).Distinct().ToList(), missing);
+            return new ApplicationScanResult(result, failures.Select(x => x.Source).Distinct().ToList(), missing) { LastUsedNotChecked = notChecked };
+        }
+
+        /// <summary>
+        ///     Estimates the last use of each application (see <see cref="LastUsedEstimator" />). It runs here, on the thread of the scan and
+        ///     not on the user interface thread. It only reads, its work is limited, and a failure is traced and ignored: the column is
+        ///     empty then.
+        /// </summary>
+        private static int EstimateLastUsedOf(IEnumerable<ApplicationUninstallerEntry> entries, IProgress<string>? progress, CancellationToken cancellationToken)
+        {
+            try
+            {
+                progress?.Report(Strings.Status_EstimatingLastUse);
+                return LastUsedEstimator.EstimateAll(entries, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Trace.WriteLine("Last use not estimated: " + ex.Message);
+                return 0;
+            }
         }
 
         /// <summary>The folder where the engine looks for the helper programs: the folder of its assembly.</summary>
@@ -152,6 +188,10 @@ namespace BCU.AvaloniaUI.Services
                 AboutUrl = entry.AboutUrl ?? string.Empty,
                 SupportLink = entry.SupportLink?.Trim() ?? string.Empty,
                 UpdateLink = entry.UpdateLink?.Trim() ?? string.Empty,
+                LastUsedEstimate = entry.LastUsedEstimate,
+                LastUsedSource = entry.LastUsedEstimate == null && entry.LastUsedSource != LastUsedSource.NotChecked
+                    ? LastUsedSourceKind.None
+                    : (LastUsedSourceKind)(int)entry.LastUsedSource,
                 IconPath = ApplicationIcons.Choose(entry.DisplayIconRaw, entry.DisplayIcon),
                 Architecture = entry.Is64Bit == MachineType.Unknown ? string.Empty : entry.Is64Bit.ToString(),
                 StartupEntryCount = entry.StartupEntries?.Count() ?? 0,

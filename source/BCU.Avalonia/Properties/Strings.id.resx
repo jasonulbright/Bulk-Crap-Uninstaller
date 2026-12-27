@@ -2166,4 +2166,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Besar</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Ukuran teks</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Ukuran teks di jendela. Baris dan kontrol hanya membesar sesuai kebutuhan teks. Jendela mengikuti pilihan saat itu juga.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standar</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Lebih besar</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Terbesar</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Terakhir digunakan (perkiraan)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Perkiraan. Tanggal berasal dari sumber terbaik yang memilikinya: daftar UserAssist milik pengguna saat ini atau folder Prefetch. Hanya program yang dijalankan pengguna saat ini dari shell Windows yang dihitung. Peluncuran oleh pengguna lain, oleh layanan, atau dari baris perintah tidak dihitung. Tanggal bisa salah atau tidak ada. Sel kosong berarti tidak ada sumber yang memiliki tanggal.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Perkiraan penggunaan terakhir: {0}. Sumber: {1}. Hanya peluncuran dari shell oleh pengguna saat ini yang dihitung, bukan peluncuran oleh pengguna lain, oleh layanan, atau dari baris perintah. Ini adalah perkiraan dan bisa salah atau tidak ada.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist pengguna saat ini, dicocokkan dengan jalur file program</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist pengguna saat ini, dicocokkan hanya dengan nama file</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>folder Prefetch, dicocokkan dengan nama file</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Tidak diperiksa: batas waktu tercapai</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Tidak ada tanggal. Tidak ada sumber di komputer ini yang menyatakan kapan aplikasi terakhir digunakan.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Memperkirakan kapan aplikasi terakhir digunakan</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Penggunaan terakhir tidak diperiksa untuk {0} aplikasi: batas waktu tercapai</value>
+  </data>
 </root>

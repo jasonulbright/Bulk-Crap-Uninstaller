@@ -2166,4 +2166,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Grande</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Taille du texte</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>Taille du texte dans la fenêtre. Les lignes et les contrôles ne grandissent que selon les besoins du texte. La fenêtre suit le choix immédiatement.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Plus grand</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Le plus grand</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Dernière utilisation (estimée)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Une estimation. La date provient de la meilleure source qui en a une : la liste UserAssist de l’utilisateur actuel ou le dossier Prefetch. Seuls comptent les programmes que l’utilisateur actuel a lancés depuis le shell Windows. Les lancements par d’autres utilisateurs, par des services ou en ligne de commande ne sont pas comptés. Elle peut être fausse ou absente. Une cellule vide signifie qu’aucune source n’a de date.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Dernière utilisation estimée : {0}. Source : {1}. Seuls comptent les lancements depuis le shell par l’utilisateur actuel, pas ceux par d’autres utilisateurs, par des services ou en ligne de commande. Il s’agit d’une estimation, qui peut être fausse ou absente.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist de l'utilisateur actuel, associé par le chemin du fichier du programme</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist de l'utilisateur actuel, associé par le nom de fichier seulement</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>dossier Prefetch, associé par le nom de fichier</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Non vérifié : limite de temps atteinte</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Aucune date. Aucune source de cet ordinateur n'indique quand l'application a été utilisée pour la dernière fois.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Estimation de la dernière utilisation des applications</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Dernière utilisation non vérifiée pour {0} applications : limite de temps atteinte</value>
+  </data>
 </root>

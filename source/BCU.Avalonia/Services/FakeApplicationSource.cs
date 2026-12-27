@@ -170,6 +170,9 @@ namespace BCU.AvaloniaUI.Services
                     // A support link on some rows (one is not a web address), an update link on others, none on the rest
                     SupportLink = i % 4 == 1 ? "https://support.example.com/help/" + i : i % 23 == 2 ? "mailto:support@example.com" : string.Empty,
                     UpdateLink = i % 5 == 2 ? "https://updates.example.com/check?product=" + i : string.Empty,
+                    // An estimate for some rows, from each source, and none for the rest (the sample dates are fixed, so a capture does not change)
+                    LastUsedEstimate = i % 3 == 1 ? null : new DateTime(2026, 12, 1, 8, 30, 0, DateTimeKind.Utc).AddDays(-(i * 7 % 200)),
+                    LastUsedSource = i % 3 == 1 ? LastUsedSourceKind.None : (LastUsedSourceKind)(1 + i % 4),
                     Architecture = isStore || isTweak ? string.Empty : i % 6 == 0 ? "X86" : "X64",
                     StartupEntryCount = i % 10 == 2 ? 1 + i % 3 : 0,
                     IsRegistered = !isUnregistered,

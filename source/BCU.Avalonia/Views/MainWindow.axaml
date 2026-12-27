@@ -98,7 +98,7 @@
       <DockPanel Grid.Row="1" Margin="{DynamicResource PadWindow}">
 
         <!-- Command bar: subtle buttons, and the one accent button of the window at the right end. -->
-        <Border Name="CommandBarRegion" Classes="bar" DockPanel.Dock="Top" Height="{DynamicResource CommandBarHeight}" IsVisible="{Binding ShowToolbar}">
+        <Border Name="CommandBarRegion" Classes="bar" DockPanel.Dock="Top" MinHeight="{DynamicResource CommandBarHeight}" IsVisible="{Binding ShowToolbar}">
           <Grid Name="CommandBar" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}"
                 KeyboardNavigation.TabNavigation="Once"
                 AutomationProperties.Name="{x:Static p:Strings.CommandBar_AccessibleName}">
@@ -191,7 +191,7 @@
         </Border>
 
         <!-- Status bar -->
-        <Border Name="StatusBar" Classes="bar" DockPanel.Dock="Bottom" Height="{DynamicResource StatusBarHeight}"
+        <Border Name="StatusBar" Classes="bar" DockPanel.Dock="Bottom" MinHeight="{DynamicResource StatusBarHeight}"
                 Margin="{DynamicResource PadTopSM}" IsVisible="{Binding ShowStatusBar}">
           <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="{DynamicResource PadHorizontalSM}">
             <TextBlock Grid.Column="0" Name="StatusLabel" Classes="caption secondary" VerticalAlignment="Center"
@@ -378,6 +378,23 @@
                               AutomationProperties.Name="{x:Static p:Strings.Appearance_Theme}">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:ThemeOption">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <!-- Text size: the type ramp of the window. Rows and controls grow only as far as the text needs. The window follows the choice at once. -->
+                  <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopXS}">
+                    <TextBlock Name="TextSizeLabel" Classes="label" Text="{x:Static p:Strings.Appearance_TextSize}"
+                               ToolTip.Tip="{x:Static p:Strings.Appearance_TextSizeTooltip}" />
+                    <ComboBox Name="TextSizeBox" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding TextSizeOptions}"
+                              SelectedItem="{Binding SelectedTextSize, Mode=TwoWay}"
+                              ToolTip.Tip="{x:Static p:Strings.Appearance_TextSizeTooltip}"
+                              AutomationProperties.LabeledBy="{Binding #TextSizeLabel}"
+                              AutomationProperties.Name="{x:Static p:Strings.Appearance_TextSize}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TextSizeOption">
                           <TextBlock Text="{Binding Label}" />
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
@@ -636,6 +653,16 @@
                                    IsVisible="{Binding UpdateLinkColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </StackPanel>
                     </Button>
+                    <!-- The estimated last use: hidden by default. The name says that it is an estimate; the tooltip is the sort state. -->
+                    <Button v:ColumnGrid.Key="LastUsed" Name="LastUsedHeader" Classes="subtle header" Command="{Binding LastUsedColumn.SortCommand}"
+                            ToolTip.Tip="{Binding LastUsedColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding LastUsedColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding LastUsedColumn.Label}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding LastUsedColumn.DirectionMark}"
+                                   IsVisible="{Binding LastUsedColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
                     <!-- The names of the other columns are text: the list has no order by them. -->
                     <TextBlock v:ColumnGrid.Key="Kind" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Uninstaller}" />
                     <TextBlock v:ColumnGrid.Key="Architecture" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Architecture}" />
@@ -775,6 +802,9 @@
                                  AutomationProperties.Name="{Binding SupportLinkTip}" />
                       <TextBlock v:ColumnGrid.Key="UpdateLink" Classes="cell secondary" Text="{Binding UpdateLink}" MaxLines="1" ToolTip.Tip="{Binding UpdateLinkTip}"
                                  AutomationProperties.Name="{Binding UpdateLinkTip}" />
+                      <!-- An estimate: the cell is empty when no source has a date. The tooltip names the source and says that it can be wrong. -->
+                      <TextBlock v:ColumnGrid.Key="LastUsed" Classes="cell secondary" Text="{Binding LastUsed}" ToolTip.Tip="{Binding LastUsedTip}"
+                                 AutomationProperties.Name="{Binding LastUsedTip}" />
                       <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="cell secondary" Text="{Binding SystemComponent}" />
                       <TextBlock v:ColumnGrid.Key="Integrity" Classes="cell secondary" Text="{Binding Integrity}" />
                       <TextBlock v:ColumnGrid.Key="Protected" Classes="cell secondary" Text="{Binding Protected}" />

@@ -89,6 +89,37 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <summary>The display text of the update link as the tooltip and the accessible name of its cell. Null when there is none.</summary>
         public string? UpdateLinkTip => UpdateLink.Length == 0 ? null : UpdateLink;
 
+        /// <summary>
+        ///     The estimated date of the last use in the time zone of the user. Empty (not a dash) when no source has a date, so the cell of
+        ///     the list is empty and a guess is never shown as a fact.
+        /// </summary>
+        public string LastUsed => Info.LastUsedEstimate.HasValue
+            ? Info.LastUsedEstimate.Value.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)
+            : string.Empty;
+
+        /// <summary>
+        ///     The tooltip and the accessible name of the cell: the date, the source that gave it, and the warning that it is an estimate. With
+        ///     no date it says that no source has one.
+        /// </summary>
+        public string LastUsedTip => Info.LastUsedSource == LastUsedSourceKind.NotChecked
+            ? Strings.LastUsed_NotChecked
+            : Info.LastUsedEstimate.HasValue && Info.LastUsedSource != LastUsedSourceKind.None
+                ? string.Format(CultureInfo.CurrentCulture, Strings.LastUsed_Tooltip,
+                    Info.LastUsedEstimate.Value.ToLocalTime().ToString("f", CultureInfo.CurrentCulture), LastUsedSourceText(Info.LastUsedSource))
+                : Strings.LastUsed_Unknown;
+
+        /// <summary>The name of a source in the language of the window, for the tooltip.</summary>
+        public static string LastUsedSourceText(LastUsedSourceKind source)
+        {
+            return source switch
+            {
+                LastUsedSourceKind.UserAssistPath => Strings.LastUsed_SourceUserAssistPath,
+                LastUsedSourceKind.UserAssistName => Strings.LastUsed_SourceUserAssistName,
+                LastUsedSourceKind.Prefetch => Strings.LastUsed_SourcePrefetch,
+                _ => string.Empty
+            };
+        }
+
         /// <summary>The file with the icon of the application. Empty when there is none.</summary>
         public string IconPath => Info.IconPath ?? string.Empty;
         public string RegistryPath => OrEmptyMark(Info.RegistryPath);
@@ -136,6 +167,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 ListColumn.Website => AboutUrl,
                 ListColumn.SupportLink => SupportLink,
                 ListColumn.UpdateLink => UpdateLink,
+                ListColumn.LastUsed => LastUsed,
                 ListColumn.SystemComponent => SystemComponent,
                 ListColumn.Integrity => Integrity,
                 ListColumn.Protected => Protected,
@@ -168,6 +200,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 (Strings.Details_Website, AboutUrl),
                 (Strings.Column_SupportLink, OrEmptyMark(SupportLink)),
                 (Strings.Column_UpdateLink, OrEmptyMark(UpdateLink)),
+                (Strings.Column_LastUsed, Info.LastUsedEstimate.HasValue ? LastUsed : Strings.Value_Empty),
                 (Strings.Details_SystemComponent, SystemComponent),
                 (Strings.Details_Integrity, Integrity),
                 (Strings.Details_Protected, Protected),

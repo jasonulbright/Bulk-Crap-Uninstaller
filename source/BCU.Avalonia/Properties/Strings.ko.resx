@@ -2166,4 +2166,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>크게</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>텍스트 크기</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>창에 표시되는 텍스트의 크기입니다. 행과 컨트롤은 텍스트에 필요한 만큼만 커집니다. 선택은 즉시 창에 반영됩니다.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>표준</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>더 크게</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>가장 크게</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>마지막 사용 (추정)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>추정값입니다. 날짜는 날짜가 있는 가장 좋은 원본에서 가져옵니다. 현재 사용자의 UserAssist 목록 또는 Prefetch 폴더입니다. 현재 사용자가 Windows 셸에서 시작한 프로그램만 계산합니다. 다른 사용자, 서비스 또는 명령줄에서 시작한 경우는 계산하지 않습니다. 틀리거나 없을 수 있습니다. 빈 셀은 날짜가 있는 원본이 없음을 의미합니다.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>추정 마지막 사용: {0}. 원본: {1}. 현재 사용자가 셸에서 시작한 경우만 계산하며, 다른 사용자, 서비스 또는 명령줄에서 시작한 경우는 계산하지 않습니다. 이 값은 추정값이며 틀리거나 없을 수 있습니다.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>현재 사용자의 UserAssist, 프로그램 파일 경로로 일치</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>현재 사용자의 UserAssist, 파일 이름만으로 일치</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>Prefetch 폴더, 파일 이름으로 일치</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>확인하지 않음: 시간 제한에 도달했습니다</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>날짜 없음. 이 컴퓨터의 어떤 원본도 응용 프로그램을 마지막으로 사용한 시점을 알려 주지 않습니다.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>응용 프로그램의 마지막 사용 시점을 추정하는 중</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>응용 프로그램 {0}개의 마지막 사용을 확인하지 않았습니다: 시간 제한에 도달했습니다</value>
+  </data>
 </root>

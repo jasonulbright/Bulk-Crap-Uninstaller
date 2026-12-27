@@ -2166,4 +2166,49 @@
   <data name="IconSize_Large" xml:space="preserve">
     <value>Groot</value>
   </data>
+  <data name="Appearance_TextSize" xml:space="preserve">
+    <value>Tekstgrootte</value>
+  </data>
+  <data name="Appearance_TextSizeTooltip" xml:space="preserve">
+    <value>De grootte van de tekst in het venster. Rijen en besturingselementen worden alleen zo groot als de tekst nodig heeft. Het venster volgt de keuze direct.</value>
+  </data>
+  <data name="TextSize_Standard" xml:space="preserve">
+    <value>Standaard</value>
+  </data>
+  <data name="TextSize_Larger" xml:space="preserve">
+    <value>Groter</value>
+  </data>
+  <data name="TextSize_Largest" xml:space="preserve">
+    <value>Grootst</value>
+  </data>
+  <data name="Column_LastUsed" xml:space="preserve">
+    <value>Laatst gebruikt (geschat)</value>
+  </data>
+  <data name="Column_LastUsedTooltip" xml:space="preserve">
+    <value>Een schatting. De datum komt uit de beste bron die er een heeft: de UserAssist-lijst van de huidige gebruiker of de map Prefetch. Alleen programma’s die de huidige gebruiker vanuit de Windows-shell heeft gestart, tellen mee. Starts door andere gebruikers, door services of vanaf de opdrachtregel tellen niet mee. De schatting kan onjuist zijn of ontbreken. Een lege cel betekent dat geen enkele bron een datum heeft.</value>
+  </data>
+  <data name="LastUsed_Tooltip" xml:space="preserve">
+    <value>Geschat laatste gebruik: {0}. Bron: {1}. Alleen starts vanuit de shell door de huidige gebruiker tellen mee, niet starts door andere gebruikers, door services of vanaf de opdrachtregel. Dit is een schatting en kan onjuist zijn of ontbreken.</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistPath" xml:space="preserve">
+    <value>UserAssist van de huidige gebruiker, gekoppeld via het pad van het programmabestand</value>
+  </data>
+  <data name="LastUsed_SourceUserAssistName" xml:space="preserve">
+    <value>UserAssist van de huidige gebruiker, alleen gekoppeld via de bestandsnaam</value>
+  </data>
+  <data name="LastUsed_SourcePrefetch" xml:space="preserve">
+    <value>map Prefetch, gekoppeld via de bestandsnaam</value>
+  </data>
+  <data name="LastUsed_NotChecked" xml:space="preserve">
+    <value>Niet gecontroleerd: tijdslimiet bereikt</value>
+  </data>
+  <data name="LastUsed_Unknown" xml:space="preserve">
+    <value>Geen datum. Geen enkele bron op deze computer geeft aan wanneer de toepassing voor het laatst is gebruikt.</value>
+  </data>
+  <data name="Status_EstimatingLastUse" xml:space="preserve">
+    <value>Het laatste gebruik van de toepassingen wordt geschat</value>
+  </data>
+  <data name="Status_LastUseTimeLimit" xml:space="preserve">
+    <value>Laatste gebruik niet gecontroleerd voor {0} toepassingen: tijdslimiet bereikt</value>
+  </data>
 </root>

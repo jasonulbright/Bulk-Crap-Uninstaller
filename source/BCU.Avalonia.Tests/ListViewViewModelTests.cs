@@ -676,7 +676,11 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public void Each_column_has_a_name_and_a_text_for_a_row()
         {
-            var row = new ApplicationRowViewModel(App("Alpha") with { SupportLink = "https://support.example/a", UpdateLink = "https://update.example/a" });
+            var row = new ApplicationRowViewModel(App("Alpha") with
+            {
+                SupportLink = "https://support.example/a", UpdateLink = "https://update.example/a",
+                LastUsedEstimate = new DateTime(2026, 12, 20, 9, 15, 0, DateTimeKind.Utc), LastUsedSource = LastUsedSourceKind.UserAssistPath
+            });
             var bare = new ApplicationRowViewModel(App("Beta"));
 
             foreach (ListColumn column in Enum.GetValues(typeof(ListColumn)))
@@ -685,8 +689,9 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreNotEqual(column.ToString(), ListColumnNames.Of(column) == "Name" ? null : string.Empty);
                 Assert.IsFalse(string.IsNullOrWhiteSpace(row.ColumnText(column)), column.ToString());
 
-                // An application with no link has an empty cell in the two link columns and a text in each other column
-                if (column is ListColumn.SupportLink or ListColumn.UpdateLink)
+                // An application with no link has an empty cell in the two link columns, and one with no estimate has an empty cell
+                // in the column of the last use: a missing value is never shown as a guess. Each other column has a text.
+                if (column is ListColumn.SupportLink or ListColumn.UpdateLink or ListColumn.LastUsed)
                     Assert.AreEqual(string.Empty, bare.ColumnText(column), column.ToString());
             }
             Assert.AreEqual("Alpha", row.ColumnText(ListColumn.Name));
