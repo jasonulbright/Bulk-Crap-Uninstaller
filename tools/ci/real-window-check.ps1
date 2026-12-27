@@ -393,7 +393,7 @@ function Resolve-Cover($Proc) {
     $cover = Get-CoverElement $Proc
     Write-Host 'Top-level windows:'; Write-TopLevelWindows
     $steps = 0
-    while ($cover -and $steps -lt 10) {
+    while ($cover -and $steps -lt 2) {
         $steps++
         Write-Host "Application is covered by $(Format-Element $cover); attempt $steps to move on"
         # a first-run screen: press the forward button of the covering window
