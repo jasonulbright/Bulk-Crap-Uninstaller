@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!--
-    Density level Comfortable: the signed-off mockup (owner, 2026-12-24, "i'll sign off on that"): control 36, row 44, control radius 6, 2 between rows.
+    Density level Comfortable: the signed-off mockup (owner, 2026-12-24, "i'll sign off on that"): control 36, row 44, control radius 6.
     The keys replace the keys of the same name in Metrics.axaml and DesignTokens.axaml. AppDensity adds this
     file to the resources of the application after them, so the later file wins and each DynamicResource follows.
     Type sizes and the 24 x 24 pointer target are not in this file: density never changes them.
