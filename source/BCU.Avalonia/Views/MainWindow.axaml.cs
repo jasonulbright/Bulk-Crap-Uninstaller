@@ -56,6 +56,7 @@ namespace BCU.AvaloniaUI.Views
             FlowDirection = UiLanguage.FlowDirectionOf(System.Globalization.CultureInfo.CurrentUICulture);
             DataContextChanged += (_, _) => AttachViewModel(DataContext as MainWindowViewModel);
             Closing += OnClosing;
+            PositionChanged += (_, _) => TrackNormalPosition();
             // Mica when Windows gives it, and the class "mica" on the window while it shows. See Themes/Fluent2.
             Fluent2Backdrop.Apply(this);
             // The first focus is on the list, or on the search box while the list is empty. It is never on a button
@@ -145,6 +146,20 @@ namespace BCU.AvaloniaUI.Views
             AddListKey(new KeyGesture(Key.A, KeyModifiers.Control), x => x.SelectAllCommand, true);
             AddListKey(new KeyGesture(Key.A, KeyModifiers.Control | KeyModifiers.Shift), x => x.SelectNoneCommand, true);
             AddListKey(new KeyGesture(Key.I, KeyModifiers.Control), x => x.InvertSelectionCommand, true);
+
+            // Ctrl+F goes to the search box from each place of the window, also while the filter pane is hidden
+            KeyBindings.Add(new KeyBinding
+            {
+                Gesture = new KeyGesture(Key.F, KeyModifiers.Control),
+                Command = new RelayCommand(FocusSearch, () => _viewModel != null && _viewModel.IsMainEnabled)
+            });
+        }
+
+        /// <summary>Gives the focus to the search box and selects its text, so that the next key replaces it.</summary>
+        internal void FocusSearch()
+        {
+            SearchBox.Focus(NavigationMethod.Tab);
+            SearchBox.SelectAll();
         }
 
         private void AddListKey(KeyGesture gesture, Func<MainWindowViewModel, System.Windows.Input.ICommand> command, bool notInTextBox)
@@ -498,27 +513,65 @@ namespace BCU.AvaloniaUI.Views
                 _normalSize = ClientSize;
         }
 
+        /// <summary>The place of the window while it was not maximized or minimized, in device pixels.</summary>
+        private PixelPoint? _normalPosition;
+
+        private void TrackNormalPosition()
+        {
+            // A minimized window reports a place far off the screens (-32000), which is no place to keep
+            if (WindowState == WindowState.Normal && IsVisible && Position.X > -30000 && Position.Y > -30000)
+                _normalPosition = Position;
+        }
+
         private void SaveWindowState()
         {
             if (_viewModel == null) return;
 
             TrackNormalSize();
+            TrackNormalPosition();
             var size = _normalSize.Width > 0 ? _normalSize : new Size(Width, Height);
             // A minimized window opens in its normal state the next time
-            _viewModel.SetWindowState(size.Width, size.Height, WindowState == WindowState.Maximized);
+            _viewModel.SetWindowState(size.Width, size.Height, WindowState == WindowState.Maximized, _normalPosition?.X, _normalPosition?.Y);
         }
 
-        /// <summary>Gives the window the saved size. A size below the smallest size of the window is raised to it.</summary>
+        /// <summary>The screens as the placement check needs them. Null when the window has no screen list (a headless run).</summary>
+        private IReadOnlyList<ScreenArea>? CurrentScreens()
+        {
+            var all = Screens?.All;
+            if (all == null || all.Count == 0) return null;
+            return all.Select(x => new ScreenArea(x.WorkingArea, x.Scaling)).ToList();
+        }
+
+        /// <summary>
+        ///     Gives the window the saved size and place. A size below the smallest size of the window is raised to
+        ///     it. A place that is on no screen, or a size that is larger than the working area, gives the default
+        ///     size, centred (see WindowPlacement).
+        /// </summary>
         private void ApplyWindowState()
         {
             if (_viewModel == null) return;
 
-            if (_viewModel.WindowWidth is { } width && _viewModel.WindowHeight is { } height)
+            var minimum = new Size(MinWidth, MinHeight);
+            var design = new Size(
+                Application.Current?.TryFindResource("WindowWidth", ActualThemeVariant, out var w) == true && w is double dw ? dw : 1440,
+                Application.Current?.TryFindResource("WindowHeight", ActualThemeVariant, out var h) == true && h is double dh ? dh : 900);
+            var placement = WindowPlacement.Resolve(_viewModel.WindowSettings, CurrentScreens(), minimum, design);
+            if (placement.Size is { } size)
             {
-                Width = System.Math.Max(width, MinWidth);
-                Height = System.Math.Max(height, MinHeight);
+                Width = size.Width;
+                Height = size.Height;
             }
-            if (_viewModel.IsWindowMaximized) WindowState = WindowState.Maximized;
+            if (placement.Position is { } position)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                Position = position;
+                _normalPosition = position;
+            }
+            else
+            {
+                WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
+            if (placement.IsMaximized) WindowState = WindowState.Maximized;
             TrackNormalSize();
         }
 
@@ -860,7 +913,6 @@ namespace BCU.AvaloniaUI.Views
                 TrackNormalSize();
             }
         }
-
         /// <summary>Puts the density level on the application. The views take the sizes with DynamicResource, so no restart is needed.</summary>
         private void ApplyDensity()
         {

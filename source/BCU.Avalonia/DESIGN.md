@@ -148,11 +148,12 @@ Keys of the window. The first six are `Window.KeyBindings`: F1 and Alt+Enter in 
 | Ctrl+A | Select all. Not while a text box has the focus: there the key keeps its own function and selects the text. |
 | Ctrl+Shift+A | Select none. Not while a text box has the focus. |
 | Ctrl+I | Invert selection. Not while a text box has the focus. |
+| Ctrl+F | Focus the search box in the title bar and select its text. Not while a dialog or the uninstall flow is open. |
 | F6, Shift+F6 | Next region, region before |
 | Enter on a row | The action of a double click |
 | Escape | Cancel a list dialog |
 
-The help page (F1) lists these keys. A key of the first six rows does nothing while the uninstall flow, a command dialog or a list dialog is open.
+The help page (F1) lists these keys, except Ctrl+F. A key of the first six rows does nothing while the uninstall flow, a command dialog or a list dialog is open.
 
 Hidden command bar: a hidden region is not in the accessible tree, so each command of the command bar has a second path. The row menu (`RowMenu`) has each command of the command bar and of its "More commands" menu. The menu of the view bar has a "More commands" submenu (`ViewMoreCommandsMenuItem`) with the commands that need no selected row: Reload, Export, Uninstall, Uninstall quietly, Uninstall by window, by folder and by file, Help and About. A command that is new in the command bar goes into the row menu too; a test checks this.
 

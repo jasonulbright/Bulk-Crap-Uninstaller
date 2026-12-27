@@ -78,6 +78,8 @@ namespace BCU.AvaloniaUI.ViewModels
         private double? _windowWidth;
         private double? _windowHeight;
         private bool _isWindowMaximized;
+        private double? _windowLeft;
+        private double? _windowTop;
 
         /// <param name="uninstallService">Null for a window that only shows the list. The uninstall commands are then disabled.</param>
         /// <param name="settingsStore">Null for a window that keeps no settings.</param>
@@ -159,6 +161,8 @@ namespace BCU.AvaloniaUI.ViewModels
             _windowWidth = settings.WindowWidth;
             _windowHeight = settings.WindowHeight;
             _isWindowMaximized = settings.IsMaximized;
+            _windowLeft = settings.WindowLeft;
+            _windowTop = settings.WindowTop;
             InitListView(settings, listFilters, filePicker);
             _startupSystem = startupSystem;
             _openStartupManagerCommand = new RelayCommand(OpenStartupManager, () => CanOpenDialog && _startupSystem != null);
@@ -543,12 +547,27 @@ namespace BCU.AvaloniaUI.ViewModels
         public double? WindowHeight => _windowHeight;
         public bool IsWindowMaximized => _isWindowMaximized;
 
+        /// <summary>The saved place of the window when it is not maximized, in device pixels. Null when none is saved.</summary>
+        public double? WindowLeft => _windowLeft;
+
+        public double? WindowTop => _windowTop;
+
+        /// <summary>The settings as they were loaded, for the window to decide how it opens.</summary>
+        public AppSettings WindowSettings => new()
+        {
+            WindowWidth = _windowWidth,
+            WindowHeight = _windowHeight,
+            WindowLeft = _windowLeft,
+            WindowTop = _windowTop,
+            IsMaximized = _isWindowMaximized
+        };
+
         /// <summary>
         ///     Keeps the size of the window. The window calls it when it closes.
         /// </summary>
         /// <param name="width">The width when the window is not maximized.</param>
         /// <param name="height">The height when the window is not maximized.</param>
-        public void SetWindowState(double width, double height, bool isMaximized)
+        public void SetWindowState(double width, double height, bool isMaximized, double? left = null, double? top = null)
         {
             var size = new AppSettings { WindowWidth = width, WindowHeight = height }.Sanitized();
             // A size that is out of range keeps the size that was saved before
@@ -556,6 +575,13 @@ namespace BCU.AvaloniaUI.ViewModels
             {
                 _windowWidth = size.WindowWidth;
                 _windowHeight = size.WindowHeight;
+            }
+            // A place that is not a pair of numbers keeps the place that was saved before
+            var place = new AppSettings { WindowLeft = left, WindowTop = top }.Sanitized();
+            if (place.WindowLeft.HasValue)
+            {
+                _windowLeft = place.WindowLeft;
+                _windowTop = place.WindowTop;
             }
             _isWindowMaximized = isMaximized;
             SaveSettings();
@@ -583,6 +609,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 WindowWidth = _windowWidth,
                 WindowHeight = _windowHeight,
                 IsMaximized = _isWindowMaximized,
+                WindowLeft = _windowLeft,
+                WindowTop = _windowTop,
                 Only = _only,
                 Columns = ListColumns.ToSettings(_columns),
                 DoubleClick = _selectedDoubleClick.Value,

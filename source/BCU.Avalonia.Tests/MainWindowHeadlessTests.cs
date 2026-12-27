@@ -375,7 +375,7 @@ namespace BCU.AvaloniaUI.Tests
                 var leftovers = window.FindControl<ItemsControl>("LeftoverList")!;
                 Assert.IsTrue(leftovers.IsEffectivelyVisible);
                 AssertEnclosedRows(leftovers, viewModel.Flow.LeftoverItems.Count);
-                var leftoverTexts = leftovers.GetVisualDescendants().OfType<TextBlock>().Select(x => x.Text).ToList();
+                var leftoverTexts = leftovers.GetVisualDescendants().OfType<TextBlock>().Select(x => x.Text?.Replace(PathText.BreakOpportunity.ToString(), "")).ToList();
                 Assert.IsTrue(leftoverTexts.Contains(Strings.Confidence_VeryGood));
                 Assert.IsTrue(leftoverTexts.Contains(Strings.Confidence_Questionable));
                 Assert.IsTrue(leftoverTexts.Contains(@"C:\Program Files\HashTools"));

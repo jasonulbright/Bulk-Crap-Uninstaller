@@ -1241,7 +1241,8 @@
                                                 IsEnabled="{Binding CanSelect}"
                                                 AutomationProperties.Name="{Binding AccessibleName}" />
                                       <StackPanel Grid.Column="1" Spacing="{DynamicResource SpaceXS}" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
+                                        <TextBlock Name="LeftoverPathText" Text="{Binding PathDisplay}" TextWrapping="Wrap"
+                                                   ToolTip.Tip="{Binding Path}" AutomationProperties.Name="{Binding Path}" />
                                         <TextBlock Classes="secondary caption" TextWrapping="Wrap">
                                           <Run Text="{Binding Kind}" /><Run Text=" - " /><Run Text="{Binding Application}" />
                                         </TextBlock>
@@ -1274,7 +1275,8 @@
                       <Border Classes="row static" AutomationProperties.Name="{Binding AccessibleName}">
                         <StackPanel Spacing="{DynamicResource SpaceXS}">
                           <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="{Binding Path}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <TextBlock Name="LeftoverResultPathText" Text="{Binding PathDisplay}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       ToolTip.Tip="{Binding Path}" AutomationProperties.Name="{Binding Path}" />
                             <Border Grid.Column="1" Classes="badge" Margin="{DynamicResource PadLeftSM}"
                                     Classes.success="{Binding IsDeleted}"
                                     Classes.critical="{Binding IsFailed}">
