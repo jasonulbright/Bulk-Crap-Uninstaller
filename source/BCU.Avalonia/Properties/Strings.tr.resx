@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Öğe durumunu korudu.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Bilinmiyor</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Görevin durumu okunamıyor.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Silindikten sonra girdi hâlâ duruyor.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Erişim engellendi. Bu öğeyi değiştirmek için programı yönetici olarak çalıştırın.</value>
   </data>

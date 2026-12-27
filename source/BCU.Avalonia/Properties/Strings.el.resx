@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Η καταχώρηση διατήρησε την κατάστασή της.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Άγνωστο</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Δεν είναι δυνατή η ανάγνωση της κατάστασης της εργασίας.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Η καταχώρηση υπάρχει ακόμα μετά τη διαγραφή.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Δεν επιτρέπεται η πρόσβαση. Εκτελέστε το πρόγραμμα ως διαχειριστής για να αλλάξετε αυτήν την καταχώρηση.</value>
   </data>

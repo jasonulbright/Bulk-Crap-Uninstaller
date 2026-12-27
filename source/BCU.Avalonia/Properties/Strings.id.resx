@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Entri tetap pada statusnya.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Tidak diketahui</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Status tugas tidak dapat dibaca.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Entri masih ada setelah dihapus.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Akses ditolak. Jalankan program sebagai administrator untuk mengubah entri ini.</value>
   </data>

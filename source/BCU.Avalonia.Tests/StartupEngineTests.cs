@@ -38,6 +38,7 @@ namespace BCU.AvaloniaUI.Tests
             public Exception? ThrowOnChange { get; set; }
             public Exception? ThrowOnDelete { get; set; }
             public bool IgnoreChange { get; set; }
+            public bool SurvivesDelete { get; set; }
             public bool WasDeleted { get; private set; }
             public int Writes { get; private set; }
 
@@ -58,7 +59,7 @@ namespace BCU.AvaloniaUI.Tests
                 WasDeleted = true;
             }
 
-            public override bool StillExists() => !WasDeleted;
+            public override bool StillExists() => SurvivesDelete || !WasDeleted;
 
             public override void CreateBackup(string backupPath) => throw new InvalidOperationException("a test never writes a backup");
         }
@@ -70,12 +71,15 @@ namespace BCU.AvaloniaUI.Tests
             public List<ProcessStartInfo> Started { get; } = new();
             public Func<string, bool> DirectoryExists { get; set; } = _ => true;
             public Exception? ShowFailure { get; set; }
+            public HashSet<StartupEntryBase> Unreadable { get; } = new();
 
             public EngineStartupSystem System() => new(new StartupSeams
             {
                 ReadEntries = () => Entries.ToList(),
                 // A service entry would ask WMI: no test reads the state of an entry from the computer
-                ReadDisabled = entry => entry is TestEntry test ? test.Disabled : false,
+                ReadDisabled = entry => Unreadable.Contains(entry)
+                    ? throw new InvalidOperationException("the state cannot be read")
+                    : entry is TestEntry test ? test.Disabled : false,
                 ShowEntryLocation = entry =>
                 {
                     if (ShowFailure != null) throw ShowFailure;
@@ -269,6 +273,93 @@ namespace BCU.AvaloniaUI.Tests
                 StartProcess = _ => throw new System.ComponentModel.Win32Exception("no explorer")
             });
             StringAssert.Contains(system.OpenFolder(system.Load()[0].Id), "no explorer");
+        }
+
+        public static IEnumerable<object[]> UnexpectedFailures => new[]
+        {
+            new object[] { new NullReferenceException("null in the entry") },
+            new object[] { new KeyNotFoundException("the key is not there") },
+            new object[] { new FormatException("the value has a bad format") },
+            new object[] { new OverflowException("the value is too large") }
+        };
+
+        [TestMethod]
+        [DynamicData(nameof(UnexpectedFailures))]
+        public void Any_exception_of_a_change_is_returned_as_text_and_does_not_leave_the_adapter(Exception failure)
+        {
+            var rig = new Rig();
+            var entry = new TestEntry("A", "a.exe", null!) { ThrowOnChange = failure };
+            rig.Entries.Add(entry);
+            var system = rig.System();
+            var id = system.Load()[0].Id;
+
+            Assert.AreEqual(failure.Message, system.SetEnabled(id, false));
+        }
+
+        [TestMethod]
+        [DynamicData(nameof(UnexpectedFailures))]
+        public void Any_exception_of_a_delete_an_open_location_and_an_open_folder_is_returned_as_text(Exception failure)
+        {
+            var rig = new Rig { ShowFailure = failure };
+            var entry = new TestEntry("A", "a.exe", @"C:\Program Files\A\a.exe") { ThrowOnDelete = failure };
+            rig.Entries.Add(entry);
+            var system = rig.System();
+            var id = system.Load()[0].Id;
+
+            Assert.AreEqual(failure.Message, system.Delete(id));
+            Assert.AreEqual(failure.Message, system.OpenLocation(id));
+
+            var opened = new EngineStartupSystem(new StartupSeams
+            {
+                ReadEntries = () => new StartupEntryBase[] { entry },
+                ReadDisabled = _ => false,
+                DirectoryExists = _ => true,
+                WindowsFolder = @"C:\Windows",
+                StartProcess = _ => throw failure
+            });
+            var openedId = opened.Load()[0].Id;
+            Assert.AreEqual(failure.Message, opened.OpenFolder(openedId));
+        }
+
+        [TestMethod]
+        public void An_exception_that_no_code_can_handle_goes_on()
+        {
+            var rig = new Rig();
+            rig.Entries.Add(new TestEntry("A", "a.exe", null!) { ThrowOnChange = new OutOfMemoryException() });
+            var system = rig.System();
+            var id = system.Load()[0].Id;
+
+            Assert.ThrowsExactly<OutOfMemoryException>(() => system.SetEnabled(id, false));
+        }
+
+        [TestMethod]
+        public void A_delete_that_leaves_the_entry_in_its_place_is_a_failure()
+        {
+            var rig = new Rig();
+            var entry = new TestEntry("A", "a.exe", null!) { SurvivesDelete = true };
+            rig.Entries.Add(entry);
+            var system = rig.System();
+
+            var problem = system.Delete(system.Load()[0].Id);
+
+            Assert.AreEqual(Strings.Startup_NotDeleted, problem);
+            Assert.IsTrue(entry.WasDeleted, "the engine delete ran");
+        }
+
+        [TestMethod]
+        public void A_state_that_cannot_be_read_is_unknown_and_not_enabled()
+        {
+            var rig = new Rig();
+            var unreadable = new TestEntry("Task A", "a.exe", null!);
+            var readable = new TestEntry("Task B", "b.exe", null!);
+            rig.Entries.Add(unreadable);
+            rig.Entries.Add(readable);
+            rig.Unreadable.Add(unreadable);
+
+            var items = rig.System().Load();
+
+            Assert.IsTrue(items[0].StateUnknown);
+            Assert.IsFalse(items[1].StateUnknown);
         }
     }
 }

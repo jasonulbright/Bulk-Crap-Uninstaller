@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>此項目維持原有狀態。</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>無法讀取工作的狀態。</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>刪除後該項目仍然存在。</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>存取被拒。請以系統管理員身分執行程式以變更此項目。</value>
   </data>

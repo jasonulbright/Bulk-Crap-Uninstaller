@@ -25,8 +25,9 @@ namespace BCU.AvaloniaUI.Services
     /// <param name="CanDelete">False when the manager does not delete the entry.</param>
     /// <param name="CanOpenLocation">True when the manager can show the place where the entry is stored.</param>
     /// <param name="CanOpenFolder">True when the entry has a program whose folder the manager can show.</param>
+    /// <param name="StateUnknown">True when the state of the entry could not be read. <see cref="StartupItem.IsDisabled" /> has no meaning then.</param>
     public sealed record StartupItem(string Id, string Name, StartupKind Kind, string Command, string Location, bool IsDisabled,
-        bool CanChange, bool CanDelete, bool CanOpenLocation, bool CanOpenFolder);
+        bool CanChange, bool CanDelete, bool CanOpenLocation, bool CanOpenFolder, bool StateUnknown = false);
 
     /// <summary>
     ///     The startup entries of the computer. The user interface reaches the registry, the task scheduler, the
@@ -38,11 +39,14 @@ namespace BCU.AvaloniaUI.Services
         /// <summary>Reads every startup entry. It can take some time, so it is not called on the thread of the window.</summary>
         IReadOnlyList<StartupItem> Load();
 
-        /// <summary>Enables or disables the entry and reads the state again.</summary>
+        /// <summary>
+        ///     Enables or disables the entry and checks the state. A scheduled task is read from the task scheduler again.
+        ///     For the other kinds the state is the one that the entry holds after the change.
+        /// </summary>
         /// <returns>Null when the entry has the state that was asked for. The reason when it has not.</returns>
         string? SetEnabled(string id, bool enabled);
 
-        /// <summary>Removes the entry from the computer.</summary>
+        /// <summary>Removes the entry from the computer and checks that it is gone.</summary>
         /// <returns>Null when the entry is gone. The reason when it is not.</returns>
         string? Delete(string id);
 

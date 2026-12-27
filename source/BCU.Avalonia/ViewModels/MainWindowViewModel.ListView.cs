@@ -511,7 +511,9 @@ namespace BCU.AvaloniaUI.ViewModels
 
             var manager = new StartupManagerViewModel(_startupSystem!, () => ActiveDialog = null);
             ActiveDialog = manager;
-            _ = manager.LoadAsync();
+            // The task of the read never faults: a failure shows in the status line of the dialog
+            var load = manager.LoadAsync();
+            load.ContinueWith(task => manager.ReportFault(task.Exception), System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);
         }
 
         // ----- Check boxes and double click

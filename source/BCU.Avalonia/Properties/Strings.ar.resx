@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>احتفظ الإدخال بحالته.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>غير معروف</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>تعذرت قراءة حالة المهمة.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>الإدخال ما زال موجودا بعد الحذف.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>تم رفض الوصول. شغّل البرنامج كمسؤول لتغيير هذا الإدخال.</value>
   </data>

@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Het item heeft zijn status behouden.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Onbekend</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>De status van de taak kan niet worden gelezen.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Het item bestaat na het verwijderen nog.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Toegang geweigerd. Voer het programma uit als administrator om dit item te wijzigen.</value>
   </data>

@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Vnos je obdržal svoje stanje.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Neznano</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Stanja opravila ni mogoče prebrati.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Vnos po brisanju še vedno obstaja.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Dostop zavrnjen. Za spremembo tega vnosa zaženite program kot skrbnik.</value>
   </data>

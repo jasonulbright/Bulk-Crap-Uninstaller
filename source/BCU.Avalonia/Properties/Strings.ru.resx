@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Запись сохранила своё состояние.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Не удалось прочитать состояние задачи.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Запись осталась после удаления.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Отказано в доступе. Запустите программу от имени администратора, чтобы изменить эту запись.</value>
   </data>

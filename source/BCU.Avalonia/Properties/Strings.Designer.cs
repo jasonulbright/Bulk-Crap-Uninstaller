@@ -6001,6 +6001,33 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unknown
+        /// </summary>
+        public static string Startup_StateUnknown {
+            get {
+                return ResourceManager.GetString("Startup_StateUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The state of the task cannot be read.
+        /// </summary>
+        public static string Startup_StateNotReadable {
+            get {
+                return ResourceManager.GetString("Startup_StateNotReadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The entry is still there after the delete.
+        /// </summary>
+        public static string Startup_NotDeleted {
+            get {
+                return ResourceManager.GetString("Startup_NotDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Access is denied. Run the program as an administrator to change this entry.
         /// </summary>
         public static string Startup_AccessDenied {

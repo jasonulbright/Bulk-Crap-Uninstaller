@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>该条目保持原有状态。</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>无法读取任务的状态。</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>删除后该条目仍然存在。</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>访问被拒绝。请以管理员身份运行程序以更改此条目。</value>
   </data>

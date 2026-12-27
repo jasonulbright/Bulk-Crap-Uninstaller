@@ -60,6 +60,19 @@ namespace UninstallTools.Startup.Task
             return string.IsNullOrEmpty(path) ? null : new Junk.TaskSchedulerSource().ReadTaskXml(path);
         }
 
+        /// <summary>
+        ///     Reads the state of the task. Returns null when the state cannot be read. <see cref="Disabled" /> gives
+        ///     false in that case, so a caller that must tell the two cases apart uses this method.
+        /// </summary>
+        public bool? TryReadDisabled()
+        {
+            try { return !SourceTask.Enabled; }
+            catch (FileNotFoundException) { }
+            catch (InvalidCastException) { }
+            catch (System.Runtime.InteropServices.COMException) { }
+            return null;
+        }
+
         public override bool Disabled
         {
             get

@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Mục vẫn giữ trạng thái của nó.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Không rõ</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Không đọc được trạng thái của tác vụ.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Mục vẫn còn sau khi xóa.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Bị từ chối truy cập. Hãy chạy chương trình với quyền quản trị viên để thay đổi mục này.</value>
   </data>

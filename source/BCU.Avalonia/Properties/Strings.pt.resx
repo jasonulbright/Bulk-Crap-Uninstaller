@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>A entrada manteve o seu estado.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Desconhecido</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Não foi possível ler o estado da tarefa.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>A entrada ainda existe após a eliminação.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Acesso negado. Execute o programa como administrador para alterar esta entrada.</value>
   </data>

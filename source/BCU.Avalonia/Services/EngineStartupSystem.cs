@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -27,8 +26,22 @@ namespace BCU.AvaloniaUI.Services
         /// <summary>Shows the registry key, the task scheduler or the startup folder of an entry.</summary>
         public Action<StartupEntryBase> ShowEntryLocation { get; init; } = entry => StartupManager.OpenStartupEntryLocations(new[] { entry });
 
-        /// <summary>Reads the state of an entry. For a service this asks WMI, so a test replaces it.</summary>
-        public Func<StartupEntryBase, bool> ReadDisabled { get; init; } = entry => entry.Disabled;
+        /// <summary>
+        ///     Reads the state of an entry. For a service this asks WMI, so a test replaces it. It throws when the
+        ///     state cannot be read: the engine gives "enabled" for a task whose state is not readable, and this
+        ///     read does not.
+        /// </summary>
+        public Func<StartupEntryBase, bool> ReadDisabled { get; init; } = ReadState;
+
+        /// <summary>True when the entry is still in its place after a delete.</summary>
+        public Func<StartupEntryBase, bool> StillExists { get; init; } = entry => entry.StillExists();
+
+        private static bool ReadState(StartupEntryBase entry)
+        {
+            if (entry is TaskEntry task)
+                return task.TryReadDisabled() ?? throw new InvalidOperationException(Strings.Startup_StateNotReadable);
+            return entry.Disabled;
+        }
 
         public Func<string, bool> DirectoryExists { get; init; } = Directory.Exists;
 
@@ -94,22 +107,23 @@ namespace BCU.AvaloniaUI.Services
             var name = FirstText(entry.ProgramName, entry.EntryLongName, entry.Command);
             var location = FirstText(entry.FullLongName, entry.ParentLongName, entry.ParentShortName);
 
-            bool disabled;
+            // A state that cannot be read is not shown as enabled: the item says that the state is unknown
+            var disabled = false;
+            var unknown = false;
             try
             {
                 disabled = _seams.ReadDisabled(entry);
             }
-            catch (Exception ex) when (IsExpected(ex))
+            catch (Exception ex) when (!IsFatal(ex))
             {
-                // A state that cannot be read is shown as enabled, as the Windows Forms window does for a task
-                disabled = false;
+                unknown = true;
             }
 
             return new StartupItem(id, name, kind, entry.Command ?? string.Empty, location, disabled,
                 CanChange: !service, CanDelete: !service,
                 // A service has no place that the engine shows: its long name is a name and not a path
                 CanOpenLocation: !service,
-                CanOpenFolder: !string.IsNullOrWhiteSpace(entry.CommandFilePath));
+                CanOpenFolder: !string.IsNullOrWhiteSpace(entry.CommandFilePath), StateUnknown: unknown);
         }
 
         private static string FirstText(params string?[] values)
@@ -131,10 +145,11 @@ namespace BCU.AvaloniaUI.Services
             try
             {
                 entry.Disabled = !enabled;
-                // Some entries keep a failure to themselves, so the state is read back
+                // A task keeps some failures to itself, so its state is read from the task scheduler again.
+                // For the other kinds the state is the one that the entry holds after the change.
                 return _seams.ReadDisabled(entry) == !enabled ? null : Strings.Startup_NotChanged;
             }
-            catch (Exception ex) when (IsExpected(ex))
+            catch (Exception ex) when (!IsFatal(ex))
             {
                 return Describe(ex);
             }
@@ -149,9 +164,10 @@ namespace BCU.AvaloniaUI.Services
             try
             {
                 entry.Delete();
-                return null;
+                // The entry must be gone: a delete that returns and leaves the entry is a failure
+                return _seams.StillExists(entry) ? Strings.Startup_NotDeleted : null;
             }
-            catch (Exception ex) when (IsExpected(ex))
+            catch (Exception ex) when (!IsFatal(ex))
             {
                 return Describe(ex);
             }
@@ -168,7 +184,7 @@ namespace BCU.AvaloniaUI.Services
                 _seams.ShowEntryLocation(entry);
                 return null;
             }
-            catch (Exception ex) when (IsExpected(ex))
+            catch (Exception ex) when (!IsFatal(ex))
             {
                 return Describe(ex);
             }
@@ -185,7 +201,7 @@ namespace BCU.AvaloniaUI.Services
             {
                 folder = string.IsNullOrWhiteSpace(entry.CommandFilePath) ? null : Path.GetDirectoryName(entry.CommandFilePath);
             }
-            catch (ArgumentException)
+            catch (Exception ex) when (!IsFatal(ex))
             {
                 folder = null;
             }
@@ -198,17 +214,21 @@ namespace BCU.AvaloniaUI.Services
                 _seams.StartProcess(SafeLauncher.ExplorerStartInfo(checkedFolder, _seams.WindowsFolder));
                 return null;
             }
-            catch (Exception ex) when (IsExpected(ex))
+            catch (Exception ex) when (!IsFatal(ex))
             {
                 return Describe(ex);
             }
         }
 
-        private static bool IsExpected(Exception ex)
+        /// <summary>
+        ///     The engine code of the entries throws many kinds of exception (a missing key, a bad value, a null
+        ///     reference in a task). The Windows Forms window catches Exception around each call, and so does this
+        ///     adapter. An exception that no code can handle goes on.
+        /// </summary>
+        private static bool IsFatal(Exception ex)
         {
-            return ex is IOException or Win32Exception or InvalidOperationException or UnauthorizedAccessException
-                or System.Security.SecurityException or System.Runtime.InteropServices.COMException or NotSupportedException
-                or ArgumentException;
+            return ex is OutOfMemoryException or StackOverflowException or System.Threading.ThreadAbortException
+                or AccessViolationException or AppDomainUnloadedException;
         }
 
         private static string Describe(Exception ex)

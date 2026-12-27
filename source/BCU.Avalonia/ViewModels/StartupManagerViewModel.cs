@@ -32,6 +32,15 @@ namespace BCU.AvaloniaUI.ViewModels
         public string Command => _item.Command;
         public string Location => _item.Location;
         public bool IsDisabled => _item.IsDisabled;
+
+        /// <summary>True when the state could not be read. The row says "Unknown" and not "Enabled".</summary>
+        public bool IsUnknown => _item.StateUnknown;
+
+        /// <summary>True when the badge uses the caution look: a disabled entry or an entry with an unknown state.</summary>
+        public bool NeedsAttention => _item.IsDisabled || _item.StateUnknown;
+
+        /// <summary>True when the badge uses the success look: the state is known and enabled.</summary>
+        public bool IsHealthy => !NeedsAttention;
         public bool CanChange => _item.CanChange;
         public bool CanDelete => _item.CanDelete;
         public bool CanOpenLocation => _item.CanOpenLocation;
@@ -40,7 +49,7 @@ namespace BCU.AvaloniaUI.ViewModels
         public string TypeText => TypeName(_item.Kind);
 
         /// <summary>The state as a word. The look of the row never carries the state alone.</summary>
-        public string StateText => _item.IsDisabled ? Strings.Startup_StateDisabled : Strings.Startup_StateEnabled;
+        public string StateText => _item.StateUnknown ? Strings.Startup_StateUnknown : _item.IsDisabled ? Strings.Startup_StateDisabled : Strings.Startup_StateEnabled;
 
         public string AccessibleName => string.Format(CultureInfo.CurrentCulture, Strings.Startup_RowName, Name, TypeText, StateText, Command);
 
@@ -57,9 +66,12 @@ namespace BCU.AvaloniaUI.ViewModels
 
         internal void SetDisabled(bool disabled)
         {
-            if (_item.IsDisabled == disabled) return;
-            _item = _item with { IsDisabled = disabled };
+            if (_item.IsDisabled == disabled && !_item.StateUnknown) return;
+            _item = _item with { IsDisabled = disabled, StateUnknown = false };
             OnPropertyChanged(nameof(IsDisabled));
+            OnPropertyChanged(nameof(IsUnknown));
+            OnPropertyChanged(nameof(NeedsAttention));
+            OnPropertyChanged(nameof(IsHealthy));
             OnPropertyChanged(nameof(StateText));
             OnPropertyChanged(nameof(AccessibleName));
         }
@@ -93,6 +105,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private string _statusText = string.Empty;
         private bool _hasProblem;
         private bool _isLoading;
+        private bool _isWorking;
         private bool _loadFailed;
         private bool _isClosed;
         private int _loadVersion;
@@ -118,7 +131,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _cancelDeleteCommand = new RelayCommand(CancelDelete, () => IsConfirmingDelete);
             _openLocationCommand = new RelayCommand(OpenLocation, () => !IsBusy && _selected is { CanOpenLocation: true });
             _openFolderCommand = new RelayCommand(OpenFolder, () => !IsBusy && _selected is { CanOpenFolder: true });
-            _reloadCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsLoading && !IsConfirmingDelete);
+            _reloadCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsLoading && !_isWorking && !IsConfirmingDelete);
             _closeCommand = new RelayCommand(Close);
         }
 
@@ -126,6 +139,9 @@ namespace BCU.AvaloniaUI.ViewModels
 
         /// <summary>The read that is running or that ran last. A test awaits it.</summary>
         public Task LoadTask { get; private set; } = Task.CompletedTask;
+
+        /// <summary>The change, delete or open that is running or that ran last. A test awaits it. It never faults.</summary>
+        public Task ActionTask { get; private set; } = Task.CompletedTask;
 
         /// <summary>The rows that the search and the type allow, ordered by name.</summary>
         public IReadOnlyList<StartupRowViewModel> Rows => _rows;
@@ -171,8 +187,19 @@ namespace BCU.AvaloniaUI.ViewModels
             }
         }
 
-        /// <summary>True while the list is read or the delete waits for the answer. The actions on an entry are off then.</summary>
-        public bool IsBusy => _isLoading || IsConfirmingDelete;
+        /// <summary>True while the list is read, an action runs or the delete waits for the answer. The actions on an entry are off then.</summary>
+        public bool IsBusy => _isLoading || _isWorking || IsConfirmingDelete;
+
+        private bool IsWorking
+        {
+            get => _isWorking;
+            set
+            {
+                if (!SetProperty(ref _isWorking, value)) return;
+                OnPropertyChanged(nameof(IsBusy));
+                RaiseSelectionState();
+            }
+        }
 
         public bool IsConfirmingDelete => _pendingDelete != null;
 
@@ -237,11 +264,17 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <summary>Raised when the user ended the question without a delete, so the view can return the focus to the delete button.</summary>
         public event Action? ConfirmCancelled;
 
-        public Task LoadAsync()
+        /// <summary>Reads the list. The returned task never faults: a failure shows in the status line.</summary>
+        public Task LoadAsync() => StartLoad(false);
+
+        /// <param name="quiet">True for a read after a failed action: the message of the failure stays in the status line.</param>
+        private Task StartLoad(bool quiet)
         {
             var version = ++_loadVersion;
             IsLoading = true;
             _loadFailed = false;
+            // The live region says that the read runs, so a screen reader announces it
+            if (!quiet) Report(Strings.Startup_Loading, false);
             _reloadCommand.RaiseCanExecuteChanged();
             LoadTask = LoadCoreAsync(version);
             return LoadTask;
@@ -263,28 +296,39 @@ namespace BCU.AvaloniaUI.ViewModels
             // A newer read or a closed dialog made this answer stale
             if (version != _loadVersion || _isClosed) return;
 
-            var keep = _selected?.Name;
-            var keepKind = _selected?.Kind;
-            if (items != null)
+            try
             {
-                _all = items.Select(x => new StartupRowViewModel(x)).ToList();
-                _loadFailed = false;
+                var keep = _selected?.Item;
+                if (items != null)
+                {
+                    _all = items.Select(x => new StartupRowViewModel(x)).ToList();
+                    _loadFailed = false;
+                }
+                else
+                {
+                    _all = new List<StartupRowViewModel>();
+                    _loadFailed = true;
+                }
+
+                IsLoading = false;
+                ApplyFilter(keep);
+                _reloadCommand.RaiseCanExecuteChanged();
             }
-            else
+            catch (Exception ex)
             {
-                _all = new List<StartupRowViewModel>();
+                // The task of the read is not awaited by the window, so no error may leave it
+                failure ??= ex.Message;
                 _loadFailed = true;
+                IsLoading = false;
             }
 
-            IsLoading = false;
-            ApplyFilter(keep, keepKind);
-            _reloadCommand.RaiseCanExecuteChanged();
             if (failure != null) Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_LoadFailed, failure), true);
         }
 
-        private void ApplyFilter(string? keepName = null, StartupKind? keepKind = null)
+        /// <param name="restore">The entry that was selected before a new read. It is selected again when the entry is in the list.</param>
+        private void ApplyFilter(StartupItem? restore = null)
         {
-            var wasSelected = keepName == null ? _selected : null;
+            var wasSelected = restore == null ? _selected : null;
             var query = _all.AsEnumerable();
             if (_type.Kind is { } kind) query = query.Where(x => x.Kind == kind);
 
@@ -298,15 +342,32 @@ namespace BCU.AvaloniaUI.ViewModels
             _rows = query.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
             OnPropertyChanged(nameof(Rows));
 
-            // The selection stays on the same entry when the entry is still in the list
+            // The selection stays on the same entry when the entry is still in the list. After a new read the entry is
+            // found by name, kind, location and command, because the same program can have several entries.
             var next = wasSelected != null && _rows.Contains(wasSelected)
                 ? wasSelected
-                : keepName != null ? _rows.FirstOrDefault(x => x.Name == keepName && x.Kind == keepKind) : null;
+                : restore != null ? _rows.FirstOrDefault(x => SameEntry(x.Item, restore)) : null;
             SelectedRow = next;
             OnPropertyChanged(nameof(EmptyText));
             OnPropertyChanged(nameof(HasEmptyText));
 
-            if (!_loadFailed && !_isLoading) Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_Count, _rows.Count, _all.Count), false);
+            // A message about a failure stays until the next action or read: a key in the search box does not replace it
+            if (!_loadFailed && !_isLoading && !HasProblem)
+                Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_Count, _rows.Count, _all.Count), false);
+        }
+
+        /// <summary>Reports a fault of a task that nobody awaits, so no exception stays unobserved.</summary>
+        internal void ReportFault(Exception? fault)
+        {
+            if (fault == null || _isClosed) return;
+            Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_LoadFailed, fault.GetBaseException().Message), true);
+        }
+
+        private static bool SameEntry(StartupItem a, StartupItem b)
+        {
+            return a.Kind == b.Kind && string.Equals(a.Name, b.Name, StringComparison.Ordinal)
+                   && string.Equals(a.Location, b.Location, StringComparison.Ordinal)
+                   && string.Equals(a.Command, b.Command, StringComparison.Ordinal);
         }
 
         private static bool Contains(string? value, string text)
@@ -332,21 +393,61 @@ namespace BCU.AvaloniaUI.ViewModels
             _reloadCommand.RaiseCanExecuteChanged();
         }
 
-        private void Toggle()
+        /// <summary>
+        ///     Runs a call of the startup system off the window thread. The actions are off while it runs. The answer
+        ///     is dropped when the dialog closed in the meantime. The returned task never faults.
+        /// </summary>
+        private Task RunAction(Func<string?> work, Action<string?> done)
         {
-            if (_selected is not { CanChange: true } row) return;
+            return ActionTask = RunActionCoreAsync(work, done);
+        }
 
-            var enable = row.IsDisabled;
-            var problem = _system.SetEnabled(row.Id, enable);
-            if (problem != null)
+        private async Task RunActionCoreAsync(Func<string?> work, Action<string?> done)
+        {
+            IsWorking = true;
+            string? problem;
+            try
             {
-                Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_ChangeFailed, row.Name, problem), true);
-                return;
+                problem = await Task.Run(work).ConfigureAwait(true);
+            }
+            catch (Exception ex)
+            {
+                // The adapter reports its failures as text. An exception here is a fault of another implementation.
+                problem = ex.Message;
             }
 
-            row.SetDisabled(!enable);
-            RaiseSelectionState();
-            Report(string.Format(CultureInfo.CurrentCulture, enable ? Strings.Startup_StatusEnabled : Strings.Startup_StatusDisabled, row.Name), false);
+            IsWorking = false;
+            if (_isClosed) return;
+
+            try
+            {
+                done(problem);
+            }
+            catch (Exception ex)
+            {
+                Report(ex.Message, true);
+            }
+        }
+
+        private void Toggle()
+        {
+            if (_selected is not { CanChange: true } row || IsBusy) return;
+
+            var enable = row.IsDisabled;
+            RunAction(() => _system.SetEnabled(row.Id, enable), problem =>
+            {
+                if (problem != null)
+                {
+                    Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_ChangeFailed, row.Name, problem), true);
+                    // The entry can have a state that the dialog does not know, so the list is read again
+                    _ = StartLoad(true);
+                    return;
+                }
+
+                row.SetDisabled(!enable);
+                RaiseSelectionState();
+                Report(string.Format(CultureInfo.CurrentCulture, enable ? Strings.Startup_StatusEnabled : Strings.Startup_StatusDisabled, row.Name), false);
+            });
         }
 
         private void RequestDelete()
@@ -375,21 +476,25 @@ namespace BCU.AvaloniaUI.ViewModels
             _pendingDelete = null;
             RaiseConfirmState();
 
-            var problem = _system.Delete(row.Id);
-            if (problem != null)
+            RunAction(() => _system.Delete(row.Id), problem =>
             {
-                Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_DeleteFailed, row.Name, problem), true);
-                ListFocusRequested?.Invoke();
-                return;
-            }
+                // A question that opened again, or a dialog that closed, is not for this answer
+                if (problem != null)
+                {
+                    Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_DeleteFailed, row.Name, problem), true);
+                    _ = StartLoad(true);
+                    ListFocusRequested?.Invoke();
+                    return;
+                }
 
-            // The next entry takes the selection, so the keyboard user stays in the list
-            var index = _rows.ToList().IndexOf(row);
-            _all.Remove(row);
-            ApplyFilter();
-            if (_rows.Count > 0) SelectedRow = _rows[Math.Min(Math.Max(index, 0), _rows.Count - 1)];
-            Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_StatusDeleted, row.Name), false);
-            ListFocusRequested?.Invoke();
+                // The next entry takes the selection, so the keyboard user stays in the list
+                var index = _rows.ToList().IndexOf(row);
+                _all.Remove(row);
+                ApplyFilter();
+                if (_rows.Count > 0) SelectedRow = _rows[Math.Min(Math.Max(index, 0), _rows.Count - 1)];
+                Report(string.Format(CultureInfo.CurrentCulture, Strings.Startup_StatusDeleted, row.Name), false);
+                ListFocusRequested?.Invoke();
+            });
         }
 
         private void RaiseConfirmState()
@@ -404,14 +509,14 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private void OpenLocation()
         {
-            if (_selected is not { CanOpenLocation: true } row) return;
-            ReportOpen(row, _system.OpenLocation(row.Id));
+            if (_selected is not { CanOpenLocation: true } row || IsBusy) return;
+            RunAction(() => _system.OpenLocation(row.Id), problem => ReportOpen(row, problem));
         }
 
         private void OpenFolder()
         {
-            if (_selected is not { CanOpenFolder: true } row) return;
-            ReportOpen(row, _system.OpenFolder(row.Id));
+            if (_selected is not { CanOpenFolder: true } row || IsBusy) return;
+            RunAction(() => _system.OpenFolder(row.Id), problem => ReportOpen(row, problem));
         }
 
         private void ReportOpen(StartupRowViewModel row, string? problem)

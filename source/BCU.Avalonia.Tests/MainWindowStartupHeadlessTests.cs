@@ -247,6 +247,7 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreEqual(Strings.Startup_Disable, PeerName(toggle));
 
                 toggle.Command!.Execute(null);
+                WaitFor(Manager(viewModel).ActionTask);
                 Settle(2);
                 Assert.AreEqual(("s1", false), system.Changes.Single());
                 Assert.AreEqual(Strings.Startup_Enable, toggle.Content);
@@ -311,6 +312,7 @@ namespace BCU.AvaloniaUI.Tests
                 AssertAccessibleNames(view, "startup question");
 
                 confirm.Command!.Execute(null);
+                WaitFor(Manager(viewModel).ActionTask);
                 Dispatcher.UIThread.RunJobs(DispatcherPriority.Background);
                 Settle(3);
                 CollectionAssert.AreEqual(new[] { "s1" }, system.Deleted);
@@ -372,6 +374,8 @@ namespace BCU.AvaloniaUI.Tests
                 manager.SelectedRow = manager.Rows.Single(x => x.Name == "Contoso Sync");
 
                 ((Button)StartupControl(view, "StartupToggleButton")).Command!.Execute(null);
+                WaitFor(Manager(viewModel).ActionTask);
+                WaitFor(Manager(viewModel).LoadTask);
                 Settle(3);
                 var bar = (Border)StartupControl(view, "StartupStatusBar");
                 var status = (TextBlock)StartupControl(view, "StartupStatus");
@@ -389,6 +393,8 @@ namespace BCU.AvaloniaUI.Tests
                 ((Button)StartupControl(view, "StartupDeleteButton")).Command!.Execute(null);
                 Settle(3);
                 ((Button)StartupControl(view, "StartupConfirmDeleteButton")).Command!.Execute(null);
+                WaitFor(Manager(viewModel).ActionTask);
+                WaitFor(Manager(viewModel).LoadTask);
                 Dispatcher.UIThread.RunJobs(DispatcherPriority.Background);
                 Settle(3);
                 Assert.AreEqual(5, ((ListBox)StartupControl(view, "StartupList")).ItemCount);

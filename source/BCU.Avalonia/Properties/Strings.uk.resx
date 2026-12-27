@@ -2103,6 +2103,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Запис зберіг свій стан.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Невідомо</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>Не вдалося прочитати стан завдання.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>Запис залишився після видалення.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>У доступі відмовлено. Запустіть програму від імені адміністратора, щоб змінити цей запис.</value>
   </data>

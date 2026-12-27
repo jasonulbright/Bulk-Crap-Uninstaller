@@ -65,7 +65,7 @@
                     <TextBlock Classes="caption secondary" Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                   <StackPanel Grid.Column="1" Spacing="{DynamicResource SpaceXS}" HorizontalAlignment="Right">
-                    <Border Classes="badge" Classes.success="{Binding !IsDisabled}" Classes.caution="{Binding IsDisabled}"
+                    <Border Classes="badge" Classes.success="{Binding IsHealthy}" Classes.caution="{Binding NeedsAttention}"
                             HorizontalAlignment="Right">
                       <TextBlock Text="{Binding StateText}" />
                     </Border>

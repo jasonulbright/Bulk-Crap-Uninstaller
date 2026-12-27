@@ -2097,6 +2097,15 @@
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>The entry kept its state.</value>
   </data>
+  <data name="Startup_StateUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Startup_StateNotReadable" xml:space="preserve">
+    <value>The state of the task cannot be read.</value>
+  </data>
+  <data name="Startup_NotDeleted" xml:space="preserve">
+    <value>The entry is still there after the delete.</value>
+  </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Access is denied. Run the program as an administrator to change this entry.</value>
   </data>
