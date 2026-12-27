@@ -735,7 +735,7 @@
                           shows while there is no icon: the application has none, or it is not loaded yet.
                         -->
                         <Grid VerticalAlignment="Center" Margin="{DynamicResource PadRightSM}">
-                          <Grid Margin="{DynamicResource PadRowIcon}">
+                          <Grid>
                             <Border Classes="tile rowIcon" IsVisible="{Binding !#RowIcon.HasBitmap}"
                                     Background="{Binding TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
                               <TextBlock Text="{Binding Initial}" />
@@ -771,9 +771,9 @@
                       <TextBlock v:ColumnGrid.Key="RegistryKey" Classes="cell secondary" Text="{Binding RegistryPath}" ToolTip.Tip="{Binding RegistryPath}" />
                       <TextBlock v:ColumnGrid.Key="Website" Classes="cell secondary" Text="{Binding AboutUrl}" ToolTip.Tip="{Binding AboutUrl}" />
                       <!-- A link cell is empty when the application has no link. The full link is the tooltip and the accessible name. -->
-                      <TextBlock v:ColumnGrid.Key="SupportLink" Classes="cell secondary" Text="{Binding SupportLink}" ToolTip.Tip="{Binding SupportLinkTip}"
+                      <TextBlock v:ColumnGrid.Key="SupportLink" Classes="cell secondary" Text="{Binding SupportLink}" MaxLines="1" ToolTip.Tip="{Binding SupportLinkTip}"
                                  AutomationProperties.Name="{Binding SupportLinkTip}" />
-                      <TextBlock v:ColumnGrid.Key="UpdateLink" Classes="cell secondary" Text="{Binding UpdateLink}" ToolTip.Tip="{Binding UpdateLinkTip}"
+                      <TextBlock v:ColumnGrid.Key="UpdateLink" Classes="cell secondary" Text="{Binding UpdateLink}" MaxLines="1" ToolTip.Tip="{Binding UpdateLinkTip}"
                                  AutomationProperties.Name="{Binding UpdateLinkTip}" />
                       <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="cell secondary" Text="{Binding SystemComponent}" />
                       <TextBlock v:ColumnGrid.Key="Integrity" Classes="cell secondary" Text="{Binding Integrity}" />

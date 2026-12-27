@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Avalonia;
@@ -196,7 +197,6 @@ namespace BCU.AvaloniaUI.Tests
         [DataRow(@"..\app.exe")]
         [DataRow(@"C:app.exe")]
         [DataRow("https://example.com/app.ico")]
-        [DataRow("%SystemRoot%\\system32\\shell32.dll,3")]
         [DataRow("C:\\app\0.exe")]
         public void A_network_path_a_relative_path_and_other_text_name_no_icon_file(string? text)
         {
@@ -220,6 +220,103 @@ namespace BCU.AvaloniaUI.Tests
             {
                 ApplicationIcons.Loader = previous;
                 ApplicationIcons.ClearCache();
+            }
+        }
+
+        [TestMethod]
+        [DataRow(@"C:\App\app.exe,1", @"C:\App\app.exe", 1)]
+        [DataRow(@"C:\App\app.exe,-5", @"C:\App\app.exe", -5)]
+        [DataRow("\"C:\\App\\app.exe\",2", @"C:\App\app.exe", 2)]
+        [DataRow("\"C:\\Program Files\\App\\app.exe\"", @"C:\Program Files\App\app.exe", 0)]
+        public void The_icon_text_of_the_registry_gives_the_file_and_the_index(string text, string file, int index)
+        {
+            Assert.AreEqual((file, index), ApplicationIcons.Parse(text));
+        }
+
+        [TestMethod]
+        public void Environment_variables_are_expanded_before_the_check_of_the_drive()
+        {
+            var parsed = ApplicationIcons.Parse(@"%SystemRoot%\system32\x.dll,3");
+
+            Assert.IsNotNull(parsed);
+            Assert.AreEqual(3, parsed!.Value.Index);
+            Assert.AreEqual(Environment.ExpandEnvironmentVariables(@"%SystemRoot%\system32\x.dll"), parsed.Value.File);
+            Assert.IsTrue(parsed.Value.File.Length > 3 && parsed.Value.File[1] == ':');
+
+            // A variable that expands to a network path or that is not defined names no icon
+            Assert.IsNull(ApplicationIcons.Parse(@"%BCU_NO_SUCH_VARIABLE_7%\x.dll,3"));
+        }
+
+        [TestMethod]
+        public void The_value_of_the_registry_with_the_index_is_chosen_when_its_file_is_there()
+        {
+            // The engine keeps only the file of its own icon value: the index is in the value of the registry
+            Assert.AreEqual(@"C:\App\app.exe,1", ApplicationIcons.Choose(@" C:\App\app.exe,1 ", @"C:\App\app.exe", _ => true));
+            Assert.AreEqual(@"C:\Other\found.exe", ApplicationIcons.Choose(@"C:\App\app.exe,1", @"C:\Other\found.exe", _ => false), "the file of the registry is gone: the file that the engine found");
+            Assert.AreEqual(@"C:\Other\found.exe", ApplicationIcons.Choose(null, @"C:\Other\found.exe", _ => true));
+            Assert.AreEqual(string.Empty, ApplicationIcons.Choose(null, null));
+        }
+
+        [TestMethod]
+        public void A_file_on_a_drive_that_is_not_fixed_is_not_read()
+        {
+            var loader = new RecordingIconLoader();
+            var previous = (ApplicationIcons.Loader, ApplicationIcons.DriveCheck);
+            ApplicationIcons.Loader = loader;
+            ApplicationIcons.DriveCheck = file => !file.StartsWith("Z:", StringComparison.OrdinalIgnoreCase);
+            ApplicationIcons.ClearCache();
+            try
+            {
+                Assert.IsNull(ApplicationIcons.Get(@"Z:\mapped\app.exe", 32), "a mapped network drive");
+                Assert.IsNull(ApplicationIcons.GetAsync(@"Z:\mapped\app.exe", 32, CancellationToken.None).GetAwaiter().GetResult());
+                Assert.AreEqual(0, loader.Requests.Count);
+            }
+            finally
+            {
+                (ApplicationIcons.Loader, ApplicationIcons.DriveCheck) = previous;
+                ApplicationIcons.ClearCache();
+            }
+        }
+
+        [TestMethod]
+        public void The_default_drive_check_accepts_the_system_drive_and_refuses_a_drive_that_is_not_there()
+        {
+            var system = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "notepad.exe");
+            Assert.IsTrue(ApplicationIcons.DriveCheck(system));
+            Assert.IsFalse(ApplicationIcons.DriveCheck(@"\\server\share\app.exe"));
+        }
+
+        [TestMethod]
+        public void A_loader_that_throws_any_exception_gives_no_bitmap_and_is_asked_again()
+        {
+            var loader = new ThrowOnceLoader(new DivideByZeroException("damaged"));
+            var previous = ApplicationIcons.Loader;
+            ApplicationIcons.Loader = loader;
+            ApplicationIcons.ClearCache();
+            try
+            {
+                Assert.IsNull(ApplicationIcons.Get(@"C:\Apps\one.exe", 32));
+                Assert.IsNull(ApplicationIcons.Get(@"C:\Apps\one.exe", 32));
+                // The failure is not remembered as "no icon": the second request read the file again
+                Assert.AreEqual(2, loader.Calls);
+            }
+            finally
+            {
+                ApplicationIcons.Loader = previous;
+                ApplicationIcons.ClearCache();
+            }
+        }
+
+        private sealed class ThrowOnceLoader : IApplicationIconLoader
+        {
+            private readonly Exception _failure;
+            public ThrowOnceLoader(Exception failure) => _failure = failure;
+            public int Calls;
+
+            public Avalonia.Media.Imaging.Bitmap? Load(string file, int index, int pixelSize)
+            {
+                Calls++;
+                throw _failure;
             }
         }
 
@@ -337,7 +434,7 @@ namespace BCU.AvaloniaUI.Tests
                 viewModel.CopyLinkAsync(kind).GetAwaiter().GetResult();
                 Assert.AreEqual(allowed ? 1 : 0, tools.OpenedLinks.Count, link + " opened");
                 Assert.AreEqual(allowed ? 1 : 0, copied.Count, link + " copied");
-                if (allowed) Assert.AreEqual(link.Trim(), copied[0]);
+                if (allowed) Assert.AreEqual(SafeLauncher.CheckUrl(link, out _), copied[0], "the copy is the checked form that Open starts");
             }
         }
 
@@ -471,6 +568,101 @@ namespace BCU.AvaloniaUI.Tests
             }
 
             Assert.AreEqual(2, started.Count, "no other link started anything");
+        }
+
+        // ---- The display text of a link ----
+
+        [TestMethod]
+        public void A_link_with_line_breaks_and_control_characters_shows_on_one_line()
+        {
+            var text = "https://example.com/a\r\nb\tc\u001b[31m\u0085d\u2028e";
+            var shown = ApplicationLinks.Display("  " + text + "  ");
+
+            Assert.IsFalse(shown.Any(char.IsControl), shown);
+            Assert.IsFalse(shown.Contains('\n') || shown.Contains('\r') || shown.Contains('\t'));
+            StringAssert.StartsWith(shown, "https://example.com/a");
+
+            var viewModel = WithLinks(new FakeApplicationTools(), out var row, text, text);
+            Assert.AreEqual(shown.Trim(), row.SupportLink);
+            Assert.AreEqual(row.SupportLink, row.SupportLinkTip);
+            Assert.AreEqual(row.SupportLink, row.ColumnText(ListColumn.SupportLink));
+            Assert.AreEqual(text, row.Info.SupportLink.Trim(), "the full text stays in the data");
+            Assert.IsFalse(row.DetailsText().Replace(Environment.NewLine, "").Contains('\n'));
+        }
+
+        [TestMethod]
+        public void A_link_of_five_megabytes_is_cut_to_2048_characters_with_an_ellipsis()
+        {
+            var huge = "https://example.com/" + new string('a', 5 * 1024 * 1024);
+            var shown = ApplicationLinks.Display(huge);
+
+            Assert.IsTrue(shown.Length <= ApplicationLinks.MaximumDisplayLength + 1, shown.Length.ToString());
+            Assert.IsTrue(shown.EndsWith("…", StringComparison.Ordinal));
+            StringAssert.StartsWith(shown, "https://example.com/aaaa");
+
+            var viewModel = WithLinks(new FakeApplicationTools(), out var row, huge, "  " + new string(' ', 1024 * 1024) + "https://example.com/u");
+            Assert.AreEqual(shown, row.SupportLink);
+            Assert.AreEqual(shown, row.SupportLinkTip);
+            Assert.IsTrue(row.DetailsText().Length < 20000);
+            // The link is far over the limit of a web address, so it is neither opened nor copied
+            Assert.IsFalse(viewModel.CanOpenLink(ApplicationLink.Support));
+            Assert.IsFalse(viewModel.CanCopyLink(ApplicationLink.Support));
+            Assert.AreEqual(huge.Length, row.Info.SupportLink.Length, "the data keeps the whole text");
+        }
+
+        [TestMethod]
+        [DataRow("", "")]
+        [DataRow("   ", "")]
+        [DataRow(null, "")]
+        [DataRow("  https://a.example/  ", "https://a.example/")]
+        public void The_display_text_of_a_short_link_is_the_trimmed_text(string? text, string expected)
+        {
+            Assert.AreEqual(expected, ApplicationLinks.Display(text));
+        }
+
+        [TestMethod]
+        [DataRow("https://example.com/\u200Bpath")]
+        [DataRow("https://example.com/\u202Epath")]
+        [DataRow("https://exa\u200Bmple.com/")]
+        public void A_link_with_an_invisible_character_is_neither_copied_nor_opened(string link)
+        {
+            var tools = new FakeApplicationTools();
+            var viewModel = WithLinks(tools, out _, link, string.Empty);
+            string? copied = null;
+            viewModel.CopyText = text =>
+            {
+                copied = text;
+                return Task.CompletedTask;
+            };
+
+            var canOpen = viewModel.CanOpenLink(ApplicationLink.Support);
+            Assert.AreEqual(canOpen, viewModel.CanCopyLink(ApplicationLink.Support), "Copy and Open accept the same links");
+            viewModel.CopyLinkAsync(ApplicationLink.Support).GetAwaiter().GetResult();
+
+            // The characters U+200B (zero width space) and U+202E (right to left override) hide what an address says
+            Assert.IsFalse(canOpen);
+            Assert.IsNull(copied);
+            viewModel.OpenSupportLinkCommand.Execute(null);
+            Assert.AreEqual(0, tools.OpenedLinks.Count);
+        }
+
+        [TestMethod]
+        public void The_copy_of_a_link_is_the_checked_form_that_Open_starts()
+        {
+            // A character outside ASCII in the path is escaped in the checked form, so the clipboard has plain ASCII
+            var tools = new FakeApplicationTools();
+            var viewModel = WithLinks(tools, out _, "https://example.com/caf\u00E9?q=1", string.Empty);
+            string? copied = null;
+            viewModel.CopyText = text =>
+            {
+                copied = text;
+                return Task.CompletedTask;
+            };
+
+            viewModel.CopyLinkAsync(ApplicationLink.Support).GetAwaiter().GetResult();
+
+            Assert.AreEqual("https://example.com/caf%C3%A9?q=1", copied);
+            Assert.IsFalse(copied!.Any(x => x > 127));
         }
     }
 }

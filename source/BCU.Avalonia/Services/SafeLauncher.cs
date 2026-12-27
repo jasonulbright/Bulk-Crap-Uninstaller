@@ -96,7 +96,7 @@ namespace BCU.AvaloniaUI.Services
 
             problem = Strings.Open_WebsiteRefused;
             var trimmed = url.Trim();
-            if (trimmed.Length > MaximumUrlLength || trimmed.Any(x => char.IsControl(x) || char.IsWhiteSpace(x) || x == '"')) return null;
+            if (trimmed.Length > MaximumUrlLength || trimmed.Any(x => char.IsControl(x) || char.IsWhiteSpace(x) || x == '"' || char.GetUnicodeCategory(x) == System.Globalization.UnicodeCategory.Format)) return null;
             if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)) return null;
             if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) return null;
             if (string.IsNullOrEmpty(uri.Host) || !string.IsNullOrEmpty(uri.UserInfo)) return null;

@@ -214,7 +214,7 @@ namespace UninstallTools.Factory
             entry.RegistryDisplayName = string.IsNullOrWhiteSpace(registryDisplayName) ? null : registryDisplayName;
         }
 
-        private static ApplicationUninstallerEntry GetBasicInformation(RegistryKey uninstallerKey)
+        internal static ApplicationUninstallerEntry GetBasicInformation(RegistryKey uninstallerKey)
         {
             var entry = new ApplicationUninstallerEntry
             {
@@ -230,9 +230,12 @@ namespace UninstallTools.Factory
                 InstallLocation = uninstallerKey.GetStringSafe(RegistryNameInstallLocation),
                 InstallSource = uninstallerKey.GetStringSafe(RegistryNameInstallSource),
                 SystemComponent = Convert.ToInt32(uninstallerKey.GetValue(RegistryNameSystemComponent, 0)) != 0,
-                DisplayIcon = uninstallerKey.GetStringSafe(RegistryNameDisplayIcon)
+                DisplayIcon = uninstallerKey.GetStringSafe(RegistryNameDisplayIcon),
+                DisplayIconRaw = uninstallerKey.GetStringSafe(RegistryNameDisplayIcon)
             };
             SetDisplayName(entry, uninstallerKey.GetStringSafe(RegistryNameDisplayName));
+            entry.SupportLink = GetLink(uninstallerKey, RegistryNameHelpLink);
+            entry.UpdateLink = GetLink(uninstallerKey, RegistryNameUrlUpdateInfo);
             return entry;
         }
 
@@ -432,8 +435,6 @@ namespace UninstallTools.Factory
             tempEntry.InstallDate = GetInstallDate(uninstallerKey);
             tempEntry.EstimatedSize = GetEstimatedSize(uninstallerKey);
             tempEntry.AboutUrl = GetAboutUrl(uninstallerKey);
-            tempEntry.SupportLink = GetLink(uninstallerKey, RegistryNameHelpLink);
-            tempEntry.UpdateLink = GetLink(uninstallerKey, RegistryNameUrlUpdateInfo);
 
             tempEntry.Is64Bit = is64Bit ? MachineType.X64 : MachineType.X86;
             tempEntry.IsUpdate = GetIsUpdate(uninstallerKey);

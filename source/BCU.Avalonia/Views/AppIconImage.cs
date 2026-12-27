@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -26,6 +27,8 @@ namespace BCU.AvaloniaUI.Views
         private int _requestedPixels;
         private string? _requestedPath;
         private TopLevel? _topLevel;
+        private CancellationTokenSource? _loading;
+        private Bitmap? _held;
 
         public AppIconImage()
         {
@@ -63,6 +66,11 @@ namespace BCU.AvaloniaUI.Views
         {
             if (_topLevel != null) _topLevel.ScalingChanged -= OnScalingChanged;
             _topLevel = null;
+            // The row scrolled away or the window closed: a read that did not start is not made, and the bitmap is let go
+            CancelLoading();
+            _requestedPath = null;
+            _requestedPixels = 0;
+            Show(null);
             base.OnDetachedFromVisualTree(e);
         }
 
@@ -74,15 +82,32 @@ namespace BCU.AvaloniaUI.Views
             if (change.Property == IconPathProperty || change.Property == WidthProperty) Request();
         }
 
+        private void CancelLoading()
+        {
+            _loading?.Cancel();
+            _loading?.Dispose();
+            _loading = null;
+        }
+
+        /// <summary>Shows a bitmap that <see cref="ApplicationIcons.GetAsync" /> held, and lets go of the one before it.</summary>
+        private void Show(Bitmap? bitmap)
+        {
+            var previous = _held;
+            _held = bitmap;
+            Source = bitmap;
+            HasBitmap = bitmap != null;
+            ApplicationIcons.Release(previous);
+        }
+
         private void Request()
         {
             var path = IconPath;
             var size = Width;
             if (_topLevel == null || string.IsNullOrEmpty(path) || double.IsNaN(size) || size <= 0)
             {
+                CancelLoading();
                 _requestedPath = null;
-                Source = null;
-                HasBitmap = false;
+                Show(null);
                 return;
             }
 
@@ -90,24 +115,28 @@ namespace BCU.AvaloniaUI.Views
             if (pixels == _requestedPixels && path == _requestedPath) return;
 
             // The bitmap of another application or of another size does not stay while the new one loads
-            if (path != _requestedPath)
-            {
-                Source = null;
-                HasBitmap = false;
-            }
+            if (path != _requestedPath) Show(null);
+            CancelLoading();
+            var source = _loading = new CancellationTokenSource();
             _requestedPixels = pixels;
             _requestedPath = path;
-            Task.Run(() => ApplicationIcons.Get(path, pixels)).ContinueWith(task =>
+            _ = LoadAsync(path, pixels, source.Token);
+        }
+
+        private async Task LoadAsync(string path, int pixels, CancellationToken cancellation)
+        {
+            var bitmap = await ApplicationIcons.GetAsync(path, pixels, cancellation).ConfigureAwait(false);
+            // The row can have another application or another size by now: only the answer to the last request counts
+            Dispatcher.UIThread.Post(() =>
             {
-                // The row can have another application or another size by now: only the answer to the last request counts
-                Dispatcher.UIThread.Post(() =>
+                if (cancellation.IsCancellationRequested || path != _requestedPath || pixels != _requestedPixels)
                 {
-                    if (path != _requestedPath || pixels != _requestedPixels) return;
-                    var bitmap = task.IsCompletedSuccessfully ? task.Result : null;
-                    Source = bitmap;
-                    HasBitmap = bitmap != null;
-                });
-            }, TaskScheduler.Default);
+                    ApplicationIcons.Release(bitmap);
+                    return;
+                }
+
+                Show(bitmap);
+            });
         }
     }
 }

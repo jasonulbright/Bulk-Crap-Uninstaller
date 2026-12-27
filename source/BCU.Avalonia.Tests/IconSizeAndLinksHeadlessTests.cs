@@ -29,10 +29,20 @@ namespace BCU.AvaloniaUI.Tests
     internal sealed class RecordingIconLoader : IApplicationIconLoader
     {
         public List<(string File, int Index, int Pixels)> Requests { get; } = new();
+        public int Delay { get; set; }
+        public int Running;
+        public int MostRunning;
 
         public Bitmap? Load(string file, int index, int pixelSize)
         {
             lock (Requests) Requests.Add((file, index, pixelSize));
+            if (Delay > 0)
+            {
+                var now = Interlocked.Increment(ref Running);
+                lock (Requests) MostRunning = Math.Max(MostRunning, now);
+                Thread.Sleep(Delay);
+                Interlocked.Decrement(ref Running);
+            }
             return file.Contains("missing", StringComparison.Ordinal) ? null : IconBitmaps.Make(pixelSize);
         }
     }
@@ -220,7 +230,7 @@ namespace BCU.AvaloniaUI.Tests
                             {
                                 var rowHeight = item.Bounds.Height;
                                 Assert.IsTrue(rowHeight >= minimum - 0.01, where + ": row " + row.Name + " is " + rowHeight + ", minimum " + minimum);
-                                Assert.IsTrue(rowHeight >= iconSize + 4 - 0.01, where + ": row " + row.Name + " is " + rowHeight + " for an icon of " + iconSize);
+                                Assert.IsTrue(rowHeight >= iconSize + 2 - 0.01, where + ": row " + row.Name + " is " + rowHeight + " for an icon of " + iconSize);
                                 heights = Math.Max(heights, rowHeight);
 
                                 var tile = item.GetVisualDescendants().OfType<Border>().Single(x => x.Classes.Contains("tile") && x.Classes.Contains("rowIcon"));
@@ -250,16 +260,16 @@ namespace BCU.AvaloniaUI.Tests
                             Assert.AreEqual(0, report.Failures.Count, string.Join(Environment.NewLine, report.Failures.Take(10)));
                         });
                         if (size == IconSizeLevel.Small) baseline = heights;
-                        else Assert.AreEqual(Math.Max(baseline, AppIconSize.SizeOf(size) + 4), heights, 0.01,
+                        else Assert.AreEqual(Math.Max(baseline, AppIconSize.SizeOf(size) + 2), heights, 0.01,
                             Case(scale, size, density) + ": a row grows only as far as the icon needs");
                     }
                 }
         }
 
         [TestMethod]
-        public async Task Row_heights_at_the_standard_density_are_40_for_small_and_medium_and_44_for_large()
+        public async Task Row_heights_at_the_standard_density_are_40_for_small_and_medium_and_42_for_large()
         {
-            var expected = new Dictionary<IconSizeLevel, double> { [IconSizeLevel.Small] = 40, [IconSizeLevel.Medium] = 40, [IconSizeLevel.Large] = 44 };
+            var expected = new Dictionary<IconSizeLevel, double> { [IconSizeLevel.Small] = 40, [IconSizeLevel.Medium] = 40, [IconSizeLevel.Large] = 42 };
             foreach (var size in Enum.GetValues<IconSizeLevel>())
                 await RunIcons(1440, 900, 1.0, size, DensityLevel.Standard, (window, _, _, _) =>
                 {
@@ -577,6 +587,152 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.IsNull(ShellIconLoader.ExtractPng(Path.Combine(Path.GetTempPath(), "bcu-fixtures", "no-such-file.exe"), 0, 32), "a file that is not there");
                 Assert.IsNull(ShellIconLoader.ExtractPng(file, 0, 0), "no size");
                 Assert.IsNull(new ShellIconLoader().Load(Path.Combine(Path.GetTempPath(), "bcu-fixtures", "no-such-file.exe"), 0, 32));
+            }, CancellationToken.None);
+        }
+
+        // A disposed Avalonia bitmap throws when it is read (the exception type is not part of the contract)
+        private static bool IsDisposed(Bitmap bitmap)
+        {
+            try
+            {
+                _ = bitmap.PixelSize;
+                return false;
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+        }
+
+        // ---- Loading with a limit ----
+
+        private static T WithLoader<T>(RecordingIconLoader loader, Func<T> action)
+        {
+            var previous = ApplicationIcons.Loader;
+            ApplicationIcons.Loader = loader;
+            ApplicationIcons.ClearCache();
+            try
+            {
+                return action();
+            }
+            finally
+            {
+                ApplicationIcons.Loader = previous;
+                ApplicationIcons.ClearCache();
+            }
+        }
+
+        [TestMethod]
+        public Task Two_requests_for_the_same_icon_at_the_same_time_make_one_read()
+        {
+            return _session!.DispatchSafe(() =>
+            {
+                var loader = new RecordingIconLoader { Delay = 150 };
+                WithLoader(loader, () =>
+                {
+                    var first = ApplicationIcons.GetAsync(@"C:\Apps\one.exe,1", 32, CancellationToken.None);
+                    var second = ApplicationIcons.GetAsync(@"c:\apps\ONE.exe,1", 32, CancellationToken.None);
+                    var results = Task.WhenAll(first, second).GetAwaiter().GetResult();
+
+                    Assert.IsNotNull(results[0]);
+                    Assert.AreSame(results[0], results[1]);
+                    Assert.AreEqual(1, loader.Requests.Count, "one read for two rows");
+                    ApplicationIcons.Release(results[0]);
+                    ApplicationIcons.Release(results[1]);
+                    return 0;
+                });
+            }, CancellationToken.None);
+        }
+
+        [TestMethod]
+        public Task At_most_four_icons_are_read_at_one_time()
+        {
+            return _session!.DispatchSafe(() =>
+            {
+                var loader = new RecordingIconLoader { Delay = 60 };
+                WithLoader(loader, () =>
+                {
+                    var tasks = Enumerable.Range(0, 16).Select(i => ApplicationIcons.GetAsync(@"C:\Apps\app" + i + ".exe", 32, CancellationToken.None)).ToArray();
+                    var results = Task.WhenAll(tasks).GetAwaiter().GetResult();
+
+                    Assert.AreEqual(16, loader.Requests.Count);
+                    Assert.IsTrue(loader.MostRunning <= 4, "most reads at one time: " + loader.MostRunning);
+                    Assert.IsTrue(loader.MostRunning >= 2, "the reads do run together: " + loader.MostRunning);
+                    foreach (var bitmap in results) ApplicationIcons.Release(bitmap);
+                    return 0;
+                });
+            }, CancellationToken.None);
+        }
+
+        [TestMethod]
+        public Task A_request_that_was_cancelled_before_it_started_is_not_read()
+        {
+            return _session!.DispatchSafe(() =>
+            {
+                var loader = new RecordingIconLoader { Delay = 200 };
+                WithLoader(loader, () =>
+                {
+                    // Four slow reads take the four places. The fifth request waits, and its row scrolls away.
+                    var busy = Enumerable.Range(0, 4).Select(i => ApplicationIcons.GetAsync(@"C:\Apps\busy" + i + ".exe", 32, CancellationToken.None)).ToArray();
+                    Thread.Sleep(50);
+                    using var source = new CancellationTokenSource();
+                    var waiting = ApplicationIcons.GetAsync(@"C:\Apps\scrolled-away.exe", 32, source.Token);
+                    source.Cancel();
+
+                    Assert.IsNull(waiting.GetAwaiter().GetResult());
+                    foreach (var bitmap in Task.WhenAll(busy).GetAwaiter().GetResult()) ApplicationIcons.Release(bitmap);
+                    Thread.Sleep(100);
+                    Assert.IsFalse(loader.Requests.Any(x => x.File.Contains("scrolled-away")), "the file of the cancelled request was not read");
+                    return 0;
+                });
+            }, CancellationToken.None);
+        }
+
+        [TestMethod]
+        public Task A_failed_read_is_not_cached_and_the_bitmaps_that_the_cache_drops_are_disposed_when_nobody_shows_them()
+        {
+            return _session!.DispatchSafe(() =>
+            {
+                var loader = new RecordingIconLoader();
+                WithLoader(loader, () =>
+                {
+                    var shown = ApplicationIcons.GetAsync(@"C:\Apps\shown.exe", 32, CancellationToken.None).GetAwaiter().GetResult()!;
+                    var kept = ApplicationIcons.Get(@"C:\Apps\kept.exe", 32)!;
+                    ApplicationIcons.ClearCache();
+
+                    // A bitmap that no control holds is disposed when the cache drops it
+                    Assert.IsTrue(IsDisposed(kept));
+                    // A bitmap that a control shows stays usable until the control lets it go
+                    Assert.IsFalse(IsDisposed(shown));
+                    Assert.AreEqual(32, shown.PixelSize.Width);
+                    ApplicationIcons.Release(shown);
+                    Assert.IsTrue(IsDisposed(shown));
+                    return 0;
+                });
+            }, CancellationToken.None);
+        }
+
+        // ---- The entry of the engine ----
+
+        [TestMethod]
+        public Task The_icon_of_an_entry_keeps_its_index_from_the_value_of_the_registry()
+        {
+            return _session!.DispatchSafe(() =>
+            {
+                var folder = Environment.GetFolderPath(Environment.SpecialFolder.System);
+                var file = Path.Combine(folder, "shell32.dll");
+                var entry = new UninstallTools.ApplicationUninstallerEntry { DisplayName = "Icon test", DisplayIconRaw = file + ",3" };
+                entry.DisplayIcon = file + ",3";
+
+                Assert.IsFalse(entry.DisplayIcon.Contains(','), "the setter of the engine cuts the index");
+                var info = EngineApplicationSource.Convert(entry, null, false);
+                Assert.AreEqual(file + ",3", info.IconPath);
+                Assert.AreEqual((file, 3), ApplicationIcons.Parse(info.IconPath));
+
+                // The file of the registry value is not there: the path that the engine found
+                var gone = new UninstallTools.ApplicationUninstallerEntry { DisplayName = "Gone", DisplayIconRaw = @"C:\No\Such\Folder\x.exe,2" };
+                gone.DisplayIcon = file;
+                Assert.AreEqual(gone.DisplayIcon, EngineApplicationSource.Convert(gone, null, false).IconPath);
             }, CancellationToken.None);
         }
     }

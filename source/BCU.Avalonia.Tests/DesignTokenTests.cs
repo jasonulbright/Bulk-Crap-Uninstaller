@@ -141,11 +141,10 @@ namespace BCU.AvaloniaUI.Tests
         {
             // A font size and a line height follow the type ramp. A stroke is 1 or 2 pixels, and the gap between two
             // rows and the focus outline are strokes. The padding of a text box and the keys that only the Fluent
-            // theme reads keep the values of WinUI. The margin of 1 above and below the icon of a row (PadRowIcon) is a stroke
-            // too: it keeps the icon clear of the 2 pixel outline of the row, so the content of a row is the icon plus 4.
+            // theme reads keep the values of WinUI.
             var exempt = new[]
             {
-                "Font", "LineHeight", "RowNameLineHeight", "Stroke", "RowGap", "PadRowIcon", "SystemControlFocusVisual", "TextControlPadding", "ItemPadding",
+                "Font", "LineHeight", "RowNameLineHeight", "Stroke", "RowGap", "SystemControlFocusVisual", "TextControlPadding", "ItemPadding",
                 "TextControlPlaceholderOpacity", "ControlContentThemeFontSize"
             };
             bool IsExempt(string key) => exempt.Any(x => key.StartsWith(x, StringComparison.Ordinal));

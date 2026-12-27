@@ -67,8 +67,6 @@
   -->
   <!-- Padding and margin. The name gives the sides and the step of the spacing ramp. -->
   <Thickness x:Key="PadXS">4</Thickness>
-  <!-- The space of 1 above and below the icon of a row: with the 1 outline of the row the row is 4 higher than the icon. -->
-  <Thickness x:Key="PadRowIcon">0,1</Thickness>
   <Thickness x:Key="PadSM">8</Thickness>
   <Thickness x:Key="PadMD">12</Thickness>
   <Thickness x:Key="PadLG">16</Thickness>

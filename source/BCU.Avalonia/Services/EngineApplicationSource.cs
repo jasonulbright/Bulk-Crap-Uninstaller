@@ -152,7 +152,7 @@ namespace BCU.AvaloniaUI.Services
                 AboutUrl = entry.AboutUrl ?? string.Empty,
                 SupportLink = entry.SupportLink?.Trim() ?? string.Empty,
                 UpdateLink = entry.UpdateLink?.Trim() ?? string.Empty,
-                IconPath = entry.DisplayIcon ?? string.Empty,
+                IconPath = ApplicationIcons.Choose(entry.DisplayIconRaw, entry.DisplayIcon),
                 Architecture = entry.Is64Bit == MachineType.Unknown ? string.Empty : entry.Is64Bit.ToString(),
                 StartupEntryCount = entry.StartupEntries?.Count() ?? 0,
                 IsRegistered = !IsUnregistered(entry),
