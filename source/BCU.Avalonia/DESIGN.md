@@ -138,7 +138,7 @@ Check boxes off: the column of the check boxes has no width, the list selects mo
 
 Keyboard: Tab goes through the regions in the order search box, command bar, filter pane, list, details pane (the tree holds the three columns in a `Grid` with auto, fill and auto columns in that order, which lays out the same as the former dock). The command bar has more than five buttons, so it is one tab stop (`KeyboardNavigation.TabNavigation="Once"`): Left and Right move between its buttons (the keys swap in a right to left window), Home and End go to the first and the last, and Tab comes back to the button that had the focus last (`Tab_goes_through_the_regions_in_visual_order_and_the_command_bar_is_one_stop`). In the dialogs of the columns and of the advanced filter Apply is the default button (Enter); the confirmation of the uninstall has no default button and Cancel has the focus, because the uninstall is destructive. The first focus is on a row of the list (on the search box while the list is empty). F6 moves the focus to the next region and Shift+F6 to the region before: search box, command bar, filter pane, list, details pane. A region with nothing that takes the focus is not a stop, and a hidden region is not a stop. While the flow dialog, a command dialog or a list dialog is open the focus stays in it, and Escape cancels a list dialog. F1 opens the help page. Alt+Enter opens the properties of the selected application. A key that a menu shows has a `KeyBinding` on the window. Enter on a row is the keyboard path of a double click on the row: by the setting "Double click on a row" it moves the focus to the details pane, opens the confirmation of the uninstall flow, or does nothing. Only the uninstall changes the marks: a row that is not marked becomes the only marked row.
 
-Keys of the window. The first six are `Window.KeyBindings`: F1 and Alt+Enter in `MainWindow.axaml`, the next four in `MainWindow.AddListKeys`. Each of these four is also a command of the command bar and an item of the row menu, which shows the key:
+Keys of the window. The first seven are `Window.KeyBindings`: F1 and Alt+Enter in `MainWindow.axaml`, the next five in `MainWindow.AddListKeys` (F5, Ctrl+A, Ctrl+Shift+A, Ctrl+I and Ctrl+F). Each of the first four of these five (not Ctrl+F) is also a command of the command bar and an item of the row menu, which shows the key:
 
 | Key | Command |
 |---|---|
@@ -148,11 +148,12 @@ Keys of the window. The first six are `Window.KeyBindings`: F1 and Alt+Enter in 
 | Ctrl+A | Select all. Not while a text box has the focus: there the key keeps its own function and selects the text. |
 | Ctrl+Shift+A | Select none. Not while a text box has the focus. |
 | Ctrl+I | Invert selection. Not while a text box has the focus. |
+| Ctrl+F | Focus the search box in the title bar and select its text. Not while a dialog or the uninstall flow is open, and not while another text box has the focus. |
 | F6, Shift+F6 | Next region, region before |
 | Enter on a row | The action of a double click |
 | Escape | Cancel a list dialog |
 
-The help page (F1) lists these keys. A key of the first six rows does nothing while the uninstall flow, a command dialog or a list dialog is open.
+The help page (F1) lists these keys, except Ctrl+F. A key of the first seven rows does nothing while the uninstall flow, a command dialog or a list dialog is open.
 
 Hidden command bar: a hidden region is not in the accessible tree, so each command of the command bar has a second path. The row menu (`RowMenu`) has each command of the command bar and of its "More commands" menu. The menu of the view bar has a "More commands" submenu (`ViewMoreCommandsMenuItem`) with the commands that need no selected row: Reload, Export, Uninstall, Uninstall quietly, Uninstall by window, by folder and by file, Help and About. A command that is new in the command bar goes into the row menu too; a test checks this.
 

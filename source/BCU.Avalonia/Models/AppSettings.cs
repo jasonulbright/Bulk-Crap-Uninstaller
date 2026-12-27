@@ -1,4 +1,6 @@
 using System;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace BCU.AvaloniaUI.Models
 {
@@ -23,6 +25,27 @@ namespace BCU.AvaloniaUI.Models
 
         /// <summary>The signed-off mockup: control 36, row 44, radius 6.</summary>
         Comfortable = 2
+    }
+
+    /// <summary>
+    ///     Reads a number that is null or a number. Any other value (a text, an object) gives null, so a damaged
+    ///     value of this field does not make the whole settings file unreadable.
+    /// </summary>
+    public sealed class LenientNumberConverter : JsonConverter<double?>
+    {
+        public override double? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            double? result = null;
+            if (reader.TokenType == JsonTokenType.Number && reader.TryGetDouble(out var number)) result = number;
+            else reader.Skip();
+            return result;
+        }
+
+        public override void Write(Utf8JsonWriter writer, double? value, JsonSerializerOptions options)
+        {
+            if (value.HasValue) writer.WriteNumberValue(value.Value);
+            else writer.WriteNullValue();
+        }
     }
 
     /// <summary>The order of the applications in the list.</summary>
@@ -83,6 +106,18 @@ namespace BCU.AvaloniaUI.Models
         public double? WindowHeight { get; init; }
         public bool IsMaximized { get; init; }
 
+        /// <summary>
+        ///     The position of the window when it is not maximized, in device pixels of the virtual screen (the left
+        ///     and the top edge). Null when none is saved, for example in a file of an older version. A value that
+        ///     is not a number gives null and keeps the other settings. The window checks the place against the
+        ///     screens before it uses it (see WindowPlacement).
+        /// </summary>
+        [JsonConverter(typeof(LenientNumberConverter))]
+        public double? WindowLeft { get; init; }
+
+        [JsonConverter(typeof(LenientNumberConverter))]
+        public double? WindowTop { get; init; }
+
         /// <summary>The condition that the active quick filter adds to the switches, for example only web browsers.</summary>
         public ListCondition Only { get; init; }
 
@@ -112,6 +147,7 @@ namespace BCU.AvaloniaUI.Models
         {
             var defaults = new AppSettings();
             var sizeIsValid = IsValidSize(WindowWidth) && IsValidSize(WindowHeight);
+            var placeIsValid = IsValidCoordinate(WindowLeft) && IsValidCoordinate(WindowTop);
             return this with
             {
                 Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme,
@@ -124,9 +160,20 @@ namespace BCU.AvaloniaUI.Models
                 Columns = ListColumns.ToSettings(ListColumns.FromSettings(Columns)),
                 // One value alone gives no usable size
                 WindowWidth = sizeIsValid ? WindowWidth : null,
-                WindowHeight = sizeIsValid ? WindowHeight : null
+                WindowHeight = sizeIsValid ? WindowHeight : null,
+                // One value alone gives no place
+                WindowLeft = placeIsValid ? WindowLeft : null,
+                WindowTop = placeIsValid ? WindowTop : null
             };
         }
+
+        private static bool IsValidCoordinate(double? value)
+        {
+            return value.HasValue && !double.IsNaN(value.Value) && Math.Abs(value.Value) <= MaximumCoordinate;
+        }
+
+        /// <summary>The largest distance of the window from the origin of the virtual screen that is a place.</summary>
+        public const double MaximumCoordinate = 1_000_000;
 
         private static bool IsValidSize(double? value)
         {

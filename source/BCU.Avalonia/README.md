@@ -31,13 +31,13 @@ The user interface reaches the engine only through `IApplicationSource`, `IUnins
 
 ## Saved settings
 
-The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the density, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, the window size and the maximized state. Each change is saved at once. The window size is saved when the window closes.
+The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the density, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, the window size, the window position and the maximized state. Each change is saved at once. The window size and position are saved when the window closes.
 
 - A file that is missing, damaged, not readable or larger than 64 KiB gives the defaults. A value that is out of range gives the default of that value.
 - A save that fails does not stop the program. The settings then stay for this run only.
 - The file holds no search text, no advanced filter, no uninstall option and no command. The columns are names of columns and numbers, not a text. A command runs with the rights of the program, so it is never read from a file.
 - `--sample-data` uses `InMemorySettingsStore`: it reads and writes no file.
-- The position of the window is not saved.
+- The saved position and size are checked against the screens when the window opens: a position that is off every screen, or a size larger than the working area, gives the default size, centred. A file without a position (an older version) or with a damaged position keeps all other settings.
 
 ## Sort
 

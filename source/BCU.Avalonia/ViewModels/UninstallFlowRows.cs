@@ -183,6 +183,10 @@ namespace BCU.AvaloniaUI.ViewModels
         public LeftoverItem Item { get; }
 
         public string Path => Item.Path;
+
+        /// <summary>The path with a break opportunity after each separator, so that a long path wraps in the row and is not cut.</summary>
+        public string PathDisplay => PathText.Breakable(Path);
+
         public string Application => Item.Application;
         public string Kind => Item.Kind;
         public LeftoverConfidence Confidence => Item.Confidence;
@@ -250,6 +254,10 @@ namespace BCU.AvaloniaUI.ViewModels
         public LeftoverItemResult Result { get; }
 
         public string Path => Result.Item.Path;
+
+        /// <summary>The path with a break opportunity after each separator, so that a long path wraps in the row and is not cut.</summary>
+        public string PathDisplay => PathText.Breakable(Path);
+
         public string StatusText => UninstallText.LeftoverOutcome(Result.Outcome);
         public string Message => Result.Message;
         public bool HasMessage => !string.IsNullOrWhiteSpace(Result.Message);

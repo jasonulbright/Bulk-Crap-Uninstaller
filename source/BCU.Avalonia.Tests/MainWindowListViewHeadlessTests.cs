@@ -966,9 +966,9 @@ namespace BCU.AvaloniaUI.Tests
                     // Each key of the menu is a key of the window
                     Assert.IsTrue(window.KeyBindings.Any(x => Equals(x.Gesture, item.InputGesture)), header);
                 }
-                // With F1 (Help) and Alt+Enter (Properties). No key is there two times.
-                Assert.AreEqual(6, window.KeyBindings.Count);
-                Assert.AreEqual(6, window.KeyBindings.Select(x => x.Gesture?.ToString()).Distinct().Count());
+                // With F1 (Help), Alt+Enter (Properties) and Ctrl+F (search). No key is there two times.
+                Assert.AreEqual(7, window.KeyBindings.Count);
+                Assert.AreEqual(7, window.KeyBindings.Select(x => x.Gesture?.ToString()).Distinct().Count());
 
                 // The menu item runs the command
                 items.Single(x => Equals(x.Header, Strings.Command_SelectAll)).Command!.Execute(null);

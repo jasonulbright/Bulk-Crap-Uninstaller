@@ -33,7 +33,7 @@ The Windows Forms application stays the supported user interface. This page is a
 | Uninstall by window, directory, or file | Done in another form. Three commands. "By window" shows a list of the open windows with their program files. The Windows Forms window uses a target that the user drags onto a window. The application that is found goes to the confirmation of the uninstall flow. A drive and a system folder are not searched. While the search runs, "Stop the search" in the command bar and Escape end the wait at once, and the window closes without a wait. The engine checks the cancel before each folder. The scan of one folder is not interrupted: its result is dropped. | `ApplicationLookup.GetApplicationsFromDirectories`, `GetApplicationsFromFile`, `DirectoryFactory` |
 | Settings | Partial. See "Settings". | `Properties.Settings` values, `UninstallToolsGlobalConfig` |
 | Help | Done. A page with the keys and the commands, and a button that opens the manual. Key: F1. | `doc/BCU_manual.html` |
-| Search box | Done. It searches name, publisher and the other texts of a row. | none |
+| Search box | Done. It searches name, publisher and the other texts of a row. It is in the title bar, so it shows with the settings pane hidden. Ctrl+F gives it the focus and selects its text. | none |
 | Advanced filtering | Done. A dialog edits the filters (include or exclude) and their conditions (property, comparison, value, invert). While a filter is on, it takes the place of the view and of the "Show in list" switches, and a bar in the list card says so. The search box and the certificate chips still apply. Differences: the filter is not kept between runs, and the `Enabled` value of a filter or a condition has no control (a value from a file is kept). | `UninstallTools.Lists.UninstallList`, `Filter`, `FilterCondition` through `IListFilterService` |
 
 ## List and columns
@@ -182,7 +182,7 @@ Each of these changes the computer or opens a tool that does.
 | Windows Forms | Avalonia | Reuse |
 |---|---|---|
 | Leftover scan after an uninstall | Done. Only for a completed and verified uninstall (the rule of the console). | `JunkManager.FindJunk`, `UninstallVerifier.UninstalledEntries` |
-| Items grouped by confidence, selection by confidence | Done. Good and Very good are selected at the start. | `JunkExecutor.Scan`, `ConfidenceLevel` |
+| Items grouped by confidence, selection by confidence | Done. Good and Very good are selected at the start. A long path wraps after a separator, keeps the row at its minimum height or grows it as far as needed, and is the tooltip and the accessible name in full. | `JunkExecutor.Scan`, `ConfidenceLevel` |
 | Registry backup before the removal | Done. Always on, to `%LOCALAPPDATA%\BCU\leftover-backup`. The settings "ask", "always", "never" and the choice of the folder are missing. | `JunkExecutor.Run`; `BackupLeftovers`, `BackupLeftoversDirectory` settings |
 | Show all items of bad confidence | Done in another form: Bad and Unknown items are always shown and are never deleted. | `MessagesShowAllBadJunk` |
 | Open the item in Explorer or Regedit, copy its path, item details | Missing. | `SafeLauncher`, `RegistryTools.OpenRegKeyInRegedit`, `IJunkResult.Open` |
@@ -195,7 +195,7 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 
 | Windows Forms | Avalonia | Reuse |
 |---|---|---|
-| Window size and state | Done. The position is not saved. | `ISettingsStore` |
+| Window size, position and state | Done. The size, the maximized state and the position (device pixels) are saved when the window closes. At start the window checks them against the screens: a place off every screen, or a size larger than the working area, gives the default size, centred. The minimum size holds. A file of an older version without a position keeps its other settings. The leftover, details and other dialogs are layers and panes of the main window, so they have no size of their own to save. The widths and the order of the list columns are saved too (the row for the columns). | `ISettingsStore`, `WindowPlacement` |
 | Theme | Done. | none |
 | Display density (no Windows Forms setting; the Windows Forms window has the DPI row under "Miscellaneous", which stays Missing) | Done in the Avalonia window only. A slider with three steps in the settings pane (Appearance): Compact, Standard (the default, the stock Fluent 2 values) and Comfortable. It changes the height of the controls, rows and bars, the gaps and the corner radius at once, with no restart. The text size does not change. It is kept in the settings file (`Density`), so a restart with administrator rights keeps it. Works with `--demo` and `--sample-data` (the demo keeps it in memory only). The console has no window, so it has no counterpart and needs none: parity of the command line is not affected. | `ISettingsStore`, `AppDensity` |
 | List filters and sort order | Done. | `ISettingsStore` |
@@ -283,7 +283,7 @@ Counts of ok and minor depend on how strictly a reader judges synonyms; the numb
 | Publish with the helper programs (`dotnet publish source\BCU.Avalonia -c Release -r win-x64 --self-contained`, also ARM64), and a status text that names a missing helper file | `BCU.Avalonia.csproj` (`PublishHelperPrograms`), `HelperPrograms`, `MainWindowViewModel.DescribeScanProblem`, `avalonia.yml` |
 | Shutdown guard at the first close request, waits while an uninstall runs; fewer events for a UI Automation client; "Select <name>" for the check box of a row | `ShutdownGuard`, `MainWindow.IsWorkRunning`, `ProgressThrottle`, `ApplicationRowViewModel.SelectName` |
 | Message bar for a failure and live status text while the status bar is hidden | `MainWindowViewModel.HasNotice`, `NoticeBar`, `StatusAnnouncer` |
-| Keys F5, Ctrl+A, Ctrl+Shift+A, Ctrl+I and the same commands in the menu of a row | `MainWindow.AddListKeys`, `RowMenu` |
+| Keys F5, Ctrl+A, Ctrl+Shift+A, Ctrl+I and the same commands in the menu of a row (Ctrl+F is the search box and has no command) | `MainWindow.AddListKeys`, `RowMenu` |
 | Each command of the command bar in the menu of a row, and a "More commands" submenu in the menu of the view bar | `RowMenu`, `ViewMoreCommandsMenuItem` |
 | Without check boxes, a bar of the size map selects its row in the list | `MainWindowViewModel.SetSelectedRows`, `ChecksReplaced` |
 | Modify; MsiExec install or configure, uninstall, quiet uninstall | `IApplicationActions.CheckModify`, `ModifyAsync`, `CheckMsi`, `RunMsiAsync`; `ToolDialogViewModel` |
