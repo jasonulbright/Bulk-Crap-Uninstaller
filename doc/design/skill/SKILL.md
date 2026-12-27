@@ -436,6 +436,7 @@ Avalonia is per-monitor DPI aware. All sizes in this skill are device-independen
 - Do not use a bitmap for an icon. Use the icon font or a vector `Path`. An application icon in a list is a bitmap from the system: request it at the size times the scale.
 - Keep `UseLayoutRounding` on (the default). An outline of 1 then stays one device pixel wide at 100% and is not between two pixels at 150%.
 - Check each view at 100%, 125%, 150% and 200%. At 150% a window of 1040 x 560 device-independent pixels needs 1560 x 840 device pixels; the layout does not change, but text that fits by one pixel at 100% can be cut at 150%. Leave 4 of reserve in each text column.
+- A headless check does not prove the real scale of Windows. The window is also run at 125%, 150% and 200% on a real Windows session (`tools/ci/real-window-check.ps1`, see `source/BCU.Avalonia/DESIGN.md` section 9). On the hosted runner only the screen mode 1600 x 1200 offers 200%, and the minimum window of 1040 x 560 DIP needs 2106 x 1191 px there, so the minimum size at 200% is not held.
 
 ## 11. What not to do
 

@@ -1,10 +1,21 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="clr-namespace:Avalonia.Controls.Chrome;assembly=Avalonia.Controls">
   <!--
     The styles that only this application has. They come after Themes/Fluent2/Fluent2.axaml, so a style here wins
     over a style there. Each control style (button, switch, list, menu and the others) is in Themes/Fluent2.
     A style here places an element or draws an element that Fluent 2 does not have. See DESIGN.md.
   -->
+
+  <!--
+    The caption buttons of the window (minimize, maximize or restore, close) are not stops of the Tab key, as in a stock
+    Windows window: the keyboard reaches them with Alt+Space (system menu) and the pointer and Narrator still use them.
+    Avalonia draws them as buttons that take the focus; without this style the first three Tab presses of the window
+    land on them, before the search box.
+  -->
+  <Style Selector="chrome|CaptionButtons /template/ Button">
+    <Setter Property="IsTabStop" Value="False" />
+  </Style>
 
   <!-- A cell of a row of the list: one line that ends with an ellipsis. -->
   <Style Selector="TextBlock.cell">

@@ -153,6 +153,7 @@ Take images only after sections A to D pass. Each run of the protocol uses the s
 |---|---|
 | Window sizes | 1440 x 900 (default) and 1040 x 560 (minimum) |
 | Scale | 100%, 125%, 150% and 200% (`LayoutTransformControl` with the scale around the root, window scaled by the same factor), and high contrast |
+| Real display scale | The scale above is a layout transform in a headless window. The scale of Windows (per-monitor DPI, font rendering, the frame of the window) is checked in the real window by `tools/ci/real-window-check.ps1` on a hosted runner at 100%, 125%, 150% and 200% (the largest screen that offers 200% is 1600 x 1200, so the minimum size does not fit at 200%). See section 9 of `source/BCU.Avalonia/DESIGN.md`. |
 | Themes | Light, dark, high contrast dark (test palette "Aquatic"), high contrast light (test palette "Desert") |
 | Data | The demo data set of the application, the same rows in the same order. No data from the test machine. |
 | Material | Solid background. Mica needs the desktop and is not in a headless capture. |
