@@ -59,6 +59,126 @@ public class Img
 
     public void Save(string path) { Bmp.Save(path, ImageFormat.Png); }
 
+    public static Img Load(string path)
+    {
+        var src = new Bitmap(path);
+        var i = Grab(src);
+        src.Dispose();
+        return i;
+    }
+
+    static Img Grab(Bitmap src)
+    {
+        int w = src.Width, h = src.Height;
+        var b = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(b)) g.DrawImage(src, 0, 0, w, h);
+        var i = new Img();
+        i.W = w; i.H = h; i.Bmp = b; i.P = new int[w * h];
+        var d = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        Marshal.Copy(d.Scan0, i.P, 0, w * h);
+        b.UnlockBits(d);
+        return i;
+    }
+
+    static int Dist(int a, int b)
+    {
+        return Math.Max(Math.Abs(((a >> 16) & 255) - ((b >> 16) & 255)),
+                Math.Max(Math.Abs(((a >> 8) & 255) - ((b >> 8) & 255)), Math.Abs((a & 255) - (b & 255))));
+    }
+
+    // Glyph pixels: a channel differs by 48 or more from the most common color of the rectangle of a text.
+    // A text runs past its box when the glyph pixels go on without a gap from the edge of the rectangle to 3 pixels
+    // outside it (a neighbor, an outline or a scroll bar has a gap). Returns "" for a text that stays in its box, or
+    // "n/a" when the rectangle is too close to the edge of the capture.
+    public string Overflow(int x, int y, int w, int h)
+    {
+        if (x < 4 || y < 4 || x + w + 4 > W || y + h + 4 > H || w < 3 || h < 3) return "n/a";
+        int mode = Region(x, y, w, h).Mode;
+        var r = new List<string>();
+        if (Run(mode, x + w - 1, y, 1, 0, h, true, 4)) r.Add("right");
+        if (Run(mode, x, y, -1, 0, h, true, 4)) r.Add("left");
+        if (Run(mode, x, y + h - 1, 0, 1, w, false, 4)) r.Add("below");
+        if (Run(mode, x, y, 0, -1, w, false, 4)) r.Add("above");
+        return string.Join(",", r.ToArray());
+    }
+
+    // True when each of `steps` lines (columns when vertical, rows otherwise) from the first line, in the direction
+    // (dx, dy), holds a glyph pixel. The first line is the edge line (x0, y0) of the rectangle, `len` pixels long.
+    bool Run(int mode, int x0, int y0, int dx, int dy, int len, bool vertical, int steps)
+    {
+        for (int s = 0; s < steps; s++)
+        {
+            bool any = false;
+            for (int t = 0; t < len && !any; t++)
+            {
+                int px = vertical ? x0 + dx * s : x0 + t, py = vertical ? y0 + t : y0 + dy * s;
+                if (px < 0 || py < 0 || px >= W || py >= H) continue;
+                if (Dist(P[py * W + px] & 0xFFFFFF, mode) >= 48) any = true;
+            }
+            if (!any) return false;
+        }
+        return true;
+    }
+
+    // The box of the glyph pixels inside the rectangle: left, top, right, bottom (inclusive), or null for no glyph.
+    public int[] GlyphBox(int x, int y, int w, int h)
+    {
+        int x0 = Math.Max(0, x), y0 = Math.Max(0, y), x1 = Math.Min(W, x + w), y1 = Math.Min(H, y + h);
+        if (x1 <= x0 || y1 <= y0) return null;
+        int mode = Region(x, y, w, h).Mode;
+        int l = int.MaxValue, t = int.MaxValue, rr = -1, b = -1;
+        for (int j = y0; j < y1; j++)
+            for (int i = x0; i < x1; i++)
+                if (Dist(P[j * W + i] & 0xFFFFFF, mode) >= 48)
+                { if (i < l) l = i; if (i > rr) rr = i; if (j < t) t = j; if (j > b) b = j; }
+        return rr < 0 ? null : new int[] { l, t, rr, b };
+    }
+
+    public class Ring { public int Sides; public double Ratio; public string Detail; }
+
+    // The focus ring of a control: pixels that changed between the capture before the focus and this one, in a band of
+    // 6 pixels across each edge of the rectangle (3 outside, 3 inside). A side counts when 60 % of its positions
+    // changed to a color with 3:1 or more against the color there before; Ratio is the lowest of the middle values
+    // of the sides that count.
+    public Ring FocusRing(Img before, int x, int y, int w, int h)
+    {
+        var res = new Ring(); var detail = new List<string>(); var mids = new List<double>();
+        for (int side = 0; side < 4; side++)
+        {
+            bool horizontal = side < 2;
+            int len = horizontal ? w : h;
+            var best = new List<double>(); int hit = 0;
+            for (int t = 0; t < len; t++)
+            {
+                double top = 1;
+                for (int d = -3; d < 3; d++)
+                {
+                    int px, py;
+                    if (side == 0) { px = x + t; py = y + d; }
+                    else if (side == 1) { px = x + t; py = y + h - 1 - d; }
+                    else if (side == 2) { px = x + d; py = y + t; }
+                    else { px = x + w - 1 - d; py = y + t; }
+                    if (px < 0 || py < 0 || px >= W || py >= H) continue;
+                    int a = P[py * W + px] & 0xFFFFFF, b = before.P[py * W + px] & 0xFFFFFF;
+                    if (Dist(a, b) < 24) continue;
+                    double q = Ratio(a, b);
+                    if (q > top) top = q;
+                }
+                if (top >= 3) hit++;
+                best.Add(top);
+            }
+            double share = len == 0 ? 0 : (double)hit / len;
+            best.Sort();
+            double mid = best.Count == 0 ? 1 : best[best.Count / 2];
+            detail.Add(new string[] { "top", "bottom", "left", "right" }[side] + " " + Math.Round(share * 100) + "% median " + Math.Round(mid, 2));
+            if (share >= 0.6) { res.Sides++; mids.Add(mid); }
+        }
+        res.Ratio = 0;
+        if (mids.Count > 0) { res.Ratio = mids[0]; foreach (double m in mids) if (m < res.Ratio) res.Ratio = m; }
+        res.Detail = string.Join(", ", detail.ToArray());
+        return res;
+    }
+
     public static double Lum(int c)
     {
         return 0.2126 * Chan((c >> 16) & 255) + 0.7152 * Chan((c >> 8) & 255) + 0.0722 * Chan(c & 255);
@@ -171,6 +291,23 @@ public static class Win
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, uint data, IntPtr extra);
     public static void Click(int x, int y) { SetCursorPos(x, y); mouse_event(2, 0, 0, 0, IntPtr.Zero); mouse_event(4, 0, 0, 0, IntPtr.Zero); }
     public static void SetTopmost(IntPtr h) { SetWindowPos(h, (IntPtr)(-1), 0, 0, 0, 0, 0x43); }
+    // SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE, and SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
+    public static void MoveTo(IntPtr h, int x, int y) { SetWindowPos(h, IntPtr.Zero, x, y, 0, 0, 0x15); }
+    public static void ResizeTo(IntPtr h, int cx, int cy) { SetWindowPos(h, IntPtr.Zero, 0, 0, cx, cy, 0x16); }
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, IntPtr extra);
+    public static void PressTab() { keybd_event(9, 0, 0, IntPtr.Zero); keybd_event(9, 0, 2, IntPtr.Zero); }
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+    [StructLayout(LayoutKind.Sequential)] struct PT { public int X, Y; }
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref PT p);
+    // The client area on the screen: x, y, width, height in pixels
+    public static int[] ClientRect(IntPtr h)
+    {
+        RECT r; var p = new PT();
+        if (!GetClientRect(h, out r)) return new int[] { 0, 0, 0, 0 };
+        ClientToScreen(h, ref p);
+        return new int[] { p.X, p.Y, r.R - r.L, r.B - r.T };
+    }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, string l, uint flags, uint timeout, out IntPtr res);
 
@@ -579,7 +716,7 @@ function Convert-Rect($Shot, $r) {
     return @([int][Math]::Round($r.X - $Shot.X), [int][Math]::Round($r.Y - $Shot.Y), [int][Math]::Round($r.Width), [int][Math]::Round($r.Height))
 }
 
-function Measure-State([string]$Name, $Proc, $Expect) {
+function Measure-State([string]$Name, $Proc, $Expect, [bool]$Signature = $true) {
     $shot = Get-WindowShot $Proc
     if ($null -eq $shot) { Add-Check $Name 'Window found' 'no' '' 'fail' 'No window of the application'; return }
     $img = $shot.Img
@@ -723,7 +860,8 @@ function Measure-State([string]$Name, $Proc, $Expect) {
     $unnamed = @($controls | Where-Object { [string]::IsNullOrWhiteSpace($_.Name) })
     Add-Check $Name 'UI Automation names on the main controls' "$($controls.Count - $unnamed.Count) of $($controls.Count)" 'all named' $(if ($unnamed.Count -eq 0) { 'pass' } else { 'fail' }) (($unnamed | ForEach-Object { '{0} id={1} class={2}' -f $_.Type, $_.Id, $_.Class }) -join ' | ')
     $signature = (($controls | Where-Object { $_.Type -ne 'ListItem' } | ForEach-Object { '{0}:{1}' -f $_.Type, $_.Name }) | Sort-Object) -join "`n"
-    if (-not $script:Signature) { $script:Signature = $signature; $script:SignatureState = $Name }
+    if (-not $Signature) { }
+    elseif (-not $script:Signature) { $script:Signature = $signature; $script:SignatureState = $Name }
     else {
         $same = $signature -eq $script:Signature
         $detail = if ($same) { '' } else { 'differs from ' + $script:SignatureState + ': ' + ((Compare-Object ($script:Signature -split "`n") ($signature -split "`n") | ForEach-Object { $_.SideIndicator + $_.InputObject }) -join ' | ') }
@@ -732,11 +870,391 @@ function Measure-State([string]$Name, $Proc, $Expect) {
     $img.Bmp.Dispose()
 }
 
+# ---------------------------------------------------------------- display scale
+# The matrix of the screen modes: the largest scale that Windows offers in each mode.
+$script:ModeTable = @()
+# Glyph widths of the control labels at 100 %, to compare with the other scales
+$script:RefGlyph = @{}
+$script:ScaleLegs = New-Object System.Collections.ArrayList
+$script:Covered = $false
+$script:OrigMode = $null
+
+function Get-ModeTable {
+    $table = New-Object System.Collections.ArrayList
+    foreach ($m in [Disp]::Modes()) {
+        $r = [Disp]::SetMode($m[0], $m[1]); Start-Sleep -Milliseconds 1500
+        $now = [Disp]::Current(); $s = [Disp]::Scale()
+        $row = [pscustomobject]@{ W = $m[0]; H = $m[1]; Change = $r; Now = "$($now[0])x$($now[1])"; Error = $s[0]; Min = $s[1]; Max = $s[3]; Recommended = $s[4] }
+        [void]$table.Add($row)
+        Write-Host ('Mode {0}x{1}: ChangeDisplaySettings {2}, screen {3}; scale error {4}, minimum {5}, maximum {6}, recommended {7}' -f $row.W, $row.H, $row.Change, $row.Now, $row.Error, $row.Min, $row.Max, $row.Recommended)
+    }
+    if ($script:OrigMode) { [void][Disp]::SetMode($script:OrigMode[0], $script:OrigMode[1]); Start-Sleep -Seconds 2 }
+    return @($table)
+}
+
+# The largest mode that offers at least this scale
+function Select-Mode([int]$Percent) {
+    return $script:ModeTable | Where-Object { $_.Error -eq 0 -and $_.Change -eq 0 -and $_.Now -eq "$($_.W)x$($_.H)" -and $_.Max -ge $Percent } | Sort-Object { $_.W * $_.H } -Descending | Select-Object -First 1
+}
+
+# Sets the mode and the scale. Method 1: DisplayConfigSetDeviceInfo with the type -4 (SET_DPI_SCALE) that the SetDPI tools use.
+# Method 2 (only when method 1 fails): the per-user registry values of the scale; the window of the application then shows if it counts.
+function Set-DisplayScale([int]$Percent, $Row) {
+    $log = New-Object System.Collections.ArrayList
+    $cur = [Disp]::Current()
+    if ($cur[0] -ne $Row.W -or $cur[1] -ne $Row.H) {
+        $r = [Disp]::SetMode($Row.W, $Row.H); [void]$log.Add("mode $($Row.W)x$($Row.H): ChangeDisplaySettings $r"); Start-Sleep -Seconds 3
+    }
+    $r = [Disp]::SetScale($Percent); [void]$log.Add("DisplayConfigSetDeviceInfo type -4, $Percent %: result $r")
+    $ok = Wait-Until { ([Disp]::Scale())[2] -eq $Percent } 10
+    $s = [Disp]::Scale()
+    [void]$log.Add("after: DisplayConfigGetDeviceInfo type -3: error $($s[0]) current $($s[2]) maximum $($s[3])")
+    Start-Sleep -Seconds 3
+    if ($ok) { return [pscustomobject]@{ Applied = $true; Method = 'DisplayConfigSetDeviceInfo type -4'; Log = ($log -join '; ') } }
+    try {
+        $dpi = [int][Math]::Round(96 * $Percent / 100)
+        Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name LogPixels -Value $dpi -Type DWord
+        Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name Win8DpiScaling -Value 1 -Type DWord
+        $wm = 'HKCU:\Control Panel\Desktop\WindowMetrics'
+        if (-not (Test-Path $wm)) { New-Item -Path $wm -Force | Out-Null }
+        Set-ItemProperty -Path $wm -Name AppliedDPI -Value $dpi -Type DWord
+        [Win]::Broadcast('WindowMetrics')
+        [void]$log.Add("registry LogPixels/Win8DpiScaling/AppliedDPI = $dpi, WM_SETTINGCHANGE")
+        return [pscustomobject]@{ Applied = $true; Method = 'registry LogPixels/AppliedDPI + restart of the app (unproven until the window reports its DPI)'; Log = ($log -join '; ') }
+    } catch { [void]$log.Add("registry error: $($_.Exception.Message)") }
+    return [pscustomobject]@{ Applied = $false; Method = 'none'; Log = ($log -join '; '); Reason = "DisplayConfigSetDeviceInfo result $r, scale read back $($s[2]) %" }
+}
+
+function Restore-Display {
+    try { [void][Disp]::SetScale(100) } catch { }
+    try {
+        foreach ($n in 'LogPixels', 'Win8DpiScaling') { Remove-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name $n -ErrorAction SilentlyContinue }
+        Remove-ItemProperty -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -ErrorAction SilentlyContinue
+    } catch { }
+    try { if ($script:OrigMode -and $script:OrigMode[0] -gt 0) { [void][Disp]::SetMode($script:OrigMode[0], $script:OrigMode[1]) } } catch { }
+}
+
+# A fresh instance of the application with the demo data and no saved window size, so that it opens at its default size
+function Start-FreshApp {
+    $settings = Join-Path $env:LOCALAPPDATA 'BCU-Avalonia\settings.json'
+    if (Test-Path $settings) { Remove-Item $settings -Force -ErrorAction SilentlyContinue }
+    $p = Start-Process -FilePath $exe -ArgumentList '--demo' -PassThru -WorkingDirectory $AppDir
+    $script:startedId = $p.Id
+    $up = Wait-Until { (-not $p.HasExited) -and ($w = Get-AppWindow $p.Id) -and (Get-Tree $w | Where-Object { $_.Type -eq 'ListItem' }) } 90 1500
+    if ($up) { Start-Sleep -Seconds 3 }
+    return [pscustomobject]@{ Proc = $p; Up = $up }
+}
+
+function Stop-OwnApp($Proc) {
+    try { if ($Proc -and -not $Proc.HasExited) { Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue; [void]$Proc.WaitForExit(5000) } } catch { }
+}
+
+$script:ControlKinds = @('Button', 'CheckBox', 'ComboBox', 'Edit', 'ListItem', 'Slider', 'RadioButton', 'TabItem', 'MenuItem', 'Hyperlink')
+# The buttons of the command bar and of the details pane that must be whole inside the window
+$script:KeyButtons = @(
+    [pscustomobject]@{ Key = 'Reload'; Id = 'ReloadButton'; Name = '' },
+    [pscustomobject]@{ Key = 'Select all'; Id = ''; Name = 'Select all' },
+    [pscustomobject]@{ Key = 'Select none'; Id = ''; Name = 'Select none' },
+    [pscustomobject]@{ Key = 'Invert selection'; Id = ''; Name = 'Invert selection' },
+    [pscustomobject]@{ Key = 'Export'; Id = 'ExportButton'; Name = '' },
+    [pscustomobject]@{ Key = 'More commands'; Id = 'MoreButton'; Name = '' },
+    [pscustomobject]@{ Key = 'Uninstall quietly'; Id = 'UninstallQuietlyButton'; Name = '' },
+    [pscustomobject]@{ Key = 'Uninstall'; Id = 'UninstallButton'; Name = '' },
+    [pscustomobject]@{ Key = 'Copy details'; Id = 'CopyDetailsButton'; Name = '' },
+    [pscustomobject]@{ Key = 'Open install folder'; Id = 'OpenFolderButton'; Name = '' },
+    [pscustomobject]@{ Key = 'Open registry key'; Id = 'OpenRegistryKeyButton'; Name = '' },
+    [pscustomobject]@{ Key = 'Open web page'; Id = 'OpenWebsiteButton'; Name = '' }
+)
+
+function Test-Inside($inner, $outer, [double]$Tol) {
+    return ($inner.Left -ge $outer.Left - $Tol) -and ($inner.Top -ge $outer.Top - $Tol) -and ($inner.Right -le $outer.Right + $Tol) -and ($inner.Bottom -le $outer.Bottom + $Tol)
+}
+
+# Geometry and pixel checks of one capture of the window at a display scale: (b) of the scale legs.
+# $Found collects the key buttons over the positions of the window (a window that is wider than the screen is measured at two places).
+function Measure-Scale([string]$Name, $Proc, [double]$Factor, [bool]$Pixels, [bool]$Reference, $Found) {
+    $win = $null; $shot = $null; $limit = $null
+    if ($Pixels) {
+        $shot = Get-WindowShot $Proc
+        if ($null -eq $shot) { Add-Check $Name 'Window found' 'no' '' 'fail' 'No window of the application'; return }
+        $win = $shot.Win; $img = $shot.Img
+        $limit = [System.Windows.Rect]::new($shot.X, $shot.Y, $img.W, $img.H)
+    } else { $win = Get-AppWindow $Proc.Id }
+    if ($null -eq $win) { Add-Check $Name 'Window found' 'no' '' 'fail' 'No window of the application'; return }
+    $tree = Get-Tree $win
+    $hwnd = [IntPtr]$win.Current.NativeWindowHandle
+    $cr = [Win]::ClientRect($hwnd)
+    $client = [System.Windows.Rect]::new($cr[0], $cr[1], $cr[2], $cr[3])
+    $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    $screenRect = [System.Windows.Rect]::new($screen.X, $screen.Y, $screen.Width, $screen.Height)
+    $listRect = $null
+    $pl = $tree | Where-Object { $_.Id -eq 'ProgramList' } | Select-Object -First 1
+    if ($pl) { $listRect = $pl.Rect }
+
+    # 1. No control below 24 x 24 DIP (1 pixel of rounding is allowed)
+    $min = 24 * $Factor - 1
+    $controls = @($tree | Where-Object { $_.Type -in $script:ControlKinds -and -not $_.Off -and -not $_.Rect.IsEmpty -and (Test-Inside $_.Rect $screenRect 0.5) })
+    $small = New-Object System.Collections.ArrayList; $counted = 0; $smallest = 99999.0; $smallestName = ''
+    foreach ($c in $controls) {
+        # a row that the list shows in part (scrolled) is not a control that is too small
+        if ($c.Type -eq 'ListItem' -and $listRect -and -not (Test-Inside $c.Rect $listRect 1.5)) { continue }
+        $counted++
+        $m = [Math]::Min($c.Rect.Width, $c.Rect.Height) / $Factor
+        if ($m -lt $smallest) { $smallest = $m; $smallestName = "$($c.Type) '$($c.Name)' $($c.Rect.Width)x$($c.Rect.Height) px" }
+        if ($c.Rect.Width -lt $min -or $c.Rect.Height -lt $min) { [void]$small.Add(('{0} ''{1}'' {2}x{3} px = {4:N1}x{5:N1} DIP' -f $c.Type, $c.Name, $c.Rect.Width, $c.Rect.Height, ($c.Rect.Width / $Factor), ($c.Rect.Height / $Factor))) }
+    }
+    Add-Check $Name 'No control below 24 x 24 DIP' ('{0} controls, smallest {1:N1} DIP' -f $counted, $smallest) '>= 24 DIP (1 px rounding)' $(if ($small.Count -eq 0 -and $counted -gt 0) { 'pass' } else { 'fail' }) "smallest: $smallestName; too small: $($small -join ' | ')"
+
+    # 2. Texts: inside the parent, no glyph pixel past the box, the label as wide as at 100 % times the scale
+    $texts = @($tree | Where-Object { $_.Type -eq 'Text' -and -not $_.Off -and -not $_.Rect.IsEmpty -and $_.Rect.Width -ge 3 })
+    $outside = New-Object System.Collections.ArrayList; $pt = 0
+    $past = New-Object System.Collections.ArrayList; $pm = 0
+    $short = New-Object System.Collections.ArrayList; $sm = 0
+    $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+    foreach ($t in $texts) {
+        $shown = if ($Pixels) { Test-Shown $t $limit } else { Test-Visible $t }
+        if (-not $shown) { continue }
+        $parent = $null; $prect = $null; $ptype = ''; $pid2 = ''; $pname = ''
+        try {
+            $parent = $walker.GetParent($t.El)
+            if ($parent) { $pc = $parent.Current; $prect = $pc.BoundingRectangle; $ptype = ($pc.ControlType.ProgrammaticName -replace '^ControlType\.', ''); $pid2 = $pc.AutomationId; $pname = $pc.Name }
+        } catch { }
+        if ($prect -and -not $prect.IsEmpty -and $prect.Width -ge 4) {
+            $pt++
+            if (-not (Test-Inside $t.Rect $prect 1.5)) { [void]$outside.Add(("'{0}' {1} not inside {2} '{3}' {4}" -f $t.Name, $t.Rect, $ptype, $pname, $prect)) }
+        }
+        if ($Pixels) {
+            $rc = Convert-Rect $shot $t.Rect
+            if ($rc[0] -lt 0 -or $rc[1] -lt 0 -or ($rc[0] + $rc[2]) -gt $img.W -or ($rc[1] + $rc[3]) -gt $img.H) { continue }
+            $o = $img.Overflow($rc[0], $rc[1], $rc[2], $rc[3])
+            if ($o -ne 'n/a') {
+                $pm++
+                if ($o -ne '') { [void]$past.Add(("'{0}' {1}: glyph pixels run past the box ({2})" -f $t.Name, $t.Rect, $o)) }
+            }
+            if ($ptype -in 'Button', 'CheckBox', 'ComboBox', 'TabItem', 'MenuItem' -and -not [string]::IsNullOrWhiteSpace($t.Name) -and $t.Name.Length -ge 3) {
+                $gb = $img.GlyphBox($rc[0], $rc[1], $rc[2], $rc[3])
+                if ($gb) {
+                    $gw = $gb[2] - $gb[0] + 1
+                    $key = "$($t.Name)|$pid2|$pname"
+                    if ($Reference) { $script:RefGlyph[$key] = $gw }
+                    elseif ($script:RefGlyph.ContainsKey($key) -and $script:RefGlyph[$key] -ge 12) {
+                        $sm++
+                        $expect = $script:RefGlyph[$key] * $Factor
+                        if ($gw -lt $expect - [Math]::Max(3, 0.1 * $expect)) { [void]$short.Add(("'{0}' glyph width {1} px, {2:N0} px expected from 100 %" -f $t.Name, $gw, $expect)) }
+                    }
+                }
+            }
+        }
+    }
+    Add-Check $Name 'Text rectangles inside their parent' "$pt texts" 'all inside (1.5 px)' $(if ($outside.Count -eq 0 -and $pt -gt 0) { 'pass' } else { 'fail' }) ($outside -join ' | ')
+    if ($Pixels) {
+        Add-Check $Name 'No text runs past its box (glyph pixels against the UI Automation text rectangle)' "$pm texts" '0 past the box' $(if ($past.Count -eq 0 -and $pm -gt 0) { 'pass' } else { 'fail' }) ($past -join ' | ')
+        if (-not $Reference) {
+            Add-Check $Name 'Control labels as wide as at 100 % times the scale (not trimmed, not cut)' "$sm labels" 'not shorter than 100 % x scale - 10 %' $(if ($short.Count -eq 0 -and $sm -gt 0) { 'pass' } else { 'fail' }) ($short -join ' | ')
+        }
+    }
+
+    # 3. The buttons of the command bar and of the details pane whole inside the window
+    foreach ($k in $script:KeyButtons) {
+        $el = $tree | Where-Object { $_.Type -eq 'Button' -and -not $_.Off -and -not $_.Rect.IsEmpty -and ((($k.Id -ne '') -and $_.Id -eq $k.Id) -or (($k.Id -eq '') -and $_.Name -eq $k.Name)) } | Select-Object -First 1
+        if (-not $el) { continue }
+        $inside = Test-Inside $el.Rect $client 1.5
+        $detail = "{0} in client {1}" -f $el.Rect, $client
+        $hit = $true
+        if ($Pixels -and (Test-Inside $el.Rect $limit 0.5)) { $hit = Test-Shown $el $limit; if (-not $hit) { $detail += ' (another element covers its middle)' } }
+        $ok = $inside -and $hit
+        if (-not $Found.ContainsKey($k.Key) -or ($ok -and -not $Found[$k.Key].Ok)) { $Found[$k.Key] = [pscustomobject]@{ Ok = $ok; Detail = "$Name : $detail" } }
+    }
+    if ($Pixels) { $img.Bmp.Dispose() }
+}
+
+# The focus ring of the first tab stop: Tab on a window that has no ring, then the pixels that changed around the element
+function Measure-Focus([string]$Name, $Proc, [double]$Factor) {
+    $before = Get-WindowShot $Proc
+    if ($null -eq $before) { Add-Check $Name 'Window found' 'no' '' 'fail' 'No window of the application'; return }
+    $was = ''
+    try { $f0 = $AE::FocusedElement; $was = "$($f0.Current.ControlType.ProgrammaticName) '$($f0.Current.Name)'" } catch { }
+    [Win]::PressTab()
+    Start-Sleep -Milliseconds 900
+    $f = $null
+    try { $f = $AE::FocusedElement } catch { }
+    if ($null -eq $f -or $f.Current.ProcessId -ne $Proc.Id) { Add-Check $Name 'First tab stop' 'none' 'an element of the application has the focus' 'fail' "focus before Tab: $was"; $before.Img.Bmp.Dispose(); return }
+    $fn = "$($f.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') '$($f.Current.Name)' id '$($f.Current.AutomationId)'"
+    $after = Get-WindowShot $Proc
+    $r = $f.Current.BoundingRectangle
+    $rc = Convert-Rect $after $r
+    if ($null -eq $after -or $rc[0] -lt 0 -or $rc[1] -lt 0 -or ($rc[0] + $rc[2]) -gt $after.Img.W -or ($rc[1] + $rc[3]) -gt $after.Img.H) {
+        Add-Check $Name 'Focus ring of the first tab stop' $fn '' 'skip' 'the element is not whole on the screen at this place of the window'
+        $before.Img.Bmp.Dispose(); if ($after) { $after.Img.Bmp.Dispose() }
+        return
+    }
+    $ring = $after.Img.FocusRing($before.Img, $rc[0], $rc[1], $rc[2], $rc[3])
+    $after.Img.Save((Join-Path $OutDir (('{0}-focus.png' -f ($Name -replace '[^A-Za-z0-9]+', '-').Trim('-')))))
+    Add-Check $Name 'Focus ring of the first tab stop' ('{0:N2}' -f $ring.Ratio) '>= 3 on at least 1 side' $(if ($ring.Sides -ge 1 -and $ring.Ratio -ge 3) { 'pass' } else { 'fail' }) "$fn; focus before Tab: $was; sides with a ring: $($ring.Sides); $($ring.Detail)"
+    $before.Img.Bmp.Dispose(); $after.Img.Bmp.Dispose()
+}
+
+# The theme of the window while it runs (light or dark), the same wait as in the states above
+function Set-AndFollow([bool]$Light, $Proc) {
+    Set-ThemeMode ([int]$Light)
+    return (Wait-Until {
+        $s = Get-WindowShot $Proc
+        if ($null -eq $s) { return $false }
+        $m = $s.Img.Region(0, 0, $s.Img.W, $s.Img.H).Mode; $s.Img.Bmp.Dispose()
+        $l = [Img]::Lum($m)
+        if ($Light) { return $l -gt 0.6 } else { return $l -lt 0.1 }
+    } 25 1000)
+}
+
+# One display scale: apply it, start the application fresh, check the window DPI, then the window at each place and size.
+function Invoke-ScaleLeg($Leg) {
+    $pct = $Leg.Scale; $factor = $pct / 100.0
+    $row = Select-Mode $pct
+    $rec = [ordered]@{ Scale = $pct; Mode = ''; Applied = $false; Method = ''; Detail = ''; WindowDpi = ''; ExpectedDpi = [int][Math]::Round(96 * $pct / 100); Reference = [bool]$Leg.Reference; Reason = '' }
+    $State = "Scale $pct %"
+    if (-not $row) {
+        $rec.Detail = "no mode offers $pct % (largest scale of each mode: $(($script:ModeTable | ForEach-Object { '{0}x{1}={2}' -f $_.W, $_.H, $_.Max }) -join ' '))"
+        $rec.Reason = 'no screen mode offers this scale'
+        Add-Check $State 'Scale applied' 'no' '' 'fail' $rec.Detail
+        [void]$script:ScaleLegs.Add([pscustomobject]$rec); return
+    }
+    $rec.Mode = "$($row.W)x$($row.H)"
+    $res = Set-DisplayScale $pct $row
+    $rec.Applied = $res.Applied; $rec.Method = $res.Method; $rec.Detail = $res.Log
+    if ($res.PSObject.Properties['Reason']) { $rec.Reason = $res.Reason }
+    if (-not $res.Applied) {
+        Add-Check $State 'Scale applied' 'no' '' 'fail' "NOT TESTABLE: $($res.Log)"
+        [void]$script:ScaleLegs.Add([pscustomobject]$rec); return
+    }
+    $cur = [Disp]::Current(); $sc = [Disp]::Scale()
+    Write-Host "Applied: screen $($cur[0])x$($cur[1]), scale of the screen now $($sc[2]) % (maximum $($sc[3]) %), method $($res.Method)"
+    Set-ThemeMode 1
+    $app = Start-FreshApp
+    $proc2 = $app.Proc
+    try {
+        if (-not $app.Up) { Add-Check $State 'Application started' 'no' '' 'fail' "exited=$($proc2.HasExited)"; return }
+        $win = Get-AppWindow $proc2.Id
+        $hwnd = [IntPtr]$win.Current.NativeWindowHandle
+        # (a) the DPI of the window of the application
+        $dpi = [Disp]::GetDpiForWindow($hwnd)
+        $rec.WindowDpi = "$dpi"
+        Add-Check $State 'Window DPI (GetDpiForWindow) equals the scale' "$dpi dpi" "$($rec.ExpectedDpi) dpi ($pct %)" $(if ($dpi -eq $rec.ExpectedDpi) { 'pass' } else { 'fail' }) "screen $($cur[0])x$($cur[1]), scale of the screen $($sc[2]) %, method $($res.Method)"
+        $pixels = -not $script:Covered
+        if ($pixels) {
+            $c = Resolve-Cover $proc2
+            if ($c -ne '') { $pixels = $false; $script:Covered = $true; Write-Host "Covered by $c" }
+        }
+        try {
+            $rows0 = @((Get-Tree (Get-AppWindow $proc2.Id)) | Where-Object { $_.Type -eq 'ListItem' -and (Test-Visible $_) })
+            if ($rows0.Count -ge 2) { $rows0[1].El.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() }
+        } catch { Write-Host "Select failed: $($_.Exception.Message)" }
+        Start-Sleep -Seconds 1
+        $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+        $wr = (Get-AppWindow $proc2.Id).Current.BoundingRectangle
+        $cr = [Win]::ClientRect($hwnd)
+        $dipW = $cr[2] / $factor; $dipH = $cr[3] / $factor
+        Add-Check $State 'Window at its default size' ('client {0:N0} x {1:N0} DIP' -f $dipW, $dipH) '' 'info' "outer $([int]$wr.Width) x $([int]$wr.Height) px on a screen of $($screen.Width) x $($screen.Height) px = $([Math]::Round($screen.Width / $factor)) x $([Math]::Round($screen.Height / $factor)) DIP"
+        $found = @{}
+        # the places of the window: one, or two when it is larger than the screen
+        $xs = @(, $null); $ys = @(, $null)
+        if ($wr.Width -gt $screen.Width + 1) { $xs = @(0, [int]($screen.Width - $wr.Width)) }
+        if ($wr.Height -gt $screen.Height + 1) { $ys = @(0, [int]($screen.Height - $wr.Height)) }
+        $places = New-Object System.Collections.ArrayList
+        foreach ($yy in $ys) { foreach ($xx in $xs) { [void]$places.Add(@($xx, $yy)) } }
+        if ($places.Count -gt 1) { Add-Check $State 'Window is larger than the screen' "$([int]$wr.Width) x $([int]$wr.Height) px" "screen $($screen.Width) x $($screen.Height) px" 'info' "measured at $($places.Count) places of the window; a control counts when it is whole on the screen at one of them" }
+        $n = 0
+        foreach ($pl in $places) {
+            $n++
+            $tag = if ($places.Count -gt 1) { " place $n of $($places.Count)" } else { '' }
+            if ($null -ne $pl[0] -or $null -ne $pl[1]) {
+                $r0 = (Get-AppWindow $proc2.Id).Current.BoundingRectangle
+                $nx = if ($null -ne $pl[0]) { [int]$pl[0] } else { [int]$r0.X }; $ny = if ($null -ne $pl[1]) { [int]$pl[1] } else { [int]$r0.Y }
+                [Win]::MoveTo($hwnd, $nx, $ny); Start-Sleep -Milliseconds 800
+            }
+            $nameL = "$State light default size$tag"
+            if ($pixels) {
+                if ($n -eq 1) { Measure-Focus "$State light default size$tag" $proc2 $factor }
+                try { Measure-State $nameL $proc2 @{ Kind = 'theme'; Light = $true } $false } catch { Add-Check $nameL 'Measurement' 'error' '' 'fail' $_.Exception.Message }
+            }
+            Measure-Scale $nameL $proc2 $factor $pixels ([bool]$Leg.Reference) $found
+        }
+        # dark: the same checks of the contrast and of the text at this scale
+        if ($pixels) {
+            $follow = Set-AndFollow $false $proc2
+            Add-Check "$State dark" 'Window follows the dark theme' "$follow" 'true' $(if ($follow) { 'pass' } else { 'fail' }) ''
+            $n = 0
+            foreach ($pl in $places) {
+                $n++
+                if ($places.Count -gt 1) { $r0 = (Get-AppWindow $proc2.Id).Current.BoundingRectangle; [Win]::MoveTo($hwnd, $(if ($null -ne $pl[0]) { [int]$pl[0] } else { [int]$r0.X }), $(if ($null -ne $pl[1]) { [int]$pl[1] } else { [int]$r0.Y })); Start-Sleep -Milliseconds 800 }
+                $nameD = "$State dark default size$(if ($places.Count -gt 1) { " place $n of $($places.Count)" })"
+                try { Measure-State $nameD $proc2 @{ Kind = 'theme'; Light = $false } $false } catch { Add-Check $nameD 'Measurement' 'error' '' 'fail' $_.Exception.Message }
+            }
+            [void](Set-AndFollow $true $proc2)
+        }
+        # the minimum size 1040 x 560 DIP: asked for a size of 100 x 100 px, the window stops at its minimum
+        $nameM = "$State light minimum size"
+        [Win]::ResizeTo($hwnd, 100, 100); Start-Sleep -Seconds 2
+        $cm = [Win]::ClientRect($hwnd)
+        $minW = $cm[2] / $factor; $minH = $cm[3] / $factor
+        $fits = ($cm[2] -le $screen.Width + 2 -and $cm[3] -le $screen.Height + 2)
+        Add-Check $nameM 'Window at the minimum size' ('client {0:N1} x {1:N1} DIP' -f $minW, $minH) '1040 x 560 DIP' $(if ([Math]::Abs($minW - 1040) -le 2 -and [Math]::Abs($minH - 560) -le 2) { 'pass' } else { 'fail' }) "client $($cm[2]) x $($cm[3]) px; screen $($screen.Width) x $($screen.Height) px; whole on the screen: $fits"
+        if ($fits) {
+            $r1 = (Get-AppWindow $proc2.Id).Current.BoundingRectangle
+            [Win]::MoveTo($hwnd, [int][Math]::Max(0, ($screen.Width - $r1.Width) / 2), 0); Start-Sleep -Milliseconds 800
+            if ($pixels) { try { Measure-State $nameM $proc2 @{ Kind = 'theme'; Light = $true } $false } catch { Add-Check $nameM 'Measurement' 'error' '' 'fail' $_.Exception.Message } }
+            Measure-Scale $nameM $proc2 $factor $pixels $false $found
+        } else {
+            Add-Check $nameM 'Minimum size on the screen' "$($cm[2]) x $($cm[3]) px" "screen $($screen.Width) x $($screen.Height) px" 'info' "NOT TESTABLE as a whole: the minimum size does not fit the screen of $($rec.Mode); the default-size checks above ran at the minimum size, at $($places.Count) places of the window"
+        }
+        # the buttons of the command bar and of the details pane, over all places
+        $bad = @(); $miss = @()
+        foreach ($k in $script:KeyButtons) {
+            if (-not $found.ContainsKey($k.Key)) { $miss += $k.Key } elseif (-not $found[$k.Key].Ok) { $bad += "$($k.Key): $($found[$k.Key].Detail)" }
+        }
+        Add-Check $State 'Command bar and details pane buttons whole inside the window' "$($script:KeyButtons.Count - $miss.Count - $bad.Count) of $($script:KeyButtons.Count)" 'all whole and not covered' $(if ($miss.Count -eq 0 -and $bad.Count -eq 0) { 'pass' } else { 'fail' }) "missing or not visible: $($miss -join ', '); clipped: $($bad -join ' | ')"
+    } finally {
+        Stop-OwnApp $proc2
+        [void]$script:ScaleLegs.Add([pscustomobject]$rec)
+    }
+}
+
+function Invoke-ScaleLegs {
+    $script:Covered = ($cover -ne '')
+    Write-Host '::group::Display modes and the scale of each'
+    Stop-OwnApp $proc
+    Set-ThemeMode 1
+    $script:OrigMode = [Disp]::Current()
+    $script:ModeTable = Get-ModeTable
+    Write-Host '::endgroup::'
+    try {
+        foreach ($pct in 100, 125, 150, 200) {
+            Write-Host "::group::Display scale $pct %"
+            try { Invoke-ScaleLeg ([pscustomobject]@{ Scale = $pct; Reference = ($pct -eq 100) }) }
+            catch { Add-Check "Scale $pct %" 'Scale leg' 'error' '' 'fail' "$($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)" }
+            Write-Host '::endgroup::'
+        }
+    } finally { Restore-Display }
+}
+
+# A scale that cannot be applied: on the ARM64 leg the step is "not testable" with the exact error; on x64 it fails the job,
+# unless all three scales fail for the same tooling reason (then the legs are informational and the reason is recorded).
+function Resolve-ScaleStatus {
+    $bad = @($script:ScaleLegs | Where-Object { -not $_.Reference -and -not $_.Applied })
+    if ($bad.Count -eq 0) { return }
+    $same = ($bad.Count -eq 3 -and @($bad | ForEach-Object { $_.Reason } | Select-Object -Unique).Count -eq 1)
+    foreach ($c in $script:Checks) {
+        if ($c.Check -ne 'Scale applied' -or $c.Status -ne 'fail') { continue }
+        if ($Leg -eq 'arm64') { $c.Status = 'skip'; $c.Detail = "NOT TESTABLE on the arm64 leg (the scale step): $($c.Detail)" }
+        elseif ($same) { $c.Status = 'info'; $c.Detail = "INFORMATIONAL: all three scales failed for the same tooling reason ($($bad[0].Reason)); $($c.Detail)" }
+    }
+}
+
 # ---------------------------------------------------------------- report
 function Write-Report {
+    Resolve-ScaleStatus
     $failed = @($script:Checks | Where-Object Status -eq 'fail')
     $notTestable = @($summary | Where-Object { -not $_.Applied })
-    @{ Leg = $Leg; Os = [string][Environment]::OSVersion.Version; Screen = "$($resolution.Width)x$($resolution.Height)"; States = $summary; Checks = $script:Checks } |
+    @{ Leg = $Leg; Os = [string][Environment]::OSVersion.Version; Screen = "$($resolution.Width)x$($resolution.Height)"; States = $summary; ScaleLegs = $script:ScaleLegs; ModeTable = $script:ModeTable; Checks = $script:Checks } |
         ConvertTo-Json -Depth 6 | Set-Content (Join-Path $OutDir "results-$Leg.json")
     
     $md = New-Object System.Text.StringBuilder
@@ -751,6 +1269,15 @@ function Write-Report {
         [void]$md.AppendLine("| $($s.State) | $applied | $($s.Method) | $($s.FollowSeconds) | $($s.Palette) |")
     }
     foreach ($s in $notTestable) { [void]$md.AppendLine(''); [void]$md.AppendLine("Not testable: **$($s.State)**: $($s.Detail)") }
+    if ($script:ScaleLegs.Count -gt 0) {
+        [void]$md.AppendLine('')
+        [void]$md.AppendLine('| Display scale | Screen mode | Applied | Method | Window DPI (expected) | Detail |')
+        [void]$md.AppendLine('|---|---|---|---|---|---|')
+        foreach ($l in $script:ScaleLegs) {
+            $d = ($l.Detail -replace '\|', '/'); if ($d.Length -gt 400) { $d = $d.Substring(0, 400) + '...' }
+            [void]$md.AppendLine("| $($l.Scale) % | $($l.Mode) | $(if ($l.Applied) { 'yes' } else { 'NO' }) | $($l.Method) | $($l.WindowDpi) ($($l.ExpectedDpi)) | $d |")
+        }
+    }
     [void]$md.AppendLine('')
     [void]$md.AppendLine('| State | Check | Value | Limit | Result | Detail |')
     [void]$md.AppendLine('|---|---|---|---|---|---|')
@@ -779,12 +1306,6 @@ function Write-DisplayProbe {
         try { $v = Get-ItemProperty $k -ErrorAction Stop; Write-Host "$k : LogPixels=$($v.LogPixels) Win8DpiScaling=$($v.Win8DpiScaling) AppliedDPI=$($v.AppliedDPI) DpiScalingVer=$($v.DpiScalingVer)" } catch { Write-Host "$k : $($_.Exception.Message)" }
     }
     try { Get-ChildItem 'HKCU:\Control Panel\Desktop\PerMonitorSettings' -ErrorAction Stop | ForEach-Object { Write-Host "PerMonitorSettings $($_.PSChildName): $((Get-ItemProperty $_.PSPath | Select-Object DpiValue | Out-String).Trim())" } } catch { Write-Host "PerMonitorSettings: none" }
-    # Which scale does each mode allow?
-    foreach ($m in @($modes | Select-Object -First 12)) {
-        $r = [Disp]::SetMode($m[0], $m[1]); Start-Sleep -Seconds 2
-        $now = [Disp]::Current(); $s2 = [Disp]::Scale()
-        Write-Host ("Mode {0}x{1}: ChangeDisplaySettings {2}; now {3}x{4}; scale error {5} min {6} cur {7} max {8} recommended {9}" -f $m[0], $m[1], $r, $now[0], $now[1], $s2[0], $s2[1], $s2[2], $s2[3], $s2[4])
-    }
     Write-Host '::endgroup::'
 }
 
@@ -795,7 +1316,7 @@ Write-Host "Initial palette: $(Format-Palette (Get-Palette)) hc flags $([Win]::G
 
 Write-DisplayProbe
 
-$proc = $null; $startedId = $null; $ready = $false
+$proc = $null; $startedId = $null; $ready = $false; $appUp = $false
 $summary = New-Object System.Collections.ArrayList
 $cover = ''
 $initialLight = $true
@@ -804,6 +1325,7 @@ $initialLight = $true
 function Restore-Runner {
     try { [void][Win]::SetHc($false, $null); Set-ThemeMode 1 } catch { Write-Host "Restore failed: $($_.Exception.Message)" }
     try { if ($startedId) { Stop-Process -Id $startedId -Force -ErrorAction SilentlyContinue } } catch { }
+    Restore-Display
 }
 
 try {
@@ -814,6 +1336,7 @@ $proc = Start-Process -FilePath $exe -ArgumentList '--demo' -PassThru -WorkingDi
 $startedId = $proc.Id
 
 $ready = Wait-Until { (-not $proc.HasExited) -and ($w = Get-AppWindow $proc.Id) -and (Get-Tree $w | Where-Object { $_.Type -eq 'ListItem' }) } 90 1500
+$appUp = $ready
 if (-not $ready) {
     Add-Check 'Start' 'Window with list rows' 'no' '' 'fail' "exited=$($proc.HasExited)"
 }
@@ -899,6 +1422,8 @@ if ($ready) {
         Write-Host '::endgroup::'
     }
 }
+
+if ($appUp) { Invoke-ScaleLegs }
 
 } catch {
     Add-Check 'Run' 'Script error' 'error' 'none' 'fail' "$($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)"
