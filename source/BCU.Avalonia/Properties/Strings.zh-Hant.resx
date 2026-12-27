@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} 將從電腦中移除。位置: {1}。此動作無法復原。若要保留該項目，請改為停用它。</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>支援連結</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>更新連結</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>開啟支援連結</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>複製支援連結</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>開啟更新連結</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>複製更新連結</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>已在瀏覽器中開啟 {0} 的支援連結。</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>已在瀏覽器中開啟 {0} 的更新連結。</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>已複製 {0} 的連結</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>圖示大小</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>清單中應用程式圖示的大小。清單會立即依所選大小顯示。</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>大</value>
+  </data>
 </root>

@@ -21,39 +21,51 @@ namespace BCU.AvaloniaUI.Services
         private static readonly JsonSerializerOptions Options = new()
         {
             WriteIndented = true,
-            // The density converter comes first: a density name that no level has gives Standard and keeps the other settings
-            Converters = { new LenientDensityConverter(), new JsonStringEnumConverter() }
+            // The level converters come first: a density or an icon size that no level has gives the default and keeps the other settings
+            Converters =
+            {
+                new LenientLevelConverter<DensityLevel>(DensityLevel.Standard),
+                new LenientLevelConverter<IconSizeLevel>(IconSizeLevel.Small),
+                new JsonStringEnumConverter()
+            }
         };
 
         /// <summary>
-        ///     Reads a density as its name or its number. A name or a number that is not a level gives Standard, so the
+        ///     Reads a level as its name or its number. A name or a number that is not a level gives the default, so the
         ///     other saved settings (the theme and the rest) are not lost. The file keeps the name.
         /// </summary>
-        private sealed class LenientDensityConverter : JsonConverter<DensityLevel>
+        private sealed class LenientLevelConverter<T> : JsonConverter<T> where T : struct, Enum
         {
-            public override DensityLevel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            private readonly T _default;
+
+            public LenientLevelConverter(T defaultLevel)
             {
-                DensityLevel level;
+                _default = defaultLevel;
+            }
+
+            public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            {
+                T level;
                 switch (reader.TokenType)
                 {
                     case JsonTokenType.String:
-                        level = Enum.TryParse(reader.GetString(), true, out DensityLevel parsed) && Enum.IsDefined(parsed) ? parsed : DensityLevel.Standard;
+                        level = Enum.TryParse(reader.GetString(), true, out T parsed) && Enum.IsDefined(parsed) ? parsed : _default;
                         break;
                     case JsonTokenType.Number:
-                        level = reader.TryGetInt32(out var number) && Enum.IsDefined(typeof(DensityLevel), number) ? (DensityLevel)number : DensityLevel.Standard;
+                        level = reader.TryGetInt32(out var number) && Enum.IsDefined(typeof(T), number) ? (T)Enum.ToObject(typeof(T), number) : _default;
                         break;
                     default:
                         reader.Skip();
-                        level = DensityLevel.Standard;
+                        level = _default;
                         break;
                 }
 
                 return level;
             }
 
-            public override void Write(Utf8JsonWriter writer, DensityLevel value, JsonSerializerOptions options)
+            public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
             {
-                writer.WriteStringValue(Enum.IsDefined(value) ? value.ToString() : DensityLevel.Standard.ToString());
+                writer.WriteStringValue(Enum.IsDefined(value) ? value.ToString() : _default.ToString());
             }
         }
 

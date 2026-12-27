@@ -134,6 +134,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 ListColumn.QuietUninstallCommand => Strings.Details_QuietUninstallCommand,
                 ListColumn.RegistryKey => Strings.Details_RegistryKey,
                 ListColumn.Website => Strings.Details_Website,
+                ListColumn.SupportLink => Strings.Column_SupportLink,
+                ListColumn.UpdateLink => Strings.Column_UpdateLink,
                 ListColumn.SystemComponent => Strings.Details_SystemComponent,
                 ListColumn.Integrity => Strings.Details_Integrity,
                 ListColumn.Protected => Strings.Details_Protected,

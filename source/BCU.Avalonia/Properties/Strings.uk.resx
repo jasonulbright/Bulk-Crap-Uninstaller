@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>Запис {0} буде видалено з комп'ютера. Розташування: {1}. Цю дію не можна скасувати. Щоб зберегти запис, вимкніть його.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Посилання на підтримку</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Посилання на оновлення</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Відкрити посилання на підтримку</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Копіювати посилання на підтримку</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Відкрити посилання на оновлення</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Копіювати посилання на оновлення</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>Посилання на підтримку для {0} відкрито в браузері.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>Посилання на оновлення для {0} відкрито в браузері.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Посилання для {0} скопійовано</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Розмір значків</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Розмір значка програми в списку. Список одразу застосовує вибір.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Малий</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Середній</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Великий</value>
+  </data>
 </root>

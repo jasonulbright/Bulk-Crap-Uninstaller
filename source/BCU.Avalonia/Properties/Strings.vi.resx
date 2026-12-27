@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} sẽ bị gỡ khỏi máy tính. Vị trí: {1}. Không thể hoàn tác. Để giữ lại mục, hãy tắt nó thay vì xóa.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Liên kết hỗ trợ</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Liên kết cập nhật</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Mở liên kết hỗ trợ</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Sao chép liên kết hỗ trợ</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Mở liên kết cập nhật</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Sao chép liên kết cập nhật</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>Đã mở liên kết hỗ trợ của {0} trong trình duyệt.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>Đã mở liên kết cập nhật của {0} trong trình duyệt.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Đã sao chép liên kết của {0}</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Kích thước biểu tượng</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Kích thước biểu tượng ứng dụng trong danh sách. Danh sách làm theo lựa chọn ngay.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Nhỏ</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Vừa</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Lớn</value>
+  </data>
 </root>

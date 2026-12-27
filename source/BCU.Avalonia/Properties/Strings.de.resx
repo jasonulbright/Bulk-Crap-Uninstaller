@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} wird vom Computer entfernt. Speicherort: {1}. Das kann nicht rückgängig gemacht werden. Um den Eintrag zu behalten, deaktivieren Sie ihn stattdessen.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Support-Link</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Update-Link</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Support-Link öffnen</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Support-Link kopieren</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Update-Link öffnen</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Update-Link kopieren</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>Der Support-Link von {0} wurde im Browser geöffnet.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>Der Update-Link von {0} wurde im Browser geöffnet.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Link von {0} kopiert</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Symbolgröße</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Die Größe des Anwendungssymbols in der Liste. Die Liste folgt der Auswahl sofort.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Klein</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Mittel</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Groß</value>
+  </data>
 </root>

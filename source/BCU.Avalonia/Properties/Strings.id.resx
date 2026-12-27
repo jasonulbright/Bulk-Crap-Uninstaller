@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} akan dihapus dari komputer. Lokasi: {1}. Tindakan ini tidak dapat dibatalkan. Untuk mempertahankan entri, nonaktifkan saja.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Tautan dukungan</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Tautan pembaruan</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Buka tautan dukungan</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Salin tautan dukungan</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Buka tautan pembaruan</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Salin tautan pembaruan</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>Tautan dukungan {0} dibuka di peramban.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>Tautan pembaruan {0} dibuka di peramban.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Tautan {0} disalin</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Ukuran ikon</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Ukuran ikon aplikasi dalam daftar. Daftar langsung mengikuti pilihan.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Kecil</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Sedang</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Besar</value>
+  </data>
 </root>

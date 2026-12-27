@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} をコンピューターから削除します。場所: {1}。元に戻すことはできません。エントリを残すには、代わりに無効にしてください。</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>サポートリンク</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>更新リンク</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>サポートリンクを開く</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>サポートリンクをコピー</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>更新リンクを開く</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>更新リンクをコピー</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>{0} のサポートリンクをブラウザーで開きました。</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>{0} の更新リンクをブラウザーで開きました。</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>{0} のリンクをコピーしました</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>アイコンのサイズ</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>一覧に表示するアプリケーションのアイコンのサイズです。一覧は選択にすぐ従います。</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>大</value>
+  </data>
 </root>

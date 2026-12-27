@@ -676,13 +676,18 @@ namespace BCU.AvaloniaUI.Tests
         [TestMethod]
         public void Each_column_has_a_name_and_a_text_for_a_row()
         {
-            var row = new ApplicationRowViewModel(App("Alpha"));
+            var row = new ApplicationRowViewModel(App("Alpha") with { SupportLink = "https://support.example/a", UpdateLink = "https://update.example/a" });
+            var bare = new ApplicationRowViewModel(App("Beta"));
 
             foreach (ListColumn column in Enum.GetValues(typeof(ListColumn)))
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(ListColumnNames.Of(column)), column.ToString());
                 Assert.AreNotEqual(column.ToString(), ListColumnNames.Of(column) == "Name" ? null : string.Empty);
                 Assert.IsFalse(string.IsNullOrWhiteSpace(row.ColumnText(column)), column.ToString());
+
+                // An application with no link has an empty cell in the two link columns and a text in each other column
+                if (column is ListColumn.SupportLink or ListColumn.UpdateLink)
+                    Assert.AreEqual(string.Empty, bare.ColumnText(column), column.ToString());
             }
             Assert.AreEqual("Alpha", row.ColumnText(ListColumn.Name));
             Assert.AreEqual(row.Integrity, row.ColumnText(ListColumn.Integrity));

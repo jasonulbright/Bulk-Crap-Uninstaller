@@ -182,6 +182,14 @@ namespace BCU.AvaloniaUI.Tests
 
                 more.Hide();
 
+                // The four link commands act on a column that is hidden by default. Their place is the menu of the row (and the
+                // keys of the menu), so the details pane and the command bar do not repeat them (request 323).
+                foreach (var command in new object[]
+                {
+                    viewModel.OpenSupportLinkCommand, viewModel.CopySupportLinkCommand, viewModel.OpenUpdateLinkCommand, viewModel.CopyUpdateLinkCommand
+                })
+                    elsewhere.Add(command);
+
                 foreach (var (header, command) in listCommands)
                 {
                     Assert.IsNotNull(command, header?.ToString());

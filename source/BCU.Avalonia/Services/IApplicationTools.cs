@@ -14,6 +14,16 @@ namespace BCU.AvaloniaUI.Services
     /// <param name="Message">The reason of a failure, or a note about a success. Empty when there is none.</param>
     public sealed record ExportResult(bool Success, int Count, string Message);
 
+    /// <summary>The links of an application that the list shows and opens, besides its website.</summary>
+    public enum ApplicationLink
+    {
+        /// <summary>The support link of the uninstall key (HelpLink).</summary>
+        Support = 0,
+
+        /// <summary>The update link of the uninstall key (URLUpdateInfo).</summary>
+        Update
+    }
+
     /// <summary>
     ///     Actions on the list that change no application: an export of the list, and a look at the folder or
     ///     the registry key of one application. The user interface reaches the engine and the other programs of
@@ -47,5 +57,15 @@ namespace BCU.AvaloniaUI.Services
         /// </summary>
         /// <returns>Null when the browser was asked to open the page. The reason when it was not.</returns>
         string? OpenWebsite(ApplicationInfo application);
+
+        /// <summary>True when the link of the application is an http or https address that <see cref="OpenLink" /> accepts.</summary>
+        bool CanOpenLink(ApplicationInfo application, ApplicationLink link);
+
+        /// <summary>
+        ///     Shows a link of the application in the browser of the user. The link comes from the uninstall data,
+        ///     so only an http or https address is opened, and it is never opened without a call of the user.
+        /// </summary>
+        /// <returns>Null when the browser was asked to open the page. The reason when it was not.</returns>
+        string? OpenLink(ApplicationInfo application, ApplicationLink link);
     }
 }

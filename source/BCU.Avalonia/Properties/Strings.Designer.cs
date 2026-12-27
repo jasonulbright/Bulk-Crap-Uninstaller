@@ -6062,5 +6062,130 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Startup_ConfirmBody", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Support link.
+        /// </summary>
+        public static string Column_SupportLink {
+            get {
+                return ResourceManager.GetString("Column_SupportLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update link.
+        /// </summary>
+        public static string Column_UpdateLink {
+            get {
+                return ResourceManager.GetString("Column_UpdateLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open support link.
+        /// </summary>
+        public static string Command_OpenSupportLink {
+            get {
+                return ResourceManager.GetString("Command_OpenSupportLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy support link.
+        /// </summary>
+        public static string Command_CopySupportLink {
+            get {
+                return ResourceManager.GetString("Command_CopySupportLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open update link.
+        /// </summary>
+        public static string Command_OpenUpdateLink {
+            get {
+                return ResourceManager.GetString("Command_OpenUpdateLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy update link.
+        /// </summary>
+        public static string Command_CopyUpdateLink {
+            get {
+                return ResourceManager.GetString("Command_CopyUpdateLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The support link of {0} was opened in the browser..
+        /// </summary>
+        public static string Open_SupportLinkDone {
+            get {
+                return ResourceManager.GetString("Open_SupportLinkDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The update link of {0} was opened in the browser..
+        /// </summary>
+        public static string Open_UpdateLinkDone {
+            get {
+                return ResourceManager.GetString("Open_UpdateLinkDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copied the link of {0}.
+        /// </summary>
+        public static string Copy_LinkDone {
+            get {
+                return ResourceManager.GetString("Copy_LinkDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Icon size.
+        /// </summary>
+        public static string Appearance_IconSize {
+            get {
+                return ResourceManager.GetString("Appearance_IconSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The size of the application icon in the list. The list follows the choice at once..
+        /// </summary>
+        public static string Appearance_IconSizeTooltip {
+            get {
+                return ResourceManager.GetString("Appearance_IconSizeTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Small.
+        /// </summary>
+        public static string IconSize_Small {
+            get {
+                return ResourceManager.GetString("IconSize_Small", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Medium.
+        /// </summary>
+        public static string IconSize_Medium {
+            get {
+                return ResourceManager.GetString("IconSize_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Large.
+        /// </summary>
+        public static string IconSize_Large {
+            get {
+                return ResourceManager.GetString("IconSize_Large", resourceCulture);
+            }
+        }
     }
 }

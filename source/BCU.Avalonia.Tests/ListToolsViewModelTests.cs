@@ -163,7 +163,7 @@ namespace BCU.AvaloniaUI.Tests
 
             Assert.IsNotNull(copied);
             var lines = copied!.Split(Environment.NewLine);
-            Assert.AreEqual(21, lines.Length);
+            Assert.AreEqual(23, lines.Length);
             Assert.AreEqual(string.Format(Strings.Details_CopyLine, Strings.Column_Name, "Git"), lines[0]);
             CollectionAssert.Contains(lines, string.Format(Strings.Details_CopyLine, Strings.Column_Publisher, "The Git Team"));
             CollectionAssert.Contains(lines, string.Format(Strings.Details_CopyLine, Strings.Details_InstallLocation, @"C:\Program Files\Git"));
@@ -276,7 +276,8 @@ namespace BCU.AvaloniaUI.Tests
 
             CollectionAssert.AreEquivalent(Enum.GetValues<SortOrder>(), viewModel.SortOptions.Select(x => x.Value).ToArray());
             Assert.IsTrue(viewModel.SortOptions.All(x => !string.IsNullOrWhiteSpace(x.Label)));
-            Assert.AreEqual(6, viewModel.Columns.Count);
+            // The six default columns and the two link columns (request 323)
+            Assert.AreEqual(8, viewModel.Columns.Count);
             CollectionAssert.AreEquivalent(Enum.GetValues<SortOrder>(), viewModel.Columns.Select(x => x.Order).ToArray());
         }
 

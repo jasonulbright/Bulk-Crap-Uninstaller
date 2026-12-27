@@ -208,6 +208,7 @@ namespace BCU.AvaloniaUI.Tests
                     new object[]
                     {
                         Strings.Details_Copy, Strings.Details_OpenFolder, Strings.Details_OpenRegistryKey, Strings.Details_OpenWebsite,
+                        Strings.Command_OpenSupportLink, Strings.Command_CopySupportLink, Strings.Command_OpenUpdateLink, Strings.Command_CopyUpdateLink,
                         Strings.Command_Properties,
                         Strings.Command_Modify, Strings.Command_Msi, Strings.Command_ManualUninstall,
                         Strings.Command_ExportAccessibleName, Strings.Command_ExportBatchScript, Strings.Command_ExportStoreScript,
@@ -221,13 +222,17 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.AreSame(viewModel.OpenInstallFolderCommand, items[1].Command);
                 Assert.AreSame(viewModel.OpenRegistryKeyCommand, items[2].Command);
                 Assert.AreSame(viewModel.OpenWebsiteCommand, items[3].Command);
-                Assert.AreSame(viewModel.PropertiesCommand, items[4].Command);
-                Assert.AreSame(viewModel.ModifyCommand, items[5].Command);
-                Assert.AreSame(viewModel.ManualUninstallCommand, items[7].Command);
-                Assert.AreSame(viewModel.ExportCommand, items[8].Command);
-                Assert.AreSame(viewModel.ExportBatchScriptCommand, items[9].Command);
-                Assert.AreSame(viewModel.ExportStoreScriptCommand, items[10].Command);
-                Assert.IsTrue(items[8].IsEffectivelyEnabled);
+                Assert.AreSame(viewModel.OpenSupportLinkCommand, items[4].Command);
+                Assert.AreSame(viewModel.CopySupportLinkCommand, items[5].Command);
+                Assert.AreSame(viewModel.OpenUpdateLinkCommand, items[6].Command);
+                Assert.AreSame(viewModel.CopyUpdateLinkCommand, items[7].Command);
+                Assert.AreSame(viewModel.PropertiesCommand, items[8].Command);
+                Assert.AreSame(viewModel.ModifyCommand, items[9].Command);
+                Assert.AreSame(viewModel.ManualUninstallCommand, items[11].Command);
+                Assert.AreSame(viewModel.ExportCommand, items[12].Command);
+                Assert.AreSame(viewModel.ExportBatchScriptCommand, items[13].Command);
+                Assert.AreSame(viewModel.ExportStoreScriptCommand, items[14].Command);
+                Assert.IsTrue(items[12].IsEffectivelyEnabled);
                 Assert.IsFalse(items[0].IsEffectivelyEnabled, "no application is selected");
 
                 menu.Close();

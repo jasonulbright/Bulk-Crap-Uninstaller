@@ -119,6 +119,8 @@ namespace UninstallTools
                 x.Publisher,
                 x.Comment,
                 x.AboutUrl,
+                x.SupportLink,
+                x.UpdateLink,
                 x.InstallLocation,
                 x.InstallSource,
                 InstallDate = x.InstallDate == default ? null : x.InstallDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),

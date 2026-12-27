@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} tas bort från datorn. Plats: {1}. Det går inte att ångra. Om du vill behålla posten kan du inaktivera den i stället.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Supportlänk</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Uppdateringslänk</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Öppna supportlänk</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Kopiera supportlänk</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Öppna uppdateringslänk</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Kopiera uppdateringslänk</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>Supportlänken för {0} öppnades i webbläsaren.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>Uppdateringslänken för {0} öppnades i webbläsaren.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Länken för {0} kopierades</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Ikonstorlek</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Storleken på programikonen i listan. Listan följer valet direkt.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Liten</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Medel</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Stor</value>
+  </data>
 </root>

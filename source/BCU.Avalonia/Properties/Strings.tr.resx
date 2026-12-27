@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} bilgisayardan kaldırılacak. Konum: {1}. Bu işlem geri alınamaz. Öğeyi korumak için bunun yerine devre dışı bırakın.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Destek bağlantısı</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Güncelleme bağlantısı</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Destek bağlantısını aç</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Destek bağlantısını kopyala</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Güncelleme bağlantısını aç</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Güncelleme bağlantısını kopyala</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>{0} uygulamasının destek bağlantısı tarayıcıda açıldı.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>{0} uygulamasının güncelleme bağlantısı tarayıcıda açıldı.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>{0} uygulamasının bağlantısı kopyalandı</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Simge boyutu</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Listedeki uygulama simgesinin boyutu. Liste seçimi hemen uygular.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Küçük</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Büyük</value>
+  </data>
 </root>

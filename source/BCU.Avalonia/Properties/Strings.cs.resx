@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>Položka {0} bude z počítače odstraněna. Umístění: {1}. Tuto akci nelze vrátit zpět. Chcete-li položku zachovat, raději ji zakažte.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Odkaz na podporu</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Odkaz na aktualizaci</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Otevřít odkaz na podporu</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Kopírovat odkaz na podporu</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Otevřít odkaz na aktualizaci</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Kopírovat odkaz na aktualizaci</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>Odkaz na podporu aplikace {0} byl otevřen v prohlížeči.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>Odkaz na aktualizaci aplikace {0} byl otevřen v prohlížeči.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Odkaz aplikace {0} byl zkopírován</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Velikost ikon</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Velikost ikony aplikace v seznamu. Seznam se řídí volbou okamžitě.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Malé</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Střední</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Velké</value>
+  </data>
 </root>

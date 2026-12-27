@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} wordt van de computer verwijderd. Locatie: {1}. Dit kan niet ongedaan worden gemaakt. Schakel het item liever uit om het te behouden.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Ondersteuningslink</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Updatelink</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Ondersteuningslink openen</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Ondersteuningslink kopiëren</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Updatelink openen</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Updatelink kopiëren</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>De ondersteuningslink van {0} is geopend in de browser.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>De updatelink van {0} is geopend in de browser.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Link van {0} gekopieerd</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Pictogramgrootte</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>De grootte van het toepassingspictogram in de lijst. De lijst volgt de keuze direct.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Klein</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Gemiddeld</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Groot</value>
+  </data>
 </root>

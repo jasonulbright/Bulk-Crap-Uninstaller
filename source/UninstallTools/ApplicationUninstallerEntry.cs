@@ -108,6 +108,18 @@ namespace UninstallTools
         public string AboutUrl { get; set; }
 
         /// <summary>
+        ///     The support link of the application: the HelpLink value of its uninstall key. It is only read, and it is
+        ///     not compared when entries are merged. Null when the key has none or the entry has no uninstall key.
+        /// </summary>
+        public string SupportLink { get; set; }
+
+        /// <summary>
+        ///     The update link of the application: the URLUpdateInfo value of its uninstall key. It is only read, and
+        ///     it is not compared when entries are merged. Null when the key has none or the entry has no uninstall key.
+        /// </summary>
+        public string UpdateLink { get; set; }
+
+        /// <summary>
         ///     Product code used by msiexec. If it wasn't found, returns Guid.Empty.
         /// </summary>
         [ComparisonTarget]

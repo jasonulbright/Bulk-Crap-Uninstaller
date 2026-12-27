@@ -72,6 +72,21 @@ namespace BCU.AvaloniaUI.ViewModels
         public string InstallSource => OrEmptyMark(Info.InstallSource);
         public string UninstallCommand => OrEmptyMark(Info.UninstallCommand);
         public string AboutUrl => OrEmptyMark(Info.AboutUrl);
+
+        /// <summary>The support link, trimmed. Empty (not a dash) when the application has none, so the cell of the list is empty.</summary>
+        public string SupportLink => Info.SupportLink?.Trim() ?? string.Empty;
+
+        /// <summary>The update link, trimmed. Empty (not a dash) when the application has none.</summary>
+        public string UpdateLink => Info.UpdateLink?.Trim() ?? string.Empty;
+
+        /// <summary>The full support link as the tooltip and the accessible name of its cell. Null when there is none, so no empty tooltip shows.</summary>
+        public string? SupportLinkTip => SupportLink.Length == 0 ? null : SupportLink;
+
+        /// <summary>The full update link as the tooltip and the accessible name of its cell. Null when there is none.</summary>
+        public string? UpdateLinkTip => UpdateLink.Length == 0 ? null : UpdateLink;
+
+        /// <summary>The file with the icon of the application. Empty when there is none.</summary>
+        public string IconPath => Info.IconPath ?? string.Empty;
         public string RegistryPath => OrEmptyMark(Info.RegistryPath);
         public string QuietUninstallCommand => OrEmptyMark(Info.QuietUninstallCommand);
         public string SystemComponent => YesNo(Info.IsSystemComponent);
@@ -115,6 +130,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 ListColumn.QuietUninstallCommand => QuietUninstallCommand,
                 ListColumn.RegistryKey => RegistryPath,
                 ListColumn.Website => AboutUrl,
+                ListColumn.SupportLink => SupportLink,
+                ListColumn.UpdateLink => UpdateLink,
                 ListColumn.SystemComponent => SystemComponent,
                 ListColumn.Integrity => Integrity,
                 ListColumn.Protected => Protected,
@@ -145,6 +162,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 (Strings.Details_QuietUninstallCommand, QuietUninstallCommand),
                 (Strings.Details_RegistryKey, RegistryPath),
                 (Strings.Details_Website, AboutUrl),
+                (Strings.Column_SupportLink, OrEmptyMark(SupportLink)),
+                (Strings.Column_UpdateLink, OrEmptyMark(UpdateLink)),
                 (Strings.Details_SystemComponent, SystemComponent),
                 (Strings.Details_Integrity, Integrity),
                 (Strings.Details_Protected, Protected),

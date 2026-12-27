@@ -35,8 +35,10 @@ namespace UninstallTools.Factory
         public static readonly string RegistryNameParentKeyName = "ParentKeyName";
         public static readonly string RegistryNamePublisher = "Publisher";
         public static readonly string RegistryNameQuietUninstallString = "QuietUninstallString";
+        public static readonly string RegistryNameHelpLink = "HelpLink";
+        public static readonly string RegistryNameUrlUpdateInfo = "URLUpdateInfo";
         public static readonly IEnumerable<string> RegistryNamesOfUrlSources = new[]
-            {"URLInfoAbout", "URLUpdateInfo", "HelpLink"};
+            {"URLInfoAbout", RegistryNameUrlUpdateInfo, RegistryNameHelpLink};
         public static readonly string RegistryNameSystemComponent = "SystemComponent";
         public static readonly string RegistryNameUninstallString = "UninstallString";
         public static readonly string RegistryNameWindowsInstaller = "WindowsInstaller";
@@ -178,6 +180,22 @@ namespace UninstallTools.Factory
             LastScan = ScanSummary;
 
             return results;
+        }
+
+        /// <summary>
+        /// The text of a link value of the uninstall key without the white space around it, or null when the value
+        /// is missing or empty. The text is not checked here: the user interface opens only http and https links.
+        /// </summary>
+        private static string GetLink(RegistryKey uninstallerKey, string valueName)
+        {
+            return CleanLink(uninstallerKey.GetStringSafe(valueName));
+        }
+
+        /// <summary>The link text without the white space around it, or null when nothing is left.</summary>
+        internal static string CleanLink(string value)
+        {
+            var text = value?.Trim();
+            return string.IsNullOrEmpty(text) ? null : text;
         }
 
         private static string GetAboutUrl(RegistryKey uninstallerKey)
@@ -414,6 +432,8 @@ namespace UninstallTools.Factory
             tempEntry.InstallDate = GetInstallDate(uninstallerKey);
             tempEntry.EstimatedSize = GetEstimatedSize(uninstallerKey);
             tempEntry.AboutUrl = GetAboutUrl(uninstallerKey);
+            tempEntry.SupportLink = GetLink(uninstallerKey, RegistryNameHelpLink);
+            tempEntry.UpdateLink = GetLink(uninstallerKey, RegistryNameUrlUpdateInfo);
 
             tempEntry.Is64Bit = is64Bit ? MachineType.X64 : MachineType.X86;
             tempEntry.IsUpdate = GetIsUpdate(uninstallerKey);
