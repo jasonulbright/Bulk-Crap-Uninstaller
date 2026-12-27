@@ -13,6 +13,10 @@ A second user interface on Avalonia, next to the Windows Forms one. The goal is 
 - Approach: a thin user interface over the existing `UninstallTools` engine. The engine, the safety rules and the console stay as they are.
 - First milestone: the main window with list, filters, selection, details and the uninstall and quiet uninstall actions.
 
+## Feature requests
+
+The decision for each deferred feature request of the upstream backlog is in [design/feature-request-decisions.md](design/feature-request-decisions.md).
+
 ## Known gaps
 
 - The Windows Forms window has not been checked at 150 and 200 percent display scaling.
