@@ -27,7 +27,9 @@ namespace BCU.AvaloniaUI.Models
         Integrity,
         Protected,
         ProductCode,
-        CustomNote
+        CustomNote,
+        SupportLink,
+        UpdateLink
     }
 
     /// <summary>
@@ -85,6 +87,8 @@ namespace BCU.AvaloniaUI.Models
             (ListColumn.QuietUninstallCommand, false, 240),
             (ListColumn.RegistryKey, false, 240),
             (ListColumn.Website, false, 200),
+            (ListColumn.SupportLink, false, 200),
+            (ListColumn.UpdateLink, false, 200),
             (ListColumn.SystemComponent, false, 152),
             (ListColumn.Integrity, false, 144),
             (ListColumn.Protected, false, 96),

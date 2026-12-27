@@ -46,6 +46,19 @@ namespace BCU.AvaloniaUI.Models
         public string RegistryPath { get; init; } = string.Empty;
         public string AboutUrl { get; init; } = string.Empty;
 
+        /// <summary>The support link of the uninstall key (HelpLink), trimmed. Empty when there is none. It is not checked.</summary>
+        public string SupportLink { get; init; } = string.Empty;
+
+        /// <summary>The update link of the uninstall key (URLUpdateInfo), trimmed. Empty when there is none. It is not checked.</summary>
+        public string UpdateLink { get; init; } = string.Empty;
+
+        /// <summary>
+        ///     The file that holds the icon of the application, as the uninstall data names it (DisplayIcon, with a
+        ///     resource index after a comma). Empty when there is none. It is not checked here: the icon loader
+        ///     accepts only a file on a drive with a letter.
+        /// </summary>
+        public string IconPath { get; init; } = string.Empty;
+
         /// <summary>Processor architecture of the application, empty when it is not known.</summary>
         public string Architecture { get; init; } = string.Empty;
 

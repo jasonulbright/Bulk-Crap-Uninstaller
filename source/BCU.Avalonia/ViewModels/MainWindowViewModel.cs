@@ -68,6 +68,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private string _uninstallButtonText = Strings.Details_UninstallSelected;
         private ThemeOption _selectedTheme;
         private DensityLevel _density;
+        private IconSizeLevel _iconSize;
         private bool _useMica = true;
         private SortOption _selectedSort;
         private bool _reverseSort;
@@ -130,7 +131,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 new SortOption(SortOrder.Size, Strings.Sort_Size),
                 new SortOption(SortOrder.InstallDate, Strings.Sort_InstallDate),
                 new SortOption(SortOrder.Certificate, Strings.Sort_Certificate),
-                new SortOption(SortOrder.Version, Strings.Sort_Version)
+                new SortOption(SortOrder.Version, Strings.Sort_Version),
+                new SortOption(SortOrder.SupportLink, Strings.Column_SupportLink),
+                new SortOption(SortOrder.UpdateLink, Strings.Column_UpdateLink)
             };
 
             NameColumn = new ColumnHeaderViewModel(SortOrder.Name, Strings.Column_Name, SortByColumn);
@@ -139,12 +142,19 @@ namespace BCU.AvaloniaUI.ViewModels
             VersionColumn = new ColumnHeaderViewModel(SortOrder.Version, Strings.Column_Version, SortByColumn);
             InstalledColumn = new ColumnHeaderViewModel(SortOrder.InstallDate, Strings.Column_Installed, SortByColumn);
             SizeColumn = new ColumnHeaderViewModel(SortOrder.Size, Strings.Column_Size, SortByColumn);
-            Columns = new[] { NameColumn, PublisherColumn, CertificateColumn, VersionColumn, InstalledColumn, SizeColumn };
+            SupportLinkColumn = new ColumnHeaderViewModel(SortOrder.SupportLink, Strings.Column_SupportLink, SortByColumn);
+            UpdateLinkColumn = new ColumnHeaderViewModel(SortOrder.UpdateLink, Strings.Column_UpdateLink, SortByColumn);
+            Columns = new[]
+            {
+                NameColumn, PublisherColumn, CertificateColumn, VersionColumn, InstalledColumn, SizeColumn,
+                SupportLinkColumn, UpdateLinkColumn
+            };
 
             // The saved settings are applied before the first list is built, so nothing is saved back here.
             var settings = (settingsStore?.Load() ?? new AppSettings()).Sanitized();
             _selectedTheme = ThemeOptions.First(x => x.Value == settings.Theme);
             _density = settings.Density;
+            _iconSize = settings.IconSize;
             _useMica = settings.UseMica;
             _activeChip = Chips.FirstOrDefault(x => x.State == settings.Filter) ?? Chips[0];
             _activeChip.IsActive = true;
@@ -179,6 +189,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _copyDetailsCommand = new RelayCommand(() => _ = CopyDetailsAsync(), () => _current != null);
             _openInstallFolderCommand = new RelayCommand(OpenInstallFolder, () => CanOpenInstallFolder);
             _openRegistryKeyCommand = new RelayCommand(OpenRegistryKey, () => CanOpenRegistryKey);
+            InitLinks();
 
             UpdateColumns();
             UpdateTexts();
@@ -202,6 +213,8 @@ namespace BCU.AvaloniaUI.ViewModels
         public ColumnHeaderViewModel VersionColumn { get; }
         public ColumnHeaderViewModel InstalledColumn { get; }
         public ColumnHeaderViewModel SizeColumn { get; }
+        public ColumnHeaderViewModel SupportLinkColumn { get; }
+        public ColumnHeaderViewModel UpdateLinkColumn { get; }
 
         /// <summary>The names of the columns of the list, from left to right.</summary>
         public IReadOnlyList<ColumnHeaderViewModel> Columns { get; }
@@ -344,6 +357,7 @@ namespace BCU.AvaloniaUI.ViewModels
             OnPropertyChanged(nameof(CanOpenInstallFolder));
             OnPropertyChanged(nameof(CanOpenRegistryKey));
             OnPropertyChanged(nameof(CanOpenWebsite));
+            RaiseLinkCommands();
             OnPropertyChanged(nameof(ExportTooltip));
             RaiseActionCommands();
         }
@@ -594,6 +608,7 @@ namespace BCU.AvaloniaUI.ViewModels
             {
                 Theme = _selectedTheme.Value,
                 Density = _density,
+                IconSize = _iconSize,
                 UseMica = _useMica,
                 Filter = _activeChip.State,
                 HideMicrosoft = _hideMicrosoft,
@@ -984,6 +999,12 @@ namespace BCU.AvaloniaUI.ViewModels
                         .ThenBy(x => x.Row.Name, byName),
                     SortOrder.Version => Then(visible.OrderBy(x => string.IsNullOrWhiteSpace(x.Row.Info.Version)),
                             x => x.Row.Info.Version, VersionTextComparer.Instance, descending)
+                        .ThenBy(x => x.Row.Name, byName),
+                    SortOrder.SupportLink => Then(visible.OrderBy(x => x.Row.SupportLink.Length == 0),
+                            x => x.Row.SupportLink, byName, descending)
+                        .ThenBy(x => x.Row.Name, byName),
+                    SortOrder.UpdateLink => Then(visible.OrderBy(x => x.Row.UpdateLink.Length == 0),
+                            x => x.Row.UpdateLink, byName, descending)
                         .ThenBy(x => x.Row.Name, byName),
                     SortOrder.Size => Then(visible.OrderBy(x => x.Row.Info.SizeBytes <= 0),
                             x => x.Row.Info.SizeBytes, Comparer<long>.Default, descending)

@@ -151,6 +151,9 @@ namespace UninstallTools
                 x.StoreAppFamilyName,
                 StoreAppDataSizeKb = x.StoreAppDataSize.GetKbSize(),
                 StartupEntries = ToStartupModel(x.StartupEntries),
+                // Added after the existing fields, so that the order of the fields of older versions stays
+                x.SupportLink,
+                x.UpdateLink,
             }).ToList();
         }
 

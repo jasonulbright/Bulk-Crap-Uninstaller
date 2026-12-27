@@ -654,6 +654,7 @@ namespace BCU.AvaloniaUI.Views
 
             ApplyTheme();
             ApplyDensity();
+            ApplyIconSize();
             ApplyMaterial();
             ApplyWindowState();
         }
@@ -766,6 +767,7 @@ namespace BCU.AvaloniaUI.Views
         {
             if (e.PropertyName == nameof(MainWindowViewModel.SelectedTheme)) ApplyTheme();
             else if (e.PropertyName == nameof(MainWindowViewModel.Density)) ApplyDensity();
+            else if (e.PropertyName == nameof(MainWindowViewModel.IconSize)) ApplyIconSize();
             else if (e.PropertyName == nameof(MainWindowViewModel.UseMica)) ApplyMaterial();
             else if (e.PropertyName is nameof(MainWindowViewModel.ColumnStates) or nameof(MainWindowViewModel.ShowCheckBoxes)) ApplyColumnRules();
             else if (e.PropertyName == nameof(MainWindowViewModel.ActiveDialog)) OnActiveDialogChanged();
@@ -959,6 +961,13 @@ namespace BCU.AvaloniaUI.Views
         {
             if (_viewModel == null || Application.Current == null) return;
             AppDensity.Apply(Application.Current, _viewModel.Density);
+        }
+
+        /// <summary>Puts the icon size of the rows on the application. The rows take the size with DynamicResource, so no restart is needed.</summary>
+        private void ApplyIconSize()
+        {
+            if (_viewModel == null || Application.Current == null) return;
+            AppIconSize.Apply(Application.Current, _viewModel.IconSize);
         }
 
         private void ApplyTheme()

@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>Vnos {0} bo odstranjen iz računalnika. Mesto: {1}. Tega ni mogoče razveljaviti. Če želite vnos obdržati, ga raje onemogočite.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Povezava do podpore</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Povezava do posodobitve</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Odpri povezavo do podpore</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Kopiraj povezavo do podpore</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Odpri povezavo do posodobitve</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Kopiraj povezavo do posodobitve</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>Povezava do podpore za {0} je odprta v brskalniku.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>Povezava do posodobitve za {0} je odprta v brskalniku.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Povezava za {0} je kopirana</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Velikost ikon</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Velikost ikone programa na seznamu. Seznam takoj sledi izbiri.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Majhna</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Srednja</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Velika</value>
+  </data>
 </root>

@@ -35,8 +35,10 @@ namespace UninstallTools.Factory
         public static readonly string RegistryNameParentKeyName = "ParentKeyName";
         public static readonly string RegistryNamePublisher = "Publisher";
         public static readonly string RegistryNameQuietUninstallString = "QuietUninstallString";
+        public static readonly string RegistryNameHelpLink = "HelpLink";
+        public static readonly string RegistryNameUrlUpdateInfo = "URLUpdateInfo";
         public static readonly IEnumerable<string> RegistryNamesOfUrlSources = new[]
-            {"URLInfoAbout", "URLUpdateInfo", "HelpLink"};
+            {"URLInfoAbout", RegistryNameUrlUpdateInfo, RegistryNameHelpLink};
         public static readonly string RegistryNameSystemComponent = "SystemComponent";
         public static readonly string RegistryNameUninstallString = "UninstallString";
         public static readonly string RegistryNameWindowsInstaller = "WindowsInstaller";
@@ -180,6 +182,22 @@ namespace UninstallTools.Factory
             return results;
         }
 
+        /// <summary>
+        /// The text of a link value of the uninstall key without the white space around it, or null when the value
+        /// is missing or empty. The text is not checked here: the user interface opens only http and https links.
+        /// </summary>
+        private static string GetLink(RegistryKey uninstallerKey, string valueName)
+        {
+            return CleanLink(uninstallerKey.GetStringSafe(valueName));
+        }
+
+        /// <summary>The link text without the white space around it, or null when nothing is left.</summary>
+        internal static string CleanLink(string value)
+        {
+            var text = value?.Trim();
+            return string.IsNullOrEmpty(text) ? null : text;
+        }
+
         private static string GetAboutUrl(RegistryKey uninstallerKey)
         {
             return RegistryNamesOfUrlSources.Select(uninstallerKey.GetStringSafe)
@@ -196,7 +214,7 @@ namespace UninstallTools.Factory
             entry.RegistryDisplayName = string.IsNullOrWhiteSpace(registryDisplayName) ? null : registryDisplayName;
         }
 
-        private static ApplicationUninstallerEntry GetBasicInformation(RegistryKey uninstallerKey)
+        internal static ApplicationUninstallerEntry GetBasicInformation(RegistryKey uninstallerKey)
         {
             var entry = new ApplicationUninstallerEntry
             {
@@ -212,9 +230,12 @@ namespace UninstallTools.Factory
                 InstallLocation = uninstallerKey.GetStringSafe(RegistryNameInstallLocation),
                 InstallSource = uninstallerKey.GetStringSafe(RegistryNameInstallSource),
                 SystemComponent = Convert.ToInt32(uninstallerKey.GetValue(RegistryNameSystemComponent, 0)) != 0,
-                DisplayIcon = uninstallerKey.GetStringSafe(RegistryNameDisplayIcon)
+                DisplayIcon = uninstallerKey.GetStringSafe(RegistryNameDisplayIcon),
+                DisplayIconRaw = uninstallerKey.GetStringSafe(RegistryNameDisplayIcon)
             };
             SetDisplayName(entry, uninstallerKey.GetStringSafe(RegistryNameDisplayName));
+            entry.SupportLink = GetLink(uninstallerKey, RegistryNameHelpLink);
+            entry.UpdateLink = GetLink(uninstallerKey, RegistryNameUrlUpdateInfo);
             return entry;
         }
 

@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>A(z) {0} bejegyzés el lesz távolítva a számítógépről. Hely: {1}. Ez nem vonható vissza. A bejegyzés megtartásához inkább tiltsa le.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Támogatási hivatkozás</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Frissítési hivatkozás</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Támogatási hivatkozás megnyitása</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Támogatási hivatkozás másolása</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Frissítési hivatkozás megnyitása</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Frissítési hivatkozás másolása</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>A(z) {0} támogatási hivatkozása megnyílt a böngészőben.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>A(z) {0} frissítési hivatkozása megnyílt a böngészőben.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>A(z) {0} hivatkozása átmásolva</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Ikonméret</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>Az alkalmazás ikonjának mérete a listában. A lista azonnal követi a választást.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Kicsi</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Közepes</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Nagy</value>
+  </data>
 </root>

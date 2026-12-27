@@ -167,6 +167,9 @@ namespace BCU.AvaloniaUI.Services
                         ? string.Empty
                         : @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + name,
                     AboutUrl = i % 3 == 0 ? "https://example.com/" + i : string.Empty,
+                    // A support link on some rows (one is not a web address), an update link on others, none on the rest
+                    SupportLink = i % 4 == 1 ? "https://support.example.com/help/" + i : i % 23 == 2 ? "mailto:support@example.com" : string.Empty,
+                    UpdateLink = i % 5 == 2 ? "https://updates.example.com/check?product=" + i : string.Empty,
                     Architecture = isStore || isTweak ? string.Empty : i % 6 == 0 ? "X86" : "X64",
                     StartupEntryCount = i % 10 == 2 ? 1 + i % 3 : 0,
                     IsRegistered = !isUnregistered,

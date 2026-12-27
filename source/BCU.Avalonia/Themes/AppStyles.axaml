@@ -46,6 +46,11 @@
     <Setter Property="Height" Value="{DynamicResource TileSize}" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
   </Style>
+  <!-- The tile of a row of the list has the size of the application icon: the icon size setting changes RowIconSize. -->
+  <Style Selector="Border.tile.rowIcon">
+    <Setter Property="Width" Value="{DynamicResource RowIconSize}" />
+    <Setter Property="Height" Value="{DynamicResource RowIconSize}" />
+  </Style>
   <Style Selector="Border.tile.large">
     <Setter Property="Width" Value="{DynamicResource TileLargeSize}" />
     <Setter Property="Height" Value="{DynamicResource TileLargeSize}" />

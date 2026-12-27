@@ -108,6 +108,28 @@ namespace UninstallTools
         public string AboutUrl { get; set; }
 
         /// <summary>
+        ///     The support link of the application: the HelpLink value of its uninstall key. Null when the key has none or
+        ///     the entry has no uninstall key. The property is internal (the Avalonia window and the tests see it), so the
+        ///     parts of the Windows Forms program that list the public properties by reflection (the properties dialog, the
+        ///     copy to the clipboard, the export and the cache in XML) do not change. It is not a comparison target. A merge
+        ///     of two entries copies it like the other values.
+        /// </summary>
+        internal string SupportLink { get; set; }
+
+        /// <summary>
+        ///     The update link of the application: the URLUpdateInfo value of its uninstall key. Null when the key has none
+        ///     or the entry has no uninstall key. Internal for the same reason as <see cref="SupportLink" />.
+        /// </summary>
+        internal string UpdateLink { get; set; }
+
+        /// <summary>
+        ///     The DisplayIcon value of the uninstall key as it is in the registry: the path of the icon file and, after a
+        ///     comma, the index of the icon (<c>C:\App\app.exe,1</c>). <see cref="DisplayIcon" /> cuts the index, because its
+        ///     setter keeps only the file name. Internal for the same reason as <see cref="SupportLink" />.
+        /// </summary>
+        internal string DisplayIconRaw { get; set; }
+
+        /// <summary>
         ///     Product code used by msiexec. If it wasn't found, returns Guid.Empty.
         /// </summary>
         [ComparisonTarget]

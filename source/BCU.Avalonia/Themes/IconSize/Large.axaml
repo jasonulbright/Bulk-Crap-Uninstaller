@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Icon size Large: the application icon in a row of the list is 40 x 40. A row is the icon and 2 for its margin and 2 for its
+    outline, so 44 high at least. At the density level Standard (row height 40) and Compact (32) the row grows to 44; at
+    Comfortable (44) it does not. AppIconSize adds this file to the resources of the application after the base files.
+  -->
+  <x:Double x:Key="RowIconSize">40</x:Double>
+</ResourceDictionary>

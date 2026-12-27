@@ -383,6 +383,23 @@
                       </ComboBox.ItemTemplate>
                     </ComboBox>
                   </StackPanel>
+                  <!-- Icon size: the application icon in the rows. The list follows the choice at once. -->
+                  <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopXS}">
+                    <TextBlock Name="IconSizeLabel" Classes="label" Text="{x:Static p:Strings.Appearance_IconSize}"
+                               ToolTip.Tip="{x:Static p:Strings.Appearance_IconSizeTooltip}" />
+                    <ComboBox Name="IconSizeBox" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding IconSizeOptions}"
+                              SelectedItem="{Binding SelectedIconSize, Mode=TwoWay}"
+                              ToolTip.Tip="{x:Static p:Strings.Appearance_IconSizeTooltip}"
+                              AutomationProperties.LabeledBy="{Binding #IconSizeLabel}"
+                              AutomationProperties.Name="{x:Static p:Strings.Appearance_IconSize}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IconSizeOption">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
                   <!-- Density: three steps. The text size does not change. The window follows the slider at once. -->
                   <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadTopXS}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}">
@@ -601,6 +618,24 @@
                                    IsVisible="{Binding SizeColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </StackPanel>
                     </Button>
+                    <Button v:ColumnGrid.Key="SupportLink" Name="SupportLinkHeader" Classes="subtle header" Command="{Binding SupportLinkColumn.SortCommand}"
+                            ToolTip.Tip="{Binding SupportLinkColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding SupportLinkColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding SupportLinkColumn.Label}" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding SupportLinkColumn.DirectionMark}"
+                                   IsVisible="{Binding SupportLinkColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
+                    <Button v:ColumnGrid.Key="UpdateLink" Name="UpdateLinkHeader" Classes="subtle header" Command="{Binding UpdateLinkColumn.SortCommand}"
+                            ToolTip.Tip="{Binding UpdateLinkColumn.AccessibleName}"
+                            AutomationProperties.Name="{Binding UpdateLinkColumn.AccessibleName}">
+                      <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                        <TextBlock Classes="bodyStrong" Text="{Binding UpdateLinkColumn.Label}" />
+                        <TextBlock Classes="bodyStrong" Text="{Binding UpdateLinkColumn.DirectionMark}"
+                                   IsVisible="{Binding UpdateLinkColumn.DirectionMark, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </Button>
                     <!-- The names of the other columns are text: the list has no order by them. -->
                     <TextBlock v:ColumnGrid.Key="Kind" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Uninstaller}" />
                     <TextBlock v:ColumnGrid.Key="Architecture" Classes="bodyStrong cell" Text="{x:Static p:Strings.Details_Architecture}" />
@@ -642,6 +677,11 @@
                     <MenuItem Header="{x:Static p:Strings.Details_OpenFolder}" Command="{Binding OpenInstallFolderCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Details_OpenRegistryKey}" Command="{Binding OpenRegistryKeyCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Details_OpenWebsite}" Command="{Binding OpenWebsiteCommand}" />
+                    <!-- The links of the uninstall data. Each command is enabled only for an http or https link. -->
+                    <MenuItem Header="{x:Static p:Strings.Command_OpenSupportLink}" Command="{Binding OpenSupportLinkCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_CopySupportLink}" Command="{Binding CopySupportLinkCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_OpenUpdateLink}" Command="{Binding OpenUpdateLinkCommand}" />
+                    <MenuItem Header="{x:Static p:Strings.Command_CopyUpdateLink}" Command="{Binding CopyUpdateLinkCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Command_Properties}" InputGesture="Alt+Enter" Command="{Binding PropertiesCommand}" />
                     <Separator />
                     <MenuItem Header="{x:Static p:Strings.Command_Modify}" Command="{Binding ModifyCommand}" />
@@ -690,10 +730,21 @@
                                 IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                 AutomationProperties.Name="{Binding SelectName}" />
                       <Grid v:ColumnGrid.Key="Name" ColumnDefinitions="Auto,*" Margin="{DynamicResource PadRightSM}">
-                        <Border Classes="tile" VerticalAlignment="Center" Margin="{DynamicResource PadRightSM}"
-                                Background="{Binding TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
-                          <TextBlock Text="{Binding Initial}" />
-                        </Border>
+                        <!--
+                          The icon of the application, requested at its size times the display scale. The letter tile
+                          shows while there is no icon: the application has none, or it is not loaded yet.
+                        -->
+                        <Grid VerticalAlignment="Center" Margin="{DynamicResource PadRightSM}">
+                          <Grid>
+                            <Border Classes="tile rowIcon" IsVisible="{Binding !#RowIcon.HasBitmap}"
+                                    Background="{Binding TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
+                              <TextBlock Text="{Binding Initial}" />
+                            </Border>
+                            <v:AppIconImage Name="RowIcon" IconPath="{Binding IconPath}"
+                                            Width="{DynamicResource RowIconSize}" Height="{DynamicResource RowIconSize}"
+                                            AutomationProperties.AccessibilityView="Raw" />
+                          </Grid>
+                        </Grid>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                           <TextBlock Text="{Binding Name}" LineHeight="{DynamicResource RowNameLineHeight}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                           <TextBlock Classes="caption secondary" Text="{Binding Kind}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Kind}" />
@@ -719,6 +770,11 @@
                       <TextBlock v:ColumnGrid.Key="QuietUninstallCommand" Classes="cell secondary" Text="{Binding QuietUninstallCommand}" ToolTip.Tip="{Binding QuietUninstallCommand}" />
                       <TextBlock v:ColumnGrid.Key="RegistryKey" Classes="cell secondary" Text="{Binding RegistryPath}" ToolTip.Tip="{Binding RegistryPath}" />
                       <TextBlock v:ColumnGrid.Key="Website" Classes="cell secondary" Text="{Binding AboutUrl}" ToolTip.Tip="{Binding AboutUrl}" />
+                      <!-- A link cell is empty when the application has no link. The full link is the tooltip and the accessible name. -->
+                      <TextBlock v:ColumnGrid.Key="SupportLink" Classes="cell secondary" Text="{Binding SupportLink}" MaxLines="1" ToolTip.Tip="{Binding SupportLinkTip}"
+                                 AutomationProperties.Name="{Binding SupportLinkTip}" />
+                      <TextBlock v:ColumnGrid.Key="UpdateLink" Classes="cell secondary" Text="{Binding UpdateLink}" MaxLines="1" ToolTip.Tip="{Binding UpdateLinkTip}"
+                                 AutomationProperties.Name="{Binding UpdateLinkTip}" />
                       <TextBlock v:ColumnGrid.Key="SystemComponent" Classes="cell secondary" Text="{Binding SystemComponent}" />
                       <TextBlock v:ColumnGrid.Key="Integrity" Classes="cell secondary" Text="{Binding Integrity}" />
                       <TextBlock v:ColumnGrid.Key="Protected" Classes="cell secondary" Text="{Binding Protected}" />

@@ -28,6 +28,22 @@ namespace BCU.AvaloniaUI.Models
     }
 
     /// <summary>
+    ///     The size of the application icon in the rows of the list. Small is the size that the list always had.
+    ///     A row grows only when the icon needs more room than the row height of the density level gives.
+    /// </summary>
+    public enum IconSizeLevel
+    {
+        /// <summary>24 x 24. The default.</summary>
+        Small = 0,
+
+        /// <summary>32 x 32.</summary>
+        Medium = 1,
+
+        /// <summary>40 x 40.</summary>
+        Large = 2
+    }
+
+    /// <summary>
     ///     Reads a number that is null or a number. Any other value (a text, an object) gives null, so a damaged
     ///     value of this field does not make the whole settings file unreadable.
     /// </summary>
@@ -64,7 +80,13 @@ namespace BCU.AvaloniaUI.Models
         Certificate,
 
         /// <summary>The lowest version first. An application with no version comes last.</summary>
-        Version
+        Version,
+
+        /// <summary>By the support link. An application with no support link comes last.</summary>
+        SupportLink,
+
+        /// <summary>By the update link. An application with no update link comes last.</summary>
+        UpdateLink
     }
 
     /// <summary>
@@ -80,6 +102,9 @@ namespace BCU.AvaloniaUI.Models
 
         /// <summary>The density of the window. Standard is the stock Fluent 2 baseline.</summary>
         public DensityLevel Density { get; init; } = DensityLevel.Standard;
+
+        /// <summary>The size of the application icon in the rows of the list. Small is the size of the earlier versions.</summary>
+        public IconSizeLevel IconSize { get; init; } = IconSizeLevel.Small;
 
         /// <summary>Use the Mica window material where the system has it.</summary>
         public bool UseMica { get; init; } = true;
@@ -152,6 +177,7 @@ namespace BCU.AvaloniaUI.Models
             {
                 Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme,
                 Density = Enum.IsDefined(Density) ? Density : defaults.Density,
+                IconSize = Enum.IsDefined(IconSize) ? IconSize : defaults.IconSize,
                 Filter = Filter == null || Enum.IsDefined(Filter.Value) ? Filter : null,
                 Sort = Enum.IsDefined(Sort) ? Sort : defaults.Sort,
                 Only = Enum.IsDefined(Only) ? Only : defaults.Only,

@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0}을(를) 컴퓨터에서 제거합니다. 위치: {1}. 이 작업은 되돌릴 수 없습니다. 항목을 남겨 두려면 대신 사용 안 함으로 설정하세요.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>지원 링크</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>업데이트 링크</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>지원 링크 열기</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>지원 링크 복사</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>업데이트 링크 열기</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>업데이트 링크 복사</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>{0}의 지원 링크를 브라우저에서 열었습니다.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>{0}의 업데이트 링크를 브라우저에서 열었습니다.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>{0}의 링크를 복사했습니다</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>아이콘 크기</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>목록에 표시되는 응용 프로그램 아이콘의 크기입니다. 목록은 선택을 바로 따릅니다.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>작게</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>보통</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>크게</value>
+  </data>
 </root>

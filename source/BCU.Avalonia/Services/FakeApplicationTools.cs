@@ -61,5 +61,18 @@ namespace BCU.AvaloniaUI.Services
             OpenedWebsites.Add(application!);
             return OpenProblem;
         }
+
+        /// <summary>The links that were opened, with the application and the kind of link. Only a checked address is recorded.</summary>
+        public List<(ApplicationInfo Application, ApplicationLink Link)> OpenedLinks { get; } = new();
+
+        public bool CanOpenLink(ApplicationInfo application, ApplicationLink link) =>
+            SafeLauncher.CheckUrl(ApplicationLinks.Text(application, link), out _) != null;
+
+        public string? OpenLink(ApplicationInfo application, ApplicationLink link)
+        {
+            if (SafeLauncher.CheckUrl(ApplicationLinks.Text(application, link), out var problem) == null) return problem;
+            OpenedLinks.Add((application, link));
+            return OpenProblem;
+        }
     }
 }

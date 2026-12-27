@@ -139,6 +139,19 @@ namespace BCU.AvaloniaUI.Services
             return Try(() => _seams.StartProcess(SafeLauncher.BrowserStartInfo(address)));
         }
 
+        public bool CanOpenLink(ApplicationInfo application, ApplicationLink link)
+        {
+            return SafeLauncher.CheckUrl(ApplicationLinks.Text(application, link), out _) != null;
+        }
+
+        public string? OpenLink(ApplicationInfo application, ApplicationLink link)
+        {
+            var address = SafeLauncher.CheckUrl(ApplicationLinks.Text(application, link), out var problem);
+            if (address == null) return problem;
+
+            return Try(() => _seams.StartProcess(SafeLauncher.BrowserStartInfo(address)));
+        }
+
         private static string? Try(Action action)
         {
             try

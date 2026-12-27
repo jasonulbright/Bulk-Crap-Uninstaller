@@ -2118,4 +2118,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>{0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>Support link</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>Update link</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>Open support link</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>Copy support link</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>Open update link</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>Copy update link</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>The support link of {0} was opened in the browser.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>The update link of {0} was opened in the browser.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>Copied the link of {0}</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>Icon size</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>The size of the application icon in the list. The list follows the choice at once.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>Large</value>
+  </data>
 </root>

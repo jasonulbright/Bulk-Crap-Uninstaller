@@ -1276,3 +1276,444 @@ These five texts belong to the density slider of the settings pane (the label, i
 | `Density_Compact` | Compact | 精簡 |
 | `Density_Standard` | Standard | 標準 |
 | `Density_Comfortable` | Comfortable | 舒適 |
+
+# Icon size and link columns: 14 more texts per language
+
+These 14 texts belong to the icon size setting of the settings pane and to the optional columns Support link and Update link of the list (the two column names, the four menu commands, the three status texts, the setting label with its tooltip, and the three sizes). Check them in the same way as the texts above. A size name must be one short word, because the combo box shows it as its value. The texts are machine translations (D-29).
+
+## ar (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | رابط الدعم |
+| `Column_UpdateLink` | Update link | رابط التحديث |
+| `Command_OpenSupportLink` | Open support link | فتح رابط الدعم |
+| `Command_CopySupportLink` | Copy support link | نسخ رابط الدعم |
+| `Command_OpenUpdateLink` | Open update link | فتح رابط التحديث |
+| `Command_CopyUpdateLink` | Copy update link | نسخ رابط التحديث |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | تم فتح رابط الدعم الخاص بـ {0} في المتصفح. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | تم فتح رابط التحديث الخاص بـ {0} في المتصفح. |
+| `Copy_LinkDone` | Copied the link of {0} | تم نسخ رابط {0} |
+| `Appearance_IconSize` | Icon size | حجم الأيقونة |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | حجم أيقونة التطبيق في القائمة. تتبع القائمة الاختيار فورًا. |
+| `IconSize_Small` | Small | صغير |
+| `IconSize_Medium` | Medium | متوسط |
+| `IconSize_Large` | Large | كبير |
+
+## cs (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Odkaz na podporu |
+| `Column_UpdateLink` | Update link | Odkaz na aktualizaci |
+| `Command_OpenSupportLink` | Open support link | Otevřít odkaz na podporu |
+| `Command_CopySupportLink` | Copy support link | Kopírovat odkaz na podporu |
+| `Command_OpenUpdateLink` | Open update link | Otevřít odkaz na aktualizaci |
+| `Command_CopyUpdateLink` | Copy update link | Kopírovat odkaz na aktualizaci |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Odkaz na podporu aplikace {0} byl otevřen v prohlížeči. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Odkaz na aktualizaci aplikace {0} byl otevřen v prohlížeči. |
+| `Copy_LinkDone` | Copied the link of {0} | Odkaz aplikace {0} byl zkopírován |
+| `Appearance_IconSize` | Icon size | Velikost ikon |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Velikost ikony aplikace v seznamu. Seznam se řídí volbou okamžitě. |
+| `IconSize_Small` | Small | Malé |
+| `IconSize_Medium` | Medium | Střední |
+| `IconSize_Large` | Large | Velké |
+
+## de (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Support-Link |
+| `Column_UpdateLink` | Update link | Update-Link |
+| `Command_OpenSupportLink` | Open support link | Support-Link öffnen |
+| `Command_CopySupportLink` | Copy support link | Support-Link kopieren |
+| `Command_OpenUpdateLink` | Open update link | Update-Link öffnen |
+| `Command_CopyUpdateLink` | Copy update link | Update-Link kopieren |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Der Support-Link von {0} wurde im Browser geöffnet. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Der Update-Link von {0} wurde im Browser geöffnet. |
+| `Copy_LinkDone` | Copied the link of {0} | Link von {0} kopiert |
+| `Appearance_IconSize` | Icon size | Symbolgröße |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Die Größe des Anwendungssymbols in der Liste. Die Liste folgt der Auswahl sofort. |
+| `IconSize_Small` | Small | Klein |
+| `IconSize_Medium` | Medium | Mittel |
+| `IconSize_Large` | Large | Groß |
+
+## el (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Σύνδεσμος υποστήριξης |
+| `Column_UpdateLink` | Update link | Σύνδεσμος ενημέρωσης |
+| `Command_OpenSupportLink` | Open support link | Άνοιγμα συνδέσμου υποστήριξης |
+| `Command_CopySupportLink` | Copy support link | Αντιγραφή συνδέσμου υποστήριξης |
+| `Command_OpenUpdateLink` | Open update link | Άνοιγμα συνδέσμου ενημέρωσης |
+| `Command_CopyUpdateLink` | Copy update link | Αντιγραφή συνδέσμου ενημέρωσης |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Ο σύνδεσμος υποστήριξης του {0} άνοιξε στο πρόγραμμα περιήγησης. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Ο σύνδεσμος ενημέρωσης του {0} άνοιξε στο πρόγραμμα περιήγησης. |
+| `Copy_LinkDone` | Copied the link of {0} | Ο σύνδεσμος του {0} αντιγράφηκε |
+| `Appearance_IconSize` | Icon size | Μέγεθος εικονιδίου |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Το μέγεθος του εικονιδίου της εφαρμογής στη λίστα. Η λίστα ακολουθεί την επιλογή αμέσως. |
+| `IconSize_Small` | Small | Μικρό |
+| `IconSize_Medium` | Medium | Μεσαίο |
+| `IconSize_Large` | Large | Μεγάλο |
+
+## es (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Enlace de soporte |
+| `Column_UpdateLink` | Update link | Enlace de actualización |
+| `Command_OpenSupportLink` | Open support link | Abrir enlace de soporte |
+| `Command_CopySupportLink` | Copy support link | Copiar enlace de soporte |
+| `Command_OpenUpdateLink` | Open update link | Abrir enlace de actualización |
+| `Command_CopyUpdateLink` | Copy update link | Copiar enlace de actualización |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | El enlace de soporte de {0} se abrió en el navegador. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | El enlace de actualización de {0} se abrió en el navegador. |
+| `Copy_LinkDone` | Copied the link of {0} | Se copió el enlace de {0} |
+| `Appearance_IconSize` | Icon size | Tamaño de icono |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | El tamaño del icono de la aplicación en la lista. La lista sigue la elección de inmediato. |
+| `IconSize_Small` | Small | Pequeño |
+| `IconSize_Medium` | Medium | Mediano |
+| `IconSize_Large` | Large | Grande |
+
+## fr (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Lien d'assistance |
+| `Column_UpdateLink` | Update link | Lien de mise à jour |
+| `Command_OpenSupportLink` | Open support link | Ouvrir le lien d'assistance |
+| `Command_CopySupportLink` | Copy support link | Copier le lien d'assistance |
+| `Command_OpenUpdateLink` | Open update link | Ouvrir le lien de mise à jour |
+| `Command_CopyUpdateLink` | Copy update link | Copier le lien de mise à jour |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Le lien d'assistance de {0} a été ouvert dans le navigateur. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Le lien de mise à jour de {0} a été ouvert dans le navigateur. |
+| `Copy_LinkDone` | Copied the link of {0} | Lien de {0} copié |
+| `Appearance_IconSize` | Icon size | Taille des icônes |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Taille de l'icône de l'application dans la liste. La liste suit le choix immédiatement. |
+| `IconSize_Small` | Small | Petite |
+| `IconSize_Medium` | Medium | Moyenne |
+| `IconSize_Large` | Large | Grande |
+
+## hu (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Támogatási hivatkozás |
+| `Column_UpdateLink` | Update link | Frissítési hivatkozás |
+| `Command_OpenSupportLink` | Open support link | Támogatási hivatkozás megnyitása |
+| `Command_CopySupportLink` | Copy support link | Támogatási hivatkozás másolása |
+| `Command_OpenUpdateLink` | Open update link | Frissítési hivatkozás megnyitása |
+| `Command_CopyUpdateLink` | Copy update link | Frissítési hivatkozás másolása |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | A(z) {0} támogatási hivatkozása megnyílt a böngészőben. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | A(z) {0} frissítési hivatkozása megnyílt a böngészőben. |
+| `Copy_LinkDone` | Copied the link of {0} | A(z) {0} hivatkozása átmásolva |
+| `Appearance_IconSize` | Icon size | Ikonméret |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Az alkalmazás ikonjának mérete a listában. A lista azonnal követi a választást. |
+| `IconSize_Small` | Small | Kicsi |
+| `IconSize_Medium` | Medium | Közepes |
+| `IconSize_Large` | Large | Nagy |
+
+## id (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Tautan dukungan |
+| `Column_UpdateLink` | Update link | Tautan pembaruan |
+| `Command_OpenSupportLink` | Open support link | Buka tautan dukungan |
+| `Command_CopySupportLink` | Copy support link | Salin tautan dukungan |
+| `Command_OpenUpdateLink` | Open update link | Buka tautan pembaruan |
+| `Command_CopyUpdateLink` | Copy update link | Salin tautan pembaruan |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Tautan dukungan {0} dibuka di peramban. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Tautan pembaruan {0} dibuka di peramban. |
+| `Copy_LinkDone` | Copied the link of {0} | Tautan {0} disalin |
+| `Appearance_IconSize` | Icon size | Ukuran ikon |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Ukuran ikon aplikasi dalam daftar. Daftar langsung mengikuti pilihan. |
+| `IconSize_Small` | Small | Kecil |
+| `IconSize_Medium` | Medium | Sedang |
+| `IconSize_Large` | Large | Besar |
+
+## it (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Link di supporto |
+| `Column_UpdateLink` | Update link | Link di aggiornamento |
+| `Command_OpenSupportLink` | Open support link | Apri link di supporto |
+| `Command_CopySupportLink` | Copy support link | Copia link di supporto |
+| `Command_OpenUpdateLink` | Open update link | Apri link di aggiornamento |
+| `Command_CopyUpdateLink` | Copy update link | Copia link di aggiornamento |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Il link di supporto di {0} è stato aperto nel browser. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Il link di aggiornamento di {0} è stato aperto nel browser. |
+| `Copy_LinkDone` | Copied the link of {0} | Link di {0} copiato |
+| `Appearance_IconSize` | Icon size | Dimensione icone |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | La dimensione dell'icona dell'applicazione nell'elenco. L'elenco segue subito la scelta. |
+| `IconSize_Small` | Small | Piccola |
+| `IconSize_Medium` | Medium | Media |
+| `IconSize_Large` | Large | Grande |
+
+## ja (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | サポートリンク |
+| `Column_UpdateLink` | Update link | 更新リンク |
+| `Command_OpenSupportLink` | Open support link | サポートリンクを開く |
+| `Command_CopySupportLink` | Copy support link | サポートリンクをコピー |
+| `Command_OpenUpdateLink` | Open update link | 更新リンクを開く |
+| `Command_CopyUpdateLink` | Copy update link | 更新リンクをコピー |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | {0} のサポートリンクをブラウザーで開きました。 |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | {0} の更新リンクをブラウザーで開きました。 |
+| `Copy_LinkDone` | Copied the link of {0} | {0} のリンクをコピーしました |
+| `Appearance_IconSize` | Icon size | アイコンのサイズ |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | 一覧に表示するアプリケーションのアイコンのサイズです。一覧は選択にすぐ従います。 |
+| `IconSize_Small` | Small | 小 |
+| `IconSize_Medium` | Medium | 中 |
+| `IconSize_Large` | Large | 大 |
+
+## ko (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | 지원 링크 |
+| `Column_UpdateLink` | Update link | 업데이트 링크 |
+| `Command_OpenSupportLink` | Open support link | 지원 링크 열기 |
+| `Command_CopySupportLink` | Copy support link | 지원 링크 복사 |
+| `Command_OpenUpdateLink` | Open update link | 업데이트 링크 열기 |
+| `Command_CopyUpdateLink` | Copy update link | 업데이트 링크 복사 |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | {0}의 지원 링크를 브라우저에서 열었습니다. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | {0}의 업데이트 링크를 브라우저에서 열었습니다. |
+| `Copy_LinkDone` | Copied the link of {0} | {0}의 링크를 복사했습니다 |
+| `Appearance_IconSize` | Icon size | 아이콘 크기 |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | 목록에 표시되는 응용 프로그램 아이콘의 크기입니다. 목록은 선택을 바로 따릅니다. |
+| `IconSize_Small` | Small | 작게 |
+| `IconSize_Medium` | Medium | 보통 |
+| `IconSize_Large` | Large | 크게 |
+
+## nl (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Ondersteuningslink |
+| `Column_UpdateLink` | Update link | Updatelink |
+| `Command_OpenSupportLink` | Open support link | Ondersteuningslink openen |
+| `Command_CopySupportLink` | Copy support link | Ondersteuningslink kopiëren |
+| `Command_OpenUpdateLink` | Open update link | Updatelink openen |
+| `Command_CopyUpdateLink` | Copy update link | Updatelink kopiëren |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | De ondersteuningslink van {0} is geopend in de browser. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | De updatelink van {0} is geopend in de browser. |
+| `Copy_LinkDone` | Copied the link of {0} | Link van {0} gekopieerd |
+| `Appearance_IconSize` | Icon size | Pictogramgrootte |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | De grootte van het toepassingspictogram in de lijst. De lijst volgt de keuze direct. |
+| `IconSize_Small` | Small | Klein |
+| `IconSize_Medium` | Medium | Gemiddeld |
+| `IconSize_Large` | Large | Groot |
+
+## pl (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Link do pomocy technicznej |
+| `Column_UpdateLink` | Update link | Link do aktualizacji |
+| `Command_OpenSupportLink` | Open support link | Otwórz link do pomocy technicznej |
+| `Command_CopySupportLink` | Copy support link | Kopiuj link do pomocy technicznej |
+| `Command_OpenUpdateLink` | Open update link | Otwórz link do aktualizacji |
+| `Command_CopyUpdateLink` | Copy update link | Kopiuj link do aktualizacji |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Link do pomocy technicznej aplikacji {0} został otwarty w przeglądarce. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Link do aktualizacji aplikacji {0} został otwarty w przeglądarce. |
+| `Copy_LinkDone` | Copied the link of {0} | Skopiowano link aplikacji {0} |
+| `Appearance_IconSize` | Icon size | Rozmiar ikon |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Rozmiar ikony aplikacji na liście. Lista od razu stosuje wybór. |
+| `IconSize_Small` | Small | Mały |
+| `IconSize_Medium` | Medium | Średni |
+| `IconSize_Large` | Large | Duży |
+
+## pt-BR (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Link de suporte |
+| `Column_UpdateLink` | Update link | Link de atualização |
+| `Command_OpenSupportLink` | Open support link | Abrir link de suporte |
+| `Command_CopySupportLink` | Copy support link | Copiar link de suporte |
+| `Command_OpenUpdateLink` | Open update link | Abrir link de atualização |
+| `Command_CopyUpdateLink` | Copy update link | Copiar link de atualização |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | O link de suporte de {0} foi aberto no navegador. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | O link de atualização de {0} foi aberto no navegador. |
+| `Copy_LinkDone` | Copied the link of {0} | Link de {0} copiado |
+| `Appearance_IconSize` | Icon size | Tamanho do ícone |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | O tamanho do ícone do aplicativo na lista. A lista segue a escolha imediatamente. |
+| `IconSize_Small` | Small | Pequeno |
+| `IconSize_Medium` | Medium | Médio |
+| `IconSize_Large` | Large | Grande |
+
+## pt (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Ligação de suporte |
+| `Column_UpdateLink` | Update link | Ligação de atualização |
+| `Command_OpenSupportLink` | Open support link | Abrir ligação de suporte |
+| `Command_CopySupportLink` | Copy support link | Copiar ligação de suporte |
+| `Command_OpenUpdateLink` | Open update link | Abrir ligação de atualização |
+| `Command_CopyUpdateLink` | Copy update link | Copiar ligação de atualização |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | A ligação de suporte de {0} foi aberta no navegador. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | A ligação de atualização de {0} foi aberta no navegador. |
+| `Copy_LinkDone` | Copied the link of {0} | Ligação de {0} copiada |
+| `Appearance_IconSize` | Icon size | Tamanho do ícone |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | O tamanho do ícone da aplicação na lista. A lista segue a escolha imediatamente. |
+| `IconSize_Small` | Small | Pequeno |
+| `IconSize_Medium` | Medium | Médio |
+| `IconSize_Large` | Large | Grande |
+
+## ru (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Ссылка на поддержку |
+| `Column_UpdateLink` | Update link | Ссылка на обновление |
+| `Command_OpenSupportLink` | Open support link | Открыть ссылку на поддержку |
+| `Command_CopySupportLink` | Copy support link | Копировать ссылку на поддержку |
+| `Command_OpenUpdateLink` | Open update link | Открыть ссылку на обновление |
+| `Command_CopyUpdateLink` | Copy update link | Копировать ссылку на обновление |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Ссылка на поддержку для {0} открыта в браузере. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Ссылка на обновление для {0} открыта в браузере. |
+| `Copy_LinkDone` | Copied the link of {0} | Ссылка для {0} скопирована |
+| `Appearance_IconSize` | Icon size | Размер значков |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Размер значка приложения в списке. Список сразу применяет выбор. |
+| `IconSize_Small` | Small | Маленький |
+| `IconSize_Medium` | Medium | Средний |
+| `IconSize_Large` | Large | Большой |
+
+## sl (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Povezava do podpore |
+| `Column_UpdateLink` | Update link | Povezava do posodobitve |
+| `Command_OpenSupportLink` | Open support link | Odpri povezavo do podpore |
+| `Command_CopySupportLink` | Copy support link | Kopiraj povezavo do podpore |
+| `Command_OpenUpdateLink` | Open update link | Odpri povezavo do posodobitve |
+| `Command_CopyUpdateLink` | Copy update link | Kopiraj povezavo do posodobitve |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Povezava do podpore za {0} je odprta v brskalniku. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Povezava do posodobitve za {0} je odprta v brskalniku. |
+| `Copy_LinkDone` | Copied the link of {0} | Povezava za {0} je kopirana |
+| `Appearance_IconSize` | Icon size | Velikost ikon |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Velikost ikone programa na seznamu. Seznam takoj sledi izbiri. |
+| `IconSize_Small` | Small | Majhna |
+| `IconSize_Medium` | Medium | Srednja |
+| `IconSize_Large` | Large | Velika |
+
+## sv (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Supportlänk |
+| `Column_UpdateLink` | Update link | Uppdateringslänk |
+| `Command_OpenSupportLink` | Open support link | Öppna supportlänk |
+| `Command_CopySupportLink` | Copy support link | Kopiera supportlänk |
+| `Command_OpenUpdateLink` | Open update link | Öppna uppdateringslänk |
+| `Command_CopyUpdateLink` | Copy update link | Kopiera uppdateringslänk |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Supportlänken för {0} öppnades i webbläsaren. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Uppdateringslänken för {0} öppnades i webbläsaren. |
+| `Copy_LinkDone` | Copied the link of {0} | Länken för {0} kopierades |
+| `Appearance_IconSize` | Icon size | Ikonstorlek |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Storleken på programikonen i listan. Listan följer valet direkt. |
+| `IconSize_Small` | Small | Liten |
+| `IconSize_Medium` | Medium | Medel |
+| `IconSize_Large` | Large | Stor |
+
+## tr (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Destek bağlantısı |
+| `Column_UpdateLink` | Update link | Güncelleme bağlantısı |
+| `Command_OpenSupportLink` | Open support link | Destek bağlantısını aç |
+| `Command_CopySupportLink` | Copy support link | Destek bağlantısını kopyala |
+| `Command_OpenUpdateLink` | Open update link | Güncelleme bağlantısını aç |
+| `Command_CopyUpdateLink` | Copy update link | Güncelleme bağlantısını kopyala |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | {0} uygulamasının destek bağlantısı tarayıcıda açıldı. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | {0} uygulamasının güncelleme bağlantısı tarayıcıda açıldı. |
+| `Copy_LinkDone` | Copied the link of {0} | {0} uygulamasının bağlantısı kopyalandı |
+| `Appearance_IconSize` | Icon size | Simge boyutu |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Listedeki uygulama simgesinin boyutu. Liste seçimi hemen uygular. |
+| `IconSize_Small` | Small | Küçük |
+| `IconSize_Medium` | Medium | Orta |
+| `IconSize_Large` | Large | Büyük |
+
+## uk (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Посилання на підтримку |
+| `Column_UpdateLink` | Update link | Посилання на оновлення |
+| `Command_OpenSupportLink` | Open support link | Відкрити посилання на підтримку |
+| `Command_CopySupportLink` | Copy support link | Копіювати посилання на підтримку |
+| `Command_OpenUpdateLink` | Open update link | Відкрити посилання на оновлення |
+| `Command_CopyUpdateLink` | Copy update link | Копіювати посилання на оновлення |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Посилання на підтримку для {0} відкрито в браузері. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Посилання на оновлення для {0} відкрито в браузері. |
+| `Copy_LinkDone` | Copied the link of {0} | Посилання для {0} скопійовано |
+| `Appearance_IconSize` | Icon size | Розмір значків |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Розмір значка програми в списку. Список одразу застосовує вибір. |
+| `IconSize_Small` | Small | Малий |
+| `IconSize_Medium` | Medium | Середній |
+| `IconSize_Large` | Large | Великий |
+
+## vi (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | Liên kết hỗ trợ |
+| `Column_UpdateLink` | Update link | Liên kết cập nhật |
+| `Command_OpenSupportLink` | Open support link | Mở liên kết hỗ trợ |
+| `Command_CopySupportLink` | Copy support link | Sao chép liên kết hỗ trợ |
+| `Command_OpenUpdateLink` | Open update link | Mở liên kết cập nhật |
+| `Command_CopyUpdateLink` | Copy update link | Sao chép liên kết cập nhật |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | Đã mở liên kết hỗ trợ của {0} trong trình duyệt. |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | Đã mở liên kết cập nhật của {0} trong trình duyệt. |
+| `Copy_LinkDone` | Copied the link of {0} | Đã sao chép liên kết của {0} |
+| `Appearance_IconSize` | Icon size | Kích thước biểu tượng |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | Kích thước biểu tượng ứng dụng trong danh sách. Danh sách làm theo lựa chọn ngay. |
+| `IconSize_Small` | Small | Nhỏ |
+| `IconSize_Medium` | Medium | Vừa |
+| `IconSize_Large` | Large | Lớn |
+
+## zh-Hans (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | 支持链接 |
+| `Column_UpdateLink` | Update link | 更新链接 |
+| `Command_OpenSupportLink` | Open support link | 打开支持链接 |
+| `Command_CopySupportLink` | Copy support link | 复制支持链接 |
+| `Command_OpenUpdateLink` | Open update link | 打开更新链接 |
+| `Command_CopyUpdateLink` | Copy update link | 复制更新链接 |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | 已在浏览器中打开 {0} 的支持链接。 |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | 已在浏览器中打开 {0} 的更新链接。 |
+| `Copy_LinkDone` | Copied the link of {0} | 已复制 {0} 的链接 |
+| `Appearance_IconSize` | Icon size | 图标大小 |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | 列表中应用程序图标的大小。列表会立即按所选大小显示。 |
+| `IconSize_Small` | Small | 小 |
+| `IconSize_Medium` | Medium | 中 |
+| `IconSize_Large` | Large | 大 |
+
+## zh-Hant (icon size and links)
+
+| Key | English | Current text |
+|---|---|---|
+| `Column_SupportLink` | Support link | 支援連結 |
+| `Column_UpdateLink` | Update link | 更新連結 |
+| `Command_OpenSupportLink` | Open support link | 開啟支援連結 |
+| `Command_CopySupportLink` | Copy support link | 複製支援連結 |
+| `Command_OpenUpdateLink` | Open update link | 開啟更新連結 |
+| `Command_CopyUpdateLink` | Copy update link | 複製更新連結 |
+| `Open_SupportLinkDone` | The support link of {0} was opened in the browser. | 已在瀏覽器中開啟 {0} 的支援連結。 |
+| `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | 已在瀏覽器中開啟 {0} 的更新連結。 |
+| `Copy_LinkDone` | Copied the link of {0} | 已複製 {0} 的連結 |
+| `Appearance_IconSize` | Icon size | 圖示大小 |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | 清單中應用程式圖示的大小。清單會立即依所選大小顯示。 |
+| `IconSize_Small` | Small | 小 |
+| `IconSize_Medium` | Medium | 中 |
+| `IconSize_Large` | Large | 大 |

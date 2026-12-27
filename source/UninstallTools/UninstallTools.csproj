@@ -13,6 +13,8 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+		<InternalsVisibleTo Include="BCU.Avalonia" />
+		<InternalsVisibleTo Include="BCU.Avalonia.Tests" />
 	</ItemGroup>
 
 	<ItemGroup>

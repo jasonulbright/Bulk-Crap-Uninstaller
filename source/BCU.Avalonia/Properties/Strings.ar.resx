@@ -2124,4 +2124,46 @@
   <data name="Startup_ConfirmBody" xml:space="preserve">
     <value>ستتم إزالة {0} من الكمبيوتر. الموقع: {1}. لا يمكن التراجع عن ذلك. للاحتفاظ بالإدخال، عطّله بدلاً من ذلك.</value>
   </data>
+  <data name="Column_SupportLink" xml:space="preserve">
+    <value>رابط الدعم</value>
+  </data>
+  <data name="Column_UpdateLink" xml:space="preserve">
+    <value>رابط التحديث</value>
+  </data>
+  <data name="Command_OpenSupportLink" xml:space="preserve">
+    <value>فتح رابط الدعم</value>
+  </data>
+  <data name="Command_CopySupportLink" xml:space="preserve">
+    <value>نسخ رابط الدعم</value>
+  </data>
+  <data name="Command_OpenUpdateLink" xml:space="preserve">
+    <value>فتح رابط التحديث</value>
+  </data>
+  <data name="Command_CopyUpdateLink" xml:space="preserve">
+    <value>نسخ رابط التحديث</value>
+  </data>
+  <data name="Open_SupportLinkDone" xml:space="preserve">
+    <value>تم فتح رابط الدعم الخاص بـ {0} في المتصفح.</value>
+  </data>
+  <data name="Open_UpdateLinkDone" xml:space="preserve">
+    <value>تم فتح رابط التحديث الخاص بـ {0} في المتصفح.</value>
+  </data>
+  <data name="Copy_LinkDone" xml:space="preserve">
+    <value>تم نسخ رابط {0}</value>
+  </data>
+  <data name="Appearance_IconSize" xml:space="preserve">
+    <value>حجم الأيقونة</value>
+  </data>
+  <data name="Appearance_IconSizeTooltip" xml:space="preserve">
+    <value>حجم أيقونة التطبيق في القائمة. تتبع القائمة الاختيار فورًا.</value>
+  </data>
+  <data name="IconSize_Small" xml:space="preserve">
+    <value>صغير</value>
+  </data>
+  <data name="IconSize_Medium" xml:space="preserve">
+    <value>متوسط</value>
+  </data>
+  <data name="IconSize_Large" xml:space="preserve">
+    <value>كبير</value>
+  </data>
 </root>
