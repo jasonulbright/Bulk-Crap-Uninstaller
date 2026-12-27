@@ -2107,10 +2107,10 @@
     <value>Inconnu</value>
   </data>
   <data name="Startup_StateNotReadable" xml:space="preserve">
-    <value>L’état de la tâche ne peut pas être lu.</value>
+    <value>L'état de la tâche ne peut pas être lu.</value>
   </data>
   <data name="Startup_NotDeleted" xml:space="preserve">
-    <value>L’entrée existe encore après la suppression.</value>
+    <value>L'entrée existe encore après la suppression.</value>
   </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Accès refusé. Exécutez le programme en tant qu'administrateur pour modifier cette entrée.</value>

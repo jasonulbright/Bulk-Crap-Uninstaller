@@ -2011,10 +2011,10 @@
     <value>スタートアップ マネージャー</value>
   </data>
   <data name="Startup_Lead" xml:space="preserve">
-    <value>自動的に起動するプログラム、タスク スケジューラのタスク、ブラウザーのアドオン、サービスです。無効にしたエントリはコンピューターに残り、起動しません。</value>
+    <value>自動的に起動するプログラム、タスク スケジューラのタスク、ブラウザーのアドオン、サービスです。無効にした項目はコンピューターに残り、起動しません。</value>
   </data>
   <data name="Startup_Search" xml:space="preserve">
-    <value>スタートアップ エントリを検索</value>
+    <value>スタートアップ項目を検索</value>
   </data>
   <data name="Startup_TypeLabel" xml:space="preserve">
     <value>種類</value>
@@ -2023,7 +2023,7 @@
     <value>すべての種類</value>
   </data>
   <data name="Startup_TypeStartup" xml:space="preserve">
-    <value>スタートアップ エントリ</value>
+    <value>スタートアップ項目</value>
   </data>
   <data name="Startup_TypeTask" xml:space="preserve">
     <value>スケジュールされたタスク</value>
@@ -2035,7 +2035,7 @@
     <value>サービス</value>
   </data>
   <data name="Startup_List" xml:space="preserve">
-    <value>スタートアップ エントリ</value>
+    <value>スタートアップ項目</value>
   </data>
   <data name="Startup_StateEnabled" xml:space="preserve">
     <value>有効</value>
@@ -2062,19 +2062,19 @@
     <value>フォルダーを開く</value>
   </data>
   <data name="Startup_Loading" xml:space="preserve">
-    <value>スタートアップ エントリを読み取っています</value>
+    <value>スタートアップ項目を読み取っています</value>
   </data>
   <data name="Startup_Empty" xml:space="preserve">
-    <value>スタートアップ エントリが見つかりません。</value>
+    <value>スタートアップ項目が見つかりません。</value>
   </data>
   <data name="Startup_NoMatch" xml:space="preserve">
-    <value>検索に一致するエントリはありません。</value>
+    <value>検索に一致する項目はありません。</value>
   </data>
   <data name="Startup_Count" xml:space="preserve">
-    <value>表示中のエントリ: {0}、合計: {1}</value>
+    <value>表示中の項目: {0}、合計: {1}</value>
   </data>
   <data name="Startup_LoadFailed" xml:space="preserve">
-    <value>スタートアップ エントリを読み取れませんでした: {0}</value>
+    <value>スタートアップ項目を読み取れませんでした: {0}</value>
   </data>
   <data name="Startup_StatusDisabled" xml:space="preserve">
     <value>{0} を無効にしました。</value>
@@ -2095,13 +2095,13 @@
     <value>{0} を表示できませんでした: {1}</value>
   </data>
   <data name="Startup_Gone" xml:space="preserve">
-    <value>このエントリは最後に読み取った一覧にありません。一覧を再読み込みしてください。</value>
+    <value>この項目は最後に読み取った一覧にありません。一覧を再読み込みしてください。</value>
   </data>
   <data name="Startup_ServiceReadOnly" xml:space="preserve">
     <value>サービスはここに表示されるだけです。このウィンドウではサービスの変更も削除もしません。</value>
   </data>
   <data name="Startup_NotChanged" xml:space="preserve">
-    <value>エントリの状態は変わりませんでした。</value>
+    <value>項目の状態は変わりませんでした。</value>
   </data>
   <data name="Startup_StateUnknown" xml:space="preserve">
     <value>不明</value>
@@ -2110,19 +2110,19 @@
     <value>タスクの状態を読み取れません。</value>
   </data>
   <data name="Startup_NotDeleted" xml:space="preserve">
-    <value>削除後もエントリが残っています。</value>
+    <value>削除後も項目が残っています。</value>
   </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
-    <value>アクセスが拒否されました。このエントリを変更するには、管理者としてプログラムを実行してください。</value>
+    <value>アクセスが拒否されました。この項目を変更するには、管理者としてプログラムを実行してください。</value>
   </data>
   <data name="Startup_NoLocation" xml:space="preserve">
-    <value>このエントリには表示できる場所がありません。</value>
+    <value>この項目には表示できる場所がありません。</value>
   </data>
   <data name="Startup_ConfirmTitle" xml:space="preserve">
-    <value>このスタートアップ エントリを削除しますか?</value>
+    <value>このスタートアップ項目を削除しますか?</value>
   </data>
   <data name="Startup_ConfirmBody" xml:space="preserve">
-    <value>{0} をコンピューターから削除します。場所: {1}。元に戻すことはできません。エントリを残すには、代わりに無効にしてください。</value>
+    <value>{0} をコンピューターから削除します。場所: {1}。元に戻すことはできません。項目を残すには、代わりに無効にしてください。</value>
   </data>
   <data name="Column_SupportLink" xml:space="preserve">
     <value>サポートリンク</value>
@@ -2155,7 +2155,7 @@
     <value>アイコンのサイズ</value>
   </data>
   <data name="Appearance_IconSizeTooltip" xml:space="preserve">
-    <value>一覧に表示するアプリケーションのアイコンのサイズです。一覧は選択にすぐ従います。</value>
+    <value>一覧に表示するアプリケーションのアイコンのサイズです。選択はすぐに一覧に反映されます。</value>
   </data>
   <data name="IconSize_Small" xml:space="preserve">
     <value>小</value>

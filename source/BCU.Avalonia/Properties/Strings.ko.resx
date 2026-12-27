@@ -2155,7 +2155,7 @@
     <value>아이콘 크기</value>
   </data>
   <data name="Appearance_IconSizeTooltip" xml:space="preserve">
-    <value>목록에 표시되는 응용 프로그램 아이콘의 크기입니다. 목록은 선택을 바로 따릅니다.</value>
+    <value>목록에 표시되는 응용 프로그램 아이콘의 크기입니다. 선택하면 목록에 바로 반영됩니다.</value>
   </data>
   <data name="IconSize_Small" xml:space="preserve">
     <value>작게</value>

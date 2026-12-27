@@ -1,8 +1,8 @@
 # Native review checklist: the 40 most important texts per language
 
-This page is for a volunteer who reads one language. The texts are machine translations that an independent back-translation audit checked (see the Language row in [avalonia-parity.md](avalonia-parity.md)). Read the 40 texts of your language, the 5 density texts and the 14 icon size and link texts at the end of this page, compare each with the English text, and send a correction as a pull request or an issue (see `source/BCU.Avalonia/README.md`, "Languages").
+This page is for a volunteer who reads one language. The texts are machine translations that an independent back-translation audit checked (see the Language row in [avalonia-parity.md](avalonia-parity.md)). Read the 40 texts of your language, the 5 density texts, the 14 icon size and link texts and the 42 startup manager and switch texts at the end of this page, compare each with the English text, and send a correction as a pull request or an issue (see `source/BCU.Avalonia/README.md`, "Languages").
 
-These lists are not complete. The texts of the startup manager, the command dialogs (Properties, Modify, MsiExec, Help, About, the lookup of applications), the advanced filter and the columns dialog are not in them. The files `source/BCU.Avalonia/Properties/Strings.<language>.resx` hold every text.
+These lists are not complete. The texts of the startup manager are in the last section of this page (audit 2). The command dialogs (Properties, Modify, MsiExec, Help, About, the lookup of applications), the advanced filter and the columns dialog are not in them. The files `source/BCU.Avalonia/Properties/Strings.<language>.resx` hold every text.
 
 What to check first: a text that says Delete where English says Uninstall (or the other way round), a missing "not", a Cancel that reads as Close, a Protected that reads as Skipped, and a count `{0}` that reads as a name. Keep `{0}`, `{1}`, access keys, the product names and the key names. Keep a label short: the buttons and badges have a fixed width.
 
@@ -1127,7 +1127,7 @@ These five texts belong to the density slider of the settings pane (the label, i
 | `Appearance_DensityTooltip` | Changes the height of rows and controls and the spacing. The text size does not change. | Mengubah tinggi baris dan kontrol serta jarak. Ukuran teks tidak berubah. |
 | `Density_Compact` | Compact | Ringkas |
 | `Density_Standard` | Standard | Standar |
-| `Density_Comfortable` | Comfortable | Lega |
+| `Density_Comfortable` | Comfortable | Nyaman |
 
 ## it (density)
 
@@ -1468,7 +1468,7 @@ These 14 texts belong to the icon size setting of the settings pane and to the o
 | `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | {0} の更新リンクをブラウザーで開きました。 |
 | `Copy_LinkDone` | Copied the link of {0} | {0} のリンクをコピーしました |
 | `Appearance_IconSize` | Icon size | アイコンのサイズ |
-| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | 一覧に表示するアプリケーションのアイコンのサイズです。一覧は選択にすぐ従います。 |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | 一覧に表示するアプリケーションのアイコンのサイズです。選択はすぐに一覧に反映されます。 |
 | `IconSize_Small` | Small | 小 |
 | `IconSize_Medium` | Medium | 中 |
 | `IconSize_Large` | Large | 大 |
@@ -1487,7 +1487,7 @@ These 14 texts belong to the icon size setting of the settings pane and to the o
 | `Open_UpdateLinkDone` | The update link of {0} was opened in the browser. | {0}의 업데이트 링크를 브라우저에서 열었습니다. |
 | `Copy_LinkDone` | Copied the link of {0} | {0}의 링크를 복사했습니다 |
 | `Appearance_IconSize` | Icon size | 아이콘 크기 |
-| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | 목록에 표시되는 응용 프로그램 아이콘의 크기입니다. 목록은 선택을 바로 따릅니다. |
+| `Appearance_IconSizeTooltip` | The size of the application icon in the list. The list follows the choice at once. | 목록에 표시되는 응용 프로그램 아이콘의 크기입니다. 선택하면 목록에 바로 반영됩니다. |
 | `IconSize_Small` | Small | 작게 |
 | `IconSize_Medium` | Medium | 보통 |
 | `IconSize_Large` | Large | 크게 |
@@ -1719,3 +1719,1161 @@ These 14 texts belong to the icon size setting of the settings pane and to the o
 | `IconSize_Small` | Small | 小 |
 | `IconSize_Medium` | Medium | 中 |
 | `IconSize_Large` | Large | 大 |
+
+# Audit 2: the texts added after the first audit
+
+The first audit (pull request 191) checked the texts that existed then. After it, 61 keys were added to the Avalonia window. A second back-translation audit checked these 61 keys in all 23 languages (1403 texts). For each text the auditor translated the target text back to English without the English source, then compared the result with the English text and with the place where the window shows the text (button, label, tooltip, status line, confirmation question, accessible name of a row). Classes: OK (same meaning, natural), awkward (understandable but unnatural, or not the same term as the rest of the language file), wrong (the meaning changed), broken (a placeholder is lost or damaged, the markup is damaged, or two scripts are mixed). A script checked the placeholders {0} to {3} of every text mechanically: all 1403 texts keep them. No text has mixed script and no text is untranslated (the words Standard, Compact and Service are the same in some Latin languages and are correct).
+
+The audit found no wrong text and no broken text. It found 54 awkward texts and fixed all of them. The auditor checked in particular: Delete and Disable (no destructive button reads as harmless, no Disable reads as Delete), Enabled, Disabled and Unknown, the confirmation question of the delete (it tells that the delete cannot be undone and offers to disable instead), the right-to-left text of Arabic and the text without spaces of Japanese and Chinese. The counts use text that is neutral for the number ("Entries shown: {0}, total: {1}").
+
+## New keys (61)
+
+Density (5, in the density section above): Appearance_Density, Appearance_DensityTooltip, Density_Compact, Density_Standard, Density_Comfortable
+
+Icon size and links (14, in the icon size and links section above): Column_SupportLink, Column_UpdateLink, Command_OpenSupportLink, Command_CopySupportLink, Command_OpenUpdateLink, Command_CopyUpdateLink, Open_SupportLinkDone, Open_UpdateLinkDone, Copy_LinkDone, Appearance_IconSize, Appearance_IconSizeTooltip, IconSize_Small, IconSize_Medium, IconSize_Large
+
+Switch (2, the On and Off of the toggle switches): Switch_On, Switch_Off
+
+Startup manager (40, with the tables in the startup manager section below): Command_StartupManager, Startup_Title, Startup_Lead, Startup_Search, Startup_TypeLabel, Startup_TypeAll, Startup_TypeStartup, Startup_TypeTask, Startup_TypeBrowser, Startup_TypeService, Startup_List, Startup_StateEnabled, Startup_StateDisabled, Startup_RowName, Startup_Disable, Startup_Enable, Startup_Delete, Startup_OpenLocation, Startup_OpenFolder, Startup_Loading, Startup_Empty, Startup_NoMatch, Startup_Count, Startup_LoadFailed, Startup_StatusDisabled, Startup_StatusEnabled, Startup_StatusDeleted, Startup_ChangeFailed, Startup_DeleteFailed, Startup_OpenFailed, Startup_Gone, Startup_ServiceReadOnly, Startup_NotChanged, Startup_StateUnknown, Startup_StateNotReadable, Startup_NotDeleted, Startup_AccessDenied, Startup_NoLocation, Startup_ConfirmTitle, Startup_ConfirmBody
+
+The English text of these 61 keys did not change after the first audit. The first audit checked the keys that were in Strings.resx at that time (624 keys at commit 9b37f952).
+
+## Counts per language (61 texts each)
+
+| Language | OK | Awkward | Wrong | Broken | Fixed |
+|---|---|---|---|---|---|
+| ar | 61 | 0 | 0 | 0 | 0 |
+| cs | 54 | 7 | 0 | 0 | 7 |
+| de | 61 | 0 | 0 | 0 | 0 |
+| el | 61 | 0 | 0 | 0 | 0 |
+| es | 55 | 6 | 0 | 0 | 6 |
+| fr | 59 | 2 | 0 | 0 | 2 |
+| hu | 59 | 2 | 0 | 0 | 2 |
+| id | 60 | 1 | 0 | 0 | 1 |
+| it | 59 | 2 | 0 | 0 | 2 |
+| ja | 44 | 17 | 0 | 0 | 17 |
+| ko | 60 | 1 | 0 | 0 | 1 |
+| nl | 61 | 0 | 0 | 0 | 0 |
+| pl | 61 | 0 | 0 | 0 | 0 |
+| pt-BR | 61 | 0 | 0 | 0 | 0 |
+| pt | 61 | 0 | 0 | 0 | 0 |
+| ru | 61 | 0 | 0 | 0 | 0 |
+| sl | 61 | 0 | 0 | 0 | 0 |
+| sv | 60 | 1 | 0 | 0 | 1 |
+| tr | 60 | 1 | 0 | 0 | 1 |
+| uk | 61 | 0 | 0 | 0 | 0 |
+| vi | 61 | 0 | 0 | 0 | 0 |
+| zh-Hans | 54 | 7 | 0 | 0 | 7 |
+| zh-Hant | 54 | 7 | 0 | 0 | 7 |
+| Total | 1349 | 54 | 0 | 0 | 54 |
+
+The awkward texts that the audit fixed:
+
+- cs: Startup_Delete, Startup_StatusDeleted, Startup_DeleteFailed, Startup_ServiceReadOnly, Startup_NotDeleted, Startup_ConfirmTitle, Startup_ConfirmBody. The new texts said Odstranit (remove) for Delete. The rest of the Czech file says Smazat (delete) for the same action, so the new texts now say Smazat.
+- es: Startup_Delete, Startup_StatusDeleted, Startup_DeleteFailed, Startup_ServiceReadOnly, Startup_NotDeleted, Startup_ConfirmTitle. The new texts said Eliminar. The leftovers view of the Spanish file says Borrar for Delete, so the new texts now say Borrar.
+- fr, it: Startup_StateNotReadable, Startup_NotDeleted. Both texts used the typographic apostrophe while the rest of the file uses the straight apostrophe.
+- hu: Command_StartupManager, Startup_Title. "Indítópult-kezelő" names a launcher or a dock, not the startup entries. Now "Indításkezelő", the same word as the other Hungarian startup texts.
+- id: Density_Comfortable. "Lega" means relieved. Now "Nyaman".
+- ja: 16 texts said エントリ for an entry, while the rest of the Japanese file says 項目 (for example "スタートアップ項目: {0}件"). Now 項目. Appearance_IconSizeTooltip: "一覧は選択にすぐ従います" was stiff, now "選択はすぐに一覧に反映されます".
+- ko: Appearance_IconSizeTooltip: "목록은 선택을 바로 따릅니다" was stiff, now "선택하면 목록에 바로 반영됩니다".
+- sv: Startup_ServiceReadOnly: "ändrar eller tar inte bort den" has a wrong negation order and can read as "changes it, or does not remove it". Now "varken ändrar eller tar bort den".
+- tr: Startup_NotDeleted said "girdi" for the entry, all other new texts say "öğe". Now "öğe".
+- zh-Hans, zh-Hant: seven texts (Startup_RowName, Startup_Count, Startup_LoadFailed, Startup_ChangeFailed, Startup_DeleteFailed, Startup_OpenFailed, Startup_ConfirmBody) used the ASCII colon and a space, while the rest of the Chinese files use the full-width colon "：" without a space. Now the full-width colon.
+
+The worst finding is the sv text of Startup_ServiceReadOnly, because the negation could change the meaning (a window that "changes" a service). No text was wrong in a way that reverses a destructive action.
+
+Not verified: no native speaker has read these texts or the fixes. The audit is a back-translation by the same kind of model that made the translations.
+
+## Checklist for the native volunteer (new keys)
+
+Read the table of your language in the startup manager section below and the density and the icon size and links sections above. Check in this order:
+
+1. Delete, Disable and Enable: Startup_Delete must say that the entry is removed from the computer (not "hide" or "remove from the list"). Startup_Disable must say that the entry stays and does not start. The question Startup_ConfirmTitle must be a delete question and Startup_ConfirmBody must say "cannot be undone" and offer Disable as the way to keep the entry.
+2. The state words Startup_StateEnabled, Startup_StateDisabled and Startup_StateUnknown are read aloud in the accessible name of a row (Startup_RowName: name, type, state, command). Check that they are single words and that Unknown does not read as Disabled.
+3. The status lines Startup_StatusDisabled, Startup_StatusEnabled and Startup_StatusDeleted take the name of the entry in {0}. Check that the order of the words works with a long name.
+4. The error lines (Startup_ChangeFailed, Startup_DeleteFailed, Startup_OpenFailed, Startup_LoadFailed) end with {1} or {0}, a reason in the language of the system. Check that the colon and the space are correct for your language.
+5. Startup_ServiceReadOnly must say that a service is only listed and that the window does not change or delete it.
+6. The switch words Switch_On and Switch_Off are on a small toggle. They must be short.
+7. Keep a label short: the column headers, the buttons and the three density levels have a fixed width.
+8. Right-to-left languages (ar): check that {0} and the colon do not jump to the wrong side of the line.
+
+## ar (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | مدير بدء التشغيل |
+| `Startup_Title` | Startup manager | مدير بدء التشغيل |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | البرامج والمهام المجدولة وإضافات المتصفح والخدمات التي تبدأ من تلقاء نفسها. يبقى الإدخال المعطّل على الكمبيوتر ولا يبدأ. |
+| `Startup_Search` | Search startup entries | بحث في إدخالات بدء التشغيل |
+| `Startup_TypeLabel` | Type | النوع |
+| `Startup_TypeAll` | All types | كل الأنواع |
+| `Startup_TypeStartup` | Startup entry | إدخال بدء تشغيل |
+| `Startup_TypeTask` | Scheduled task | مهمة مجدولة |
+| `Startup_TypeBrowser` | Browser add-on | إضافة متصفح |
+| `Startup_TypeService` | Service | خدمة |
+| `Startup_List` | Startup entries | إدخالات بدء التشغيل |
+| `Startup_StateEnabled` | Enabled | مفعّل |
+| `Startup_StateDisabled` | Disabled | معطّل |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}، {1}، {2}. الأمر: {3} |
+| `Startup_Disable` | Disable | تعطيل |
+| `Startup_Enable` | Enable | تفعيل |
+| `Startup_Delete` | Delete | حذف |
+| `Startup_OpenLocation` | Open location | فتح الموقع |
+| `Startup_OpenFolder` | Open folder | فتح المجلد |
+| `Startup_Loading` | Reading the startup entries | جارٍ قراءة إدخالات بدء التشغيل |
+| `Startup_Empty` | No startup entries found. | لم يتم العثور على إدخالات بدء التشغيل. |
+| `Startup_NoMatch` | No entry matches the search. | لا يوجد إدخال يطابق البحث. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | الإدخالات المعروضة: {0}، الإجمالي: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | تعذّرت قراءة إدخالات بدء التشغيل: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | تم تعطيل {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | تم تفعيل {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | تم حذف {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | لم يتم تغيير {0}: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | لم يتم حذف {0}: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | تعذّر عرض {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | الإدخال غير موجود في آخر قائمة تمت قراءتها. أعد تحميل القائمة. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | الخدمة مدرجة هنا فقط. لا تغيّر هذه النافذة الخدمة ولا تحذفها. |
+| `Startup_NotChanged` | The entry kept its state. | احتفظ الإدخال بحالته. |
+| `Startup_StateUnknown` | Unknown | غير معروف |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | تعذرت قراءة حالة المهمة. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | الإدخال ما زال موجودا بعد الحذف. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | تم رفض الوصول. شغّل البرنامج كمسؤول لتغيير هذا الإدخال. |
+| `Startup_NoLocation` | This entry has no place to show. | ليس لهذا الإدخال موقع لعرضه. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | هل تريد حذف إدخال بدء التشغيل هذا؟ |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | ستتم إزالة {0} من الكمبيوتر. الموقع: {1}. لا يمكن التراجع عن ذلك. للاحتفاظ بالإدخال، عطّله بدلاً من ذلك. |
+| `Switch_On` | On | تشغيل |
+| `Switch_Off` | Off | إيقاف |
+
+## cs (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Správce spouštění |
+| `Startup_Title` | Startup manager | Správce spouštění |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programy, naplánované úlohy, doplňky prohlížeče a služby, které se spouštějí samy. Zakázaná položka zůstane v počítači a nespustí se. |
+| `Startup_Search` | Search startup entries | Hledat položky spouštění |
+| `Startup_TypeLabel` | Type | Typ |
+| `Startup_TypeAll` | All types | Všechny typy |
+| `Startup_TypeStartup` | Startup entry | Položka spouštění |
+| `Startup_TypeTask` | Scheduled task | Naplánovaná úloha |
+| `Startup_TypeBrowser` | Browser add-on | Doplněk prohlížeče |
+| `Startup_TypeService` | Service | Služba |
+| `Startup_List` | Startup entries | Položky spouštění |
+| `Startup_StateEnabled` | Enabled | Povoleno |
+| `Startup_StateDisabled` | Disabled | Zakázáno |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Příkaz: {3} |
+| `Startup_Disable` | Disable | Zakázat |
+| `Startup_Enable` | Enable | Povolit |
+| `Startup_Delete` | Delete | Smazat |
+| `Startup_OpenLocation` | Open location | Otevřít umístění |
+| `Startup_OpenFolder` | Open folder | Otevřít složku |
+| `Startup_Loading` | Reading the startup entries | Čtení položek spouštění |
+| `Startup_Empty` | No startup entries found. | Nebyly nalezeny žádné položky spouštění. |
+| `Startup_NoMatch` | No entry matches the search. | Hledání neodpovídá žádná položka. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Zobrazené položky: {0}, celkem: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Položky spouštění se nepodařilo přečíst: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | Zakázáno: {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | Povoleno: {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | Smazáno: {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | Položka {0} nebyla změněna: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | Položka {0} nebyla smazána: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Položku {0} se nepodařilo zobrazit: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Položka není v naposledy přečteném seznamu. Načtěte seznam znovu. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Služba je zde jen uvedena. Toto okno ji nemění ani nemaže. |
+| `Startup_NotChanged` | The entry kept its state. | Položka si ponechala svůj stav. |
+| `Startup_StateUnknown` | Unknown | Neznámý |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Stav úlohy nelze přečíst. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Položka po smazání stále existuje. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Přístup byl odepřen. Chcete-li tuto položku změnit, spusťte program jako správce. |
+| `Startup_NoLocation` | This entry has no place to show. | Tato položka nemá umístění, které by šlo zobrazit. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Smazat tuto položku spouštění? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | Položka {0} bude z počítače smazána. Umístění: {1}. Tuto akci nelze vrátit zpět. Chcete-li položku zachovat, raději ji zakažte. |
+| `Switch_On` | On | Zapnuto |
+| `Switch_Off` | Off | Vypnuto |
+
+## de (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Autostart-Manager |
+| `Startup_Title` | Startup manager | Autostart-Manager |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programme, geplante Aufgaben, Browser-Erweiterungen und Dienste, die von selbst starten. Ein deaktivierter Eintrag bleibt auf dem Computer und startet nicht. |
+| `Startup_Search` | Search startup entries | Autostart-Einträge durchsuchen |
+| `Startup_TypeLabel` | Type | Typ |
+| `Startup_TypeAll` | All types | Alle Typen |
+| `Startup_TypeStartup` | Startup entry | Autostart-Eintrag |
+| `Startup_TypeTask` | Scheduled task | Geplante Aufgabe |
+| `Startup_TypeBrowser` | Browser add-on | Browser-Erweiterung |
+| `Startup_TypeService` | Service | Dienst |
+| `Startup_List` | Startup entries | Autostart-Einträge |
+| `Startup_StateEnabled` | Enabled | Aktiviert |
+| `Startup_StateDisabled` | Disabled | Deaktiviert |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Befehl: {3} |
+| `Startup_Disable` | Disable | Deaktivieren |
+| `Startup_Enable` | Enable | Aktivieren |
+| `Startup_Delete` | Delete | Löschen |
+| `Startup_OpenLocation` | Open location | Speicherort öffnen |
+| `Startup_OpenFolder` | Open folder | Ordner öffnen |
+| `Startup_Loading` | Reading the startup entries | Autostart-Einträge werden gelesen |
+| `Startup_Empty` | No startup entries found. | Keine Autostart-Einträge gefunden. |
+| `Startup_NoMatch` | No entry matches the search. | Kein Eintrag entspricht der Suche. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Angezeigte Einträge: {0}, insgesamt: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Die Autostart-Einträge konnten nicht gelesen werden: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} deaktiviert. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} aktiviert. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} gelöscht. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} wurde nicht geändert: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} wurde nicht gelöscht: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | {0} konnte nicht angezeigt werden: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Der Eintrag ist nicht in der zuletzt gelesenen Liste. Laden Sie die Liste neu. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Ein Dienst wird hier nur aufgelistet. Dieses Fenster ändert oder löscht ihn nicht. |
+| `Startup_NotChanged` | The entry kept its state. | Der Eintrag hat seinen Zustand behalten. |
+| `Startup_StateUnknown` | Unknown | Unbekannt |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Der Status der Aufgabe kann nicht gelesen werden. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Der Eintrag ist nach dem Löschen noch vorhanden. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Zugriff verweigert. Führen Sie das Programm als Administrator aus, um diesen Eintrag zu ändern. |
+| `Startup_NoLocation` | This entry has no place to show. | Dieser Eintrag hat keinen Speicherort zum Anzeigen. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Diesen Autostart-Eintrag löschen? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} wird vom Computer entfernt. Speicherort: {1}. Das kann nicht rückgängig gemacht werden. Um den Eintrag zu behalten, deaktivieren Sie ihn stattdessen. |
+| `Switch_On` | On | Ein |
+| `Switch_Off` | Off | Aus |
+
+## el (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Διαχείριση εκκίνησης |
+| `Startup_Title` | Startup manager | Διαχείριση εκκίνησης |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Προγράμματα, προγραμματισμένες εργασίες, πρόσθετα προγράμματος περιήγησης και υπηρεσίες που ξεκινούν μόνα τους. Μια απενεργοποιημένη καταχώρηση παραμένει στον υπολογιστή και δεν ξεκινά. |
+| `Startup_Search` | Search startup entries | Αναζήτηση καταχωρήσεων εκκίνησης |
+| `Startup_TypeLabel` | Type | Τύπος |
+| `Startup_TypeAll` | All types | Όλοι οι τύποι |
+| `Startup_TypeStartup` | Startup entry | Καταχώρηση εκκίνησης |
+| `Startup_TypeTask` | Scheduled task | Προγραμματισμένη εργασία |
+| `Startup_TypeBrowser` | Browser add-on | Πρόσθετο προγράμματος περιήγησης |
+| `Startup_TypeService` | Service | Υπηρεσία |
+| `Startup_List` | Startup entries | Καταχωρήσεις εκκίνησης |
+| `Startup_StateEnabled` | Enabled | Ενεργοποιημένη |
+| `Startup_StateDisabled` | Disabled | Απενεργοποιημένη |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Εντολή: {3} |
+| `Startup_Disable` | Disable | Απενεργοποίηση |
+| `Startup_Enable` | Enable | Ενεργοποίηση |
+| `Startup_Delete` | Delete | Διαγραφή |
+| `Startup_OpenLocation` | Open location | Άνοιγμα τοποθεσίας |
+| `Startup_OpenFolder` | Open folder | Άνοιγμα φακέλου |
+| `Startup_Loading` | Reading the startup entries | Ανάγνωση των καταχωρήσεων εκκίνησης |
+| `Startup_Empty` | No startup entries found. | Δεν βρέθηκαν καταχωρήσεις εκκίνησης. |
+| `Startup_NoMatch` | No entry matches the search. | Καμία καταχώρηση δεν ταιριάζει με την αναζήτηση. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Καταχωρήσεις που εμφανίζονται: {0}, σύνολο: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Δεν ήταν δυνατή η ανάγνωση των καταχωρήσεων εκκίνησης: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | Απενεργοποιήθηκε: {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | Ενεργοποιήθηκε: {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | Διαγράφηκε: {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | Η καταχώρηση {0} δεν άλλαξε: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | Η καταχώρηση {0} δεν διαγράφηκε: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Δεν ήταν δυνατή η εμφάνιση της καταχώρησης {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Η καταχώρηση δεν υπάρχει στην τελευταία λίστα που διαβάστηκε. Φορτώστε ξανά τη λίστα. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Μια υπηρεσία εμφανίζεται εδώ μόνο στη λίστα. Αυτό το παράθυρο δεν την αλλάζει ούτε τη διαγράφει. |
+| `Startup_NotChanged` | The entry kept its state. | Η καταχώρηση διατήρησε την κατάστασή της. |
+| `Startup_StateUnknown` | Unknown | Άγνωστο |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Δεν είναι δυνατή η ανάγνωση της κατάστασης της εργασίας. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Η καταχώρηση υπάρχει ακόμα μετά τη διαγραφή. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Δεν επιτρέπεται η πρόσβαση. Εκτελέστε το πρόγραμμα ως διαχειριστής για να αλλάξετε αυτήν την καταχώρηση. |
+| `Startup_NoLocation` | This entry has no place to show. | Αυτή η καταχώρηση δεν έχει τοποθεσία για εμφάνιση. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Να διαγραφεί αυτή η καταχώρηση εκκίνησης; |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | Η καταχώρηση {0} θα αφαιρεθεί από τον υπολογιστή. Τοποθεσία: {1}. Η ενέργεια δεν αναιρείται. Για να κρατήσετε την καταχώρηση, απενεργοποιήστε την. |
+| `Switch_On` | On | Ενεργό |
+| `Switch_Off` | Off | Ανενεργό |
+
+## es (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Administrador de inicio |
+| `Startup_Title` | Startup manager | Administrador de inicio |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programas, tareas programadas, complementos del navegador y servicios que se inician solos. Una entrada deshabilitada permanece en el equipo y no se inicia. |
+| `Startup_Search` | Search startup entries | Buscar entradas de inicio |
+| `Startup_TypeLabel` | Type | Tipo |
+| `Startup_TypeAll` | All types | Todos los tipos |
+| `Startup_TypeStartup` | Startup entry | Entrada de inicio |
+| `Startup_TypeTask` | Scheduled task | Tarea programada |
+| `Startup_TypeBrowser` | Browser add-on | Complemento del navegador |
+| `Startup_TypeService` | Service | Servicio |
+| `Startup_List` | Startup entries | Entradas de inicio |
+| `Startup_StateEnabled` | Enabled | Habilitada |
+| `Startup_StateDisabled` | Disabled | Deshabilitada |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Comando: {3} |
+| `Startup_Disable` | Disable | Deshabilitar |
+| `Startup_Enable` | Enable | Habilitar |
+| `Startup_Delete` | Delete | Borrar |
+| `Startup_OpenLocation` | Open location | Abrir ubicación |
+| `Startup_OpenFolder` | Open folder | Abrir carpeta |
+| `Startup_Loading` | Reading the startup entries | Leyendo las entradas de inicio |
+| `Startup_Empty` | No startup entries found. | No se encontraron entradas de inicio. |
+| `Startup_NoMatch` | No entry matches the search. | Ninguna entrada coincide con la búsqueda. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Entradas mostradas: {0}, total: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | No se pudieron leer las entradas de inicio: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} deshabilitada. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} habilitada. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} borrada. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} no se cambió: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} no se borró: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | No se pudo mostrar {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | La entrada no está en la última lista leída. Vuelva a cargar la lista. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Un servicio solo aparece en la lista. Esta ventana no lo cambia ni lo borra. |
+| `Startup_NotChanged` | The entry kept its state. | La entrada mantuvo su estado. |
+| `Startup_StateUnknown` | Unknown | Desconocido |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | No se puede leer el estado de la tarea. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | La entrada sigue existiendo después de borrarla. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Acceso denegado. Ejecute el programa como administrador para cambiar esta entrada. |
+| `Startup_NoLocation` | This entry has no place to show. | Esta entrada no tiene ubicación que mostrar. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | ¿Borrar esta entrada de inicio? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} se quitará del equipo. Ubicación: {1}. No se puede deshacer. Para conservar la entrada, deshabilítela en su lugar. |
+| `Switch_On` | On | Activado |
+| `Switch_Off` | Off | Desactivado |
+
+## fr (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Gestionnaire de démarrage |
+| `Startup_Title` | Startup manager | Gestionnaire de démarrage |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programmes, tâches planifiées, modules de navigateur et services qui démarrent seuls. Une entrée désactivée reste sur l'ordinateur et ne démarre pas. |
+| `Startup_Search` | Search startup entries | Rechercher dans les entrées de démarrage |
+| `Startup_TypeLabel` | Type | Type |
+| `Startup_TypeAll` | All types | Tous les types |
+| `Startup_TypeStartup` | Startup entry | Entrée de démarrage |
+| `Startup_TypeTask` | Scheduled task | Tâche planifiée |
+| `Startup_TypeBrowser` | Browser add-on | Module de navigateur |
+| `Startup_TypeService` | Service | Service |
+| `Startup_List` | Startup entries | Entrées de démarrage |
+| `Startup_StateEnabled` | Enabled | Activée |
+| `Startup_StateDisabled` | Disabled | Désactivée |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Commande : {3} |
+| `Startup_Disable` | Disable | Désactiver |
+| `Startup_Enable` | Enable | Activer |
+| `Startup_Delete` | Delete | Supprimer |
+| `Startup_OpenLocation` | Open location | Ouvrir l'emplacement |
+| `Startup_OpenFolder` | Open folder | Ouvrir le dossier |
+| `Startup_Loading` | Reading the startup entries | Lecture des entrées de démarrage |
+| `Startup_Empty` | No startup entries found. | Aucune entrée de démarrage trouvée. |
+| `Startup_NoMatch` | No entry matches the search. | Aucune entrée ne correspond à la recherche. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Entrées affichées : {0}, total : {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Les entrées de démarrage n'ont pas pu être lues : {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} désactivée. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} activée. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} supprimée. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} n'a pas été modifiée : {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} n'a pas été supprimée : {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Impossible d'afficher {0} : {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | L'entrée ne figure pas dans la dernière liste lue. Rechargez la liste. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Un service est seulement listé ici. Cette fenêtre ne le modifie pas et ne le supprime pas. |
+| `Startup_NotChanged` | The entry kept its state. | L'entrée a gardé son état. |
+| `Startup_StateUnknown` | Unknown | Inconnu |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | L'état de la tâche ne peut pas être lu. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | L'entrée existe encore après la suppression. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Accès refusé. Exécutez le programme en tant qu'administrateur pour modifier cette entrée. |
+| `Startup_NoLocation` | This entry has no place to show. | Cette entrée n'a pas d'emplacement à afficher. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Supprimer cette entrée de démarrage ? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} sera supprimée de l'ordinateur. Emplacement : {1}. Cette action est irréversible. Pour conserver l'entrée, désactivez-la à la place. |
+| `Switch_On` | On | Activé |
+| `Switch_Off` | Off | Désactivé |
+
+## hu (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Indításkezelő |
+| `Startup_Title` | Startup manager | Indításkezelő |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programok, ütemezett feladatok, böngészőbővítmények és szolgáltatások, amelyek maguktól indulnak. A letiltott bejegyzés a számítógépen marad, de nem indul el. |
+| `Startup_Search` | Search startup entries | Indítási bejegyzések keresése |
+| `Startup_TypeLabel` | Type | Típus |
+| `Startup_TypeAll` | All types | Minden típus |
+| `Startup_TypeStartup` | Startup entry | Indítási bejegyzés |
+| `Startup_TypeTask` | Scheduled task | Ütemezett feladat |
+| `Startup_TypeBrowser` | Browser add-on | Böngészőbővítmény |
+| `Startup_TypeService` | Service | Szolgáltatás |
+| `Startup_List` | Startup entries | Indítási bejegyzések |
+| `Startup_StateEnabled` | Enabled | Engedélyezve |
+| `Startup_StateDisabled` | Disabled | Letiltva |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Parancs: {3} |
+| `Startup_Disable` | Disable | Letiltás |
+| `Startup_Enable` | Enable | Engedélyezés |
+| `Startup_Delete` | Delete | Törlés |
+| `Startup_OpenLocation` | Open location | Hely megnyitása |
+| `Startup_OpenFolder` | Open folder | Mappa megnyitása |
+| `Startup_Loading` | Reading the startup entries | Az indítási bejegyzések olvasása |
+| `Startup_Empty` | No startup entries found. | Nem található indítási bejegyzés. |
+| `Startup_NoMatch` | No entry matches the search. | Egy bejegyzés sem felel meg a keresésnek. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Megjelenített bejegyzések: {0}, összesen: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Az indítási bejegyzéseket nem sikerült beolvasni: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | Letiltva: {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | Engedélyezve: {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | Törölve: {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | A(z) {0} bejegyzés nem változott: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | A(z) {0} bejegyzés nem lett törölve: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | A(z) {0} bejegyzést nem sikerült megjeleníteni: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | A bejegyzés nincs az utoljára beolvasott listában. Töltse be újra a listát. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | A szolgáltatás itt csak szerepel a listában. Ez az ablak nem módosítja és nem törli. |
+| `Startup_NotChanged` | The entry kept its state. | A bejegyzés megtartotta az állapotát. |
+| `Startup_StateUnknown` | Unknown | Ismeretlen |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | A feladat állapota nem olvasható. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | A bejegyzés a törlés után is megvan. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | A hozzáférés megtagadva. Futtassa a programot rendszergazdaként a bejegyzés módosításához. |
+| `Startup_NoLocation` | This entry has no place to show. | Ennek a bejegyzésnek nincs megjeleníthető helye. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Törli ezt az indítási bejegyzést? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | A(z) {0} bejegyzés el lesz távolítva a számítógépről. Hely: {1}. Ez nem vonható vissza. A bejegyzés megtartásához inkább tiltsa le. |
+| `Switch_On` | On | Be |
+| `Switch_Off` | Off | Ki |
+
+## id (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Pengelola startup |
+| `Startup_Title` | Startup manager | Pengelola startup |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Program, tugas terjadwal, pengaya peramban, dan layanan yang berjalan sendiri. Entri yang dinonaktifkan tetap ada di komputer dan tidak berjalan. |
+| `Startup_Search` | Search startup entries | Cari entri startup |
+| `Startup_TypeLabel` | Type | Jenis |
+| `Startup_TypeAll` | All types | Semua jenis |
+| `Startup_TypeStartup` | Startup entry | Entri startup |
+| `Startup_TypeTask` | Scheduled task | Tugas terjadwal |
+| `Startup_TypeBrowser` | Browser add-on | Pengaya peramban |
+| `Startup_TypeService` | Service | Layanan |
+| `Startup_List` | Startup entries | Entri startup |
+| `Startup_StateEnabled` | Enabled | Aktif |
+| `Startup_StateDisabled` | Disabled | Nonaktif |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Perintah: {3} |
+| `Startup_Disable` | Disable | Nonaktifkan |
+| `Startup_Enable` | Enable | Aktifkan |
+| `Startup_Delete` | Delete | Hapus |
+| `Startup_OpenLocation` | Open location | Buka lokasi |
+| `Startup_OpenFolder` | Open folder | Buka folder |
+| `Startup_Loading` | Reading the startup entries | Membaca entri startup |
+| `Startup_Empty` | No startup entries found. | Entri startup tidak ditemukan. |
+| `Startup_NoMatch` | No entry matches the search. | Tidak ada entri yang cocok dengan pencarian. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Entri ditampilkan: {0}, total: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Entri startup tidak dapat dibaca: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} dinonaktifkan. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} diaktifkan. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} dihapus. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} tidak diubah: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} tidak dihapus: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Tidak dapat menampilkan {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Entri tidak ada di daftar yang terakhir dibaca. Muat ulang daftar. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Layanan hanya ditampilkan di sini. Jendela ini tidak mengubah atau menghapusnya. |
+| `Startup_NotChanged` | The entry kept its state. | Entri tetap pada statusnya. |
+| `Startup_StateUnknown` | Unknown | Tidak diketahui |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Status tugas tidak dapat dibaca. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Entri masih ada setelah dihapus. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Akses ditolak. Jalankan program sebagai administrator untuk mengubah entri ini. |
+| `Startup_NoLocation` | This entry has no place to show. | Entri ini tidak punya lokasi untuk ditampilkan. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Hapus entri startup ini? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} akan dihapus dari komputer. Lokasi: {1}. Tindakan ini tidak dapat dibatalkan. Untuk mempertahankan entri, nonaktifkan saja. |
+| `Switch_On` | On | Aktif |
+| `Switch_Off` | Off | Nonaktif |
+
+## it (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Gestione avvio |
+| `Startup_Title` | Startup manager | Gestione avvio |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programmi, attività pianificate, componenti aggiuntivi del browser e servizi che si avviano da soli. Una voce disattivata resta nel computer e non si avvia. |
+| `Startup_Search` | Search startup entries | Cerca voci di avvio |
+| `Startup_TypeLabel` | Type | Tipo |
+| `Startup_TypeAll` | All types | Tutti i tipi |
+| `Startup_TypeStartup` | Startup entry | Voce di avvio |
+| `Startup_TypeTask` | Scheduled task | Attività pianificata |
+| `Startup_TypeBrowser` | Browser add-on | Componente aggiuntivo del browser |
+| `Startup_TypeService` | Service | Servizio |
+| `Startup_List` | Startup entries | Voci di avvio |
+| `Startup_StateEnabled` | Enabled | Attivata |
+| `Startup_StateDisabled` | Disabled | Disattivata |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Comando: {3} |
+| `Startup_Disable` | Disable | Disattiva |
+| `Startup_Enable` | Enable | Attiva |
+| `Startup_Delete` | Delete | Elimina |
+| `Startup_OpenLocation` | Open location | Apri percorso |
+| `Startup_OpenFolder` | Open folder | Apri cartella |
+| `Startup_Loading` | Reading the startup entries | Lettura delle voci di avvio |
+| `Startup_Empty` | No startup entries found. | Nessuna voce di avvio trovata. |
+| `Startup_NoMatch` | No entry matches the search. | Nessuna voce corrisponde alla ricerca. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Voci mostrate: {0}, totale: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Impossibile leggere le voci di avvio: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} disattivata. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} attivata. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} eliminata. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} non è stata modificata: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} non è stata eliminata: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Impossibile mostrare {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | La voce non è nell'ultimo elenco letto. Ricarica l'elenco. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Un servizio è solo elencato qui. Questa finestra non lo modifica né lo elimina. |
+| `Startup_NotChanged` | The entry kept its state. | La voce ha mantenuto il suo stato. |
+| `Startup_StateUnknown` | Unknown | Sconosciuto |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Impossibile leggere lo stato dell'attività. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | La voce esiste ancora dopo l'eliminazione. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Accesso negato. Esegui il programma come amministratore per modificare questa voce. |
+| `Startup_NoLocation` | This entry has no place to show. | Questa voce non ha un percorso da mostrare. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Eliminare questa voce di avvio? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} verrà rimossa dal computer. Percorso: {1}. L'operazione non può essere annullata. Per mantenere la voce, disattivala invece. |
+| `Switch_On` | On | On |
+| `Switch_Off` | Off | Off |
+
+## ja (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | スタートアップ マネージャー |
+| `Startup_Title` | Startup manager | スタートアップ マネージャー |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | 自動的に起動するプログラム、タスク スケジューラのタスク、ブラウザーのアドオン、サービスです。無効にした項目はコンピューターに残り、起動しません。 |
+| `Startup_Search` | Search startup entries | スタートアップ項目を検索 |
+| `Startup_TypeLabel` | Type | 種類 |
+| `Startup_TypeAll` | All types | すべての種類 |
+| `Startup_TypeStartup` | Startup entry | スタートアップ項目 |
+| `Startup_TypeTask` | Scheduled task | スケジュールされたタスク |
+| `Startup_TypeBrowser` | Browser add-on | ブラウザーのアドオン |
+| `Startup_TypeService` | Service | サービス |
+| `Startup_List` | Startup entries | スタートアップ項目 |
+| `Startup_StateEnabled` | Enabled | 有効 |
+| `Startup_StateDisabled` | Disabled | 無効 |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}、{1}、{2}。コマンド: {3} |
+| `Startup_Disable` | Disable | 無効にする |
+| `Startup_Enable` | Enable | 有効にする |
+| `Startup_Delete` | Delete | 削除 |
+| `Startup_OpenLocation` | Open location | 場所を開く |
+| `Startup_OpenFolder` | Open folder | フォルダーを開く |
+| `Startup_Loading` | Reading the startup entries | スタートアップ項目を読み取っています |
+| `Startup_Empty` | No startup entries found. | スタートアップ項目が見つかりません。 |
+| `Startup_NoMatch` | No entry matches the search. | 検索に一致する項目はありません。 |
+| `Startup_Count` | Entries shown: {0}, total: {1} | 表示中の項目: {0}、合計: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | スタートアップ項目を読み取れませんでした: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} を無効にしました。 |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} を有効にしました。 |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} を削除しました。 |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} は変更されませんでした: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} は削除されませんでした: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | {0} を表示できませんでした: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | この項目は最後に読み取った一覧にありません。一覧を再読み込みしてください。 |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | サービスはここに表示されるだけです。このウィンドウではサービスの変更も削除もしません。 |
+| `Startup_NotChanged` | The entry kept its state. | 項目の状態は変わりませんでした。 |
+| `Startup_StateUnknown` | Unknown | 不明 |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | タスクの状態を読み取れません。 |
+| `Startup_NotDeleted` | The entry is still there after the delete. | 削除後も項目が残っています。 |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | アクセスが拒否されました。この項目を変更するには、管理者としてプログラムを実行してください。 |
+| `Startup_NoLocation` | This entry has no place to show. | この項目には表示できる場所がありません。 |
+| `Startup_ConfirmTitle` | Delete this startup entry? | このスタートアップ項目を削除しますか? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} をコンピューターから削除します。場所: {1}。元に戻すことはできません。項目を残すには、代わりに無効にしてください。 |
+| `Switch_On` | On | オン |
+| `Switch_Off` | Off | オフ |
+
+## ko (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | 시작 관리자 |
+| `Startup_Title` | Startup manager | 시작 관리자 |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | 저절로 시작되는 프로그램, 예약된 작업, 브라우저 추가 기능 및 서비스입니다. 사용 안 함으로 설정한 항목은 컴퓨터에 남아 있으며 시작되지 않습니다. |
+| `Startup_Search` | Search startup entries | 시작 항목 검색 |
+| `Startup_TypeLabel` | Type | 형식 |
+| `Startup_TypeAll` | All types | 모든 형식 |
+| `Startup_TypeStartup` | Startup entry | 시작 항목 |
+| `Startup_TypeTask` | Scheduled task | 예약된 작업 |
+| `Startup_TypeBrowser` | Browser add-on | 브라우저 추가 기능 |
+| `Startup_TypeService` | Service | 서비스 |
+| `Startup_List` | Startup entries | 시작 항목 |
+| `Startup_StateEnabled` | Enabled | 사용함 |
+| `Startup_StateDisabled` | Disabled | 사용 안 함 |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. 명령: {3} |
+| `Startup_Disable` | Disable | 사용 안 함으로 설정 |
+| `Startup_Enable` | Enable | 사용함으로 설정 |
+| `Startup_Delete` | Delete | 삭제 |
+| `Startup_OpenLocation` | Open location | 위치 열기 |
+| `Startup_OpenFolder` | Open folder | 폴더 열기 |
+| `Startup_Loading` | Reading the startup entries | 시작 항목을 읽는 중 |
+| `Startup_Empty` | No startup entries found. | 시작 항목을 찾을 수 없습니다. |
+| `Startup_NoMatch` | No entry matches the search. | 검색과 일치하는 항목이 없습니다. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | 표시된 항목: {0}, 전체: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | 시작 항목을 읽을 수 없습니다: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0}을(를) 사용 안 함으로 설정했습니다. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0}을(를) 사용함으로 설정했습니다. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0}을(를) 삭제했습니다. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0}이(가) 변경되지 않았습니다: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0}이(가) 삭제되지 않았습니다: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | {0}을(를) 표시할 수 없습니다: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | 이 항목은 마지막으로 읽은 목록에 없습니다. 목록을 다시 불러오세요. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | 서비스는 여기에 표시만 됩니다. 이 창에서는 서비스를 변경하거나 삭제하지 않습니다. |
+| `Startup_NotChanged` | The entry kept its state. | 항목의 상태가 그대로입니다. |
+| `Startup_StateUnknown` | Unknown | 알 수 없음 |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | 작업의 상태를 읽을 수 없습니다. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | 삭제한 후에도 항목이 남아 있습니다. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | 액세스가 거부되었습니다. 이 항목을 변경하려면 프로그램을 관리자 권한으로 실행하세요. |
+| `Startup_NoLocation` | This entry has no place to show. | 이 항목에는 표시할 위치가 없습니다. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | 이 시작 항목을 삭제할까요? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0}을(를) 컴퓨터에서 제거합니다. 위치: {1}. 이 작업은 되돌릴 수 없습니다. 항목을 남겨 두려면 대신 사용 안 함으로 설정하세요. |
+| `Switch_On` | On | 켬 |
+| `Switch_Off` | Off | 끔 |
+
+## nl (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Opstartbeheer |
+| `Startup_Title` | Startup manager | Opstartbeheer |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programma's, geplande taken, browserinvoegtoepassingen en services die vanzelf starten. Een uitgeschakeld item blijft op de computer staan en start niet. |
+| `Startup_Search` | Search startup entries | Opstartitems zoeken |
+| `Startup_TypeLabel` | Type | Type |
+| `Startup_TypeAll` | All types | Alle typen |
+| `Startup_TypeStartup` | Startup entry | Opstartitem |
+| `Startup_TypeTask` | Scheduled task | Geplande taak |
+| `Startup_TypeBrowser` | Browser add-on | Browserinvoegtoepassing |
+| `Startup_TypeService` | Service | Service |
+| `Startup_List` | Startup entries | Opstartitems |
+| `Startup_StateEnabled` | Enabled | Ingeschakeld |
+| `Startup_StateDisabled` | Disabled | Uitgeschakeld |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Opdracht: {3} |
+| `Startup_Disable` | Disable | Uitschakelen |
+| `Startup_Enable` | Enable | Inschakelen |
+| `Startup_Delete` | Delete | Verwijderen |
+| `Startup_OpenLocation` | Open location | Locatie openen |
+| `Startup_OpenFolder` | Open folder | Map openen |
+| `Startup_Loading` | Reading the startup entries | Opstartitems worden gelezen |
+| `Startup_Empty` | No startup entries found. | Geen opstartitems gevonden. |
+| `Startup_NoMatch` | No entry matches the search. | Geen item komt overeen met de zoekopdracht. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Getoonde items: {0}, totaal: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | De opstartitems konden niet worden gelezen: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} uitgeschakeld. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} ingeschakeld. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} verwijderd. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} is niet gewijzigd: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} is niet verwijderd: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | {0} kon niet worden getoond: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Het item staat niet in de laatst gelezen lijst. Laad de lijst opnieuw. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Een service wordt hier alleen weergegeven. Dit venster wijzigt of verwijdert hem niet. |
+| `Startup_NotChanged` | The entry kept its state. | Het item heeft zijn status behouden. |
+| `Startup_StateUnknown` | Unknown | Onbekend |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | De status van de taak kan niet worden gelezen. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Het item bestaat na het verwijderen nog. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Toegang geweigerd. Voer het programma uit als administrator om dit item te wijzigen. |
+| `Startup_NoLocation` | This entry has no place to show. | Dit item heeft geen locatie om te tonen. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Dit opstartitem verwijderen? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} wordt van de computer verwijderd. Locatie: {1}. Dit kan niet ongedaan worden gemaakt. Schakel het item liever uit om het te behouden. |
+| `Switch_On` | On | Aan |
+| `Switch_Off` | Off | Uit |
+
+## pl (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Menedżer autostartu |
+| `Startup_Title` | Startup manager | Menedżer autostartu |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programy, zaplanowane zadania, dodatki przeglądarki i usługi, które uruchamiają się samodzielnie. Wyłączony wpis pozostaje na komputerze i nie uruchamia się. |
+| `Startup_Search` | Search startup entries | Szukaj wpisów autostartu |
+| `Startup_TypeLabel` | Type | Typ |
+| `Startup_TypeAll` | All types | Wszystkie typy |
+| `Startup_TypeStartup` | Startup entry | Wpis autostartu |
+| `Startup_TypeTask` | Scheduled task | Zaplanowane zadanie |
+| `Startup_TypeBrowser` | Browser add-on | Dodatek przeglądarki |
+| `Startup_TypeService` | Service | Usługa |
+| `Startup_List` | Startup entries | Wpisy autostartu |
+| `Startup_StateEnabled` | Enabled | Włączony |
+| `Startup_StateDisabled` | Disabled | Wyłączony |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Polecenie: {3} |
+| `Startup_Disable` | Disable | Wyłącz |
+| `Startup_Enable` | Enable | Włącz |
+| `Startup_Delete` | Delete | Usuń |
+| `Startup_OpenLocation` | Open location | Otwórz lokalizację |
+| `Startup_OpenFolder` | Open folder | Otwórz folder |
+| `Startup_Loading` | Reading the startup entries | Odczytywanie wpisów autostartu |
+| `Startup_Empty` | No startup entries found. | Nie znaleziono wpisów autostartu. |
+| `Startup_NoMatch` | No entry matches the search. | Żaden wpis nie pasuje do wyszukiwania. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Wyświetlone wpisy: {0}, razem: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Nie można odczytać wpisów autostartu: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | Wyłączono: {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | Włączono: {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | Usunięto: {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | Nie zmieniono wpisu {0}: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | Nie usunięto wpisu {0}: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Nie można wyświetlić wpisu {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Wpisu nie ma na ostatnio odczytanej liście. Wczytaj listę ponownie. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Usługa jest tu tylko wyświetlana. To okno jej nie zmienia ani nie usuwa. |
+| `Startup_NotChanged` | The entry kept its state. | Wpis zachował swój stan. |
+| `Startup_StateUnknown` | Unknown | Nieznany |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Nie można odczytać stanu zadania. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Wpis nadal istnieje po usunięciu. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Odmowa dostępu. Uruchom program jako administrator, aby zmienić ten wpis. |
+| `Startup_NoLocation` | This entry has no place to show. | Ten wpis nie ma lokalizacji do wyświetlenia. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Usunąć ten wpis autostartu? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | Wpis {0} zostanie usunięty z komputera. Lokalizacja: {1}. Tej operacji nie można cofnąć. Aby zachować wpis, wyłącz go zamiast tego. |
+| `Switch_On` | On | Wł. |
+| `Switch_Off` | Off | Wył. |
+
+## pt-BR (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Gerenciador de inicialização |
+| `Startup_Title` | Startup manager | Gerenciador de inicialização |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programas, tarefas agendadas, complementos do navegador e serviços que iniciam sozinhos. Uma entrada desativada permanece no computador e não inicia. |
+| `Startup_Search` | Search startup entries | Pesquisar entradas de inicialização |
+| `Startup_TypeLabel` | Type | Tipo |
+| `Startup_TypeAll` | All types | Todos os tipos |
+| `Startup_TypeStartup` | Startup entry | Entrada de inicialização |
+| `Startup_TypeTask` | Scheduled task | Tarefa agendada |
+| `Startup_TypeBrowser` | Browser add-on | Complemento do navegador |
+| `Startup_TypeService` | Service | Serviço |
+| `Startup_List` | Startup entries | Entradas de inicialização |
+| `Startup_StateEnabled` | Enabled | Ativada |
+| `Startup_StateDisabled` | Disabled | Desativada |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Comando: {3} |
+| `Startup_Disable` | Disable | Desativar |
+| `Startup_Enable` | Enable | Ativar |
+| `Startup_Delete` | Delete | Excluir |
+| `Startup_OpenLocation` | Open location | Abrir local |
+| `Startup_OpenFolder` | Open folder | Abrir pasta |
+| `Startup_Loading` | Reading the startup entries | Lendo as entradas de inicialização |
+| `Startup_Empty` | No startup entries found. | Nenhuma entrada de inicialização encontrada. |
+| `Startup_NoMatch` | No entry matches the search. | Nenhuma entrada corresponde à pesquisa. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Entradas exibidas: {0}, total: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Não foi possível ler as entradas de inicialização: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} desativada. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} ativada. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} excluída. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} não foi alterada: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} não foi excluída: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Não foi possível mostrar {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | A entrada não está na última lista lida. Recarregue a lista. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Um serviço é apenas listado aqui. Esta janela não o altera nem o exclui. |
+| `Startup_NotChanged` | The entry kept its state. | A entrada manteve o seu estado. |
+| `Startup_StateUnknown` | Unknown | Desconhecido |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Não foi possível ler o estado da tarefa. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | A entrada ainda existe após a exclusão. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Acesso negado. Execute o programa como administrador para alterar esta entrada. |
+| `Startup_NoLocation` | This entry has no place to show. | Esta entrada não tem local para mostrar. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Excluir esta entrada de inicialização? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} será removida do computador. Local: {1}. Isso não pode ser desfeito. Para manter a entrada, desative-a em vez disso. |
+| `Switch_On` | On | Ativado |
+| `Switch_Off` | Off | Desativado |
+
+## pt (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Gestor de arranque |
+| `Startup_Title` | Startup manager | Gestor de arranque |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programas, tarefas agendadas, extensões do navegador e serviços que arrancam sozinhos. Uma entrada desativada permanece no computador e não arranca. |
+| `Startup_Search` | Search startup entries | Pesquisar entradas de arranque |
+| `Startup_TypeLabel` | Type | Tipo |
+| `Startup_TypeAll` | All types | Todos os tipos |
+| `Startup_TypeStartup` | Startup entry | Entrada de arranque |
+| `Startup_TypeTask` | Scheduled task | Tarefa agendada |
+| `Startup_TypeBrowser` | Browser add-on | Extensão do navegador |
+| `Startup_TypeService` | Service | Serviço |
+| `Startup_List` | Startup entries | Entradas de arranque |
+| `Startup_StateEnabled` | Enabled | Ativada |
+| `Startup_StateDisabled` | Disabled | Desativada |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Comando: {3} |
+| `Startup_Disable` | Disable | Desativar |
+| `Startup_Enable` | Enable | Ativar |
+| `Startup_Delete` | Delete | Eliminar |
+| `Startup_OpenLocation` | Open location | Abrir localização |
+| `Startup_OpenFolder` | Open folder | Abrir pasta |
+| `Startup_Loading` | Reading the startup entries | A ler as entradas de arranque |
+| `Startup_Empty` | No startup entries found. | Não foram encontradas entradas de arranque. |
+| `Startup_NoMatch` | No entry matches the search. | Nenhuma entrada corresponde à pesquisa. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Entradas apresentadas: {0}, total: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Não foi possível ler as entradas de arranque: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} desativada. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} ativada. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} eliminada. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} não foi alterada: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} não foi eliminada: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Não foi possível mostrar {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | A entrada não está na última lista lida. Recarregue a lista. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Um serviço é apenas listado aqui. Esta janela não o altera nem o elimina. |
+| `Startup_NotChanged` | The entry kept its state. | A entrada manteve o seu estado. |
+| `Startup_StateUnknown` | Unknown | Desconhecido |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Não foi possível ler o estado da tarefa. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | A entrada ainda existe após a eliminação. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Acesso negado. Execute o programa como administrador para alterar esta entrada. |
+| `Startup_NoLocation` | This entry has no place to show. | Esta entrada não tem localização para mostrar. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Eliminar esta entrada de arranque? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} será removida do computador. Localização: {1}. Isto não pode ser anulado. Para manter a entrada, desative-a em vez disso. |
+| `Switch_On` | On | Ativado |
+| `Switch_Off` | Off | Desativado |
+
+## ru (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Диспетчер автозагрузки |
+| `Startup_Title` | Startup manager | Диспетчер автозагрузки |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Программы, запланированные задачи, расширения браузера и службы, которые запускаются сами. Отключённая запись остаётся на компьютере и не запускается. |
+| `Startup_Search` | Search startup entries | Поиск записей автозагрузки |
+| `Startup_TypeLabel` | Type | Тип |
+| `Startup_TypeAll` | All types | Все типы |
+| `Startup_TypeStartup` | Startup entry | Запись автозагрузки |
+| `Startup_TypeTask` | Scheduled task | Запланированная задача |
+| `Startup_TypeBrowser` | Browser add-on | Расширение браузера |
+| `Startup_TypeService` | Service | Служба |
+| `Startup_List` | Startup entries | Записи автозагрузки |
+| `Startup_StateEnabled` | Enabled | Включена |
+| `Startup_StateDisabled` | Disabled | Отключена |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Команда: {3} |
+| `Startup_Disable` | Disable | Отключить |
+| `Startup_Enable` | Enable | Включить |
+| `Startup_Delete` | Delete | Удалить |
+| `Startup_OpenLocation` | Open location | Открыть расположение |
+| `Startup_OpenFolder` | Open folder | Открыть папку |
+| `Startup_Loading` | Reading the startup entries | Чтение записей автозагрузки |
+| `Startup_Empty` | No startup entries found. | Записи автозагрузки не найдены. |
+| `Startup_NoMatch` | No entry matches the search. | Нет записей, подходящих под поиск. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Показано записей: {0}, всего: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Не удалось прочитать записи автозагрузки: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | Отключена запись: {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | Включена запись: {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | Удалена запись: {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | Запись {0} не изменена: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | Запись {0} не удалена: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Не удалось показать {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Записи нет в последнем прочитанном списке. Обновите список. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Служба здесь только показана. Это окно не изменяет и не удаляет её. |
+| `Startup_NotChanged` | The entry kept its state. | Запись сохранила своё состояние. |
+| `Startup_StateUnknown` | Unknown | Неизвестно |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Не удалось прочитать состояние задачи. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Запись осталась после удаления. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Отказано в доступе. Запустите программу от имени администратора, чтобы изменить эту запись. |
+| `Startup_NoLocation` | This entry has no place to show. | У этой записи нет расположения для показа. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Удалить эту запись автозагрузки? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | Запись {0} будет удалена с компьютера. Расположение: {1}. Это действие нельзя отменить. Чтобы сохранить запись, отключите её. |
+| `Switch_On` | On | Вкл. |
+| `Switch_Off` | Off | Откл. |
+
+## sl (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Upravitelj zagona |
+| `Startup_Title` | Startup manager | Upravitelj zagona |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Programi, načrtovana opravila, razširitve brskalnika in storitve, ki se zaženejo sami. Onemogočen vnos ostane v računalniku in se ne zažene. |
+| `Startup_Search` | Search startup entries | Iskanje vnosov zagona |
+| `Startup_TypeLabel` | Type | Vrsta |
+| `Startup_TypeAll` | All types | Vse vrste |
+| `Startup_TypeStartup` | Startup entry | Vnos zagona |
+| `Startup_TypeTask` | Scheduled task | Načrtovano opravilo |
+| `Startup_TypeBrowser` | Browser add-on | Razširitev brskalnika |
+| `Startup_TypeService` | Service | Storitev |
+| `Startup_List` | Startup entries | Vnosi zagona |
+| `Startup_StateEnabled` | Enabled | Omogočeno |
+| `Startup_StateDisabled` | Disabled | Onemogočeno |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Ukaz: {3} |
+| `Startup_Disable` | Disable | Onemogoči |
+| `Startup_Enable` | Enable | Omogoči |
+| `Startup_Delete` | Delete | Izbriši |
+| `Startup_OpenLocation` | Open location | Odpri mesto |
+| `Startup_OpenFolder` | Open folder | Odpri mapo |
+| `Startup_Loading` | Reading the startup entries | Branje vnosov zagona |
+| `Startup_Empty` | No startup entries found. | Vnosov zagona ni. |
+| `Startup_NoMatch` | No entry matches the search. | Nobenega vnosa ni, ki bi ustrezal iskanju. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Prikazani vnosi: {0}, skupaj: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Vnosov zagona ni bilo mogoče prebrati: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | Onemogočeno: {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | Omogočeno: {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | Izbrisano: {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | Vnos {0} ni bil spremenjen: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | Vnos {0} ni bil izbrisan: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Vnosa {0} ni bilo mogoče prikazati: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Vnosa ni na zadnjem prebranem seznamu. Znova naložite seznam. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Storitev je tu samo navedena. To okno je ne spreminja in ne briše. |
+| `Startup_NotChanged` | The entry kept its state. | Vnos je obdržal svoje stanje. |
+| `Startup_StateUnknown` | Unknown | Neznano |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Stanja opravila ni mogoče prebrati. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Vnos po brisanju še vedno obstaja. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Dostop zavrnjen. Za spremembo tega vnosa zaženite program kot skrbnik. |
+| `Startup_NoLocation` | This entry has no place to show. | Ta vnos nima mesta, ki bi ga bilo mogoče prikazati. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Izbrisati ta vnos zagona? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | Vnos {0} bo odstranjen iz računalnika. Mesto: {1}. Tega ni mogoče razveljaviti. Če želite vnos obdržati, ga raje onemogočite. |
+| `Switch_On` | On | Vklop |
+| `Switch_Off` | Off | Izklop |
+
+## sv (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Startprogramhanterare |
+| `Startup_Title` | Startup manager | Startprogramhanterare |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Program, schemalagda aktiviteter, webbläsartillägg och tjänster som startar av sig själva. En inaktiverad post finns kvar på datorn men startar inte. |
+| `Startup_Search` | Search startup entries | Sök bland startposter |
+| `Startup_TypeLabel` | Type | Typ |
+| `Startup_TypeAll` | All types | Alla typer |
+| `Startup_TypeStartup` | Startup entry | Startpost |
+| `Startup_TypeTask` | Scheduled task | Schemalagd aktivitet |
+| `Startup_TypeBrowser` | Browser add-on | Webbläsartillägg |
+| `Startup_TypeService` | Service | Tjänst |
+| `Startup_List` | Startup entries | Startposter |
+| `Startup_StateEnabled` | Enabled | Aktiverad |
+| `Startup_StateDisabled` | Disabled | Inaktiverad |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Kommando: {3} |
+| `Startup_Disable` | Disable | Inaktivera |
+| `Startup_Enable` | Enable | Aktivera |
+| `Startup_Delete` | Delete | Ta bort |
+| `Startup_OpenLocation` | Open location | Öppna plats |
+| `Startup_OpenFolder` | Open folder | Öppna mapp |
+| `Startup_Loading` | Reading the startup entries | Läser startposterna |
+| `Startup_Empty` | No startup entries found. | Inga startposter hittades. |
+| `Startup_NoMatch` | No entry matches the search. | Ingen post matchar sökningen. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Visade poster: {0}, totalt: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Startposterna kunde inte läsas: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} inaktiverad. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} aktiverad. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} borttagen. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} ändrades inte: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} togs inte bort: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Det gick inte att visa {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Posten finns inte i den senast lästa listan. Läs in listan igen. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | En tjänst visas bara i listan. Det här fönstret varken ändrar eller tar bort den. |
+| `Startup_NotChanged` | The entry kept its state. | Posten behöll sitt tillstånd. |
+| `Startup_StateUnknown` | Unknown | Okänd |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Aktivitetens status kan inte läsas. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Posten finns kvar efter borttagningen. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Åtkomst nekad. Kör programmet som administratör för att ändra den här posten. |
+| `Startup_NoLocation` | This entry has no place to show. | Den här posten har ingen plats att visa. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Ta bort den här startposten? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} tas bort från datorn. Plats: {1}. Det går inte att ångra. Om du vill behålla posten kan du inaktivera den i stället. |
+| `Switch_On` | On | På |
+| `Switch_Off` | Off | Av |
+
+## tr (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Başlangıç yöneticisi |
+| `Startup_Title` | Startup manager | Başlangıç yöneticisi |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Kendiliğinden başlayan programlar, zamanlanmış görevler, tarayıcı eklentileri ve hizmetler. Devre dışı bırakılan öğe bilgisayarda kalır ve başlamaz. |
+| `Startup_Search` | Search startup entries | Başlangıç öğelerinde ara |
+| `Startup_TypeLabel` | Type | Tür |
+| `Startup_TypeAll` | All types | Tüm türler |
+| `Startup_TypeStartup` | Startup entry | Başlangıç öğesi |
+| `Startup_TypeTask` | Scheduled task | Zamanlanmış görev |
+| `Startup_TypeBrowser` | Browser add-on | Tarayıcı eklentisi |
+| `Startup_TypeService` | Service | Hizmet |
+| `Startup_List` | Startup entries | Başlangıç öğeleri |
+| `Startup_StateEnabled` | Enabled | Etkin |
+| `Startup_StateDisabled` | Disabled | Devre dışı |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Komut: {3} |
+| `Startup_Disable` | Disable | Devre dışı bırak |
+| `Startup_Enable` | Enable | Etkinleştir |
+| `Startup_Delete` | Delete | Sil |
+| `Startup_OpenLocation` | Open location | Konumu aç |
+| `Startup_OpenFolder` | Open folder | Klasörü aç |
+| `Startup_Loading` | Reading the startup entries | Başlangıç öğeleri okunuyor |
+| `Startup_Empty` | No startup entries found. | Başlangıç öğesi bulunamadı. |
+| `Startup_NoMatch` | No entry matches the search. | Aramayla eşleşen öğe yok. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Gösterilen öğe: {0}, toplam: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Başlangıç öğeleri okunamadı: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | {0} devre dışı bırakıldı. |
+| `Startup_StatusEnabled` | Enabled {0}. | {0} etkinleştirildi. |
+| `Startup_StatusDeleted` | Deleted {0}. | {0} silindi. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} değiştirilmedi: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} silinmedi: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | {0} gösterilemedi: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Öğe en son okunan listede yok. Listeyi yeniden yükleyin. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Hizmet burada yalnızca listelenir. Bu pencere onu değiştirmez veya silmez. |
+| `Startup_NotChanged` | The entry kept its state. | Öğe durumunu korudu. |
+| `Startup_StateUnknown` | Unknown | Bilinmiyor |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Görevin durumu okunamıyor. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Silindikten sonra öğe hâlâ duruyor. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Erişim engellendi. Bu öğeyi değiştirmek için programı yönetici olarak çalıştırın. |
+| `Startup_NoLocation` | This entry has no place to show. | Bu öğenin gösterilecek bir konumu yok. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Bu başlangıç öğesi silinsin mi? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} bilgisayardan kaldırılacak. Konum: {1}. Bu işlem geri alınamaz. Öğeyi korumak için bunun yerine devre dışı bırakın. |
+| `Switch_On` | On | Açık |
+| `Switch_Off` | Off | Kapalı |
+
+## uk (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Диспетчер автозапуску |
+| `Startup_Title` | Startup manager | Диспетчер автозапуску |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Програми, заплановані завдання, розширення браузера та служби, які запускаються самі. Вимкнений запис залишається на комп'ютері й не запускається. |
+| `Startup_Search` | Search startup entries | Пошук записів автозапуску |
+| `Startup_TypeLabel` | Type | Тип |
+| `Startup_TypeAll` | All types | Усі типи |
+| `Startup_TypeStartup` | Startup entry | Запис автозапуску |
+| `Startup_TypeTask` | Scheduled task | Заплановане завдання |
+| `Startup_TypeBrowser` | Browser add-on | Розширення браузера |
+| `Startup_TypeService` | Service | Служба |
+| `Startup_List` | Startup entries | Записи автозапуску |
+| `Startup_StateEnabled` | Enabled | Увімкнено |
+| `Startup_StateDisabled` | Disabled | Вимкнено |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Команда: {3} |
+| `Startup_Disable` | Disable | Вимкнути |
+| `Startup_Enable` | Enable | Увімкнути |
+| `Startup_Delete` | Delete | Видалити |
+| `Startup_OpenLocation` | Open location | Відкрити розташування |
+| `Startup_OpenFolder` | Open folder | Відкрити папку |
+| `Startup_Loading` | Reading the startup entries | Читання записів автозапуску |
+| `Startup_Empty` | No startup entries found. | Записів автозапуску не знайдено. |
+| `Startup_NoMatch` | No entry matches the search. | Жоден запис не відповідає пошуку. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Показано записів: {0}, усього: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Не вдалося прочитати записи автозапуску: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | Вимкнено запис: {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | Увімкнено запис: {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | Видалено запис: {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | Запис {0} не змінено: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | Запис {0} не видалено: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Не вдалося показати {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Запису немає в останньому прочитаному списку. Оновіть список. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Службу тут лише показано. Це вікно не змінює і не видаляє її. |
+| `Startup_NotChanged` | The entry kept its state. | Запис зберіг свій стан. |
+| `Startup_StateUnknown` | Unknown | Невідомо |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Не вдалося прочитати стан завдання. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Запис залишився після видалення. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | У доступі відмовлено. Запустіть програму від імені адміністратора, щоб змінити цей запис. |
+| `Startup_NoLocation` | This entry has no place to show. | Цей запис не має розташування для показу. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Видалити цей запис автозапуску? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | Запис {0} буде видалено з комп'ютера. Розташування: {1}. Цю дію не можна скасувати. Щоб зберегти запис, вимкніть його. |
+| `Switch_On` | On | Увімк. |
+| `Switch_Off` | Off | Вимк. |
+
+## vi (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | Trình quản lý khởi động |
+| `Startup_Title` | Startup manager | Trình quản lý khởi động |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | Chương trình, tác vụ đã lên lịch, tiện ích trình duyệt và dịch vụ tự khởi động. Mục bị tắt vẫn nằm trên máy tính và không khởi động. |
+| `Startup_Search` | Search startup entries | Tìm mục khởi động |
+| `Startup_TypeLabel` | Type | Loại |
+| `Startup_TypeAll` | All types | Tất cả loại |
+| `Startup_TypeStartup` | Startup entry | Mục khởi động |
+| `Startup_TypeTask` | Scheduled task | Tác vụ đã lên lịch |
+| `Startup_TypeBrowser` | Browser add-on | Tiện ích trình duyệt |
+| `Startup_TypeService` | Service | Dịch vụ |
+| `Startup_List` | Startup entries | Mục khởi động |
+| `Startup_StateEnabled` | Enabled | Đã bật |
+| `Startup_StateDisabled` | Disabled | Đã tắt |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}, {1}, {2}. Lệnh: {3} |
+| `Startup_Disable` | Disable | Tắt |
+| `Startup_Enable` | Enable | Bật |
+| `Startup_Delete` | Delete | Xóa |
+| `Startup_OpenLocation` | Open location | Mở vị trí |
+| `Startup_OpenFolder` | Open folder | Mở thư mục |
+| `Startup_Loading` | Reading the startup entries | Đang đọc các mục khởi động |
+| `Startup_Empty` | No startup entries found. | Không tìm thấy mục khởi động nào. |
+| `Startup_NoMatch` | No entry matches the search. | Không có mục nào khớp với tìm kiếm. |
+| `Startup_Count` | Entries shown: {0}, total: {1} | Số mục hiển thị: {0}, tổng: {1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | Không thể đọc các mục khởi động: {0} |
+| `Startup_StatusDisabled` | Disabled {0}. | Đã tắt {0}. |
+| `Startup_StatusEnabled` | Enabled {0}. | Đã bật {0}. |
+| `Startup_StatusDeleted` | Deleted {0}. | Đã xóa {0}. |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} không được thay đổi: {1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} không được xóa: {1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | Không thể hiển thị {0}: {1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | Mục không có trong danh sách được đọc gần nhất. Hãy tải lại danh sách. |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | Dịch vụ chỉ được liệt kê ở đây. Cửa sổ này không thay đổi hoặc xóa dịch vụ. |
+| `Startup_NotChanged` | The entry kept its state. | Mục vẫn giữ trạng thái của nó. |
+| `Startup_StateUnknown` | Unknown | Không rõ |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | Không đọc được trạng thái của tác vụ. |
+| `Startup_NotDeleted` | The entry is still there after the delete. | Mục vẫn còn sau khi xóa. |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | Bị từ chối truy cập. Hãy chạy chương trình với quyền quản trị viên để thay đổi mục này. |
+| `Startup_NoLocation` | This entry has no place to show. | Mục này không có vị trí để hiển thị. |
+| `Startup_ConfirmTitle` | Delete this startup entry? | Xóa mục khởi động này? |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} sẽ bị gỡ khỏi máy tính. Vị trí: {1}. Không thể hoàn tác. Để giữ lại mục, hãy tắt nó thay vì xóa. |
+| `Switch_On` | On | Bật |
+| `Switch_Off` | Off | Tắt |
+
+## zh-Hans (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | 启动管理器 |
+| `Startup_Title` | Startup manager | 启动管理器 |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | 自行启动的程序、计划任务、浏览器加载项和服务。已禁用的条目会保留在计算机上，但不会启动。 |
+| `Startup_Search` | Search startup entries | 搜索启动条目 |
+| `Startup_TypeLabel` | Type | 类型 |
+| `Startup_TypeAll` | All types | 所有类型 |
+| `Startup_TypeStartup` | Startup entry | 启动条目 |
+| `Startup_TypeTask` | Scheduled task | 计划任务 |
+| `Startup_TypeBrowser` | Browser add-on | 浏览器加载项 |
+| `Startup_TypeService` | Service | 服务 |
+| `Startup_List` | Startup entries | 启动条目 |
+| `Startup_StateEnabled` | Enabled | 已启用 |
+| `Startup_StateDisabled` | Disabled | 已禁用 |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}，{1}，{2}。命令：{3} |
+| `Startup_Disable` | Disable | 禁用 |
+| `Startup_Enable` | Enable | 启用 |
+| `Startup_Delete` | Delete | 删除 |
+| `Startup_OpenLocation` | Open location | 打开位置 |
+| `Startup_OpenFolder` | Open folder | 打开文件夹 |
+| `Startup_Loading` | Reading the startup entries | 正在读取启动条目 |
+| `Startup_Empty` | No startup entries found. | 未找到启动条目。 |
+| `Startup_NoMatch` | No entry matches the search. | 没有与搜索匹配的条目。 |
+| `Startup_Count` | Entries shown: {0}, total: {1} | 显示的条目：{0}，总数：{1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | 无法读取启动条目：{0} |
+| `Startup_StatusDisabled` | Disabled {0}. | 已禁用 {0}。 |
+| `Startup_StatusEnabled` | Enabled {0}. | 已启用 {0}。 |
+| `Startup_StatusDeleted` | Deleted {0}. | 已删除 {0}。 |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} 未更改：{1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} 未删除：{1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | 无法显示 {0}：{1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | 该条目不在上次读取的列表中。请重新加载列表。 |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | 服务在此处仅作列出。此窗口不会更改或删除服务。 |
+| `Startup_NotChanged` | The entry kept its state. | 该条目保持原有状态。 |
+| `Startup_StateUnknown` | Unknown | 未知 |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | 无法读取任务的状态。 |
+| `Startup_NotDeleted` | The entry is still there after the delete. | 删除后该条目仍然存在。 |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | 访问被拒绝。请以管理员身份运行程序以更改此条目。 |
+| `Startup_NoLocation` | This entry has no place to show. | 此条目没有可显示的位置。 |
+| `Startup_ConfirmTitle` | Delete this startup entry? | 要删除此启动条目吗？ |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} 将从计算机中删除。位置：{1}。此操作无法撤消。若要保留该条目，请改为禁用它。 |
+| `Switch_On` | On | 开 |
+| `Switch_Off` | Off | 关 |
+
+## zh-Hant (startup manager)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_StartupManager` | Startup manager | 啟動管理員 |
+| `Startup_Title` | Startup manager | 啟動管理員 |
+| `Startup_Lead` | Programs, scheduled tasks, browser add-ons and services that start on their own. A disabled entry stays on the computer and does not start. | 會自行啟動的程式、排程工作、瀏覽器附加元件和服務。已停用的項目會保留在電腦上，但不會啟動。 |
+| `Startup_Search` | Search startup entries | 搜尋啟動項目 |
+| `Startup_TypeLabel` | Type | 類型 |
+| `Startup_TypeAll` | All types | 所有類型 |
+| `Startup_TypeStartup` | Startup entry | 啟動項目 |
+| `Startup_TypeTask` | Scheduled task | 排程工作 |
+| `Startup_TypeBrowser` | Browser add-on | 瀏覽器附加元件 |
+| `Startup_TypeService` | Service | 服務 |
+| `Startup_List` | Startup entries | 啟動項目 |
+| `Startup_StateEnabled` | Enabled | 已啟用 |
+| `Startup_StateDisabled` | Disabled | 已停用 |
+| `Startup_RowName` | {0}, {1}, {2}. Command: {3} | {0}，{1}，{2}。命令：{3} |
+| `Startup_Disable` | Disable | 停用 |
+| `Startup_Enable` | Enable | 啟用 |
+| `Startup_Delete` | Delete | 刪除 |
+| `Startup_OpenLocation` | Open location | 開啟位置 |
+| `Startup_OpenFolder` | Open folder | 開啟資料夾 |
+| `Startup_Loading` | Reading the startup entries | 正在讀取啟動項目 |
+| `Startup_Empty` | No startup entries found. | 找不到啟動項目。 |
+| `Startup_NoMatch` | No entry matches the search. | 沒有符合搜尋的項目。 |
+| `Startup_Count` | Entries shown: {0}, total: {1} | 顯示的項目：{0}，總數：{1} |
+| `Startup_LoadFailed` | The startup entries could not be read: {0} | 無法讀取啟動項目：{0} |
+| `Startup_StatusDisabled` | Disabled {0}. | 已停用 {0}。 |
+| `Startup_StatusEnabled` | Enabled {0}. | 已啟用 {0}。 |
+| `Startup_StatusDeleted` | Deleted {0}. | 已刪除 {0}。 |
+| `Startup_ChangeFailed` | {0} was not changed: {1} | {0} 未變更：{1} |
+| `Startup_DeleteFailed` | {0} was not deleted: {1} | {0} 未刪除：{1} |
+| `Startup_OpenFailed` | Could not show {0}: {1} | 無法顯示 {0}：{1} |
+| `Startup_Gone` | The entry is not in the last list that was read. Reload the list. | 此項目不在上次讀取的清單中。請重新載入清單。 |
+| `Startup_ServiceReadOnly` | A service is only listed here. This window does not change or delete it. | 服務在此處僅列出。此視窗不會變更或刪除服務。 |
+| `Startup_NotChanged` | The entry kept its state. | 此項目維持原有狀態。 |
+| `Startup_StateUnknown` | Unknown | 未知 |
+| `Startup_StateNotReadable` | The state of the task cannot be read. | 無法讀取工作的狀態。 |
+| `Startup_NotDeleted` | The entry is still there after the delete. | 刪除後該項目仍然存在。 |
+| `Startup_AccessDenied` | Access is denied. Run the program as an administrator to change this entry. | 存取被拒。請以系統管理員身分執行程式以變更此項目。 |
+| `Startup_NoLocation` | This entry has no place to show. | 此項目沒有可顯示的位置。 |
+| `Startup_ConfirmTitle` | Delete this startup entry? | 要刪除此啟動項目嗎？ |
+| `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} 將從電腦中移除。位置：{1}。此動作無法復原。若要保留該項目，請改為停用它。 |
+| `Switch_On` | On | 開啟 |
+| `Switch_Off` | Off | 關閉 |

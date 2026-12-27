@@ -2098,7 +2098,7 @@
     <value>Posten finns inte i den senast lästa listan. Läs in listan igen.</value>
   </data>
   <data name="Startup_ServiceReadOnly" xml:space="preserve">
-    <value>En tjänst visas bara i listan. Det här fönstret ändrar eller tar inte bort den.</value>
+    <value>En tjänst visas bara i listan. Det här fönstret varken ändrar eller tar bort den.</value>
   </data>
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Posten behöll sitt tillstånd.</value>

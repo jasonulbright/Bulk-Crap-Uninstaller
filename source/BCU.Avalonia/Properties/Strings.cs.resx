@@ -2053,7 +2053,7 @@
     <value>Povolit</value>
   </data>
   <data name="Startup_Delete" xml:space="preserve">
-    <value>Odstranit</value>
+    <value>Smazat</value>
   </data>
   <data name="Startup_OpenLocation" xml:space="preserve">
     <value>Otevřít umístění</value>
@@ -2083,13 +2083,13 @@
     <value>Povoleno: {0}.</value>
   </data>
   <data name="Startup_StatusDeleted" xml:space="preserve">
-    <value>Odstraněno: {0}.</value>
+    <value>Smazáno: {0}.</value>
   </data>
   <data name="Startup_ChangeFailed" xml:space="preserve">
     <value>Položka {0} nebyla změněna: {1}</value>
   </data>
   <data name="Startup_DeleteFailed" xml:space="preserve">
-    <value>Položka {0} nebyla odstraněna: {1}</value>
+    <value>Položka {0} nebyla smazána: {1}</value>
   </data>
   <data name="Startup_OpenFailed" xml:space="preserve">
     <value>Položku {0} se nepodařilo zobrazit: {1}</value>
@@ -2098,7 +2098,7 @@
     <value>Položka není v naposledy přečteném seznamu. Načtěte seznam znovu.</value>
   </data>
   <data name="Startup_ServiceReadOnly" xml:space="preserve">
-    <value>Služba je zde jen uvedena. Toto okno ji nemění ani neodstraňuje.</value>
+    <value>Služba je zde jen uvedena. Toto okno ji nemění ani nemaže.</value>
   </data>
   <data name="Startup_NotChanged" xml:space="preserve">
     <value>Položka si ponechala svůj stav.</value>
@@ -2110,7 +2110,7 @@
     <value>Stav úlohy nelze přečíst.</value>
   </data>
   <data name="Startup_NotDeleted" xml:space="preserve">
-    <value>Položka po odstranění stále existuje.</value>
+    <value>Položka po smazání stále existuje.</value>
   </data>
   <data name="Startup_AccessDenied" xml:space="preserve">
     <value>Přístup byl odepřen. Chcete-li tuto položku změnit, spusťte program jako správce.</value>
@@ -2119,10 +2119,10 @@
     <value>Tato položka nemá umístění, které by šlo zobrazit.</value>
   </data>
   <data name="Startup_ConfirmTitle" xml:space="preserve">
-    <value>Odstranit tuto položku spouštění?</value>
+    <value>Smazat tuto položku spouštění?</value>
   </data>
   <data name="Startup_ConfirmBody" xml:space="preserve">
-    <value>Položka {0} bude z počítače odstraněna. Umístění: {1}. Tuto akci nelze vrátit zpět. Chcete-li položku zachovat, raději ji zakažte.</value>
+    <value>Položka {0} bude z počítače smazána. Umístění: {1}. Tuto akci nelze vrátit zpět. Chcete-li položku zachovat, raději ji zakažte.</value>
   </data>
   <data name="Column_SupportLink" xml:space="preserve">
     <value>Odkaz na podporu</value>
