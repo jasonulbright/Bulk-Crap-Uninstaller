@@ -185,6 +185,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#0F000000" />
       <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#29000000" />
       <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#72000000" />
+      <SolidColorBrush x:Key="ControlStrongStrokeColorOnHighlightBrush" Color="#72000000" />
       <SolidColorBrush x:Key="ControlStrongStrokeColorDisabledBrush" Color="#37000000" />
       <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#0F000000" />
       <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#0F000000" />
@@ -274,6 +275,7 @@ The outline brushes `ControlElevationBorderBrush`, `AccentControlElevationBorder
       <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#12FFFFFF" />
       <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#18FFFFFF" />
       <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#8BFFFFFF" />
+      <SolidColorBrush x:Key="ControlStrongStrokeColorOnHighlightBrush" Color="#8BFFFFFF" />
       <SolidColorBrush x:Key="ControlStrongStrokeColorDisabledBrush" Color="#28FFFFFF" />
       <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#19000000" />
       <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#15FFFFFF" />
@@ -508,7 +510,7 @@ public static class Fluent2HighContrast
             ["ButtonText"] = new[] { "ControlTextFillColorPrimary", "ControlGlyphFillColorDefault", "ControlStrongFillColorDefault", "ControlStrokeColorDefault", "ControlStrokeColorSecondary", "ControlStrongStrokeColorDefault", "ControlTrackFillColorDefault" },
             ["GrayText"] = new[] { "TextFillColorDisabled", "ControlStrongFillColorDisabled", "AccentFillColorDisabled", "ControlStrongStrokeColorDisabled" },
             ["Highlight"] = new[] { "ControlFillColorSecondary", "ControlFillColorTertiary", "ControlAltFillColorTertiary", "ControlAltFillColorQuarternary", "SubtleFillColorSecondary", "SubtleFillColorTertiary", "AccentFillColorDefault", "AccentFillColorSecondary", "AccentFillColorTertiary" },
-            ["HighlightText"] = new[] { "ControlTextFillColorActive", "ControlTextFillColorPressed", "ControlGlyphFillColorActive", "TextOnAccentFillColorPrimary", "TextOnAccentFillColorSecondary", "AccentStrokeColorOnSelection" },
+            ["HighlightText"] = new[] { "ControlTextFillColorActive", "ControlTextFillColorPressed", "ControlStrongStrokeColorOnHighlight", "ControlGlyphFillColorActive", "TextOnAccentFillColorPrimary", "TextOnAccentFillColorSecondary", "AccentStrokeColorOnSelection" },
             ["Hotlight"] = new[] { "AccentTextFillColorPrimary" },
             ["Transparent"] = new[] { "ControlFillColorTransparent", "SubtleFillColorTransparent", "SubtleFillColorDisabled" },
             ["Window"] = new[] { "TextOnAccentFillColorDisabled", "FocusStrokeColorInner", "SolidBackgroundFillColorBase", "SolidBackgroundFillColorSecondary", "SolidBackgroundFillColorTertiary", "SolidBackgroundFillColorQuarternary", "LayerFillColorDefault", "LayerFillColorAlt", "CardBackgroundFillColorDefault", "CardBackgroundFillColorSecondary", "FlyoutSolidBackgroundFillColor", "SmokeFillColorDefault", "SystemFillColorAttentionBackground", "SystemFillColorSuccessBackground", "SystemFillColorCautionBackground", "SystemFillColorCriticalBackground", "SystemFillColorNeutralBackground" },

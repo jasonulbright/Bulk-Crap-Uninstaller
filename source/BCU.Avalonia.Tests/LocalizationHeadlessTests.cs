@@ -26,7 +26,7 @@ namespace BCU.AvaloniaUI.Tests
     public partial class MainWindowHeadlessTests
     {
         /// <summary>The parts of the window that hold text of the program (not the data of the list).</summary>
-        private static readonly string[] TextRegions = { "CommandBarRegion", "FilterPane", "StatusBar", "TitleBar", "ViewBar", "ColumnHeaders", "DetailsPane", "FlowDialog" };
+        private static readonly string[] TextRegions = { "CommandBarRegion", "FilterPane", "StatusBar", "TitleBar", "ViewBar", "ColumnHeaders", "DetailsPane", "FlowDialog", "ToolDialog" };
 
         private static async Task InCulture(string culture, Func<Task> run)
         {

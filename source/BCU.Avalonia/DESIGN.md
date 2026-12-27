@@ -235,6 +235,13 @@ Static checks and layout checks run with the tests:
 dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj -p:Platform=x64
 ```
 
+The command also runs without `-p:Platform=x64`. The matrix of display scale, density, theme and size (section 9) runs in two forms. `Layout_matrix_without_cut_content_at_each_scale_and_density_in_each_theme` runs without the variable, with the headless drawing: it checks the layout, the targets and the focus semantics and not the text widths or the pixels. The four `Display_scale_matrix_*` tests need `BCU_DESIGN_SHOTS` and check the text, the contrast and the focus outline in the pixels. They write a summary, a list of failures and a table of all measured values per theme (`scale-check-<theme>-summary.txt`, `-failures.txt`, `-measures.csv`) and one frame per case into the `scale` folder:
+
+```
+set BCU_DESIGN_SHOTS=<folder outside the repository>
+dotnet test source\BCU.Avalonia.Tests --filter Name~Display_scale_matrix
+```
+
 Screenshots of each view, offscreen, with the demo data and services that change nothing:
 
 ```
@@ -336,6 +343,44 @@ In a contrast theme the pill and the text on the highlight are HighlightText on 
 5. Density, open: the Compact control height of 28 is not compared with the Compact dictionary of WinUI (no Learn page gives its values). The Compact level is below the 32 epx of a touchable target, so a touch user should stay on Standard or Comfortable. At Comfortable the quick filter chips wrap to three lines at 1040 x 560 and the list shows fewer rows; this is by design of the larger level and is not cut.
 6. Q-1 depends on a reading of the quote: the baseline keeps the stock selection pill. If the owner wants a different selected-row drawing, a new queue item decides it.
 
+### Display scale, density and theme matrix (2026-12-26)
+
+The tests `Display_scale_matrix_light`, `_dark`, `_high_contrast_Aquatic` and `_high_contrast_Desert` open the main window with the demo data and the screens settings (the filter pane scrolled to its end, with the open theme box), uninstall confirmation, progress, results, leftovers and about. Each runs at the render scaling 1.0, 1.25, 1.5 and 2.0, at the three density levels and at 1040 x 560 and 1440 x 900 (logical): 168 windows per theme, 672 in all, with the real font and real drawing (`BCU_DESIGN_SHOTS`). The render scaling is set on the headless window (the frame is then 1.5 times the logical size at 150%). The tests assert: no cut text, no control below 24 x 24, no control outside the area that its parents show, the focus outline for the first tab stop of each region (shown for the keyboard, not for the pointer), text contrast of 4.5:1 (3:1 for an icon and large text) and 3:1 for the outline or fill of a control. The text contrast takes the resolved brush over the pixel color behind the text. The outline and fill contrast takes the resolved brush against the surface around the control. The focus outline is measured as the change of the pixels between the frame before and after the focus. Result of the last run: 0 failures in 672 windows. Worst value of each check (the same at every scale and density):
+
+| Check | Light | Dark | Aquatic | Desert | Rule |
+|---|---|---|---|---|---|
+| Text on its surface (lowest; white on the purple tile `#8A5CC2`) | 4.78 | 4.78 | 4.78 | 4.78 | 4.5 |
+| Icon (lowest) | 6.17 | 8.84 | 16.29 | 10.43 | 3 |
+| Switch outline, off | 3.29 | 5.28 | 16.29 | 15.65 | 3 |
+| Switch track, on | 7.02 | 6.81 | 11.17 | 7.27 | 3 |
+| Check box outline, off | 3.25 | 4.78 | 7.89 | 7.00 | 3 |
+| Check box, on (fill or outline) | 6.72 | 5.64 | 7.89 | 7.00 | 3 |
+| Radio outline, off | 3.27 | 4.69 | 16.29 | 15.65 | 3 |
+| Quick filter chip outline, off | 3.29 | 5.35 | 16.29 | 15.65 | 3 |
+| Quick filter chip fill, on | 7.02 | 6.81 | 11.17 | 7.27 | 3 |
+| Search box outline (best side) | 3.15 | 5.93 | 16.29 | 15.65 | 3 |
+| Selection pill | 6.38 | 5.64 | 7.89 | 7.00 | 3 |
+| Focus outline of the first tab stop of each region (lowest) | 7.02 | 6.62 | 11.17 | 7.27 | 3 |
+| Smallest pointer target (width, height) | 24 x 24 | 24 x 24 | 24 x 24 | 24 x 24 | 24 x 24 |
+
+The smallest targets are the check box of a row (24 wide) and the column header button (24 high). The matrix checks 46 target types per window, 257 controls for clipping and 12 texts in the lowest case.
+
+Defect found and fixed: in a contrast theme the outline of an unchecked check box in a row with the pointer over it or the selection was `ButtonText` on the `Highlight` fill of the row (1.46:1 in Aquatic, below 3:1 in Desert). The rule in `Themes/Fluent2/Controls/Surfaces.axaml` now gives that outline the new key `ControlStrongStrokeColorOnHighlight`. It has the stock value of `ControlStrongStrokeColorDefault` in light and dark and `HighlightText` in a contrast theme (7.89:1 in Aquatic, 7.00:1 in Desert), like the rule for a checked box. No value of a theme changed. The key is in `Palette.axaml`, in the contrast map of `Fluent2HighContrast.cs` and in the skill (`doc/design/skill/token-map.md` and `build-recipe.md`). It is not a deviation.
+
+Recorded, not fixable within stock:
+
+7. The stock outline of a combo box is a gradient with a 1.43:1 light and 1.45:1 dark contrast on its best side (WCAG 1.4.11 asks 3:1 for the outline of a component). The text of the box and its arrow are 4.5:1 or more. The baseline keeps the stock value; a change needs an owner instruction. In a contrast theme it is 16.29:1 (Aquatic) and 15.65:1 (Desert).
+8. The outline of a badge (Verified, Unverified and the others) is 1.13:1 (light), 1.24:1 (dark), 1.46:1 (Aquatic) and 2.15:1 (Desert) against its surface. A badge is a text label, not a control, and the text of a badge is 4.5:1 or more, so the state is readable. The baseline keeps the stock badge.
+9. A scroll bar of a list is drawn over the right edge of a row. The focus outline of a row on that side is on the thumb or the track, so the test leaves the sides that the scroll bar covers out and measures the other sides (7.02:1 and more).
+
+Not verified by these tests:
+
+- What Narrator says (the tests read the UI Automation names and states, not the speech).
+- A real display at 125%, 150% or 200%: the render scaling of the headless window is a test of the layout and the drawing, not of the per-monitor scaling of Windows, of the font hinting or of the scaling of the icon of an application.
+- A real Windows contrast theme: the tests use the palettes Aquatic and Desert that `Fluent2HighContrast` builds, not the colors that Windows gives.
+- Mica, and the open lists, menus and tooltips at a scale other than 1.0: they are separate windows, and the headless popup stays at the scale of 1.0.
+- The thumb of a scroll bar as a pointer target (a scroll bar is not counted in the 24 x 24 check).
+
 ## 10. Density (Q-5, built 2026-12-26)
 
 Owner, 2026-12-26 13:46 ET: a display scaling slider with density effects. The owner accepted it at 13:47 ET. The slider has three discrete steps. The default is Standard, the stock baseline. The Comfortable step is the signed-off mockup (deviation D-2). The owner can choose the default step after seeing it: change `Density` of `AppSettings` (`Models/AppSettings.cs`, one line) and the default of the slider follows.
@@ -378,7 +423,7 @@ Checks (headless tests in `DensityHeadlessTests.cs`, `SettingsTests.cs`):
 
 Tests that locked values that this change moved: `Corner_radius_is_4_for_a_control_and_8_for_an_overlay` (the count of the radius keys is 10, with the four focus outline radii), `Sizes_and_spacing_are_multiples_of_4` (the line height of the row name is exempt like the other line heights) and `Focus_outlines_have_the_radius_of_the_control_plus_3_and_plus_1` (the outline takes its radius from a key; the Standard values are still 7, 5, 19 and 17). The values of the Standard level did not change.
 
-Not verified: the look at a display scale other than 100% and 150% in the captures of the two non-default levels, what Narrator says for the slider (a test reads the UI Automation values, not the speech), and the real Windows 11 window with Mica at each level (the captures are offscreen).
+Not verified: what Narrator says for the slider (a test reads the UI Automation values, not the speech), and the real Windows 11 window with Mica at each level (the captures are offscreen).
 
 ## 11. Test counts
 
@@ -388,3 +433,4 @@ Avalonia suite (`dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj
 |---|---|---|---|---|
 | Baseline (PR 193) | 799 | 5 | 0 | 804 passed |
 | With the density setting, the padding keys, the right to left test and the tolerant load | 812 | 6 | 0 | 818 passed (15 min) |
+| With the display scale matrix (section 9), the contrast of the check box outline on a row in a contrast theme | 818 | 11 | 0 | 828 passed, 1 skipped (24 min) |

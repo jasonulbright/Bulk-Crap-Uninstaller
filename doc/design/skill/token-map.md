@@ -70,6 +70,7 @@ Sources: [Fluent 2: Color](https://fluent2.microsoft.design/color), [Fluent 2: D
 | `ControlStrokeColorDefault` | colorNeutralStroke1 | `#0F000000` | `#12FFFFFF` | ButtonText |
 | `ControlStrokeColorSecondary` | colorNeutralStroke1 (bottom edge) | `#29000000` | `#18FFFFFF` | ButtonText |
 | `ControlStrongStrokeColorDefault` | colorNeutralStrokeAccessible | `#72000000` | `#8BFFFFFF` | ButtonText |
+| `ControlStrongStrokeColorOnHighlight` | colorNeutralStrokeAccessible (skill key: the outline of an unchecked box in a row that has the selection or the pointer) | `#72000000` | `#8BFFFFFF` | HighlightText |
 | `ControlStrongStrokeColorDisabled` | colorNeutralStrokeDisabled | `#37000000` | `#28FFFFFF` | GrayText |
 | `CardStrokeColorDefault` | colorNeutralStroke2 / 3 | `#0F000000` | `#19000000` | WindowText |
 | `DividerStrokeColorDefault` | colorNeutralStroke2 | `#0F000000` | `#15FFFFFF` | WindowText |
