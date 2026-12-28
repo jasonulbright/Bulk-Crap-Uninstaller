@@ -61,6 +61,9 @@ namespace BCU_console
         /// <summary>--restart-delete: schedule an item that is in use for deletion at the next restart.</summary>
         public bool RestartDelete { get; set; }
 
+        /// <summary>"junk pending --remove": cancel entries of the restart list.</summary>
+        public bool Remove { get; set; }
+
         /// <summary>--exact: name and publisher must be equal, not only contain the text.</summary>
         public bool Exact { get; set; }
 
@@ -244,6 +247,7 @@ namespace BCU_console
                     case "--elevate": SetFlag(result, arg, value, v => result.Elevate = v); break;
                     case "--pause": SetFlag(result, arg, value, v => result.Pause = v); break;
                     case "--restart-delete": SetFlag(result, arg, value, v => result.RestartDelete = v); break;
+                    case "--remove": SetFlag(result, arg, value, v => result.Remove = v); break;
 
                     case "--level":
                         if (TryParseJunkLevel(value, out var scanLevel))
@@ -329,8 +333,10 @@ namespace BCU_console
 
             if (!isUninstall && a.IncludeProtected)
                 return "--include-protected is valid for uninstall only";
-            if (a.Elevate && !isUninstall && !(isJunk && a.JunkAction == "remove"))
-                return "--elevate is valid for uninstall and \"junk remove\" only";
+            if (a.Elevate && !isUninstall && !(isJunk && (a.JunkAction == "remove" || (a.JunkAction == "pending" && a.Remove))))
+                return "--elevate is valid for uninstall, \"junk remove\" and \"junk pending --remove\" only";
+            if (a.Remove && !(isJunk && a.JunkAction == "pending"))
+                return "--remove is valid for \"junk pending\" only";
             if (a.Elevate && a.Format != OutputFormat.None)
                 return "--elevate can not be combined with --format: the elevated copy writes to its own window";
             if (a.RestartDelete && !(isJunk && a.JunkAction == "remove") && !(isUninstall && a.JunkLevel != null))
@@ -403,11 +409,22 @@ namespace BCU_console
         {
             var action = a.JunkAction;
             if (action == "pending")
-                return a.Positionals.Count > 1 || a.HasSelectors || a.Orphans || a.AppName != null || a.Level != null || a.JunkLevel != null ||
-                       a.Sources != null || a.Yes || a.NoBackup || a.BackupDir != null || a.Exact || a.All || a.Fields != null || a.Sort != null ||
-                       a.Duplicates
-                    ? "\"junk pending\" lists the file operations of the next restart and takes no other option"
-                    : null;
+            {
+                if (a.Positionals.Count > 2 || a.HasSelectors || a.Orphans || a.AppName != null || a.Level != null || a.JunkLevel != null ||
+                    a.Sources != null || a.Yes || a.NoBackup || a.BackupDir != null || a.Exact || a.Fields != null || a.Sort != null ||
+                    a.Duplicates || a.RestartDelete)
+                    return "\"junk pending\" lists the file operations of the next restart. Its only other options are --remove (with a path or with --all), --elevate, --pause and --format";
+                var hasPath = a.Positionals.Count == 2;
+                if (!a.Remove)
+                    return hasPath || a.All
+                        ? "A path or --all is valid with \"junk pending --remove\" only"
+                        : null;
+                if (hasPath == a.All)
+                    return "\"junk pending --remove\" needs one path (the folder or file to cancel) or --all (every delete that BCU queued), not both and not none";
+                if (hasPath && !AppFilter.TryResolveSelectorPath(a.Positionals[1], "--remove", false, out _, out var removeProblem))
+                    return removeProblem;
+                return null;
+            }
             if (action != "scan" && action != "remove")
                 return "The junk command needs an action: \"junk scan\", \"junk remove\" or \"junk pending\"";
 

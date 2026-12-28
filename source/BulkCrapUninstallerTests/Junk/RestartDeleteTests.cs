@@ -27,6 +27,10 @@ namespace BulkCrapUninstallerTests.Junk
             /// <summary>The call number (1 based) at which queueing fails, or 0.</summary>
             public int FailAt { get; set; }
 
+            public int Size { get; set; }
+
+            public int SizeChars() => Size;
+
             public IReadOnlyCollection<string> PendingDeletes() =>
                 Preset.Concat(Queued.Select(PendingFileOperations.Key)).ToList();
 
@@ -156,14 +160,130 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
-        [DataRow(@"C:\Windows\System32\drivers", @"C:\Windows\System32")]
-        [DataRow(@"C:\Windows", @"C:\Windows")]
-        [DataRow(@"C:\Users", @"C:\Users")]
-        [DataRow(@"C:\", @"C:\")]
-        public void Refusal_TheFoldersOfThisComputer_AreNeverAllowed(string item, string location)
+        public void Refusal_TheSystemFolders_AreNeverAllowed_WithTheReasonOfTheRule()
         {
-            Assert.IsNotNull(RestartDelete.Refusal(new DirectoryInfo(item), location, RestartDeleteEnvironment.Current));
+            var env = RestartDeleteEnvironment.Current;
+            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            var system = Environment.SystemDirectory;
+            var users = Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            var driveRoot = Path.GetPathRoot(windows);
+
+            StringAssert.Contains(RestartDelete.Refusal(new DirectoryInfo(Path.Combine(system, "drivers")), system, env), "not below Program Files");
+            StringAssert.Contains(RestartDelete.Refusal(new DirectoryInfo(windows), windows, env), "not below Program Files");
+            StringAssert.Contains(RestartDelete.Refusal(new DirectoryInfo(users), users, env), "not below Program Files");
+            StringAssert.Contains(RestartDelete.Refusal(new DirectoryInfo(driveRoot), driveRoot, env), "root of a drive");
         }
+
+        [TestMethod]
+        public void Refusal_TheRootsAreAdministratorFoldersOnly_ProgramDataAndApplicationDataAreNotTrusted()
+        {
+            var env = RestartDeleteEnvironment.Current;
+            var writable = new[]
+            {
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+            };
+
+            foreach (var root in writable)
+            {
+                Assert.IsFalse(env.TrustedRoots.Any(x => PathResolver.IsSameOrInside(root, x)), $"\"{root}\" is writable by a user and must not be inside a trusted root");
+                var program = Path.Combine(root, "Zq Restart Program");
+                StringAssert.Contains(RestartDelete.Refusal(new DirectoryInfo(program), program, env), "not below Program Files");
+                StringAssert.Contains(RestartDelete.Refusal(new FileInfo(Path.Combine(program, "a.dll")), program, env), "not below Program Files");
+            }
+        }
+
+        [TestMethod]
+        public void Refusal_AProgramIsInstalledAgainInTheLocation_IsRefused_AndNothingIsQueued()
+        {
+            var locked = File_("locked.dll");
+            var env = new RestartDeleteEnvironment { TrustedRoots = _env.TrustedRoots, IsInstalledAgain = x => x == _program };
+            var queue = new MemoryQueue();
+
+            using (new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                var result = RestartDelete.Schedule(new FileInfo(locked), _program, queue, env);
+
+                Assert.AreEqual(RestartDeleteOutcome.Refused, result.Outcome);
+                StringAssert.Contains(result.Reason, "installed");
+            }
+
+            Assert.AreEqual(0, queue.Queued.Count);
+        }
+
+        [TestMethod]
+        public void Schedule_AListThatWouldGrowTooLarge_RefusesTheWholeItem()
+        {
+            var locked = File_("locked.dll");
+            var queue = new MemoryQueue { Size = PendingFileOperations.MaxValueChars - 5 };
+
+            using (new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                var result = Schedule(new FileInfo(locked), queue);
+
+                Assert.AreEqual(RestartDeleteOutcome.Refused, result.Outcome);
+                StringAssert.Contains(result.Reason, "too large");
+            }
+
+            Assert.AreEqual(0, queue.Queued.Count);
+        }
+
+        [TestMethod]
+        public void Schedule_AListWithRoom_QueuesTheItem()
+        {
+            var locked = File_("locked.dll");
+            var queue = new MemoryQueue { Size = 1000 };
+
+            using (new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.AreEqual(RestartDeleteOutcome.Scheduled, Schedule(new FileInfo(locked), queue).Outcome);
+        }
+
+        [TestMethod]
+        public void ReinstalledProgram_FindsAPathInsideTheFolder_ButNotASiblingOrTheParent()
+        {
+            var saved = ReinstalledProgram.PathSource;
+            try
+            {
+                ReinstalledProgram.PathSource = () => new[] { @"C:\Program Files\Zq Program\unins000.exe", @"C:\Program Files\Zq Program2\x.exe", null, "" };
+
+                Assert.IsTrue(ReinstalledProgram.IsInstalledAt(@"C:\Program Files\Zq Program"));
+                Assert.IsTrue(ReinstalledProgram.IsInstalledAt(@"c:\program files\ZQ PROGRAM\"));
+                Assert.IsFalse(ReinstalledProgram.IsInstalledAt(@"C:\Program Files\Zq Prog"));
+                Assert.IsFalse(ReinstalledProgram.IsInstalledAt(@"C:\Program Files\Zq Program\bin"));
+                Assert.IsFalse(ReinstalledProgram.IsInstalledAt(null));
+            }
+            finally
+            {
+                ReinstalledProgram.PathSource = saved;
+            }
+        }
+
+        [TestMethod]
+        public void ReinstalledProgram_TheRegistryCanNotBeRead_Refuses()
+        {
+            var saved = ReinstalledProgram.PathSource;
+            try
+            {
+                ReinstalledProgram.PathSource = () => throw new UnauthorizedAccessException("no access");
+
+                Assert.IsTrue(ReinstalledProgram.IsInstalledAt(@"C:\Program Files\Zq Program"));
+            }
+            finally
+            {
+                ReinstalledProgram.PathSource = saved;
+            }
+        }
+
+        [TestMethod]
+        [DataRow("\"C:\\Program Files\\Zq\\unins000.exe\" /SILENT", @"C:\Program Files\Zq\unins000.exe")]
+        [DataRow(@"C:\Program Files\Zq\unins000.exe /SILENT", @"C:\Program Files\Zq\unins000.exe")]
+        [DataRow(@"C:\Program Files\Zq\app.exe,0", @"C:\Program Files\Zq\app.exe")]
+        [DataRow(@"C:\Program Files\Zq\app.ico,2", @"C:\Program Files\Zq\app.ico")]
+        [DataRow("MsiExec.exe /X{GUID}", null)]
+        [DataRow("", null)]
+        public void ReinstalledProgram_LeadingPath_ReadsTheFileOfACommand(string text, string expected) =>
+            Assert.AreEqual(expected, ReinstalledProgram.LeadingPath(text));
 
         [TestMethod]
         public void Refusal_TheProgramFoldersOfThisComputer_AreRootsAndFolderBelowAreAllowed()

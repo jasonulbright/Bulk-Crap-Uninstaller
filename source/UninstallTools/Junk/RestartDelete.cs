@@ -54,6 +54,39 @@ namespace UninstallTools.Junk
 
         /// <summary>Takes back entries that were queued by this program, after a failure part way.</summary>
         void Remove(IEnumerable<string> fullPaths);
+
+        /// <summary>The size of the list now, in characters. A list that grows too large is not extended.</summary>
+        int SizeChars();
+    }
+
+    /// <summary>The place where the value of the restart list is kept. The registry in a real run, a list in memory in a test.</summary>
+    public interface IPendingValueStore
+    {
+        /// <summary>The texts of the value, or null when the value does not exist.</summary>
+        string[] Read();
+
+        /// <summary>Writes the texts as the value. Null removes the value.</summary>
+        void Write(string[] values);
+    }
+
+    /// <summary>The value PendingFileRenameOperations of the Session Manager in the registry.</summary>
+    public sealed class RegistryPendingStore : IPendingValueStore
+    {
+        public string[] Read()
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(PendingFileOperations.KeyPath, false);
+            return key?.GetValue(PendingFileOperations.ValueName) as string[];
+        }
+
+        public void Write(string[] values)
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(PendingFileOperations.KeyPath, true)
+                            ?? throw new IOException("The key of the Session Manager can not be opened for writing");
+            if (values == null)
+                key.DeleteValue(PendingFileOperations.ValueName, false);
+            else
+                key.SetValue(PendingFileOperations.ValueName, values, RegistryValueKind.MultiString);
+        }
     }
 
     /// <summary>One entry of the PendingFileRenameOperations value of the Session Manager.</summary>
@@ -78,6 +111,15 @@ namespace UninstallTools.Junk
         public const string KeyPath = @"SYSTEM\CurrentControlSet\Control\Session Manager";
         public const string ValueName = "PendingFileRenameOperations";
         private const string NativePrefix = @"\??\";
+
+        /// <summary>
+        ///     The largest size of the value that this program writes or extends, in characters. It is far under the limit of
+        ///     the registry. An item that does not fit is refused as a whole.
+        /// </summary>
+        public const int MaxValueChars = 262144;
+
+        /// <summary>The store of the value. A test replaces it.</summary>
+        public static IPendingValueStore Store { get; set; } = new RegistryPendingStore();
 
         /// <summary>Pure: the pairs of the value as operations. A last text without a partner is ignored.</summary>
         public static List<PendingFileOperation> Parse(IReadOnlyList<string> values)
@@ -123,36 +165,64 @@ namespace UninstallTools.Junk
         public static string Key(string path) => Strip(path)?.TrimEnd('\\').ToUpperInvariant();
 
         /// <summary>Reads the queue of this computer. An empty list when the value is missing.</summary>
-        public static List<PendingFileOperation> Read()
-        {
-            using var key = Registry.LocalMachine.OpenSubKey(KeyPath, false);
-            return Parse(key?.GetValue(ValueName) as string[]);
-        }
+        public static List<PendingFileOperation> Read() => Parse(Store.Read());
+
+        /// <summary>The size of the value in characters, with one character for the end of each text.</summary>
+        public static int SizeChars() => (Store.Read() ?? Array.Empty<string>()).Sum(x => (x?.Length ?? 0) + 1);
 
         /// <summary>
         ///     Removes the deletes of the given paths from the value. Used when a run fails part way.
-        ///     Writes the value back with the same layout, and removes it when no entry is left.
         /// </summary>
-        public static void RemoveDeletes(IEnumerable<string> paths)
+        public static int RemoveDeletes(IEnumerable<string> paths)
         {
             var remove = new HashSet<string>(paths.Select(Key));
-            using var key = Registry.LocalMachine.OpenSubKey(KeyPath, true);
-            if (key?.GetValue(ValueName) is not string[] values)
-                return;
+            return RemoveWhere(path => remove.Contains(Key(path)));
+        }
 
-            var kept = new List<string>();
-            for (var i = 0; i + 1 < values.Length; i += 2)
+        /// <summary>
+        ///     Removes the entries of the kind delete whose path the test accepts, and no other entry. A rename and every
+        ///     entry of another program stay as they are, with their flags, their prefixes and their empty texts. The value is
+        ///     read again before it is written. When another program changed it in between, the work starts again once, and
+        ///     then it stops with an error. Returns the number of entries that were removed. Writes the value back, or
+        ///     removes the value when no text is left.
+        /// </summary>
+        public static int RemoveWhere(Func<string, bool> accept)
+        {
+            for (var attempt = 0; attempt < 2; attempt++)
             {
-                if (string.IsNullOrEmpty(values[i + 1]) && remove.Contains(Key(values[i])))
+                var values = Store.Read();
+                if (values == null || values.Length == 0)
+                    return 0;
+
+                var kept = new List<string>();
+                var removed = 0;
+                var i = 0;
+                for (; i + 1 < values.Length; i += 2)
+                {
+                    if (string.IsNullOrEmpty(values[i + 1]) && !string.IsNullOrEmpty(values[i]) && accept(Strip(values[i])))
+                    {
+                        removed++;
+                        continue;
+                    }
+                    kept.Add(values[i]);
+                    kept.Add(values[i + 1]);
+                }
+                // A last text without a partner is not ours to drop
+                for (; i < values.Length; i++)
+                    kept.Add(values[i]);
+
+                if (removed == 0)
+                    return 0;
+
+                var current = Store.Read();
+                if (current == null || !current.SequenceEqual(values, StringComparer.Ordinal))
                     continue;
-                kept.Add(values[i]);
-                kept.Add(values[i + 1]);
+
+                Store.Write(kept.Count == 0 ? null : kept.ToArray());
+                return removed;
             }
 
-            if (kept.Count == 0)
-                key.DeleteValue(ValueName, false);
-            else
-                key.SetValue(ValueName, kept.ToArray(), RegistryValueKind.MultiString);
+            throw new IOException("The list of the restart was changed by another program while it was edited. Nothing was removed. Run the command again.");
         }
     }
 
@@ -172,17 +242,184 @@ namespace UninstallTools.Junk
             // The prefix lifts the limit of 260 characters. Windows stores the path as \??\...
             if (!MoveFileEx(@"\\?\" + fullPath, null, MoveFileDelayUntilReboot))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
+            BcuRestartLog.Add(fullPath);
         }
 
-        public void Remove(IEnumerable<string> fullPaths) => PendingFileOperations.RemoveDeletes(fullPaths);
+        public void Remove(IEnumerable<string> fullPaths)
+        {
+            var list = fullPaths.ToList();
+            PendingFileOperations.RemoveDeletes(list);
+            BcuRestartLog.Forget(list);
+        }
+
+        public int SizeChars() => PendingFileOperations.SizeChars();
+    }
+
+    /// <summary>
+    ///     The paths that this program queued. The list of Windows does not say who wrote an entry, so this file does.
+    ///     It is only a help: "junk pending --remove --all" removes only entries that are in both lists, and the console
+    ///     tells the user that BCU entries wait. A file that is missing or damaged loses the help and changes nothing else.
+    /// </summary>
+    public static class BcuRestartLog
+    {
+        /// <summary>The place of the file. A test replaces it.</summary>
+        public static string FilePath { get; set; } = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "BCU-console", "restart-queue.txt");
+
+        public static void Add(string path)
+        {
+            try
+            {
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath));
+                File.AppendAllText(FilePath, PendingFileOperations.Key(path) + Environment.NewLine);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The entry is queued. Only the note of the owner of the entry is lost
+            }
+        }
+
+        public static void Forget(IEnumerable<string> paths)
+        {
+            var forget = new HashSet<string>(paths.Select(PendingFileOperations.Key));
+            Write(Read().Where(x => !forget.Contains(x)).ToList());
+        }
+
+        public static List<string> Read()
+        {
+            try
+            {
+                return File.Exists(FilePath)
+                    ? File.ReadAllLines(FilePath).Where(x => x.Length > 0).Distinct(StringComparer.Ordinal).ToList()
+                    : new List<string>();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return new List<string>();
+            }
+        }
+
+        private static void Write(List<string> keys)
+        {
+            try
+            {
+                if (keys.Count == 0)
+                    File.Delete(FilePath);
+                else
+                    File.WriteAllLines(FilePath, keys);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+
+        /// <summary>
+        ///     The delete entries of the list of Windows that this program queued. A path that Windows already handled is
+        ///     dropped from the file.
+        /// </summary>
+        public static List<PendingFileOperation> Pending()
+        {
+            var logged = Read();
+            if (logged.Count == 0)
+                return new List<PendingFileOperation>();
+
+            var deletes = PendingFileOperations.Read().Where(x => x.IsDelete).ToList();
+            var live = new HashSet<string>(deletes.Select(x => PendingFileOperations.Key(x.Path)));
+            if (logged.Any(x => !live.Contains(x)))
+                Write(logged.Where(live.Contains).ToList());
+            var ours = new HashSet<string>(logged);
+            return deletes.Where(x => ours.Contains(PendingFileOperations.Key(x.Path))).ToList();
+        }
+    }
+
+    /// <summary>
+    ///     Looks for a program that is installed in a folder, in the uninstall keys of the registry. A delete at restart is
+    ///     refused for the folder of such a program, because the program was installed again after the uninstall.
+    /// </summary>
+    public static class ReinstalledProgram
+    {
+        /// <summary>The paths of the uninstall keys (install folder, icon, uninstall command). A test replaces it.</summary>
+        public static Func<IEnumerable<string>> PathSource { get; set; } = ReadRegistry;
+
+        public static bool IsInstalledAt(string folder)
+        {
+            if (string.IsNullOrWhiteSpace(folder))
+                return false;
+            try
+            {
+                return PathSource().Any(x => !string.IsNullOrWhiteSpace(x) && PathResolver.IsSameOrInside(x, folder.Trim().TrimEnd((char)92)));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                // When the registry can not be read, nobody can say that no program is installed. Refuse
+                return true;
+            }
+        }
+
+        private static readonly string[] ValueNames = { "InstallLocation", "DisplayIcon", "UninstallString", "QuietUninstallString", "ModifyPath" };
+
+        private static IEnumerable<string> ReadRegistry()
+        {
+            const string uninstall = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+            var hives = new[]
+            {
+                (RegistryHive.LocalMachine, RegistryView.Registry64), (RegistryHive.LocalMachine, RegistryView.Registry32),
+                (RegistryHive.CurrentUser, RegistryView.Registry64), (RegistryHive.CurrentUser, RegistryView.Registry32)
+            };
+            foreach (var (hive, view) in hives)
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                using var root = baseKey.OpenSubKey(uninstall, false);
+                if (root == null)
+                    continue;
+                foreach (var name in root.GetSubKeyNames())
+                {
+                    using var key = root.OpenSubKey(name, false);
+                    if (key == null)
+                        continue;
+                    foreach (var valueName in ValueNames)
+                        if (key.GetValue(valueName) is string text)
+                        {
+                            var path = LeadingPath(text);
+                            if (path != null)
+                                yield return path;
+                        }
+                }
+            }
+        }
+
+        /// <summary>The path at the start of a command line or an icon value: quoted, or up to ".exe", without an icon index.</summary>
+        public static string LeadingPath(string text)
+        {
+            text = text?.Trim();
+            if (string.IsNullOrEmpty(text))
+                return null;
+            if (text[0] == '"')
+            {
+                var end = text.IndexOf('"', 1);
+                text = end > 1 ? text.Substring(1, end - 1) : text.Substring(1);
+            }
+            else
+            {
+                var exe = text.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+                if (exe > 0)
+                    text = text.Substring(0, exe + 4);
+                else if (text.LastIndexOf(',') > 2 && int.TryParse(text.Substring(text.LastIndexOf(',') + 1), out _))
+                    text = text.Substring(0, text.LastIndexOf(','));
+            }
+            text = Environment.ExpandEnvironmentVariables(text.Trim());
+            return Path.IsPathFullyQualified(text) ? text : null;
+        }
     }
 
     /// <summary>The places that are allowed or forbidden for a delete at restart. Replaceable, so that tests use their own folders.</summary>
     public sealed class RestartDeleteEnvironment
     {
         /// <summary>
-        ///     The folders that hold the files of programs and their leftovers: Program Files, Program Files (x86), ProgramData and
-        ///     the application data folders of the user. An item must be inside one of them, and not be one of them.
+        ///     The folders that hold the files of programs and that only administrators can write to: Program Files and
+        ///     Program Files (x86). An item must be inside one of them, and not be one of them. ProgramData and the application
+        ///     data folders are not on the list: a user can write there, and can put a junction in place of a folder after the
+        ///     item was queued. Windows would then delete the target of the junction at the restart.
         /// </summary>
         public IReadOnlyList<string> TrustedRoots { get; init; } = Array.Empty<string>();
 
@@ -192,17 +429,18 @@ namespace UninstallTools.Junk
         /// <summary>True when the path is on a local fixed drive. A delete at restart can not reach a network or a removable drive.</summary>
         public Func<string, bool> IsFixedDrive { get; init; } = _ => true;
 
+        /// <summary>True when a program is installed in the folder now. Checked when the item is queued.</summary>
+        public Func<string, bool> IsInstalledAgain { get; init; } = _ => false;
+
         public static RestartDeleteEnvironment Current => new()
         {
             TrustedRoots = new[]
                 {
                     Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)
                 }.Where(x => !string.IsNullOrEmpty(x)).Select(PathResolver.ResolvePath).Where(x => x != null)
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+            IsInstalledAgain = ReinstalledProgram.IsInstalledAt,
             IsProtectedFolder = path => UninstallToolsGlobalConfig.IsSystemDirectory(path) ||
                                         UninstallToolsGlobalConfig.IsKnownFolder(path),
             IsFixedDrive = path =>
@@ -275,6 +513,13 @@ namespace UninstallTools.Junk
             IReadOnlyCollection<string> pending;
             try
             {
+                var newChars = plan.Sum(x => x.Path.Length + 8);
+                if (queue.SizeChars() + newChars > PendingFileOperations.MaxValueChars)
+                    return new RestartDeleteResult
+                    {
+                        Outcome = RestartDeleteOutcome.Refused,
+                        Reason = "the list of the restart would grow too large. Restart the computer first, or delete the item by hand after you close the program that uses it"
+                    };
                 pending = queue.PendingDeletes();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
@@ -365,13 +610,15 @@ namespace UninstallTools.Junk
             var root = environment.TrustedRoots.Where(x => PathResolver.IsSameOrInside(scope, x))
                 .OrderByDescending(x => x.Length).FirstOrDefault();
             if (root == null)
-                return "the program location is not below Program Files, ProgramData or the application data folders";
+                return "the program location is not below Program Files or Program Files (x86)";
             if (string.Equals(scope, root, StringComparison.OrdinalIgnoreCase))
                 return "the program location is a folder that holds many programs";
             if (environment.IsProtectedFolder(scope))
                 return "the program location is a system folder or a known folder";
             if (environment.IsProtectedFolder(full) && item is DirectoryInfo)
                 return "the item is a system folder or a known folder";
+            if (environment.IsInstalledAgain(scope))
+                return "a program is installed in the program location now. The program was installed again after the uninstall, and a delete at restart would delete the new files";
 
             try
             {

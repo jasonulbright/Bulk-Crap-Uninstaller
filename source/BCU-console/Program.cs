@@ -49,6 +49,9 @@ BCU-console junk scan <what> [--level=<Level>] - List leftover files and registr
  done with the BCU window (GUI), not with ""junk remove"".
 BCU-console junk pending - List the file operations that Windows runs at the next restart (the list of every
  program, not only of BCU). Reads only.
+BCU-console junk pending --remove (<path> | --all) [--elevate] - Cancel entries of that list. Only entries of the kind
+ delete are removed, and every other entry stays. <path> cancels the deletes of that file or folder and of
+ everything below it. --all cancels the deletes that BCU queued. Needs administrator rights.
 BCU-console junk remove --orphans --level=<Level> (--yes | --dry-run) [--restart-delete] - Delete the leftover folders in
  the program folders that no installed application owns (needs --level=Good or VeryGood; without
  --level a scan lists Good and above). Nothing is deleted without --yes. There is no default level.
@@ -124,8 +127,8 @@ Selection options (list, uninstall and junk scan; all that are given must match;
  --exe <path>             - The program file is inside the install folder of the application (a full
                             path). Only the install folder of one application counts. Used by the
                             right-click menu of a program file. A path that matches nothing exits with
-                            1168. A path that matches more than one application exits with 4, also with
-                            --all, which is not valid with --folder or --exe.
+                            1168. A path that matches more than one application exits with 4.
+                            --all is not valid with --folder or --exe (exit code 87).
  --all                    - uninstall only: allow a selection of more than one application.
  --include-protected      - uninstall only: also run the uninstallers of protected applications (system
                             components, applications that Windows or another application needs, and entries
@@ -139,12 +142,18 @@ Restart delete (junk remove, uninstall with /J):
                             other check and the confirmation, the file or folder is added to the list
                             that Windows runs at the next restart (MoveFileEx with
                             MOVEFILE_DELAY_UNTIL_REBOOT). The item must be inside the folder of the
-                            removed program (for ""--orphans"" the folder itself), below Program Files,
-                            ProgramData or the application data folders, and never a root or a system
-                            folder. Files are queued first and the folders last, because Windows deletes
-                            only empty folders. The result is ""ScheduledForRestart"", never ""Deleted"",
-                            and the exit code is 3010 when nothing failed. The program never restarts the
-                            computer. ""junk pending"" lists what waits for the restart.
+                            removed program (for ""--orphans"" the folder itself; for /J only a folder
+                            that is trusted as the folder of this application alone), below Program Files
+                            or Program Files (x86), and never a root or a system folder. It is refused
+                            when a program is installed in that folder again. Files are queued first and
+                            the folders last, because Windows deletes only empty folders. The result is
+                            ""ScheduledForRestart"", never ""Deleted"", and the exit code is 3010 when
+                            nothing failed. The program never restarts the computer.
+                            WARNING: At the restart Windows deletes the path for good. It does not use the
+                            Recycle Bin and it does not look at what is there then. A program that is
+                            installed again in the same folder before the restart is deleted too. To cancel,
+                            run ""junk pending --remove <path>"" or ""junk pending --remove --all"". Every later
+                            run of BCU-console prints one line while such deletes wait.
 
 Backup (uninstall with /J, junk remove):
  --backup-dir <dir>       - Folder for the registry backups. Default is a time stamped folder under
@@ -349,6 +358,74 @@ Exit codes:
         /// <summary>True when the command was handed to an elevated copy, which waits for the key itself.</summary>
         private static bool _handedToElevatedCopy;
 
+        internal delegate int ElevatedLaunch(string[] args, out bool started);
+
+        /// <summary>Tells whether this process has administrator rights. A test replaces it.</summary>
+        internal static Func<bool> ElevationProbe { get; set; } = IsElevated;
+
+        /// <summary>Starts the elevated copy. A test replaces it, so that no prompt opens.</summary>
+        internal static ElevatedLaunch ElevatedLauncher { get; set; } = Elevation.Relaunch;
+
+        private static int HandToElevatedCopy(string[] args)
+        {
+            Console.Error.WriteLine("This command needs administrator rights. Starting an elevated copy in a new window...");
+            var code = ElevatedLauncher(args, out var started);
+            // The elevated copy waits for the key itself. When it did not start, this window shows the message and waits
+            _handedToElevatedCopy = started;
+            return code;
+        }
+
+        /// <summary>
+        ///     The command as a dry run, without the administrator prompt and without output of its own. It tells whether the
+        ///     path or the selection matches something that is worth an elevated copy. The errors stay visible.
+        /// </summary>
+        private static int PreliminaryMatchCheck()
+        {
+            if (_args.Command != "uninstall")
+                return ExitCodes.Success;
+
+            var dryRun = _args.DryRun;
+            var level = _args.JunkLevel;
+            var data = _data;
+            var output = Console.Out;
+            try
+            {
+                _args.DryRun = true;
+                _args.JunkLevel = null;
+                _data = TextWriter.Null;
+                Console.SetOut(TextWriter.Null);
+                return ProcessUninstallCommand(_args);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The elevated copy reads again, with more rights
+                return ExitCodes.IncompleteScan;
+            }
+            finally
+            {
+                _args.DryRun = dryRun;
+                _args.JunkLevel = level;
+                _data = data;
+                Console.SetOut(output);
+            }
+        }
+
+        /// <summary>One line, at the start of a run, while deletes that BCU queued wait for the restart.</summary>
+        private static void NotifyPendingDeletes()
+        {
+            try
+            {
+                var count = BcuRestartLog.Pending().Count;
+                if (count > 0)
+                    Console.WriteLine($"Note: {count} delete(s) that BCU queued wait for the next restart. Windows deletes these paths for good, also new files that are in them then. " +
+                                      "To cancel them run: BCU-console junk pending --remove --all");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                // A note only
+            }
+        }
+
         private static int Main(string[] args)
         {
             _handedToElevatedCopy = false;
@@ -366,7 +443,7 @@ Exit codes:
 
             _args = ArgumentParser.Parse(args);
             _format = ArgumentParser.PeekFormat(args);
-            _isElevated = IsElevated();
+            _isElevated = ElevationProbe();
             var action = CommandLine.Decide(_args, args.Length == 0, _isElevated);
             UninstallToolsGlobalConfig.SuppressDialogs = true;
             UninstallToolsGlobalConfig.SimulationDelay = 0;
@@ -408,11 +485,16 @@ Exit codes:
                 return ExitCodes.Success;
             }
 
+            if (action != StartupAction.UnknownCommand)
+                NotifyPendingDeletes();
+
             if (action == StartupAction.NotElevated && _args.Elevate)
             {
-                Console.Error.WriteLine("This command needs administrator rights. Starting an elevated copy in a new window...");
-                _handedToElevatedCopy = true;
-                return Elevation.Relaunch(args);
+                // Look first, ask Windows for rights second: a path that matches nothing needs no prompt
+                var preliminary = PreliminaryMatchCheck();
+                if (preliminary != ExitCodes.Success && preliminary != ExitCodes.IncompleteScan)
+                    return preliminary;
+                return HandToElevatedCopy(args);
             }
 
             if (action == StartupAction.NotElevated)
@@ -429,12 +511,9 @@ Exit codes:
             if (!_args.IsValid)
                 return Fail(_args.Command, ExitCodes.InvalidSyntax, "Invalid command syntax. " + _args.Error);
 
-            if (_args.Elevate && !_isElevated && _args.Command == "junk" && _args.JunkAction == "remove" && !_args.DryRun)
-            {
-                Console.Error.WriteLine("This command needs administrator rights. Starting an elevated copy in a new window...");
-                _handedToElevatedCopy = true;
-                return Elevation.Relaunch(args);
-            }
+            if (_args.Elevate && !_isElevated && _args.Command == "junk" &&
+                ((_args.JunkAction == "remove" && !_args.DryRun) || (_args.JunkAction == "pending" && _args.Remove)))
+                return HandToElevatedCopy(args);
 
             try
             {
@@ -918,9 +997,7 @@ Exit codes:
             var options = JunkOptions(args, junkLevel);
             options.Installed = stillInstalled;
             // A leftover is scheduled for the restart only inside the folder of the application that was removed
-            options.RestartScope = junk => junk.Application is { } app && app.GetInstallLocationTrust() != InstallLocationTrust.None
-                ? app.InstallLocation
-                : null;
+            options.RestartScope = RestartScopes.ForApplication;
             report.Junk.Items.AddRange(JunkExecutor.Run(remainingJunk, options, () => _cancelRequested, out var cancelled));
             failures = report.Junk.Failed;
             if (!isDryRun && !args.NoBackup && report.Junk.Items.Any(x => x.Status == JunkStatus.Deleted))
@@ -956,12 +1033,16 @@ Exit codes:
             var isRemove = args.JunkAction == "remove";
             var mode = args.JunkAction;
 
+            if (args.JunkAction == "pending" && args.Remove && !_isElevated)
+                return Fail("junk", ExitCodes.NotElevated,
+                    "\"junk pending --remove\" needs administrator rights. Start BCU-console from an elevated prompt, or add --elevate.");
+
             if (isRemove && !args.DryRun && !_isElevated)
                 return Fail("junk", ExitCodes.NotElevated,
                     "\"junk remove\" needs administrator rights. Start BCU-console from an elevated prompt. \"junk scan\" and \"junk remove --dry-run\" also need an elevated prompt when a helper program can not start without it (exit code 6).");
 
             if (args.JunkAction == "pending")
-                return ProcessPendingCommand();
+                return args.Remove ? ProcessPendingRemove(args) : ProcessPendingCommand();
 
             UninstallList list = null;
             AppFilter filter = null;
@@ -1077,7 +1158,7 @@ Exit codes:
             options.Installed = installed.ToList();
             options.CheckRegistryReferences = args.Orphans;
             // An orphan folder is the location of the program that left it, so the item is its own scope
-            options.RestartScope = junk => (junk as FileSystemJunk)?.Path?.FullName;
+            options.RestartScope = RestartScopes.ForOrphan;
             report.Items = JunkExecutor.Run(found, options, () => _cancelRequested, out var cancelled);
             if (!args.DryRun && !args.NoBackup && report.Items.Any(x => x.Status == JunkStatus.Deleted))
                 report.BackupDirectory = options.BackupDirectory;
@@ -1087,19 +1168,76 @@ Exit codes:
             return FinishJunk(report, ExitCodes.ForJunkRun(report));
         }
 
+        /// <summary>"junk pending --remove": cancels deletes of the restart list. Nothing else in the list changes.</summary>
+        private static int ProcessPendingRemove(CliArguments args)
+        {
+            var report = JsonOutput.Fill(new PendingEnvelope(), "junk", ExitCodes.Success, _isElevated);
+            List<PendingFileOperation> targets;
+            try
+            {
+                var deletes = PendingFileOperations.Read().Where(x => x.IsDelete).ToList();
+                if (args.All)
+                {
+                    var ours = new HashSet<string>(BcuRestartLog.Pending().Select(x => PendingFileOperations.Key(x.Path)));
+                    targets = deletes.Where(x => ours.Contains(PendingFileOperations.Key(x.Path))).ToList();
+                }
+                else
+                {
+                    var given = args.Positionals[1].Trim().TrimEnd('\\');
+                    AppFilter.TryResolveSelectorPath(args.Positionals[1], "--remove", false, out var resolved, out _);
+                    var folders = new[] { given, resolved?.TrimEnd('\\') }.Where(x => !string.IsNullOrEmpty(x)).ToList();
+                    targets = deletes.Where(x => folders.Any(f => PathResolver.IsSameOrInside(x.Path, f))).ToList();
+                }
+
+                var removed = targets.Count == 0
+                    ? 0
+                    : PendingFileOperations.RemoveDeletes(targets.Select(x => x.Path));
+                BcuRestartLog.Forget(targets.Select(x => x.Path));
+                foreach (var target in targets)
+                    report.Operations.Add(new PendingOperationReport
+                    {
+                        Path = target.Path, Operation = "Delete", Exists = File.Exists(target.Path) || Directory.Exists(target.Path)
+                    });
+                report.Removed = removed;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                return Fail("junk", ExitCodes.UnexpectedError, "The list of the next restart could not be changed: " + ex.Message);
+            }
+
+            var exitCode = report.Removed == 0 && !args.All ? ExitCodes.NoMatch : ExitCodes.Success;
+            JsonOutput.Fill(report, "junk", exitCode, _isElevated,
+                exitCode == ExitCodes.NoMatch ? "No delete of the next restart matches this path. Nothing was changed." : null);
+            if (_format == OutputFormat.Json)
+            {
+                WriteJson(report);
+            }
+            else
+            {
+                foreach (var operation in report.Operations)
+                    _data.WriteLine($"Cancelled: {operation.Path}");
+                _data.WriteLine($"{report.Removed} delete(s) were removed from the list of the next restart. Other entries of the list were not changed.");
+                if (report.Error != null)
+                    Console.Error.WriteLine("Error: " + report.Error);
+            }
+            return exitCode;
+        }
+
         /// <summary>"junk pending": the file operations that Windows runs at the next restart. Reads only.</summary>
         private static int ProcessPendingCommand()
         {
             var report = JsonOutput.Fill(new PendingEnvelope(), "junk", ExitCodes.Success, _isElevated);
             try
             {
+                var bcu = new HashSet<string>(BcuRestartLog.Pending().Select(x => PendingFileOperations.Key(x.Path)));
                 foreach (var operation in PendingFileOperations.Read())
                     report.Operations.Add(new PendingOperationReport
                     {
                         Path = operation.Path,
                         Operation = operation.IsDelete ? "Delete" : "Rename",
                         NewPath = operation.NewPath,
-                        Exists = File.Exists(operation.Path) || Directory.Exists(operation.Path)
+                        Exists = File.Exists(operation.Path) || Directory.Exists(operation.Path),
+                        QueuedByBcu = operation.IsDelete && bcu.Contains(PendingFileOperations.Key(operation.Path))
                     });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
@@ -1115,7 +1253,7 @@ Exit codes:
             {
                 foreach (var operation in report.Operations)
                     _data.WriteLine(operation.NewPath == null
-                        ? $"Delete: {operation.Path}{(operation.Exists ? string.Empty : " (not found now)")}"
+                        ? $"Delete: {operation.Path}{(operation.Exists ? string.Empty : " (not found now)")}{(operation.QueuedByBcu ? " (queued by BCU)" : string.Empty)}"
                         : $"Rename: {operation.Path} -> {operation.NewPath}");
                 _data.WriteLine($"{report.Count} operation(s) are waiting for the next restart. The list holds the operations of every program, not only of BCU.");
             }

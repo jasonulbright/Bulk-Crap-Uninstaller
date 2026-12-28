@@ -54,7 +54,7 @@ BCU-console uninstall --name "Contoso Editor" --exact /Q /U
 | `uninstall <selection options>` | Uninstalls the applications that the selection options match. |
 | `junk scan <what>` | Lists leftover files and registry entries with their confidence. Reads only. |
 | `junk remove --orphans` | Deletes the folders in the program folders that no installed application owns. See [Junk commands](#junk-commands). |
-| `junk pending` | Lists the file operations that Windows runs at the next restart. Reads only. See [Delete at restart](#delete-at-restart). |
+| `junk pending` | Lists the file operations that Windows runs at the next restart. Reads only. `junk pending --remove (<path> \| --all)` cancels deletes. See [Delete at restart](#delete-at-restart). |
 
 An uninstall list (`.bcul`) is created in the BCU window under Advanced filtering. A command line uses either a list file or selection options, not both.
 
@@ -153,7 +153,7 @@ The registry scan reads the uninstall keys in `HKLM` and `HKCU`. If one of these
 | `/J[=<Level>]` | `--junk` | Remove leftovers after the uninstall. See below. |
 | `/V` | `--verbose` | Show more detail, and full error text. |
 | `/N` | `--dry-run` | Preview only. See [Dry run](#dry-run). |
-| | `--elevate` | `uninstall` and `junk remove` only. When the command needs administrator rights and the tool has none, start an elevated copy in a new window and return its exit code. Windows asks the user. The copy has the same arguments and `--pause`. A declined prompt exits with 1223 and changes nothing. Not valid with `--format`: the text of the copy is in its window. Without this switch the command exits with 740. |
+| | `--elevate` | `uninstall` and `junk remove` only. When the command needs administrator rights and the tool has none, start an elevated copy in a new window and return its exit code. Windows asks the user. The copy has the same arguments and `--pause`. Before the prompt, `uninstall` checks the selection without rights: no match (1168) or more than one match (4) ends the run without a prompt. A declined prompt, or an elevated copy that could not start, exits with 1223 or 13, changes nothing, and keeps the message in this window until a key is pressed (`--pause`). Not valid with `--format`: the text of the copy is in its window. Without this switch the command exits with 740. |
 | | `--pause` | Wait for a key before the window closes, when the program owns its window (a double click or the right-click menu). It does nothing in a shell, a script or a redirected run. |
 | | `--quiet` | No banner and no progress messages. Results, warnings and errors are still written. This is not the same as `/Q`. |
 | `/F=<Format>` | `--format=<Format>` | `json`, `xml` or `csv`. `csv` is valid for `list` only. The format can also be the next argument (`/F json`). The default is a text table for `list` and an XML file for `export`. |
@@ -396,8 +396,8 @@ The installer has an optional task, off by default: **Add "Uninstall with BCU" t
 
 What happens when the user picks the entry:
 
-1. Windows starts `BCU-console` with the path. Windows asks for administrator rights (`--elevate`) and opens the console in a new window.
-2. The tool scans the installed applications and selects the application by the path, see [Select by path](#select-by-path). It lists the match and its uninstall command, then asks `Do you want to continue? [Y]es/[N]o`. Nothing is uninstalled before the answer.
+1. Windows starts `BCU-console` with the path. The tool first looks for the application without administrator rights (a dry run with no output). A path that matches nothing, or more than one application, ends here with its message and exit code 1168 or 4, and Windows shows no prompt. When one application matches, Windows asks for administrator rights (`--elevate`) and the console opens in a new window.
+2. The elevated copy scans again and selects the application by the path, see [Select by path](#select-by-path). It lists the match and its uninstall command, then asks `Do you want to continue? [Y]es/[N]o`. Nothing is uninstalled before the answer.
 3. A path that matches no application, or more than one, ends with a message and exit code 1168 or 4. Nothing changes. A protected application is not run, as in every `uninstall`.
 4. The window stays open until a key is pressed (`--pause`).
 
@@ -408,14 +408,18 @@ A leftover file or folder can be in use, for example a library that a running pr
 
 The option is valid for `junk remove` and for `uninstall` with `/J`. It is off by default. It does not change which items are selected or protected.
 
+**Warning: this is a permanent delete by path.** At the restart Windows deletes the queued path for good. It does not use the Recycle Bin, and it does not look at what is at the path then. A program that is installed again in the same folder before the restart is deleted too. The tool refuses to queue a folder when a program is installed in it at that moment (it reads the uninstall keys of the registry again, when it queues). It cannot see an installation that happens after that. Restart soon, or cancel the deletes (see [Cancel the queued deletes](#cancel-the-queued-deletes)). Every later run of `BCU-console` prints one line while deletes that BCU queued still wait.
+
 An item is scheduled only when all of these are true:
 
 - It passed every check of the run: the leftover was found by the scan, the confidence is at the level that was asked for, the item is not protected (see [Protected locations](#protected-locations)), it does not belong to an installed application, and the user confirmed the run (`--yes`, `/U` or the question).
 - The normal delete was tried and failed.
 - At least one file or folder of the item is in use now: another program holds it open, or runs from it, or has loaded it. A delete that failed for another reason (an access control list, a read-only drive) is not scheduled. A delayed delete would not help.
-- The item is inside the folder of the removed program. For `uninstall` with `/J` that is the install folder of the application, and only when the folder is trusted as the folder of one application. For `junk remove --orphans` it is the orphan folder itself. A leftover outside that folder (for example in `%APPDATA%`) is not scheduled and is reported as `Failed`.
-- The folder of the program is below Program Files, ProgramData or the application data folders, and is not one of them. It is not a drive root, a known folder of the user, or a system folder. The item is on a fixed local drive. No part of the path is a link, a junction or a short name.
+- The item is inside the folder of the removed program. For `uninstall` with `/J` that is the install folder of the application, and only when the folder has strong trust as the folder of this application alone (a weak guess is not enough). For `junk remove --orphans` it is the orphan folder itself. A leftover outside that folder (for example in `%APPDATA%`) is not scheduled and is reported as `Failed`.
+- The folder of the program is below Program Files or Program Files (x86), and is not one of them. ProgramData, `%APPDATA%` and `%LOCALAPPDATA%` are not allowed: a user can write there and can replace a folder with a junction after the item was queued, and Windows would then delete the target of the junction at the restart. Only administrators can write below Program Files. It is not a drive root, a known folder of the user, or a system folder. The item is on a fixed local drive. No part of the path is a link, a junction or a short name.
 - The item holds at most 4096 files and folders.
+- The list of the restart stays small. When the new entries would take it above 262144 characters, the whole item is refused and nothing is queued.
+- No program is installed in the folder of the program now.
 
 Windows deletes only empty folders at the restart, and it runs the list in order. The tool queues every file first, then the folders from the deepest to the item. A link inside the item is queued as a link and its target is never read. If the list cannot be written part way, the entries that were added by this run are taken back and the item is `Failed`. An entry that is already in the list is not added a second time.
 
@@ -425,7 +429,15 @@ The result:
 - The exit code is 3010 when nothing failed and at least one item is scheduled. A failed item gives 2 or 3 as before. In JSON, `Scheduled` counts the items and `RestartRequired` is true. The text summary adds `N scheduled for restart` and a line that says that a restart is needed.
 - The tool never restarts the computer, and it does not ask for a restart.
 
-`junk pending` lists what waits for the restart: the path, the operation (`Delete` or `Rename`), and whether the path exists now. The list is the list of the computer, so it also holds the operations of other programs. In JSON it is `Operations` with `Count`. After the restart, the scheduled items are gone and the list is empty.
+`junk pending` lists what waits for the restart: the path, the operation (`Delete` or `Rename`), whether the path exists now, and whether BCU queued the delete (`QueuedByBcu`). The list is the list of the computer, so it also holds the operations of other programs. In JSON it is `Operations` with `Count`. After the restart, the scheduled items are gone. Windows removes the value when it is done.
+
+### Cancel the queued deletes
+`junk pending --remove <path>` removes the delete entries for the path and for everything below it. `junk pending --remove --all` removes the delete entries that BCU queued. BCU keeps the paths that it queued in `%ProgramData%\BCU-console\restart-queue.txt`, because the list of Windows does not say who wrote an entry. Both forms need administrator rights, and `--elevate` asks for them.
+
+- Only entries of the kind delete are removed. A rename and every entry of another program stay as they are, with their flags and empty texts. A last text without a partner is kept.
+- The value is read again before it is written. When another program changed it in between, the work starts again once. If it changes again, the command stops with exit code 13 (`UnexpectedError`) and changes nothing.
+- A path that matches no delete exits with 1168 (`NoMatch`). `--all` with nothing to remove exits with 0. The path must be a full path. It must not hold a quote or a wildcard, and it must not be a drive root. Without `--remove`, a path or `--all` is an error (exit code 87).
+- In JSON, `Removed` is the number of entries that were removed, and `Operations` lists them.
 
 ```
 BCU-console junk remove --orphans --level=Good --restart-delete --yes

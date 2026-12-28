@@ -57,8 +57,9 @@ namespace BCU_console
         public static string BuildCommandLine(IEnumerable<string> args) => string.Join(" ", args.Select(QuoteArgument));
 
         /// <summary>Starts the elevated copy and waits for it. Returns its exit code, or 1223 when the prompt was declined.</summary>
-        public static int Relaunch(string[] args)
+        public static int Relaunch(string[] args, out bool started)
         {
+            started = false;
             var file = Environment.ProcessPath;
             var arguments = ForElevatedCopy(args).ToList();
             // "dotnet BCU-console.dll": the copy needs the program as its first argument
@@ -75,7 +76,11 @@ namespace BCU_console
                     Verb = "runas"
                 });
                 if (process == null)
+                {
+                    Console.Error.WriteLine("Error: The elevated copy did not start. Nothing was changed.");
                     return ExitCodes.UnexpectedError;
+                }
+                started = true;
                 process.WaitForExit();
                 return process.ExitCode;
             }
@@ -83,6 +88,12 @@ namespace BCU_console
             {
                 Console.Error.WriteLine("Error: The administrator prompt was declined. Nothing was changed.");
                 return ExitCodes.Cancelled;
+            }
+            catch (Exception ex)
+            {
+                // Any other failure: the window of this process must show it and wait, because no copy shows it
+                Console.Error.WriteLine("Error: The elevated copy could not be started: " + ex.Message + " Nothing was changed.");
+                return ExitCodes.UnexpectedError;
             }
         }
     }

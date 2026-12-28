@@ -258,12 +258,18 @@ namespace BCU_console
 
         /// <summary>True when the file or folder exists now.</summary>
         public bool Exists { get; set; }
+
+        /// <summary>True for a delete that BCU queued. "junk pending --remove --all" cancels these.</summary>
+        public bool QueuedByBcu { get; set; }
     }
 
     /// <summary>Result of "junk pending".</summary>
     internal sealed class PendingEnvelope : Envelope
     {
         public int Count => Operations.Count;
+
+        /// <summary>For "junk pending --remove": the number of deletes that were taken out of the list. Zero for a listing.</summary>
+        public int Removed { get; set; }
         public List<PendingOperationReport> Operations { get; set; } = new();
     }
 
@@ -343,7 +349,7 @@ namespace BCU_console
             var scheduled = report.Scheduled > 0 ? $", {report.Scheduled} scheduled for restart" : string.Empty;
             yield return $"{report.Found} item(s): {report.Deleted} deleted, {report.WouldDelete} would be deleted, {report.Failed} failed, {report.Protected} protected, {report.Skipped} already removed, {report.Listed} listed{scheduled}.";
             if (report.Scheduled > 0)
-                yield return "Restart needed: Windows deletes the scheduled items at the next restart. Nothing was restarted.";
+                yield return "Restart needed: Windows deletes the scheduled items at the next restart, for good and by path (no Recycle Bin). A program that is installed again in the same folder before the restart is deleted too. To cancel run: BCU-console junk pending --remove --all. Nothing was restarted.";
             if (report.DryRun)
                 yield return "Dry run finished. No changes were made.";
             if (report.BackupDirectory != null)
