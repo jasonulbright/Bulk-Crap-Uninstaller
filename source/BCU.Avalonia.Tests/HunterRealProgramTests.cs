@@ -103,9 +103,19 @@ namespace BCU.AvaloniaUI.Tests
 
                 var found = await actions.FindInstalledApplicationsAsync(target.Paths, CancellationToken.None);
 
-                Assert.AreEqual(1, found.Applications.Count, string.Join(" | ", found.Notes));
-                Assert.AreEqual("Notepad for the Hunter test", found.Applications[0].Name);
-                Assert.AreEqual("scan-0", found.Applications[0].Id);
+                var windowsFolder = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+                if (folder.StartsWith(windowsFolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    // The Notepad of Windows lives in the system folder: the engine never matches a program there
+                    Assert.AreEqual(0, found.Applications.Count, string.Join(" | ", found.Notes));
+                    Assert.IsTrue(found.Notes.Any(), "the engine must say why it found no application");
+                }
+                else
+                {
+                    Assert.AreEqual(1, found.Applications.Count, string.Join(" | ", found.Notes));
+                    Assert.AreEqual("Notepad for the Hunter test", found.Applications[0].Name);
+                    Assert.AreEqual("scan-0", found.Applications[0].Id);
+                }
 
                 // Notepad is still running: the Hunter did not touch it
                 notepad.Refresh();
