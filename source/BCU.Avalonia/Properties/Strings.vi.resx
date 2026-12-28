@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Chưa kiểm tra lần dùng gần nhất của {0} ứng dụng: đã hết giới hạn thời gian</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Kéo tâm ngắm vào cửa sổ của một chương trình. Bạn cũng có thể thả lối tắt, tệp chương trình hoặc thư mục vào cửa sổ này.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Tâm ngắm. Nhấn nút chuột lên tâm ngắm, kéo vào cửa sổ của một chương trình rồi thả ra.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Kéo vào cửa sổ của một chương trình</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Chọn cửa sổ từ danh sách</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Gỡ cài đặt</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Chương trình dưới tâm ngắm: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Đang tìm {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Đã chọn trong danh sách: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Không có ứng dụng đã cài đặt nào khớp với {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Đã tìm thấy: {0}. Một bộ lọc của danh sách đang ẩn ứng dụng. Hãy đổi bộ lọc để xem.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Được bảo vệ: {0}. Chương trình không gỡ ứng dụng được bảo vệ.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Đây là cửa sổ của Bulk Crap Uninstaller. Hãy trỏ vào cửa sổ của chương trình khác.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Đây là một phần của Windows, ví dụ màn hình nền, thanh tác vụ hoặc trình quản lý tệp. Đây không phải ứng dụng mà bạn có thể gỡ cài đặt.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Không có cửa sổ ở vị trí này. Hãy thả tâm ngắm trên cửa sổ của một chương trình.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter không đọc được tệp chương trình của {0}. Lý do: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter không kiểm tra được cửa sổ: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter không có tệp chương trình hoặc thư mục để tìm.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Lối tắt {0} không có đích.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter không đọc được lối tắt {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Việc tìm kiếm mất quá nhiều thời gian. Đã dừng lại.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Chọn cửa sổ</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Chọn cửa sổ của chương trình. Hunter tìm ứng dụng đã cài đặt mà cửa sổ thuộc về và chọn ứng dụng đó trong danh sách. Không có gì bị gỡ cài đặt.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Chọn cửa sổ</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Kết quả của Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Mở hoặc đóng cửa sổ Hunter</value>
+  </data>
 </root>

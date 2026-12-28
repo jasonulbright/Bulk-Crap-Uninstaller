@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Die letzte Verwendung wurde für {0} Anwendungen nicht geprüft: Zeitlimit erreicht</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Ziehen Sie das Fadenkreuz auf ein Programmfenster. Sie können auch eine Verknüpfung, eine Programmdatei oder einen Ordner auf dieses Fenster ziehen.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Fadenkreuz. Drücken Sie die Maustaste darauf, ziehen Sie es auf ein Programmfenster und lassen Sie es los.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Auf ein Programmfenster ziehen</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Fenster aus einer Liste wählen</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Deinstallieren</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Programm unter dem Fadenkreuz: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Suche nach {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>In der Liste ausgewählt: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Keine installierte Anwendung passt zu {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Gefunden: {0}. Ein Filter der Liste blendet die Anwendung aus. Ändern Sie die Filter, um sie zu sehen.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Geschützt: {0}. Das Programm entfernt keine geschützte Anwendung.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Dies ist ein Fenster von Bulk Crap Uninstaller. Zeigen Sie auf das Fenster eines anderen Programms.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Dies ist ein Teil von Windows, zum Beispiel der Desktop, die Taskleiste oder der Datei-Explorer. Es ist keine Anwendung, die Sie deinstallieren können.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>An dieser Stelle ist kein Fenster. Lassen Sie das Fadenkreuz über einem Programmfenster los.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter kann die Programmdatei von {0} nicht lesen. Grund: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter konnte das Fenster nicht prüfen: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter hat keine Programmdatei und keinen Ordner zum Suchen.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Die Verknüpfung {0} hat kein Ziel.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter konnte die Verknüpfung {0} nicht lesen: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Die Suche hat zu lange gedauert. Sie wurde beendet.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Fenster wählen</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Wählen Sie das Fenster des Programms. Hunter sucht die installierte Anwendung, zu der das Fenster gehört, und wählt sie in der Liste aus. Es wird nichts deinstalliert.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Fenster auswählen</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Ergebnis von Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Das Hunter-Fenster öffnen oder schließen</value>
+  </data>
 </root>

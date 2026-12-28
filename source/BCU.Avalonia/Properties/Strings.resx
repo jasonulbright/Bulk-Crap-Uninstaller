@@ -2205,4 +2205,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Last use not checked for {0} applications: time limit reached</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Drag the crosshair onto a program window. You can also drop a shortcut, a program file or a folder on this window.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Crosshair. Press the mouse button on it, drag it onto a program window and release it.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Drag onto a program window</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Pick a window from a list</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Program under the crosshair: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Looking for {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Selected in the list: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>No installed application matches {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Found: {0}. A filter of the list hides it. Change the filters to see it.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Protected: {0}. The program does not remove a protected application.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>This is a window of Bulk Crap Uninstaller. Point at a window of another program.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>This is a part of Windows, such as the desktop, the task bar or the file manager. It is not an application that you can uninstall.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>No window is at this place. Release the crosshair over a program window.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter cannot read the program file of {0}. Reason: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter could not check the window: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter has no program file or folder to look for.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>The shortcut {0} has no target.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter could not read the shortcut {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>The search took too long. It was stopped.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Pick a window</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Select the window of the program. Hunter looks for the installed application that the window belongs to and selects it in the list. Nothing is uninstalled.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Select the window</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Hunter result</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Open or close the Hunter window</value>
+  </data>
 </root>

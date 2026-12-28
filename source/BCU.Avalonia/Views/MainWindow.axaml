@@ -158,6 +158,8 @@
                     <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
+                    <MenuItem Name="HunterMenuItem" Header="{x:Static p:Strings.Command_Hunter}" Command="{Binding ToggleHunterCommand}"
+                              ToolTip.Tip="{x:Static p:Strings.Command_HunterTooltip}" />
                     <Separator />
                     <MenuItem Name="StartupManagerMenuItem" Header="{x:Static p:Strings.Command_StartupManager}" Command="{Binding OpenStartupManagerCommand}" />
                     <Separator />
@@ -538,6 +540,8 @@
                         <MenuItem Header="{x:Static p:Strings.Command_FindByWindow}" Command="{Binding FindByWindowCommand}" />
                         <MenuItem Header="{x:Static p:Strings.Command_FindByFolder}" Command="{Binding FindByFolderCommand}" />
                         <MenuItem Header="{x:Static p:Strings.Command_FindByFile}" Command="{Binding FindByFileCommand}" />
+                        <MenuItem Name="ViewHunterMenuItem" Header="{x:Static p:Strings.Command_Hunter}" Command="{Binding ToggleHunterCommand}"
+                                  ToolTip.Tip="{x:Static p:Strings.Command_HunterTooltip}" />
                         <Separator />
                         <MenuItem Name="ViewStartupManagerMenuItem" Header="{x:Static p:Strings.Command_StartupManager}" Command="{Binding OpenStartupManagerCommand}" />
                         <Separator />

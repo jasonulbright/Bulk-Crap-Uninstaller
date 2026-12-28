@@ -1,0 +1,65 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:p="using:BCU.AvaloniaUI.Properties"
+        xmlns:vm="using:BCU.AvaloniaUI.ViewModels"
+        mc:Ignorable="d"
+        d:DesignWidth="380" d:DesignHeight="260"
+        x:Class="BCU.AvaloniaUI.Views.HunterWindow"
+        x:DataType="vm:HunterViewModel"
+        Title="{x:Static p:Strings.Hunter_Title}"
+        Width="{DynamicResource HunterWidth}"
+        SizeToContent="Height"
+        CanResize="False"
+        Topmost="True"
+        Icon="avares://BCU.Avalonia/Assets/logo.ico"
+        WindowStartupLocation="Manual"
+        DragDrop.AllowDrop="True">
+
+  <!--
+    The Hunter: a small window that stays on top. The user presses the crosshair and drags it onto a program window,
+    or drops a shortcut, a program file or a folder on the window. The keyboard way is the button that lists the open
+    windows. The look of each part comes from the styles of the application (Themes/Fluent2 and AppStyles.axaml).
+  -->
+  <Border Name="HunterSurface" Classes="hunterSurface">
+    <StackPanel Margin="{DynamicResource PadLG}" Spacing="{DynamicResource SpaceMD}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceLG}">
+        <Border Name="Crosshair" Classes="crosshair"
+                ToolTip.Tip="{x:Static p:Strings.Hunter_CrosshairTooltip}"
+                AutomationProperties.Name="{x:Static p:Strings.Hunter_Crosshair}">
+          <Path Classes="crosshairMark" AutomationProperties.AccessibilityView="Raw" />
+        </Border>
+        <TextBlock Grid.Column="1" Name="HintText" Text="{x:Static p:Strings.Hunter_Hint}" TextWrapping="Wrap"
+                   VerticalAlignment="Center" />
+      </Grid>
+
+      <TextBlock Name="HoverText" Classes="caption secondary" Text="{Binding HoverText}" TextWrapping="Wrap"
+                 IsVisible="{Binding HasHover}" />
+
+      <!-- The result. An icon and the text give the kind of the message, so the color is never the only sign. -->
+      <Border Name="HunterStatus" Classes="infoBar" IsVisible="{Binding HasStatus}"
+              Classes.success="{Binding IsSuccess}" Classes.caution="{Binding IsCaution}" Classes.critical="{Binding IsCritical}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceMD}" Margin="{DynamicResource PadVerticalSM}">
+          <Panel VerticalAlignment="Top">
+            <TextBlock Classes="icon attention" Text="&#xE946;" IsVisible="{Binding IsInfo}" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Classes="icon success" Text="&#xE73E;" IsVisible="{Binding IsSuccess}" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Classes="icon caution" Text="&#xE7BA;" IsVisible="{Binding IsCaution}" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Classes="icon critical" Text="&#xE783;" IsVisible="{Binding IsCritical}" AutomationProperties.AccessibilityView="Raw" />
+          </Panel>
+          <TextBlock Grid.Column="1" Name="StatusText" Text="{Binding StatusText}" TextWrapping="Wrap"
+                     AutomationProperties.Name="{Binding StatusText}"
+                     AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+      </Border>
+
+      <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                 ItemSpacing="{DynamicResource SpaceSM}" LineSpacing="{DynamicResource SpaceSM}">
+        <Button Name="PickButton" Command="{Binding PickFromListCommand}"
+                Content="{x:Static p:Strings.Hunter_PickFromList}" />
+        <Button Name="UninstallButton" Classes="accent" Command="{Binding UninstallCommand}"
+                Content="{x:Static p:Strings.Hunter_Uninstall}" />
+      </WrapPanel>
+    </StackPanel>
+  </Border>
+</Window>

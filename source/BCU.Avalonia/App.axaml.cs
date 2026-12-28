@@ -68,6 +68,8 @@ namespace BCU.AvaloniaUI
 
                 var filePicker = new WindowFilePicker();
                 var viewModel = new MainWindowViewModel(source, uninstallService, settings, tools, actions, windowPicker, listFilters, filePicker, startupSystem);
+                // The Hunter reads the window under the crosshair with the calls of Windows, also with the built-in data
+                viewModel.ConfigureHunter(new SystemHunterNative());
                 var window = new MainWindow { DataContext = viewModel };
                 filePicker.Owner = window;
                 if (Program.UseDemoData)

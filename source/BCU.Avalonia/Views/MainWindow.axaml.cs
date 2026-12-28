@@ -632,6 +632,7 @@ namespace BCU.AvaloniaUI.Views
                 _viewModel.PickScriptFile = null;
                 _viewModel.PickFolders = null;
                 _viewModel.PickProgramFile = null;
+                DetachHunter(_viewModel);
             }
             _viewModel = viewModel;
             if (_viewModel != null)
@@ -648,6 +649,7 @@ namespace BCU.AvaloniaUI.Views
                 _viewModel.PickScriptFile = PickScriptFileAsync;
                 _viewModel.PickFolders = PickFoldersAsync;
                 _viewModel.PickProgramFile = PickProgramFileAsync;
+                AttachHunter(_viewModel);
             }
 
             ApplyColumnRules();
@@ -779,6 +781,7 @@ namespace BCU.AvaloniaUI.Views
             else if (e.PropertyName is nameof(MainWindowViewModel.ColumnStates) or nameof(MainWindowViewModel.ShowCheckBoxes)) ApplyColumnRules();
             else if (e.PropertyName == nameof(MainWindowViewModel.ActiveDialog)) OnActiveDialogChanged();
             else if (e.PropertyName == nameof(MainWindowViewModel.IsLoading)) OnLoadingChanged();
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsHunterOpen)) OnHunterOpenChanged();
         }
 
         private bool _listHadFocusBeforeLoad;

@@ -165,6 +165,16 @@ namespace BCU.AvaloniaUI.Models
         [JsonConverter(typeof(LenientNumberConverter))]
         public double? WindowTop { get; init; }
 
+        /// <summary>
+        ///     The place of the Hunter window, in device pixels of the virtual screen (the left and the top edge). Null
+        ///     when none is saved. The window checks it against the screens before it uses it (see WindowPlacement).
+        /// </summary>
+        [JsonConverter(typeof(LenientNumberConverter))]
+        public double? HunterLeft { get; init; }
+
+        [JsonConverter(typeof(LenientNumberConverter))]
+        public double? HunterTop { get; init; }
+
         /// <summary>The condition that the active quick filter adds to the switches, for example only web browsers.</summary>
         public ListCondition Only { get; init; }
 
@@ -195,6 +205,7 @@ namespace BCU.AvaloniaUI.Models
             var defaults = new AppSettings();
             var sizeIsValid = IsValidSize(WindowWidth) && IsValidSize(WindowHeight);
             var placeIsValid = IsValidCoordinate(WindowLeft) && IsValidCoordinate(WindowTop);
+            var hunterPlaceIsValid = IsValidCoordinate(HunterLeft) && IsValidCoordinate(HunterTop);
             return this with
             {
                 Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme,
@@ -212,7 +223,10 @@ namespace BCU.AvaloniaUI.Models
                 WindowHeight = sizeIsValid ? WindowHeight : null,
                 // One value alone gives no place
                 WindowLeft = placeIsValid ? WindowLeft : null,
-                WindowTop = placeIsValid ? WindowTop : null
+                WindowTop = placeIsValid ? WindowTop : null,
+                // One value alone gives no place
+                HunterLeft = hunterPlaceIsValid ? HunterLeft : null,
+                HunterTop = hunterPlaceIsValid ? HunterTop : null
             };
         }
 

@@ -99,7 +99,7 @@ namespace BCU.AvaloniaUI.Tests
                     new object[]
                     {
                         Strings.Command_Properties, Strings.Command_Modify, Strings.Command_Msi, Strings.Command_ManualUninstall,
-                        Strings.Command_FindByWindow, Strings.Command_FindByFolder, Strings.Command_FindByFile,
+                        Strings.Command_FindByWindow, Strings.Command_FindByFolder, Strings.Command_FindByFile, Strings.Command_Hunter,
                         Strings.Command_StartupManager, Strings.Command_ExportBatchScript, Strings.Command_ExportStoreScript,
                         Strings.Command_Help, Strings.Command_About
                     },
@@ -117,8 +117,8 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.IsFalse(items[2].IsEffectivelyEnabled, "no application is selected");
                 Assert.IsTrue(items[4].IsEffectivelyEnabled);
                 // The startup manager is on only in a window that has a startup system
-                Assert.IsFalse(items[7].IsEffectivelyEnabled);
-                Assert.IsTrue(items[10].IsEffectivelyEnabled);
+                Assert.IsFalse(items[8].IsEffectivelyEnabled);
+                Assert.IsTrue(items[11].IsEffectivelyEnabled);
                 flyout.Hide();
 
                 viewModel.SelectedEntry = MsiRow(viewModel);

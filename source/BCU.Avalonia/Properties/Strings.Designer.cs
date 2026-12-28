@@ -6322,5 +6322,248 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Status_LastUseTimeLimit", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hunter.
+        /// </summary>
+        public static string Hunter_Title {
+            get {
+                return ResourceManager.GetString("Hunter_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Drag the crosshair onto a program window. You can also drop a shortcut, a program file or a folder on this window..
+        /// </summary>
+        public static string Hunter_Hint {
+            get {
+                return ResourceManager.GetString("Hunter_Hint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crosshair. Press the mouse button on it, drag it onto a program window and release it..
+        /// </summary>
+        public static string Hunter_Crosshair {
+            get {
+                return ResourceManager.GetString("Hunter_Crosshair", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Drag onto a program window.
+        /// </summary>
+        public static string Hunter_CrosshairTooltip {
+            get {
+                return ResourceManager.GetString("Hunter_CrosshairTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a window from a list.
+        /// </summary>
+        public static string Hunter_PickFromList {
+            get {
+                return ResourceManager.GetString("Hunter_PickFromList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall.
+        /// </summary>
+        public static string Hunter_Uninstall {
+            get {
+                return ResourceManager.GetString("Hunter_Uninstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Program under the crosshair: {0}.
+        /// </summary>
+        public static string Hunter_Over {
+            get {
+                return ResourceManager.GetString("Hunter_Over", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for {0}.
+        /// </summary>
+        public static string Hunter_Checking {
+            get {
+                return ResourceManager.GetString("Hunter_Checking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Selected in the list: {0}..
+        /// </summary>
+        public static string Hunter_Found {
+            get {
+                return ResourceManager.GetString("Hunter_Found", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No installed application matches {0}..
+        /// </summary>
+        public static string Hunter_NoMatch {
+            get {
+                return ResourceManager.GetString("Hunter_NoMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Found: {0}. A filter of the list hides it. Change the filters to see it..
+        /// </summary>
+        public static string Hunter_Hidden {
+            get {
+                return ResourceManager.GetString("Hunter_Hidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protected: {0}. The program does not remove a protected application..
+        /// </summary>
+        public static string Hunter_Protected {
+            get {
+                return ResourceManager.GetString("Hunter_Protected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is a window of Bulk Crap Uninstaller. Point at a window of another program..
+        /// </summary>
+        public static string Hunter_OwnWindow {
+            get {
+                return ResourceManager.GetString("Hunter_OwnWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is a part of Windows, such as the desktop, the task bar or the file manager. It is not an application that you can uninstall..
+        /// </summary>
+        public static string Hunter_ShellWindow {
+            get {
+                return ResourceManager.GetString("Hunter_ShellWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No window is at this place. Release the crosshair over a program window..
+        /// </summary>
+        public static string Hunter_NoWindow {
+            get {
+                return ResourceManager.GetString("Hunter_NoWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hunter cannot read the program file of {0}. Reason: {1}.
+        /// </summary>
+        public static string Hunter_Unreadable {
+            get {
+                return ResourceManager.GetString("Hunter_Unreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hunter could not check the window: {0}.
+        /// </summary>
+        public static string Hunter_Failed {
+            get {
+                return ResourceManager.GetString("Hunter_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hunter has no program file or folder to look for..
+        /// </summary>
+        public static string Hunter_NoTarget {
+            get {
+                return ResourceManager.GetString("Hunter_NoTarget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The shortcut {0} has no target..
+        /// </summary>
+        public static string Hunter_ShortcutNoTarget {
+            get {
+                return ResourceManager.GetString("Hunter_ShortcutNoTarget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hunter could not read the shortcut {0}: {1}.
+        /// </summary>
+        public static string Hunter_ShortcutFailed {
+            get {
+                return ResourceManager.GetString("Hunter_ShortcutFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search took too long. It was stopped..
+        /// </summary>
+        public static string Hunter_Timeout {
+            get {
+                return ResourceManager.GetString("Hunter_Timeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a window.
+        /// </summary>
+        public static string Hunter_ListTitle {
+            get {
+                return ResourceManager.GetString("Hunter_ListTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the window of the program. Hunter looks for the installed application that the window belongs to and selects it in the list. Nothing is uninstalled..
+        /// </summary>
+        public static string Hunter_ListIntro {
+            get {
+                return ResourceManager.GetString("Hunter_ListIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the window.
+        /// </summary>
+        public static string Hunter_ListSelect {
+            get {
+                return ResourceManager.GetString("Hunter_ListSelect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hunter result.
+        /// </summary>
+        public static string Hunter_StatusName {
+            get {
+                return ResourceManager.GetString("Hunter_StatusName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hunter.
+        /// </summary>
+        public static string Command_Hunter {
+            get {
+                return ResourceManager.GetString("Command_Hunter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open or close the Hunter window.
+        /// </summary>
+        public static string Command_HunterTooltip {
+            get {
+                return ResourceManager.GetString("Command_HunterTooltip", resourceCulture);
+            }
+        }
     }
 }

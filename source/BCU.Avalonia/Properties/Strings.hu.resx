@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Az utolsó használatot {0} alkalmazásnál nem ellenőrizte: az időkorlát elérve</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Húzza a célkeresztet egy program ablakára. Egy parancsikont, egy programfájlt vagy egy mappát is ráejthet erre az ablakra.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Célkereszt. Nyomja le rajta az egérgombot, húzza egy program ablakára, és engedje el.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Húzás egy program ablakára</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Ablak kiválasztása listából</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Program a célkereszt alatt: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Keresés: {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Kiválasztva a listában: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Egyetlen telepített alkalmazás sem felel meg ennek: {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Megtalálva: {0}. A lista egyik szűrője elrejti. Módosítsa a szűrőket, hogy lássa.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Védett: {0}. A program nem távolít el védett alkalmazást.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Ez a Bulk Crap Uninstaller ablaka. Egy másik program ablakára mutasson.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Ez a Windows egy része, például az asztal, a tálca vagy a fájlkezelő. Nem alkalmazás, amelyet eltávolíthatna.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Ezen a helyen nincs ablak. Engedje el a célkeresztet egy program ablaka fölött.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>A Hunter nem tudja beolvasni a programfájlt ehhez: {0}. Ok: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>A Hunter nem tudta ellenőrizni az ablakot: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>A Hunternek nincs programfájlja vagy mappája a kereséshez.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>A(z) {0} parancsikonnak nincs célja.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>A Hunter nem tudta beolvasni a(z) {0} parancsikont: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>A keresés túl sokáig tartott. Leállították.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Ablak kiválasztása</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Válassza ki a program ablakát. A Hunter megkeresi azt a telepített alkalmazást, amelyhez az ablak tartozik, és kiválasztja a listában. Semmi sem lesz eltávolítva.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Ablak kiválasztása</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>A Hunter eredménye</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>A Hunter ablak megnyitása vagy bezárása</value>
+  </data>
 </root>

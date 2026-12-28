@@ -529,6 +529,7 @@ Avalonia suite (`dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj
 | With the icon size setting and the link columns (section 12), 2026-12-27 | 1028 | 11 | 0 | not run |
 | Run of the workflow `avalonia.yml` on 2026-12-27 (x64 job `build-and-test` and ARM64 job `test-arm64`, the same count in both) | 1033 | 11 | 0 | not run |
 | With the text size setting and the last used column (section 13), local run on 2026-12-27 | 1066 | 11 | 0 | the text size matrix (1080 windows, five languages) passed with the real font; `Display_scale_matrix_light` has one known failure (section 13) |
+| With the Hunter (section 14), local run on 2026-12-28 | 1101 | 11 | 0 | the display scale matrices (light, dark, Aquatic, Desert) and the text size matrix passed with the real font, with the five Hunter screens in each |
 
 ## 12. Icon size and link columns (requests 685 and 323, built 2026-12-27)
 
@@ -605,3 +606,50 @@ No new deviation. The default of the first is the stock Fluent 2 type ramp (Stan
 Focus ring of the search box of the startup manager (found 2026-12-27, closed): the pixel check of the focus ring (`StartupSearchBox`) measured a ratio of 1 at 1040 x 560 at the density Comfortable, at the display scales 100% and 200%, at every text size and in every language, and never at 1440 x 900. Cause: a defect of the check, not of the application. `MeasureFocusOutline` leaves out the sample points that lie under an overlay scroll bar. It took every scroll bar of the window, including the bars of the main window (filter pane, list, details pane) that are behind the open dialog and are not drawn over it. At Comfortable and 1040 x 560 the bar of the filter pane (x 247 to 259) lay on the sample column of the search box, so its top and bottom sides were dropped, the only sides left were the left and right sides (no ring there on a text box, ratio 1), and the best side was 1. The pixels of the ring were right: with the bar rule fixed the bottom edge measures 7.27:1 in that case, the same as in every other case. The ring is not clipped and is not the colour of the dialog. Fix: the check counts only a scroll bar whose scroll viewer holds the control that is measured. The exclusion in `No_text_is_cut_and_no_target_is_under_24_at_each_text_size_scale_density_and_language` (`IsKnownStartupFocusFailure`) is removed, so both matrices cover this ring again.
 
 Not verified: the date of a real application on a real machine (no test reads the registry or the disk of a user), and the Prefetch source on a machine with administrator rights.
+
+## 14. Hunter (request 514, built 2026-12-28)
+
+No deviation from the stock Fluent 2 baseline (D-31). The window uses the stock controls and the existing styles only. New tokens: `HunterWidth` 380, `HunterListWidth` 560, `HunterListHeight` 480, `CrosshairSize` 64, `StrokeCrosshair` 2 and the geometry `CrosshairGeometry` (a ring with four ticks). The sizes are multiples of 4.
+
+### What it is
+
+A small window that stays on top of all other windows (`Topmost`). It has no owner, so it stays visible when the main window is minimized, and it closes when the main window closes. The user opens and closes it with "Hunter" in the "More" menu of the command bar and in the "More commands" menu of the view bar. It has these parts, from the top:
+
+1. The crosshair (a border of 64 x 64, radius 4, outline `ControlStrongStrokeColorDefault`, accent outline while it is dragged) and one line of help text.
+2. The program under the crosshair while the user drags it (caption text).
+3. The result (an info bar with an icon, a text and a live region): success (the application is selected in the list), caution (no installed application matches, a filter hides it, or the window is ignored), critical (a call of Windows failed). Each kind has its own icon, so the color is never the only sign.
+4. Two buttons: "Choose a window from a list" (the way with the keyboard) and "Uninstall" (accent, off until an application is found).
+
+### How it finds the application
+
+- Window: `WindowFromPoint`, then the top level window (`GetAncestor`), `GetWindowThreadProcessId`, `OpenProcess` with the right to query only, `QueryFullProcessImageName`. A window of a Store application is found through the child windows of its `ApplicationFrameWindow` (at most 512 are looked at). The title is read with `GetWindowText`, which sends no message to the program. Code: `Services/HunterNative.cs`. Each call has a fixed buffer and no wait.
+- Dropped files: a shortcut stands for its target, a program file and a folder are used as they are.
+- Match: the program file goes to `ApplicationLookup.FindEntriesForDirectory` of the engine through `IApplicationActions.FindInstalledApplicationsAsync`. It uses the applications of the scan only: no folder is scanned, so it is fast, and the install location trust rules of the engine apply (a system folder or a folder that holds several applications matches nothing). The wait is limited to 20 seconds, and Esc ends it.
+- Ignored with a message: a window of BCU (its process or its folder), the desktop, the task bar, the file manager and the other programs of the Windows shell, a window whose program file Windows does not give (a program with higher rights: the message names the reason).
+- The program of the target is never stopped, never changed and never sent a message.
+- A protected application is selected and named as protected. The Uninstall button opens the normal flow, which lists it as skipped.
+
+### Keyboard and accessibility
+
+- The first focus is the button "Choose a window from a list". It opens a dialog with the open windows (the list of "Uninstall by window"). Enter selects, Esc cancels. The window picked is handled as if the crosshair were released on it.
+- Esc ends a drag, then ends a running lookup, then closes the window.
+- UI Automation names: the crosshair, both buttons, the result (a live region, polite) and the list of windows (the name of a row has the title and the file).
+- Right to left: the window mirrors in the languages that need it.
+- Text size and density follow the settings of the main window. The window grows in height with its text; its width is the token.
+
+### Place
+
+The window saves the place of its top left corner (`AppSettings.HunterLeft`, `HunterTop`, device pixels) when it closes. At the next open `WindowPlacement.ResolvePosition` uses it only when a screen shows the title bar. Otherwise the window opens at the top right of the screen of the main window.
+
+### Texts
+
+27 keys in `Strings.resx` (`Hunter_*` and `Command_Hunter*`) and the 23 satellite files (machine translation, D-29).
+
+### Checks
+
+- `HunterTests.cs` (fakes for the Windows calls): the program file of a window leads to the application that owns its folder; no match gives the plain message; a filter that hides the application is named; own windows, shell windows and windows with no readable program file are ignored with their messages; a dropped shortcut, file and folder; a protected application; the Uninstall button opens the confirmation and removes nothing; the time limit; the list of windows as the keyboard way; the saved place and the check against the screens; the settings file.
+- `HunterRealProgramTests.cs` (real Windows calls and a real program): starts Notepad, reads its window by handle and by a point, resolves it with the code of the program, matches a listed application to its program file with the matching code of the engine, checks that Notepad is still running, and closes it by its process number. The test ends as inconclusive when the session has no desktop or Notepad shows no window.
+- `HunterHeadlessTests.cs` (open window): the names, Topmost, the live result with its icon, the Uninstall button, Esc, the dialog of windows, the menu of the main window. The Hunter and its list of windows are five screens of the display scale matrix (section 9) and of the text size matrix (section 13): the targets, the clipped content, the cut text, the contrast of the text and of the controls, and the focus ring.
+- `DesignTokenTests.cs`: the two views have no fixed spacing, size, radius, font size or color.
+
+Not verified: a drag with a real pointer onto a window of another program on a real display (the Windows calls are tested with Notepad and with fakes, the drag of the crosshair is not), the drop of a file from the Explorer, and the behavior with a program of higher rights.

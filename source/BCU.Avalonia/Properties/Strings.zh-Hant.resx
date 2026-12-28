@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>未檢查 {0} 個應用程式的上次使用時間：已達到時間限制</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>將準星拖曳到某個程式的視窗上。也可以將捷徑、程式檔案或資料夾放到此視窗上。</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>準星。在其上按住滑鼠按鈕，拖曳到某個程式的視窗上，然後放開。</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>拖曳到程式的視窗上</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>從清單中選擇視窗</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>解除安裝</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>準星下的程式：{0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>正在尋找 {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>已在清單中選取：{0}。</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>沒有與 {0} 相符的已安裝應用程式。</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>已找到：{0}。清單的篩選器隱藏了該應用程式。請變更篩選器以檢視它。</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>受保護：{0}。程式不會移除受保護的應用程式。</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>這是 Bulk Crap Uninstaller 的視窗。請指向其他程式的視窗。</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>這是 Windows 的一部分，例如桌面、工作列或檔案總管。它不是可以解除安裝的應用程式。</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>此處沒有視窗。請在程式的視窗上放開準星。</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter 無法讀取 {0} 的程式檔案。原因：{1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter 無法檢查該視窗：{0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter 沒有可尋找的程式檔案或資料夾。</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>捷徑 {0} 沒有目標。</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter 無法讀取捷徑 {0}：{1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>尋找耗時過長，已停止。</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>選擇視窗</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>選擇程式的視窗。Hunter 會尋找該視窗所屬的已安裝應用程式，並在清單中選取它。不會解除安裝任何內容。</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>選擇視窗</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Hunter 的結果</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>開啟或關閉 Hunter 視窗</value>
+  </data>
 </root>

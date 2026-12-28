@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>O último uso não foi verificado para {0} aplicativos: limite de tempo atingido</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Arraste a mira para a janela de um programa. Você também pode soltar um atalho, um arquivo de programa ou uma pasta nesta janela.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Mira. Pressione o botão do mouse sobre ela, arraste-a para a janela de um programa e solte-a.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Arraste para a janela de um programa</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Escolher uma janela de uma lista</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Desinstalar</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Programa sob a mira: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Procurando {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Selecionado na lista: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Nenhum aplicativo instalado corresponde a {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Encontrado: {0}. Um filtro da lista o oculta. Altere os filtros para vê-lo.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Protegido: {0}. O programa não remove um aplicativo protegido.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Esta é uma janela do Bulk Crap Uninstaller. Aponte para a janela de outro programa.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Isto é uma parte do Windows, por exemplo a área de trabalho, a barra de tarefas ou o explorador de arquivos. Não é um aplicativo que você pode desinstalar.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Não há nenhuma janela neste lugar. Solte a mira sobre a janela de um programa.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>O Hunter não consegue ler o arquivo de programa de {0}. Motivo: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>O Hunter não conseguiu verificar a janela: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>O Hunter não tem nenhum arquivo de programa nem pasta para procurar.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>O atalho {0} não tem destino.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>O Hunter não conseguiu ler o atalho {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>A pesquisa demorou demais. Ela foi interrompida.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Escolher uma janela</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Selecione a janela do programa. O Hunter procura o aplicativo instalado ao qual a janela pertence e o seleciona na lista. Nada é desinstalado.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Selecionar a janela</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Resultado do Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Abrir ou fechar a janela do Hunter</value>
+  </data>
 </root>

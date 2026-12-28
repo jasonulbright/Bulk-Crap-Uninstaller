@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Ultimo utilizzo non verificato per {0} applicazioni: limite di tempo raggiunto</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Trascina il mirino sulla finestra di un programma. Puoi anche rilasciare un collegamento, un file di programma o una cartella su questa finestra.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Mirino. Premi il pulsante del mouse su di esso, trascinalo sulla finestra di un programma e rilascialo.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Trascina sulla finestra di un programma</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Scegli una finestra da un elenco</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Disinstalla</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Programma sotto il mirino: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Ricerca di {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Selezionata nell'elenco: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Nessuna applicazione installata corrisponde a {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Trovata: {0}. Un filtro dell'elenco la nasconde. Cambia i filtri per vederla.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Protetta: {0}. Il programma non rimuove un'applicazione protetta.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Questa è una finestra di Bulk Crap Uninstaller. Punta alla finestra di un altro programma.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Questa è una parte di Windows, ad esempio il desktop, la barra delle applicazioni o Esplora file. Non è un'applicazione che puoi disinstallare.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>In questo punto non c'è nessuna finestra. Rilascia il mirino sulla finestra di un programma.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter non può leggere il file di programma di {0}. Motivo: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter non ha potuto controllare la finestra: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter non ha nessun file di programma né cartella da cercare.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Il collegamento {0} non ha una destinazione.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter non ha potuto leggere il collegamento {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>La ricerca ha richiesto troppo tempo. È stata interrotta.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Scegli una finestra</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Seleziona la finestra del programma. Hunter cerca l'applicazione installata a cui appartiene la finestra e la seleziona nell'elenco. Non viene disinstallato nulla.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Seleziona la finestra</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Risultato di Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Apri o chiudi la finestra di Hunter</value>
+  </data>
 </root>

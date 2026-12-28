@@ -354,7 +354,17 @@ namespace BCU.AvaloniaUI.Services
             return scan.WaitAsync(cancellationToken);
         }
 
-        private LookupResult FindApplications(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+        public Task<LookupResult> FindInstalledApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+        {
+            if (paths == null) throw new ArgumentNullException(nameof(paths));
+
+            // Only the listed applications are matched, so the work is the comparison of paths and not a scan of a folder
+            var work = Task.Run(() => FindApplications(paths, cancellationToken, false), cancellationToken);
+            _ = work.ContinueWith(x => x.Exception, TaskScheduler.Default);
+            return work.WaitAsync(cancellationToken);
+        }
+
+        private LookupResult FindApplications(IReadOnlyList<string> paths, CancellationToken cancellationToken, bool scanUnlisted = true)
         {
             var culture = CultureInfo.CurrentCulture;
             var notes = new List<string>();
@@ -379,8 +389,10 @@ namespace BCU.AvaloniaUI.Services
             cancellationToken.ThrowIfCancellationRequested();
             if (directories.Count == 0) return new LookupResult(Array.Empty<ApplicationInfo>(), notes);
 
-            var found = _seams.FindInDirectories(_session.Installed, directories,
-                directory => notes.Add(string.Format(culture, Strings.Lookup_NothingIn, directory.FullName)), cancellationToken);
+            var found = scanUnlisted
+                ? _seams.FindInDirectories(_session.Installed, directories,
+                    directory => notes.Add(string.Format(culture, Strings.Lookup_NothingIn, directory.FullName)), cancellationToken)
+                : FindListed(directories, notes, culture);
             cancellationToken.ThrowIfCancellationRequested();
 
             var applications = new List<ApplicationInfo>(found.Count);
@@ -393,6 +405,20 @@ namespace BCU.AvaloniaUI.Services
                 applications.Add(EngineApplicationSource.Convert(entry, null, false) with { Id = id });
             }
             return new LookupResult(applications, notes);
+        }
+
+        /// <summary>The listed applications of each folder, with the matching of the engine. A folder with none gets a note.</summary>
+        private ICollection<ApplicationUninstallerEntry> FindListed(IEnumerable<DirectoryInfo> directories, List<string> notes, CultureInfo culture)
+        {
+            var result = new List<ApplicationUninstallerEntry>();
+            foreach (var directory in directories)
+            {
+                var entries = ApplicationLookup.FindEntriesForDirectory(_session.Installed, directory.FullName);
+                if (entries.Count == 0) notes.Add(string.Format(culture, Strings.Lookup_NothingIn, directory.FullName));
+                else result.AddRange(entries);
+            }
+
+            return result;
         }
 
         // ---- Manual ----

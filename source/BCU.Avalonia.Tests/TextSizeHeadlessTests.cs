@@ -34,7 +34,7 @@ namespace BCU.AvaloniaUI.Tests
 
         private static readonly string[] TextCultures = { "en", "de", "ar", "ja", "ru" };
 
-        private static readonly string[] TextScreens = { "main", "settings", "confirm", "results", "leftovers", "startup" };
+        private static readonly string[] TextScreens = { "main", "settings", "confirm", "results", "leftovers", "startup", "hunter", "hunter-found", "hunter-nomatch", "hunter-failed", "hunter-list" };
 
         private static readonly (double Width, double Height)[] TextWindowSizes = { (1040, 560), (1440, 900) };
 
@@ -284,6 +284,7 @@ namespace BCU.AvaloniaUI.Tests
                                 foreach (var size in TextWindowSizes)
                                     foreach (var screen in TextScreens)
                                     {
+                                        if (SkipHunterRepeat(screen, size, TextWindowSizes)) continue;
                                         try
                                         {
                                             await RunScaleCase("light", scale, density, size.Width, size.Height, screen, pixels, null, report, textSize, culture);
@@ -298,7 +299,8 @@ namespace BCU.AvaloniaUI.Tests
 
             // The numbers of the run go to the folder. The frames are not saved: the same size of text, scale and language would write one file name twice.
             if (folder != null) WriteMatrixFiles(folder, "text-size", report);
-            Assert.IsTrue(report.Windows >= TextCultures.Length * TextSizes.Length * TextScales.Length * MatrixDensities.Length * TextWindowSizes.Length * TextScreens.Length);
+            Assert.IsTrue(report.Windows >= TextCultures.Length * TextSizes.Length * TextScales.Length * MatrixDensities.Length
+                          * (TextWindowSizes.Length * TextScreens.Count(x => !IsHunterScreen(x)) + TextScreens.Count(IsHunterScreen)));
             var failures = report.Failures;
             Assert.AreEqual(0, failures.Count, failures.Count + " failures in " + report.Windows + " windows" + Environment.NewLine + FailureText(failures));
         }

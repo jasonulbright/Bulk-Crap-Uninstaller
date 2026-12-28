@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Senaste användning kontrollerades inte för {0} program: tidsgränsen nåddes</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Dra hårkorset till ett programfönster. Du kan också släppa en genväg, en programfil eller en mapp på det här fönstret.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Hårkors. Tryck på musknappen på det, dra det till ett programfönster och släpp det.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Dra till ett programfönster</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Välj ett fönster från en lista</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Avinstallera</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Program under hårkorset: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Söker efter {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Markerad i listan: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Ingen installerad app matchar {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Hittad: {0}. Ett filter i listan döljer den. Ändra filtren för att se den.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Skyddad: {0}. Programmet tar inte bort en skyddad app.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Det här är ett fönster i Bulk Crap Uninstaller. Peka på fönstret i ett annat program.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Det här är en del av Windows, till exempel skrivbordet, aktivitetsfältet eller filhanteraren. Det är ingen app som du kan avinstallera.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Det finns inget fönster på det här stället. Släpp hårkorset över ett programfönster.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter kan inte läsa programfilen för {0}. Orsak: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter kunde inte kontrollera fönstret: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter har ingen programfil eller mapp att söka efter.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Genvägen {0} har inget mål.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter kunde inte läsa genvägen {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Sökningen tog för lång tid. Den avbröts.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Välj ett fönster</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Markera programmets fönster. Hunter söker efter den installerade app som fönstret tillhör och markerar den i listan. Ingenting avinstalleras.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Markera fönstret</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Resultat från Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Öppna eller stäng Hunter-fönstret</value>
+  </data>
 </root>

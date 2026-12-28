@@ -246,6 +246,12 @@ namespace BCU.AvaloniaUI.Services
             return new LookupResult(found, notes);
         }
 
+        public Task<LookupResult> FindInstalledApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+        {
+            // The fake has only listed applications, so the two lookups are the same
+            return FindApplicationsAsync(paths, cancellationToken);
+        }
+
         public bool CanOpenManual => HasManual;
 
         public string? OpenManual()

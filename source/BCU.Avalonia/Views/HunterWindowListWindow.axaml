@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:p="using:BCU.AvaloniaUI.Properties"
+        xmlns:vm="using:BCU.AvaloniaUI.ViewModels"
+        mc:Ignorable="d"
+        d:DesignWidth="560" d:DesignHeight="480"
+        x:Class="BCU.AvaloniaUI.Views.HunterWindowListWindow"
+        x:DataType="vm:HunterWindowListViewModel"
+        Title="{x:Static p:Strings.Hunter_ListTitle}"
+        Width="{DynamicResource HunterListWidth}" Height="{DynamicResource HunterListHeight}"
+        MinWidth="{DynamicResource HunterWidth}"
+        Icon="avares://BCU.Avalonia/Assets/logo.ico"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+  <Window.Styles>
+    <Style Selector="ListBox#HunterWindowList ListBoxItem" x:DataType="vm:WindowRowViewModel">
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+    </Style>
+  </Window.Styles>
+
+  <!-- A dialog to pick the window of a program from a list, for a user who does not use the crosshair. Enter selects, Esc cancels. -->
+  <Grid Name="HunterListSurface" RowDefinitions="Auto,*,Auto" Margin="{DynamicResource PadXL}" RowSpacing="{DynamicResource SpaceMD}">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}">
+      <TextBlock Name="IntroText" Text="{x:Static p:Strings.Hunter_ListIntro}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Name="RefreshButton" Classes="subtle" VerticalAlignment="Top"
+              Command="{Binding RefreshCommand}" Content="{x:Static p:Strings.Picker_Refresh}" />
+    </Grid>
+
+    <Grid Grid.Row="1">
+      <ListBox Name="HunterWindowList" Classes="detail" ItemsSource="{Binding Windows}"
+               SelectedItem="{Binding Selected, Mode=TwoWay}" SelectionMode="Single"
+               AutomationProperties.Name="{x:Static p:Strings.Picker_List}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:WindowRowViewModel">
+            <StackPanel Spacing="{DynamicResource SpaceXS}" ToolTip.Tip="{Binding AccessibleName}">
+              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="caption secondary" Text="{Binding File}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Name="EmptyText" Classes="secondary" Text="{x:Static p:Strings.Picker_Empty}" TextWrapping="Wrap"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasNoWindows}" />
+      <Border Name="MessageBar" Classes="infoBar critical" VerticalAlignment="Top" IsVisible="{Binding HasMessage}">
+        <TextBlock Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" Margin="{DynamicResource PadVerticalSM}"
+                   VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive" />
+      </Border>
+    </Grid>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource SpaceSM}">
+      <Button Name="SelectButton" Classes="accent dialogAction" IsDefault="True" Command="{Binding SelectCommand}"
+              Content="{x:Static p:Strings.Hunter_ListSelect}" />
+      <Button Name="CancelButton" Classes="dialogAction" IsCancel="True" Content="{x:Static p:Strings.Flow_Cancel}" />
+    </StackPanel>
+  </Grid>
+</Window>

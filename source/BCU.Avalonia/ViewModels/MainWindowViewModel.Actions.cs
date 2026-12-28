@@ -176,6 +176,7 @@ namespace BCU.AvaloniaUI.ViewModels
             RaiseListDialogCommands();
             OnPropertyChanged(nameof(CanModify));
             OnPropertyChanged(nameof(CanUseMsi));
+            RaiseHunterCommands();
         }
 
         private void SetLookingUp(bool value)

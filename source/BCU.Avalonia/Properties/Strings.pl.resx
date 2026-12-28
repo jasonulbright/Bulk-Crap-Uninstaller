@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Nie sprawdzono ostatniego użycia dla {0} aplikacji: osiągnięto limit czasu</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Przeciągnij celownik na okno programu. Możesz też upuścić na tym oknie skrót, plik programu lub folder.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Celownik. Naciśnij na nim przycisk myszy, przeciągnij go na okno programu i puść.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Przeciągnij na okno programu</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Wybierz okno z listy</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Odinstaluj</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Program pod celownikiem: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Wyszukiwanie: {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Zaznaczono na liście: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Żadna zainstalowana aplikacja nie pasuje do: {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Znaleziono: {0}. Filtr listy ukrywa aplikację. Zmień filtry, aby ją zobaczyć.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Chroniona: {0}. Program nie usuwa chronionej aplikacji.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>To jest okno programu Bulk Crap Uninstaller. Wskaż okno innego programu.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>To jest część systemu Windows, na przykład pulpit, pasek zadań lub Eksplorator plików. To nie jest aplikacja, którą można odinstalować.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>W tym miejscu nie ma okna. Puść celownik nad oknem programu.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter nie może odczytać pliku programu dla: {0}. Powód: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter nie mógł sprawdzić okna: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter nie ma pliku programu ani folderu do wyszukania.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Skrót {0} nie ma celu.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter nie mógł odczytać skrótu {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Wyszukiwanie trwało zbyt długo. Zostało zatrzymane.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Wybierz okno</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Wybierz okno programu. Hunter szuka zainstalowanej aplikacji, do której należy okno, i zaznacza ją na liście. Nic nie jest odinstalowywane.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Wybierz okno</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Wynik narzędzia Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Otwórz lub zamknij okno narzędzia Hunter</value>
+  </data>
 </root>

@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Poslední použití nebylo zkontrolováno u {0} aplikací: dosaženo časového limitu</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Přetáhněte zaměřovač na okno programu. Na toto okno můžete také pustit zástupce, soubor programu nebo složku.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Zaměřovač. Stiskněte na něm tlačítko myši, přetáhněte ho na okno programu a pusťte ho.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Přetáhnout na okno programu</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Vybrat okno ze seznamu</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Odinstalovat</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Program pod zaměřovačem: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Hledání: {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Vybráno v seznamu: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Žádná nainstalovaná aplikace neodpovídá: {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Nalezeno: {0}. Filtr seznamu aplikaci skrývá. Změňte filtry, abyste ji viděli.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Chráněná: {0}. Program chráněnou aplikaci neodebírá.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Toto je okno programu Bulk Crap Uninstaller. Zaměřte okno jiného programu.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Toto je součást systému Windows, například plocha, hlavní panel nebo Průzkumník souborů. Není to aplikace, kterou můžete odinstalovat.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Na tomto místě není žádné okno. Pusťte zaměřovač nad oknem programu.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter nemůže přečíst soubor programu pro {0}. Důvod: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter nemohl okno zkontrolovat: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter nemá žádný soubor programu ani složku k vyhledání.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Zástupce {0} nemá cíl.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter nemohl přečíst zástupce {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Hledání trvalo příliš dlouho. Bylo zastaveno.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Vybrat okno</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Vyberte okno programu. Hunter vyhledá nainstalovanou aplikaci, ke které okno patří, a vybere ji v seznamu. Nic se neodinstaluje.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Vybrat okno</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Výsledek nástroje Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Otevřít nebo zavřít okno nástroje Hunter</value>
+  </data>
 </root>

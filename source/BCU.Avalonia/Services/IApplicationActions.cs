@@ -108,6 +108,15 @@ namespace BCU.AvaloniaUI.Services
         /// </summary>
         Task<LookupResult> FindApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken);
 
+        /// <summary>
+        ///     Finds the listed applications of the last scan that the folders and files belong to, with the same
+        ///     matching of the install location as <see cref="FindApplicationsAsync" />. A folder that belongs to no
+        ///     listed application is not scanned, so the result is fast and only has applications of the list. It only
+        ///     reads. A service with no separate matching uses the lookup above. A cancel ends the wait at once with an <see cref="OperationCanceledException" />.
+        /// </summary>
+        Task<LookupResult> FindInstalledApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+            => FindApplicationsAsync(paths, cancellationToken);
+
         /// <summary>True when the manual of the program is there to open.</summary>
         bool CanOpenManual { get; }
 

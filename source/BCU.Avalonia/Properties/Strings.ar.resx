@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>لم يتم فحص آخر استخدام لـ {0} تطبيقًا: تم بلوغ حد الوقت</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>اسحب شعيرة التصويب إلى نافذة برنامج. يمكنك أيضًا إسقاط اختصار أو ملف برنامج أو مجلد على هذه النافذة.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>شعيرة التصويب. اضغط زر الماوس عليها، واسحبها إلى نافذة برنامج، ثم اتركها.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>اسحب إلى نافذة برنامج</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>اختيار نافذة من قائمة</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>إلغاء التثبيت</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>البرنامج تحت شعيرة التصويب: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>جارٍ البحث عن {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>تم التحديد في القائمة: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>لا يوجد تطبيق مثبّت يطابق {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>تم العثور عليه: {0}. أحد عوامل تصفية القائمة يخفيه. غيّر عوامل التصفية لرؤيته.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>محمي: {0}. لا يزيل البرنامج تطبيقًا محميًا.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>هذه نافذة Bulk Crap Uninstaller. أشر إلى نافذة برنامج آخر.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>هذا جزء من Windows، مثل سطح المكتب أو شريط المهام أو مستكشف الملفات. إنه ليس تطبيقًا يمكنك إلغاء تثبيته.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>لا توجد نافذة في هذا المكان. اترك شعيرة التصويب فوق نافذة برنامج.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>لا يستطيع Hunter قراءة ملف البرنامج الخاص بـ {0}. السبب: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>تعذّر على Hunter فحص النافذة: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>ليس لدى Hunter ملف برنامج أو مجلد للبحث عنه.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>الاختصار {0} ليس له هدف.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>تعذّر على Hunter قراءة الاختصار {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>استغرق البحث وقتًا طويلًا. تم إيقافه.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>اختيار نافذة</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>حدّد نافذة البرنامج. يبحث Hunter عن التطبيق المثبّت الذي تنتمي إليه النافذة ويحدده في القائمة. لا يتم إلغاء تثبيت أي شيء.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>تحديد النافذة</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>نتيجة Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>فتح نافذة Hunter أو إغلاقها</value>
+  </data>
 </root>

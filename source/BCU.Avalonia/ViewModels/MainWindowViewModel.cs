@@ -177,6 +177,8 @@ namespace BCU.AvaloniaUI.ViewModels
             _isWindowMaximized = settings.IsMaximized;
             _windowLeft = settings.WindowLeft;
             _windowTop = settings.WindowTop;
+            _hunterLeft = settings.HunterLeft;
+            _hunterTop = settings.HunterTop;
             InitListView(settings, listFilters, filePicker);
             _startupSystem = startupSystem;
             _openStartupManagerCommand = new RelayCommand(OpenStartupManager, () => CanOpenDialog && _startupSystem != null);
@@ -659,6 +661,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 IsMaximized = _isWindowMaximized,
                 WindowLeft = _windowLeft,
                 WindowTop = _windowTop,
+                HunterLeft = _hunterLeft,
+                HunterTop = _hunterTop,
                 Only = _only,
                 Columns = ListColumns.ToSettings(_columns),
                 DoubleClick = _selectedDoubleClick.Value,

@@ -2211,4 +2211,85 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>응용 프로그램 {0}개의 마지막 사용을 확인하지 않았습니다: 시간 제한에 도달했습니다</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>조준선을 프로그램 창으로 끌어다 놓으세요. 바로 가기, 프로그램 파일 또는 폴더를 이 창에 놓을 수도 있습니다.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>조준선입니다. 마우스 단추를 누른 채 프로그램 창으로 끌어다 놓으세요.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>프로그램 창으로 끌기</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>목록에서 창 선택</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>제거</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>조준선 아래의 프로그램: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>{0} 검색 중</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>목록에서 선택됨: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>{0}과(와) 일치하는 설치된 앱이 없습니다.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>찾음: {0}. 목록의 필터가 이 앱을 숨깁니다. 보려면 필터를 변경하세요.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>보호됨: {0}. 프로그램은 보호된 앱을 제거하지 않습니다.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>이 창은 Bulk Crap Uninstaller의 창입니다. 다른 프로그램의 창을 가리키세요.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>이것은 Windows의 일부입니다(예: 바탕 화면, 작업 표시줄, 파일 탐색기). 제거할 수 있는 앱이 아닙니다.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>이 위치에는 창이 없습니다. 프로그램 창 위에서 조준선을 놓으세요.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter가 {0}의 프로그램 파일을 읽을 수 없습니다. 이유: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter가 창을 확인할 수 없습니다: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter에 검색할 프로그램 파일이나 폴더가 없습니다.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>바로 가기 {0}에 대상이 없습니다.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter가 바로 가기 {0}을(를) 읽을 수 없습니다: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>검색에 시간이 너무 오래 걸렸습니다. 검색을 중지했습니다.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>창 선택</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>프로그램의 창을 선택하세요. Hunter는 그 창이 속한 설치된 앱을 찾아 목록에서 선택합니다. 아무것도 제거되지 않습니다.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>창 선택</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Hunter 결과</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Hunter 창 열기 또는 닫기</value>
+  </data>
 </root>

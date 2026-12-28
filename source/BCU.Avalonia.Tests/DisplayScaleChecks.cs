@@ -86,7 +86,7 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         /// <summary>No control that a pointer can use is below 24 x 24 (WCAG 2.5.8). Records the smallest width and height.</summary>
-        internal static void CheckTargets(MainWindow window, string where, ScaleReport report)
+        internal static void CheckTargets(Window window, string where, ScaleReport report)
         {
             var targets = window.GetVisualDescendants().OfType<Control>().Where(IsPointerTarget).ToList();
             // An expander is a control with a header and a body: its header is the target, and the template gives it
@@ -106,13 +106,13 @@ namespace BCU.AvaloniaUI.Tests
         // ---- 2. No clipped content ----
 
         /// <summary>True when the control is fully inside what its ancestors show. A row of a scroll viewer that is scrolled out of view is not drawn, so its pixels say nothing.</summary>
-        private static bool IsShown(MainWindow window, Control control)
+        private static bool IsShown(Window window, Control control)
         {
             return Overflow(window, control, RectIn(window, control), out _) <= 0.5 && IsInsideScrollViewport(window, control) && !IsCoveredByPopup(window, control);
         }
 
         /// <summary>An open list or menu is drawn over the part of the window behind it: the pixels there are the pixels of the popup.</summary>
-        private static bool IsCoveredByPopup(MainWindow window, Control control)
+        private static bool IsCoveredByPopup(Window window, Control control)
         {
             var rect = RectIn(window, control);
             var hit = window.GetVisualAt(rect.Center);
@@ -122,7 +122,7 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         /// <summary>A control in a scroll viewer is shown only when it is inside the viewport on the axis that scrolls too.</summary>
-        private static bool IsInsideScrollViewport(MainWindow window, Control control)
+        private static bool IsInsideScrollViewport(Window window, Control control)
         {
             var rect = RectIn(window, control);
             foreach (var presenter in control.GetVisualAncestors().OfType<ScrollContentPresenter>())
@@ -140,7 +140,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     everything outside it on the axis that it scrolls is scrolled out of view, not cut: after a scroll viewer
         ///     that axis is no longer checked. The window cuts the axes that no scroll viewer scrolls.
         /// </summary>
-        private static double Overflow(MainWindow window, Control control, Rect rect, out string detail)
+        private static double Overflow(Window window, Control control, Rect rect, out string detail)
         {
             var worst = 0d;
             var info = "";
@@ -183,7 +183,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     No control of the views leaves the area that its ancestors show (it would be cut), and no text needs more
         ///     height than its element has. A control that scrolls is cut in the direction of its scroll only.
         /// </summary>
-        internal static void CheckClipped(MainWindow window, string where, ScaleReport report, bool realFont)
+        internal static void CheckClipped(Window window, string where, ScaleReport report, bool realFont)
         {
             var count = 0;
             foreach (var control in window.GetVisualDescendants().OfType<Control>())
@@ -218,7 +218,7 @@ namespace BCU.AvaloniaUI.Tests
 
         // ---- 3. No cut text (the check of the languages, with the dialogs added) ----
 
-        internal static void CheckCutText(MainWindow window, string where, ScaleReport report)
+        internal static void CheckCutText(Window window, string where, ScaleReport report)
         {
             foreach (var failure in CutTexts(window, where)) report.Fail(where, "cut text", failure);
         }
@@ -237,7 +237,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     The rectangle of the focus outline in the window: the adorner has its place relative to the element that it
         ///     adorns (a margin of -3 around the track of a switch). Without an adorner it is the rectangle of the control.
         /// </summary>
-        private static Rect FocusRingRect(MainWindow window, Control control, Visual? adorner)
+        private static Rect FocusRingRect(Window window, Control control, Visual? adorner)
         {
             if (adorner is Control ring && AdornerLayer.GetAdornedElement(ring) is Control adorned)
             {
@@ -287,10 +287,10 @@ namespace BCU.AvaloniaUI.Tests
         private static readonly string[] DialogRegions = { "FlowDialog", "ToolDialog", "DialogHost" };
 
         /// <summary>The first tab stop of each region: the control and the name of the region.</summary>
-        private static List<(string Region, Control Control)> FirstTabStops(MainWindow window, bool dialogOpen)
+        private static List<(string Region, Control Control)> FirstTabStops(Window window, bool dialogOpen)
         {
             var found = new List<(string, Control)>();
-            foreach (var name in dialogOpen ? DialogRegions : MainRegions)
+            foreach (var name in dialogOpen ? DialogRegions : window is MainWindow ? MainRegions : HunterRegions)
             {
                 var region = window.FindControl<Control>(name);
                 if (region == null || !region.IsEffectivelyVisible) continue;
@@ -307,7 +307,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     Without a frame this is all that is checked. With a frame the outline is measured in the pixels: the
         ///     frame before and the frame after the focus differ by a line of 3:1 or more at each side of the control.
         /// </summary>
-        internal static void CheckFocusSemantics(MainWindow window, string where, ScaleReport report, bool dialogOpen, Func<FramePixels?>? capture)
+        internal static void CheckFocusSemantics(Window window, string where, ScaleReport report, bool dialogOpen, Func<FramePixels?>? capture)
         {
             var stops = FirstTabStops(window, dialogOpen);
             report.Measure(where, "regions with a first tab stop", stops.Count, 1, "regions");
@@ -352,7 +352,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     pixel after the focus along a line across the edge, from 4 inside to 4 outside. A text box shows the
         ///     bottom edge only, so its best side counts. Any other control shows a closed outline: its worst side counts.
         /// </summary>
-        private static bool MeasureFocusOutline(MainWindow window, Control control, string where, ScaleReport report, string name, Rect rect, FramePixels before, FramePixels after, bool isTextBox)
+        private static bool MeasureFocusOutline(Window window, Control control, string where, ScaleReport report, string name, Rect rect, FramePixels before, FramePixels after, bool isTextBox)
         {
             var sides = new List<double>();
             var scale = before.Scale;
@@ -427,7 +427,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     surface that the frame shows behind the text. A disabled text is exempt (WCAG 1.4.3) and is counted.
         ///     A glyph of an icon is a graphic: 3:1.
         /// </summary>
-        internal static void CheckTextContrast(MainWindow window, string where, ScaleReport report, FramePixels frame)
+        internal static void CheckTextContrast(Window window, string where, ScaleReport report, FramePixels frame)
         {
             var low = new Dictionary<string, (double Value, double Limit, string Element)>();
             var counted = 0;
@@ -540,7 +540,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     blurred by the drawing. A gradient (the stock outline of a combo box) is read from the pixels.
         ///     A kind that is "recorded" is measured and kept in the numbers, and is not a failure: see DESIGN.md, section 9.
         /// </summary>
-        internal static void CheckComponentContrast(MainWindow window, string where, ScaleReport report, FramePixels frame)
+        internal static void CheckComponentContrast(Window window, string where, ScaleReport report, FramePixels frame)
         {
             var lowest = new Dictionary<string, (double Value, string Element, bool Required)>();
             var partsMeasured = 0;
