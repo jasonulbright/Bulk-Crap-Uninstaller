@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32;
+using UninstallTools;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Registry;
 
@@ -15,9 +18,9 @@ namespace BulkCrapUninstallerTests.Junk
     [TestClass]
     public class ComAppIdReaderTests
     {
-        private const string Hklm64 = @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes";
-        private const string Hklm32 = @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\WOW6432Node";
-        private const string Hkcu64 = @"HKEY_CURRENT_USER\SOFTWARE\Classes";
+        private const string Hklm64 = FakeReader.Hklm64;
+        private const string Hklm32 = FakeReader.Hklm32;
+        private const string Hkcu64 = FakeReader.Hkcu64;
 
         private const string Ours = "{AAAAAAAA-0000-4000-8000-000000000001}";
         private const string OursClass = "{AAAAAAAA-0000-4000-8000-0000000000A1}";
@@ -33,55 +36,6 @@ namespace BulkCrapUninstallerTests.Junk
 
         [TestCleanup]
         public void ResetSnapshotAfter() => ComAppIdScanner.InvalidateSnapshot();
-
-        /// <summary>A registry in memory. A class that is listed in <see cref="UnreadableClasses"/> throws when it is read.</summary>
-        private sealed class FakeReader : ComAppIdScanner.ComClassesReader
-        {
-            public readonly Dictionary<string, List<ComAppIdEntry>> AppIds = new(StringComparer.OrdinalIgnoreCase);
-            public readonly Dictionary<string, List<ComClassReference>> Classes = new(StringComparer.OrdinalIgnoreCase);
-            public readonly HashSet<string> UnreadableClasses = new(StringComparer.OrdinalIgnoreCase);
-            public readonly List<string> AppIdListings = new();
-            public int Disposed;
-
-            public override bool Open(string classesKeyPath) => AppIds.ContainsKey(classesKeyPath) || Classes.ContainsKey(classesKeyPath);
-
-            public override void Dispose() => Disposed++;
-
-            public override IEnumerable<string> GetAppIdNames(string classesKeyPath)
-            {
-                AppIdListings.Add(classesKeyPath);
-                return AppIds.TryGetValue(classesKeyPath, out var list) ? list.Select(x => x.Name).ToList() : null;
-            }
-
-            public override ComAppIdEntry ReadAppId(string classesKeyPath, string name) =>
-                AppIds[classesKeyPath].FirstOrDefault(x => x.Name == name);
-
-            public override IEnumerable<string> GetClassNames(string classesKeyPath) =>
-                Classes.TryGetValue(classesKeyPath, out var list) ? list.Select(x => x.Guid).ToList() : null;
-
-            public override ComClassReference ReadClass(string classesKeyPath, string guid)
-            {
-                if (UnreadableClasses.Contains(guid)) throw new UnauthorizedAccessException("access denied");
-                return Classes[classesKeyPath].FirstOrDefault(x => x.Guid == guid);
-            }
-
-            public FakeReader WithAppId(string name, string classesKey = Hklm64, string linked = null, string surrogate = null)
-            {
-                if (!AppIds.TryGetValue(classesKey, out var list)) AppIds[classesKey] = list = new List<ComAppIdEntry>();
-                list.Add(new ComAppIdEntry { ClassesKeyPath = classesKey, Name = name, LinkedAppId = linked, DllSurrogate = surrogate });
-                return this;
-            }
-
-            public FakeReader WithClass(string guid, string appId, string server, string classesKey = Hklm64)
-            {
-                if (!Classes.TryGetValue(classesKey, out var list)) Classes[classesKey] = list = new List<ComClassReference>();
-                var reference = new ComClassReference { ClassesKeyPath = classesKey, Guid = guid, AppId = appId };
-                reference.ServerValues.Add(server);
-                if (server.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) reference.ProgramValues.Add(server);
-                list.Add(reference);
-                return this;
-            }
-        }
 
         private static string Inside(string file) => Path.Combine(Location, file);
         private static string Outside(string file) => Path.Combine(OtherLocation, file);
@@ -238,20 +192,36 @@ namespace BulkCrapUninstallerTests.Junk
         // ---- 6: the AppID key of the 32-bit view is read once
 
         [TestMethod]
-        public void ReadRegistry_TheAppIdKeyOfTheOtherViewIsNotListedAgain()
+        public void ReadRegistry_TheSameAppIdNameOfTheOtherViewIsOfferedOnce()
         {
-            // Both views show the same AppID key, as they do on Windows 7 and later
+            // The 32-bit key of the machine hive is a link to the 64-bit key on Windows 7 and later, so both views show the same name.
+            // The link cannot be told from a key of its own, so both are read and the name is offered once.
             var reader = new FakeReader()
                 .WithAppId(Ours, Hklm64)
                 .WithAppId(Ours, Hklm32)
+                .WithAppId("{DDDDDDDD-0000-4000-8000-0000000000D1}", Hklm32)
                 .WithClass(OursClass, Ours, Inside("a.exe"), Hklm64)
                 .WithClass(OursClass, Ours, Inside("a.exe"), Hklm32);
 
+            ComAppIdScanner.ReadRegistry(reader, out var appIds, out var index);
+
+            var offered = appIds.Where(x => x.Name == Ours).ToList();
+            Assert.AreEqual(1, offered.Count);
+            Assert.AreEqual(Hklm64, offered[0].ClassesKeyPath);
+            // A name that only the 32-bit key has is a key of its own and is offered with its own path
+            Assert.AreEqual(Hklm32, appIds.Single(x => x.Name == "{DDDDDDDD-0000-4000-8000-0000000000D1}").ClassesKeyPath);
+            Assert.AreEqual(2, reader.AppIdListings.Count(x => x == Hklm32 || x == Hklm64));
+            Assert.IsFalse(index.IsIncomplete);
+        }
+
+        [TestMethod]
+        public void ReadRegistry_TheSameNameInTheUserHiveIsAKeyOfItsOwn()
+        {
+            var reader = new FakeReader().WithAppId(Ours, Hklm64).WithAppId(Ours, Hkcu64);
+
             ComAppIdScanner.ReadRegistry(reader, out var appIds, out _);
 
-            Assert.AreEqual(1, appIds.Count(x => x.Name == Ours));
-            Assert.IsFalse(reader.AppIdListings.Any(x => x.EndsWith("WOW6432Node", StringComparison.OrdinalIgnoreCase)));
-            Assert.AreEqual(1, reader.AppIdListings.Count(x => x == Hklm64));
+            Assert.AreEqual(2, appIds.Count(x => x.Name == Ours));
         }
 
         [TestMethod]
@@ -298,14 +268,44 @@ namespace BulkCrapUninstallerTests.Junk
             Assert.IsFalse(Evaluate(reader, Ours).IsLeftover);
         }
 
-        [TestMethod]
-        public void Guid_ServerInShortNameForm_NeverMakesAForeignClassLookPrivate()
-        {
-            // The short name of the Program Files folder. Whatever the rules decide for the application folder, a foreign program is kept.
-            var reader = new FakeReader().WithAppId(Ours).WithClass(OursClass, Ours, Inside("a.exe"))
-                .WithClass(OtherClass, Ours, @"C:\PROGRA~1\Second Program\b.exe");
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern uint GetShortPathName(string longPath, StringBuilder shortPath, uint bufferLength);
 
-            Assert.IsFalse(Evaluate(reader, Ours).IsLeftover);
+        private static string ShortPath(string path)
+        {
+            var buffer = new StringBuilder(520);
+            return GetShortPathName(path, buffer, (uint)buffer.Capacity) == 0 ? path : buffer.ToString();
+        }
+
+        [TestMethod]
+        public void Guid_ServerInShortNameForm_IsTreatedAsInsideOrOutsideByWhereItReallyIs()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "BcuAppIdShortName-" + Guid.NewGuid().ToString("N"));
+            var inside = Path.Combine(root, "Application With A Long Folder Name");
+            var foreign = Path.Combine(root, "Another Program With A Long Folder Name");
+            try
+            {
+                Directory.CreateDirectory(inside);
+                Directory.CreateDirectory(foreign);
+                File.WriteAllText(Path.Combine(inside, "a.exe"), "");
+                File.WriteAllText(Path.Combine(foreign, "b.exe"), "");
+                var shortInside = ShortPath(Path.Combine(inside, "a.exe"));
+                var shortForeign = ShortPath(Path.Combine(foreign, "b.exe"));
+                if (!shortInside.Contains('~') || !shortForeign.Contains('~'))
+                    Assert.Inconclusive("The volume does not make short names, so the 8.3 form cannot be tested here.");
+
+                // A server written in the short form that is inside the install location counts as inside
+                var privateReader = new FakeReader().WithAppId(Ours).WithClass(OursClass, Ours, shortInside);
+                Assert.IsTrue(Evaluate(privateReader, Ours, inside).IsLeftover);
+
+                // A foreign server in the short form counts as outside, so it keeps the AppID
+                var sharedReader = new FakeReader().WithAppId(Ours).WithClass(OursClass, Ours, shortInside).WithClass(OtherClass, Ours, shortForeign);
+                Assert.IsFalse(Evaluate(sharedReader, Ours, inside).IsLeftover);
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
         }
 
         // ---- 4: one read for a batch
@@ -343,20 +343,14 @@ namespace BulkCrapUninstallerTests.Junk
         public void Delete_TheApplicationIsStillInstalled_KeepsTheKey()
         {
             var appId = "{" + Guid.NewGuid().ToString().ToUpperInvariant() + "}";
-            var classGuid = "{" + Guid.NewGuid().ToString().ToUpperInvariant() + "}";
             var path = @"SOFTWARE\Classes\AppID\" + appId;
             try
             {
                 using (Registry.CurrentUser.CreateSubKey(path)) { }
-                using (var cls = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\Classes\CLSID\" + classGuid))
-                {
-                    cls.SetValue("AppID", appId);
-                    using var server = cls.CreateSubKey("LocalServer32");
-                    server.SetValue(null, Path.Combine(Location, "a.exe"));
-                }
+                var reader = new FakeReader().WithAppId(appId, Hkcu64).WithClass(OursClass, appId, Inside("a.exe"), Hkcu64);
 
                 var installed = true;
-                var junk = new ComAppIdJunk(Hkcu64 + @"\AppID\" + appId, Location, null, null, () => installed);
+                var junk = new ComAppIdJunk(Hkcu64 + @"\AppID\" + appId, Location, null, null, () => installed, () => reader);
 
                 Assert.ThrowsExactly<IOException>(() => junk.Delete());
                 using (var key = Registry.CurrentUser.OpenSubKey(path)) Assert.IsNotNull(key);
@@ -369,8 +363,87 @@ namespace BulkCrapUninstallerTests.Junk
             finally
             {
                 Registry.CurrentUser.DeleteSubKeyTree(path, false);
-                Registry.CurrentUser.DeleteSubKeyTree(@"SOFTWARE\Classes\CLSID\" + classGuid, false);
             }
+        }
+
+        [TestMethod]
+        public void Junk_WithoutAnInstalledCheck_IsRefused()
+        {
+            Assert.ThrowsExactly<ArgumentNullException>(() => new ComAppIdJunk(Hkcu64 + @"\AppID\" + Ours, Location, null, null, null));
+        }
+
+        // ---- the scan skips an application that is still installed
+
+        private static ApplicationUninstallerEntry Target() => new()
+        {
+            DisplayName = "Example Application",
+            Publisher = "Example Company",
+            InstallLocation = Location
+        };
+
+        [TestMethod]
+        public void FindJunk_TheApplicationIsStillInstalled_FindsNothing_AndOnceRemovedFindsTheKey()
+        {
+            var reader = new FakeReader().WithAppId(Ours).WithClass(OursClass, Ours, Inside("a.exe"));
+            var target = Target();
+            var scanner = new ComAppIdScanner();
+            scanner.Setup(new List<ApplicationUninstallerEntry> { target }, reader);
+
+            // The entry has no registry path, so it counts as still present
+            Assert.AreEqual(0, scanner.FindJunk(target).Count());
+
+            scanner.TargetsAreNotInstalled = true;
+            Assert.AreEqual(1, scanner.FindJunk(target).Count());
+        }
+
+        // ---- a part of the registry that cannot be opened or listed
+
+        [TestMethod]
+        public void ReadRegistry_AClassesKeyThatExistsButIsDenied_MakesTheIndexIncomplete()
+        {
+            var reader = new FakeReader().WithAppId(Ours).WithClass(OursClass, Ours, Inside("a.exe"));
+            reader.Classes[FakeReader.Hkcu64] = new List<ComClassReference>();
+            reader.DeniedKeys.Add(FakeReader.Hkcu64);
+
+            ComAppIdScanner.ReadRegistry(reader, out _, out var index);
+
+            Assert.IsTrue(index.IsIncomplete);
+            Assert.IsFalse(Evaluate(reader, Ours).IsLeftover);
+        }
+
+        [TestMethod]
+        public void ReadRegistry_AClassesKeyThatDoesNotExist_IsNotIncomplete()
+        {
+            var reader = new FakeReader().WithAppId(Ours).WithClass(OursClass, Ours, Inside("a.exe"));
+
+            ComAppIdScanner.ReadRegistry(reader, out _, out var index);
+
+            Assert.IsFalse(index.IsIncomplete);
+            Assert.IsTrue(Evaluate(reader, Ours).IsLeftover);
+        }
+
+        [TestMethod]
+        public void ReadRegistry_TheListOfClassesThrows_TheIndexIsIncomplete()
+        {
+            var reader = new FakeReader().WithAppId(Ours).WithClass(OursClass, Ours, Inside("a.exe"));
+            reader.UnlistableClasses.Add(Hklm64);
+
+            ComAppIdScanner.ReadRegistry(reader, out _, out var index);
+
+            Assert.IsTrue(index.IsIncomplete);
+            Assert.IsFalse(Evaluate(reader, Ours).IsLeftover);
+        }
+
+        [TestMethod]
+        public void ReadRegistry_TheListOfAppIdKeysThrows_TheIndexIsIncomplete()
+        {
+            var reader = new FakeReader().WithAppId(Ours).WithClass(OursClass, Ours, Inside("a.exe"));
+            reader.UnlistableAppIds.Add(Hklm64);
+
+            ComAppIdScanner.ReadRegistry(reader, out var appIds, out var index);
+
+            Assert.IsTrue(index.IsIncomplete);
+            Assert.AreEqual(0, appIds.Count);
         }
 
         // ---- the signature check

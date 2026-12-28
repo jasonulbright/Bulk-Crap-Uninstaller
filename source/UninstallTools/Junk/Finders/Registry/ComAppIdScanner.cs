@@ -47,6 +47,14 @@ namespace UninstallTools.Junk.Finders.Registry
             ReadRegistry(out _appIds, out _index);
         }
 
+        /// <summary>Setup that reads the classes keys through the reader. For tests.</summary>
+        internal void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers, ComClassesReader reader)
+        {
+            base.Setup(allUninstallers);
+
+            ReadRegistry(reader, out _appIds, out _index);
+        }
+
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
             // An application that is still installed owns its AppID keys
@@ -158,8 +166,8 @@ namespace UninstallTools.Junk.Finders.Registry
         /// location. Returns null if it can, the reason to keep it otherwise. Only a key that does not exist can be "deleted" without a
         /// check, it is already gone. A key that exists but cannot be evaluated is kept.
         /// </summary>
-        internal static string GetReasonToKeep(string fullKeyPath, string installLocation) =>
-            GetReasonToKeep(fullKeyPath, installLocation, () => new RegistryClassesReader(), IsSignedByMicrosoft, GetServiceImagePath);
+        internal static string GetReasonToKeep(string fullKeyPath, string installLocation, Func<ComClassesReader> createReader = null) =>
+            GetReasonToKeep(fullKeyPath, installLocation, createReader ?? (() => new RegistryClassesReader()), IsSignedByMicrosoft, GetServiceImagePath);
 
         internal static string GetReasonToKeep(string fullKeyPath, string installLocation, Func<ComClassesReader> createReader,
             Func<string, bool> isSignedByMicrosoft, Func<string, string> getServiceImagePath)
@@ -196,17 +204,19 @@ namespace UninstallTools.Junk.Finders.Registry
             var allKeys = new List<ComAppIdEntry>();
             var classes = new List<ComClassReference>();
             var incomplete = false;
+            var offeredNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var classesKeyPath in ClassesKeys)
             {
                 try
                 {
+                    // A key that does not exist is skipped. A key that cannot be opened throws, and the index is then incomplete.
                     if (!reader.Open(classesKeyPath)) continue;
 
-                    // The AppID key of the 32-bit view is a link to the AppID key of the 64-bit view (Windows 7 and later), so it is read once.
-                    // The classes are not shared: each view has its own CLSID key.
-                    if (!classesKeyPath.EndsWith("WOW6432Node", StringComparison.OrdinalIgnoreCase))
-                        incomplete |= !ReadAppIds(reader, classesKeyPath, appIds, allKeys);
+                    // On Windows 7 and later the AppID key of the 32-bit view of the machine hive is a link to the AppID key of the 64-bit
+                    // view. The link cannot be told from a key of its own, so the AppID keys of every classes key are read, and a name that was
+                    // read before in the same hive is not offered again. The classes are not shared: each view has its own CLSID key.
+                    incomplete |= !ReadAppIds(reader, classesKeyPath, appIds, allKeys, offeredNames);
                     incomplete |= !ReadClasses(reader, classesKeyPath, classes);
                 }
                 catch (SystemException ex)
@@ -224,8 +234,9 @@ namespace UninstallTools.Junk.Finders.Registry
         /// delete are offered. Returns false if a key could not be read.
         /// </summary>
         private static bool ReadAppIds(ComClassesReader reader, string classesKeyPath, ICollection<ComAppIdEntry> offered,
-            ICollection<ComAppIdEntry> all)
+            ICollection<ComAppIdEntry> all, ISet<string> offeredNames)
         {
+            var hive = classesKeyPath.StartsWith("HKEY_CURRENT_USER", StringComparison.OrdinalIgnoreCase) ? "user|" : "machine|";
             var complete = true;
             IEnumerable<string> names;
             try
@@ -247,7 +258,7 @@ namespace UninstallTools.Junk.Finders.Registry
                     if (entry == null) continue;
 
                     all.Add(entry);
-                    if (ComAppIdRules.IsGuidName(name) || ComAppIdRules.IsExecutableName(name))
+                    if ((ComAppIdRules.IsGuidName(name) || ComAppIdRules.IsExecutableName(name)) && offeredNames.Add(hive + name))
                         offered.Add(entry);
                 }
                 catch (SystemException ex)
@@ -301,7 +312,7 @@ namespace UninstallTools.Junk.Finders.Registry
             {
             }
 
-            /// <summary>Open the classes key for the next calls. False if it does not exist.</summary>
+            /// <summary>Open the classes key for the next calls. False if it does not exist. Throws if it exists and cannot be opened.</summary>
             public abstract bool Open(string classesKeyPath);
 
             /// <summary>The names of the keys below AppID, or null if there is no AppID key.</summary>
@@ -326,7 +337,7 @@ namespace UninstallTools.Junk.Finders.Registry
             {
                 Dispose();
                 _classesKeyPath = classesKeyPath;
-                _classesKey = RegistryTools.OpenRegistryKey(classesKeyPath, false, true);
+                _classesKey = RegistryTools.OpenRegistryKey(classesKeyPath, false, false);
                 if (_classesKey == null) return false;
                 _appIdKey = _classesKey.OpenSubKey("AppID");
                 _clsidKey = _classesKey.OpenSubKey("CLSID");

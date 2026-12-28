@@ -18,14 +18,23 @@ namespace UninstallTools.Junk.Containers
         public string InstallLocation { get; }
 
         private readonly Func<bool> _isApplicationInstalled;
+        private readonly Func<ComAppIdScanner.ComClassesReader> _createReader;
 
-        /// <param name="isApplicationInstalled">Tells if the application is still installed. Optional: null skips the check.</param>
+        /// <param name="isApplicationInstalled">Tells if the application is still installed. Required: there is no way to skip the check.</param>
         public ComAppIdJunk(string fullRegKeyPath, string installLocation, ApplicationUninstallerEntry application, IJunkCreator source,
-            Func<bool> isApplicationInstalled = null)
+            Func<bool> isApplicationInstalled)
+            : this(fullRegKeyPath, installLocation, application, source, isApplicationInstalled, null)
+        {
+        }
+
+        /// <param name="createReader">Creates the reader of the registry for the check at deletion. Null reads the real registry.</param>
+        internal ComAppIdJunk(string fullRegKeyPath, string installLocation, ApplicationUninstallerEntry application, IJunkCreator source,
+            Func<bool> isApplicationInstalled, Func<ComAppIdScanner.ComClassesReader> createReader)
             : base(fullRegKeyPath, application, source)
         {
             InstallLocation = installLocation;
-            _isApplicationInstalled = isApplicationInstalled;
+            _isApplicationInstalled = isApplicationInstalled ?? throw new ArgumentNullException(nameof(isApplicationInstalled));
+            _createReader = createReader;
         }
 
         /// <summary>
@@ -38,12 +47,12 @@ namespace UninstallTools.Junk.Containers
             if (!RegKeyExists()) return;
 
             // The uninstall can fail and leave the application installed, and then it still needs its keys
-            if (_isApplicationInstalled != null && _isApplicationInstalled())
+            if (_isApplicationInstalled())
                 throw new IOException($"The AppID key \"{FullRegKeyPath}\" is kept: the application is still installed");
 
             try
             {
-                var problem = ComAppIdScanner.GetReasonToKeep(FullRegKeyPath, InstallLocation);
+                var problem = ComAppIdScanner.GetReasonToKeep(FullRegKeyPath, InstallLocation, _createReader);
                 if (problem != null)
                     throw new IOException($"The AppID key \"{FullRegKeyPath}\" is kept: {problem}");
 

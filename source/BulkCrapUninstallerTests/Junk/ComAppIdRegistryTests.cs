@@ -9,7 +9,9 @@ using UninstallTools.Junk.Finders.Registry;
 namespace BulkCrapUninstallerTests.Junk
 {
     /// <summary>
-    /// The scanner against the real registry. Every key is made in the user hive below fresh GUIDs and removed afterwards.
+    /// The deletion of keys in the real registry. Every key is made in the user hive below fresh GUIDs and removed afterwards.
+    /// The check before the deletion reads a registry in memory that mirrors those keys, so that a class that is unreadable somewhere
+    /// else on the machine cannot change the result. One test reads the real registry through the real reader.
     /// </summary>
     [TestClass]
     public class ComAppIdRegistryTests
@@ -23,6 +25,7 @@ namespace BulkCrapUninstallerTests.Junk
             "BcuAppIdOther-" + Guid.NewGuid().ToString("N"));
 
         private readonly System.Collections.Generic.List<string> _created = new();
+        private readonly FakeReader _reader = new();
 
         private static string NewGuid() => "{" + Guid.NewGuid().ToString().ToUpperInvariant() + "}";
 
@@ -47,14 +50,34 @@ namespace BulkCrapUninstallerTests.Junk
             _created.Add(path);
         }
 
+        /// <summary>Makes an AppID key in the registry and in the registry in memory.</summary>
+        private void MakeAppId(string name, string linked = null, string surrogate = null)
+        {
+            if (linked != null) MakeKey(@"AppID\" + name, ("AppID", linked));
+            else if (surrogate != null) MakeKey(@"AppID\" + name, ("DllSurrogate", surrogate));
+            else MakeKey(@"AppID\" + name);
+            _reader.WithAppId(name, FakeReader.Hkcu64, linked, surrogate);
+        }
+
+        private ComAppIdJunk NewJunk(string name, Func<bool> isInstalled = null) =>
+            new(ClassesPath + @"\AppID\" + name, _location, null, null, isInstalled ?? (() => false), () => _reader);
+
         private string MakeClass(string appId, string server)
         {
             var guid = NewGuid();
+            var value = "\"" + server + "\" /Embedding";
             if (appId == null)
                 MakeKey(@"CLSID\" + guid);
             else
                 MakeKey(@"CLSID\" + guid, ("AppID", appId));
-            MakeKey(@"CLSID\" + guid + @"\LocalServer32", (null, "\"" + server + "\" /Embedding"));
+            MakeKey(@"CLSID\" + guid + @"\LocalServer32", (null, value));
+
+            var reference = new ComClassReference { ClassesKeyPath = FakeReader.Hkcu64, Guid = guid, AppId = appId };
+            if (appId != null) reference.ServerValues.Add(value);
+            reference.ProgramValues.Add(value);
+            if (!_reader.Classes.TryGetValue(FakeReader.Hkcu64, out var list))
+                _reader.Classes[FakeReader.Hkcu64] = list = new System.Collections.Generic.List<ComClassReference>();
+            list.Add(reference);
             return guid;
         }
 
@@ -69,14 +92,14 @@ namespace BulkCrapUninstallerTests.Junk
         {
             var privateId = NewGuid();
             var sharedId = NewGuid();
-            MakeKey(@"AppID\" + privateId);
-            MakeKey(@"AppID\" + sharedId);
+            MakeAppId(privateId);
+            MakeAppId(sharedId);
             MakeClass(privateId, Path.Combine(_location, "a.exe"));
             MakeClass(sharedId, Path.Combine(_location, "b.exe"));
             var otherClass = MakeClass(sharedId, Path.Combine(_otherLocation, "other.exe"));
 
-            Assert.IsNull(ComAppIdScanner.GetReasonToKeep(ClassesPath + @"\AppID\" + privateId, _location));
-            var reason = ComAppIdScanner.GetReasonToKeep(ClassesPath + @"\AppID\" + sharedId, _location);
+            Assert.IsNull(ComAppIdScanner.GetReasonToKeep(ClassesPath + @"\AppID\" + privateId, _location, () => _reader));
+            var reason = ComAppIdScanner.GetReasonToKeep(ClassesPath + @"\AppID\" + sharedId, _location, () => _reader);
 
             Assert.IsNotNull(reason);
             StringAssert.Contains(reason, otherClass);
@@ -86,10 +109,10 @@ namespace BulkCrapUninstallerTests.Junk
         public void Delete_AClassOfAnotherProgramNamesTheAppIdAfterTheScan_KeepsTheKey()
         {
             var appId = NewGuid();
-            MakeKey(@"AppID\" + appId);
+            MakeAppId(appId);
             MakeClass(appId, Path.Combine(_location, "a.exe"));
-            var junk = new ComAppIdJunk(ClassesPath + @"\AppID\" + appId, _location, null, null);
-            Assert.IsNull(ComAppIdScanner.GetReasonToKeep(junk.FullRegKeyPath, _location));
+            var junk = NewJunk(appId);
+            Assert.IsNull(ComAppIdScanner.GetReasonToKeep(junk.FullRegKeyPath, _location, () => _reader));
 
             // Another program registers a class after the scan. The scan is older than the time for which a read is shared.
             ComAppIdScanner.InvalidateSnapshot();
@@ -105,10 +128,10 @@ namespace BulkCrapUninstallerTests.Junk
         {
             var appId = NewGuid();
             var untouched = NewGuid();
-            MakeKey(@"AppID\" + appId, ("DllSurrogate", ""));
-            MakeKey(@"AppID\" + untouched);
+            MakeAppId(appId, surrogate: "");
+            MakeAppId(untouched);
             var classGuid = MakeClass(appId, Path.Combine(_location, "a.exe"));
-            var junk = new ComAppIdJunk(ClassesPath + @"\AppID\" + appId, _location, null, null);
+            var junk = NewJunk(appId);
 
             junk.Delete();
 
@@ -122,11 +145,11 @@ namespace BulkCrapUninstallerTests.Junk
         {
             var appId = NewGuid();
             var name = "BcuAppIdTest-" + Guid.NewGuid().ToString("N") + ".exe";
-            MakeKey(@"AppID\" + appId);
-            MakeKey(@"AppID\" + name, ("AppID", appId));
+            MakeAppId(appId);
+            MakeAppId(name, linked: appId);
             MakeClass(appId, Path.Combine(_location, name));
 
-            ComAppIdScanner.ReadRegistry(out var entries, out var index);
+            ComAppIdScanner.ReadRegistry(_reader, out var entries, out var index);
 
             var entry = entries.Single(x => x.Name == name);
             Assert.AreEqual(appId, entry.LinkedAppId);
@@ -140,20 +163,36 @@ namespace BulkCrapUninstallerTests.Junk
         {
             // A name with a trailing space would be shortened by the registry tools and could name the key of another program
             var baseName = "BcuAppIdTest-" + Guid.NewGuid().ToString("N");
-            MakeKey(@"AppID\" + baseName + ".exe");
-            MakeKey(@"AppID\" + baseName + ".exe ");
-            MakeKey(@"AppID\" + baseName + "-name-without-extension");
+            MakeAppId(baseName + ".exe");
+            MakeAppId(baseName + ".exe ");
+            MakeAppId(baseName + "-name-without-extension");
 
-            ComAppIdScanner.ReadRegistry(out var entries, out _);
+            ComAppIdScanner.ReadRegistry(_reader, out var entries, out _);
 
             CollectionAssert.AreEqual(new[] { baseName + ".exe" }, entries.Where(x => x.Name.StartsWith(baseName)).Select(x => x.Name).ToArray());
+        }
+
+        [TestMethod]
+        public void ReadRegistry_TheRealReader_FindsTheKeysOfTheTest()
+        {
+            // Only what the test made is checked. The result does not depend on the rest of the registry of the machine,
+            // which can hold a class that cannot be read.
+            var appId = NewGuid();
+            MakeAppId(appId);
+            var classGuid = MakeClass(appId, Path.Combine(_location, "a.exe"));
+
+            ComAppIdScanner.ReadRegistry(out var entries, out var index);
+
+            Assert.AreEqual(1, entries.Count(x => x.Name == appId && x.ClassesKeyPath == ClassesPath));
+            Assert.AreEqual(classGuid, index.ClassesOf(appId).Single().Guid);
+            Assert.AreEqual(Path.Combine(_location, "a.exe"), ComAppIdRules.ParseServerValue(index.ClassesOf(appId).Single().ServerValues.Single()));
         }
 
         [TestMethod]
         public void Delete_KeyIsAlreadyGone_DoesNothing()
         {
             var appId = NewGuid();
-            var junk = new ComAppIdJunk(ClassesPath + @"\AppID\" + appId, _location, null, null);
+            var junk = NewJunk(appId);
 
             junk.Delete();
 
@@ -165,11 +204,11 @@ namespace BulkCrapUninstallerTests.Junk
         {
             var name = "BcuAppIdTest-" + Guid.NewGuid().ToString("N") + " (x86) & co - \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u540d\u524d.exe";
             var neighbour = "BcuAppIdTest-" + Guid.NewGuid().ToString("N") + ".exe";
-            MakeKey(@"AppID\" + name);
-            MakeKey(@"AppID\" + neighbour);
+            MakeAppId(name);
+            MakeAppId(neighbour);
             MakeClass(null, Path.Combine(_location, name));
 
-            new ComAppIdJunk(ClassesPath + @"\AppID\" + name, _location, null, null).Delete();
+            NewJunk(name).Delete();
 
             Assert.IsFalse(Exists(@"AppID\" + name));
             Assert.IsTrue(Exists(@"AppID\" + neighbour));
@@ -179,11 +218,11 @@ namespace BulkCrapUninstallerTests.Junk
         public void Delete_ProgramKeyWhoseFileNameAnotherProgramUses_KeepsTheKey()
         {
             var name = "BcuAppIdTest-" + Guid.NewGuid().ToString("N") + ".exe";
-            MakeKey(@"AppID\" + name);
+            MakeAppId(name);
             MakeClass(null, Path.Combine(_location, name));
             MakeClass(null, Path.Combine(_otherLocation, name));
 
-            Assert.ThrowsExactly<IOException>(() => new ComAppIdJunk(ClassesPath + @"\AppID\" + name, _location, null, null).Delete());
+            Assert.ThrowsExactly<IOException>(() => NewJunk(name).Delete());
             Assert.IsTrue(Exists(@"AppID\" + name));
         }
     }
