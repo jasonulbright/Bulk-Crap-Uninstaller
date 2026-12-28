@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Odpri ali zapri okno orodja Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Preprosti način</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Prikaže preprost seznam vaših programov. Izklopite ga, če želite videti vsa orodja in nastavitve.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Preprosti način prikaže preprost seznam programov, eno iskalno polje in en gumb Odstrani.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Ponudba preprostega načina</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Ste tu novi? Preprosti način prikaže preprost seznam vaših programov in en gumb Odstrani. Izklopite ga lahko kadar koli.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Uporabi preprosti način</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Ne, hvala</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Želite odstraniti te programe?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>S tem odstranite programe s seznama iz računalnika. Tega ni mogoče razveljaviti. Preskočen program ni odstranjen.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Za odstranitev: {0}. Brez sprememb: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Odstranjeno: {0}. Ni odstranjeno: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Odstrani tudi preostale datoteke</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Iskanje najde datoteke, ki so jih pustili odstranjeni programi. Seznam si ogledate in potrdite, preden se karkoli izbriše.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Želite odstraniti preostale datoteke?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Te datoteke so pustili programi, ki ste jih odstranili. Zelo verjetno pripadajo tem programom. Odstranite jih, da sprostite prostor, ali jih obdržite.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Preprosti način ne prikaže drugih datotek, ki morda pripadajo programom: {0}.</value>
+  </data>
 </root>

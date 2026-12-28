@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Buka atau tutup jendela Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Mode mudah</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Menampilkan daftar program Anda yang sederhana. Matikan untuk melihat semua alat dan pengaturan.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Mode mudah menampilkan daftar program yang sederhana, satu kotak pencarian, dan satu tombol Hapus instalasi.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Tawaran mode mudah</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Baru di sini? Mode mudah menampilkan daftar program Anda yang sederhana dan satu tombol Hapus instalasi. Anda dapat mematikannya kapan saja.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Gunakan mode mudah</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Tidak, terima kasih</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Hapus instalasi program ini?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Tindakan ini menghapus program dalam daftar dari komputer Anda. Anda tidak dapat membatalkannya. Program yang dilewati tidak dihapus.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Akan dihapus: {0}. Tidak diubah: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Dihapus: {0}. Tidak dihapus: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Hapus juga sisa file</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Pencarian menemukan file yang ditinggalkan oleh program yang dihapus. Anda melihat daftarnya dan mengonfirmasi sebelum apa pun dihapus.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Hapus sisa file?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>File ini ditinggalkan oleh program yang Anda hapus. File ini sangat mungkin milik program tersebut. Hapus untuk mengosongkan ruang, atau simpan.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Mode mudah tidak menampilkan file lain yang mungkin milik program: {0}.</value>
+  </data>
 </root>

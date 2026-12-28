@@ -92,10 +92,16 @@ namespace BCU.AvaloniaUI.ViewModels
     /// <summary>One application in the confirmation list.</summary>
     public sealed class PlanRowViewModel
     {
-        public PlanRowViewModel(UninstallPlanItem item)
+        private readonly bool _easy;
+
+        public PlanRowViewModel(UninstallPlanItem item, bool easy = false)
         {
             Item = item ?? throw new ArgumentNullException(nameof(item));
+            _easy = easy;
         }
+
+        /// <summary>The way of the uninstall (for example MSI or quiet) shows in the other mode only. Easy mode has plain rows.</summary>
+        public bool ShowsMethod => !_easy;
 
         public UninstallPlanItem Item { get; }
 
@@ -124,7 +130,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public bool HasReason => !WillRun;
 
-        public string AccessibleName => UninstallText.Join(Name, MethodText, StateText, ReasonText);
+        public string AccessibleName => _easy ? UninstallText.Join(Name, StateText, ReasonText) : UninstallText.Join(Name, MethodText, StateText, ReasonText);
     }
 
     /// <summary>One application in the progress view and in the results.</summary>

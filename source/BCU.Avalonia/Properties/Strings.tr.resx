@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Hunter penceresini aç veya kapat</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Kolay mod</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Programlarınızın sade bir listesini gösterir. Tüm araçları ve ayarları görmek için kapatın.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Kolay mod; programların sade bir listesini, bir arama kutusunu ve bir Kaldır düğmesini gösterir.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Kolay mod önerisi</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Burada yeni misiniz? Kolay mod, programlarınızın sade bir listesini ve bir Kaldır düğmesini gösterir. İstediğiniz zaman kapatabilirsiniz.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Kolay modu kullan</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Hayır, teşekkürler</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Bu programlar kaldırılsın mı?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Bu işlem, listedeki programları bilgisayarınızdan kaldırır. Geri alınamaz. Atlanan program kaldırılmaz.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Kaldırılacak: {0}. Dokunulmayacak: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Kaldırılan: {0}. Kaldırılmayan: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Kalan dosyaları da kaldır</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Bir arama, kaldırılan programların geride bıraktığı dosyaları bulur. Listeyi görürsünüz ve hiçbir şey silinmeden önce onaylarsınız.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Kalan dosyalar kaldırılsın mı?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Bu dosyaları, kaldırdığınız programlar geride bıraktı. Büyük olasılıkla bu programlara aittirler. Yer açmak için kaldırın veya saklayın.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Kolay mod, programlara ait olabilecek diğer dosyaları göstermez: {0}.</value>
+  </data>
 </root>

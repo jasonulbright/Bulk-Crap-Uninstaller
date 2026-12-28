@@ -531,6 +531,7 @@ Avalonia suite (`dotnet test source\BCU.Avalonia.Tests\BCU.Avalonia.Tests.csproj
 | With the text size setting and the last used column (section 13), local run on 2026-12-27 | 1066 | 11 | 0 | the text size matrix (1080 windows, five languages) passed with the real font; `Display_scale_matrix_light` has one known failure (section 13) |
 | With the Hunter (section 14), local run on 2026-12-28 | 1101 | 11 | 0 | the display scale matrices (light, dark, Aquatic, Desert) and the text size matrix passed with the real font, with the five Hunter screens in each |
 | With the Hunter review fixes (section 14), local run on 2026-12-28 with `BCU_DESIGN_SHOTS` | 1125 | 1 | 0 | the whole suite with the real font. The one skipped test is the layout matrix that runs only without `BCU_DESIGN_SHOTS`. The run without the variable had 1114 passed, 11 skipped and 1 failed (a drag test, since made independent of the state of the pointer capture). |
+| With Easy mode (section 15), after the rebase on the Hunter, local run on 2026-12-28 | 1157 | 11 | 0 | whole project without `BCU_DESIGN_SHOTS` (1168 tests). With `BCU_DESIGN_SHOTS` set and the real font, run apart: `Display_scale_matrix_light`, `_dark`, `_high_contrast_Aquatic` and `_high_contrast_Desert` (288 windows each, the Hunter screens and the three Easy mode screens included) and the text size tests: 10 tests, 10 passed, 0 failed. The limit of the main window is 10 skipped parts, as before |
 
 ## 12. Icon size and link columns (requests 685 and 323, built 2026-12-27)
 
@@ -657,3 +658,44 @@ The window saves the place of its top left corner (`AppSettings.HunterLeft`, `Hu
 - `DesignTokenTests.cs`: the two views have no fixed spacing, size, radius, font size or color.
 
 Not verified: a drag with a real pointer onto a window of another program on a real display (the Windows calls are tested with Notepad and with fakes, the drag of the crosshair is not), the drop of a file from the Explorer, and the behavior with a program of higher rights.
+
+## 15. Easy mode (upstream request 183, built 2026-12-28)
+
+Easy mode is a second state of the main window and of the uninstall flow. It is not a second application. The Avalonia window only has it (the Windows Forms window is not changed). It adds no deviation from the stock Fluent 2 baseline: every control is a stock control with the classes of the theme, and every size, color and distance comes from a key.
+
+### What the user sees
+
+- A toggle button "Easy mode" in the command bar (after Reload) and a check item "Easy mode" in the menu of the view options (the three dots of the view bar). Both change one value. The change is live (no restart), and `settings.json` keeps it (`EasyMode`).
+- The list holds the programs of a person: name, publisher, install date and size. System components, protected items and tweaks are not listed. The settings pane, the quick filters, the view bar, the advanced filter, the size map, the details pane and the menu of a row are hidden. The command bar shows Reload, Easy mode and Uninstall. The choices of the user (columns, filters, switches) are not changed: they come back when Easy mode goes off.
+- The search text, the selected row and the checks of the listed programs stay when the mode changes. A program that Easy mode does not list loses its check when the mode turns on, so Uninstall never acts on a program that the user cannot see.
+- First run: when no settings file exists, an info bar offers Easy mode with two buttons (Turn on, No thanks). The offer stays until the user answers, and the answer is saved (`SuggestEasyMode`). Nothing changes before the answer.
+- The confirmation asks one plain question: the title is "Uninstall these programs?". The count is in the summary line ("To uninstall: N. Left alone: M.") and in the button ("Uninstall (N)"). It lists the programs without the method of the uninstaller, and it has one check box, "Also remove leftover files", which is on at the start. The quiet switch, the simulation switch and the options are not offered.
+- The keys of the commands that Easy mode hides do nothing while Easy mode is on: Ctrl+A, Ctrl+Shift+A and Ctrl+I (select all, none, invert), Alt+Enter (Properties) and F1 (Help, which is in the menu of the hidden More button). The rule is the visibility of the control: F5 stays, because the Reload button shows. The commands check this in `CanExecute`, so a menu item, a key and a button follow the same rule.
+- A double click on a row, or Enter on a row, does what the setting "double click" says. "Show details" does nothing in Easy mode, because there is no details pane. "Uninstall" still opens the confirmation for that program, with the same guards.
+- The flow knows its mode from the call that opens it (`Flow.Open(..., easy)`). Opening a flow always resets the mode, so a flow for a lookup (by window, folder or file) or for an uninstall by hand is never an Easy flow.
+- When Easy mode turns on and the focus is on a part that the mode hides (the button of the view options that opened the menu is the usual case), the focus moves to the Easy mode toggle in the command bar. A focus on a part that still shows stays where it is.
+- When the check box is on, a finished run (not a simulation, not cancelled, with no failed program) starts the leftover scan by itself. A run with a failed program, or with a program that still ran after a cancel, stays on the results step, so the user reads the failure first. The search is then one button away, as in the other mode.
+- The leftover step has one line above its text about the uninstall that came before it ("Removed: N. Not removed: M."). The list shows only the items with the confidence Very good or higher, with those items checked, and a note that counts the other items and says that Easy mode does not show them. The text above the list says that the files very likely belong to the removed programs. It does not say that this is proven. The Remove button is still the confirmation. The three buttons that choose a level are not shown. The run result has no signal for "restart needed", so the line does not report it.
+
+### What does not change
+
+The engine calls, the result-set guard, the protected items, the check for running programs, the simulation rule when the engine is not available, the confirmation before each removal and the removal floor are the same code as in the full window. `EasyModeTests` runs the same plan in both modes and compares the plan and its options.
+
+### Texts
+
+16 new strings in 23 languages (`Command_EasyMode` and the keys `Easy_*`). The texts are machine translations (D-29); the table of the audit is in `doc/design/avalonia-native-review.md`, "Audit 3". The count texts have no colon in the pattern, as the other count texts.
+
+### Checks
+
+- `EasyModeTests` (view models): the list, the ignored switches, the kept selection, search and checks, the columns, the hidden regions, the saved value (in memory and in the settings file), the first run offer, and the flow: same plan and options, plain texts, the running-program guard, the automatic leftover scan, only verified items, no scan with the box off, in a simulation or after a cancel, no automatic scan after a failed program, the one line about the run on the leftover step, the mode reset for the next flow (Easy flow, full flow, lookup flow, uninstall by hand), the keys of the hidden commands (`CanExecute`). The protected-item tests state their reach: the list holds no protected program, and the plan guard stops one that reaches the flow by another way (it uses the plan check of the fake service, not the engine).
+- `EasyModeHeadlessTests` (the real XAML): the live toggle, the kept selection and search, the menu item and the toggle as one value, the focus after the mode hides the button that held it, the keys (Ctrl+A, Ctrl+Shift+A, Ctrl+I, F1, Alt+Enter) in both modes, the Enter key on the toggle and the arrow keys of the bar, the menu of a row, the offer and its names, the confirmation and the leftover step with its line about the run, the accessible name of each control, the long name, F6.
+- The display scale matrix and the text size matrix have three new screens (`easy`, `easy-confirm`, `easy-leftovers`). Their counts are in `DisplayScaleChecks.Counts`.
+
+### Fixes that the new screens made necessary
+
+- A long name pushed over the publisher when the name column reached its largest width (560). The name cell was a grid with a star column, and a star column takes the width of its text as its smallest width. The cell is a dock panel now, so the name ends with an ellipsis (`A_long_name_ends_with_an_ellipsis_before_the_publisher_when_the_list_is_wide`). Easy mode has no panes, so the list is wide, but the fault also existed in the full window at a very wide size.
+- The focus outline of a check box in a selected row had a contrast of 1.46:1 in a contrast theme (the window text color on the highlight color). The Easy leftover step has no button before the list, so the first stop of the keyboard is such a box. The outer line of the outline has the color of the text on the highlight in that case (`Surfaces.axaml`). In light and dark the color has the stock value.
+- The selection pill check of the display scale matrix sets aside the pill of a row that the viewport cuts, because the pixels around such a pill are the pixels of the dialog. Such a pill is measured when it is the only pill of the window, so a window never loses all its pills, and the floors of the counts stay.
+- The counts of `DisplayScaleChecks.Counts` for the confirmation, progress, results and about screens rose by one skipped part (the flow dialog has the hidden Easy mode controls).
+- A switch for Easy mode in the settings pane took one switch out of view at 1040 x 560 with the real font: 11 skipped parts against the limit 10 of the main window, at the top of the pane (a hint line and a heading first, then the heading alone) and at the end of the pane (14 against 13 on the settings screen, scrolled to its end). The pane has no room for one more row. The setting is a check item in the menu of the view options now. A closed menu has no part in the window, so it costs nothing, and the toggle of the command bar is the visible control in both modes. The limits stay as they were (main 10, settings 13). The tooltip and the help text of the item hold the explaining text.
+

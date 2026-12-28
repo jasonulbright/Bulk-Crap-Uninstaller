@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Otwórz lub zamknij okno narzędzia Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Tryb prosty</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Pokazuje prostą listę programów. Wyłącz go, aby zobaczyć wszystkie narzędzia i ustawienia.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Tryb prosty pokazuje prostą listę programów, jedno pole wyszukiwania i jeden przycisk Odinstaluj.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Propozycja trybu prostego</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Jesteś tu nowy? Tryb prosty pokazuje prostą listę programów i jeden przycisk Odinstaluj. Możesz go wyłączyć w dowolnej chwili.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Użyj trybu prostego</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Nie, dziękuję</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Odinstalować te programy?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>To usuwa programy z listy z komputera. Nie można tego cofnąć. Pominięty program nie jest usuwany.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Do odinstalowania: {0}. Bez zmian: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Usunięto: {0}. Nie usunięto: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Usuń także pozostałe pliki</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Wyszukiwanie znajduje pliki pozostawione przez usunięte programy. Zobaczysz listę i potwierdzisz, zanim cokolwiek zostanie usunięte.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Usunąć pozostałe pliki?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Te pliki pozostawiły programy, które usunięto. Bardzo prawdopodobnie należą do tych programów. Usuń je, aby zwolnić miejsce, albo je zachowaj.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Tryb prosty nie pokazuje innych plików, które mogą należeć do programów: {0}.</value>
+  </data>
 </root>

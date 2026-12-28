@@ -184,7 +184,7 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public Task View_options_menu_has_the_commands_and_the_four_switches_of_the_window()
+        public Task View_options_menu_has_the_commands_the_four_switches_of_the_window_and_the_setting_of_Easy_mode()
         {
             return RunList(1440, 900, (window, viewModel, _) =>
             {
@@ -200,7 +200,7 @@ namespace BCU.AvaloniaUI.Tests
                         {
                             Strings.View_OptionsColumns, Strings.View_OptionsAdvancedFilter, Strings.View_OptionsOpenList,
                             Strings.View_OptionsCheckBoxes, Strings.View_OptionsToolbar, Strings.View_OptionsSettingsPane, Strings.View_OptionsStatusBar,
-                            Strings.Command_More
+                            Strings.Command_EasyMode, Strings.Command_More
                         },
                         items.Select(x => x.Header).ToArray());
                     Assert.AreSame(viewModel.OpenColumnsCommand, items[0].Command);

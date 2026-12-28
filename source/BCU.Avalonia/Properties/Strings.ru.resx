@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Открыть или закрыть окно Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Простой режим</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Показывает простой список ваших программ. Отключите его, чтобы увидеть все инструменты и параметры.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Простой режим показывает простой список программ, одно поле поиска и одну кнопку «Удалить».</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Предложение простого режима</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Вы здесь впервые? Простой режим показывает простой список ваших программ и одну кнопку «Удалить». Его можно отключить в любое время.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Использовать простой режим</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Нет, спасибо</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Удалить эти программы?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Программы из списка будут удалены с компьютера. Это действие нельзя отменить. Пропущенная программа не удаляется.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>К удалению: {0}. Без изменений: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Удалено: {0}. Не удалено: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Также удалить оставшиеся файлы</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Поиск находит файлы, оставленные удалёнными программами. Вы видите список и подтверждаете, прежде чем что-либо будет удалено.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Удалить оставшиеся файлы?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Эти файлы оставили программы, которые вы удалили. Очень вероятно, что они принадлежат этим программам. Удалите их, чтобы освободить место, или оставьте.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Простой режим не показывает другие файлы, которые могут принадлежать программам: {0}.</value>
+  </data>
 </root>

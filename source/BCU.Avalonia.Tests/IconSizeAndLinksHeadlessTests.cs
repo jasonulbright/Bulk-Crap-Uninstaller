@@ -245,7 +245,7 @@ namespace BCU.AvaloniaUI.Tests
                                 var box = Within(image, item);
                                 Assert.IsTrue(box.Top >= 0 && box.Bottom <= rowHeight + 0.01, where + ": icon " + box + " inside the row of " + rowHeight);
                                 var names = item.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible && !string.IsNullOrEmpty(x.Text) && !x.Classes.Contains("cell")
-                                    && x.Parent is StackPanel).ToList();
+                                    && x.Parent is DockPanel).ToList();
                                 Assert.AreEqual(2, names.Count, where + ": the name and the kind of " + row.Name);
                                 foreach (var text in names)
                                 {

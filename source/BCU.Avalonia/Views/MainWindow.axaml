@@ -98,7 +98,7 @@
       <DockPanel Grid.Row="1" Margin="{DynamicResource PadWindow}">
 
         <!-- Command bar: subtle buttons, and the one accent button of the window at the right end. -->
-        <Border Name="CommandBarRegion" Classes="bar" DockPanel.Dock="Top" MinHeight="{DynamicResource CommandBarHeight}" IsVisible="{Binding ShowToolbar}">
+        <Border Name="CommandBarRegion" Classes="bar" DockPanel.Dock="Top" MinHeight="{DynamicResource CommandBarHeight}" IsVisible="{Binding ShowCommandBar}">
           <Grid Name="CommandBar" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}"
                 KeyboardNavigation.TabNavigation="Once"
                 AutomationProperties.Name="{x:Static p:Strings.CommandBar_AccessibleName}">
@@ -111,23 +111,32 @@
                 </StackPanel>
               </Button>
               <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" />
-              <Button Classes="subtle icon" Command="{Binding SelectAllCommand}"
+              <!--
+                The toggle of Easy mode is in both modes, so the way back is always in view. A toggle button is a button, so it is
+                one of the stops that the arrow keys of the bar reach.
+              -->
+              <ToggleButton Name="EasyModeButton" Classes="subtle" IsChecked="{Binding IsEasyMode, Mode=TwoWay}"
+                            Content="{x:Static p:Strings.Command_EasyMode}"
+                            ToolTip.Tip="{x:Static p:Strings.Command_EasyModeTooltip}"
+                            AutomationProperties.Name="{x:Static p:Strings.Command_EasyMode}" />
+              <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" IsVisible="{Binding IsAdvancedMode}" />
+              <Button Classes="subtle icon" Command="{Binding SelectAllCommand}" IsVisible="{Binding IsAdvancedMode}"
                       ToolTip.Tip="{x:Static p:Strings.Command_SelectAll}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_SelectAll}">
                 <TextBlock Classes="icon" Text="&#xE8B3;" AutomationProperties.AccessibilityView="Raw" />
               </Button>
-              <Button Classes="subtle icon" Command="{Binding SelectNoneCommand}"
+              <Button Classes="subtle icon" Command="{Binding SelectNoneCommand}" IsVisible="{Binding IsAdvancedMode}"
                       ToolTip.Tip="{x:Static p:Strings.Command_SelectNone}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_SelectNone}">
                 <TextBlock Classes="icon" Text="&#xE8E6;" AutomationProperties.AccessibilityView="Raw" />
               </Button>
-              <Button Classes="subtle icon" Command="{Binding InvertSelectionCommand}"
+              <Button Classes="subtle icon" Command="{Binding InvertSelectionCommand}" IsVisible="{Binding IsAdvancedMode}"
                       ToolTip.Tip="{x:Static p:Strings.Command_InvertSelection}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_InvertSelection}">
                 <TextBlock Classes="icon" Text="&#xE8AB;" AutomationProperties.AccessibilityView="Raw" />
               </Button>
-              <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" />
-              <Button Name="ExportButton" Classes="subtle" Command="{Binding ExportCommand}"
+              <Rectangle Classes="divider vertical" Margin="{DynamicResource PadHorizontalXS}" IsVisible="{Binding IsAdvancedMode}" />
+              <Button Name="ExportButton" Classes="subtle" Command="{Binding ExportCommand}" IsVisible="{Binding IsAdvancedMode}"
                       ToolTip.Tip="{Binding ExportTooltip}"
                       ToolTip.ShowOnDisabled="True"
                       AutomationProperties.Name="{x:Static p:Strings.Command_ExportAccessibleName}">
@@ -140,7 +149,7 @@
                 The commands that are used less. A command for one application acts on the selected application. A
                 command for more than one acts on the checked applications, or on the selected one when none is checked.
               -->
-              <Button Name="MoreButton" Classes="subtle icon"
+              <Button Name="MoreButton" Classes="subtle icon" IsVisible="{Binding IsAdvancedMode}"
                       ToolTip.Tip="{x:Static p:Strings.Command_More}"
                       AutomationProperties.Name="{x:Static p:Strings.Command_More}">
                 <TextBlock Classes="icon" Text="&#xE712;" AutomationProperties.AccessibilityView="Raw" />
@@ -179,7 +188,7 @@
               <TextBlock Name="SelectedCount" Classes="caption secondary" VerticalAlignment="Center" Margin="{DynamicResource PadLeftSM}"
                          Text="{Binding SelectionText}" />
             </StackPanel>
-            <Button Grid.Column="1" Name="UninstallQuietlyButton" Classes="subtle" VerticalAlignment="Center"
+            <Button Grid.Column="1" Name="UninstallQuietlyButton" Classes="subtle" VerticalAlignment="Center" IsVisible="{Binding IsAdvancedMode}"
                     Command="{Binding UninstallQuietlyCommand}"
                     Content="{x:Static p:Strings.Command_UninstallQuietly}"
                     ToolTip.Tip="{Binding UninstallQuietlyTooltip}"
@@ -189,6 +198,24 @@
                     Content="{x:Static p:Strings.Command_Uninstall}"
                     ToolTip.Tip="{Binding UninstallTooltip}"
                     ToolTip.ShowOnDisabled="True" />
+          </Grid>
+        </Border>
+
+        <!--
+          The offer of Easy mode on the first run. It stays until the user answers it. Easy mode is a second state of
+          this window: the same list, the same Uninstall button, fewer things on the screen.
+        -->
+        <Border Name="EasyModeSuggestion" Classes="infoBar" DockPanel.Dock="Top" Margin="{DynamicResource PadTopSM}"
+                IsVisible="{Binding ShowEasyModeSuggestion}"
+                AutomationProperties.Name="{x:Static p:Strings.Easy_SuggestionName}">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}">
+            <TextBlock Classes="icon attention" Text="&#xE946;" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Grid.Column="1" Name="EasyModeSuggestionText" Text="{x:Static p:Strings.Easy_SuggestionText}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" Margin="{DynamicResource PadVerticalSM}" />
+            <Button Grid.Column="2" Name="AcceptEasyModeButton" Classes="accent" VerticalAlignment="Center"
+                    Command="{Binding AcceptEasyModeSuggestionCommand}" Content="{x:Static p:Strings.Easy_SuggestionAccept}" />
+            <Button Grid.Column="3" Name="DeclineEasyModeButton" VerticalAlignment="Center"
+                    Command="{Binding DeclineEasyModeSuggestionCommand}" Content="{x:Static p:Strings.Easy_SuggestionDecline}" />
           </Grid>
         </Border>
 
@@ -240,7 +267,7 @@
             width of the pane.
           -->
           <Border Name="FilterPane" Classes="card" Grid.Column="0" Width="{DynamicResource PaneWidth}"
-                  Margin="{DynamicResource PadRegionLeft}" IsVisible="{Binding ShowSettingsPane}"
+                  Margin="{DynamicResource PadRegionLeft}" IsVisible="{Binding ShowFilterPane}"
                   AutomationProperties.Name="{x:Static p:Strings.FilterPane_AccessibleName}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="{DynamicResource MarginScrollEdge}">
               <StackPanel Spacing="{DynamicResource SpaceLG}" Margin="{DynamicResource PadRightMD}">
@@ -453,7 +480,7 @@
               </Grid.RowDefinitions>
 
               <!-- Quick filter chips. They wrap to a second line when the window is narrow. -->
-              <ItemsControl Grid.Row="0" Name="ChipList" ItemsSource="{Binding Chips}" Margin="{DynamicResource PadChips}"
+              <ItemsControl Grid.Row="0" Name="ChipList" ItemsSource="{Binding Chips}" IsVisible="{Binding IsAdvancedMode}" Margin="{DynamicResource PadChips}"
                             AutomationProperties.Name="{x:Static p:Strings.Chips_AccessibleName}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -481,7 +508,7 @@
                 View bar: the view of the list (the quick filters of the Windows Forms window), the advanced filter and
                 the options of the list. It is in the list card, so it stays when the settings pane does not show.
               -->
-              <Grid Grid.Row="1" Name="ViewBar" ColumnSpacing="{DynamicResource SpaceSM}"
+              <Grid Grid.Row="1" Name="ViewBar" ColumnSpacing="{DynamicResource SpaceSM}" IsVisible="{Binding IsAdvancedMode}"
                     Margin="{DynamicResource PadViewBar}"
                     AutomationProperties.Name="{x:Static p:Strings.ViewBar_AccessibleName}">
                 <!-- The view box is next to its label and takes the free width up to its largest width. The rest is empty. -->
@@ -529,6 +556,15 @@
                                 IsChecked="{Binding ShowSettingsPane, Mode=TwoWay}" />
                       <MenuItem Header="{x:Static p:Strings.View_OptionsStatusBar}" ToggleType="CheckBox"
                                 IsChecked="{Binding ShowStatusBar, Mode=TwoWay}" />
+                      <!--
+                        The setting of Easy mode. It is a menu item and not a switch of the pane: a menu has no part in the window while it
+                        is closed, so it takes no room from the switches of the pane. The command bar has the toggle in both modes.
+                      -->
+                      <Separator />
+                      <MenuItem Name="EasyModeMenuItem" Header="{x:Static p:Strings.Command_EasyMode}" ToggleType="CheckBox"
+                                IsChecked="{Binding IsEasyMode, Mode=TwoWay}"
+                                ToolTip.Tip="{x:Static p:Strings.Command_EasyModeTooltip}"
+                                AutomationProperties.HelpText="{x:Static p:Strings.Easy_SettingHint}" />
                       <!-- The commands of the command bar that need no row. This menu shows also while the bar does not. -->
                       <Separator />
                       <MenuItem Name="ViewMoreCommandsMenuItem" Header="{x:Static p:Strings.Command_More}">
@@ -556,7 +592,7 @@
               <!-- The advanced filter is on: it takes the place of the view and of the switches of the settings pane. -->
               <Border Grid.Row="2" Name="AdvancedFilterBar" Classes="infoBar" Margin="{DynamicResource PadViewBar}"
                       Classes.caution="{Binding HasAdvancedFilterProblem}"
-                      IsVisible="{Binding IsAdvancedFilterActive}"
+                      IsVisible="{Binding ShowAdvancedFilterBar}"
                       AutomationProperties.Name="{x:Static p:Strings.View_AdvancedFilter}">
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceSM}">
                   <TextBlock Classes="icon attention" Text="&#xE71C;" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
@@ -703,7 +739,7 @@
                        AutomationProperties.Name="{x:Static p:Strings.List_AccessibleName}">
                 <!-- The commands act on the selected application. The details pane has the same commands as buttons. -->
                 <ListBox.ContextMenu>
-                  <ContextMenu Name="RowMenu">
+                  <ContextMenu Name="RowMenu" Opening="OnRowMenuOpening">
                     <MenuItem Header="{x:Static p:Strings.Details_Copy}" Command="{Binding CopyDetailsCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Details_OpenFolder}" Command="{Binding OpenInstallFolderCommand}" />
                     <MenuItem Header="{x:Static p:Strings.Details_OpenRegistryKey}" Command="{Binding OpenRegistryKeyCommand}" />
@@ -760,12 +796,17 @@
                       <CheckBox v:ColumnGrid.Key="Check" Classes="inline" HorizontalAlignment="Left" VerticalAlignment="Center"
                                 IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                 AutomationProperties.Name="{Binding SelectName}" />
-                      <Grid v:ColumnGrid.Key="Name" ColumnDefinitions="Auto,*" Margin="{DynamicResource PadRightSM}">
+                      <!--
+                        A dock panel and not a grid with a star column: a star column takes the width of its text as its smallest
+                        width, so a long name pushed over the publisher when the name column reached its largest width (Easy mode).
+                        The last child of a dock panel gets what is left, and its text ends with an ellipsis.
+                      -->
+                      <DockPanel v:ColumnGrid.Key="Name" Margin="{DynamicResource PadRightSM}">
                         <!--
                           The icon of the application, requested at its size times the display scale. The letter tile
                           shows while there is no icon: the application has none, or it is not loaded yet.
                         -->
-                        <Grid VerticalAlignment="Center" Margin="{DynamicResource PadRightSM}">
+                        <Grid DockPanel.Dock="Left" VerticalAlignment="Center" Margin="{DynamicResource PadRightSM}">
                           <Grid>
                             <Border Classes="tile rowIcon" IsVisible="{Binding !#RowIcon.HasBitmap}"
                                     Background="{Binding TileIndex, Converter={x:Static v:TileBrushConverter.Instance}}">
@@ -776,11 +817,11 @@
                                             AutomationProperties.AccessibilityView="Raw" />
                           </Grid>
                         </Grid>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Name}" LineHeight="{DynamicResource RowNameLineHeight}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                        <DockPanel VerticalAlignment="Center">
+                          <TextBlock DockPanel.Dock="Top" Text="{Binding Name}" LineHeight="{DynamicResource RowNameLineHeight}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                           <TextBlock Classes="caption secondary" Text="{Binding Kind}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Kind}" />
-                        </StackPanel>
-                      </Grid>
+                        </DockPanel>
+                      </DockPanel>
                       <TextBlock v:ColumnGrid.Key="Publisher" Classes="cell" Text="{Binding Publisher}" ToolTip.Tip="{Binding Publisher}" />
                       <!-- The text of the badge names the certificate state. The color only supports the text. -->
                       <Border v:ColumnGrid.Key="Certificate" Classes="badge"
@@ -822,10 +863,10 @@
               <!-- Size map: the applications with a size, the largest first. It takes the place of the list. -->
               <TextBlock Grid.Row="3" Name="SizeMapSummary" Classes="caption secondary" Margin="{DynamicResource PadHorizontalLG}" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis"
-                         Text="{Binding SizeMapSummary}" IsVisible="{Binding ShowSizeMap}"
+                         Text="{Binding SizeMapSummary}" IsVisible="{Binding ShowSizeMapView}"
                          AutomationProperties.LiveSetting="Polite" />
               <ListBox Grid.Row="4" Name="SizeMapList" Classes="sizeMap"
-                       IsVisible="{Binding ShowSizeMap}"
+                       IsVisible="{Binding ShowSizeMapView}"
                        ItemsSource="{Binding SizeBars}"
                        SelectedItem="{Binding SelectedSizeBar, Mode=TwoWay}"
                        SelectionMode="Single"
@@ -875,7 +916,7 @@
 
           <!-- Details pane -->
           <Border Name="DetailsPane" Classes="card" Grid.Column="2" Width="{DynamicResource DetailsPaneWidth}"
-                  Margin="{DynamicResource PadRegionRight}"
+                  Margin="{DynamicResource PadRegionRight}" IsVisible="{Binding ShowDetailsPane}"
                   AutomationProperties.Name="{x:Static p:Strings.Details_AccessibleName}">
             <Grid RowDefinitions="*,Auto">
               <TextBlock Classes="secondary" Text="{x:Static p:Strings.Details_NothingSelected}" TextWrapping="Wrap"
@@ -1016,9 +1057,28 @@
             <ScrollViewer Name="FlowLead" VerticalScrollBarVisibility="Auto">
               <StackPanel Spacing="{DynamicResource SpaceSM}" Margin="{DynamicResource PadRightMD}">
                 <StackPanel Spacing="{DynamicResource SpaceSM}" IsVisible="{Binding IsConfirm}">
-                  <TextBlock Text="{x:Static p:Strings.Confirm_Intro}" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static p:Strings.Confirm_Intro}" TextWrapping="Wrap" IsVisible="{Binding IsAdvanced}" />
+                  <!-- Easy mode: plain words, one choice for the leftover files, and no choice of the way of the uninstall. -->
+                  <TextBlock Name="EasyConfirmIntro" Text="{x:Static p:Strings.Easy_ConfirmIntro}" TextWrapping="Wrap" IsVisible="{Binding IsEasy}" />
+                  <CheckBox Name="CleanUpCheck" IsVisible="{Binding IsEasy}" IsEnabled="{Binding CanEditOptions}"
+                            IsChecked="{Binding CleanUpLeftovers, Mode=TwoWay}"
+                            AutomationProperties.Name="{x:Static p:Strings.Easy_CleanUp}">
+                    <StackPanel>
+                      <TextBlock Text="{x:Static p:Strings.Easy_CleanUp}" TextWrapping="Wrap" />
+                      <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Easy_CleanUpHint}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </CheckBox>
+                  <TextBlock Classes="bodyStrong" Name="EasySimulationOnlyText" Text="{Binding SimulationOnlyText}"
+                             TextWrapping="Wrap">
+                    <TextBlock.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="IsEasy" />
+                        <Binding Path="IsSimulationOnly" />
+                      </MultiBinding>
+                    </TextBlock.IsVisible>
+                  </TextBlock>
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}"
-                        IsEnabled="{Binding CanEditOptions}">
+                        IsEnabled="{Binding CanEditOptions}" IsVisible="{Binding IsAdvanced}">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{x:Static p:Strings.Confirm_QuietChoice}" TextWrapping="Wrap" />
                       <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Confirm_QuietHint}" TextWrapping="Wrap" />
@@ -1028,7 +1088,7 @@
                                   AutomationProperties.Name="{x:Static p:Strings.Confirm_QuietChoice}" />
                   </Grid>
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceMD}"
-                        IsEnabled="{Binding CanEditOptions}">
+                        IsEnabled="{Binding CanEditOptions}" IsVisible="{Binding IsAdvanced}">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{x:Static p:Strings.Confirm_Simulate}" TextWrapping="Wrap" />
                       <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Confirm_SimulateHint}" TextWrapping="Wrap" />
@@ -1060,7 +1120,7 @@
                   </Border>
                   <TextBlock Classes="bodyStrong" Name="RestartMessage" Text="{Binding RestartMessage}" TextWrapping="Wrap"
                              IsVisible="{Binding HasRestartMessage}" AutomationProperties.LiveSetting="Polite" />
-                  <Expander Name="OptionsExpander" Header="{x:Static p:Strings.Options_Header}" HorizontalAlignment="Stretch"
+                  <Expander Name="OptionsExpander" Header="{x:Static p:Strings.Options_Header}" HorizontalAlignment="Stretch" IsVisible="{Binding IsAdvanced}"
                             AutomationProperties.Name="{x:Static p:Strings.Options_Header}">
                     <ScrollViewer MaxHeight="{DynamicResource OptionsMaxHeight}" VerticalScrollBarVisibility="Auto">
                       <StackPanel Spacing="{DynamicResource SpaceMD}" Margin="{DynamicResource PadRightMD}"
@@ -1130,6 +1190,7 @@
                              IsVisible="{Binding HasNothingToRun}" />
                 </StackPanel>
 
+                <TextBlock Name="EasyRunSummary" Classes="bodyStrong" Text="{Binding EasyRunSummary}" TextWrapping="Wrap" IsVisible="{Binding HasEasyRunSummary}" />
                 <TextBlock Name="LeftoversIntro" Text="{Binding LeftoversIntro}" TextWrapping="Wrap" IsVisible="{Binding CanSelectLeftovers}" />
 
                 <!--
@@ -1221,7 +1282,8 @@
                         <StackPanel Spacing="{DynamicResource SpaceXS}">
                           <Grid ColumnDefinitions="*,Auto,Auto">
                             <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Border Grid.Column="1" Classes="badge" Margin="{DynamicResource PadLeftSM}" VerticalAlignment="Center">
+                            <Border Grid.Column="1" Classes="badge" Margin="{DynamicResource PadLeftSM}" VerticalAlignment="Center"
+                                    IsVisible="{Binding ShowsMethod}">
                               <TextBlock Text="{Binding MethodText}" />
                             </Border>
                             <Border Grid.Column="2" Classes="badge" Classes.success="{Binding WillRun}" Margin="{DynamicResource PadLeftSM}">
@@ -1291,11 +1353,11 @@
                   </ItemsControl>
                 </StackPanel>
                 <WrapPanel Grid.Row="1" Name="LeftoverSelectionBar" Margin="{DynamicResource PadBottomSM}" IsVisible="{Binding ShowsLeftoverSelection}">
-                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectGoodCommand}"
+                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectGoodCommand}" IsVisible="{Binding IsAdvanced}"
                           Content="{x:Static p:Strings.Leftovers_SelectGood}" />
-                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectVeryGoodCommand}"
+                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectVeryGoodCommand}" IsVisible="{Binding IsAdvanced}"
                           Content="{x:Static p:Strings.Leftovers_SelectVeryGood}" />
-                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectNoneCommand}"
+                  <Button Margin="{DynamicResource PadWrapItem}" Command="{Binding SelectNoneCommand}" IsVisible="{Binding IsAdvanced}"
                           Content="{x:Static p:Strings.Leftovers_SelectNone}" />
                   <TextBlock Classes="bodyStrong" Name="LeftoverSelectionText" Text="{Binding LeftoverSelectionText}" VerticalAlignment="Center"
                              AutomationProperties.LiveSetting="Polite" />

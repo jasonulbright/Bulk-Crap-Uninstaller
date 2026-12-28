@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Άνοιγμα ή κλείσιμο του παραθύρου Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Απλή λειτουργία</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Εμφανίζει μια απλή λίστα με τα προγράμματά σας. Απενεργοποιήστε την για να δείτε όλα τα εργαλεία και τις ρυθμίσεις.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Η απλή λειτουργία εμφανίζει μια απλή λίστα προγραμμάτων, ένα πλαίσιο αναζήτησης και ένα κουμπί Απεγκατάσταση.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Πρόταση απλής λειτουργίας</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Είστε νέος εδώ; Η απλή λειτουργία εμφανίζει μια απλή λίστα με τα προγράμματά σας και ένα κουμπί Απεγκατάσταση. Μπορείτε να την απενεργοποιήσετε οποιαδήποτε στιγμή.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Χρήση απλής λειτουργίας</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Όχι, ευχαριστώ</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Να απεγκατασταθούν αυτά τα προγράμματα;</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Αυτό αφαιρεί τα προγράμματα της λίστας από τον υπολογιστή σας. Δεν μπορείτε να το αναιρέσετε. Ένα πρόγραμμα που παραλείπεται δεν αφαιρείται.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Προς απεγκατάσταση: {0}. Χωρίς αλλαγή: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Αφαιρέθηκαν: {0}. Δεν αφαιρέθηκαν: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Αφαίρεση και των αρχείων που έμειναν</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Μια αναζήτηση βρίσκει αρχεία που άφησαν πίσω τους τα προγράμματα που αφαιρέθηκαν. Βλέπετε τη λίστα και επιβεβαιώνετε πριν διαγραφεί οτιδήποτε.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Να αφαιρεθούν τα αρχεία που έμειναν;</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Αυτά τα αρχεία έμειναν από τα προγράμματα που αφαιρέσατε. Πολύ πιθανόν ανήκουν σε αυτά τα προγράμματα. Αφαιρέστε τα για να ελευθερώσετε χώρο ή κρατήστε τα.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Η απλή λειτουργία δεν εμφανίζει άλλα αρχεία που μπορεί να ανήκουν στα προγράμματα: {0}.</value>
+  </data>
 </root>

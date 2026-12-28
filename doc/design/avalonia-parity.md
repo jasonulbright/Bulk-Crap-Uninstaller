@@ -16,11 +16,11 @@ The Windows Forms application stays the supported user interface. This page is a
 
 ## Counts
 
-Counted on 2026-12-27 from the rows of the tables on this page. A row is one line of a table with a status in its Avalonia column. The status tables, the language audit and the lists at the end are not counted. Each row that is marked Missing was checked against the code of `source/BCU.Avalonia`: no command, setting or text for it exists there.
+Counted on 2026-12-28 from the rows of the tables on this page. A row is one line of a table with a status in its Avalonia column. The status tables, the language audit and the lists at the end are not counted. Each row that is marked Missing was checked against the code of `source/BCU.Avalonia`: no command, setting or text for it exists there.
 
 | Section | Done | Partial | Missing | Not planned | Rows |
 |---|---|---|---|---|---|
-| Toolbar | 10 | 1 | 0 | 0 | 11 |
+| Toolbar | 11 | 1 | 0 | 0 | 12 |
 | List and columns | 29 | 3 | 1 | 1 | 34 |
 | Filters | 7 | 2 | 0 | 0 | 9 |
 | File menu | 6 | 0 | 0 | 0 | 6 |
@@ -33,7 +33,7 @@ Counted on 2026-12-27 from the rows of the tables on this page. A row is one lin
 | Settings | 7 | 0 | 9 | 0 | 16 |
 | Help menu | 1 | 0 | 1 | 0 | 2 |
 | Command line arguments | 0 | 0 | 1 | 0 | 1 |
-| Total | 86 | 11 | 35 | 2 | 134 |
+| Total | 87 | 11 | 35 | 2 | 135 |
 
 Partial (11): Settings (toolbar and tools menu, counted twice, one row in each section), Custom note, Groups, Tree map, Show updates, Show Windows features, Create a new restore point, Windows features in the list, Windows updates in the list, and progress with skip and run now.
 
@@ -74,6 +74,7 @@ A row in this page that changes status needs a new count here.
 | Hunter mode (upstream request 514) | Done. A small window that stays on top. The user drags a crosshair onto a program window, or drops a shortcut, a program file or a folder on it. The application is selected in the list, or a message says that no installed application matches. The button Uninstall opens the normal confirmation. The button "Choose a window from a list" is the way with the keyboard. Opened from "More" in the command bar and from the menu of the view bar. The Windows Forms window has the older target dialog. | see "Toolbar" |
 | Settings | Partial. See "Settings". | `Properties.Settings` values, `UninstallToolsGlobalConfig` |
 | Help | Done. A page with the keys and the commands, and a button that opens the manual. Key: F1. | `doc/BCU_manual.html` |
+| Easy mode (no Windows Forms feature; upstream request 183) | Done in the Avalonia window only. A toggle button in the command bar and a check item in the view options menu (one saved value, live). The list shows name, publisher, install date and size, without system components, protected items and tweaks. The filter pane, the quick filters, the view bar, the advanced filter, the size map, the details pane and the menu of a row are hidden. The confirmation has one check box for leftover files, and a finished run lists the verified leftovers. The engine calls and the guards are the same. | `MainWindowViewModel.Easy.cs`, `UninstallFlowViewModel` |
 | Search box | Done. It searches name, publisher and the other texts of a row. It is in the title bar, so it shows with the settings pane hidden. Ctrl+F gives it the focus and selects its text. | none |
 | Advanced filtering | Done. A dialog edits the filters (include or exclude) and their conditions (property, comparison, value, invert). While a filter is on, it takes the place of the view and of the "Show in list" switches, and a bar in the list card says so. The search box and the certificate chips still apply. Differences: the filter is not kept between runs, and the `Enabled` value of a filter or a condition has no control (a value from a file is kept). | `UninstallTools.Lists.UninstallList`, `Filter`, `FilterCondition` through `IListFilterService` |
 

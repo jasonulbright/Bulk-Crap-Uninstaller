@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Otevřít nebo zavřít okno nástroje Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Jednoduchý režim</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Zobrazí přehledný seznam vašich programů. Vypněte jej, chcete-li zobrazit všechny nástroje a nastavení.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Jednoduchý režim zobrazuje přehledný seznam programů, jedno pole pro hledání a jedno tlačítko Odinstalovat.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Nabídka jednoduchého režimu</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Jste tu poprvé? Jednoduchý režim zobrazuje přehledný seznam vašich programů a jedno tlačítko Odinstalovat. Můžete jej kdykoli vypnout.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Použít jednoduchý režim</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Ne, děkuji</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Odinstalovat tyto programy?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Tímto se programy v seznamu odeberou z počítače. Tuto akci nelze vrátit zpět. Přeskočený program se neodebere.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>K odinstalaci: {0}. Beze změny: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Odebráno: {0}. Neodebráno: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Odebrat také zbývající soubory</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Hledání najde soubory, které odebrané programy zanechaly. Seznam uvidíte a před smazáním čehokoli jej potvrdíte.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Odebrat zbývající soubory?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Tyto soubory zanechaly programy, které jste odebrali. Velmi pravděpodobně k těmto programům patří. Odeberte je, abyste uvolnili místo, nebo je ponechte.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Jednoduchý režim nezobrazuje další soubory, které mohou patřit k programům: {0}.</value>
+  </data>
 </root>

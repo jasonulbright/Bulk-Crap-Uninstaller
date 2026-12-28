@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Mở hoặc đóng cửa sổ Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Chế độ đơn giản</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Hiển thị danh sách chương trình đơn giản. Hãy tắt để xem tất cả công cụ và cài đặt.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Chế độ đơn giản hiển thị danh sách chương trình đơn giản, một ô tìm kiếm và một nút Gỡ cài đặt.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Đề xuất chế độ đơn giản</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Bạn mới dùng? Chế độ đơn giản hiển thị danh sách chương trình đơn giản và một nút Gỡ cài đặt. Bạn có thể tắt bất cứ lúc nào.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Dùng chế độ đơn giản</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Không, cảm ơn</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Gỡ cài đặt các chương trình này?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Thao tác này gỡ các chương trình trong danh sách khỏi máy tính của bạn. Bạn không thể hoàn tác. Chương trình bị bỏ qua sẽ không bị gỡ.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Sẽ gỡ cài đặt: {0}. Giữ nguyên: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Đã gỡ: {0}. Chưa gỡ: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Xóa cả các tệp còn sót</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Một lượt tìm kiếm sẽ tìm các tệp mà chương trình đã gỡ để lại. Bạn xem danh sách và xác nhận trước khi xóa bất cứ thứ gì.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Xóa các tệp còn sót?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Các tệp này do những chương trình bạn đã gỡ để lại. Rất có thể chúng thuộc về những chương trình đó. Hãy xóa để giải phóng dung lượng, hoặc giữ lại.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Chế độ đơn giản không hiển thị các tệp khác có thể thuộc về các chương trình: {0}.</value>
+  </data>
 </root>

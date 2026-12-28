@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Відкрити або закрити вікно Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Простий режим</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Показує простий список ваших програм. Вимкніть його, щоб побачити всі інструменти та параметри.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Простий режим показує простий список програм, одне поле пошуку та одну кнопку «Видалити».</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Пропозиція простого режиму</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Ви тут уперше? Простий режим показує простий список ваших програм і одну кнопку «Видалити». Його можна вимкнути в будь-який час.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Використовувати простий режим</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Ні, дякую</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Видалити ці програми?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Програми зі списку буде видалено з комп’ютера. Цю дію не можна скасувати. Пропущену програму не видаляють.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>До видалення: {0}. Без змін: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Видалено: {0}. Не видалено: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Також видалити залишені файли</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Пошук знаходить файли, які залишили видалені програми. Ви бачите список і підтверджуєте, перш ніж щось буде видалено.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Видалити залишені файли?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Ці файли залишили програми, які ви видалили. Дуже ймовірно, що вони належать цим програмам. Видаліть їх, щоб звільнити місце, або залиште.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Простий режим не показує інші файли, які можуть належати програмам: {0}.</value>
+  </data>
 </root>

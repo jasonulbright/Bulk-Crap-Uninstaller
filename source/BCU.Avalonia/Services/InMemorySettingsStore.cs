@@ -18,6 +18,9 @@ namespace BCU.AvaloniaUI.Services
 
         public int SaveCount { get; private set; }
 
+        /// <summary>What <see cref="IsFirstRun" /> answers. A test sets it to act out the first run of the program.</summary>
+        public bool IsFirstRun { get; set; }
+
         /// <summary>When true, <see cref="Save" /> keeps nothing and returns false, as a drive that is full does.</summary>
         public bool FailSaves { get; set; }
 
