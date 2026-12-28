@@ -2211,4 +2211,103 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Laatste gebruik niet gecontroleerd voor {0} toepassingen: tijdslimiet bereikt</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Sleep het trekkruis naar het venster van een programma. U kunt ook een snelkoppeling, een programmabestand of een map op dit venster neerzetten.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Trekkruis. Druk de muisknop erop in, sleep het naar het venster van een programma en laat het los.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Naar het venster van een programma slepen</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Een venster kiezen uit een lijst</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>De-installeren</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Programma onder het trekkruis: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Zoeken naar {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Geselecteerd in de lijst: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Geen geïnstalleerde toepassing komt overeen met {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Gevonden: {0}. Een filter van de lijst verbergt de toepassing. Wijzig de filters om haar te zien.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Beveiligd: {0}. Het programma verwijdert geen beveiligde toepassing.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Dit is een venster van Bulk Crap Uninstaller. Wijs naar het venster van een ander programma.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Dit is een onderdeel van Windows, bijvoorbeeld het bureaublad, de taakbalk of Verkenner. Het is geen toepassing die u kunt verwijderen.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Op deze plaats is geen venster. Laat het trekkruis los boven het venster van een programma.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter kan het programmabestand van {0} niet lezen. Reden: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter kon het venster niet controleren: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter heeft geen programmabestand of map om naar te zoeken.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>De snelkoppeling {0} heeft geen doel.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter kon de snelkoppeling {0} niet lezen: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Het zoeken duurde te lang. Het is gestopt.</value>
+  </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} kan bij {1} toepassingen horen: {2}. Er is niets geselecteerd. Kies er een in de lijst.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Het zoeken is geannuleerd.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} is een venster van een Windows Store-app. Kies het in de lijst met vensters.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>De lijst is bezig. Probeer het opnieuw als hij klaar is.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} neergezette items zijn overgeslagen (een snelkoppeling die niet kan worden gelezen, of meer dan 64 items).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows gaf het programma van het venster niet door. Het is mogelijk gesloten.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Een venster kiezen</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Selecteer het venster van het programma. Hunter zoekt de geïnstalleerde toepassing waartoe het venster behoort en selecteert die in de lijst. Er wordt niets verwijderd.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Het venster selecteren</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Resultaat van Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Het Hunter-venster openen of sluiten</value>
+  </data>
 </root>

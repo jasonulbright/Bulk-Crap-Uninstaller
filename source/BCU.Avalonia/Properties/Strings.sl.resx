@@ -2211,4 +2211,103 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Zadnja uporaba ni bila preverjena za {0} aplikacij: dosežena časovna omejitev</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Povlecite križec na okno programa. Na to okno lahko spustite tudi bližnjico, programsko datoteko ali mapo.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Križec. Pritisnite gumb miške nanj, ga povlecite na okno programa in spustite.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Povlecite na okno programa</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Izberi okno s seznama</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Odstrani</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Program pod križcem: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Iskanje: {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Izbrano na seznamu: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Nobena nameščena aplikacija ne ustreza: {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Najdeno: {0}. Filter seznama aplikacijo skriva. Spremenite filtre, da jo vidite.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Zaščitena: {0}. Program zaščitene aplikacije ne odstrani.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>To je okno programa Bulk Crap Uninstaller. Pokažite na okno drugega programa.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>To je del sistema Windows, na primer namizje, opravilna vrstica ali raziskovalec datotek. To ni aplikacija, ki bi jo lahko odstranili.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Na tem mestu ni okna. Spustite križec nad oknom programa.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter ne more prebrati programske datoteke za: {0}. Razlog: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter ni mogel preveriti okna: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter nima programske datoteke ali mape za iskanje.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Bližnjica {0} nima cilja.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter ni mogel prebrati bližnjice {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Iskanje je trajalo predolgo. Ustavljeno je bilo.</value>
+  </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} lahko pripada {1} aplikacijam: {2}. Nič ni izbrano. Izberite eno na seznamu.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Iskanje je bilo preklicano.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} je okno aplikacije iz trgovine Windows Store. Izberite ga na seznamu oken.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Seznam je zaseden. Poskusite znova, ko bo končal.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Preskočenih spuščenih elementov: {0} (bližnjica, ki je ni mogoče prebrati, ali več kot 64 elementov).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows ni navedel programa okna. Morda je bilo zaprto.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Izberi okno</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Izberite okno programa. Hunter poišče nameščeno aplikacijo, ki ji okno pripada, in jo izbere na seznamu. Nič se ne odstrani.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Izberi okno</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Rezultat orodja Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Odpri ali zapri okno orodja Hunter</value>
+  </data>
 </root>

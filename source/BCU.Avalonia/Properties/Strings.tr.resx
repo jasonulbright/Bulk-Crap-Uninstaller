@@ -2211,4 +2211,103 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>{0} uygulama için son kullanım denetlenmedi: zaman sınırına ulaşıldı</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Nişangâhı bir programın penceresine sürükleyin. Bu pencereye bir kısayol, bir program dosyası veya bir klasör de bırakabilirsiniz.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Nişangâh. Üzerinde fare düğmesine basın, bir programın penceresine sürükleyin ve bırakın.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Bir programın penceresine sürükleyin</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Listeden bir pencere seç</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Nişangâhın altındaki program: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Aranıyor: {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Listede seçildi: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Yüklü hiçbir uygulama şununla eşleşmiyor: {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Bulundu: {0}. Listenin bir filtresi uygulamayı gizliyor. Görmek için filtreleri değiştirin.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Korumalı: {0}. Program korumalı bir uygulamayı kaldırmaz.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Bu, Bulk Crap Uninstaller programının bir penceresidir. Başka bir programın penceresini gösterin.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Bu, Windows'un bir parçasıdır; örneğin masaüstü, görev çubuğu veya dosya gezgini. Kaldırabileceğiniz bir uygulama değildir.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Bu yerde pencere yok. Nişangâhı bir programın penceresi üzerinde bırakın.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter şunun program dosyasını okuyamıyor: {0}. Neden: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter pencereyi denetleyemedi: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter'ın aranacak bir program dosyası veya klasörü yok.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>{0} kısayolunun hedefi yok.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter {0} kısayolunu okuyamadı: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Arama çok uzun sürdü. Durduruldu.</value>
+  </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0}, {1} uygulamaya ait olabilir: {2}. Hiçbir şey seçilmedi. Listeden birini seçin.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Arama iptal edildi.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0}, bir Windows Store uygulamasının penceresidir. Pencere listesinden seçin.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Liste meşgul. Bittiğinde yeniden deneyin.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Bırakılan öğelerden {0} tanesi atlandı (okunamayan bir kısayol veya 64'ten fazla öğe).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows pencerenin programını bildirmedi. Pencere kapanmış olabilir.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Pencere seç</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Programın penceresini seçin. Hunter, pencerenin ait olduğu yüklü uygulamayı arar ve listede seçer. Hiçbir şey kaldırılmaz.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Pencereyi seç</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Hunter sonucu</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Hunter penceresini aç veya kapat</value>
+  </data>
 </root>

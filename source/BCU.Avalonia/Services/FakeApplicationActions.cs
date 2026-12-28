@@ -246,6 +246,29 @@ namespace BCU.AvaloniaUI.Services
             return new LookupResult(found, notes);
         }
 
+        public Task<LookupResult> FindInstalledApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+        {
+            // The fake has only listed applications. Like the engine, it gives an application only for a folder that is
+            // its install folder or is inside it. A folder that holds applications gives them as candidates, and none is chosen.
+            return FindInstalledCoreAsync(paths, cancellationToken);
+        }
+
+        private async Task<LookupResult> FindInstalledCoreAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+        {
+            var result = await FindApplicationsAsync(paths, cancellationToken).ConfigureAwait(false);
+            if (result.Applications.Count > 0) return result;
+
+            var candidates = new List<ApplicationInfo>();
+            foreach (var path in paths)
+            {
+                var folder = System.IO.Path.HasExtension(path) ? System.IO.Path.GetDirectoryName(path) ?? path : path;
+                candidates.AddRange(Known.Where(x => !string.IsNullOrEmpty(x.InstallLocation) && !candidates.Contains(x)
+                                                     && (x.InstallLocation.TrimEnd('\\') + "\\").StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)));
+            }
+
+            return result with { Candidates = candidates };
+        }
+
         public bool CanOpenManual => HasManual;
 
         public string? OpenManual()

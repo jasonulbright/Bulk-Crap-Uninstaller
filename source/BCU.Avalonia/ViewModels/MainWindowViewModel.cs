@@ -177,6 +177,8 @@ namespace BCU.AvaloniaUI.ViewModels
             _isWindowMaximized = settings.IsMaximized;
             _windowLeft = settings.WindowLeft;
             _windowTop = settings.WindowTop;
+            _hunterLeft = settings.HunterLeft;
+            _hunterTop = settings.HunterTop;
             InitListView(settings, listFilters, filePicker);
             _startupSystem = startupSystem;
             _openStartupManagerCommand = new RelayCommand(OpenStartupManager, () => CanOpenDialog && _startupSystem != null);
@@ -659,6 +661,8 @@ namespace BCU.AvaloniaUI.ViewModels
                 IsMaximized = _isWindowMaximized,
                 WindowLeft = _windowLeft,
                 WindowTop = _windowTop,
+                HunterLeft = _hunterLeft,
+                HunterTop = _hunterTop,
                 Only = _only,
                 Columns = ListColumns.ToSettings(_columns),
                 DoubleClick = _selectedDoubleClick.Value,
@@ -717,6 +721,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 _reloadCommand.RaiseCanExecuteChanged();
                 RaiseUninstallCommands();
                 RaiseToolCommands();
+                // A reload empties the list: the hunt result goes, and no hunt starts during the load
+                if (value) ResetHunter();
+                RaiseHunterCommands();
             }
         }
 
@@ -948,6 +955,8 @@ namespace BCU.AvaloniaUI.ViewModels
         private void SetApplications(IReadOnlyList<ApplicationInfo> applications)
         {
             _allRows = applications.Select(x => new ApplicationRowViewModel(x, OnRowCheckedChanged)).ToList();
+            // The applications of the last hunt belong to the old list
+            ResetHunter();
             Current = null;
             // The result of the last test stays in the list until the new test ends
             RestartFilterRun();

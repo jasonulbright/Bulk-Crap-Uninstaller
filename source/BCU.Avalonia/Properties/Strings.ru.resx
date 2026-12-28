@@ -2211,4 +2211,103 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Последнее использование не проверено для приложений: {0}. Достигнут предел времени</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Перетащите прицел на окно программы. Можно также бросить на это окно ярлык, файл программы или папку.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Прицел. Нажмите на нём кнопку мыши, перетащите его на окно программы и отпустите.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Перетащить на окно программы</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Выбрать окно из списка</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Программа под прицелом: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Поиск: {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Выбрано в списке: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Ни одно установленное приложение не соответствует: {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Найдено: {0}. Фильтр списка скрывает приложение. Измените фильтры, чтобы увидеть его.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Защищено: {0}. Программа не удаляет защищённое приложение.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Это окно программы Bulk Crap Uninstaller. Укажите на окно другой программы.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Это часть Windows, например рабочий стол, панель задач или проводник. Это не приложение, которое можно удалить.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>В этом месте нет окна. Отпустите прицел над окном программы.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter не может прочитать файл программы для: {0}. Причина: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter не удалось проверить окно: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>У Hunter нет файла программы или папки для поиска.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>У ярлыка {0} нет цели.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter не удалось прочитать ярлык {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Поиск занял слишком много времени. Он остановлен.</value>
+  </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} может относиться к нескольким приложениям ({1}): {2}. Ничего не выбрано. Выберите одно в списке.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Поиск отменён.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} — окно приложения из Windows Store. Выберите его в списке окон.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Список занят. Повторите попытку после завершения.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Пропущено перетащенных элементов: {0} (ярлык, который нельзя прочитать, или более 64 элементов).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows не указала программу окна. Возможно, окно закрыто.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Выбрать окно</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Выберите окно программы. Hunter ищет установленное приложение, которому принадлежит окно, и выбирает его в списке. Ничего не удаляется.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Выбрать окно</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Результат Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Открыть или закрыть окно Hunter</value>
+  </data>
 </root>

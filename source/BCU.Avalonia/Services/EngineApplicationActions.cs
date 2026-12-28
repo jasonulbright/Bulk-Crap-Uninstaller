@@ -354,7 +354,17 @@ namespace BCU.AvaloniaUI.Services
             return scan.WaitAsync(cancellationToken);
         }
 
-        private LookupResult FindApplications(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+        public Task<LookupResult> FindInstalledApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+        {
+            if (paths == null) throw new ArgumentNullException(nameof(paths));
+
+            // Only the listed applications are matched, so the work is the comparison of paths and not a scan of a folder
+            var work = Task.Run(() => FindApplications(paths, cancellationToken, false), cancellationToken);
+            _ = work.ContinueWith(x => x.Exception, TaskScheduler.Default);
+            return work.WaitAsync(cancellationToken);
+        }
+
+        private LookupResult FindApplications(IReadOnlyList<string> paths, CancellationToken cancellationToken, bool scanUnlisted = true)
         {
             var culture = CultureInfo.CurrentCulture;
             var notes = new List<string>();
@@ -379,12 +389,20 @@ namespace BCU.AvaloniaUI.Services
             cancellationToken.ThrowIfCancellationRequested();
             if (directories.Count == 0) return new LookupResult(Array.Empty<ApplicationInfo>(), notes);
 
-            var found = _seams.FindInDirectories(_session.Installed, directories,
-                directory => notes.Add(string.Format(culture, Strings.Lookup_NothingIn, directory.FullName)), cancellationToken);
+            var candidates = new List<ApplicationUninstallerEntry>();
+            var found = scanUnlisted
+                ? _seams.FindInDirectories(_session.Installed, directories,
+                    directory => notes.Add(string.Format(culture, Strings.Lookup_NothingIn, directory.FullName)), cancellationToken)
+                : FindOwners(directories, notes, candidates, culture);
             cancellationToken.ThrowIfCancellationRequested();
 
-            var applications = new List<ApplicationInfo>(found.Count);
-            foreach (var entry in found.Distinct())
+            return new LookupResult(ToApplications(found, cancellationToken), notes) { Candidates = ToApplications(candidates, cancellationToken) };
+        }
+
+        private List<ApplicationInfo> ToApplications(IEnumerable<ApplicationUninstallerEntry> entries, CancellationToken cancellationToken)
+        {
+            var applications = new List<ApplicationInfo>();
+            foreach (var entry in entries.Distinct())
             {
                 // After a cancel nobody uses the result, so no application gets a key in the session
                 cancellationToken.ThrowIfCancellationRequested();
@@ -392,7 +410,46 @@ namespace BCU.AvaloniaUI.Services
                 var id = _session.IdOf(entry) ?? _session.AddFound(entry);
                 applications.Add(EngineApplicationSource.Convert(entry, null, false) with { Id = id });
             }
-            return new LookupResult(applications, notes);
+
+            return applications;
+        }
+
+        /// <summary>
+        ///     The listed application that owns each folder. Only an application whose install folder is the folder or
+        ///     contains it owns it. A folder that holds other applications (a game folder, a launcher folder) belongs to
+        ///     none of them: the applications go to <paramref name="candidates" />, and the user chooses one in the list.
+        ///     The same holds when several applications share the closest install folder.
+        /// </summary>
+        private ICollection<ApplicationUninstallerEntry> FindOwners(IEnumerable<DirectoryInfo> directories, List<string> notes,
+            List<ApplicationUninstallerEntry> candidates, CultureInfo culture)
+        {
+            var result = new List<ApplicationUninstallerEntry>();
+            foreach (var directory in directories)
+            {
+                var owners = ApplicationLookup.FindEntriesContainingDirectory(_session.Installed, directory.FullName);
+                if (owners.Count == 1)
+                {
+                    result.AddRange(owners);
+                    continue;
+                }
+
+                if (owners.Count > 1)
+                {
+                    candidates.AddRange(owners);
+                    continue;
+                }
+
+                var below = ApplicationLookup.FindEntriesBelowDirectory(_session.Installed, directory.FullName);
+                if (below.Count == 1 && PathTools.NormalizePath(below[0].InstallLocation) == PathTools.NormalizePath(directory.FullName))
+                    // The folder is the install folder of one application: it is the owner even when other folders are below it
+                    result.AddRange(below);
+                else if (below.Count > 0)
+                    candidates.AddRange(below);
+                else
+                    notes.Add(string.Format(culture, Strings.Lookup_NothingIn, directory.FullName));
+            }
+
+            return result;
         }
 
         // ---- Manual ----

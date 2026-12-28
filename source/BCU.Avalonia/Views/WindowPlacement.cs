@@ -64,6 +64,21 @@ namespace BCU.AvaloniaUI.Views
         }
 
         /// <summary>
+        ///     The place of a small window (the Hunter) that opens at a saved place. The place is used only when the
+        ///     title bar of the window is on a screen. Without a list of screens (a headless run) the saved place is
+        ///     used as it is. A place that is off every screen gives null: the caller opens the window at its default place.
+        /// </summary>
+        public static PixelPoint? ResolvePosition(double? left, double? top, Size size, IReadOnlyList<ScreenArea>? screens)
+        {
+            var place = new AppSettings { WindowLeft = left, WindowTop = top }.Sanitized();
+            if (place.WindowLeft is not { } x || place.WindowTop is not { } y) return null;
+
+            var position = new PixelPoint((int)Math.Round(x), (int)Math.Round(y));
+            if (screens == null || screens.Count == 0) return position;
+            return IsVisible(screens, position, size) ? position : null;
+        }
+
+        /// <summary>
         ///     True when the point is the origin of a maximized window: just outside the top left corner of a working
         ///     area (the frame of a maximized window is a few pixels outside it).
         /// </summary>

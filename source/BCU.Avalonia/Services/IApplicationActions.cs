@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,7 +42,14 @@ namespace BCU.AvaloniaUI.Services
 
     /// <summary>The applications that a folder, a file or a window belongs to.</summary>
     /// <param name="Notes">One line for each path in which no application was found.</param>
-    public sealed record LookupResult(IReadOnlyList<ApplicationInfo> Applications, IReadOnlyList<string> Notes);
+    public sealed record LookupResult(IReadOnlyList<ApplicationInfo> Applications, IReadOnlyList<string> Notes)
+    {
+        /// <summary>
+        ///     Applications that may belong to the path, but that the lookup did not choose: the folder holds several
+        ///     applications, or several share the install folder. Only the lookup of the Hunter fills it.
+        /// </summary>
+        public IReadOnlyList<ApplicationInfo> Candidates { get; init; } = Array.Empty<ApplicationInfo>();
+    }
 
     /// <summary>What a script export would write, before a file is asked for.</summary>
     /// <param name="Count">The count of the commands of the script. Zero when no script is possible.</param>
@@ -107,6 +115,15 @@ namespace BCU.AvaloniaUI.Services
         ///     once with an <see cref="OperationCanceledException" />, and the result of the search is dropped.
         /// </summary>
         Task<LookupResult> FindApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken);
+
+        /// <summary>
+        ///     Finds the listed applications of the last scan that the folders and files belong to, with the same
+        ///     matching of the install location as <see cref="FindApplicationsAsync" />. A folder that belongs to no
+        ///     listed application is not scanned, so the result is fast and only has applications of the list. It only
+        ///     reads. A service with no separate matching uses the lookup above. A cancel ends the wait at once with an <see cref="OperationCanceledException" />.
+        /// </summary>
+        Task<LookupResult> FindInstalledApplicationsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+            => FindApplicationsAsync(paths, cancellationToken);
 
         /// <summary>True when the manual of the program is there to open.</summary>
         bool CanOpenManual { get; }

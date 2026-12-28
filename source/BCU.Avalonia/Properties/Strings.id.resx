@@ -2211,4 +2211,103 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Penggunaan terakhir tidak diperiksa untuk {0} aplikasi: batas waktu tercapai</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Seret bidik ke jendela program. Anda juga dapat menjatuhkan pintasan, berkas program, atau folder ke jendela ini.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Bidik. Tekan tombol mouse pada bidik, seret ke jendela program, lalu lepaskan.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Seret ke jendela program</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Pilih jendela dari daftar</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Hapus instalasi</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Program di bawah bidik: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Mencari {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Dipilih di daftar: {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Tidak ada aplikasi terpasang yang cocok dengan {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Ditemukan: {0}. Filter daftar menyembunyikannya. Ubah filter untuk melihatnya.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Dilindungi: {0}. Program tidak menghapus aplikasi yang dilindungi.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Ini adalah jendela Bulk Crap Uninstaller. Arahkan ke jendela program lain.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Ini bagian dari Windows, misalnya desktop, bilah tugas, atau penjelajah berkas. Ini bukan aplikasi yang dapat Anda copot.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Tidak ada jendela di tempat ini. Lepaskan bidik di atas jendela program.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter tidak dapat membaca berkas program dari {0}. Alasan: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter tidak dapat memeriksa jendela: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter tidak memiliki berkas program atau folder untuk dicari.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Pintasan {0} tidak memiliki target.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter tidak dapat membaca pintasan {0}: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>Pencarian terlalu lama. Pencarian dihentikan.</value>
+  </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} dapat milik {1} aplikasi: {2}. Tidak ada yang dipilih. Pilih satu di daftar.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Pencarian dibatalkan.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} adalah jendela aplikasi Windows Store. Pilih dari daftar jendela.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Daftar sedang sibuk. Coba lagi setelah selesai.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} item yang dijatuhkan dilewati (pintasan yang tidak dapat dibaca, atau lebih dari 64 item).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows tidak menyebutkan program jendela. Mungkin sudah ditutup.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Pilih jendela</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Pilih jendela program. Hunter mencari aplikasi terpasang yang memiliki jendela itu dan memilihnya di daftar. Tidak ada yang dicopot.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Pilih jendela</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Hasil Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Buka atau tutup jendela Hunter</value>
+  </data>
 </root>

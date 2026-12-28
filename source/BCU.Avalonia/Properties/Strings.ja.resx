@@ -2211,4 +2211,103 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>{0} 件のアプリケーションの最終使用日は確認していません: 制限時間に達しました</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>照準をプログラムのウィンドウにドラッグします。ショートカット、プログラムのファイル、またはフォルダーをこのウィンドウにドロップすることもできます。</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>照準です。マウスのボタンを押したまま、プログラムのウィンドウにドラッグして離します。</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>プログラムのウィンドウにドラッグ</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>一覧からウィンドウを選ぶ</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>アンインストール</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>照準の下のプログラム: {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>{0} を検索しています</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>一覧で選択しました: {0}。</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>{0} に一致するインストール済みのアプリはありません。</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>見つかりました: {0}。一覧のフィルターがこのアプリを隠しています。表示するにはフィルターを変更してください。</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>保護されています: {0}。このプログラムは保護されたアプリを削除しません。</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>これは Bulk Crap Uninstaller のウィンドウです。別のプログラムのウィンドウを指してください。</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>これは Windows の一部です (デスクトップ、タスク バー、ファイル エクスプローラーなど)。アンインストールできるアプリではありません。</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>この場所にウィンドウはありません。プログラムのウィンドウの上で照準を離してください。</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter は {0} のプログラムのファイルを読み取れません。理由: {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter はウィンドウを確認できませんでした: {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter には検索するプログラムのファイルもフォルダーもありません。</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>ショートカット {0} にはリンク先がありません。</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter はショートカット {0} を読み取れませんでした: {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>検索に時間がかかりすぎました。検索を停止しました。</value>
+  </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} は {1} 個のアプリケーションに属する可能性があります: {2}。何も選択されませんでした。一覧から 1 つ選んでください。</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>検索は取り消されました。</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} は Windows Store アプリのウィンドウです。ウィンドウの一覧から選んでください。</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>一覧は処理中です。完了してからもう一度お試しください。</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>ドロップした項目のうち {0} 個を省略しました (読み取れないショートカット、または 64 個を超える項目)。</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows がウィンドウのプログラムを返しませんでした。ウィンドウが閉じられた可能性があります。</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>ウィンドウを選ぶ</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>プログラムのウィンドウを選択します。Hunter はそのウィンドウが属するインストール済みのアプリを探し、一覧で選択します。何もアンインストールされません。</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>ウィンドウを選択</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Hunter の結果</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Hunter のウィンドウを開く、または閉じる</value>
+  </data>
 </root>

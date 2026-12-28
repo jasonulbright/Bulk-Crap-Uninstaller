@@ -26,7 +26,7 @@ namespace BCU.AvaloniaUI.Tests
     public partial class MainWindowHeadlessTests
     {
         /// <summary>The parts of the window that hold text of the program (not the data of the list).</summary>
-        private static readonly string[] TextRegions = { "CommandBarRegion", "FilterPane", "StatusBar", "TitleBar", "ViewBar", "ColumnHeaders", "DetailsPane", "FlowDialog", "ToolDialog" };
+        private static readonly string[] TextRegions = { "CommandBarRegion", "FilterPane", "StatusBar", "TitleBar", "ViewBar", "ColumnHeaders", "DetailsPane", "FlowDialog", "ToolDialog", "HunterSurface", "HunterListSurface" };
 
         private static async Task InCulture(string culture, Func<Task> run)
         {
@@ -46,7 +46,7 @@ namespace BCU.AvaloniaUI.Tests
         ///     The texts of the regions that a window cuts: a text that is wider than its region, a text that ends
         ///     with an ellipsis, and a text that leaves the window. Each entry names the control and the culture.
         /// </summary>
-        internal static List<string> CutTexts(MainWindow window, string culture)
+        internal static List<string> CutTexts(Window window, string culture)
         {
             var found = new List<string>();
             foreach (var regionName in TextRegions)
@@ -94,7 +94,7 @@ namespace BCU.AvaloniaUI.Tests
                     found.Add(culture + " label '" + label.Text + "' needs more than two lines");
 
             // The badges of the rows (the state of the certificate) have a fixed column: their text must fit
-            foreach (var row in window.FindControl<ListBox>("ProgramList")!.GetVisualDescendants().OfType<ListBoxItem>().Where(x => x.IsEffectivelyVisible).Take(40))
+            foreach (var row in (window.FindControl<ListBox>("ProgramList")?.GetVisualDescendants() ?? Enumerable.Empty<Visual>()).OfType<ListBoxItem>().Where(x => x.IsEffectivelyVisible).Take(40))
             {
                 foreach (var text in row.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible && !string.IsNullOrWhiteSpace(x.Text)
                              && x.GetVisualAncestors().OfType<Border>().Any(b => b.Classes.Contains("badge"))))

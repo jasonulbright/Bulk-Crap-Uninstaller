@@ -17,6 +17,42 @@
     <Setter Property="IsTabStop" Value="False" />
   </Style>
 
+  <!--
+    The crosshair of the Hunter window: a round rectangle that the user presses and drags onto a program window.
+    The outline has the contrast of an input (3:1), so it shows in each theme. The cursor is the cross of Windows.
+  -->
+  <Style Selector="Border.crosshair">
+    <Setter Property="Width" Value="{DynamicResource CrosshairSize}" />
+    <Setter Property="Height" Value="{DynamicResource CrosshairSize}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource StrokeThin}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+    <Setter Property="Cursor" Value="Cross" />
+  </Style>
+  <Style Selector="Border.crosshair:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+  </Style>
+  <Style Selector="Border.crosshair.dragging">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="Path.crosshairMark">
+    <Setter Property="Data" Value="{DynamicResource CrosshairGeometry}" />
+    <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    <Setter Property="StrokeThickness" Value="{DynamicResource StrokeCrosshair}" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <!-- The surface of the Hunter window. Its outline is empty until something is dragged over the window. -->
+  <Style Selector="Border.hunterSurface">
+    <Setter Property="BorderThickness" Value="{DynamicResource StrokeFocus}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <!-- A window that is dragged over the Hunter window shows that it takes the drop. -->
+  <Style Selector="Window.dropTarget Border.hunterSurface">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+  </Style>
+
   <!-- A cell of a row of the list: one line that ends with an ellipsis. -->
   <Style Selector="TextBlock.cell">
     <Setter Property="VerticalAlignment" Value="Center" />

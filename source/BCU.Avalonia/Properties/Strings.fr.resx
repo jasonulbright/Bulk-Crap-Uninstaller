@@ -2211,4 +2211,103 @@
   <data name="Status_LastUseTimeLimit" xml:space="preserve">
     <value>Dernière utilisation non vérifiée pour {0} applications : limite de temps atteinte</value>
   </data>
+  <data name="Hunter_Title" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Hunter_Hint" xml:space="preserve">
+    <value>Faites glisser le réticule sur la fenêtre d'un programme. Vous pouvez aussi déposer un raccourci, un fichier de programme ou un dossier sur cette fenêtre.</value>
+  </data>
+  <data name="Hunter_Crosshair" xml:space="preserve">
+    <value>Réticule. Appuyez sur le bouton de la souris, faites-le glisser sur la fenêtre d'un programme et relâchez-le.</value>
+  </data>
+  <data name="Hunter_CrosshairTooltip" xml:space="preserve">
+    <value>Faire glisser sur la fenêtre d'un programme</value>
+  </data>
+  <data name="Hunter_PickFromList" xml:space="preserve">
+    <value>Choisir une fenêtre dans une liste</value>
+  </data>
+  <data name="Hunter_Uninstall" xml:space="preserve">
+    <value>Désinstaller</value>
+  </data>
+  <data name="Hunter_Over" xml:space="preserve">
+    <value>Programme sous le réticule : {0}</value>
+  </data>
+  <data name="Hunter_Checking" xml:space="preserve">
+    <value>Recherche de {0}</value>
+  </data>
+  <data name="Hunter_Found" xml:space="preserve">
+    <value>Sélectionné dans la liste : {0}.</value>
+  </data>
+  <data name="Hunter_NoMatch" xml:space="preserve">
+    <value>Aucune application installée ne correspond à {0}.</value>
+  </data>
+  <data name="Hunter_Hidden" xml:space="preserve">
+    <value>Trouvé : {0}. Un filtre de la liste le masque. Modifiez les filtres pour le voir.</value>
+  </data>
+  <data name="Hunter_Protected" xml:space="preserve">
+    <value>Protégé : {0}. Le programme ne supprime pas une application protégée.</value>
+  </data>
+  <data name="Hunter_OwnWindow" xml:space="preserve">
+    <value>Ceci est une fenêtre de Bulk Crap Uninstaller. Visez la fenêtre d'un autre programme.</value>
+  </data>
+  <data name="Hunter_ShellWindow" xml:space="preserve">
+    <value>Ceci fait partie de Windows, par exemple le bureau, la barre des tâches ou l'explorateur de fichiers. Ce n'est pas une application que vous pouvez désinstaller.</value>
+  </data>
+  <data name="Hunter_NoWindow" xml:space="preserve">
+    <value>Il n'y a pas de fenêtre à cet endroit. Relâchez le réticule sur la fenêtre d'un programme.</value>
+  </data>
+  <data name="Hunter_Unreadable" xml:space="preserve">
+    <value>Hunter ne peut pas lire le fichier de programme de {0}. Raison : {1}</value>
+  </data>
+  <data name="Hunter_Failed" xml:space="preserve">
+    <value>Hunter n'a pas pu vérifier la fenêtre : {0}</value>
+  </data>
+  <data name="Hunter_NoTarget" xml:space="preserve">
+    <value>Hunter n'a aucun fichier de programme ni dossier à rechercher.</value>
+  </data>
+  <data name="Hunter_ShortcutNoTarget" xml:space="preserve">
+    <value>Le raccourci {0} n'a pas de cible.</value>
+  </data>
+  <data name="Hunter_ShortcutFailed" xml:space="preserve">
+    <value>Hunter n'a pas pu lire le raccourci {0} : {1}</value>
+  </data>
+  <data name="Hunter_Timeout" xml:space="preserve">
+    <value>La recherche a pris trop de temps. Elle a été arrêtée.</value>
+  </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} peut appartenir à {1} applications : {2}. Rien n'a été sélectionné. Choisissez-en une dans la liste.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>La recherche a été annulée.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} est une fenêtre d'une application du Windows Store. Choisissez-la dans la liste des fenêtres.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>La liste est occupée. Réessayez quand elle aura terminé.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} éléments déposés ont été ignorés (un raccourci illisible, ou plus de 64 éléments).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows n'a pas indiqué le programme de la fenêtre. Elle a peut-être été fermée.</value>
+  </data>
+  <data name="Hunter_ListTitle" xml:space="preserve">
+    <value>Choisir une fenêtre</value>
+  </data>
+  <data name="Hunter_ListIntro" xml:space="preserve">
+    <value>Sélectionnez la fenêtre du programme. Hunter cherche l'application installée à laquelle la fenêtre appartient et la sélectionne dans la liste. Rien n'est désinstallé.</value>
+  </data>
+  <data name="Hunter_ListSelect" xml:space="preserve">
+    <value>Sélectionner la fenêtre</value>
+  </data>
+  <data name="Hunter_StatusName" xml:space="preserve">
+    <value>Résultat de Hunter</value>
+  </data>
+  <data name="Command_Hunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="Command_HunterTooltip" xml:space="preserve">
+    <value>Ouvrir ou fermer la fenêtre Hunter</value>
+  </data>
 </root>

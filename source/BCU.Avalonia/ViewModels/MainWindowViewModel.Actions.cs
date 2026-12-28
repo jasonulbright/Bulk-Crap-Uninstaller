@@ -176,6 +176,7 @@ namespace BCU.AvaloniaUI.ViewModels
             RaiseListDialogCommands();
             OnPropertyChanged(nameof(CanModify));
             OnPropertyChanged(nameof(CanUseMsi));
+            RaiseHunterCommands();
         }
 
         private void SetLookingUp(bool value)
@@ -186,6 +187,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _reloadCommand.RaiseCanExecuteChanged();
             RaiseUninstallCommands();
             RaiseToolCommands();
+            RaiseHunterCommands();
         }
 
         public async Task FindByFolderAsync()

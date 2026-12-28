@@ -38,7 +38,7 @@ namespace BCU.AvaloniaUI.Tests
         private static readonly (double Width, double Height)[] MatrixSizes = { (1040, 560), (1440, 900) };
 
         /// <summary>The main window, and the five dialogs of the flow and of the commands. The settings are the pane of the window, scrolled to its end.</summary>
-        private static readonly string[] MatrixScreens = { "main", "settings", "confirm", "progress", "results", "leftovers", "about", "startup", "startup-confirm" };
+        private static readonly string[] MatrixScreens = { "main", "settings", "confirm", "progress", "results", "leftovers", "about", "startup", "startup-confirm", "hunter", "hunter-found", "hunter-nomatch", "hunter-failed", "hunter-list" };
 
         private static MainState ScreenState(string screen)
         {
@@ -93,6 +93,7 @@ namespace BCU.AvaloniaUI.Tests
         private static Task RunScaleCase(string theme, double scale, (string Name, int Step) density, double width, double height, string screen,
             bool pixels, string? folder, ScaleReport report, TextSizeLevel textSize = TextSizeLevel.Standard, string? tag = null)
         {
+            if (IsHunterScreen(screen)) return RunHunterCase(theme, scale, density, screen, pixels, folder, report, textSize, tag);
             return _session!.DispatchSafe(() =>
             {
                 var where = CaseName(theme, scale, density.Name, width, height, screen) + (textSize == TextSizeLevel.Standard ? "" : " text " + textSize) + (tag == null ? "" : " " + tag);
@@ -227,6 +228,7 @@ namespace BCU.AvaloniaUI.Tests
                     foreach (var size in sizes)
                         foreach (var screen in screens)
                         {
+                            if (SkipHunterRepeat(screen, size, sizes)) continue;
                             try
                             {
                                 await RunScaleCase(theme, scale, density, size.Width, size.Height, screen, pixels, folder, report);
