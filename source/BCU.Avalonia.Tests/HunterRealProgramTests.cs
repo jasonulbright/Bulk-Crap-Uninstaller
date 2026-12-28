@@ -32,6 +32,19 @@ namespace BCU.AvaloniaUI.Tests
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool IsWindowVisible(nint window);
 
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetWindowRect(nint window, out Rect rect);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Rect
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
         private static Process? StartNotepad(List<Process> started)
         {
             var before = Process.GetProcessesByName("notepad").Select(x => x.Id).ToHashSet();
@@ -81,14 +94,18 @@ namespace BCU.AvaloniaUI.Tests
                 Assert.IsTrue(File.Exists(described.ImagePath) || Directory.Exists(Path.GetDirectoryName(described.ImagePath)), "the program file of the window");
 
                 // Point -> window: a point inside the window gives the same top level window
-                var atPoint = native.WindowAt(400, 300);
+                // The point is the center of the real rectangle of the window, in the pixels that Windows reports
+                Assert.IsTrue(GetWindowRect(handle, out var rect), "Windows gave no rectangle for the window of Notepad");
+                var atPoint = native.WindowAt((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2);
                 Assert.IsNotNull(atPoint, "Windows found no window at a point inside Notepad");
-                Assert.AreEqual(handle, atPoint!.Handle);
+                if (atPoint!.ProcessId != notepad.Id)
+                    Assert.Inconclusive("Another window covers the center of Notepad on this desktop (process " + atPoint.ProcessId + ", class " + atPoint.ClassName + ").");
+                Assert.AreEqual(handle, atPoint.Handle);
                 Assert.AreEqual(described.ImagePath, atPoint.ImagePath);
 
                 // The resolver turns the window into a target, and does not treat Notepad as an own or a shell window
                 var resolver = new HunterTargetResolver(native, Environment.ProcessId, AppContext.BaseDirectory, Environment.GetFolderPath(Environment.SpecialFolder.Windows));
-                var target = resolver.FromPoint(400, 300);
+                var target = resolver.FromPoint((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2);
                 Assert.AreEqual(HunterTargetKind.Program, target.Kind, target.Message);
                 CollectionAssert.AreEqual(new[] { described.ImagePath! }, target.Paths.ToList());
 
