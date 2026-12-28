@@ -17,15 +17,15 @@ This page records what this fork does with the feature requests that were put as
   - DEFERRED: the request is valid. It needs a real machine, a large design, or the new Avalonia window. The reason names what is missing.
   - WON'T-DO: the request conflicts with a principle above, or is outside what an uninstaller does.
 - A DEFERRED request is not a refusal. It stays open until its reason is removed.
-- Limit: the code was read and the tests were run. BCU and the installers were not started on a real machine for this page.
+- Limit: the code was read and the tests were run. BCU and the installers were not started on a real machine for this page, except for request 138, which was tested on a Windows 11 client.
 
 ## Counts
 
 | Decision | Requests |
 |---|---|
 | ALREADY DONE | 4 |
-| DO NOW (built) | 3 |
-| DEFERRED | 17 |
+| DO NOW (built) | 4 |
+| DEFERRED | 16 |
 | WON'T-DO | 10 |
 | Total | 34 |
 
@@ -41,7 +41,7 @@ This page records what this fork does with the feature requests that were put as
 | Print the list | 931 | DO NOW | `list` already writes text and JSON. `list --format=csv` adds a table that a spreadsheet or an editor can print. The data is read only. | `source/BCU-console/Query.cs` (`ToCsv`), `source/BulkCrapUninstallerTests/ConsoleCsvTests.cs` |
 | Print list in the window | 1074 | DO NOW | The data part is `list --format=csv`. A Print command in the window needs a new menu item and strings in all languages, and it waits for the Avalonia list. | same as 931 |
 | Delete used files on restart | 129 | DEFERRED | No code uses `MoveFileEx` or the pending rename list. A delayed delete runs at boot, after the confirmation and outside the guards, so it needs a design in which only items that passed the guards are queued. The effect shows only after a restart, so it needs a test machine. | `source/` has no `MoveFileEx` call |
-| Registry classes and AppID | 138 | DEFERRED | `ComScanner` handles CLSID, TypeLib, ProgID, Interface and ShellEx of a server inside the install location. An AppID can be shared by several classes, and a wrong match removes the COM registration of a live program. It needs real registry data from a test machine. | `source/UninstallTools/Junk/Finders/Registry/ComScanner.cs` |
+| Registry classes and AppID | 138 | DO NOW | DONE. `ComAppIdScanner` finds the leftover AppID keys of an application that is gone: `AppID\{GUID}` and `AppID\program.exe`, in the machine and the user hive. Built: a GUID key is a leftover only when every class that names it (`CLSID\{...}\AppID`, in all four classes keys) has all its servers (LocalServer32, LocalServer, InprocServer32, InprocServer) inside the install location, or no class names it and its `DllSurrogate`, `LocalService` (the file of the service), `ServiceParameters` or `RunAs` points into the install location. A class with no server, a server that is not a full path (for example `mscoree.dll`), a server in a Windows folder, a server signed by Microsoft, a surrogate or service of another program, or a key of another program or of another name (a library, for example) that names the AppID keeps the AppID. A class value without braces counts as the same AppID. A key named after a program is a leftover only when a server in the install location starts a program with that file name and no server elsewhere does. Such a key that is not tied to a leftover AppID is Questionable, all others are Good. Applications of the publisher Microsoft, and locations that hold or sit inside another installed application, are not searched. If a part of the registry cannot be read, no AppID key is offered and every key is kept at deletion. An application that is still installed keeps its keys. The key is checked again when it is deleted, and a key that cannot be found in the new read is kept. The AppID key of the 32-bit view of the machine hive is a link to the 64-bit key on Windows 7 and later. The AppID keys of every classes key are read, and a name is offered once for each hive. `junk remove` is unchanged: only `--orphans`, and AppID keys leave through `uninstall /J` for a verified uninstall. Tested on a Windows 11 client with synthetic COM registrations of 12 test applications, and with Chrome, Firefox and Notepad++. Not built: the CLSID keys of a LocalServer32 server (`ComScanner` still reads InprocServer32 only), the keys of other user profiles, an AppID of a service-hosted class whose service is gone and whose class has no server, and the AppID of a .NET class (`mscoree.dll`). | `source/UninstallTools/Junk/Finders/Registry/ComAppIdScanner.cs`, `ComAppIdRules.cs`, `source/BulkCrapUninstallerTests/Junk/ComAppIdRulesTests.cs`, `ComAppIdRegistryTests.cs` |
 | Easy mode | 183 | DEFERRED | It is a second layout of the main window and of the uninstall wizard. It is an input to the Avalonia window design. | `doc/roadmap.md` |
 | Font and color settings | 268 | DEFERRED | The color mode setting exists. A font family and size setting changes every fixed layout in every language. It waits for the Avalonia theme. | `source/BulkCrapUninstaller/Forms/AppColorMode.cs` |
 | WSL size | 316 | DEFERRED | The size of a WSL distribution is its virtual disk, not the install folder. It needs a machine with WSL 1 and WSL 2 to see what the Store scan returns. | none yet |

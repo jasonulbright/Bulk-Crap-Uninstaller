@@ -262,6 +262,9 @@
   <data name="ConfidencePart_ScheduledTaskWorkingDirectoryOnly" xml:space="preserve">
     <value>Only the working directory of the scheduled task is in a folder of the application</value>
   </data>
+  <data name="ConfidencePart_ComAppIdByFileNameOnly" xml:space="preserve">
+    <value>Only the file name of a program ties the AppID key to the application</value>
+  </data>
   <data name="ConfidencePart_FolderNamedAfterUninstallKey" xml:space="preserve">
     <value>Folder is named after the uninstall key of the application</value>
   </data>
