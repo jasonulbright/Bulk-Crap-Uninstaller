@@ -14,7 +14,7 @@ namespace BulkCrapUninstallerTests
     {
         private static readonly string[] Helpers =
         {
-            "ScriptHelper.exe", "StoreAppHelper.exe", "SteamHelper.exe", "OculusHelper.exe",
+            "ScriptHelper.exe", "StoreAppHelper.exe", "SteamHelper.exe", "OculusHelper.exe", "EpicHelper.exe",
             "WinUpdateHelper.exe", "UninstallerAutomatizer.exe", "UniversalUninstaller.exe", "WingetHelper.exe"
         };
 

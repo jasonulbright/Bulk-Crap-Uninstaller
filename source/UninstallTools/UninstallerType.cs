@@ -41,6 +41,8 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallerType_Winget))]
         Winget,
         [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallerType_Squirrel))]
-        Squirrel
+        Squirrel,
+        [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallerType_EpicGames))]
+        EpicGames
     }
 }

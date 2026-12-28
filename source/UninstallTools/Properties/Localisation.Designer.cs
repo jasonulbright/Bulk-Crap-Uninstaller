@@ -1312,6 +1312,24 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Searching for Epic Games.
+        /// </summary>
+        internal static string Progress_AppStores_Epic {
+            get {
+                return ResourceManager.GetString("Progress_AppStores_Epic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Epic Games.
+        /// </summary>
+        internal static string UninstallerType_EpicGames {
+            get {
+                return ResourceManager.GetString("UninstallerType_EpicGames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to PowerShell script.
         /// </summary>
         internal static string UninstallerType_PowerShell {

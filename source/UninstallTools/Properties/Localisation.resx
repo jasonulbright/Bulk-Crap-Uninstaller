@@ -597,6 +597,12 @@
   <data name="UninstallerType_Oculus" xml:space="preserve">
     <value>Oculus</value>
   </data>
+  <data name="Progress_AppStores_Epic" xml:space="preserve">
+    <value>Searching for Epic Games</value>
+  </data>
+  <data name="UninstallerType_EpicGames" xml:space="preserve">
+    <value>Epic Games</value>
+  </data>
   <data name="IsWebBrowser" xml:space="preserve">
     <value>Is a web browser</value>
   </data>

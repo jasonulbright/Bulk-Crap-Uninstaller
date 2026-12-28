@@ -14,6 +14,7 @@ This page records what this fork does with the feature requests that were put as
 - Decisions:
   - ALREADY DONE: the code on `master` meets the request.
   - DO NOW: built in the pull request that added this page, with tests.
+  - DONE: built in a later pull request, with tests and a check on a real machine. The row says what is built and what is not.
   - DEFERRED: the request is valid. It needs a real machine, a large design, or the new Avalonia window. The reason names what is missing.
   - WON'T-DO: the request conflicts with a principle above, or is outside what an uninstaller does.
 - A DEFERRED request is not a refusal. It stays open until its reason is removed.
@@ -25,7 +26,8 @@ This page records what this fork does with the feature requests that were put as
 |---|---|
 | ALREADY DONE | 4 |
 | DO NOW (built) | 3 |
-| DEFERRED | 17 |
+| DONE | 3 |
+| DEFERRED | 14 |
 | WON'T-DO | 10 |
 | Total | 34 |
 
@@ -47,8 +49,8 @@ This page records what this fork does with the feature requests that were put as
 | WSL size | 316 | DEFERRED | The size of a WSL distribution is its virtual disk, not the install folder. It needs a machine with WSL 1 and WSL 2 to see what the Store scan returns. | none yet |
 | New columns, edit of entry data | 323 | DEFERRED | Update link and support link columns need new entry properties and an Avalonia list column. Editing the uninstall data of other programs is not planned: an installer can overwrite it and a repair can fail on a changed path. | `source/UninstallTools/ApplicationUninstallerEntry.cs` |
 | Uninstall entry in the shortcut menu | 331, 372 | DEFERRED | It needs a shell verb that the installer registers and a selector by install folder in the console. The installer was never run on a test machine, and a shell verb can only be checked on one. | `installer/`, `doc/console.md` (no path selector) |
-| GOG Galaxy | 418 | DEFERRED | GOG games register normal uninstall entries, and a custom games folder can be set. A dedicated source needs a machine with Galaxy to see what is missing. | none yet |
-| Epic Games detection and uninstall | 912, 1033 | DEFERRED | There is no Epic source. A correct removal must also remove the launcher manifest, and the launcher has no uninstall command line. It needs a test machine with the launcher. | none yet |
+| GOG Galaxy | 418 | DONE | Checked on a computer with GOG Galaxy 2.1.13 and one installed game. A game registers a normal Inno Setup uninstall key (`<product id>_is1`), a key below `GOG.com\Games`, and the file `goggame-<product id>.info` in its folder. The registry source already listed its name, publisher, version, size field, uninstall command and quiet command. One value was wrong: the registered size was 2153 KB for a folder of 1,295,544 KB. The list now shows the size of the folder for a folder with a `goggame-<id>.info` file when it is larger than the registered size. The quiet uninstall through `BCU-console uninstall /Q /U` removed the game folder contents, the uninstall key and the `GOG.com\Games` key, and left the Galaxy program files unchanged. Empty folders of the game stay (see `doc/console.md`, GOG Galaxy). Not built: a source of its own, because the registry source lists the games correctly, and a change of the Galaxy database, because the running program owns it. The library of Galaxy after the removal was not checked, because Galaxy was not opened. | `source/UninstallTools/Factory/InfoAdders/GogGameSizeAdder.cs`, `source/BulkCrapUninstallerTests/EpicGames/EpicGamesTests.cs`, `doc/console.md` (GOG Galaxy) |
+| Epic Games detection and uninstall | 912, 1033 | DONE | New source `epic` and uninstaller type `EpicGames`. It lists the games of the launcher and removes them with `EpicHelper.exe`: the helper deletes the folder and then the record, and it refuses for every case that the request names (see `doc/console.md`, Games of the Epic Games launcher). Checked on a computer with Epic Games Launcher 0.139.0 and one installed game. This launcher does not write `.item` files. It writes `installations.jsonl` and adds the uninstall key `EpicGames-<artifact id>`, whose command opens the launcher and has no quiet form. BCU replaces that command for a game that the launcher records. The quiet uninstall through `BCU-console uninstall /Q /U /J=Good` removed the folder, the line of the game in `installations.jsonl`, its manifest summary and its uninstall key, and left the launcher program files and the other launcher data unchanged. Not built or not checked: a setting for this source in the Windows Forms window (the source is always on there, `--sources` turns it off in the console); the reader of the older `.item` files was written from the field names and tests with a constructed file, because no computer that was used had that launcher; what the launcher library shows after the removal (the launcher was running and was not opened, and it can keep the game in memory and write its list again when it closes); the entry for the game in `cache\disk-size-cache.json`, which stays. | `source/UninstallTools/Factory/EpicGamesFactory.cs`, `source/UninstallTools/Factory/EpicGamesReader.cs`, `source/UninstallTools/Uninstaller/EpicGamesRemoval.cs`, `source/EpicHelper/Program.cs`, `source/BulkCrapUninstallerTests/EpicGames/EpicGamesTests.cs` |
 | Hunter mode and desktop icons | 514 | DEFERRED | A shortcut dropped on the target dialog is resolved today. A permanent floating target is a new window for Avalonia. | `source/BulkCrapUninstaller/Controls/FileTargeter.cs` |
 | Search bar on the home page | 532 | DEFERRED | The window has a search box (`filterEditor1`) in the settings sidebar. The setting `ToolbarsShowSettings` shows the sidebar, and the sidebar is hidden while advanced filtering is open. A search box that is always in the window needs a new layout, so it waits for Avalonia. | `source/BulkCrapUninstaller/Forms/Windows/MainWindow.cs` (`RefreshSidebarVisibility`), `MainWindow.Designer.cs` |
 | Remember window and column sizes | 567 | DEFERRED | The main window size, position, state and list columns are saved. The leftover and details windows need new settings and a screen bounds check. It is window code, so it waits for Avalonia. | `source/BulkCrapUninstaller/Functions/Tools/SettingTools.cs` |
@@ -64,6 +66,13 @@ This page records what this fork does with the feature requests that were put as
 | Context menu manager | 756 | WON'T-DO | A manager for all menu entries is a shell tweak tool. A wrong delete removes Windows menu items. The leftover part is done (upstream issue 890). | see 890 |
 | In-application update | 1013 | WON'T-DO | It must download and start an installer with administrator rights. That needs signed releases and a verified download path, and this fork has no release. The update check opens the release page. | none |
 | Windows 11 style | 1038 | WON'T-DO | It is a large custom-drawn change of the Windows Forms window that could not be checked. The Avalonia window is the planned path. | `doc/roadmap.md` |
+
+## Built in a later change
+
+- GOG Galaxy (upstream request 418): the list shows the real size of a game folder that GOG Galaxy made.
+- Epic Games (upstream requests 912 and 1033): the source `epic`, the uninstaller type `EpicGames`, `EpicHelper.exe`, and the replacement of the launcher command of the uninstall key. The help, `doc/console.md`, the CI build of the helper programs and the test list of helper programs name `EpicHelper.exe`.
+
+The Avalonia window needs an entry for the source `epic` on its settings page when it reaches parity.
 
 ## Built in this change
 

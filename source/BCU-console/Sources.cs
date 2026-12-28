@@ -18,6 +18,7 @@ namespace BCU_console
             UninstallToolsGlobalConfig.ScanSteam = sources.Steam;
             UninstallToolsGlobalConfig.ScanStoreApps = sources.Store;
             UninstallToolsGlobalConfig.ScanOculus = sources.Oculus;
+            UninstallToolsGlobalConfig.ScanEpic = sources.Epic;
             UninstallToolsGlobalConfig.ScanWinFeatures = sources.Features;
             UninstallToolsGlobalConfig.ScanWinUpdates = sources.Updates;
             UninstallToolsGlobalConfig.ScanChocolatey = sources.Chocolatey;
@@ -35,7 +36,7 @@ namespace BCU_console
     internal sealed class SourceSelection
     {
         public static readonly string[] Names =
-            { "registry", "drives", "predefined", "steam", "store", "oculus", "features", "updates", "chocolatey", "scoop", "winget" };
+            { "registry", "drives", "predefined", "steam", "store", "oculus", "epic", "features", "updates", "chocolatey", "scoop", "winget" };
 
         public bool Registry { get; set; }
         public bool Drives { get; set; }
@@ -43,6 +44,7 @@ namespace BCU_console
         public bool Steam { get; set; }
         public bool Store { get; set; }
         public bool Oculus { get; set; }
+        public bool Epic { get; set; }
         public bool Features { get; set; }
         public bool Updates { get; set; }
         public bool Chocolatey { get; set; }
@@ -57,7 +59,7 @@ namespace BCU_console
         /// <summary>What the console scanned before this option existed: everything except Windows updates.</summary>
         public static SourceSelection Default() => new()
         {
-            Registry = true, Drives = true, Predefined = true, Steam = true, Store = true, Oculus = true,
+            Registry = true, Drives = true, Predefined = true, Steam = true, Store = true, Oculus = true, Epic = true,
             Features = true, Updates = false, Chocolatey = true, Scoop = true
         };
 
@@ -106,6 +108,7 @@ namespace BCU_console
                     case "steam": result.Steam = true; break;
                     case "store": result.Store = true; break;
                     case "oculus": result.Oculus = true; break;
+                    case "epic": result.Epic = true; break;
                     case "features": result.Features = true; break;
                     case "updates": result.Updates = true; break;
                     case "chocolatey": result.Chocolatey = true; break;
@@ -130,7 +133,7 @@ namespace BCU_console
         public IReadOnlyList<string> Enabled() => new[]
         {
             Registry ? "registry" : null, Drives ? "drives" : null, Predefined ? "predefined" : null,
-            Steam ? "steam" : null, Store ? "store" : null, Oculus ? "oculus" : null,
+            Steam ? "steam" : null, Store ? "store" : null, Oculus ? "oculus" : null, Epic ? "epic" : null,
             Features ? "features" : null, Updates ? "updates" : null, Chocolatey ? "chocolatey" : null,
             Scoop ? "scoop" : null, Winget ? "winget" : null
         }.Where(x => x != null).ToList();
