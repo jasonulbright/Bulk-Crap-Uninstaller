@@ -313,6 +313,15 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only the file name of a program ties the AppID key to the application.
+        /// </summary>
+        internal static string ConfidencePart_ComAppIdByFileNameOnly {
+            get {
+                return ResourceManager.GetString("ConfidencePart_ComAppIdByFileNameOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Folder is named after the uninstall key of the application.
         /// </summary>
         internal static string ConfidencePart_FolderNamedAfterUninstallKey {
@@ -1308,6 +1317,24 @@ namespace UninstallTools.Properties {
         internal static string UninstallerType_Oculus {
             get {
                 return ResourceManager.GetString("UninstallerType_Oculus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Searching for Epic Games.
+        /// </summary>
+        internal static string Progress_AppStores_Epic {
+            get {
+                return ResourceManager.GetString("Progress_AppStores_Epic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Epic Games.
+        /// </summary>
+        internal static string UninstallerType_EpicGames {
+            get {
+                return ResourceManager.GetString("UninstallerType_EpicGames", resourceCulture);
             }
         }
         

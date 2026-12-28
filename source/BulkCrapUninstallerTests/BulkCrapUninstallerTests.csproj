@@ -13,10 +13,12 @@
 	<ProjectReference Include="..\UninstallerAutomatizer\UninstallerAutomatizer.csproj" />
 	<ProjectReference Include="..\ScriptHelper\ScriptHelper.csproj" />
 	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
+	<ProjectReference Include="..\EpicHelper\EpicHelper.csproj" />
 	<ProjectReference Include="..\UniversalUninstaller\UniversalUninstaller.csproj" />
   </ItemGroup>
   <ItemGroup>
 	<EmbeddedResource Include="StoreApps\Fixtures\*.json" />
+	<EmbeddedResource Include="EpicGames\Fixtures\*" />
   </ItemGroup>
   <ItemGroup>
 	<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

@@ -44,7 +44,7 @@ Continuous integration (`.github/workflows/ci.yaml`) builds the solution for Any
 Tests and checks must never run uninstallers or delete files on the machine that runs them. Use temporary folders and fixtures.
 
 ### Overview of the codebase
-The codebase is split into the user interfaces (BCU-console and BulkCrapUninstaller), libraries that do the actual work (UninstallTools, StoreApps), and small helper applications (StoreAppHelper, WingetHelper, SteamHelper, OculusHelper, ScriptHelper, WinUpdateHelper, UninstallerAutomatizer, UniversalUninstaller).
+The codebase is split into the user interfaces (BCU-console and BulkCrapUninstaller), libraries that do the actual work (UninstallTools, StoreApps), and small helper applications (StoreAppHelper, WingetHelper, SteamHelper, OculusHelper, EpicHelper, ScriptHelper, WinUpdateHelper, UninstallerAutomatizer, UniversalUninstaller).
 
 The helpers adapt different kinds of applications into something that BCUninstaller can easily digest, and decouple highly specialized code from the main application. All of the helpers use CLI to talk with the UninstallTools library, and can be freely used by themselves in batch scripts and such.
 

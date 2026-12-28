@@ -47,6 +47,11 @@ namespace UninstallTools.Junk.Confidence
         /// </summary>
         public static readonly ConfidenceRecord SquirrelApplicationFolder = new(0, Localisation.ConfidencePart_SquirrelApplicationFolder);
 
+        /// <summary>
+        /// The AppID key is named after a program. Only the file name of the program ties it to the application, so the item stays questionable.
+        /// </summary>
+        public static readonly ConfidenceRecord ComAppIdByFileNameOnly = new(-3, Localisation.ConfidencePart_ComAppIdByFileNameOnly);
+
         public static readonly ConfidenceRecord ItemNameEqualsCompanyName = new(-2, Localisation.ConfidencePart_ItemNameEqualsCompanyName);
 
         public static readonly ConfidenceRecord ProductNameDodgyMatch = new(-2, Localisation.ConfidencePart_ProductNameDodgyMatch);
