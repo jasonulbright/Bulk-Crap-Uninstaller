@@ -498,6 +498,23 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        public void Parse_AFlagInFrontOfTheNativePrefix_IsIgnored()
+        {
+            // A real entry of Windows 11: the flag "*1" comes before "\??\"
+            var operations = PendingFileOperations.Parse(new[]
+            {
+                @"*1\??\C:\Program Files\Google\Chrome", "",
+                @"*12\??\C:\Temp\a.tmp", @"!*1\??\C:\Temp\a.dll"
+            });
+
+            Assert.AreEqual(@"C:\Program Files\Google\Chrome", operations[0].Path);
+            Assert.IsTrue(operations[0].IsDelete);
+            Assert.AreEqual(@"C:\Temp\a.tmp", operations[1].Path);
+            Assert.AreEqual(@"C:\Temp\a.dll", operations[1].NewPath);
+            Assert.AreEqual(PendingFileOperations.Key(@"C:\Temp\A.TMP\"), PendingFileOperations.Key(@"*1\??\C:\Temp\a.tmp"));
+        }
+
+        [TestMethod]
         public void Parse_NothingPending_IsAnEmptyList()
         {
             Assert.AreEqual(0, PendingFileOperations.Parse(null).Count);

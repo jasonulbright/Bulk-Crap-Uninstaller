@@ -97,12 +97,26 @@ namespace UninstallTools.Junk
             return result;
         }
 
-        /// <summary>The value without the native prefix, as a path that a program can open.</summary>
+        /// <summary>
+        ///     The value without the flag and the native prefix, as a path that a program can open.
+        ///     Windows itself writes a flag in front of some entries, for example <c>*1\??\C:\...</c>, and the
+        ///     rename target of an entry starts with <c>!</c>.
+        /// </summary>
         public static string Strip(string text)
         {
             if (string.IsNullOrEmpty(text))
                 return text;
-            return text.StartsWith(NativePrefix, StringComparison.Ordinal) ? text.Substring(NativePrefix.Length) : text;
+
+            var start = 0;
+            if (text[0] == '*')
+            {
+                start = 1;
+                while (start < text.Length && char.IsDigit(text[start]))
+                    start++;
+            }
+            if (string.CompareOrdinal(text, start, NativePrefix, 0, NativePrefix.Length) == 0)
+                start += NativePrefix.Length;
+            return start == 0 ? text : text.Substring(start);
         }
 
         /// <summary>The key that compares two spellings of one path as equal.</summary>
