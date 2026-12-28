@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>A pesquisa demorou demais. Ela foi interrompida.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} pode pertencer a {1} aplicativos: {2}. Nada foi selecionado. Escolha um na lista.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>A pesquisa foi cancelada.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} é a janela de um aplicativo da Windows Store. Escolha-a na lista de janelas.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>A lista está ocupada. Tente novamente quando terminar.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} itens soltos foram ignorados (um atalho que não pode ser lido ou mais de 64 itens).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>O Windows não informou o programa da janela. Ela pode ter sido fechada.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Escolher uma janela</value>
   </data>

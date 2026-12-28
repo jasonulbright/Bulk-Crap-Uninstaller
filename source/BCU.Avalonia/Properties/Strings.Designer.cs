@@ -6513,6 +6513,60 @@ namespace BCU.AvaloniaUI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} could belong to {1} applications: {2}. Nothing was selected. Choose one in the list.
+        /// </summary>
+        public static string Hunter_Several {
+            get {
+                return ResourceManager.GetString("Hunter_Several", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The search was cancelled.
+        /// </summary>
+        public static string Hunter_Cancelled {
+            get {
+                return ResourceManager.GetString("Hunter_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is a window of a Windows Store app. Choose it from the list of windows.
+        /// </summary>
+        public static string Hunter_StoreWindow {
+            get {
+                return ResourceManager.GetString("Hunter_StoreWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The list is busy now. Try again when it has finished.
+        /// </summary>
+        public static string Hunter_Busy {
+            get {
+                return ResourceManager.GetString("Hunter_Busy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} dropped items were skipped (a shortcut that cannot be read, or more than 64 items).
+        /// </summary>
+        public static string Hunter_Skipped {
+            get {
+                return ResourceManager.GetString("Hunter_Skipped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows did not name the program of the window. It may have closed.
+        /// </summary>
+        public static string Hunter_NoProcess {
+            get {
+                return ResourceManager.GetString("Hunter_NoProcess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pick a window.
         /// </summary>
         public static string Hunter_ListTitle {

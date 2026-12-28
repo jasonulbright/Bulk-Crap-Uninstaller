@@ -2268,6 +2268,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>The search took too long. It was stopped.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} could belong to {1} applications: {2}. Nothing was selected. Choose one in the list.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>The search was cancelled.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} is a window of a Windows Store app. Choose it from the list of windows.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>The list is busy now. Try again when it has finished.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} dropped items were skipped (a shortcut that cannot be read, or more than 64 items).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows did not name the program of the window. It may have closed.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Pick a window</value>
   </data>

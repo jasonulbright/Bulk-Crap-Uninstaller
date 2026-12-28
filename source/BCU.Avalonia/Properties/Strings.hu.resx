@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>A keresés túl sokáig tartott. Leállították.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>A(z) {0} {1} alkalmazáshoz tartozhat: {2}. Semmi nem lett kijelölve. Válasszon egyet a listában.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>A keresés megszakadt.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>A(z) {0} egy Windows Store-alkalmazás ablaka. Válassza ki az ablakok listájából.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>A lista éppen foglalt. Próbálja újra, amikor végzett.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} eldobott elem kimaradt (egy nem olvasható parancsikon, vagy több mint 64 elem).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>A Windows nem adta meg az ablak programját. Lehet, hogy bezárult.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Ablak kiválasztása</value>
   </data>

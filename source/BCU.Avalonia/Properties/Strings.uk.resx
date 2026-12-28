@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Пошук тривав надто довго. Його зупинено.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} може належати до кількох застосунків ({1}): {2}. Нічого не вибрано. Виберіть один у списку.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Пошук скасовано.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} — вікно застосунку з Windows Store. Виберіть його в списку вікон.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Список зайнятий. Спробуйте ще раз після завершення.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Пропущено перетягнутих елементів: {0} (ярлик, який не можна прочитати, або понад 64 елементи).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows не вказала програму вікна. Можливо, вікно закрито.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Вибрати вікно</value>
   </data>

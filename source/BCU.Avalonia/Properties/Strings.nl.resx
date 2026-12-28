@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Het zoeken duurde te lang. Het is gestopt.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} kan bij {1} toepassingen horen: {2}. Er is niets geselecteerd. Kies er een in de lijst.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Het zoeken is geannuleerd.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} is een venster van een Windows Store-app. Kies het in de lijst met vensters.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>De lijst is bezig. Probeer het opnieuw als hij klaar is.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} neergezette items zijn overgeslagen (een snelkoppeling die niet kan worden gelezen, of meer dan 64 items).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows gaf het programma van het venster niet door. Het is mogelijk gesloten.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Een venster kiezen</value>
   </data>

@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Pencarian terlalu lama. Pencarian dihentikan.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} dapat milik {1} aplikasi: {2}. Tidak ada yang dipilih. Pilih satu di daftar.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Pencarian dibatalkan.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} adalah jendela aplikasi Windows Store. Pilih dari daftar jendela.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Daftar sedang sibuk. Coba lagi setelah selesai.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} item yang dijatuhkan dilewati (pintasan yang tidak dapat dibaca, atau lebih dari 64 item).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows tidak menyebutkan program jendela. Mungkin sudah ditutup.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Pilih jendela</value>
   </data>

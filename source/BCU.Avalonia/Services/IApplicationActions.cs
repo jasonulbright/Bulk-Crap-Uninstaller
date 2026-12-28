@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,7 +42,14 @@ namespace BCU.AvaloniaUI.Services
 
     /// <summary>The applications that a folder, a file or a window belongs to.</summary>
     /// <param name="Notes">One line for each path in which no application was found.</param>
-    public sealed record LookupResult(IReadOnlyList<ApplicationInfo> Applications, IReadOnlyList<string> Notes);
+    public sealed record LookupResult(IReadOnlyList<ApplicationInfo> Applications, IReadOnlyList<string> Notes)
+    {
+        /// <summary>
+        ///     Applications that may belong to the path, but that the lookup did not choose: the folder holds several
+        ///     applications, or several share the install folder. Only the lookup of the Hunter fills it.
+        /// </summary>
+        public IReadOnlyList<ApplicationInfo> Candidates { get; init; } = Array.Empty<ApplicationInfo>();
+    }
 
     /// <summary>What a script export would write, before a file is asked for.</summary>
     /// <param name="Count">The count of the commands of the script. Zero when no script is possible.</param>

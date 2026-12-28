@@ -119,6 +119,20 @@ namespace BCU.AvaloniaUI.Tests
             }
         }
 
+        /// <summary>Runs the jobs of the window until a task ends. A hunt returns to the window thread, so a blocking wait would stop it.</summary>
+        private static void Pump(Task task)
+        {
+            for (var i = 0; i < 400 && !task.IsCompleted; i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                Thread.Sleep(5);
+            }
+
+            Assert.IsTrue(task.IsCompleted, "the task did not end");
+            task.GetAwaiter().GetResult();
+            Dispatcher.UIThread.RunJobs();
+        }
+
         private static HunterWindowListWindow OpenHunterList(HunterWindowListViewModel viewModel)
         {
             var dialog = new HunterWindowListWindow();
@@ -371,12 +385,46 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
+        public Task Only_the_left_button_ends_a_drag_of_the_crosshair()
+        {
+            return RunHunter((window, rig) =>
+            {
+                var crosshair = window.FindControl<Control>("Crosshair")!;
+                var center = crosshair.TranslatePoint(new Point(crosshair.Bounds.Width / 2, crosshair.Bounds.Height / 2), window)!.Value;
+
+                window.MouseDown(center, MouseButton.Left);
+                Assert.IsTrue(crosshair.Classes.Contains("dragging"), "the left button starts the drag");
+
+                // The right button is released during the drag: the drag goes on and nothing is hunted
+                var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
+                var release = new PointerReleasedEventArgs(crosshair, pointer, window, center, 1,
+                    new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.RightButtonReleased), KeyModifiers.None, MouseButton.Right)
+                {
+                    RoutedEvent = InputElement.PointerReleasedEvent
+                };
+                crosshair.RaiseEvent(release);
+                Dispatcher.UIThread.RunJobs();
+                Assert.IsTrue(crosshair.Classes.Contains("dragging"), "a right button release does not end the drag");
+                Assert.IsFalse(rig.Hunter.HasStatus, "a right button release hunts nothing");
+
+                window.MouseUp(center, MouseButton.Left);
+                for (var i = 0; i < 200 && !rig.Hunter.HasStatus; i++)
+                {
+                    Dispatcher.UIThread.RunJobs();
+                    Thread.Sleep(5);
+                }
+
+                Assert.IsFalse(crosshair.Classes.Contains("dragging"));
+                Assert.IsTrue(rig.Hunter.HasStatus, "the left button release hunts the window under the crosshair");
+            });
+        }
+
+        [TestMethod]
         public Task A_drop_on_the_window_runs_the_hunt_for_the_files_and_a_busy_window_ignores_it()
         {
             return RunHunter((window, rig) =>
             {
-                rig.Hunter.HuntPathsAsync(new[] { Path.Combine(rig.Listed.InstallLocation, "listed.exe") }).GetAwaiter().GetResult();
-                Dispatcher.UIThread.RunJobs();
+                Pump(rig.Hunter.HuntPathsAsync(new[] { Path.Combine(rig.Listed.InstallLocation, "listed.exe") }));
                 Assert.AreEqual(HunterStatusKind.Success, rig.Hunter.StatusKind);
                 Assert.AreEqual(1, rig.Actions.Lookups.Count);
             });

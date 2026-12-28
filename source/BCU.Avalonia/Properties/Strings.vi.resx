@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Việc tìm kiếm mất quá nhiều thời gian. Đã dừng lại.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} có thể thuộc về {1} ứng dụng: {2}. Chưa chọn gì. Hãy chọn một mục trong danh sách.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Đã hủy tìm kiếm.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} là cửa sổ của một ứng dụng Windows Store. Hãy chọn nó trong danh sách cửa sổ.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Danh sách đang bận. Hãy thử lại khi nó xong.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Đã bỏ qua {0} mục được thả (lối tắt không đọc được, hoặc hơn 64 mục).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows không cho biết chương trình của cửa sổ. Có thể cửa sổ đã đóng.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Chọn cửa sổ</value>
   </data>

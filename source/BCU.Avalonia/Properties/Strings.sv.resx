@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Sökningen tog för lång tid. Den avbröts.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} kan höra till {1} program: {2}. Inget markerades. Välj ett i listan.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Sökningen avbröts.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} är ett fönster för en Windows Store-app. Välj det i fönsterlistan.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Listan är upptagen. Försök igen när den är klar.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>{0} släppta objekt hoppades över (en genväg som inte kan läsas, eller fler än 64 objekt).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows angav inte fönstrets program. Det kan ha stängts.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Välj ett fönster</value>
   </data>

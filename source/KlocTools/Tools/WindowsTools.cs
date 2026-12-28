@@ -497,16 +497,28 @@ namespace Klocman.Tools
             }
         }
 
+        /// <summary>The longest path that Windows allows with the extended path prefix, in characters.</summary>
+        private const int LongPathLimit = 32768;
+
         public static string ResolveShortcut(string filename)
         {
             var link = new NativeMethods.ShellLink();
-            // ReSharper disable once SuspiciousTypeConversion.Global
-            ((NativeMethods.IPersistFile)link).Load(filename, NativeMethods.STGM_READ);
-            var sb = new StringBuilder(NativeMethods.MAX_PATH);
-            var data = new NativeMethods.WIN32_FIND_DATAW();
-            // ReSharper disable once SuspiciousTypeConversion.Global
-            ((NativeMethods.IShellLinkW)link).GetPath(sb, sb.Capacity, ref data, 0);
-            return sb.ToString();
+            try
+            {
+                // ReSharper disable once SuspiciousTypeConversion.Global
+                ((NativeMethods.IPersistFile)link).Load(filename, NativeMethods.STGM_READ);
+                // A target can be longer than MAX_PATH, so the buffer takes the longest path of Windows
+                var sb = new StringBuilder(LongPathLimit);
+                var data = new NativeMethods.WIN32_FIND_DATAW();
+                // ReSharper disable once SuspiciousTypeConversion.Global
+                ((NativeMethods.IShellLinkW)link).GetPath(sb, sb.Capacity, ref data, 0);
+                return sb.ToString();
+            }
+            finally
+            {
+                // The shell link is a COM object: release it now and not at the next garbage collection
+                Marshal.FinalReleaseComObject(link);
+            }
         }
 
         /// <summary>

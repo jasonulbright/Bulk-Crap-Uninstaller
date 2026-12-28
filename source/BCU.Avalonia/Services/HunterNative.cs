@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
+using BCU.AvaloniaUI.Properties;
 
 namespace BCU.AvaloniaUI.Services
 {
@@ -10,7 +11,14 @@ namespace BCU.AvaloniaUI.Services
     ///     that process. <see cref="ImagePath" /> is null when Windows did not give the file, and then
     ///     <see cref="ImageError" /> says why.
     /// </summary>
-    public sealed record HunterWindowInfo(nint Handle, int ProcessId, string Title, string ClassName, string? ImagePath, string? ImageError);
+    public sealed record HunterWindowInfo(nint Handle, int ProcessId, string Title, string ClassName, string? ImagePath, string? ImageError)
+    {
+        /// <summary>
+        ///     The window is the frame of a Windows Store application, and no window of the real application was found
+        ///     in it. The file of the process is then the file of the frame, which is not the application.
+        /// </summary>
+        public bool IsUnresolvedStoreWindow { get; init; }
+    }
 
     /// <summary>A call of Windows failed. The message is the reason, in words that a person can read.</summary>
     public sealed class HunterNativeException : Exception
@@ -54,7 +62,9 @@ namespace BCU.AvaloniaUI.Services
         private const uint ProcessQueryLimitedInformation = 0x1000;
         private const int TextLimit = 512;
         private const int ClassLimit = 256;
+        private const int PathStart = 260;
         private const int PathLimit = 32768;
+        private const int ErrorInsufficientBuffer = 122;
 
         /// <summary>The most child windows that are looked at to find the program of a Store application. This bounds the work.</summary>
         internal const int ChildLimit = 512;
@@ -87,17 +97,25 @@ namespace BCU.AvaloniaUI.Services
                 if (root == 0) root = handle;
 
                 if (GetWindowThreadProcessId(root, out var processId) == 0 || processId == 0)
-                    throw new HunterNativeException(NativeText(Marshal.GetLastWin32Error()));
+                {
+                    // The last error can be 0 when the window closed between the calls
+                    var code = Marshal.GetLastWin32Error();
+                    throw new HunterNativeException(code == 0 ? Strings.Hunter_NoProcess : NativeText(code));
+                }
 
                 var className = ReadClass(root);
                 var title = ReadTitle(root);
                 var owner = (int)processId;
+                var unresolved = false;
                 // A Store application shows its window in a frame of Windows. The program of the application owns a child window.
                 if (string.Equals(className, StoreFrameClass, StringComparison.Ordinal))
+                {
                     owner = FindStoreProcess(root, owner);
+                    unresolved = owner == (int)processId;
+                }
 
                 var path = ReadImagePath(owner, out var error);
-                return new HunterWindowInfo(root, owner, title, className, path, error);
+                return new HunterWindowInfo(root, owner, title, className, path, error) { IsUnresolvedStoreWindow = unresolved };
             }
             catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
             {
@@ -145,15 +163,24 @@ namespace BCU.AvaloniaUI.Services
 
             try
             {
-                var buffer = new StringBuilder(PathLimit);
-                var size = (uint)buffer.Capacity;
-                if (!QueryFullProcessImageName(process, 0, buffer, ref size))
+                // Most paths are short, so the buffer starts small and grows only when Windows says it is too small
+                for (var capacity = PathStart; capacity <= PathLimit; capacity *= 2)
                 {
-                    error = NativeText(Marshal.GetLastWin32Error());
-                    return null;
+                    var buffer = new StringBuilder(capacity);
+                    var size = (uint)buffer.Capacity;
+                    if (QueryFullProcessImageName(process, 0, buffer, ref size))
+                        return buffer.ToString(0, (int)Math.Min(size, (uint)buffer.Length));
+
+                    var code = Marshal.GetLastWin32Error();
+                    if (code != ErrorInsufficientBuffer)
+                    {
+                        error = NativeText(code);
+                        return null;
+                    }
                 }
 
-                return buffer.ToString(0, (int)Math.Min(size, (uint)buffer.Length));
+                error = NativeText(ErrorInsufficientBuffer);
+                return null;
             }
             finally
             {

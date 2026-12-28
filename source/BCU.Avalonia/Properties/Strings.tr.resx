@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Arama çok uzun sürdü. Durduruldu.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0}, {1} uygulamaya ait olabilir: {2}. Hiçbir şey seçilmedi. Listeden birini seçin.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Arama iptal edildi.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0}, bir Windows Store uygulamasının penceresidir. Pencere listesinden seçin.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Liste meşgul. Bittiğinde yeniden deneyin.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Bırakılan öğelerden {0} tanesi atlandı (okunamayan bir kısayol veya 64'ten fazla öğe).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows pencerenin programını bildirmedi. Pencere kapanmış olabilir.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Pencere seç</value>
   </data>

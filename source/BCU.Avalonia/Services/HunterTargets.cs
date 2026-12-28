@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using BCU.AvaloniaUI.Properties;
 
 namespace BCU.AvaloniaUI.Services
@@ -37,6 +38,9 @@ namespace BCU.AvaloniaUI.Services
     /// <param name="Message">The text for the user when the kind is not <see cref="HunterTargetKind.Program" />.</param>
     public sealed record HunterTarget(HunterTargetKind Kind, IReadOnlyList<string> Paths, string Label, string Message)
     {
+        /// <summary>The count of dropped items that the Hunter left out: a shortcut that could not be read, or an item past the limit.</summary>
+        public int Skipped { get; init; }
+
         public bool IsProgram => Kind == HunterTargetKind.Program;
     }
 
@@ -77,6 +81,9 @@ namespace BCU.AvaloniaUI.Services
         /// <summary>Reads a shortcut. The value is the target of the shortcut, or null. A test sets its own.</summary>
         public Func<string, string?> ResolveShortcut { get; init; } = path => Klocman.Tools.WindowsTools.ResolveShortcut(path);
 
+        /// <summary>The most dropped items that the Hunter reads. The items after this count are skipped.</summary>
+        public const int DropLimit = 64;
+
         public Func<string, bool> FileExists { get; init; } = File.Exists;
 
         public Func<string, bool> DirectoryExists { get; init; } = Directory.Exists;
@@ -106,6 +113,10 @@ namespace BCU.AvaloniaUI.Services
             if (window.ProcessId == _ownProcessId)
                 return Ignored(HunterTargetKind.OwnProgram, title, Strings.Hunter_OwnWindow);
 
+            // The frame of a Store application, with no window of the real application in it: this is not a shell window
+            if (window.IsUnresolvedStoreWindow)
+                return Ignored(HunterTargetKind.Unreadable, title, string.Format(CultureInfo.CurrentCulture, Strings.Hunter_StoreWindow, string.IsNullOrEmpty(title) ? window.ClassName : title));
+
             if (string.IsNullOrWhiteSpace(window.ImagePath))
             {
                 var reason = string.IsNullOrWhiteSpace(window.ImageError) ? string.Empty : window.ImageError!;
@@ -132,28 +143,50 @@ namespace BCU.AvaloniaUI.Services
             return new HunterTarget(HunterTargetKind.Program, new[] { file }, string.IsNullOrEmpty(name) ? title : name, string.Empty);
         }
 
-        /// <summary>Files and folders that the user dropped on the Hunter. A shortcut stands for its target.</summary>
-        public HunterTarget FromPaths(IReadOnlyList<string> paths)
+        /// <summary>
+        ///     Files and folders that the user dropped on the Hunter. A shortcut stands for its target. The Hunter reads
+        ///     at most <see cref="DropLimit" /> items. A shortcut that cannot be read is skipped, and the other items
+        ///     continue. The call reads files, so a caller starts it away from the thread of the window.
+        /// </summary>
+        public HunterTarget FromPaths(IReadOnlyList<string> paths, CancellationToken cancellationToken = default)
         {
             if (paths == null || paths.Count == 0) return Fail(Strings.Hunter_NoTarget);
 
             var result = new List<string>();
             string? firstOwn = null;
             string? firstShell = null;
-            foreach (var dropped in paths.Where(x => !string.IsNullOrWhiteSpace(x)))
+            string? firstProblem = null;
+            var skipped = 0;
+            var items = paths.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+            if (items.Count > DropLimit)
             {
+                skipped += items.Count - DropLimit;
+                items = items.Take(DropLimit).ToList();
+            }
+
+            foreach (var dropped in items)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
                 var path = dropped.Trim().Trim('"');
                 if (path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) && FileExists(path))
                 {
                     try
                     {
                         var target = ResolveShortcut(path);
-                        if (string.IsNullOrWhiteSpace(target)) return Fail(string.Format(CultureInfo.CurrentCulture, Strings.Hunter_ShortcutNoTarget, SafeFileName(path)));
+                        if (string.IsNullOrWhiteSpace(target))
+                        {
+                            skipped++;
+                            firstProblem ??= string.Format(CultureInfo.CurrentCulture, Strings.Hunter_ShortcutNoTarget, SafeFileName(path));
+                            continue;
+                        }
+
                         path = target!;
                     }
                     catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException or InvalidCastException)
                     {
-                        return Fail(string.Format(CultureInfo.CurrentCulture, Strings.Hunter_ShortcutFailed, SafeFileName(path), ex.Message));
+                        skipped++;
+                        firstProblem ??= string.Format(CultureInfo.CurrentCulture, Strings.Hunter_ShortcutFailed, SafeFileName(path), ex.Message);
+                        continue;
                     }
                 }
 
@@ -166,10 +199,10 @@ namespace BCU.AvaloniaUI.Services
             {
                 if (firstOwn != null) return Ignored(HunterTargetKind.OwnProgram, SafeFileName(firstOwn), Strings.Hunter_OwnWindow);
                 if (firstShell != null) return Ignored(HunterTargetKind.SystemShell, SafeFileName(firstShell), Strings.Hunter_ShellWindow);
-                return Fail(Strings.Hunter_NoTarget);
+                return Fail(firstProblem ?? Strings.Hunter_NoTarget);
             }
 
-            return new HunterTarget(HunterTargetKind.Program, result, SafeFileName(result[0]), string.Empty);
+            return new HunterTarget(HunterTargetKind.Program, result, SafeFileName(result[0]), string.Empty) { Skipped = skipped };
         }
 
         private bool IsOwn(string path)

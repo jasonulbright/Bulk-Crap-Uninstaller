@@ -126,14 +126,43 @@ namespace UninstallTools
 
             var candidates = entries.Where(x => PathTools.IsUsableInstallLocation(x.InstallLocation)).ToList();
 
-            var inside = candidates
-                .Where(x => PathTools.SubPathIsInsideBasePath(directory, x.InstallLocation, true, true))
-                .ToList();
+            var inside = FindEntriesBelowDirectory(candidates, directory);
             if (inside.Count > 0)
                 return inside;
 
-            // The install location must be a folder of that application alone. A system folder, a shared folder
-            // or a folder that holds other listed applications says nothing about which application owns the directory.
+            return FindEntriesContainingDirectory(candidates, directory);
+        }
+
+        /// <summary>
+        /// The listed applications whose install location is the directory or is below it. A folder that holds
+        /// several applications gives several entries.
+        /// </summary>
+        public static List<ApplicationUninstallerEntry> FindEntriesBelowDirectory(
+            IEnumerable<ApplicationUninstallerEntry> entries, string directory)
+        {
+            if (!PathTools.IsUsableInstallLocation(directory))
+                return new List<ApplicationUninstallerEntry>();
+
+            return entries
+                .Where(x => PathTools.IsUsableInstallLocation(x.InstallLocation)
+                            && PathTools.SubPathIsInsideBasePath(directory, x.InstallLocation, true, true))
+                .ToList();
+        }
+
+        /// <summary>
+        /// The listed applications whose install location is the directory or contains it (the directory is a
+        /// subfolder of the application, for example "bin\64bit"). The install location must be a folder of that
+        /// application alone. A system folder, a shared folder or a folder that holds other listed applications says
+        /// nothing about which application owns the directory. Of several matches the closest install location wins.
+        /// More than one entry is returned only when several applications share the closest install location.
+        /// </summary>
+        public static List<ApplicationUninstallerEntry> FindEntriesContainingDirectory(
+            IEnumerable<ApplicationUninstallerEntry> entries, string directory)
+        {
+            if (!PathTools.IsUsableInstallLocation(directory))
+                return new List<ApplicationUninstallerEntry>();
+
+            var candidates = entries.Where(x => PathTools.IsUsableInstallLocation(x.InstallLocation)).ToList();
             var containing = candidates
                 .Where(x => PathTools.IsPathInsideInstallLocation(x.InstallLocation, directory) && IsOwnFolderOfEntry(x, candidates))
                 .ToList();

@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Η αναζήτηση διήρκεσε πολύ. Διακόπηκε.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>Το {0} μπορεί να ανήκει σε {1} εφαρμογές: {2}. Δεν επιλέχθηκε τίποτα. Επιλέξτε μία στη λίστα.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Η αναζήτηση ακυρώθηκε.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>Το {0} είναι παράθυρο εφαρμογής του Windows Store. Επιλέξτε το από τη λίστα παραθύρων.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Η λίστα είναι απασχολημένη. Δοκιμάστε ξανά όταν ολοκληρωθεί.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Παραλείφθηκαν {0} στοιχεία που αφέθηκαν (συντόμευση που δεν διαβάζεται ή περισσότερα από 64 στοιχεία).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Τα Windows δεν έδωσαν το πρόγραμμα του παραθύρου. Ίσως έκλεισε.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Επιλογή παραθύρου</value>
   </data>

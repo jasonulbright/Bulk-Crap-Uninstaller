@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Hledání trvalo příliš dlouho. Bylo zastaveno.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} může patřit k {1} aplikacím: {2}. Nic nebylo vybráno. Vyberte jednu v seznamu.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Hledání bylo zrušeno.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} je okno aplikace z Windows Store. Vyberte ho v seznamu oken.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Seznam je nyní zaneprázdněn. Zkuste to znovu po dokončení.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Počet přeskočených přetažených položek: {0} (zástupce, který nelze přečíst, nebo více než 64 položek).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows nezjistil program okna. Možná bylo zavřeno.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Vybrat okno</value>
   </data>

@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>查找用时过长，已停止。</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} 可能属于 {1} 个应用程序: {2}。未选择任何项。请在列表中选择一个。</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>搜索已取消。</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} 是 Windows Store 应用的窗口。请在窗口列表中选择它。</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>列表正忙。请在其完成后重试。</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>已跳过 {0} 个拖入的项目 (无法读取的快捷方式，或超过 64 个项目)。</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows 未给出该窗口的程序。窗口可能已关闭。</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>选择窗口</value>
   </data>

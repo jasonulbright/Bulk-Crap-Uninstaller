@@ -67,17 +67,28 @@ namespace BCU.AvaloniaUI.Tests
             return null;
         }
 
+        public TestContext? TestContext { get; set; }
+
+        /// <summary>Ends the test as Inconclusive, and writes the reason to the log of the run, so that a skipped run says why.</summary>
+        private void Skip(string reason)
+        {
+            var text = "HUNTER REAL PROGRAM TEST NOT RUN: " + reason;
+            TestContext?.WriteLine(text);
+            Console.WriteLine(text);
+            Assert.Inconclusive(reason);
+        }
+
         [TestMethod]
         public async Task A_window_of_a_real_program_leads_to_its_program_file_and_to_a_listed_application()
         {
-            if (!Environment.UserInteractive) Assert.Inconclusive("This session has no desktop.");
+            if (!Environment.UserInteractive) Skip("This session has no desktop.");
 
             var started = new List<Process>();
             var root = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "avalonia-hunter-real", Guid.NewGuid().ToString("N"));
             try
             {
                 var notepad = StartNotepad(started);
-                if (notepad == null) Assert.Inconclusive("Notepad showed no window in 30 seconds.");
+                if (notepad == null) Skip("Notepad showed no window in 30 seconds.");
 
                 var native = new SystemHunterNative();
                 var handle = notepad!.MainWindowHandle;
@@ -99,7 +110,7 @@ namespace BCU.AvaloniaUI.Tests
                 var atPoint = native.WindowAt((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2);
                 Assert.IsNotNull(atPoint, "Windows found no window at a point inside Notepad");
                 if (atPoint!.ProcessId != notepad.Id)
-                    Assert.Inconclusive("Another window covers the center of Notepad on this desktop (process " + atPoint.ProcessId + ", class " + atPoint.ClassName + ").");
+                    Skip("Another window covers the center of Notepad on this desktop (process " + atPoint.ProcessId + ", class " + atPoint.ClassName + ").");
                 Assert.AreEqual(handle, atPoint.Handle);
                 Assert.AreEqual(described.ImagePath, atPoint.ImagePath);
 

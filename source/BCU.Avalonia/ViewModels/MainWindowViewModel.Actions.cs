@@ -187,6 +187,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _reloadCommand.RaiseCanExecuteChanged();
             RaiseUninstallCommands();
             RaiseToolCommands();
+            RaiseHunterCommands();
         }
 
         public async Task FindByFolderAsync()

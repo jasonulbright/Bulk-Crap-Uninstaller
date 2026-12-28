@@ -721,6 +721,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 _reloadCommand.RaiseCanExecuteChanged();
                 RaiseUninstallCommands();
                 RaiseToolCommands();
+                // A reload empties the list: the hunt result goes, and no hunt starts during the load
+                if (value) ResetHunter();
+                RaiseHunterCommands();
             }
         }
 
@@ -952,6 +955,8 @@ namespace BCU.AvaloniaUI.ViewModels
         private void SetApplications(IReadOnlyList<ApplicationInfo> applications)
         {
             _allRows = applications.Select(x => new ApplicationRowViewModel(x, OnRowCheckedChanged)).ToList();
+            // The applications of the last hunt belong to the old list
+            ResetHunter();
             Current = null;
             // The result of the last test stays in the list until the new test ends
             RestartFilterRun();

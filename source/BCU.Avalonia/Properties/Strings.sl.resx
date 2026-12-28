@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Iskanje je trajalo predolgo. Ustavljeno je bilo.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} lahko pripada {1} aplikacijam: {2}. Nič ni izbrano. Izberite eno na seznamu.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Iskanje je bilo preklicano.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} je okno aplikacije iz trgovine Windows Store. Izberite ga na seznamu oken.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Seznam je zaseden. Poskusite znova, ko bo končal.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Preskočenih spuščenih elementov: {0} (bližnjica, ki je ni mogoče prebrati, ali več kot 64 elementov).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows ni navedel programa okna. Morda je bilo zaprto.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Izberi okno</value>
   </data>

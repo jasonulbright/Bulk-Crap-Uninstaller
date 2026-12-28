@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>استغرق البحث وقتًا طويلًا. تم إيقافه.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>قد ينتمي {0} إلى {1} من التطبيقات: {2}. لم يتم تحديد أي شيء. اختر واحدًا في القائمة.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>تم إلغاء البحث.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} نافذة تطبيق من Windows Store. اخترها من قائمة النوافذ.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>القائمة مشغولة الآن. حاول مرة أخرى عند انتهائها.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>تم تخطي {0} من العناصر المسقطة (اختصار لا يمكن قراءته، أو أكثر من 64 عنصرًا).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>لم يحدد Windows برنامج النافذة. ربما أُغلقت.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>اختيار نافذة</value>
   </data>

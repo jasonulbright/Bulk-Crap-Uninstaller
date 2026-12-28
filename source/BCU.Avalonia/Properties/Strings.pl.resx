@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Wyszukiwanie trwało zbyt długo. Zostało zatrzymane.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} może należeć do {1} aplikacji: {2}. Nic nie zostało wybrane. Wybierz jedną na liście.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Wyszukiwanie zostało anulowane.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} to okno aplikacji ze sklepu Windows Store. Wybierz je z listy okien.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Lista jest zajęta. Spróbuj ponownie po zakończeniu.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Pominięto upuszczone elementy: {0} (skrót, którego nie można odczytać, lub więcej niż 64 elementy).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>System Windows nie podał programu okna. Okno mogło zostać zamknięte.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Wybierz okno</value>
   </data>

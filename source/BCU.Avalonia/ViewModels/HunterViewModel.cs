@@ -48,6 +48,7 @@ namespace BCU.AvaloniaUI.ViewModels
         private readonly Func<IReadOnlyList<ApplicationInfo>, HunterListResult> _showInList;
         private readonly Func<bool> _canUninstall;
         private readonly Action<IReadOnlyList<ApplicationInfo>> _uninstall;
+        private readonly Func<bool> _canHunt;
         private readonly RelayCommand _uninstallCommand;
         private readonly RelayCommand _pickFromListCommand;
         private IReadOnlyList<ApplicationInfo> _matches = Array.Empty<ApplicationInfo>();
@@ -57,10 +58,12 @@ namespace BCU.AvaloniaUI.ViewModels
         private string _hoverText = string.Empty;
         private bool _isBusy;
         private bool _isOpen;
+        private bool _cancelledByUser;
 
         public HunterViewModel(HunterTargetResolver resolver, IApplicationActions? actions, IWindowPicker? windowPicker, Func<IReadOnlyList<ApplicationInfo>, HunterListResult> showInList,
-            Func<bool> canUninstall, Action<IReadOnlyList<ApplicationInfo>> uninstall)
+            Func<bool> canUninstall, Action<IReadOnlyList<ApplicationInfo>> uninstall, Func<bool>? canHunt = null)
         {
+            _canHunt = canHunt ?? (() => true);
             _resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
             _actions = actions;
             WindowPicker = windowPicker;
@@ -68,7 +71,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _canUninstall = canUninstall ?? throw new ArgumentNullException(nameof(canUninstall));
             _uninstall = uninstall ?? throw new ArgumentNullException(nameof(uninstall));
             _uninstallCommand = new RelayCommand(StartUninstall, () => CanUninstall);
-            _pickFromListCommand = new RelayCommand(() => ListRequested?.Invoke(), () => !_isBusy && WindowPicker != null);
+            _pickFromListCommand = new RelayCommand(() => ListRequested?.Invoke(), () => !_isBusy && WindowPicker != null && _canHunt());
         }
 
         /// <summary>The list of open windows for the keyboard way. Null for a window without it.</summary>
@@ -150,7 +153,20 @@ namespace BCU.AvaloniaUI.ViewModels
         public void RaiseCanExecuteChanged()
         {
             _uninstallCommand.RaiseCanExecuteChanged();
+            _pickFromListCommand.RaiseCanExecuteChanged();
             OnPropertyChanged(nameof(CanUninstall));
+        }
+
+        /// <summary>
+        ///     The list of the main window changed (a new scan, a reload). The applications of the last hunt are not in
+        ///     the list any more, so the Hunter forgets them and the Uninstall command is off.
+        /// </summary>
+        public void ResetResult()
+        {
+            SetMatches(Array.Empty<ApplicationInfo>());
+            if (_isBusy || _statusText.Length == 0) return;
+            StatusKind = HunterStatusKind.Info;
+            StatusText = string.Empty;
         }
 
         /// <summary>Shows the program under the crosshair. Nothing else changes.</summary>
@@ -174,34 +190,46 @@ namespace BCU.AvaloniaUI.ViewModels
         public Task HuntPointAsync(int x, int y)
         {
             EndHover();
-            return RunAsync(() => _resolver.FromPoint(x, y));
+            return RunAsync(_ => _resolver.FromPoint(x, y));
         }
 
         /// <summary>Files or folders were dropped on the window.</summary>
         public Task HuntPathsAsync(IReadOnlyList<string> paths)
         {
-            return RunAsync(() => _resolver.FromPaths(paths));
+            return RunAsync(token => _resolver.FromPaths(paths, token));
         }
 
         /// <summary>The user picked a window from the list of open windows.</summary>
         public Task HuntWindowAsync(OpenWindowInfo window)
         {
             if (window == null) throw new ArgumentNullException(nameof(window));
-            return RunAsync(() => _resolver.FromProgramFile(window.File, string.Empty, window.Title));
+            return RunAsync(_ => _resolver.FromProgramFile(window.File, string.Empty, window.Title));
         }
 
         /// <summary>Ends a lookup that runs. The result of that lookup is dropped.</summary>
         public void Cancel()
         {
-            _cancellation?.Cancel();
+            var cancellation = _cancellation;
+            if (cancellation == null) return;
+            _cancelledByUser = true;
+            cancellation.Cancel();
         }
 
-        private async Task RunAsync(Func<HunterTarget> resolve)
+        private async Task RunAsync(Func<CancellationToken, HunterTarget> resolve)
         {
             if (_isBusy) return;
 
+            // A hunt does not start while the main window loads, shows a dialog or runs a search or an uninstall flow
+            if (!_canHunt())
+            {
+                SetMatches(Array.Empty<ApplicationInfo>());
+                Say(HunterStatusKind.Caution, Strings.Hunter_Busy);
+                return;
+            }
+
             using var cancellation = new CancellationTokenSource(LookupTimeout);
             _cancellation = cancellation;
+            _cancelledByUser = false;
             IsBusy = true;
             SetMatches(Array.Empty<ApplicationInfo>());
             try
@@ -209,7 +237,13 @@ namespace BCU.AvaloniaUI.ViewModels
                 HunterTarget target;
                 try
                 {
-                    target = resolve();
+                    // Reading a window, a file or a shortcut can wait for the disk or for Windows, so it runs away from the thread of the window
+                    target = await Task.Run(() => resolve(cancellation.Token), cancellation.Token).WaitAsync(cancellation.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    SayCancelled();
+                    return;
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
@@ -238,7 +272,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 }
                 catch (OperationCanceledException)
                 {
-                    Say(HunterStatusKind.Caution, Strings.Hunter_Timeout);
+                    SayCancelled();
                     return;
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -247,9 +281,21 @@ namespace BCU.AvaloniaUI.ViewModels
                     return;
                 }
 
+                // The main window can have changed while the lookup ran. Then the selection stays as it is.
+                if (!_canHunt())
+                {
+                    Say(HunterStatusKind.Caution, Strings.Hunter_Busy);
+                    return;
+                }
+
+                var skipped = target.Skipped > 0 ? " " + string.Format(CultureInfo.CurrentCulture, Strings.Hunter_Skipped, target.Skipped) : string.Empty;
                 if (result.Applications.Count == 0)
                 {
-                    Say(HunterStatusKind.Caution, string.Format(CultureInfo.CurrentCulture, Strings.Hunter_NoMatch, target.Label));
+                    // A folder that holds several applications belongs to none of them: the user chooses one in the list
+                    if (result.Candidates.Count > 0)
+                        Say(HunterStatusKind.Caution, SeveralText(target.Label, result.Candidates) + skipped);
+                    else
+                        Say(HunterStatusKind.Caution, string.Format(CultureInfo.CurrentCulture, Strings.Hunter_NoMatch, target.Label) + skipped);
                     return;
                 }
 
@@ -261,15 +307,16 @@ namespace BCU.AvaloniaUI.ViewModels
                     var text = string.Format(CultureInfo.CurrentCulture, Strings.Hunter_Found, names);
                     if (shown.Shown.Any(x => x.IsProtected))
                         text += " " + string.Format(CultureInfo.CurrentCulture, Strings.Hunter_Protected, string.Join(", ", shown.Shown.Where(x => x.IsProtected).Select(x => x.Name)));
-                    Say(HunterStatusKind.Success, text);
+                    if (result.Candidates.Count > 0) text += " " + SeveralText(target.Label, result.Candidates);
+                    Say(HunterStatusKind.Success, text + skipped);
                 }
                 else if (shown.Hidden.Count > 0)
                 {
-                    Say(HunterStatusKind.Caution, string.Format(CultureInfo.CurrentCulture, Strings.Hunter_Hidden, string.Join(", ", shown.Hidden.Select(x => x.Name))));
+                    Say(HunterStatusKind.Caution, string.Format(CultureInfo.CurrentCulture, Strings.Hunter_Hidden, string.Join(", ", shown.Hidden.Select(x => x.Name))) + skipped);
                 }
                 else
                 {
-                    Say(HunterStatusKind.Caution, string.Format(CultureInfo.CurrentCulture, Strings.Hunter_NoMatch, target.Label));
+                    Say(HunterStatusKind.Caution, string.Format(CultureInfo.CurrentCulture, Strings.Hunter_NoMatch, target.Label) + skipped);
                 }
             }
             finally
@@ -277,6 +324,17 @@ namespace BCU.AvaloniaUI.ViewModels
                 _cancellation = null;
                 IsBusy = false;
             }
+        }
+
+        private static string SeveralText(string label, IReadOnlyList<ApplicationInfo> candidates)
+        {
+            return string.Format(CultureInfo.CurrentCulture, Strings.Hunter_Several, label, candidates.Count, string.Join(", ", candidates.Select(x => x.Name)));
+        }
+
+        /// <summary>A cancel of the user is not a time out: each has its own text.</summary>
+        private void SayCancelled()
+        {
+            Say(HunterStatusKind.Caution, _cancelledByUser ? Strings.Hunter_Cancelled : Strings.Hunter_Timeout);
         }
 
         private void Say(HunterStatusKind kind, string text)

@@ -352,7 +352,8 @@ namespace BCU.AvaloniaUI.Tests
             await hunt.WaitAsync(TimeSpan.FromSeconds(10));
 
             Assert.IsFalse(rig.Hunter.IsBusy);
-            Assert.AreEqual(Strings.Hunter_Timeout, rig.Hunter.StatusText);
+            Assert.AreEqual(Strings.Hunter_Cancelled, rig.Hunter.StatusText, "a cancel of the user is not a time out");
+            Assert.AreNotEqual(Strings.Hunter_Timeout, rig.Hunter.StatusText);
             Assert.AreEqual(HunterStatusKind.Caution, rig.Hunter.StatusKind);
         }
 
@@ -521,6 +522,293 @@ namespace BCU.AvaloniaUI.Tests
                 var root = Path.GetDirectoryName(folder)!;
                 if (Directory.Exists(root)) Directory.Delete(root, true);
             }
+        }
+        // ---- A folder that holds several applications owns none of them ----
+
+        private static UninstallTools.ApplicationUninstallerEntry ListedEntry(string name, string folder)
+        {
+            return new UninstallTools.ApplicationUninstallerEntry { DisplayName = name, InstallLocation = folder, UninstallString = "\"" + Path.Combine(folder, "unins.exe") + "\"" };
+        }
+
+        private static async Task<LookupResult> EngineLookup(string root, string[] entryFolders, params string[] paths)
+        {
+            var entries = entryFolders.Select((x, i) => ListedEntry("App " + i, Path.Combine(root, x))).ToArray();
+            var session = new EngineSession();
+            session.SetScan(entries.Select((_, i) => "scan-" + i).ToArray(), entries, Array.Empty<UninstallTools.Factory.FactoryFailure>());
+            var actions = new EngineApplicationActions(session, new ActionSeams());
+            return await actions.FindInstalledApplicationsAsync(paths.Select(x => Path.Combine(root, x)).ToArray(), CancellationToken.None);
+        }
+
+        private static string FixtureRoot()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "avalonia-hunter", Guid.NewGuid().ToString("N"));
+            foreach (var folder in new[] { @"A\bin", @"B", @"C", @"Shared\one" }) Directory.CreateDirectory(Path.Combine(root, folder));
+            foreach (var file in new[] { @"launcher.exe", @"A\bin\a.exe", @"B\b.exe", @"C\c.exe", @"Shared\shared.exe" }) File.WriteAllBytes(Path.Combine(root, file), new byte[] { 0x4D, 0x5A });
+            return root;
+        }
+
+        [TestMethod]
+        public async Task A_program_next_to_several_applications_selects_none_and_names_them()
+        {
+            var root = FixtureRoot();
+            try
+            {
+                var result = await EngineLookup(root, new[] { "A", "B" }, "launcher.exe");
+                Assert.AreEqual(0, result.Applications.Count, "the folder holds A and B, so it belongs to neither");
+                CollectionAssert.AreEquivalent(new[] { "App 0", "App 1" }, result.Candidates.Select(x => x.Name).ToList());
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
+        [TestMethod]
+        public async Task A_dropped_folder_that_holds_several_applications_selects_none()
+        {
+            var root = FixtureRoot();
+            try
+            {
+                var result = await EngineLookup(root, new[] { "A", "B", "C" }, "");
+                Assert.AreEqual(0, result.Applications.Count);
+                Assert.AreEqual(3, result.Candidates.Count);
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
+        [TestMethod]
+        public async Task A_program_inside_the_folder_of_one_application_selects_only_that_application()
+        {
+            var root = FixtureRoot();
+            try
+            {
+                var result = await EngineLookup(root, new[] { "A", "B" }, @"A\bin\a.exe");
+                CollectionAssert.AreEqual(new[] { "App 0" }, result.Applications.Select(x => x.Name).ToList());
+                Assert.AreEqual(0, result.Candidates.Count);
+                // The folder of the application itself is the same case
+                var folder = await EngineLookup(root, new[] { "A", "B" }, "B");
+                CollectionAssert.AreEqual(new[] { "App 1" }, folder.Applications.Select(x => x.Name).ToList());
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
+        [TestMethod]
+        public async Task Applications_that_share_one_install_folder_select_none_and_are_named()
+        {
+            var root = FixtureRoot();
+            try
+            {
+                var result = await EngineLookup(root, new[] { "Shared", "Shared" }, @"Shared\shared.exe");
+                Assert.AreEqual(0, result.Applications.Count, "two applications own the folder, so the program does not tell which one it is");
+                Assert.AreEqual(2, result.Candidates.Count);
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
+        [TestMethod]
+        public async Task The_hunter_says_how_many_applications_the_folder_holds_and_selects_nothing()
+        {
+            var rig = new Rig(Installed("Alpha", @"C:\Games\Alpha"), Installed("Beta", @"C:\Games\Beta"), Installed("Gamma", @"C:\Other\Gamma"));
+            rig.Native.Points[(5, 5)] = Window(@"C:\Games\launcher.exe");
+
+            await rig.Hunter.HuntPointAsync(5, 5);
+
+            Assert.AreEqual(HunterStatusKind.Caution, rig.Hunter.StatusKind);
+            Assert.AreEqual(string.Format(Strings.Hunter_Several, "launcher.exe", 2, "Alpha, Beta"), rig.Hunter.StatusText);
+            Assert.AreEqual(0, rig.Hunter.Matches.Count);
+            Assert.IsFalse(rig.Hunter.CanUninstall);
+            Assert.IsNull(rig.ViewModel.SelectedEntry);
+            Assert.AreEqual(0, rig.Revealed.Count);
+        }
+
+        // ---- Drops: the reading runs away from the window, with limits ----
+
+        [TestMethod]
+        public void More_than_the_limit_of_dropped_items_are_cut_and_counted()
+        {
+            var files = Enumerable.Range(0, 200).Select(i => @"C:\Drop\" + new string('x', 120) + i + ".exe").ToList();
+            var target = Resolver(null, null, files.ToArray()).FromPaths(files);
+
+            Assert.AreEqual(HunterTargetKind.Program, target.Kind);
+            Assert.AreEqual(HunterTargetResolver.DropLimit, target.Paths.Count);
+            Assert.AreEqual(200 - HunterTargetResolver.DropLimit, target.Skipped);
+            Assert.AreEqual(files[0], target.Paths[0]);
+        }
+
+        [TestMethod]
+        public void A_shortcut_that_cannot_be_read_is_skipped_and_the_other_items_continue()
+        {
+            var resolver = Resolver(null, path => path.Contains("broken", StringComparison.Ordinal)
+                ? throw new System.Runtime.InteropServices.COMException("The shortcut is damaged")
+                : path.Contains("empty", StringComparison.Ordinal) ? string.Empty : @"C:\Program Files\Alpha\alpha.exe",
+                @"C:\Drop\broken.lnk", @"C:\Drop\empty.lnk", @"C:\Drop\good.lnk");
+
+            var target = resolver.FromPaths(new[] { @"C:\Drop\broken.lnk", @"C:\Drop\empty.lnk", @"C:\Drop\good.lnk", @"D:\Tools\tool.exe" });
+
+            Assert.AreEqual(HunterTargetKind.Program, target.Kind);
+            CollectionAssert.AreEqual(new[] { @"C:\Program Files\Alpha\alpha.exe", @"D:\Tools\tool.exe" }, target.Paths.ToList());
+            Assert.AreEqual(2, target.Skipped);
+        }
+
+        [TestMethod]
+        public async Task The_hunter_tells_the_count_of_skipped_items_in_its_message()
+        {
+            var rig = new Rig(Installed("Alpha", @"C:\Program Files\Alpha"));
+            var paths = Enumerable.Range(0, 70).Select(i => i == 0 ? @"C:\Program Files\Alpha\alpha.exe" : @"D:\Other\file" + i + ".exe").ToList();
+
+            await rig.Hunter.HuntPathsAsync(paths);
+
+            Assert.AreEqual(HunterStatusKind.Success, rig.Hunter.StatusKind);
+            StringAssert.EndsWith(rig.Hunter.StatusText, string.Format(Strings.Hunter_Skipped, 70 - HunterTargetResolver.DropLimit));
+        }
+
+        [TestMethod]
+        public async Task The_files_of_a_drop_are_read_away_from_the_caller_and_a_cancel_ends_the_wait()
+        {
+            var entered = new ManualResetEventSlim();
+            var release = new ManualResetEventSlim();
+            var rig = new Rig(Installed("Alpha", @"C:\Program Files\Alpha"));
+            rig.ViewModel.ConfigureHunter(new HunterTargetResolver(rig.Native, OwnProcess, OwnFolder, WindowsFolder)
+            {
+                ResolveShortcut = _ =>
+                {
+                    entered.Set();
+                    release.Wait(TimeSpan.FromSeconds(30));
+                    return @"C:\Program Files\Alpha\alpha.exe";
+                },
+                FileExists = _ => true,
+                DirectoryExists = _ => true
+            });
+
+            var hunt = rig.Hunter.HuntPathsAsync(new[] { @"C:\Drop\slow.lnk" });
+            Assert.IsFalse(hunt.IsCompleted, "the call returns before the slow shortcut is read");
+            Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(10)));
+            Assert.IsTrue(rig.Hunter.IsBusy);
+
+            rig.Hunter.Cancel();
+            await hunt.WaitAsync(TimeSpan.FromSeconds(10));
+            release.Set();
+
+            Assert.IsFalse(rig.Hunter.IsBusy);
+            Assert.AreEqual(Strings.Hunter_Cancelled, rig.Hunter.StatusText);
+        }
+
+        // ---- The state of the main window ----
+
+        private sealed class GatedSource : IApplicationSource
+        {
+            private readonly IReadOnlyList<ApplicationInfo> _applications;
+            public TaskCompletionSource<bool> Gate { get; } = new();
+
+            public GatedSource(IReadOnlyList<ApplicationInfo> applications) => _applications = applications;
+
+            public async Task<ApplicationScanResult> GetApplicationsAsync(IProgress<string>? progress, CancellationToken cancellationToken)
+            {
+                await Gate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+                return new ApplicationScanResult(_applications);
+            }
+        }
+
+        [TestMethod]
+        public async Task No_hunt_starts_while_the_list_loads_or_a_dialog_or_the_uninstall_flow_is_open()
+        {
+            var apps = new[] { Installed("Alpha", @"C:\Program Files\Alpha") };
+            var source = new GatedSource(apps);
+            var actions = new FakeApplicationActions { Known = apps };
+            var native = new FakeHunterNative();
+            var viewModel = new MainWindowViewModel(source, new FakeUninstallService(), new InMemorySettingsStore(), new FakeApplicationTools(), actions, new FakeWindowPicker());
+            viewModel.ConfigureHunter(new HunterTargetResolver(native, OwnProcess, OwnFolder, WindowsFolder));
+            native.Points[(1, 1)] = Window(@"C:\Program Files\Alpha\alpha.exe");
+            var hunter = viewModel.Hunter!;
+
+            // While the list loads
+            var load = viewModel.ReloadAsync();
+            Assert.IsTrue(viewModel.IsLoading);
+            Assert.IsFalse(hunter.PickFromListCommand.CanExecute(null));
+            await hunter.HuntPointAsync(1, 1);
+            Assert.AreEqual(Strings.Hunter_Busy, hunter.StatusText);
+            Assert.AreEqual(0, actions.Lookups.Count);
+            source.Gate.SetResult(true);
+            await load;
+            Assert.IsFalse(viewModel.IsLoading);
+
+            // While a dialog is open
+            viewModel.Dialog.OpenAbout();
+            Assert.IsTrue(viewModel.IsOverlayOpen);
+            await hunter.HuntPointAsync(1, 1);
+            Assert.AreEqual(Strings.Hunter_Busy, hunter.StatusText);
+            Assert.IsNull(viewModel.SelectedEntry);
+            viewModel.Dialog.Close();
+
+            // While the uninstall flow is open
+            viewModel.Flow.Open(apps, false);
+            await hunter.HuntPointAsync(1, 1);
+            Assert.AreEqual(Strings.Hunter_Busy, hunter.StatusText);
+            Assert.AreEqual(0, actions.Lookups.Count);
+            Assert.IsFalse(hunter.PickFromListCommand.CanExecute(null));
+        }
+
+        [TestMethod]
+        public async Task A_window_that_opens_during_the_lookup_keeps_the_selection_as_it_is()
+        {
+            var rig = new Rig(Installed("Alpha", @"C:\Program Files\Alpha"));
+            rig.Actions.LookupGate = new TaskCompletionSource<bool>();
+            rig.Native.Points[(1, 1)] = Window(@"C:\Program Files\Alpha\alpha.exe");
+
+            var hunt = rig.Hunter.HuntPointAsync(1, 1);
+            for (var i = 0; i < 200 && rig.Actions.Lookups.Count == 0; i++) await Task.Delay(10);
+            Assert.AreEqual(1, rig.Actions.Lookups.Count, "the lookup is running");
+
+            rig.ViewModel.Dialog.OpenAbout();
+            rig.Actions.LookupGate.SetResult(true);
+            await hunt.WaitAsync(TimeSpan.FromSeconds(10));
+
+            Assert.AreEqual(Strings.Hunter_Busy, rig.Hunter.StatusText);
+            Assert.IsNull(rig.ViewModel.SelectedEntry, "nothing was selected behind the open dialog");
+            Assert.AreEqual(0, rig.Revealed.Count);
+            Assert.AreEqual(0, rig.Hunter.Matches.Count);
+        }
+
+        [TestMethod]
+        public async Task A_new_list_clears_the_applications_of_the_last_hunt_and_turns_the_uninstall_button_off()
+        {
+            var rig = new Rig(Installed("Alpha", @"C:\Program Files\Alpha"));
+            rig.Native.Points[(1, 1)] = Window(@"C:\Program Files\Alpha\alpha.exe");
+            await rig.Hunter.HuntPointAsync(1, 1);
+            Assert.IsTrue(rig.Hunter.CanUninstall);
+            Assert.AreEqual(1, rig.Hunter.Matches.Count);
+
+            await rig.ViewModel.ReloadAsync();
+
+            Assert.AreEqual(0, rig.Hunter.Matches.Count, "the matches belong to the old list");
+            Assert.IsFalse(rig.Hunter.CanUninstall);
+            Assert.IsFalse(rig.Hunter.UninstallCommand.CanExecute(null));
+            Assert.AreEqual(string.Empty, rig.Hunter.StatusText);
+            Assert.AreEqual(0, rig.UninstallStarted);
+        }
+
+        // ---- Messages ----
+
+        [TestMethod]
+        public void The_frame_of_a_store_app_with_no_real_window_says_to_choose_it_from_the_list()
+        {
+            var native = new FakeHunterNative();
+            native.Points[(1, 1)] = new HunterWindowInfo(7, 300, "Calculator", "ApplicationFrameWindow", @"C:\Windows\System32\ApplicationFrameHost.exe", null) { IsUnresolvedStoreWindow = true };
+
+            var target = Resolver(native).FromPoint(1, 1);
+
+            Assert.AreEqual(HunterTargetKind.Unreadable, target.Kind);
+            Assert.AreEqual(string.Format(Strings.Hunter_StoreWindow, "Calculator"), target.Message);
+            Assert.AreNotEqual(Strings.Hunter_ShellWindow, target.Message);
         }
     }
 }

@@ -2274,6 +2274,24 @@
   <data name="Hunter_Timeout" xml:space="preserve">
     <value>Поиск занял слишком много времени. Он остановлен.</value>
   </data>
+  <data name="Hunter_Several" xml:space="preserve">
+    <value>{0} может относиться к нескольким приложениям ({1}): {2}. Ничего не выбрано. Выберите одно в списке.</value>
+  </data>
+  <data name="Hunter_Cancelled" xml:space="preserve">
+    <value>Поиск отменён.</value>
+  </data>
+  <data name="Hunter_StoreWindow" xml:space="preserve">
+    <value>{0} — окно приложения из Windows Store. Выберите его в списке окон.</value>
+  </data>
+  <data name="Hunter_Busy" xml:space="preserve">
+    <value>Список занят. Повторите попытку после завершения.</value>
+  </data>
+  <data name="Hunter_Skipped" xml:space="preserve">
+    <value>Пропущено перетащенных элементов: {0} (ярлык, который нельзя прочитать, или более 64 элементов).</value>
+  </data>
+  <data name="Hunter_NoProcess" xml:space="preserve">
+    <value>Windows не указала программу окна. Возможно, окно закрыто.</value>
+  </data>
   <data name="Hunter_ListTitle" xml:space="preserve">
     <value>Выбрать окно</value>
   </data>

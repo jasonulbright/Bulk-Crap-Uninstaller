@@ -144,6 +144,8 @@ namespace BCU.AvaloniaUI.Views
         private void OnCrosshairReleased(object? sender, PointerReleasedEventArgs e)
         {
             if (!_dragging || Hunter == null) return;
+            // Another button that is pressed and released during the drag does not end it. Only the left button does.
+            if (e.InitialPressMouseButton != MouseButton.Left) return;
 
             var point = ScreenPoint(e);
             EndDrag();

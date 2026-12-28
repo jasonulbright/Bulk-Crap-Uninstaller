@@ -66,7 +66,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         internal void ConfigureHunter(HunterTargetResolver resolver)
         {
-            _hunter = new HunterViewModel(resolver, _actions, _windowPicker, ShowHunterResult, () => _uninstallService != null && CanUseTools, StartHunterUninstall);
+            _hunter = new HunterViewModel(resolver, _actions, _windowPicker, ShowHunterResult, () => _uninstallService != null && CanUseTools, StartHunterUninstall, () => CanUseTools);
             OnPropertyChanged(nameof(Hunter));
             OnPropertyChanged(nameof(HasHunter));
             _toggleHunterCommand?.RaiseCanExecuteChanged();
@@ -81,6 +81,11 @@ namespace BCU.AvaloniaUI.ViewModels
             _hunterLeft = place.HunterLeft;
             _hunterTop = place.HunterTop;
             SaveSettings();
+        }
+
+        private void ResetHunter()
+        {
+            _hunter?.ResetResult();
         }
 
         private void RaiseHunterCommands()
