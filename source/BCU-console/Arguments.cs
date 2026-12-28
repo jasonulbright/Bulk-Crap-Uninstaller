@@ -46,6 +46,21 @@ namespace BCU_console
         public string InstalledAfter { get; set; }
         public string InstalledBefore { get; set; }
 
+        /// <summary>--folder: the install folder of the application is this folder.</summary>
+        public string Folder { get; set; }
+
+        /// <summary>--exe: this program file is inside the install folder of the application.</summary>
+        public string Exe { get; set; }
+
+        /// <summary>--elevate: when the command needs administrator rights, start an elevated copy instead of exit code 740.</summary>
+        public bool Elevate { get; set; }
+
+        /// <summary>--pause: wait for a key before the window closes, when the program owns its console window.</summary>
+        public bool Pause { get; set; }
+
+        /// <summary>--restart-delete: schedule an item that is in use for deletion at the next restart.</summary>
+        public bool RestartDelete { get; set; }
+
         /// <summary>--exact: name and publisher must be equal, not only contain the text.</summary>
         public bool Exact { get; set; }
 
@@ -95,7 +110,8 @@ namespace BCU_console
         public List<string> ExcludeDirs { get; } = new();
 
         public bool HasSelectors => Name != null || Publisher != null || Regex != null || Guid != null ||
-                                    Key != null || Source != null || InstalledAfter != null || InstalledBefore != null;
+                                    Key != null || Source != null || InstalledAfter != null || InstalledBefore != null ||
+                                    Folder != null || Exe != null;
 
         public string Error { get; set; }
         public bool IsValid => Error == null;
@@ -109,7 +125,7 @@ namespace BCU_console
         private static readonly HashSet<string> ValueOptions = new(StringComparer.Ordinal)
         {
             "--name", "--publisher", "--regex", "--guid", "--key", "--source", "--installed-after",
-            "--installed-before", "--fields", "--sort", "--sources", "--level", "--backup-dir", "--app-name",
+            "--installed-before", "--folder", "--exe", "--fields", "--sort", "--sources", "--level", "--backup-dir", "--app-name",
             "--app-publisher", "--app-location", "--exclude-dir", "/f", "--format"
         };
 
@@ -225,6 +241,9 @@ namespace BCU_console
                     case "--winget": SetFlag(result, arg, value, v => result.Winget = v); break;
                     case "--duplicates": SetFlag(result, arg, value, v => result.Duplicates = v); break;
                     case "--store-components": SetFlag(result, arg, value, v => result.StoreComponents = v); break;
+                    case "--elevate": SetFlag(result, arg, value, v => result.Elevate = v); break;
+                    case "--pause": SetFlag(result, arg, value, v => result.Pause = v); break;
+                    case "--restart-delete": SetFlag(result, arg, value, v => result.RestartDelete = v); break;
 
                     case "--level":
                         if (TryParseJunkLevel(value, out var scanLevel))
@@ -245,6 +264,8 @@ namespace BCU_console
                     case "--source": result.Source = NotEmpty(result, arg, value); break;
                     case "--installed-after": result.InstalledAfter = NotEmpty(result, arg, value); break;
                     case "--installed-before": result.InstalledBefore = NotEmpty(result, arg, value); break;
+                    case "--folder": result.Folder = NotEmpty(result, arg, value); break;
+                    case "--exe": result.Exe = NotEmpty(result, arg, value); break;
                     case "--fields": result.Fields = NotEmpty(result, arg, value); break;
                     case "--sort": result.Sort = NotEmpty(result, arg, value); break;
                     case "--sources": result.Sources = NotEmpty(result, arg, value); break;
@@ -308,6 +329,19 @@ namespace BCU_console
 
             if (!isUninstall && a.IncludeProtected)
                 return "--include-protected is valid for uninstall only";
+            if (a.Elevate && !isUninstall && !(isJunk && a.JunkAction == "remove"))
+                return "--elevate is valid for uninstall and \"junk remove\" only";
+            if (a.Elevate && a.Format != OutputFormat.None)
+                return "--elevate can not be combined with --format: the elevated copy writes to its own window";
+            if (a.RestartDelete && !(isJunk && a.JunkAction == "remove") && !(isUninstall && a.JunkLevel != null))
+                return "--restart-delete is valid for \"junk remove\" and for uninstall with /J only";
+            // A bad path is a syntax error before anything else happens, also when the program is not elevated yet
+            if (a.Folder != null && !AppFilter.TryResolveSelectorPath(a.Folder, "--folder", false, out _, out var folderProblem))
+                return folderProblem;
+            if (a.Exe != null && !AppFilter.TryResolveSelectorPath(a.Exe, "--exe", true, out _, out var exeProblem))
+                return exeProblem;
+            if ((a.Folder != null || a.Exe != null) && a.All)
+                return "--all can not be combined with --folder or --exe: a path must select one application, and a path that selects several is never guessed";
             if (a.Format == OutputFormat.Csv && !isList)
                 return "--format=csv is valid for list only";
 
@@ -324,7 +358,7 @@ namespace BCU_console
                 return $"Unexpected argument \"{a.Positionals[0]}\" next to the selection options. Put a value that contains spaces in quotes, or use either a list file or selection options";
 
             if (!isList && !isUninstall && a.HasSelectors)
-                return "The selection options (--name, --publisher, --regex, --guid, --key, --source, --installed-after, --installed-before) are valid for list and uninstall only";
+                return "The selection options (--name, --publisher, --regex, --guid, --key, --source, --installed-after, --installed-before, --folder, --exe) are valid for list and uninstall only";
             if (!isList && (a.Fields != null || a.Sort != null))
                 return "--fields and --sort are valid for list only";
             // A selection of every installed version of a program is never passed to "uninstall" by this option
@@ -368,8 +402,14 @@ namespace BCU_console
         private static string ValidateJunk(CliArguments a)
         {
             var action = a.JunkAction;
+            if (action == "pending")
+                return a.Positionals.Count > 1 || a.HasSelectors || a.Orphans || a.AppName != null || a.Level != null || a.JunkLevel != null ||
+                       a.Sources != null || a.Yes || a.NoBackup || a.BackupDir != null || a.Exact || a.All || a.Fields != null || a.Sort != null ||
+                       a.Duplicates
+                    ? "\"junk pending\" lists the file operations of the next restart and takes no other option"
+                    : null;
             if (action != "scan" && action != "remove")
-                return "The junk command needs an action: \"junk scan\" or \"junk remove\"";
+                return "The junk command needs an action: \"junk scan\", \"junk remove\" or \"junk pending\"";
 
             // The list file, if any, is the second positional argument
             if (a.Positionals.Count > 2)
@@ -448,6 +488,8 @@ namespace BCU_console
             Add(a.Source != null, "--source");
             Add(a.InstalledAfter != null, "--installed-after");
             Add(a.InstalledBefore != null, "--installed-before");
+            Add(a.Folder != null, "--folder");
+            Add(a.Exe != null, "--exe");
             Add(a.Exact, "--exact");
             Add(a.Sources != null, "--sources");
             Add(hasList, "a list file");

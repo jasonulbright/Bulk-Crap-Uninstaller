@@ -38,6 +38,24 @@ namespace BCU_console
         ///     uninstalled, because its own leftover keys point into its folder.
         /// </summary>
         public bool CheckRegistryReferences { get; set; }
+
+        /// <summary>
+        ///     An item that can not be deleted because it is in use may be scheduled for deletion at the next restart
+        ///     (--restart-delete). The item has passed every other check by then. Off unless the user asked for it.
+        /// </summary>
+        public bool RestartDelete { get; set; }
+
+        /// <summary>
+        ///     The folder of the removed program for an item, or null when none is known. A file or folder is scheduled
+        ///     only when it is inside this folder.
+        /// </summary>
+        public Func<IJunkResult, string> RestartScope { get; set; }
+
+        /// <summary>The queue of the restart. Null uses the queue of Windows. Tests replace it.</summary>
+        public IRestartDeleteQueue RestartQueue { get; set; }
+
+        /// <summary>The trusted places for a delete at restart. Null uses the folders of this computer. Tests replace it.</summary>
+        public RestartDeleteEnvironment RestartEnvironment { get; set; }
     }
 
     /// <summary>
@@ -404,6 +422,7 @@ namespace BCU_console
             string backupDirectory = null;
             var index = options.Installed == null ? null : new InstalledIndex(options.Installed);
             var deletedPaths = new List<string>();
+            var scheduledPaths = new List<string>();
             using var recycleBatch = RecycleBatch.Begin();
 
             foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel))
@@ -436,6 +455,12 @@ namespace BCU_console
                 if (junk is FileSystemJunk gone && gone.Path != null)
                 {
                     var full = gone.Path.FullName;
+                    if (scheduledPaths.Any(d => full.StartsWith(d.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        item.Status = JunkStatus.Skipped;
+                        item.Error = "Already scheduled for the restart with its folder";
+                        continue;
+                    }
                     if (deletedPaths.Any(d => full.StartsWith(d.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) ||
                         (!Directory.Exists(full) && !File.Exists(full)))
                     {
@@ -477,6 +502,25 @@ namespace BCU_console
                 }
                 catch (Exception ex)
                 {
+                    if (options.RestartDelete && junk is FileSystemJunk inUse && inUse.Path != null)
+                    {
+                        var scheduled = RestartDelete.Schedule(inUse.Path, options.RestartScope?.Invoke(junk),
+                            options.RestartQueue, options.RestartEnvironment);
+                        if (scheduled.IsScheduled)
+                        {
+                            item.Status = JunkStatus.ScheduledForRestart;
+                            item.Note = scheduled.Outcome == RestartDeleteOutcome.AlreadyScheduled
+                                ? "Already in the list of the restart. Windows deletes it at the next restart. It is not deleted yet."
+                                : $"{scheduled.Queued} file(s) and folder(s) are in the list of the restart. Windows deletes them at the next restart. They are not deleted yet.";
+                            scheduledPaths.Add(inUse.Path.FullName);
+                            continue;
+                        }
+
+                        item.Status = JunkStatus.Failed;
+                        item.Error = $"{ex.Message} Not scheduled for the restart: {scheduled.Reason}";
+                        continue;
+                    }
+
                     item.Status = JunkStatus.Failed;
                     item.Error = ex.Message;
                 }

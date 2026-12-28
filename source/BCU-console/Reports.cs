@@ -140,10 +140,16 @@ namespace BCU_console
         /// <summary>Why the confidence is what it is, one entry per scoring rule that applied.</summary>
         public List<string> Reasons { get; set; } = new();
 
-        /// <summary>Found, WouldDelete, Deleted, Failed, Protected or Skipped (already removed).</summary>
+        /// <summary>
+        ///     Found, WouldDelete, Deleted, Failed, Protected, Skipped (already removed) or ScheduledForRestart.
+        ///     ScheduledForRestart means that nothing was deleted yet: Windows deletes the item at the next restart.
+        /// </summary>
         public string Status { get; set; }
 
         public string Error { get; set; }
+
+        /// <summary>A remark that is not an error, for example how many entries were scheduled for the restart. Null when there is none.</summary>
+        public string Note { get; set; }
     }
 
     internal sealed class JunkReport
@@ -163,6 +169,12 @@ namespace BCU_console
         /// <summary>Items that a scan only lists.</summary>
         public int Listed => Items.Count(x => x.Status == JunkStatus.Found);
 
+        /// <summary>Items that Windows deletes at the next restart. They are not deleted yet.</summary>
+        public int Scheduled => Items.Count(x => x.Status == JunkStatus.ScheduledForRestart);
+
+        /// <summary>True when a restart is needed to finish the removal. The program never restarts the computer.</summary>
+        public bool RestartRequired => Scheduled > 0;
+
         /// <summary>Folder that received the backups of deleted registry items, null when none was made.</summary>
         public string BackupDirectory { get; set; }
     }
@@ -175,6 +187,9 @@ namespace BCU_console
         public const string Failed = "Failed";
         public const string Protected = "Protected";
         public const string Skipped = "Skipped";
+
+        /// <summary>The item is in use. It is queued, and Windows deletes it at the next restart. It is not deleted yet.</summary>
+        public const string ScheduledForRestart = "ScheduledForRestart";
     }
 
     internal sealed class UninstallEnvelope : Envelope
@@ -218,10 +233,38 @@ namespace BCU_console
 
         /// <summary>Items that a scan only lists.</summary>
         public int Listed => Items.Count(x => x.Status == JunkStatus.Found);
+
+        /// <summary>Items that Windows deletes at the next restart. They are not deleted yet.</summary>
+        public int Scheduled => Items.Count(x => x.Status == JunkStatus.ScheduledForRestart);
+
+        /// <summary>True when a restart is needed to finish the removal. The program never restarts the computer.</summary>
+        public bool RestartRequired => Scheduled > 0;
         public bool Cancelled { get; set; }
 
         /// <summary>Folder that received the backups of deleted registry items, null when none was made.</summary>
         public string BackupDirectory { get; set; }
+    }
+
+    /// <summary>One operation of the next restart, from the PendingFileRenameOperations value.</summary>
+    internal sealed class PendingOperationReport
+    {
+        public string Path { get; set; }
+
+        /// <summary>Delete or Rename.</summary>
+        public string Operation { get; set; }
+
+        /// <summary>The new name of a rename. Null for a delete.</summary>
+        public string NewPath { get; set; }
+
+        /// <summary>True when the file or folder exists now.</summary>
+        public bool Exists { get; set; }
+    }
+
+    /// <summary>Result of "junk pending".</summary>
+    internal sealed class PendingEnvelope : Envelope
+    {
+        public int Count => Operations.Count;
+        public List<PendingOperationReport> Operations { get; set; } = new();
     }
 
     internal static class JsonOutput
@@ -297,7 +340,10 @@ namespace BCU_console
                 yield return item.Error == null ? line : line + " - " + item.Error;
             }
 
-            yield return $"{report.Found} item(s): {report.Deleted} deleted, {report.WouldDelete} would be deleted, {report.Failed} failed, {report.Protected} protected, {report.Skipped} already removed, {report.Listed} listed.";
+            var scheduled = report.Scheduled > 0 ? $", {report.Scheduled} scheduled for restart" : string.Empty;
+            yield return $"{report.Found} item(s): {report.Deleted} deleted, {report.WouldDelete} would be deleted, {report.Failed} failed, {report.Protected} protected, {report.Skipped} already removed, {report.Listed} listed{scheduled}.";
+            if (report.Scheduled > 0)
+                yield return "Restart needed: Windows deletes the scheduled items at the next restart. Nothing was restarted.";
             if (report.DryRun)
                 yield return "Dry run finished. No changes were made.";
             if (report.BackupDirectory != null)

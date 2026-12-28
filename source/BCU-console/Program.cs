@@ -47,7 +47,9 @@ BCU-console junk scan <what> [--level=<Level>] - List leftover files and registr
  <text>] [--app-location <path>]"" for an application that is not installed, or ""--orphans"". Without
  --level every item is listed. Items for a named application are for review only: removing them is
  done with the BCU window (GUI), not with ""junk remove"".
-BCU-console junk remove --orphans --level=<Level> (--yes | --dry-run) - Delete the leftover folders in
+BCU-console junk pending - List the file operations that Windows runs at the next restart (the list of every
+ program, not only of BCU). Reads only.
+BCU-console junk remove --orphans --level=<Level> (--yes | --dry-run) [--restart-delete] - Delete the leftover folders in
  the program folders that no installed application owns (needs --level=Good or VeryGood; without
  --level a scan lists Good and above). Nothing is deleted without --yes. There is no default level.
  Registry items are exported to a backup folder first (--backup-dir <dir>, or --no-backup), files go
@@ -116,6 +118,14 @@ Selection options (list, uninstall and junk scan; all that are given must match;
  --installed-after <date>, --installed-before <date>
                           - Install date (yyyy-MM-dd, inclusive). Applications with no install date
                             never match.
+ --folder <path>          - The install folder of the application is this folder (a full path). The folder
+                            must be one that belongs to one application: not a drive root, a program folder
+                            or a folder of several applications. Used by the right-click menu of a folder.
+ --exe <path>             - The program file is inside the install folder of the application (a full
+                            path). Only the install folder of one application counts. Used by the
+                            right-click menu of a program file. A path that matches nothing exits with
+                            1168. A path that matches more than one application exits with 4, also with
+                            --all, which is not valid with --folder or --exe.
  --all                    - uninstall only: allow a selection of more than one application.
  --include-protected      - uninstall only: also run the uninstallers of protected applications (system
                             components, applications that Windows or another application needs, and entries
@@ -123,6 +133,18 @@ Selection options (list, uninstall and junk scan; all that are given must match;
                             ""Disable protection"" is on, and so does the console unless this option is given.
                             An application with an invalid uninstaller is never run, and neither is the .NET runtime that the console runs on or the installation it runs from, also with this option. Both are listed as
                             Protected or Invalid, with the reason, in the output and count as not completed.
+
+Restart delete (junk remove, uninstall with /J):
+ --restart-delete         - Only for an item that could not be deleted because it is in use. After every
+                            other check and the confirmation, the file or folder is added to the list
+                            that Windows runs at the next restart (MoveFileEx with
+                            MOVEFILE_DELAY_UNTIL_REBOOT). The item must be inside the folder of the
+                            removed program (for ""--orphans"" the folder itself), below Program Files,
+                            ProgramData or the application data folders, and never a root or a system
+                            folder. Files are queued first and the folders last, because Windows deletes
+                            only empty folders. The result is ""ScheduledForRestart"", never ""Deleted"",
+                            and the exit code is 3010 when nothing failed. The program never restarts the
+                            computer. ""junk pending"" lists what waits for the restart.
 
 Backup (uninstall with /J, junk remove):
  --backup-dir <dir>       - Folder for the registry backups. Default is a time stamped folder under
@@ -194,6 +216,11 @@ Switches:
                   applications would be uninstalled and, when combined with /J, which junk items
                   would be removed, without uninstalling or deleting anything. ""--dry-run"" is
                   also accepted.
+ --elevate      - uninstall and ""junk remove"": when the command needs administrator rights and the
+                  program has none, start an elevated copy in a new window (Windows asks the user) and
+                  return its exit code, instead of exit code 740. Not valid with /F.
+ --pause        - Wait for a key before the window closes, when the program owns its window (a double
+                  click or the right-click menu).
  --quiet        - No banner and no progress messages. Results, warnings and errors are still
                   written. (Not the same as /Q.)
  /F=<Format>    - Output format, valid formats are ""json"", ""xml"" and ""csv"" (the default is a plaintext
@@ -228,6 +255,8 @@ Exit codes:
 	  The summary line counts every item once: deleted, would be deleted (dry run), failed, protected,
 	  already removed and listed (scan). A dry run exits with the code the real run would give: its
 	  would-be-deleted items count as deleted.
+ 3010	- Nothing failed, and at least one leftover is scheduled for deletion at the next restart
+	  (--restart-delete). The scheduled items are not deleted yet. The program does not restart the computer.
  6	- A source of installed applications could not be read (it threw an error, or its helper program is
 	  missing, failed or timed out; also a winget scan that could not finish when ""winget"" was asked for), so the list of installed applications is incomplete. ""junk remove"" (also with --dry-run) stops before it looks for leftovers, and ""uninstall""
 	  with /J skips the leftover cleanup. ""junk scan"" still lists its items and exits with 6, because items
@@ -317,7 +346,20 @@ Exit codes:
             return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
         }
 
+        /// <summary>True when the command was handed to an elevated copy, which waits for the key itself.</summary>
+        private static bool _handedToElevatedCopy;
+
         private static int Main(string[] args)
+        {
+            _handedToElevatedCopy = false;
+            var exitCode = Run(args);
+            // --pause keeps the window of a double click or of the right-click menu open until a key is pressed
+            if (_args is { Pause: true } && !_handedToElevatedCopy && !CommandLine.IsHelpRequest(_args))
+                WaitForKeyIfStandalone();
+            return exitCode;
+        }
+
+        private static int Run(string[] args)
         {
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             Thread.CurrentThread.CurrentUICulture = CultureInfo.InvariantCulture;
@@ -366,6 +408,13 @@ Exit codes:
                 return ExitCodes.Success;
             }
 
+            if (action == StartupAction.NotElevated && _args.Elevate)
+            {
+                Console.Error.WriteLine("This command needs administrator rights. Starting an elevated copy in a new window...");
+                _handedToElevatedCopy = true;
+                return Elevation.Relaunch(args);
+            }
+
             if (action == StartupAction.NotElevated)
             {
                 return Fail(args[0].ToLowerInvariant(), ExitCodes.NotElevated,
@@ -379,6 +428,13 @@ Exit codes:
 
             if (!_args.IsValid)
                 return Fail(_args.Command, ExitCodes.InvalidSyntax, "Invalid command syntax. " + _args.Error);
+
+            if (_args.Elevate && !_isElevated && _args.Command == "junk" && _args.JunkAction == "remove" && !_args.DryRun)
+            {
+                Console.Error.WriteLine("This command needs administrator rights. Starting an elevated copy in a new window...");
+                _handedToElevatedCopy = true;
+                return Elevation.Relaunch(args);
+            }
 
             try
             {
@@ -807,7 +863,9 @@ Exit codes:
             }
 
             var statuses = task.AllUninstallersList.Select(x => x.CurrentStatus).ToList();
-            return Finish(report, ExitCodes.WithRegistryProblem(ExitCodes.ForUninstall(statuses, false, junkFailures), registryProblem),
+            var scheduledLeftovers = report.Junk?.Scheduled ?? 0;
+            return Finish(report, ExitCodes.WithRegistryProblem(
+                    ExitCodes.WithScheduledLeftovers(ExitCodes.ForUninstall(statuses, false, junkFailures), scheduledLeftovers), registryProblem),
                 registryProblem);
         }
 
@@ -859,6 +917,10 @@ Exit codes:
 
             var options = JunkOptions(args, junkLevel);
             options.Installed = stillInstalled;
+            // A leftover is scheduled for the restart only inside the folder of the application that was removed
+            options.RestartScope = junk => junk.Application is { } app && app.GetInstallLocationTrust() != InstallLocationTrust.None
+                ? app.InstallLocation
+                : null;
             report.Junk.Items.AddRange(JunkExecutor.Run(remainingJunk, options, () => _cancelRequested, out var cancelled));
             failures = report.Junk.Failed;
             if (!isDryRun && !args.NoBackup && report.Junk.Items.Any(x => x.Status == JunkStatus.Deleted))
@@ -885,7 +947,8 @@ Exit codes:
             MinimumLevel = level,
             DryRun = args.DryRun,
             Backup = !args.NoBackup,
-            BackupDirectory = args.BackupDir ?? JunkExecutor.DefaultBackupDirectory(DateTime.Now)
+            BackupDirectory = args.BackupDir ?? JunkExecutor.DefaultBackupDirectory(DateTime.Now),
+            RestartDelete = args.RestartDelete
         };
 
         private static int ProcessJunkCommand(CliArguments args)
@@ -896,6 +959,9 @@ Exit codes:
             if (isRemove && !args.DryRun && !_isElevated)
                 return Fail("junk", ExitCodes.NotElevated,
                     "\"junk remove\" needs administrator rights. Start BCU-console from an elevated prompt. \"junk scan\" and \"junk remove --dry-run\" also need an elevated prompt when a helper program can not start without it (exit code 6).");
+
+            if (args.JunkAction == "pending")
+                return ProcessPendingCommand();
 
             UninstallList list = null;
             AppFilter filter = null;
@@ -1010,6 +1076,8 @@ Exit codes:
             var options = JunkOptions(args, level);
             options.Installed = installed.ToList();
             options.CheckRegistryReferences = args.Orphans;
+            // An orphan folder is the location of the program that left it, so the item is its own scope
+            options.RestartScope = junk => (junk as FileSystemJunk)?.Path?.FullName;
             report.Items = JunkExecutor.Run(found, options, () => _cancelRequested, out var cancelled);
             if (!args.DryRun && !args.NoBackup && report.Items.Any(x => x.Status == JunkStatus.Deleted))
                 report.BackupDirectory = options.BackupDirectory;
@@ -1017,6 +1085,41 @@ Exit codes:
             if (cancelled)
                 return FinishJunk(report, ExitCodes.Cancelled);
             return FinishJunk(report, ExitCodes.ForJunkRun(report));
+        }
+
+        /// <summary>"junk pending": the file operations that Windows runs at the next restart. Reads only.</summary>
+        private static int ProcessPendingCommand()
+        {
+            var report = JsonOutput.Fill(new PendingEnvelope(), "junk", ExitCodes.Success, _isElevated);
+            try
+            {
+                foreach (var operation in PendingFileOperations.Read())
+                    report.Operations.Add(new PendingOperationReport
+                    {
+                        Path = operation.Path,
+                        Operation = operation.IsDelete ? "Delete" : "Rename",
+                        NewPath = operation.NewPath,
+                        Exists = File.Exists(operation.Path) || Directory.Exists(operation.Path)
+                    });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                return Fail("junk", ExitCodes.UnexpectedError, "The list of the next restart could not be read: " + ex.Message);
+            }
+
+            if (_format == OutputFormat.Json)
+            {
+                WriteJson(report);
+            }
+            else
+            {
+                foreach (var operation in report.Operations)
+                    _data.WriteLine(operation.NewPath == null
+                        ? $"Delete: {operation.Path}{(operation.Exists ? string.Empty : " (not found now)")}"
+                        : $"Rename: {operation.Path} -> {operation.NewPath}");
+                _data.WriteLine($"{report.Count} operation(s) are waiting for the next restart. The list holds the operations of every program, not only of BCU.");
+            }
+            return ExitCodes.Success;
         }
 
         private static int FinishJunk(JunkEnvelope report, int exitCode, string error = null)

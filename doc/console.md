@@ -19,6 +19,8 @@ This guide matches the code on `master`. A command or option that `BCU-console h
 - [Administrator rights](#administrator-rights)
 - [Junk commands](#junk-commands)
 - [Helper programs](#helper-programs)
+- [Right-click menu](#right-click-menu)
+- [Delete at restart](#delete-at-restart)
 - [Changes from the old command line](#changes-from-the-old-command-line)
 
 ## Quick start
@@ -52,6 +54,7 @@ BCU-console uninstall --name "Contoso Editor" --exact /Q /U
 | `uninstall <selection options>` | Uninstalls the applications that the selection options match. |
 | `junk scan <what>` | Lists leftover files and registry entries with their confidence. Reads only. |
 | `junk remove --orphans` | Deletes the folders in the program folders that no installed application owns. See [Junk commands](#junk-commands). |
+| `junk pending` | Lists the file operations that Windows runs at the next restart. Reads only. See [Delete at restart](#delete-at-restart). |
 
 An uninstall list (`.bcul`) is created in the BCU window under Advanced filtering. A command line uses either a list file or selection options, not both.
 
@@ -70,6 +73,8 @@ A word that is not a command exits with 87.
 | `--key <name-or-path>` | The registry key name or the registry path equals the text. |
 | `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Squirrel`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
 | `--installed-after <date>`, `--installed-before <date>` | Install date, `yyyy-MM-dd`, inclusive. An application with no install date never matches. |
+| `--folder <path>` | The install folder of the application is this folder. See [Select by path](#select-by-path). |
+| `--exe <path>` | The program file is inside the install folder of the application. See [Select by path](#select-by-path). |
 | `--all` | `uninstall` only. Allows a selection of more than one application. |
 | `--include-protected` | `uninstall` only. Also runs the uninstallers of protected applications, see below. The .NET runtime that BCU-console runs on and the installation it runs from are never run, also with this option. |
 
@@ -82,6 +87,23 @@ For `uninstall`:
 - In an unattended run with `/Q`, an application that has no quiet uninstaller is not run. See [Applications with no quiet uninstaller](#applications-with-no-quiet-uninstaller).
 
 `list` with no selection option prints every application.
+
+### Select by path
+`--folder` and `--exe` select an application by a place on the disk. The right-click menu of Explorer uses them, see [Right-click menu](#right-click-menu). Both need a full path, for example `C:\Program Files\Contoso Editor` or `C:\Program Files\Contoso Editor\editor.exe`. Case, a trailing backslash, the `\\?\` prefix, short names, links and junctions do not change the result: both sides are resolved to the real folder first.
+
+- `--folder` matches an application when its install folder is exactly this folder. A folder below the install folder, or the folder that holds it, does not match. The install folder must be a folder of one application. The root of a drive, Program Files, ProgramData, the folders of the user profile and the other folders that hold many applications never match.
+- `--exe` matches an application when the file is inside its install folder. Only an install folder that is trusted as the folder of this application alone counts (the same trust as the leftover scan: the uninstaller is in the folder, or the folder is named like the product, and no other application is in it). A program file directly in Program Files, or in a folder with no proof of ownership, matches nothing.
+- A path that matches nothing exits with 1168. A path that matches more than one application changes nothing and exits with 4, for example two applications of one suite in one folder, or an install folder inside the install folder of another application. The message and the JSON result list the matches. The tool never picks one of them.
+- `--all` is not valid with `--folder` or `--exe` (exit code 87). A path must select one application.
+- A path that holds a quote character is refused with 87. Windows reads a quoted path that ends with a backslash (`"C:\Tools\"`) as a path with a quote at its end, and it joins the next arguments to it. The message asks for the path without the last backslash.
+- With `--name`, `--publisher` and the other options, every option must match.
+
+Example. See what the uninstall of one folder would do, then run it:
+
+```
+BCU-console uninstall --folder "C:\Program Files\Contoso Editor" --dry-run
+BCU-console uninstall --folder "C:\Program Files\Contoso Editor" /Q /U
+```
 
 ### Two names of one application
 The name that `list` prints is not always the name in the uninstall key. The scan also reads the program files of an application, and a longer name from the version data of its main program replaces the registry name. Example: a browser whose uninstall key has the `DisplayName` value `Contoso` and whose main program has the product name `Contoso Browser` is listed as `Contoso Browser`.
@@ -131,6 +153,8 @@ The registry scan reads the uninstall keys in `HKLM` and `HKCU`. If one of these
 | `/J[=<Level>]` | `--junk` | Remove leftovers after the uninstall. See below. |
 | `/V` | `--verbose` | Show more detail, and full error text. |
 | `/N` | `--dry-run` | Preview only. See [Dry run](#dry-run). |
+| | `--elevate` | `uninstall` and `junk remove` only. When the command needs administrator rights and the tool has none, start an elevated copy in a new window and return its exit code. Windows asks the user. The copy has the same arguments and `--pause`. A declined prompt exits with 1223 and changes nothing. Not valid with `--format`: the text of the copy is in its window. Without this switch the command exits with 740. |
+| | `--pause` | Wait for a key before the window closes, when the program owns its window (a double click or the right-click menu). It does nothing in a shell, a script or a redirected run. |
 | | `--quiet` | No banner and no progress messages. Results, warnings and errors are still written. This is not the same as `/Q`. |
 | `/F=<Format>` | `--format=<Format>` | `json`, `xml` or `csv`. `csv` is valid for `list` only. The format can also be the next argument (`/F json`). The default is a text table for `list` and an XML file for `export`. |
 
@@ -260,7 +284,7 @@ An error document has only the common fields.
 | `StillRunning` | The names of the applications whose uninstaller still ran when a cancelled run stopped waiting. The tool does not stop them. Empty otherwise. |
 | `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `IsProtected`, `IsValid`, `Command`. `Command` is null for an application that is skipped because it has no quiet uninstaller. |
 | `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`, `FailedItems`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`, and so has an application that was skipped because it has no quiet uninstaller. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. `FailedItems` is an empty list, except for an application that is removed by deleting its folder when items could not be deleted. Each item has `Path`, `Reason` (`AccessDenied`, `InUse`, `NotFound`, `ReadOnly` or `Other`) and `Error` (the error text of Windows). See [Applications that are removed by deleting their folder](#applications-that-are-removed-by-deleting-their-folder). |
-| `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed` and `BackupDirectory`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Score`, `Reasons`, `Status` and `Error`. The status is `WouldDelete`, `Deleted`, `Failed`, `Protected` or `Skipped` (already removed). |
+| `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed`, `Scheduled`, `RestartRequired` and `BackupDirectory`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Score`, `Reasons`, `Status` and `Error`. The status is `WouldDelete`, `Deleted`, `Failed`, `Protected`, `Skipped` (already removed) or `ScheduledForRestart`. `Note` is a remark that is not an error, for example how many entries are scheduled. `Scheduled` counts the scheduled items and `RestartRequired` is true when there are some, see [Delete at restart](#delete-at-restart). |
 
 Example of a script that reads the result:
 
@@ -283,6 +307,7 @@ if ($result.ExitCode -eq 0) { $result.Matched | Format-Table DisplayName, Comman
 | 740 | NotElevated | The command needs administrator rights and the tool did not start elevated. |
 | 1168 | NoMatch | No installed application matched the list or the selection. |
 | 1223 | Cancelled | The user cancelled, by answering no or with Ctrl+C. |
+| 3010 | RestartPending | Nothing failed, and at least one leftover is scheduled for deletion at the next restart (`--restart-delete`). The scheduled items are not deleted yet. The tool never restarts the computer. See [Delete at restart](#delete-at-restart). |
 
 Only an application that ended as `Completed` counts as a success. A skipped, protected or invalid application counts as failed.
 
@@ -335,6 +360,7 @@ It only reads and deletes nothing. It lists the leftover files and registry entr
 - The orphan scan skips the folders that Windows owns inside the program folders, such as `WindowsApps`, `Windows Defender`, `Common Files`, `dotnet`, `MSBuild` and `Reference Assemblies`.
 - If a source of installed applications failed, `junk remove` stops before it looks for leftovers and exits with 6, also with `--dry-run`.
 - `--exclude-dir` and `--winget` are not valid.
+- **`--restart-delete`** is optional. An item that is in use can be scheduled for deletion at the next restart. See [Delete at restart](#delete-at-restart). The result says `ScheduledForRestart`, never `Deleted`, and the exit code is 3010.
 
 ### Protected locations
 An item is reported as `Protected` and is never deleted when one of these is true:
@@ -353,11 +379,60 @@ The text result lists each item as `<Status> (<Confidence>): <application> - <it
 12 item(s): 7 deleted, 0 would be deleted, 1 failed, 2 protected, 1 already removed, 1 listed.
 ```
 
-An item is `already removed` when it was gone when its turn came, for example the content of a folder that was just removed. The six counts add up to the number of items. A real run has no `would be deleted` items and a dry run has no `deleted` items. A scan reports its items as `listed` or `protected`. The exit code is 0 when nothing failed and something was deleted or nothing was found. It is 5 when nothing was deleted and every item that was not already removed is protected. It is 2 or 3 when items failed. A dry run gives the code that the real run would give: an item that would be deleted counts as deleted. So a dry run exits with 0 when something would be deleted or nothing was found, with 5 when every item that was not already removed is protected, and with 2 or 3 when items failed.
+An item is `already removed` when it was gone when its turn came, for example the content of a folder that was just removed. The six counts add up to the number of items. A run with `--restart-delete` adds a seventh count, `N scheduled for restart`, after `listed`, only when there are such items. See [Delete at restart](#delete-at-restart). A real run has no `would be deleted` items and a dry run has no `deleted` items. A scan reports its items as `listed` or `protected`. The exit code is 0 when nothing failed and something was deleted or nothing was found. It is 5 when nothing was deleted and every item that was not already removed is protected. It is 2 or 3 when items failed. A dry run gives the code that the real run would give: an item that would be deleted counts as deleted. So a dry run exits with 0 when something would be deleted or nothing was found, with 5 when every item that was not already removed is protected, and with 2 or 3 when items failed.
 
-The JSON result of `junk` has `Mode` (`scan` or `remove`), `DryRun`, `Level`, `Targets`, `Items`, `Found`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed`, `Cancelled` and `BackupDirectory`. The status of an item is `Found`, `WouldDelete`, `Deleted`, `Failed`, `Protected` or `Skipped`.
+The JSON result of `junk` has `Mode` (`scan` or `remove`), `DryRun`, `Level`, `Targets`, `Items`, `Found`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed`, `Scheduled`, `RestartRequired`, `Cancelled` and `BackupDirectory`. The status of an item is `Found`, `WouldDelete`, `Deleted`, `Failed`, `Protected`, `Skipped` or `ScheduledForRestart`.
 
 A Chocolatey package item runs the package manager. If the command exits with an error code (other than the restart codes 3010 and 1641), the item is `Failed` and the message names the code.
+
+## Right-click menu
+The installer has an optional task, off by default: **Add "Uninstall with BCU" to the right-click menu of folders and programs**. It registers the verb `BCUninstallerUninstall` for all users of the computer, with the icon of BCU:
+
+| Where | Registry key (HKLM) | Command |
+|---|---|---|
+| A folder | `Software\Classes\Directory\shell\BCUninstallerUninstall` | `"<BCU>\BCU-console.exe" uninstall --elevate --pause --folder "%1"` |
+| The empty space in a folder | `Software\Classes\Directory\Background\shell\BCUninstallerUninstall` | `"<BCU>\BCU-console.exe" uninstall --elevate --pause --folder "%V"` |
+| A program file (`.exe`) | `Software\Classes\exefile\shell\BCUninstallerUninstall` | `"<BCU>\BCU-console.exe" uninstall --elevate --pause --exe "%1"` |
+
+What happens when the user picks the entry:
+
+1. Windows starts `BCU-console` with the path. Windows asks for administrator rights (`--elevate`) and opens the console in a new window.
+2. The tool scans the installed applications and selects the application by the path, see [Select by path](#select-by-path). It lists the match and its uninstall command, then asks `Do you want to continue? [Y]es/[N]o`. Nothing is uninstalled before the answer.
+3. A path that matches no application, or more than one, ends with a message and exit code 1168 or 4. Nothing changes. A protected application is not run, as in every `uninstall`.
+4. The window stays open until a key is pressed (`--pause`).
+
+The entry is on the classic menu. Windows 11 shows it under **Show more options**. The path is the last argument, so a path that ends with a backslash (the root of a drive in the empty space of a folder) still ends with a message in a window that waits for a key. The uninstall of BCU removes the three keys. A portable installation does not offer the task.
+
+## Delete at restart
+A leftover file or folder can be in use, for example a library that a running program has loaded. The delete fails, and it fails again until the program closes. With `--restart-delete` the tool can ask Windows to delete the item at the next restart. It uses `MoveFileEx` with `MOVEFILE_DELAY_UNTIL_REBOOT`. Windows keeps the list in `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\PendingFileRenameOperations` and runs it early in the next start.
+
+The option is valid for `junk remove` and for `uninstall` with `/J`. It is off by default. It does not change which items are selected or protected.
+
+An item is scheduled only when all of these are true:
+
+- It passed every check of the run: the leftover was found by the scan, the confidence is at the level that was asked for, the item is not protected (see [Protected locations](#protected-locations)), it does not belong to an installed application, and the user confirmed the run (`--yes`, `/U` or the question).
+- The normal delete was tried and failed.
+- At least one file or folder of the item is in use now: another program holds it open, or runs from it, or has loaded it. A delete that failed for another reason (an access control list, a read-only drive) is not scheduled. A delayed delete would not help.
+- The item is inside the folder of the removed program. For `uninstall` with `/J` that is the install folder of the application, and only when the folder is trusted as the folder of one application. For `junk remove --orphans` it is the orphan folder itself. A leftover outside that folder (for example in `%APPDATA%`) is not scheduled and is reported as `Failed`.
+- The folder of the program is below Program Files, ProgramData or the application data folders, and is not one of them. It is not a drive root, a known folder of the user, or a system folder. The item is on a fixed local drive. No part of the path is a link, a junction or a short name.
+- The item holds at most 4096 files and folders.
+
+Windows deletes only empty folders at the restart, and it runs the list in order. The tool queues every file first, then the folders from the deepest to the item. A link inside the item is queued as a link and its target is never read. If the list cannot be written part way, the entries that were added by this run are taken back and the item is `Failed`. An entry that is already in the list is not added a second time.
+
+The result:
+
+- The status of the item is `ScheduledForRestart`. It is never `Deleted`: nothing is deleted before the restart. `Note` says how many entries are in the list.
+- The exit code is 3010 when nothing failed and at least one item is scheduled. A failed item gives 2 or 3 as before. In JSON, `Scheduled` counts the items and `RestartRequired` is true. The text summary adds `N scheduled for restart` and a line that says that a restart is needed.
+- The tool never restarts the computer, and it does not ask for a restart.
+
+`junk pending` lists what waits for the restart: the path, the operation (`Delete` or `Rename`), and whether the path exists now. The list is the list of the computer, so it also holds the operations of other programs. In JSON it is `Operations` with `Count`. After the restart, the scheduled items are gone and the list is empty.
+
+```
+BCU-console junk remove --orphans --level=Good --restart-delete --yes
+BCU-console junk pending --format=json
+```
+
+The Avalonia and Windows Forms windows do not offer the delete at restart yet.
 
 ## Helper programs
 BCU-console reads some sources through small helper programs. They must be in the same folder as `BCU-console.exe`:
