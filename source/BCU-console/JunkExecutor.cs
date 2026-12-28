@@ -511,7 +511,7 @@ namespace BCU_console
                             item.Status = JunkStatus.ScheduledForRestart;
                             item.Note = scheduled.Outcome == RestartDeleteOutcome.AlreadyScheduled
                                 ? "Already in the list of the restart. Windows deletes it at the next restart. It is not deleted yet."
-                                : $"{scheduled.Queued} file(s) and folder(s) are in the list of the restart. They are not deleted yet. Windows deletes them for good at the next restart, by path and without the Recycle Bin. A program that is installed again in the same folder before then is deleted too. To cancel: junk pending --remove.";
+                                : $"{scheduled.Queued} file(s) and folder(s) are in the list of the restart. They are not deleted yet. Windows deletes them for good at the next restart, by path and without the Recycle Bin. A file that is at a queued path then (for example from a program that is installed again) is deleted too. Files at other paths stay. To cancel: junk pending --remove.";
                             scheduledPaths.Add(inUse.Path.FullName);
                             continue;
                         }

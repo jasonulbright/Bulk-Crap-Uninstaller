@@ -150,8 +150,9 @@ Restart delete (junk remove, uninstall with /J):
                             ""ScheduledForRestart"", never ""Deleted"", and the exit code is 3010 when
                             nothing failed. The program never restarts the computer.
                             WARNING: At the restart Windows deletes the path for good. It does not use the
-                            Recycle Bin and it does not look at what is there then. A program that is
-                            installed again in the same folder before the restart is deleted too. To cancel,
+                            Recycle Bin and it does not look at what is there then. A file at a queued path is
+                            deleted too, also from a program that is installed again. Files at other paths
+                            stay. To cancel,
                             run ""junk pending --remove <path>"" or ""junk pending --remove --all"". Every later
                             run of BCU-console prints one line while such deletes wait.
 
@@ -225,7 +226,7 @@ Switches:
                   applications would be uninstalled and, when combined with /J, which junk items
                   would be removed, without uninstalling or deleting anything. ""--dry-run"" is
                   also accepted.
- --elevate      - uninstall and ""junk remove"": when the command needs administrator rights and the
+ --elevate      - uninstall, ""junk remove"" and ""junk pending --remove"": when the command needs administrator rights and the
                   program has none, start an elevated copy in a new window (Windows asks the user) and
                   return its exit code, instead of exit code 740. Not valid with /F.
  --pause        - Wait for a key before the window closes, when the program owns its window (a double
@@ -396,9 +397,9 @@ Exit codes:
                 Console.SetOut(TextWriter.Null);
                 return ProcessUninstallCommand(_args);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception)
             {
-                // The elevated copy reads again, with more rights
+                // Any failure of the check: the elevated copy reads again, with more rights
                 return ExitCodes.IncompleteScan;
             }
             finally
@@ -416,11 +417,13 @@ Exit codes:
             try
             {
                 var count = BcuRestartLog.Pending().Count;
+                if (BcuRestartLog.Problem != null)
+                    Console.Error.WriteLine("Warning: " + BcuRestartLog.Problem);
                 if (count > 0)
-                    Console.WriteLine($"Note: {count} delete(s) that BCU queued wait for the next restart. Windows deletes these paths for good, also new files that are in them then. " +
+                    Console.WriteLine($"Note: {count} delete(s) that BCU queued wait for the next restart. Windows deletes these paths for good, also files that are at them then. " +
                                       "To cancel them run: BCU-console junk pending --remove --all");
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            catch (Exception)
             {
                 // A note only
             }

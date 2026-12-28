@@ -646,5 +646,24 @@ namespace BulkCrapUninstallerTests.Junk
         {
             Assert.AreEqual(PendingFileOperations.Key(@"C:\Temp\Folder"), PendingFileOperations.Key(@"\??\c:\temp\folder\"));
         }
+
+        [TestMethod]
+        public void TrustedRoots_HaveTheProgramFolders_OfTheEnvironment_AndNothingElse()
+        {
+            var roots = RestartDeleteEnvironment.Current.TrustedRoots;
+            var expected = new[]
+                {
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                    Environment.GetEnvironmentVariable("ProgramW6432"),
+                    Environment.GetEnvironmentVariable("ProgramFiles(Arm)")
+                }.Where(x => !string.IsNullOrEmpty(x)).ToList();
+
+            foreach (var root in roots)
+                Assert.IsTrue(expected.Any(x => string.Equals(x.TrimEnd('\\'), root.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)), root);
+            foreach (var path in expected)
+                Assert.IsTrue(roots.Any(x => string.Equals(x.TrimEnd('\\'), path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)), path);
+            Assert.IsFalse(roots.Any(x => x.Contains("ProgramData", StringComparison.OrdinalIgnoreCase)));
+        }
     }
 }

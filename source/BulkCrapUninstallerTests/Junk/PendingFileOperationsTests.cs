@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Principal;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools.Junk;
 
@@ -46,6 +47,17 @@ namespace BulkCrapUninstallerTests.Junk
         private string _logFile;
         private string _savedLog;
         private MemoryStore _memory;
+        private Func<string, SecurityIdentifier> _savedOwner;
+        private Func<string, bool> _savedAdminOnly;
+
+        /// <summary>The owner and the rights of a folder in the temp folder are the user's. A test sets what it needs.</summary>
+        internal static void TrustLog(out Func<string, SecurityIdentifier> savedOwner, out Func<string, bool> savedAdminOnly)
+        {
+            savedOwner = BcuRestartLog.OwnerOf;
+            savedAdminOnly = BcuRestartLog.IsAdminOnlyFolder;
+            BcuRestartLog.OwnerOf = _ => new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+            BcuRestartLog.IsAdminOnlyFolder = _ => true;
+        }
 
         [TestInitialize]
         public void Setup()
@@ -56,6 +68,8 @@ namespace BulkCrapUninstallerTests.Junk
             _savedLog = BcuRestartLog.FilePath;
             _logFile = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "pending-log", Guid.NewGuid().ToString("N"), "restart-queue.txt");
             BcuRestartLog.FilePath = _logFile;
+            TrustLog(out _savedOwner, out _savedAdminOnly);
+            Directory.CreateDirectory(Path.GetDirectoryName(_logFile));
         }
 
         [TestCleanup]
@@ -63,6 +77,8 @@ namespace BulkCrapUninstallerTests.Junk
         {
             PendingFileOperations.Store = _store;
             BcuRestartLog.FilePath = _savedLog;
+            BcuRestartLog.OwnerOf = _savedOwner;
+            BcuRestartLog.IsAdminOnlyFolder = _savedAdminOnly;
             var dir = Path.GetDirectoryName(_logFile);
             if (Directory.Exists(dir))
                 Directory.Delete(dir, true);
@@ -255,6 +271,165 @@ namespace BulkCrapUninstallerTests.Junk
 
             Assert.AreEqual(0, BcuRestartLog.Pending().Count);
             CollectionAssert.AreEqual(OtherPrograms(), _memory.Value);
+        }
+
+        // --- a file that a user can plant
+
+        private static SecurityIdentifier Users() => new(WellKnownSidType.BuiltinUsersSid, null);
+
+        private void Plant(string key = @"C:\Program Files\Google\Chrome")
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_logFile));
+            File.WriteAllLines(_logFile, new[] { PendingFileOperations.Key(key) });
+            _memory.Value = OtherPrograms();
+        }
+
+        [TestMethod]
+        public void Log_AFileOfAnotherOwner_IsIgnored_WithAWarning_AndLabelsNothing()
+        {
+            Plant();
+            BcuRestartLog.OwnerOf = path => path == _logFile ? Users() : new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+
+            Assert.AreEqual(0, BcuRestartLog.Pending().Count);
+            Assert.IsNotNull(BcuRestartLog.Problem);
+            StringAssert.Contains(BcuRestartLog.Problem, "owned by");
+            CollectionAssert.AreEqual(OtherPrograms(), _memory.Value);
+            Assert.IsTrue(File.Exists(_logFile), "an ignored file is not deleted");
+        }
+
+        [TestMethod]
+        public void Log_AFolderOfAnotherOwner_IsIgnored()
+        {
+            Plant();
+            BcuRestartLog.OwnerOf = path => path == Path.GetDirectoryName(_logFile) ? Users() : new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+
+            Assert.AreEqual(0, BcuRestartLog.Read().Count);
+            StringAssert.Contains(BcuRestartLog.Problem, "folder");
+        }
+
+        [TestMethod]
+        public void Log_AFolderThatUsersCanWrite_IsIgnored()
+        {
+            Plant();
+            BcuRestartLog.IsAdminOnlyFolder = _ => false;
+
+            Assert.AreEqual(0, BcuRestartLog.Read().Count);
+            StringAssert.Contains(BcuRestartLog.Problem, "users can write");
+        }
+
+        [TestMethod]
+        public void Log_WhenTheOwnerCanNotBeRead_IsIgnored_AndDoesNotThrow()
+        {
+            Plant();
+            BcuRestartLog.OwnerOf = _ => throw new InvalidOperationException("no rights");
+
+            Assert.AreEqual(0, BcuRestartLog.Pending().Count);
+            Assert.IsNotNull(BcuRestartLog.Problem);
+        }
+
+        [TestMethod]
+        public void Log_ATrustedFile_HasNoProblem()
+        {
+            Plant();
+
+            Assert.AreEqual(1, BcuRestartLog.Read().Count);
+            Assert.IsNull(BcuRestartLog.Problem);
+        }
+
+        [TestMethod]
+        public void Log_AHugeFile_IsIgnored_WithoutReadingIt()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_logFile));
+            using (var stream = File.Create(_logFile))
+                stream.SetLength(BcuRestartLog.MaxBytes + 1);
+
+            Assert.AreEqual(0, BcuRestartLog.Read().Count);
+            StringAssert.Contains(BcuRestartLog.Problem, "larger than");
+            Assert.AreEqual(0, BcuRestartLog.Pending().Count);
+        }
+
+        [TestMethod]
+        public void Log_GarbageAndLongLines_NeverThrow()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_logFile));
+            var bytes = new byte[5000];
+            new Random(7).NextBytes(bytes);
+            File.WriteAllBytes(_logFile, bytes.Concat(System.Text.Encoding.UTF8.GetBytes("\n" + new string('x', 100000) + "\n\0\0\n")).ToArray());
+            _memory.Value = OtherPrograms();
+
+            Assert.AreEqual(0, BcuRestartLog.Pending().Count);
+            CollectionAssert.AreEqual(OtherPrograms(), _memory.Value);
+        }
+
+        [TestMethod]
+        public void Log_ALockedFile_IsIgnored_WithoutAnException()
+        {
+            Plant();
+            using var hold = new FileStream(_logFile, FileMode.Open, FileAccess.Read, FileShare.None);
+
+            Assert.AreEqual(0, BcuRestartLog.Pending().Count);
+            Assert.IsNotNull(BcuRestartLog.Problem);
+        }
+
+        [TestMethod]
+        public void Log_Add_ToAnUntrustedFolder_ReturnsFalse_AndWritesNothing()
+        {
+            BcuRestartLog.IsAdminOnlyFolder = _ => false;
+
+            Assert.IsFalse(BcuRestartLog.Add(@"C:\Program Files\Zq\a.dll"));
+            Assert.IsFalse(File.Exists(_logFile));
+            Assert.IsNotNull(BcuRestartLog.Problem);
+        }
+
+        [TestMethod]
+        public void RecordQueued_WhenTheRecordFails_TakesTheEntryBack_AndThrows()
+        {
+            _memory.Value = OtherPrograms().Concat(new[] { @"\??\C:\Program Files\Zq\a.dll", "" }).ToArray();
+            BcuRestartLog.IsAdminOnlyFolder = _ => false;
+
+            var ex = Assert.ThrowsExactly<IOException>(() => SystemRestartQueue.RecordQueued(@"C:\Program Files\Zq\a.dll"));
+
+            StringAssert.Contains(ex.Message, "not queued");
+            CollectionAssert.AreEqual(OtherPrograms(), _memory.Value);
+        }
+
+        [TestMethod]
+        public void RecordQueued_WhenTheRecordWorks_KeepsTheEntry()
+        {
+            var entry = new[] { @"\??\C:\Program Files\Zq\a.dll", "" };
+            _memory.Value = OtherPrograms().Concat(entry).ToArray();
+
+            SystemRestartQueue.RecordQueued(@"C:\Program Files\Zq\a.dll");
+
+            Assert.AreEqual(1, BcuRestartLog.Read().Count);
+            Assert.AreEqual(OtherPrograms().Length + 2, _memory.Value.Length);
+        }
+
+        [TestMethod]
+        public void IsAdminOnly_LooksAtTheRulesOfTheFolder()
+        {
+            var admins = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+            var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+            const System.Security.AccessControl.FileSystemRights full = System.Security.AccessControl.FileSystemRights.FullControl;
+            const System.Security.AccessControl.FileSystemRights read = System.Security.AccessControl.FileSystemRights.ReadAndExecute;
+            var allow = System.Security.AccessControl.AccessControlType.Allow;
+
+            var good = new System.Security.AccessControl.DirectorySecurity();
+            good.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(admins, full, allow));
+            good.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(system, full, allow));
+            good.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(Users(), read, allow));
+            Assert.IsTrue(BcuRestartLog.IsAdminOnly(good));
+
+            var writable = new System.Security.AccessControl.DirectorySecurity();
+            writable.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(admins, full, allow));
+            writable.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(Users(),
+                System.Security.AccessControl.FileSystemRights.Modify, allow));
+            Assert.IsFalse(BcuRestartLog.IsAdminOnly(writable));
+
+            var creating = new System.Security.AccessControl.DirectorySecurity();
+            creating.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+                System.Security.AccessControl.FileSystemRights.WriteData, allow));
+            Assert.IsFalse(BcuRestartLog.IsAdminOnly(creating));
         }
     }
 }

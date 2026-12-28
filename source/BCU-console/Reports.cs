@@ -349,7 +349,7 @@ namespace BCU_console
             var scheduled = report.Scheduled > 0 ? $", {report.Scheduled} scheduled for restart" : string.Empty;
             yield return $"{report.Found} item(s): {report.Deleted} deleted, {report.WouldDelete} would be deleted, {report.Failed} failed, {report.Protected} protected, {report.Skipped} already removed, {report.Listed} listed{scheduled}.";
             if (report.Scheduled > 0)
-                yield return "Restart needed: Windows deletes the scheduled items at the next restart, for good and by path (no Recycle Bin). A program that is installed again in the same folder before the restart is deleted too. To cancel run: BCU-console junk pending --remove --all. Nothing was restarted.";
+                yield return "Restart needed: Windows deletes the scheduled items at the next restart, for good and by path (no Recycle Bin). Windows deletes only the queued paths: a file that is at a queued path then (for example from a program that is installed again) is deleted too, and a queued folder is deleted when it is empty then. Files at other paths stay. To cancel run: BCU-console junk pending --remove --all. Nothing was restarted.";
             if (report.DryRun)
                 yield return "Dry run finished. No changes were made.";
             if (report.BackupDirectory != null)

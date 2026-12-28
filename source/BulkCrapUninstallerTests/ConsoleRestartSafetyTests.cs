@@ -198,7 +198,12 @@ namespace BulkCrapUninstallerTests
             _savedLog = BcuRestartLog.FilePath;
             _logFile = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "restart-safety", Guid.NewGuid().ToString("N"), "restart-queue.txt");
             BcuRestartLog.FilePath = _logFile;
+            PendingFileOperationsTests.TrustLog(out _savedOwner, out _savedAdminOnly);
+            Directory.CreateDirectory(Path.GetDirectoryName(_logFile));
         }
+
+        private System.Func<string, System.Security.Principal.SecurityIdentifier> _savedOwner;
+        private System.Func<string, bool> _savedAdminOnly;
 
         private bool _startedResult;
         private int _launchResult;
@@ -213,6 +218,8 @@ namespace BulkCrapUninstallerTests
             typeof(UninstallManager).GetProperty(nameof(UninstallManager.ProcessStarter))?.SetValue(null, _starterOriginal);
             PendingFileOperations.Store = _store;
             BcuRestartLog.FilePath = _savedLog;
+            BcuRestartLog.OwnerOf = _savedOwner;
+            BcuRestartLog.IsAdminOnlyFolder = _savedAdminOnly;
             var dir = Path.GetDirectoryName(_logFile);
             if (Directory.Exists(dir))
                 Directory.Delete(dir, true);
@@ -359,6 +366,57 @@ namespace BulkCrapUninstallerTests
 
             Assert.AreEqual(ExitCodes.Success, code);
             CollectionAssert.AreEqual(new[] { @"\??\" + Path.Combine(ProgramFiles, "Zq Cancel2", "b.dll"), "" }, Store.Value, "a sibling with the same start of name stays");
+        }
+
+        [TestMethod]
+        public void PlantedLog_OfAnotherOwner_CancelsNothing_LabelsNothing_AndWarns()
+        {
+            Program.ElevationProbe = () => true;
+            Store.Value = new[] { @"\??\C:\Program Files\Google\Chrome\x.dll", "", @"\??\C:\Program Files\Zq\a.dll", "" };
+            BcuRestartLog.Add(@"C:\Program Files\Zq\a.dll");
+            File.AppendAllText(_logFile, PendingFileOperations.Key(@"C:\Program Files\Google\Chrome\x.dll") + "\r\n");
+            BcuRestartLog.OwnerOf = path => path == _logFile
+                ? new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.BuiltinUsersSid, null)
+                : new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.LocalSystemSid, null);
+
+            var code = Run(out _, out var error, "junk", "pending", "--remove", "--all");
+
+            Assert.AreEqual(ExitCodes.Success, code, "nothing is ours: nothing to remove");
+            Assert.AreEqual(4, Store.Value.Length, "the entries of other programs stay");
+            StringAssert.Contains(error, "ignored");
+        }
+
+        [TestMethod]
+        public void StartNotice_WithAHugeLog_DoesNotCrashTheCommand()
+        {
+            Program.ElevationProbe = () => true;
+            using (var stream = File.Create(_logFile))
+                stream.SetLength(BcuRestartLog.MaxBytes + 10);
+
+            var code = Run(out _, out var error, "junk", "pending");
+
+            Assert.AreEqual(ExitCodes.Success, code);
+            StringAssert.Contains(error, "ignored");
+        }
+
+        [TestMethod]
+        public void StartNotice_WhenTheOwnerCheckThrows_DoesNotCrashTheCommand()
+        {
+            BcuRestartLog.OwnerOf = _ => throw new System.InvalidOperationException("no rights");
+            File.WriteAllText(_logFile, "x");
+
+            Assert.AreEqual(ExitCodes.Success, Run(out _, out _, "list", "--format=json"));
+        }
+
+        [TestMethod]
+        public void Elevate_WhenTheFirstLookFailsWithAnyError_HandsOverToTheElevatedCopy()
+        {
+            Program.Scanner = (_, _) => throw new System.InvalidOperationException("a source failed");
+
+            var code = Run(out _, out _, "uninstall", "--elevate", "--pause", "--folder", Path.Combine(ProgramFiles, "Zq Flow Alpha"));
+
+            Assert.AreEqual(7, code, "the exit code of the copy");
+            Assert.AreEqual(1, _launches);
         }
 
         [TestMethod]

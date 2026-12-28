@@ -6,6 +6,8 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
+using System.Security.AccessControl;
+using System.Security.Principal;
 
 namespace UninstallTools.Junk
 {
@@ -242,7 +244,28 @@ namespace UninstallTools.Junk
             // The prefix lifts the limit of 260 characters. Windows stores the path as \??\...
             if (!MoveFileEx(@"\\?\" + fullPath, null, MoveFileDelayUntilReboot))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
-            BcuRestartLog.Add(fullPath);
+            RecordQueued(fullPath);
+        }
+
+        /// <summary>
+        ///     Writes the record of a queued path. An entry that nobody recorded can not be cancelled with "--all", so it is
+        ///     taken back and the call fails.
+        /// </summary>
+        public static void RecordQueued(string fullPath)
+        {
+            if (BcuRestartLog.Add(fullPath))
+                return;
+
+            var problem = BcuRestartLog.Problem ?? "the record could not be written";
+            try
+            {
+                PendingFileOperations.RemoveDeletes(new[] { fullPath });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                problem += ". The entry could not be taken back: " + ex.Message;
+            }
+            throw new IOException("The delete was not queued: " + problem);
         }
 
         public void Remove(IEnumerable<string> fullPaths)
@@ -266,35 +289,146 @@ namespace UninstallTools.Junk
         public static string FilePath { get; set; } = System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "BCU-console", "restart-queue.txt");
 
-        public static void Add(string path)
+        /// <summary>The largest file that is read, in bytes. A larger file is ignored.</summary>
+        public const int MaxBytes = 1024 * 1024;
+
+        /// <summary>Why the file was ignored at the last read, or null. The console shows it as a warning.</summary>
+        public static string Problem { get; private set; }
+
+        /// <summary>The owner of a file or folder. A test replaces it.</summary>
+        public static Func<string, SecurityIdentifier> OwnerOf { get; set; } = DefaultOwnerOf;
+
+        /// <summary>True when only administrators can write to the folder. A test replaces it.</summary>
+        public static Func<string, bool> IsAdminOnlyFolder { get; set; } = DefaultIsAdminOnly;
+
+        private static readonly SecurityIdentifier System_ = new(WellKnownSidType.LocalSystemSid, null);
+        private static readonly SecurityIdentifier Administrators = new(WellKnownSidType.BuiltinAdministratorsSid, null);
+
+        private static bool IsTrustedSid(SecurityIdentifier sid) =>
+            sid != null && (sid.Equals(System_) || sid.Equals(Administrators) ||
+                            sid.Value.StartsWith("S-1-5-80-", StringComparison.Ordinal));
+
+        private static SecurityIdentifier DefaultOwnerOf(string path)
+        {
+            var security = Directory.Exists(path)
+                ? (FileSystemSecurity)new DirectoryInfo(path).GetAccessControl()
+                : new FileInfo(path).GetAccessControl();
+            return security.GetOwner(typeof(SecurityIdentifier)) as SecurityIdentifier;
+        }
+
+        private static bool DefaultIsAdminOnly(string folder) =>
+            IsAdminOnly(new DirectoryInfo(folder).GetAccessControl());
+
+        private const FileSystemRights WriteRights = FileSystemRights.WriteData | FileSystemRights.AppendData |
+                                                     FileSystemRights.WriteAttributes | FileSystemRights.WriteExtendedAttributes |
+                                                     FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles |
+                                                     FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
+
+        /// <summary>Pure: true when no principal except SYSTEM, administrators and TrustedInstaller is allowed to change the folder.</summary>
+        public static bool IsAdminOnly(DirectorySecurity security)
+        {
+            foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+            {
+                if (rule.AccessControlType != AccessControlType.Allow || (rule.FileSystemRights & WriteRights) == 0)
+                    continue;
+                // CREATOR OWNER only matters for the owner, who is checked on its own
+                var sid = (SecurityIdentifier)rule.IdentityReference;
+                if (!IsTrustedSid(sid) && !sid.IsWellKnown(WellKnownSidType.CreatorOwnerSid))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        ///     True when the file and its folder belong to SYSTEM or the administrators, and only administrators can write to
+        ///     the folder. A user can create folders in ProgramData, so a file from another place must not decide which
+        ///     deletes of the restart list are cancelled. A missing file is trusted, because nothing is read from it.
+        /// </summary>
+        public static bool IsTrusted(out string problem)
+        {
+            problem = null;
+            try
+            {
+                var folder = System.IO.Path.GetDirectoryName(FilePath);
+                if (Directory.Exists(folder))
+                {
+                    if (!IsTrustedSid(OwnerOf(folder)))
+                        problem = $"the folder \"{folder}\" is not owned by SYSTEM or the administrators";
+                    else if (!IsAdminOnlyFolder(folder))
+                        problem = $"users can write to the folder \"{folder}\"";
+                }
+                if (problem == null && File.Exists(FilePath) && !IsTrustedSid(OwnerOf(FilePath)))
+                    problem = $"the file \"{FilePath}\" is not owned by SYSTEM or the administrators";
+            }
+            catch (Exception ex)
+            {
+                problem = "its owner or its access rights can not be read: " + ex.Message;
+            }
+            return problem == null;
+        }
+
+        /// <summary>Records a path that was queued. False when the record could not be written. The caller then takes the entry back.</summary>
+        public static bool Add(string path)
         {
             try
             {
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath));
+                var folder = System.IO.Path.GetDirectoryName(FilePath);
+                if (!Directory.Exists(folder))
+                {
+                    // Created with its own rights: only SYSTEM and the administrators, no rights from ProgramData
+                    var security = new DirectorySecurity();
+                    security.SetAccessRuleProtection(true, false);
+                    foreach (var sid in new[] { System_, Administrators })
+                        security.AddAccessRule(new FileSystemAccessRule(sid, FileSystemRights.FullControl,
+                            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+                    FileSystemAclExtensions.CreateDirectory(security, folder);
+                }
+                if (!IsTrusted(out var problem))
+                {
+                    Problem = problem;
+                    return false;
+                }
                 File.AppendAllText(FilePath, PendingFileOperations.Key(path) + Environment.NewLine);
+                return true;
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex)
             {
-                // The entry is queued. Only the note of the owner of the entry is lost
+                Problem = "the record of the queued paths could not be written: " + ex.Message;
+                return false;
             }
         }
 
         public static void Forget(IEnumerable<string> paths)
         {
             var forget = new HashSet<string>(paths.Select(PendingFileOperations.Key));
-            Write(Read().Where(x => !forget.Contains(x)).ToList());
+            var current = Read();
+            if (Problem == null)
+                Write(current.Where(x => !forget.Contains(x)).ToList());
         }
 
+        /// <summary>The recorded keys. An untrusted, too large or damaged file gives an empty list and sets Problem.</summary>
         public static List<string> Read()
         {
+            Problem = null;
             try
             {
-                return File.Exists(FilePath)
-                    ? File.ReadAllLines(FilePath).Where(x => x.Length > 0).Distinct(StringComparer.Ordinal).ToList()
-                    : new List<string>();
+                if (!File.Exists(FilePath))
+                    return new List<string>();
+                if (!IsTrusted(out var problem))
+                {
+                    Problem = "The record of the deletes that BCU queued is ignored: " + problem + ".";
+                    return new List<string>();
+                }
+                if (new FileInfo(FilePath).Length > MaxBytes)
+                {
+                    Problem = "The record of the deletes that BCU queued is ignored: the file is larger than " + MaxBytes + " bytes.";
+                    return new List<string>();
+                }
+                return File.ReadAllLines(FilePath).Where(x => x.Length > 0 && x.Length < 32768).Distinct(StringComparer.Ordinal).ToList();
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex)
             {
+                Problem = "The record of the deletes that BCU queued is ignored: " + ex.Message;
                 return new List<string>();
             }
         }
@@ -437,7 +571,9 @@ namespace UninstallTools.Junk
             TrustedRoots = new[]
                 {
                     Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                    Environment.GetEnvironmentVariable("ProgramW6432"),
+                    Environment.GetEnvironmentVariable("ProgramFiles(Arm)")
                 }.Where(x => !string.IsNullOrEmpty(x)).Select(PathResolver.ResolvePath).Where(x => x != null)
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
             IsInstalledAgain = ReinstalledProgram.IsInstalledAt,
