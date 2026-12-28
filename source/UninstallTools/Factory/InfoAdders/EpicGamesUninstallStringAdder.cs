@@ -3,6 +3,7 @@
 */
 
 using System;
+using System.IO;
 using System.Linq;
 using UninstallTools.Uninstaller;
 
@@ -22,6 +23,10 @@ namespace UninstallTools.Factory.InfoAdders
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
             if (!IsEpicLauncherKey(target))
+                return;
+
+            // Without the helper the command of the launcher stays: it is the only way to remove the game
+            if (!File.Exists(EpicGamesFactory.HelperFilePath))
                 return;
 
             var read = EpicGamesReader.Read(EpicGamesLocations.Default());

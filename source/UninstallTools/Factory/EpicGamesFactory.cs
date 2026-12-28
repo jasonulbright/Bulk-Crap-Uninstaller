@@ -19,6 +19,8 @@ namespace UninstallTools.Factory
     {
         public const string HelperName = "EpicHelper.exe";
 
+        internal static string HelperFilePath => HelperPath;
+
         private static string HelperPath { get; } = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, HelperName);
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)

@@ -69,8 +69,14 @@ namespace UninstallTools.Factory
         /// <summary>The prefix of the name of the uninstall key of a game: "EpicGames-" and the artifact id.</summary>
         public const string UninstallKeyPrefix = "EpicGames-";
 
+        /// <summary>Replaces the folders of this computer. Only the tests set it.</summary>
+        internal static EpicGamesLocations Override { get; set; }
+
         public static EpicGamesLocations Default()
         {
+            if (Override != null)
+                return Override;
+
             string dataFolder = null;
             try
             {
@@ -94,6 +100,12 @@ namespace UninstallTools.Factory
         }
     }
 
+    /// <summary>Lets the helper program check an id without access to the internal reader.</summary>
+    public static class EpicGamesIdCheck
+    {
+        public static bool IsValid(string id) => EpicGamesReader.IsValidId(id);
+    }
+
     internal sealed class EpicReadResult
     {
         public List<EpicGameRecord> Games { get; } = new();
@@ -106,6 +118,14 @@ namespace UninstallTools.Factory
     internal static class EpicGamesReader
     {
         public const string InstallationLogName = "installations.jsonl";
+
+        /// <summary>
+        ///     An id of a game is used in a command line, in a file name and in a registry key name. Only these
+        ///     characters are accepted, and ".." is not.
+        /// </summary>
+        internal static bool IsValidId(string id) =>
+            !string.IsNullOrEmpty(id) && id.Length <= 128 && !id.Contains("..") &&
+            id.All(c => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '.' or '-');
 
         public static EpicReadResult Read(EpicGamesLocations locations)
         {
@@ -145,7 +165,7 @@ namespace UninstallTools.Factory
                         continue;
 
                     var location = NormalizeFolder(GetString(root, "InstallLocation"));
-                    if (string.IsNullOrEmpty(appName) || string.IsNullOrEmpty(location))
+                    if (!IsValidId(appName) || string.IsNullOrEmpty(location))
                         continue;
 
                     result.Games.Add(new EpicGameRecord
@@ -160,8 +180,7 @@ namespace UninstallTools.Factory
                         RecordPath = file
                     });
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException
-                                               or InvalidOperationException)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     result.Problems.Add($"{file}: {ex.Message}");
                 }
@@ -191,16 +210,17 @@ namespace UninstallTools.Factory
                     JsonElement entry;
                     try
                     {
-                        entry = JsonDocument.Parse(line).RootElement.Clone();
+                        using var lineDocument = JsonDocument.Parse(line.TrimStart('\uFEFF'));
+                        entry = lineDocument.RootElement.Clone();
                     }
-                    catch (JsonException)
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         result.Problems.Add($"{logPath}: a line is not valid JSON");
                         continue;
                     }
 
                     var id = GetString(entry, "installationId");
-                    if (string.IsNullOrEmpty(id))
+                    if (!IsValidId(id))
                         continue;
 
                     if (!latest.ContainsKey(id))
@@ -227,7 +247,7 @@ namespace UninstallTools.Factory
                     {
                         Kind = EpicRecordKind.InstallationLog,
                         Id = id,
-                        ArtifactId = GetString(entry, "artifactId"),
+                        ArtifactId = IsValidId(GetString(entry, "artifactId")) ? GetString(entry, "artifactId") : null,
                         DisplayName = item?.Title,
                         Publisher = item?.Developer,
                         InstallLocation = location,
@@ -239,7 +259,7 @@ namespace UninstallTools.Factory
                     });
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 result.Problems.Add($"{logPath}: {ex.Message}");
             }
