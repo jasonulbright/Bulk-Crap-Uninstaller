@@ -35,6 +35,12 @@ namespace BCU_console
         /// </summary>
         public const int IncompleteScan = 6;
 
+        /// <summary>
+        ///     Nothing failed, and at least one leftover is scheduled for deletion at the next restart (ERROR_SUCCESS_REBOOT_REQUIRED).
+        ///     The scheduled items are not deleted yet. The program never restarts the computer.
+        /// </summary>
+        public const int RestartPending = 3010;
+
         /// <summary>Unexpected error (ERROR_UNHANDLED_EXCEPTION is not used: 13 predates this table).</summary>
         public const int UnexpectedError = 13;
 
@@ -110,19 +116,29 @@ namespace BCU_console
         ///     would be deleted count as deleted.
         /// </summary>
         public static int ForJunkRun(JunkEnvelope report) =>
-            ForJunk(report.Deleted + report.WouldDelete, report.Failed, report.Protected);
+            ForJunk(report.Deleted + report.WouldDelete, report.Failed, report.Protected, report.Scheduled);
 
         /// <summary>
         ///     Exit code of a junk removal. A protected item is not a failure, but a run that deleted nothing and
         ///     left protected items behind says so. An item that was already removed does not count either way: a run
         ///     with only such items succeeds, and one with such items and protected items is that same case.
         /// </summary>
-        public static int ForJunk(int deleted, int failed, int protectedItems)
+        public static int ForJunk(int deleted, int failed, int protectedItems, int scheduled = 0)
         {
+            // A scheduled item is progress: it is not a failure, and it is not deleted yet
             if (failed > 0)
-                return deleted == 0 ? AllFailed : SomeFailed;
+                return deleted + scheduled == 0 ? AllFailed : SomeFailed;
+            if (scheduled > 0)
+                return RestartPending;
             return deleted == 0 && protectedItems > 0 ? NothingRemoved : Success;
         }
+
+        /// <summary>
+        ///     The exit code of an uninstall run with leftover cleanup: a run that would give success gives
+        ///     <see cref="RestartPending" /> when leftovers were scheduled for the restart.
+        /// </summary>
+        public static int WithScheduledLeftovers(int exitCode, int scheduled) =>
+            exitCode == Success && scheduled > 0 ? RestartPending : exitCode;
 
         /// <summary>Short name of a code for messages and JSON.</summary>
         public static string Describe(int code)
@@ -135,6 +151,7 @@ namespace BCU_console
                 case AmbiguousMatch: return "AmbiguousMatch";
                 case NothingRemoved: return "NothingRemoved";
                 case IncompleteScan: return "IncompleteScan";
+                case RestartPending: return "RestartPending";
                 case UnexpectedError: return "UnexpectedError";
                 case InvalidSyntax: return "InvalidSyntax";
                 case NotElevated: return "NotElevated";

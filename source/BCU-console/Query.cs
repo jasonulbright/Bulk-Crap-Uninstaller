@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Klocman.Tools;
 using UninstallTools;
 
 namespace BCU_console
@@ -17,6 +19,9 @@ namespace BCU_console
         private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(2);
 
         private string _name, _publisher, _key;
+
+        /// <summary>The resolved folder that --folder named, and the resolved program file that --exe named.</summary>
+        private string _folder, _exe;
         private Regex _regex;
         private Guid? _guid;
         private UninstallerType? _kind;
@@ -27,7 +32,8 @@ namespace BCU_console
 
         /// <summary>True when no criterion was given, which matches every application.</summary>
         public bool IsEmpty => _name == null && _publisher == null && _key == null && _regex == null &&
-                               _guid == null && _kind == null && _after == null && _before == null;
+                               _guid == null && _kind == null && _after == null && _before == null &&
+                               _folder == null && _exe == null;
 
         /// <summary>Text of the criteria for messages.</summary>
         public string Description { get; private set; } = string.Empty;
@@ -41,6 +47,20 @@ namespace BCU_console
             if (args.Name != null) { filter._name = args.Name; parts.Add($"name {Quote(args.Name, args.Exact)}"); }
             if (args.Publisher != null) { filter._publisher = args.Publisher; parts.Add($"publisher {Quote(args.Publisher, args.Exact)}"); }
             if (args.Key != null) { filter._key = args.Key.TrimEnd('\\'); parts.Add($"registry key \"{args.Key}\""); }
+
+            if (args.Folder != null)
+            {
+                if (!TryResolveSelectorPath(args.Folder, "--folder", false, out filter._folder, out error))
+                    return false;
+                parts.Add($"install folder \"{args.Folder}\"");
+            }
+
+            if (args.Exe != null)
+            {
+                if (!TryResolveSelectorPath(args.Exe, "--exe", true, out filter._exe, out error))
+                    return false;
+                parts.Add($"program file \"{args.Exe}\"");
+            }
 
             if (args.Regex != null)
             {
@@ -89,6 +109,52 @@ namespace BCU_console
             return true;
         }
 
+        /// <summary>
+        ///     The path of --folder or --exe, resolved to the real folder behind it (links, short names, the
+        ///     extended-length prefix), so that two spellings of one place are equal. The path must be a full path
+        ///     and must name a place below a drive: the root of a drive or share is never an install folder.
+        /// </summary>
+        internal static bool TryResolveSelectorPath(string text, string option, bool isFile, out string resolved, out string error)
+        {
+            resolved = null;
+            error = null;
+            var value = text.Trim();
+
+            // A folder that ends with a backslash, written as "C:\Tools\" in quotes, reaches the program with the
+            // closing quote as part of the text. The right-click menu can pass the root of a drive like that.
+            if (value.Contains('"'))
+            {
+                error = $"{option} holds a quote character: \"{text}\". A path that ends with a backslash before the closing quote is read wrongly by Windows. Remove the last backslash";
+                return false;
+            }
+            // The extended-length prefix is a legal start of a path and holds a question mark
+            var withoutPrefix = UninstallTools.Junk.PathResolver.StripPrefixes(value);
+            if (withoutPrefix.IndexOfAny(new[] { '*', '?', '<', '>', '|' }) >= 0)
+            {
+                error = $"{option} needs one path, not a pattern: \"{text}\"";
+                return false;
+            }
+            if (!Path.IsPathFullyQualified(value))
+            {
+                error = $"{option} needs a full path such as C:\\Program Files\\Contoso, not \"{text}\"";
+                return false;
+            }
+            if (isFile && (value.EndsWith("\\", StringComparison.Ordinal) || value.EndsWith("/", StringComparison.Ordinal)))
+            {
+                error = $"{option} needs the path of a program file, not of a folder: \"{text}\"";
+                return false;
+            }
+            if (PathTools.IsDriveRoot(withoutPrefix) ||
+                UninstallTools.Junk.PathResolver.ResolvePath(value) is not { } full || PathTools.IsDriveRoot(full))
+            {
+                error = $"{option} \"{text}\" is not a usable path. The root of a drive or share is never the folder of one application";
+                return false;
+            }
+
+            resolved = full;
+            return true;
+        }
+
         private static string Quote(string text, bool exact) => exact ? $"\"{text}\"" : $"containing \"{text}\"";
 
         private static bool TryParseDate(string text, string option, out DateTime? date, out string error)
@@ -129,6 +195,10 @@ namespace BCU_console
             if (_key != null && !KeyMatches(entry))
                 return false;
             if (_guid != null && !GuidMatches(entry, _guid.Value))
+                return false;
+            if (_folder != null && !FolderMatches(entry))
+                return false;
+            if (_exe != null && !ExeMatches(entry))
                 return false;
             if (_kind != null && entry.UninstallerKind != _kind.Value)
                 return false;
@@ -173,6 +243,32 @@ namespace BCU_console
         {
             return string.Equals(entry.RegistryKeyName?.TrimEnd('\\'), _key, StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(entry.RegistryPath?.TrimEnd('\\'), _key, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        ///     The install folder of the entry is the folder. The folder is a usable install folder: it is not
+        ///     blank, a drive root, a program folder or another place that holds the files of many applications.
+        /// </summary>
+        private bool FolderMatches(ApplicationUninstallerEntry entry)
+        {
+            if (entry.InstallLocation == null || entry.GetInstallLocationTrust() == UninstallTools.Junk.InstallLocationTrust.None)
+                return false;
+            return string.Equals(UninstallTools.Junk.PathResolver.ResolvePath(entry.InstallLocation), _folder,
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        ///     The program file is inside the install folder of the entry. Only a folder that is trusted as the
+        ///     folder of this application alone counts, so a file below Program Files or below a folder of
+        ///     several applications never selects one of them.
+        /// </summary>
+        private bool ExeMatches(ApplicationUninstallerEntry entry)
+        {
+            if (entry.InstallLocation == null || entry.GetInstallLocationTrust() != UninstallTools.Junk.InstallLocationTrust.Strong)
+                return false;
+            var location = UninstallTools.Junk.PathResolver.ResolvePath(entry.InstallLocation);
+            return location != null && !string.Equals(location, _exe, StringComparison.OrdinalIgnoreCase) &&
+                   _exe.StartsWith(location + "\\", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool GuidMatches(ApplicationUninstallerEntry entry, Guid wanted)

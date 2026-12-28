@@ -222,6 +222,27 @@ Type: files; Name: "{app}\*\RatingCashe*"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Check: IsNotPortable
+; Off by default. It changes the right-click menu of every user of this computer.
+Name: "shellmenu"; Description: "{cm:ShellMenuTask}"; Flags: unchecked; Check: IsNotPortable
+
+[Registry]
+; "Uninstall with BCU" in the right-click menu of a folder, of the empty space in a folder and of a program file.
+; The keys are per machine (HKLM\Software\Classes). The uninstall of BCU deletes them (uninsdeletekey).
+; Explorer replaces %1 with the path of the item and %V with the folder that is open. Every path is quoted.
+; --elevate asks Windows for administrator rights, --pause keeps the window open until a key is pressed.
+; The path is the last argument: a path that ends with a backslash (a drive root) glues the closing quote to it, and the options before it still work.
+; The command asks for confirmation before it uninstalls anything. See doc\console.md, selectors --folder and --exe.
+Root: HKLM; Subkey: "Software\Classes\Directory\shell\BCUninstallerUninstall"; ValueType: string; ValueName: ""; ValueData: "{cm:ShellMenuVerb}"; Flags: uninsdeletekey; Tasks: shellmenu; Check: IsNotPortable
+Root: HKLM; Subkey: "Software\Classes\Directory\shell\BCUninstallerUninstall"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#MyAppExeName}"",0"; Tasks: shellmenu; Check: IsNotPortable
+Root: HKLM; Subkey: "Software\Classes\Directory\shell\BCUninstallerUninstall\command"; ValueType: string; ValueName: ""; ValueData: """{code:ConsoleExePath}"" uninstall --elevate --pause --folder ""%1"""; Tasks: shellmenu; Check: IsNotPortable
+
+Root: HKLM; Subkey: "Software\Classes\Directory\Background\shell\BCUninstallerUninstall"; ValueType: string; ValueName: ""; ValueData: "{cm:ShellMenuVerb}"; Flags: uninsdeletekey; Tasks: shellmenu; Check: IsNotPortable
+Root: HKLM; Subkey: "Software\Classes\Directory\Background\shell\BCUninstallerUninstall"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#MyAppExeName}"",0"; Tasks: shellmenu; Check: IsNotPortable
+Root: HKLM; Subkey: "Software\Classes\Directory\Background\shell\BCUninstallerUninstall\command"; ValueType: string; ValueName: ""; ValueData: """{code:ConsoleExePath}"" uninstall --elevate --pause --folder ""%V"""; Tasks: shellmenu; Check: IsNotPortable
+
+Root: HKLM; Subkey: "Software\Classes\exefile\shell\BCUninstallerUninstall"; ValueType: string; ValueName: ""; ValueData: "{cm:ShellMenuVerb}"; Flags: uninsdeletekey; Tasks: shellmenu; Check: IsNotPortable
+Root: HKLM; Subkey: "Software\Classes\exefile\shell\BCUninstallerUninstall"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#MyAppExeName}"",0"; Tasks: shellmenu; Check: IsNotPortable
+Root: HKLM; Subkey: "Software\Classes\exefile\shell\BCUninstallerUninstall\command"; ValueType: string; ValueName: ""; ValueData: """{code:ConsoleExePath}"" uninstall --elevate --pause --exe ""%1"""; Tasks: shellmenu; Check: IsNotPortable
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Check: IsNotPortable;
@@ -230,6 +251,20 @@ Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: 
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent shellexec
+
+[Code]
+// The command line program that the right-click menu starts. The same file is in the folder of the installed program.
+function ConsoleExePath(Param: String): String;
+begin
+#ifdef Light
+  Result := ExpandConstant('{app}\BCU-console.exe');
+#else
+  if IsArm64 then
+    Result := ExpandConstant('{app}\win-arm64\BCU-console.exe')
+  else
+    Result := ExpandConstant('{app}\win-x64\BCU-console.exe');
+#endif
+end;
 
 #ifdef Light
 [Code]
@@ -294,6 +329,9 @@ end;
 //end;
 
 [CustomMessages] 
+; A message that has no language prefix is the fallback of every language that does not translate it
+ShellMenuTask=Add "Uninstall with BCU" to the right-click menu of folders and programs
+ShellMenuVerb=Uninstall with BCU
 en.MainFiles=Main Files
 pl.MainFiles=Główne pliki
 fr.MainFiles=Principaux fichiers
