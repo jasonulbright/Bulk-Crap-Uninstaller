@@ -24,8 +24,8 @@ namespace EpicHelper
         ///
         ///     Exit codes:
         ///     0     The game was removed.
-        ///     3200  The removal was refused, or another removal runs. Nothing was deleted. The reason is written to standard error.
-        ///     3201  Some files of the game could not be deleted, or an unexpected error stopped the removal. The record was kept.
+        ///     3200  The removal was refused, another removal runs, or an unexpected error stopped it before the first delete. Nothing was deleted. The reason is written to standard error.
+        ///     3201  Some files of the game could not be deleted. The record was kept.
         ///     3202  The folder was deleted, and the record of the launcher could not be removed.
         ///     87    The arguments are wrong.
         /// </summary>
@@ -89,7 +89,7 @@ namespace EpicHelper
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.WriteLine("The removal stopped because of an unexpected error: " + ex.Message);
-                return EpicGamesRemoval.ExitFilesLeft;
+                return EpicGamesRemoval.ExitRefused;
             }
         }
     }

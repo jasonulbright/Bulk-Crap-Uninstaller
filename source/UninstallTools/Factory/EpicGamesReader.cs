@@ -155,7 +155,7 @@ namespace UninstallTools.Factory
             {
                 try
                 {
-                    using var document = JsonDocument.Parse(File.ReadAllText(file, Encoding.UTF8));
+                    using var document = JsonDocument.Parse(ReadAllTextShared(file));
                     var root = document.RootElement;
                     var appName = GetString(root, "AppName");
                     var mainGame = GetString(root, "MainGameAppName");
@@ -266,6 +266,14 @@ namespace UninstallTools.Factory
         }
 
         /// <summary>The lines of a file that the launcher can have open.</summary>
+        /// <summary>Reads a file that the launcher can have open for writing.</summary>
+        internal static string ReadAllTextShared(string path)
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            return reader.ReadToEnd();
+        }
+
         internal static IEnumerable<string> ReadAllLinesShared(string path)
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -321,7 +329,7 @@ namespace UninstallTools.Factory
                 if (!File.Exists(path))
                     return null;
 
-                using var document = JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8));
+                using var document = JsonDocument.Parse(ReadAllTextShared(path));
                 return GetLong(document.RootElement, "installSize");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException

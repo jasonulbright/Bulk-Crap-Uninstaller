@@ -603,7 +603,7 @@ namespace BulkCrapUninstallerTests.EpicGames
             var log = new StringWriter();
 
             Assert.AreEqual(EpicGamesRemoval.ExitRecordLeft, EpicHelper.Program.Run(new[] { "remove", "abc" }, log, _ => EpicGamesRemoval.ExitRecordLeft));
-            Assert.AreEqual(EpicGamesRemoval.ExitFilesLeft,
+            Assert.AreEqual(EpicGamesRemoval.ExitRefused,
                 EpicHelper.Program.Run(new[] { "remove", "abc" }, log, _ => throw new InvalidOperationException("boom")));
             StringAssert.Contains(log.ToString(), "boom");
         }
@@ -643,6 +643,31 @@ namespace BulkCrapUninstallerTests.EpicGames
             {
                 EpicHelper.Program.MutexNameInUse = oldName;
                 EpicHelper.Program.MutexWait = oldWait;
+            }
+        }
+
+        [TestMethod]
+        public void Helper_MutexThatAnotherHelperLeftAbandoned_DoesNotStopTheRemoval()
+        {
+            var name = @"Local\BcuEpicHelperTest" + Guid.NewGuid().ToString("N");
+            var oldName = EpicHelper.Program.MutexNameInUse;
+            EpicHelper.Program.MutexNameInUse = name;
+            try
+            {
+                // A thread that ends while it holds the mutex abandons it
+                var holder = new System.Threading.Thread(() => new System.Threading.Mutex(false, name).WaitOne());
+                holder.Start();
+                holder.Join();
+
+                var called = false;
+                var exit = EpicHelper.Program.Run(new[] { "remove", "abc" }, new StringWriter(), _ => { called = true; return 0; });
+
+                Assert.AreEqual(0, exit);
+                Assert.IsTrue(called);
+            }
+            finally
+            {
+                EpicHelper.Program.MutexNameInUse = oldName;
             }
         }
 
@@ -726,29 +751,252 @@ namespace BulkCrapUninstallerTests.EpicGames
         }
 
         [TestMethod]
-        public void Remove_RecordIsRemovedBeforeTheUninstallKey_SoAFailedRewriteKeepsTheKey()
+        public void Remove_RecordThatFailsToChangeAfterTheCheck_KeepsTheKeyAndGivesExit3202()
         {
             CreateInstalledGame();
             CreateUninstallKey(_gameFolder);
             var logPath = Path.Combine(_dataFolder, "installations.jsonl");
-            // The record becomes read-only after the check: the rewrite fails and the key must stay
-            var before = File.ReadAllText(logPath);
-            File.SetAttributes(logPath, FileAttributes.ReadOnly);
+            var calls = 0;
+            // The second check runs after the check of the records and before the delete. The attribute makes
+            // the swap of the file fail later, when the folder is already gone.
+            string Second(string folder)
+            {
+                if (++calls == 2)
+                    File.SetAttributes(logPath, FileAttributes.ReadOnly);
+                return null;
+            }
+
             try
             {
-                var exit = EpicGamesRemoval.Remove(Locations(), InstallationId, new StringWriter(), NoProgramRuns);
+                var exit = EpicGamesRemoval.Remove(Locations(), InstallationId, new StringWriter(), Second);
 
-                Assert.AreNotEqual(0, exit);
+                Assert.AreEqual(EpicGamesRemoval.ExitRecordLeft, exit);
+                Assert.AreEqual(2, calls);
+                Assert.IsFalse(Directory.Exists(_gameFolder));
                 Assert.IsTrue(UninstallKeyExists());
+                Assert.IsFalse(File.Exists(logPath + ".bcu-new"));
             }
             finally
             {
                 File.SetAttributes(logPath, FileAttributes.Normal);
             }
-            Assert.AreEqual(before, File.ReadAllText(logPath));
         }
 
-        // --- the removal
+        [TestMethod]
+        public void Remove_HoldsTheRecordFromBeforeTheDeleteSoNoOtherProgramCanWriteToIt()
+        {
+            CreateInstalledGame();
+            var logPath = Path.Combine(_dataFolder, "installations.jsonl");
+            var writerBlocked = false;
+            string Second(string folder)
+            {
+                try
+                {
+                    using var writer = new FileStream(logPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
+                }
+                catch (IOException)
+                {
+                    writerBlocked = true;
+                }
+                return null;
+            }
+
+            Assert.AreEqual(0, EpicGamesRemoval.Remove(Locations(), InstallationId, new StringWriter(), Second));
+            Assert.IsTrue(writerBlocked, "the file was open for writing by another program before the delete");
+        }
+
+        [TestMethod]
+        public void Remove_ProgramThatStartsBetweenTheTwoChecks_StopsTheRemovalBeforeTheDelete()
+        {
+            CreateInstalledGame();
+            var calls = 0;
+            string Second(string folder) => ++calls == 2 ? Path.Combine(folder, "MinutesTillDawn.exe") : null;
+
+            var log = new StringWriter();
+            Assert.AreEqual(EpicGamesRemoval.ExitRefused, EpicGamesRemoval.Remove(Locations(), InstallationId, log, Second));
+            Assert.IsTrue(File.Exists(Path.Combine(_gameFolder, "MinutesTillDawn.exe")));
+            StringAssert.Contains(log.ToString(), "runs from the folder");
+            Assert.AreEqual(1, EpicGamesReader.Read(Locations()).Games.Count);
+        }
+
+        [TestMethod]
+        public void Remove_UnexpectedErrorBeforeTheFirstDelete_GivesExit3200()
+        {
+            CreateInstalledGame();
+            string Throws(string folder) => throw new InvalidOperationException("boom");
+
+            // The check catches the error of the delegate: nothing is deleted and the code is 3200
+            Assert.AreEqual(EpicGamesRemoval.ExitRefused, EpicGamesRemoval.Remove(Locations(), InstallationId, new StringWriter(), Throws));
+            Assert.IsTrue(Directory.Exists(_gameFolder));
+        }
+
+        [TestMethod]
+        public void Refusal_LaunchExecutableThatIsEmptyRootedOrLeavesTheFolder()
+        {
+            CreateInstalledGame();
+            var path = Path.Combine(_dataFolder, "installations.jsonl");
+            var original = File.ReadAllText(path);
+            File.WriteAllText(Path.Combine(_root, "Outside.exe"), "x");
+            var outside = Path.Combine(_root, "Outside.exe").Replace(@"\", @"\\");
+
+            foreach (var value in new[] { "", " ", outside, @"..\\..\\Outside.exe", @"..\\..\\..\\Outside.exe", "../../Outside.exe" })
+            {
+                File.WriteAllText(path, original.Replace("\"launchExecutable\":\"MinutesTillDawn.exe\"", $"\"launchExecutable\":\"{value}\""));
+                Assert.AreEqual(EpicGamesRemoval.NotAGameFolderReason,
+                    EpicGamesRemoval.GetRefusalReason(Locations(), InstallationId, null, NoProgramRuns), "[" + value + "]");
+            }
+        }
+
+        [TestMethod]
+        public void FindRunningProgram_ProcessWithAPathThatCanNotBeRead_CountsWhenItsNameIsAProgramOfTheFolder()
+        {
+            CreateInstalledGame();
+            Func<string> unreadable = () => throw new System.ComponentModel.Win32Exception(5);
+
+            Assert.AreEqual("MinutesTillDawn.exe", EpicGamesRemoval.FindRunningProgram(_gameFolder,
+                new[] { new EpicGamesRemoval.RunningProgram("MinutesTillDawn", unreadable) }));
+            Assert.IsNull(EpicGamesRemoval.FindRunningProgram(_gameFolder,
+                new[] { new EpicGamesRemoval.RunningProgram("notepad", unreadable) }));
+            Assert.AreEqual(Path.Combine(_gameFolder, "x.exe"), EpicGamesRemoval.FindRunningProgram(_gameFolder,
+                new[] { new EpicGamesRemoval.RunningProgram("x", () => Path.Combine(_gameFolder, "x.exe")) }));
+        }
+
+        [TestMethod]
+        public void DeleteFolder_ReadOnlyFallback_DoesNotFollowALinkOutOfTheFolder()
+        {
+            CreateInstalledGame();
+            var outside = Path.Combine(_root, "outside");
+            Directory.CreateDirectory(outside);
+            var kept = Path.Combine(outside, "keep.txt");
+            File.WriteAllText(kept, "x");
+            File.SetAttributes(kept, FileAttributes.ReadOnly);
+            File.SetAttributes(Path.Combine(_gameFolder, "MinutesTillDawn_Data", "level0"), FileAttributes.ReadOnly);
+            var link = Path.Combine(_gameFolder, "link");
+            var start = new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{outside}\"")
+            { CreateNoWindow = true, UseShellExecute = false };
+            using (var process = System.Diagnostics.Process.Start(start)!) process.WaitForExit();
+            Assert.IsTrue(Directory.Exists(link), "the junction was not created");
+
+            EpicGamesRemoval.DeleteFolder(_gameFolder);
+
+            Assert.IsFalse(Directory.Exists(_gameFolder));
+            Assert.IsTrue(File.Exists(kept), "a file behind the link was deleted");
+            Assert.IsTrue(File.GetAttributes(kept).HasFlag(FileAttributes.ReadOnly), "the attribute of a file behind the link was changed");
+        }
+
+        [TestMethod]
+        public void Refusal_ItemFileThatAnotherProgramHasOpenForWriting()
+        {
+            Directory.CreateDirectory(Path.Combine(_gameFolder, ".egstore"));
+            File.WriteAllText(Path.Combine(_gameFolder, "Game.exe"), "not a program");
+            Directory.CreateDirectory(_itemFolder);
+            var item = Path.Combine(_itemFolder, "AAAA.item");
+            File.WriteAllText(item,
+                $"{{\"DisplayName\":\"Test Game\",\"AppName\":\"TestGame\",\"MainGameAppName\":\"TestGame\",\"InstallLocation\":\"{_gameFolder.Replace('\\', '/')}\",\"LaunchExecutable\":\"Game.exe\"}}");
+
+            using (new FileStream(item, FileMode.Open, FileAccess.Write, FileShare.ReadWrite))
+            {
+                Assert.AreEqual(EpicGamesRemoval.RecordNotWritableReason,
+                    EpicGamesRemoval.GetRefusalReason(Locations(), "TestGame", null, NoProgramRuns));
+                Assert.AreEqual(EpicGamesRemoval.ExitRefused,
+                    EpicGamesRemoval.Remove(Locations(), "TestGame", new StringWriter(), NoProgramRuns));
+            }
+
+            Assert.IsTrue(Directory.Exists(_gameFolder));
+            Assert.IsNull(EpicGamesRemoval.GetRefusalReason(Locations(), "TestGame", null, NoProgramRuns));
+        }
+
+        [TestMethod]
+        public void Refusal_ParentOfTheUninstallKeyThatCanNotBeChanged()
+        {
+            CreateInstalledGame();
+            CreateUninstallKey(_gameFolder);
+            using var parent = Registry.CurrentUser.OpenSubKey(_uninstallKeyPath, RegistryKeyPermissionCheck.ReadWriteSubTree, System.Security.AccessControl.RegistryRights.ChangePermissions | System.Security.AccessControl.RegistryRights.ReadPermissions);
+            var security = parent!.GetAccessControl();
+            var me = System.Security.Principal.WindowsIdentity.GetCurrent().User!;
+            var deny = new System.Security.AccessControl.RegistryAccessRule(me,
+                System.Security.AccessControl.RegistryRights.SetValue | System.Security.AccessControl.RegistryRights.CreateSubKey | System.Security.AccessControl.RegistryRights.Delete,
+                System.Security.AccessControl.AccessControlType.Deny);
+            security.AddAccessRule(deny);
+            parent.SetAccessControl(security);
+            try
+            {
+                Assert.AreEqual(EpicGamesRemoval.RecordNotWritableReason,
+                    EpicGamesRemoval.GetRefusalReason(Locations(), InstallationId, null, NoProgramRuns));
+                Assert.AreEqual(EpicGamesRemoval.ExitRefused,
+                    EpicGamesRemoval.Remove(Locations(), InstallationId, new StringWriter(), NoProgramRuns));
+                Assert.IsTrue(Directory.Exists(_gameFolder));
+            }
+            finally
+            {
+                security.RemoveAccessRule(deny);
+                parent.SetAccessControl(security);
+            }
+        }
+
+        [TestMethod]
+        public void Rewrite_SwapWorksWhileTheFileIsHeld_AndLeavesNoExtraFile()
+        {
+            var path = Path.Combine(_root, "log.jsonl");
+            File.WriteAllBytes(path, Bytes(Header, "\n", LineA, "\n", LineB, "\n"));
+
+            EpicGamesRemoval.RemoveInstallationLines(path, "AAAA");
+
+            CollectionAssert.AreEqual(Bytes(Header, "\n", LineB, "\n"), File.ReadAllBytes(path));
+            CollectionAssert.AreEqual(new[] { "log.jsonl" }, Directory.GetFiles(_root, "log*").Select(Path.GetFileName).ToArray());
+        }
+
+        [TestMethod]
+        public void Rewrite_StopBetweenTheNewFileAndTheSwap_LeavesTheOldFileComplete()
+        {
+            var path = Path.Combine(_root, "log.jsonl");
+            var content = Bytes(Header, "\n", LineA, "\n", LineB, "\n");
+            File.WriteAllBytes(path, content);
+            EpicGamesRemoval.BeforeSwap = () =>
+            {
+                // At this point the new file is complete on disk and the old file is not yet changed
+                CollectionAssert.AreEqual(content, File.ReadAllBytes(path));
+                CollectionAssert.AreEqual(Bytes(Header, "\n", LineB, "\n"), File.ReadAllBytes(path + ".bcu-new"));
+                throw new InvalidOperationException("stop");
+            };
+            try
+            {
+                Assert.ThrowsExactly<InvalidOperationException>(() => EpicGamesRemoval.RemoveInstallationLines(path, "AAAA"));
+            }
+            finally
+            {
+                EpicGamesRemoval.BeforeSwap = null;
+            }
+
+            CollectionAssert.AreEqual(content, File.ReadAllBytes(path));
+            Assert.IsFalse(File.Exists(path + ".bcu-new"));
+        }
+
+        [TestMethod]
+        public void Rewrite_FileThatChangedBeforeTheSwap_IsNotReplaced()
+        {
+            var path = Path.Combine(_root, "log.jsonl");
+            var content = Bytes(Header, "\n", LineA, "\n");
+            File.WriteAllBytes(path, content);
+            EpicGamesRemoval.BeforeSwap = () => File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddHours(1));
+            try
+            {
+                Assert.ThrowsExactly<IOException>(() => EpicGamesRemoval.RemoveInstallationLines(path, "AAAA"));
+            }
+            finally
+            {
+                EpicGamesRemoval.BeforeSwap = null;
+            }
+
+            CollectionAssert.AreEqual(content, File.ReadAllBytes(path));
+            Assert.IsFalse(File.Exists(path + ".bcu-new"));
+        }
+
+        [TestMethod]
+        public void Rewrite_RemovedFirstLine_KeepsTheByteOrderMark()
+        {
+            Assert.AreEqual(Hex(Bom, LineB, "\n"), Rewrite(Bytes(Bom, LineA, "\r\n", LineB, "\n")));
+        }
 
         [TestMethod]
         public void Remove_DeletesTheFolderTheRecordTheSummaryAndTheUninstallKey_AndKeepsOtherGames()

@@ -250,52 +250,70 @@ namespace UninstallTools.Uninstaller
         internal static int Remove(EpicGamesLocations locations, string id, TextWriter log,
             Func<string, string> isProgramRunningFrom)
         {
-            var refusal = GetRefusalReason(locations, id, null, isProgramRunningFrom, out var record);
-            if (refusal != null || record == null)
+            // Stage 1: nothing is deleted. Every failure here, also an unexpected one, gives 3200.
+            EpicGameRecord record;
+            RecordLock held = null;
+            try
             {
-                log.WriteLine(refusal ?? CheckFailedReason);
+                var refusal = GetRefusalReason(locations, id, null, isProgramRunningFrom, out record);
+                if (refusal != null || record == null)
+                {
+                    log.WriteLine(refusal ?? CheckFailedReason);
+                    return ExitRefused;
+                }
+
+                // The records are held from here until the removal is done, so that the launcher can not write
+                // to them in between. This happens before the first delete.
+                held = RecordLock.TryAcquire(locations, record);
+                if (held == null)
+                {
+                    log.WriteLine(RecordNotWritableReason);
+                    return ExitRefused;
+                }
+
+                // The check runs again at once before the delete: a program can have started in between
+                if (Directory.Exists(record.InstallLocation) &&
+                    isProgramRunningFrom?.Invoke(record.InstallLocation) is { } running)
+                {
+                    held.Dispose();
+                    log.WriteLine(string.Format(InUseFormat, Path.GetFileName(running)));
+                    return ExitRefused;
+                }
+
+                if (Directory.Exists(record.InstallLocation) && IsLauncherRunning())
+                    log.WriteLine(LauncherRunningNote);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                held?.Dispose();
+                log.WriteLine($"{CheckFailedReason} {ex.Message}");
                 return ExitRefused;
             }
 
-            try
+            using (held)
             {
-                if (Directory.Exists(record.InstallLocation))
+                // Stage 2: the folder
+                try
                 {
-                    // The check runs again at once before the delete: a program can have started in between
-                    if (isProgramRunningFrom?.Invoke(record.InstallLocation) is { } running)
-                    {
-                        log.WriteLine(string.Format(InUseFormat, Path.GetFileName(running)));
-                        return ExitRefused;
-                    }
-
-                    if (IsLauncherRunning())
-                        log.WriteLine(LauncherRunningNote);
-
-                    try
-                    {
+                    if (Directory.Exists(record.InstallLocation))
                         DeleteFolder(record.InstallLocation);
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
-                    {
-                        log.WriteLine($"The folder of the game was not deleted completely: {ex.Message}");
-                        return ExitFilesLeft;
-                    }
                 }
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                log.WriteLine($"The folder of the game was not deleted completely: {ex.Message}");
-                return ExitFilesLeft;
-            }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    log.WriteLine($"The folder of the game was not deleted completely: {ex.Message}");
+                    return ExitFilesLeft;
+                }
 
-            try
-            {
-                RemoveRecord(locations, record);
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                log.WriteLine($"The record of the game in the launcher was not removed: {ex.Message}");
-                return ExitRecordLeft;
+                // Stage 3: the records
+                try
+                {
+                    RemoveRecord(locations, record, held);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    log.WriteLine($"The record of the game in the launcher was not removed: {ex.Message}");
+                    return ExitRecordLeft;
+                }
             }
 
             return 0;
@@ -324,7 +342,7 @@ namespace UninstallTools.Uninstaller
             return false;
         }
 
-        private static void DeleteFolder(string path)
+        internal static void DeleteFolder(string path)
         {
             try
             {
@@ -350,11 +368,12 @@ namespace UninstallTools.Uninstaller
         ///     Removes the records. The uninstall key goes last, so that a record that could not be changed keeps the
         ///     entry of the game in the list of installed programs.
         /// </summary>
-        private static void RemoveRecord(EpicGamesLocations locations, EpicGameRecord record)
+        private static void RemoveRecord(EpicGamesLocations locations, EpicGameRecord record, RecordLock held)
         {
             if (record.Kind == EpicRecordKind.ItemFile)
             {
                 // Content that is added to the game has its own item with the same folder
+                held.ReleaseItemFiles();
                 foreach (var file in Directory.GetFiles(locations.ItemFolder, "*.item"))
                 {
                     if (ItemHasLocation(file, record.InstallLocation))
@@ -363,7 +382,7 @@ namespace UninstallTools.Uninstaller
             }
             else
             {
-                RemoveInstallationLines(record.RecordPath, record.Id);
+                RewriteWithoutInstallation(held.LogStream, record.RecordPath, record.Id);
 
                 var summary = Path.Combine(record.LauncherDataFolder, "cache", "manifest-summaries", record.Id + ".json");
                 if (File.Exists(summary))
@@ -371,6 +390,61 @@ namespace UninstallTools.Uninstaller
             }
 
             RemoveUninstallKey(locations, record);
+        }
+
+        /// <summary>
+        ///     The files of a record, held open from before the delete of the folder until the records are changed.
+        ///     The handles allow reading and deleting by this program, and no writing by another program.
+        /// </summary>
+        private sealed class RecordLock : IDisposable
+        {
+            private List<FileStream> _itemFiles = new();
+
+            public FileStream LogStream { get; private set; }
+
+            /// <summary>The held files, or null when one of them can not be held.</summary>
+            public static RecordLock TryAcquire(EpicGamesLocations locations, EpicGameRecord record)
+            {
+                var result = new RecordLock();
+                try
+                {
+                    if (record.Kind == EpicRecordKind.InstallationLog)
+                    {
+                        result.LogStream = Open(record.RecordPath);
+                    }
+                    else
+                    {
+                        foreach (var file in Directory.GetFiles(locations.ItemFolder, "*.item"))
+                        {
+                            if (ItemHasLocation(file, record.InstallLocation))
+                                result._itemFiles.Add(Open(file));
+                        }
+                    }
+
+                    return result;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+                {
+                    result.Dispose();
+                    return null;
+                }
+            }
+
+            private static FileStream Open(string path) =>
+                new(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+
+            public void ReleaseItemFiles()
+            {
+                foreach (var stream in _itemFiles)
+                    stream.Dispose();
+                _itemFiles = new List<FileStream>();
+            }
+
+            public void Dispose()
+            {
+                LogStream?.Dispose();
+                ReleaseItemFiles();
+            }
         }
 
         /// <summary>
@@ -404,7 +478,7 @@ namespace UninstallTools.Uninstaller
         {
             try
             {
-                using var document = JsonDocument.Parse(File.ReadAllText(itemFile, Encoding.UTF8));
+                using var document = JsonDocument.Parse(EpicGamesReader.ReadAllTextShared(itemFile));
                 return document.RootElement.TryGetProperty("InstallLocation", out var value) &&
                        value.ValueKind == JsonValueKind.String &&
                        EpicGamesReader.NormalizeFolder(value.GetString()) is { } itemLocation &&
@@ -416,18 +490,35 @@ namespace UninstallTools.Uninstaller
             }
         }
 
+        /// <summary>The tests set this to stop the rewrite between two steps.</summary>
+        internal static Action BeforeSwap { get; set; }
+
+        /// <summary>Opens the file so that no other program can write to it, and removes the lines of one installation.</summary>
+        internal static void RemoveInstallationLines(string logPath, string installationId)
+        {
+            using var stream = new FileStream(logPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            RewriteWithoutInstallation(stream, logPath, installationId);
+        }
+
         /// <summary>
         ///     Writes the file again without the lines of one installation. The other lines stay byte for byte: the
         ///     byte order mark, blank lines, the line ends, a line that is not understood and the state of the end
-        ///     of the file are not changed. The file is opened so that no other program can write to it between
-        ///     the read and the write. If another program has it open for writing, nothing is changed and the call
-        ///     throws.
+        ///     of the file are not changed.
+        ///     The new content is written to a second file in the same folder, and then File.Replace swaps it in.
+        ///     The swap is atomic, so a stop of the program or of the computer leaves the old file or the new file,
+        ///     never an empty or partial file. The old file stays as a ".bcu-bak" file until the swap worked.
+        ///     <paramref name="held" /> is the open file. It does not allow writing by other programs. The size
+        ///     and the time of the last write are compared again just before the swap, and the call throws and
+        ///     changes nothing when they differ.
         /// </summary>
-        internal static void RemoveInstallationLines(string logPath, string installationId)
+        private static void RewriteWithoutInstallation(FileStream held, string logPath, string installationId)
         {
-            using var stream = new FileStream(logPath, FileMode.Open, FileAccess.ReadWrite, FileShare.Read);
-            var original = new byte[stream.Length];
-            stream.ReadExactly(original, 0, original.Length);
+            held.Position = 0;
+            var original = new byte[held.Length];
+            held.ReadExactly(original, 0, original.Length);
+            var before = new FileInfo(logPath);
+            var length = before.Length;
+            var written = before.LastWriteTimeUtc;
 
             var kept = new MemoryStream(original.Length);
             var start = 0;
@@ -446,22 +537,50 @@ namespace UninstallTools.Uninstaller
             if (removed == 0)
                 return;
 
+            var content = kept.ToArray();
+            // The byte order mark is part of the first line. It stays when that line is removed.
+            if (HasBom(original) && !HasBom(content))
+                content = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(content).ToArray();
+
+            var temp = logPath + ".bcu-new";
+            var backup = logPath + ".bcu-bak";
             try
             {
-                stream.SetLength(0);
-                stream.Position = 0;
-                kept.Position = 0;
-                kept.CopyTo(stream);
-                stream.Flush(true);
+                using (var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    output.Write(content, 0, content.Length);
+                    output.Flush(true);
+                }
+
+                BeforeSwap?.Invoke();
+
+                var now = new FileInfo(logPath);
+                if (now.Length != length || now.LastWriteTimeUtc != written || held.Length != length)
+                    throw new IOException("The file of the launcher changed while it was read. Nothing was changed.");
+
+                File.Replace(temp, logPath, backup, true);
             }
             catch (Exception)
             {
-                // Put the old content back, so that the launcher does not find a half written file
-                stream.SetLength(0);
-                stream.Position = 0;
-                stream.Write(original, 0, original.Length);
-                stream.Flush(true);
+                TryDelete(temp);
                 throw;
+            }
+
+            TryDelete(backup);
+        }
+
+        private static bool HasBom(byte[] bytes) =>
+            bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+
+        private static void TryDelete(string path)
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A file that is left over is not an error
             }
         }
 
@@ -493,33 +612,46 @@ namespace UninstallTools.Uninstaller
             }
         }
 
+        /// <summary>A running program. The path is read when needed, and the read can throw.</summary>
+        internal sealed record RunningProgram(string Name, Func<string> GetPath);
+
         /// <summary>
         ///     The path of a program that runs from the folder, or null. A process whose path can not be read counts
         ///     as running when its name is the name of a program file in the folder.
         /// </summary>
-        internal static string IsProgramRunningFrom(string folder)
+        internal static string IsProgramRunningFrom(string folder) => FindRunningProgram(folder, EnumeratePrograms());
+
+        private static IEnumerable<RunningProgram> EnumeratePrograms()
         {
-            HashSet<string> names = null;
             foreach (var process in Process.GetProcesses())
             {
                 try
                 {
-                    try
-                    {
-                        var path = process.MainModule?.FileName;
-                        if (!string.IsNullOrEmpty(path) && PathTools.IsPathAtOrInside(folder, path))
-                            return path;
-                    }
-                    catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
-                    {
-                        names ??= ProgramNamesIn(folder);
-                        if (names.Contains(process.ProcessName))
-                            return process.ProcessName + ".exe";
-                    }
+                    yield return new RunningProgram(process.ProcessName, () => process.MainModule?.FileName);
                 }
                 finally
                 {
                     process.Dispose();
+                }
+            }
+        }
+
+        internal static string FindRunningProgram(string folder, IEnumerable<RunningProgram> programs)
+        {
+            HashSet<string> names = null;
+            foreach (var program in programs)
+            {
+                try
+                {
+                    var path = program.GetPath();
+                    if (!string.IsNullOrEmpty(path) && PathTools.IsPathAtOrInside(folder, path))
+                        return path;
+                }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
+                {
+                    names ??= ProgramNamesIn(folder);
+                    if (names.Contains(program.Name))
+                        return program.Name + ".exe";
                 }
             }
 
