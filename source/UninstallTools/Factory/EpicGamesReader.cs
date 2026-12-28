@@ -265,7 +265,6 @@ namespace UninstallTools.Factory
             }
         }
 
-        /// <summary>The lines of a file that the launcher can have open.</summary>
         /// <summary>Reads a file that the launcher can have open for writing.</summary>
         internal static string ReadAllTextShared(string path)
         {
@@ -274,6 +273,7 @@ namespace UninstallTools.Factory
             return reader.ReadToEnd();
         }
 
+        /// <summary>The lines of a file that the launcher can have open.</summary>
         internal static IEnumerable<string> ReadAllLinesShared(string path)
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);

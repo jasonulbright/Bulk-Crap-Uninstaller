@@ -203,6 +203,13 @@ namespace UninstallTools.Uninstaller
                     }
                 }
 
+                // A file can be created and deleted beside the record (the swap needs both)
+                var recordFolder = Path.GetDirectoryName(game.Kind == EpicRecordKind.InstallationLog ? game.RecordPath : locations.ItemFolder + @"\x");
+                using (new FileStream(Path.Combine(recordFolder, ".bcu-probe-" + Guid.NewGuid().ToString("N")),
+                           FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose))
+                {
+                }
+
                 if (!string.IsNullOrEmpty(locations.UninstallKeyPath))
                 {
                     using var parent = Registry.CurrentUser.OpenSubKey(locations.UninstallKeyPath, true);
@@ -342,12 +349,15 @@ namespace UninstallTools.Uninstaller
             return false;
         }
 
+        /// <summary>The recursive delete. The tests replace it to look at the folder just before it.</summary>
+        internal static Action<string> DeleteTree { get; set; } = path => Directory.Delete(path, true);
+
         internal static void DeleteFolder(string path)
         {
             RemoveLinks(path);
             try
             {
-                Directory.Delete(path, true);
+                DeleteTree(path);
             }
             catch (UnauthorizedAccessException)
             {
@@ -361,7 +371,7 @@ namespace UninstallTools.Uninstaller
                 };
                 foreach (var file in Directory.EnumerateFiles(path, "*", options))
                     File.SetAttributes(file, FileAttributes.Normal);
-                Directory.Delete(path, true);
+                DeleteTree(path);
             }
         }
 
@@ -456,16 +466,33 @@ namespace UninstallTools.Uninstaller
         private static void RemoveLinks(string root)
         {
             var options = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true };
+            var links = new List<string>();
             var pending = new Stack<string>();
             pending.Push(root);
             while (pending.Count > 0)
             {
                 foreach (var directory in Directory.EnumerateDirectories(pending.Pop(), "*", options))
                 {
-                    if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0)
-                        Directory.Delete(directory, false);
-                    else
+                    if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) == 0)
                         pending.Push(directory);
+                    else if (new DirectoryInfo(directory).LinkTarget != null)
+                        links.Add(directory);
+                    else
+                        // A reparse point that is not a junction or a symbolic link (for example a cloud placeholder)
+                        throw new IOException($"The folder contains an item that is not a normal folder or link: {directory}. Nothing was deleted.");
+                }
+            }
+
+            foreach (var link in links)
+            {
+                try
+                {
+                    File.SetAttributes(link, File.GetAttributes(link) & ~FileAttributes.ReadOnly);
+                    Directory.Delete(link, false);
+                }
+                catch (UnauthorizedAccessException ex)
+                {
+                    throw new IOException($"A link in the folder could not be removed: {link}. {ex.Message}", ex);
                 }
             }
         }
@@ -512,6 +539,10 @@ namespace UninstallTools.Uninstaller
                 return false;
             }
         }
+
+        /// <summary>The swap of the files. The tests replace it to simulate a stop inside the swap.</summary>
+        internal static Action<string, string, string> ReplaceFile { get; set; } =
+            (temp, target, backup) => File.Replace(temp, target, backup, true);
 
         /// <summary>The tests set this to stop the rewrite between two steps.</summary>
         internal static Action BeforeSwap { get; set; }
@@ -567,6 +598,9 @@ namespace UninstallTools.Uninstaller
 
             var temp = logPath + ".bcu-new";
             var backup = logPath + ".bcu-bak";
+            // The file to change exists (it is held open), so files from an earlier stop can go
+            TryDelete(temp);
+            TryDelete(backup);
             try
             {
                 using (var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -581,15 +615,31 @@ namespace UninstallTools.Uninstaller
                 if (now.Length != length || now.LastWriteTimeUtc != written || held.Length != length)
                     throw new IOException("The file of the launcher changed while it was read. Nothing was changed.");
 
-                File.Replace(temp, logPath, backup, true);
+                ReplaceFile(temp, logPath, backup);
             }
             catch (Exception)
             {
-                TryDelete(temp);
+                // ReplaceFile can stop after it renamed the old file to the backup name and before the new file
+                // took its place (error 1176). Then the old file goes back first, and the new file stays until it has.
+                if (!File.Exists(logPath) && File.Exists(backup))
+                {
+                    try
+                    {
+                        File.Move(backup, logPath);
+                    }
+                    catch (Exception moveError) when (moveError is IOException or UnauthorizedAccessException)
+                    {
+                        Trace.WriteLine($"The record could not be put back from {backup}: {moveError}");
+                    }
+                }
+
+                if (File.Exists(logPath))
+                    TryDelete(temp);
                 throw;
             }
 
-            TryDelete(backup);
+            if (File.Exists(logPath))
+                TryDelete(backup);
         }
 
         private static bool HasBom(byte[] bytes) =>
