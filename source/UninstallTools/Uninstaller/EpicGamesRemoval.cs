@@ -344,6 +344,7 @@ namespace UninstallTools.Uninstaller
 
         internal static void DeleteFolder(string path)
         {
+            RemoveLinks(path);
             try
             {
                 Directory.Delete(path, true);
@@ -444,6 +445,28 @@ namespace UninstallTools.Uninstaller
             {
                 LogStream?.Dispose();
                 ReleaseItemFiles();
+            }
+        }
+
+        /// <summary>
+        ///     Removes each link (junction or symbolic link) inside the folder, and never what it points to. Some
+        ///     computers refuse a recursive delete of a folder that holds a link, so the links go first.
+        ///     The walk does not enter a link.
+        /// </summary>
+        private static void RemoveLinks(string root)
+        {
+            var options = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true };
+            var pending = new Stack<string>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                foreach (var directory in Directory.EnumerateDirectories(pending.Pop(), "*", options))
+                {
+                    if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0)
+                        Directory.Delete(directory, false);
+                    else
+                        pending.Push(directory);
+                }
             }
         }
 
