@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Öppna eller stäng Hunter-fönstret</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Enkelt läge</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Visar en enkel lista över dina program. Stäng av det för att se alla verktyg och inställningar.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Enkelt läge visar en enkel lista över program, en sökruta och en Avinstallera-knapp.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Erbjudande om enkelt läge</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Ny här? Enkelt läge visar en enkel lista över dina program och en Avinstallera-knapp. Du kan stänga av det när som helst.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Använd enkelt läge</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Nej tack</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Avinstallera de här programmen?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Det här tar bort programmen i listan från datorn. Du kan inte ångra det. Ett program som hoppas över tas inte bort.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Att avinstallera: {0}. Lämnas som de är: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Borttagna: {0}. Inte borttagna: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Ta även bort kvarlämnade filer</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>En sökning hittar filer som de borttagna programmen lämnade kvar. Du ser listan och bekräftar innan något tas bort.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Ta bort kvarlämnade filer?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Dessa filer lämnades kvar av programmen som du tog bort. De hör mycket troligt till de programmen. Ta bort dem för att frigöra utrymme, eller behåll dem.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Enkelt läge visar inte andra filer som kan höra till programmen: {0}.</value>
+  </data>
 </root>

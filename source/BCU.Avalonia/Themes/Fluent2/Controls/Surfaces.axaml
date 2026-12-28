@@ -221,4 +221,25 @@
   <Style Selector="Border.row:pointerover CheckBox:unchecked:not(:pressed):not(:disabled) /template/ Border#NormalRectangle, Border.row.selected CheckBox:unchecked:not(:pressed):not(:disabled) /template/ Border#NormalRectangle">
     <Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorOnHighlightBrush}" />
   </Style>
+  <!--
+    The focus outline of a box in a row that has the selection or the pointer. The outer line has the color of the text
+    on the highlight. In light and dark the key has the value of the stock outer line (the focus keys of the palette), so
+    nothing changes there. In a contrast theme the row has the highlight color, and the stock outer line (the window text
+    color) has a contrast of 1.46:1 against it (Aquatic). Easy mode shows this case first: its leftover step has no
+    button before the list, so the first stop of the keyboard is a box in a selected row.
+  -->
+  <Style Selector="ListBoxItem:pointerover CheckBox, ListBoxItem:selected CheckBox, Border.row:pointerover CheckBox, Border.row.selected CheckBox">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border AdornerLayer.IsClipEnabled="False" Margin="{DynamicResource SystemControlFocusVisualMargin}"
+                BorderThickness="{DynamicResource SystemControlFocusVisualPrimaryThickness}"
+                BorderBrush="{DynamicResource ControlTextFillColorActiveBrush}"
+                CornerRadius="{DynamicResource FocusOuterRadius}">
+          <Border BorderThickness="{DynamicResource SystemControlFocusVisualSecondaryThickness}"
+                  BorderBrush="{DynamicResource FocusStrokeColorInnerBrush}"
+                  CornerRadius="{DynamicResource FocusInnerRadius}" />
+        </Border>
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
 </Styles>

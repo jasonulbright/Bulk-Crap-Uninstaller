@@ -49,6 +49,10 @@ namespace BCU.AvaloniaUI.ViewModels
         private DoubleClickOption _selectedDoubleClick = null!;
         private bool _showCheckBoxes = true;
         private bool _showToolbar = true;
+        private bool _easyMode;
+        private bool _suggestEasyMode;
+        private RelayCommand _acceptEasySuggestionCommand = null!;
+        private RelayCommand _declineEasySuggestionCommand = null!;
         private bool _showSettingsPane = true;
         private bool _showStatusBar = true;
         private FilterListModel? _advancedFilter;
@@ -124,6 +128,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _showToolbar = settings.ShowToolbar;
             _showSettingsPane = settings.ShowSettingsPane;
             _showStatusBar = settings.ShowStatusBar;
+            InitEasyMode(settings);
 
             _openColumnsCommand = new RelayCommand(OpenColumns, () => CanOpenDialog);
             _openAdvancedFilterCommand = new RelayCommand(OpenAdvancedFilter, () => CanOpenDialog && _listFilters != null);
@@ -362,6 +367,7 @@ namespace BCU.AvaloniaUI.ViewModels
             OnPropertyChanged(nameof(AdvancedFilter));
             OnPropertyChanged(nameof(IsAdvancedFilterActive));
             OnPropertyChanged(nameof(CanUseSimpleFilters));
+            OnPropertyChanged(nameof(ShowAdvancedFilterBar));
             OnPropertyChanged(nameof(AdvancedFilterText));
             OnPropertyChanged(nameof(AdvancedFilterTimedOut));
             OnPropertyChanged(nameof(HasAdvancedFilterProblem));
@@ -607,7 +613,8 @@ namespace BCU.AvaloniaUI.ViewModels
             switch (_selectedDoubleClick.Value)
             {
                 case ListDoubleClickAction.ShowDetails:
-                    DetailsRequested?.Invoke();
+                    // Easy mode has no details pane to take the focus
+                    if (!_easyMode) DetailsRequested?.Invoke();
                     break;
                 case ListDoubleClickAction.Uninstall:
                     if (!row.IsChecked) CheckOnly(row);
@@ -638,14 +645,24 @@ namespace BCU.AvaloniaUI.ViewModels
         public bool ShowToolbar
         {
             get => _showToolbar;
-            set { if (SetProperty(ref _showToolbar, value)) SaveSettings(); }
+            set
+            {
+                if (!SetProperty(ref _showToolbar, value)) return;
+                OnPropertyChanged(nameof(ShowCommandBar));
+                SaveSettings();
+            }
         }
 
         /// <summary>Show the pane with the settings of the list at the left side.</summary>
         public bool ShowSettingsPane
         {
             get => _showSettingsPane;
-            set { if (SetProperty(ref _showSettingsPane, value)) SaveSettings(); }
+            set
+            {
+                if (!SetProperty(ref _showSettingsPane, value)) return;
+                OnPropertyChanged(nameof(ShowFilterPane));
+                SaveSettings();
+            }
         }
 
         public bool ShowStatusBar

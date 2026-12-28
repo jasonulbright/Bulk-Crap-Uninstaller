@@ -6619,5 +6619,149 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Command_HunterTooltip", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Easy mode.
+        /// </summary>
+        public static string Command_EasyMode {
+            get {
+                return ResourceManager.GetString("Command_EasyMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show a plain list of your programs. Turn it off to see all tools and settings..
+        /// </summary>
+        public static string Command_EasyModeTooltip {
+            get {
+                return ResourceManager.GetString("Command_EasyModeTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Easy mode shows a plain list of programs, one search box and one Uninstall button..
+        /// </summary>
+        public static string Easy_SettingHint {
+            get {
+                return ResourceManager.GetString("Easy_SettingHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offer of Easy mode.
+        /// </summary>
+        public static string Easy_SuggestionName {
+            get {
+                return ResourceManager.GetString("Easy_SuggestionName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time..
+        /// </summary>
+        public static string Easy_SuggestionText {
+            get {
+                return ResourceManager.GetString("Easy_SuggestionText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Easy mode.
+        /// </summary>
+        public static string Easy_SuggestionAccept {
+            get {
+                return ResourceManager.GetString("Easy_SuggestionAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No, thanks.
+        /// </summary>
+        public static string Easy_SuggestionDecline {
+            get {
+                return ResourceManager.GetString("Easy_SuggestionDecline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uninstall these programs?.
+        /// </summary>
+        public static string Easy_ConfirmTitle {
+            get {
+                return ResourceManager.GetString("Easy_ConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed..
+        /// </summary>
+        public static string Easy_ConfirmIntro {
+            get {
+                return ResourceManager.GetString("Easy_ConfirmIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To uninstall: {0}. Left alone: {1}..
+        /// </summary>
+        public static string Easy_Summary {
+            get {
+                return ResourceManager.GetString("Easy_Summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Removed: {0}. Not removed: {1}...
+        /// </summary>
+        public static string Easy_RunSummary {
+            get {
+                return ResourceManager.GetString("Easy_RunSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Also remove leftover files.
+        /// </summary>
+        public static string Easy_CleanUp {
+            get {
+                return ResourceManager.GetString("Easy_CleanUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted..
+        /// </summary>
+        public static string Easy_CleanUpHint {
+            get {
+                return ResourceManager.GetString("Easy_CleanUpHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove leftover files?.
+        /// </summary>
+        public static string Easy_LeftoversTitle {
+            get {
+                return ResourceManager.GetString("Easy_LeftoversTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them..
+        /// </summary>
+        public static string Easy_LeftoversIntro {
+            get {
+                return ResourceManager.GetString("Easy_LeftoversIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Easy mode does not show other files that might belong to the programs: {0}..
+        /// </summary>
+        public static string Easy_LeftoversHidden {
+            get {
+                return ResourceManager.GetString("Easy_LeftoversHidden", resourceCulture);
+            }
+        }
     }
 }

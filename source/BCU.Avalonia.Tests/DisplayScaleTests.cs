@@ -38,7 +38,7 @@ namespace BCU.AvaloniaUI.Tests
         private static readonly (double Width, double Height)[] MatrixSizes = { (1040, 560), (1440, 900) };
 
         /// <summary>The main window, and the five dialogs of the flow and of the commands. The settings are the pane of the window, scrolled to its end.</summary>
-        private static readonly string[] MatrixScreens = { "main", "settings", "confirm", "progress", "results", "leftovers", "about", "startup", "startup-confirm", "hunter", "hunter-found", "hunter-nomatch", "hunter-failed", "hunter-list" };
+        private static readonly string[] MatrixScreens = { "main", "settings", "confirm", "progress", "results", "leftovers", "about", "startup", "startup-confirm", "hunter", "hunter-found", "hunter-nomatch", "hunter-failed", "hunter-list", "easy", "easy-confirm", "easy-leftovers" };
 
         private static MainState ScreenState(string screen)
         {
@@ -50,6 +50,9 @@ namespace BCU.AvaloniaUI.Tests
                 "progress" => Named("dialog-progress"),
                 "results" => Named("dialog-results-error"),
                 "leftovers" => Named("dialog-leftovers"),
+                "easy" => Named("easy-main"),
+                "easy-confirm" => Named("easy-confirm"),
+                "easy-leftovers" => Named("easy-leftovers"),
                 "about" => Named("tool-about"),
                 "startup" => ListViewStates().First(x => x.Name == "dialog-startup"),
                 "startup-confirm" => ListViewStates().First(x => x.Name == "dialog-startup-confirm"),
@@ -67,7 +70,7 @@ namespace BCU.AvaloniaUI.Tests
             };
         }
 
-        private static bool IsDialogScreen(string screen) => screen is "confirm" or "progress" or "results" or "leftovers" or "about" or "startup" or "startup-confirm";
+        private static bool IsDialogScreen(string screen) => screen is "confirm" or "progress" or "results" or "leftovers" or "about" or "startup" or "startup-confirm" or "easy-confirm" or "easy-leftovers";
 
         /// <summary>Lets the tree and the drawing catch up with a change, without the wait of Settle().</summary>
         private static void Settle(int ticks)

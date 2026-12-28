@@ -3341,3 +3341,490 @@ Read the table of your language in the startup manager section below and the den
 | `Startup_ConfirmBody` | {0} will be removed from the computer. Location: {1}. This cannot be undone. To keep the entry, disable it instead. | {0} 將從電腦中移除。位置：{1}。此動作無法復原。若要保留該項目，請改為停用它。 |
 | `Switch_On` | On | 開啟 |
 | `Switch_Off` | Off | 關閉 |
+
+# Audit 3: the texts of Easy mode
+
+The 16 texts of Easy mode (upstream request 183). They are machine translations (decision D-29). Check first: that Uninstall reads as the removal of a program and not as a deletion of files, that the text "You cannot undo this" is kept in the confirmation, and that "leftover files" uses the term of the same language in the rest of the window (the key `Flow_LeftoversTitle`).
+
+## ar (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | الوضع السهل |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | عرض قائمة بسيطة ببرامجك. أوقف تشغيله لرؤية كل الأدوات والإعدادات. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | يعرض الوضع السهل قائمة بسيطة بالبرامج ومربع بحث واحدًا وزر إلغاء تثبيت واحدًا. |
+| `Easy_SuggestionName` | Offer of Easy mode | عرض الوضع السهل |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | جديد هنا؟ يعرض الوضع السهل قائمة بسيطة ببرامجك وزر إلغاء تثبيت واحدًا. يمكنك إيقافه في أي وقت. |
+| `Easy_SuggestionAccept` | Use Easy mode | استخدام الوضع السهل |
+| `Easy_SuggestionDecline` | No, thanks | لا، شكرًا |
+| `Easy_ConfirmTitle` | Uninstall these programs? | هل تريد إلغاء تثبيت هذه البرامج؟ |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | سيؤدي هذا إلى إزالة البرامج الموجودة في القائمة من جهاز الكمبيوتر. لا يمكنك التراجع عن ذلك. لا تتم إزالة البرنامج الذي يتم تخطيه. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | لإلغاء التثبيت: {0}. بدون تغيير: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | تمت الإزالة: {0}. لم تتم الإزالة: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | إزالة الملفات المتبقية أيضًا |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | يبحث البحث عن الملفات التي تركتها البرامج المُزالة. ترى القائمة وتؤكد قبل حذف أي شيء. |
+| `Easy_LeftoversTitle` | Remove leftover files? | هل تريد إزالة الملفات المتبقية؟ |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | تركت البرامج التي أزلتها هذه الملفات. من المرجح جدًا أنها تخص تلك البرامج. أزلها لتوفير مساحة، أو احتفظ بها. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | لا يعرض الوضع السهل ملفات أخرى قد تخص البرامج: {0}. |
+
+## cs (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Jednoduchý režim |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Zobrazí přehledný seznam vašich programů. Vypněte jej, chcete-li zobrazit všechny nástroje a nastavení. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Jednoduchý režim zobrazuje přehledný seznam programů, jedno pole pro hledání a jedno tlačítko Odinstalovat. |
+| `Easy_SuggestionName` | Offer of Easy mode | Nabídka jednoduchého režimu |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Jste tu poprvé? Jednoduchý režim zobrazuje přehledný seznam vašich programů a jedno tlačítko Odinstalovat. Můžete jej kdykoli vypnout. |
+| `Easy_SuggestionAccept` | Use Easy mode | Použít jednoduchý režim |
+| `Easy_SuggestionDecline` | No, thanks | Ne, děkuji |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Odinstalovat tyto programy? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Tímto se programy v seznamu odeberou z počítače. Tuto akci nelze vrátit zpět. Přeskočený program se neodebere. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | K odinstalaci: {0}. Beze změny: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Odebráno: {0}. Neodebráno: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Odebrat také zbývající soubory |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Hledání najde soubory, které odebrané programy zanechaly. Seznam uvidíte a před smazáním čehokoli jej potvrdíte. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Odebrat zbývající soubory? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Tyto soubory zanechaly programy, které jste odebrali. Velmi pravděpodobně k těmto programům patří. Odeberte je, abyste uvolnili místo, nebo je ponechte. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Jednoduchý režim nezobrazuje další soubory, které mohou patřit k programům: {0}. |
+
+## de (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Einfacher Modus |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Zeigt eine übersichtliche Liste Ihrer Programme. Schalten Sie ihn aus, um alle Werkzeuge und Einstellungen zu sehen. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Der einfache Modus zeigt eine übersichtliche Programmliste, ein Suchfeld und eine Schaltfläche „Deinstallieren“. |
+| `Easy_SuggestionName` | Offer of Easy mode | Angebot des einfachen Modus |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Neu hier? Der einfache Modus zeigt eine übersichtliche Liste Ihrer Programme und eine Schaltfläche „Deinstallieren“. Sie können ihn jederzeit ausschalten. |
+| `Easy_SuggestionAccept` | Use Easy mode | Einfachen Modus verwenden |
+| `Easy_SuggestionDecline` | No, thanks | Nein, danke |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Diese Programme deinstallieren? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Dadurch werden die Programme in der Liste von Ihrem Computer entfernt. Dies kann nicht rückgängig gemacht werden. Ein übersprungenes Programm wird nicht entfernt. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Zu deinstallieren: {0}. Unverändert: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Entfernt: {0}. Nicht entfernt: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Auch übrig gebliebene Dateien entfernen |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Eine Suche findet Dateien, die die entfernten Programme zurückgelassen haben. Sie sehen die Liste und bestätigen, bevor etwas gelöscht wird. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Übrig gebliebene Dateien entfernen? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Diese Dateien wurden von den entfernten Programmen zurückgelassen. Sie gehören sehr wahrscheinlich zu diesen Programmen. Entfernen Sie sie, um Platz zu schaffen, oder behalten Sie sie. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Der einfache Modus zeigt weitere Dateien nicht an, die zu den Programmen gehören könnten: {0}. |
+
+## el (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Απλή λειτουργία |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Εμφανίζει μια απλή λίστα με τα προγράμματά σας. Απενεργοποιήστε την για να δείτε όλα τα εργαλεία και τις ρυθμίσεις. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Η απλή λειτουργία εμφανίζει μια απλή λίστα προγραμμάτων, ένα πλαίσιο αναζήτησης και ένα κουμπί Απεγκατάσταση. |
+| `Easy_SuggestionName` | Offer of Easy mode | Πρόταση απλής λειτουργίας |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Είστε νέος εδώ; Η απλή λειτουργία εμφανίζει μια απλή λίστα με τα προγράμματά σας και ένα κουμπί Απεγκατάσταση. Μπορείτε να την απενεργοποιήσετε οποιαδήποτε στιγμή. |
+| `Easy_SuggestionAccept` | Use Easy mode | Χρήση απλής λειτουργίας |
+| `Easy_SuggestionDecline` | No, thanks | Όχι, ευχαριστώ |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Να απεγκατασταθούν αυτά τα προγράμματα; |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Αυτό αφαιρεί τα προγράμματα της λίστας από τον υπολογιστή σας. Δεν μπορείτε να το αναιρέσετε. Ένα πρόγραμμα που παραλείπεται δεν αφαιρείται. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Προς απεγκατάσταση: {0}. Χωρίς αλλαγή: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Αφαιρέθηκαν: {0}. Δεν αφαιρέθηκαν: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Αφαίρεση και των αρχείων που έμειναν |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Μια αναζήτηση βρίσκει αρχεία που άφησαν πίσω τους τα προγράμματα που αφαιρέθηκαν. Βλέπετε τη λίστα και επιβεβαιώνετε πριν διαγραφεί οτιδήποτε. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Να αφαιρεθούν τα αρχεία που έμειναν; |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Αυτά τα αρχεία έμειναν από τα προγράμματα που αφαιρέσατε. Πολύ πιθανόν ανήκουν σε αυτά τα προγράμματα. Αφαιρέστε τα για να ελευθερώσετε χώρο ή κρατήστε τα. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Η απλή λειτουργία δεν εμφανίζει άλλα αρχεία που μπορεί να ανήκουν στα προγράμματα: {0}. |
+
+## es (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Modo fácil |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Muestra una lista sencilla de sus programas. Desactívelo para ver todas las herramientas y la configuración. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | El modo fácil muestra una lista sencilla de programas, un cuadro de búsqueda y un botón Desinstalar. |
+| `Easy_SuggestionName` | Offer of Easy mode | Oferta del modo fácil |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | ¿Es nuevo aquí? El modo fácil muestra una lista sencilla de sus programas y un botón Desinstalar. Puede desactivarlo en cualquier momento. |
+| `Easy_SuggestionAccept` | Use Easy mode | Usar el modo fácil |
+| `Easy_SuggestionDecline` | No, thanks | No, gracias |
+| `Easy_ConfirmTitle` | Uninstall these programs? | ¿Desinstalar estos programas? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Esto quita de su equipo los programas de la lista. No se puede deshacer. Un programa omitido no se quita. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Para desinstalar: {0}. Sin cambios: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Quitados: {0}. No quitados: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Quitar también los archivos sobrantes |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Una búsqueda encuentra los archivos que dejaron los programas quitados. Verá la lista y confirmará antes de que se elimine nada. |
+| `Easy_LeftoversTitle` | Remove leftover files? | ¿Quitar los archivos sobrantes? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Los programas que quitó dejaron estos archivos. Es muy probable que pertenezcan a esos programas. Quítelos para liberar espacio o consérvelos. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | El modo fácil no muestra otros archivos que podrían pertenecer a los programas: {0}. |
+
+## fr (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Mode facile |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Affiche une liste simple de vos programmes. Désactivez-le pour voir tous les outils et paramètres. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Le mode facile affiche une liste simple de programmes, une zone de recherche et un bouton Désinstaller. |
+| `Easy_SuggestionName` | Offer of Easy mode | Proposition du mode facile |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Nouveau ici ? Le mode facile affiche une liste simple de vos programmes et un bouton Désinstaller. Vous pouvez le désactiver à tout moment. |
+| `Easy_SuggestionAccept` | Use Easy mode | Utiliser le mode facile |
+| `Easy_SuggestionDecline` | No, thanks | Non, merci |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Désinstaller ces programmes ? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Cette action supprime de votre ordinateur les programmes de la liste. Vous ne pouvez pas l’annuler. Un programme ignoré n’est pas supprimé. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | À désinstaller : {0}. Laissés tels quels : {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Supprimés : {0}. Non supprimés : {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Supprimer aussi les fichiers restants |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Une recherche trouve les fichiers que les programmes supprimés ont laissés. Vous voyez la liste et vous confirmez avant toute suppression. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Supprimer les fichiers restants ? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Ces fichiers ont été laissés par les programmes que vous avez supprimés. Ils appartiennent très probablement à ces programmes. Supprimez-les pour libérer de l’espace, ou conservez-les. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Le mode facile n’affiche pas d’autres fichiers qui appartiennent peut-être aux programmes : {0}. |
+
+## hu (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Egyszerű mód |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | A programok egyszerű listáját mutatja. Kapcsolja ki, ha az összes eszközt és beállítást látni szeretné. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Az egyszerű mód a programok egyszerű listáját, egy keresőmezőt és egy Eltávolítás gombot mutat. |
+| `Easy_SuggestionName` | Offer of Easy mode | Az egyszerű mód felajánlása |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Új felhasználó? Az egyszerű mód a programok egyszerű listáját és egy Eltávolítás gombot mutat. Bármikor kikapcsolhatja. |
+| `Easy_SuggestionAccept` | Use Easy mode | Egyszerű mód használata |
+| `Easy_SuggestionDecline` | No, thanks | Nem, köszönöm |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Eltávolítja ezeket a programokat? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Ez eltávolítja a lista programjait a számítógépről. Ez nem vonható vissza. A kihagyott programot nem távolítja el. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Eltávolítandó: {0}. Változatlan: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Eltávolítva: {0}. Nem távolítva el: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | A megmaradt fájlok eltávolítása is |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Egy keresés megtalálja azokat a fájlokat, amelyeket az eltávolított programok hagytak hátra. Látja a listát, és megerősíti, mielőtt bármit töröl. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Eltávolítja a megmaradt fájlokat? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Ezeket a fájlokat az eltávolított programok hagyták hátra. Nagy valószínűséggel ezekhez a programokhoz tartoznak. Távolítsa el őket a hely felszabadításához, vagy tartsa meg őket. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Az egyszerű mód nem mutat további fájlokat, amelyek a programokhoz tartozhatnak: {0}. |
+
+## id (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Mode mudah |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Menampilkan daftar program Anda yang sederhana. Matikan untuk melihat semua alat dan pengaturan. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Mode mudah menampilkan daftar program yang sederhana, satu kotak pencarian, dan satu tombol Hapus instalasi. |
+| `Easy_SuggestionName` | Offer of Easy mode | Tawaran mode mudah |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Baru di sini? Mode mudah menampilkan daftar program Anda yang sederhana dan satu tombol Hapus instalasi. Anda dapat mematikannya kapan saja. |
+| `Easy_SuggestionAccept` | Use Easy mode | Gunakan mode mudah |
+| `Easy_SuggestionDecline` | No, thanks | Tidak, terima kasih |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Hapus instalasi program ini? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Tindakan ini menghapus program dalam daftar dari komputer Anda. Anda tidak dapat membatalkannya. Program yang dilewati tidak dihapus. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Akan dihapus: {0}. Tidak diubah: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Dihapus: {0}. Tidak dihapus: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Hapus juga sisa file |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Pencarian menemukan file yang ditinggalkan oleh program yang dihapus. Anda melihat daftarnya dan mengonfirmasi sebelum apa pun dihapus. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Hapus sisa file? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | File ini ditinggalkan oleh program yang Anda hapus. File ini sangat mungkin milik program tersebut. Hapus untuk mengosongkan ruang, atau simpan. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Mode mudah tidak menampilkan file lain yang mungkin milik program: {0}. |
+
+## it (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Modalità semplice |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Mostra un elenco semplice dei programmi. Disattivala per vedere tutti gli strumenti e le impostazioni. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | La modalità semplice mostra un elenco semplice di programmi, una casella di ricerca e un pulsante Disinstalla. |
+| `Easy_SuggestionName` | Offer of Easy mode | Proposta della modalità semplice |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Nuovo qui? La modalità semplice mostra un elenco semplice dei programmi e un pulsante Disinstalla. Puoi disattivarla in qualsiasi momento. |
+| `Easy_SuggestionAccept` | Use Easy mode | Usa la modalità semplice |
+| `Easy_SuggestionDecline` | No, thanks | No, grazie |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Disinstallare questi programmi? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Questa azione rimuove dal computer i programmi dell’elenco. Non può essere annullata. Un programma ignorato non viene rimosso. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Da disinstallare: {0}. Lasciati invariati: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Rimossi: {0}. Non rimossi: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Rimuovi anche i file residui |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Una ricerca trova i file lasciati dai programmi rimossi. Vedi l’elenco e confermi prima che venga eliminato qualcosa. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Rimuovere i file residui? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Questi file sono stati lasciati dai programmi rimossi. Con ogni probabilità appartengono a quei programmi. Rimuovili per liberare spazio, oppure conservali. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | La modalità semplice non mostra altri file che potrebbero appartenere ai programmi: {0}. |
+
+## ja (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | かんたんモード |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | プログラムのわかりやすい一覧を表示します。すべてのツールと設定を表示するには、オフにします。 |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | かんたんモードでは、プログラムの一覧、検索ボックス1つ、「アンインストール」ボタン1つを表示します。 |
+| `Easy_SuggestionName` | Offer of Easy mode | かんたんモードのご案内 |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | 初めてですか？かんたんモードでは、プログラムのわかりやすい一覧と「アンインストール」ボタン1つを表示します。いつでもオフにできます。 |
+| `Easy_SuggestionAccept` | Use Easy mode | かんたんモードを使う |
+| `Easy_SuggestionDecline` | No, thanks | いいえ |
+| `Easy_ConfirmTitle` | Uninstall these programs? | これらのプログラムをアンインストールしますか？ |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | 一覧のプログラムをコンピューターから削除します。この操作は元に戻せません。スキップされたプログラムは削除されません。 |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | アンインストール対象: {0} 件。変更なし: {1} 件。 |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | 削除済み: {0} 件。未削除: {1} 件。 |
+| `Easy_CleanUp` | Also remove leftover files | 残ったファイルも削除する |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | 削除したプログラムが残したファイルを検索します。何かを削除する前に、一覧を確認して承認します。 |
+| `Easy_LeftoversTitle` | Remove leftover files? | 残ったファイルを削除しますか？ |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | これらのファイルは、削除したプログラムが残したものです。これらのプログラムのファイルである可能性が非常に高いです。空き容量を増やすには削除し、残す場合はそのままにします。 |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | かんたんモードでは、プログラムのものである可能性があるほかのファイルは表示されません: {0} 件。 |
+
+## ko (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | 쉬운 모드 |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | 프로그램의 간단한 목록을 표시합니다. 모든 도구와 설정을 보려면 끕니다. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | 쉬운 모드는 프로그램의 간단한 목록, 검색 상자 하나, 제거 단추 하나를 표시합니다. |
+| `Easy_SuggestionName` | Offer of Easy mode | 쉬운 모드 안내 |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | 처음이세요? 쉬운 모드는 프로그램의 간단한 목록과 제거 단추 하나를 표시합니다. 언제든지 끌 수 있습니다. |
+| `Easy_SuggestionAccept` | Use Easy mode | 쉬운 모드 사용 |
+| `Easy_SuggestionDecline` | No, thanks | 아니요 |
+| `Easy_ConfirmTitle` | Uninstall these programs? | 이 프로그램을 제거하시겠습니까? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | 목록의 프로그램을 컴퓨터에서 제거합니다. 되돌릴 수 없습니다. 건너뛴 프로그램은 제거되지 않습니다. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | 제거 예정: {0}개. 변경 없음: {1}개. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | 제거됨: {0}개. 제거되지 않음: {1}개. |
+| `Easy_CleanUp` | Also remove leftover files | 남은 파일도 제거 |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | 제거된 프로그램이 남긴 파일을 검색합니다. 무엇이든 삭제하기 전에 목록을 보고 확인합니다. |
+| `Easy_LeftoversTitle` | Remove leftover files? | 남은 파일을 제거하시겠습니까? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | 이 파일은 제거한 프로그램이 남긴 것입니다. 이 프로그램의 파일일 가능성이 매우 높습니다. 공간을 확보하려면 제거하고, 아니면 그대로 둡니다. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | 쉬운 모드에서는 프로그램의 파일일 수 있는 다른 파일이 표시되지 않습니다: {0}개. |
+
+## nl (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Eenvoudige modus |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Toont een overzichtelijke lijst van uw programma's. Schakel de modus uit om alle hulpmiddelen en instellingen te zien. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | De eenvoudige modus toont een overzichtelijke lijst met programma's, één zoekvak en één knop De-installeren. |
+| `Easy_SuggestionName` | Offer of Easy mode | Aanbod van de eenvoudige modus |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Nieuw hier? De eenvoudige modus toont een overzichtelijke lijst van uw programma's en één knop De-installeren. U kunt de modus op elk moment uitschakelen. |
+| `Easy_SuggestionAccept` | Use Easy mode | Eenvoudige modus gebruiken |
+| `Easy_SuggestionDecline` | No, thanks | Nee, bedankt |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Deze programma's de-installeren? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Hiermee worden de programma's in de lijst van uw computer verwijderd. U kunt dit niet ongedaan maken. Een overgeslagen programma wordt niet verwijderd. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Te de-installeren: {0}. Ongewijzigd: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Verwijderd: {0}. Niet verwijderd: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Ook overgebleven bestanden verwijderen |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Een zoekactie vindt bestanden die de verwijderde programma's hebben achtergelaten. U ziet de lijst en bevestigt voordat er iets wordt verwijderd. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Overgebleven bestanden verwijderen? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Deze bestanden zijn achtergelaten door de programma's die u hebt verwijderd. Ze horen zeer waarschijnlijk bij die programma's. Verwijder ze om ruimte vrij te maken, of bewaar ze. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | De eenvoudige modus toont geen andere bestanden die mogelijk bij de programma's horen: {0}. |
+
+## pl (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Tryb prosty |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Pokazuje prostą listę programów. Wyłącz go, aby zobaczyć wszystkie narzędzia i ustawienia. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Tryb prosty pokazuje prostą listę programów, jedno pole wyszukiwania i jeden przycisk Odinstaluj. |
+| `Easy_SuggestionName` | Offer of Easy mode | Propozycja trybu prostego |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Jesteś tu nowy? Tryb prosty pokazuje prostą listę programów i jeden przycisk Odinstaluj. Możesz go wyłączyć w dowolnej chwili. |
+| `Easy_SuggestionAccept` | Use Easy mode | Użyj trybu prostego |
+| `Easy_SuggestionDecline` | No, thanks | Nie, dziękuję |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Odinstalować te programy? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | To usuwa programy z listy z komputera. Nie można tego cofnąć. Pominięty program nie jest usuwany. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Do odinstalowania: {0}. Bez zmian: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Usunięto: {0}. Nie usunięto: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Usuń także pozostałe pliki |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Wyszukiwanie znajduje pliki pozostawione przez usunięte programy. Zobaczysz listę i potwierdzisz, zanim cokolwiek zostanie usunięte. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Usunąć pozostałe pliki? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Te pliki pozostawiły programy, które usunięto. Bardzo prawdopodobnie należą do tych programów. Usuń je, aby zwolnić miejsce, albo je zachowaj. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Tryb prosty nie pokazuje innych plików, które mogą należeć do programów: {0}. |
+
+## pt-BR (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Modo fácil |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Mostra uma lista simples dos seus programas. Desative para ver todas as ferramentas e configurações. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | O modo fácil mostra uma lista simples de programas, uma caixa de pesquisa e um botão Desinstalar. |
+| `Easy_SuggestionName` | Offer of Easy mode | Oferta do modo fácil |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | É novo por aqui? O modo fácil mostra uma lista simples dos seus programas e um botão Desinstalar. Você pode desativá-lo a qualquer momento. |
+| `Easy_SuggestionAccept` | Use Easy mode | Usar o modo fácil |
+| `Easy_SuggestionDecline` | No, thanks | Não, obrigado |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Desinstalar estes programas? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Isso remove do seu computador os programas da lista. Não é possível desfazer. Um programa ignorado não é removido. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Para desinstalar: {0}. Sem alteração: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Removidos: {0}. Não removidos: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Remover também os arquivos restantes |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Uma pesquisa encontra os arquivos que os programas removidos deixaram. Você vê a lista e confirma antes de qualquer exclusão. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Remover os arquivos restantes? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Estes arquivos foram deixados pelos programas que você removeu. Muito provavelmente eles pertencem a esses programas. Remova-os para liberar espaço ou mantenha-os. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | O modo fácil não mostra outros arquivos que podem pertencer aos programas: {0}. |
+
+## pt (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Modo fácil |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Mostra uma lista simples dos seus programas. Desative para ver todas as ferramentas e definições. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | O modo fácil mostra uma lista simples de programas, uma caixa de pesquisa e um botão Desinstalar. |
+| `Easy_SuggestionName` | Offer of Easy mode | Oferta do modo fácil |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | É novo por aqui? O modo fácil mostra uma lista simples dos seus programas e um botão Desinstalar. Pode desativá-lo em qualquer altura. |
+| `Easy_SuggestionAccept` | Use Easy mode | Utilizar o modo fácil |
+| `Easy_SuggestionDecline` | No, thanks | Não, obrigado |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Desinstalar estes programas? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Isto remove do seu computador os programas da lista. Não é possível anular. Um programa ignorado não é removido. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Para desinstalar: {0}. Sem alteração: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Removidos: {0}. Não removidos: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Remover também os ficheiros restantes |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Uma pesquisa encontra os ficheiros que os programas removidos deixaram. Vê a lista e confirma antes de eliminar o que quer que seja. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Remover os ficheiros restantes? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Estes ficheiros foram deixados pelos programas que removeu. Muito provavelmente pertencem a esses programas. Remova-os para libertar espaço ou mantenha-os. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | O modo fácil não mostra outros ficheiros que podem pertencer aos programas: {0}. |
+
+## ru (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Простой режим |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Показывает простой список ваших программ. Отключите его, чтобы увидеть все инструменты и параметры. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Простой режим показывает простой список программ, одно поле поиска и одну кнопку «Удалить». |
+| `Easy_SuggestionName` | Offer of Easy mode | Предложение простого режима |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Вы здесь впервые? Простой режим показывает простой список ваших программ и одну кнопку «Удалить». Его можно отключить в любое время. |
+| `Easy_SuggestionAccept` | Use Easy mode | Использовать простой режим |
+| `Easy_SuggestionDecline` | No, thanks | Нет, спасибо |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Удалить эти программы? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Программы из списка будут удалены с компьютера. Это действие нельзя отменить. Пропущенная программа не удаляется. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | К удалению: {0}. Без изменений: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Удалено: {0}. Не удалено: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Также удалить оставшиеся файлы |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Поиск находит файлы, оставленные удалёнными программами. Вы видите список и подтверждаете, прежде чем что-либо будет удалено. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Удалить оставшиеся файлы? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Эти файлы оставили программы, которые вы удалили. Очень вероятно, что они принадлежат этим программам. Удалите их, чтобы освободить место, или оставьте. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Простой режим не показывает другие файлы, которые могут принадлежать программам: {0}. |
+
+## sl (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Preprosti način |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Prikaže preprost seznam vaših programov. Izklopite ga, če želite videti vsa orodja in nastavitve. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Preprosti način prikaže preprost seznam programov, eno iskalno polje in en gumb Odstrani. |
+| `Easy_SuggestionName` | Offer of Easy mode | Ponudba preprostega načina |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Ste tu novi? Preprosti način prikaže preprost seznam vaših programov in en gumb Odstrani. Izklopite ga lahko kadar koli. |
+| `Easy_SuggestionAccept` | Use Easy mode | Uporabi preprosti način |
+| `Easy_SuggestionDecline` | No, thanks | Ne, hvala |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Želite odstraniti te programe? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | S tem odstranite programe s seznama iz računalnika. Tega ni mogoče razveljaviti. Preskočen program ni odstranjen. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Za odstranitev: {0}. Brez sprememb: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Odstranjeno: {0}. Ni odstranjeno: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Odstrani tudi preostale datoteke |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Iskanje najde datoteke, ki so jih pustili odstranjeni programi. Seznam si ogledate in potrdite, preden se karkoli izbriše. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Želite odstraniti preostale datoteke? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Te datoteke so pustili programi, ki ste jih odstranili. Zelo verjetno pripadajo tem programom. Odstranite jih, da sprostite prostor, ali jih obdržite. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Preprosti način ne prikaže drugih datotek, ki morda pripadajo programom: {0}. |
+
+## sv (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Enkelt läge |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Visar en enkel lista över dina program. Stäng av det för att se alla verktyg och inställningar. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Enkelt läge visar en enkel lista över program, en sökruta och en Avinstallera-knapp. |
+| `Easy_SuggestionName` | Offer of Easy mode | Erbjudande om enkelt läge |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Ny här? Enkelt läge visar en enkel lista över dina program och en Avinstallera-knapp. Du kan stänga av det när som helst. |
+| `Easy_SuggestionAccept` | Use Easy mode | Använd enkelt läge |
+| `Easy_SuggestionDecline` | No, thanks | Nej tack |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Avinstallera de här programmen? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Det här tar bort programmen i listan från datorn. Du kan inte ångra det. Ett program som hoppas över tas inte bort. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Att avinstallera: {0}. Lämnas som de är: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Borttagna: {0}. Inte borttagna: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Ta även bort kvarlämnade filer |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | En sökning hittar filer som de borttagna programmen lämnade kvar. Du ser listan och bekräftar innan något tas bort. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Ta bort kvarlämnade filer? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Dessa filer lämnades kvar av programmen som du tog bort. De hör mycket troligt till de programmen. Ta bort dem för att frigöra utrymme, eller behåll dem. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Enkelt läge visar inte andra filer som kan höra till programmen: {0}. |
+
+## tr (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Kolay mod |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Programlarınızın sade bir listesini gösterir. Tüm araçları ve ayarları görmek için kapatın. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Kolay mod; programların sade bir listesini, bir arama kutusunu ve bir Kaldır düğmesini gösterir. |
+| `Easy_SuggestionName` | Offer of Easy mode | Kolay mod önerisi |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Burada yeni misiniz? Kolay mod, programlarınızın sade bir listesini ve bir Kaldır düğmesini gösterir. İstediğiniz zaman kapatabilirsiniz. |
+| `Easy_SuggestionAccept` | Use Easy mode | Kolay modu kullan |
+| `Easy_SuggestionDecline` | No, thanks | Hayır, teşekkürler |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Bu programlar kaldırılsın mı? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Bu işlem, listedeki programları bilgisayarınızdan kaldırır. Geri alınamaz. Atlanan program kaldırılmaz. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Kaldırılacak: {0}. Dokunulmayacak: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Kaldırılan: {0}. Kaldırılmayan: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Kalan dosyaları da kaldır |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Bir arama, kaldırılan programların geride bıraktığı dosyaları bulur. Listeyi görürsünüz ve hiçbir şey silinmeden önce onaylarsınız. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Kalan dosyalar kaldırılsın mı? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Bu dosyaları, kaldırdığınız programlar geride bıraktı. Büyük olasılıkla bu programlara aittirler. Yer açmak için kaldırın veya saklayın. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Kolay mod, programlara ait olabilecek diğer dosyaları göstermez: {0}. |
+
+## uk (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Простий режим |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Показує простий список ваших програм. Вимкніть його, щоб побачити всі інструменти та параметри. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Простий режим показує простий список програм, одне поле пошуку та одну кнопку «Видалити». |
+| `Easy_SuggestionName` | Offer of Easy mode | Пропозиція простого режиму |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Ви тут уперше? Простий режим показує простий список ваших програм і одну кнопку «Видалити». Його можна вимкнути в будь-який час. |
+| `Easy_SuggestionAccept` | Use Easy mode | Використовувати простий режим |
+| `Easy_SuggestionDecline` | No, thanks | Ні, дякую |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Видалити ці програми? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Програми зі списку буде видалено з комп’ютера. Цю дію не можна скасувати. Пропущену програму не видаляють. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | До видалення: {0}. Без змін: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Видалено: {0}. Не видалено: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Також видалити залишені файли |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Пошук знаходить файли, які залишили видалені програми. Ви бачите список і підтверджуєте, перш ніж щось буде видалено. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Видалити залишені файли? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Ці файли залишили програми, які ви видалили. Дуже ймовірно, що вони належать цим програмам. Видаліть їх, щоб звільнити місце, або залиште. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Простий режим не показує інші файли, які можуть належати програмам: {0}. |
+
+## vi (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | Chế độ đơn giản |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | Hiển thị danh sách chương trình đơn giản. Hãy tắt để xem tất cả công cụ và cài đặt. |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | Chế độ đơn giản hiển thị danh sách chương trình đơn giản, một ô tìm kiếm và một nút Gỡ cài đặt. |
+| `Easy_SuggestionName` | Offer of Easy mode | Đề xuất chế độ đơn giản |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | Bạn mới dùng? Chế độ đơn giản hiển thị danh sách chương trình đơn giản và một nút Gỡ cài đặt. Bạn có thể tắt bất cứ lúc nào. |
+| `Easy_SuggestionAccept` | Use Easy mode | Dùng chế độ đơn giản |
+| `Easy_SuggestionDecline` | No, thanks | Không, cảm ơn |
+| `Easy_ConfirmTitle` | Uninstall these programs? | Gỡ cài đặt các chương trình này? |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | Thao tác này gỡ các chương trình trong danh sách khỏi máy tính của bạn. Bạn không thể hoàn tác. Chương trình bị bỏ qua sẽ không bị gỡ. |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | Sẽ gỡ cài đặt: {0}. Giữ nguyên: {1}. |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | Đã gỡ: {0}. Chưa gỡ: {1}. |
+| `Easy_CleanUp` | Also remove leftover files | Xóa cả các tệp còn sót |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | Một lượt tìm kiếm sẽ tìm các tệp mà chương trình đã gỡ để lại. Bạn xem danh sách và xác nhận trước khi xóa bất cứ thứ gì. |
+| `Easy_LeftoversTitle` | Remove leftover files? | Xóa các tệp còn sót? |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | Các tệp này do những chương trình bạn đã gỡ để lại. Rất có thể chúng thuộc về những chương trình đó. Hãy xóa để giải phóng dung lượng, hoặc giữ lại. |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | Chế độ đơn giản không hiển thị các tệp khác có thể thuộc về các chương trình: {0}. |
+
+## zh-Hans (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | 简易模式 |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | 显示简洁的程序列表。关闭后可查看所有工具和设置。 |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | 简易模式显示简洁的程序列表、一个搜索框和一个“卸载”按钮。 |
+| `Easy_SuggestionName` | Offer of Easy mode | 简易模式提示 |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | 初次使用？简易模式显示简洁的程序列表和一个“卸载”按钮。你可以随时关闭它。 |
+| `Easy_SuggestionAccept` | Use Easy mode | 使用简易模式 |
+| `Easy_SuggestionDecline` | No, thanks | 不用了 |
+| `Easy_ConfirmTitle` | Uninstall these programs? | 要卸载这些程序吗？ |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | 这会从你的计算机中删除列表中的程序。此操作无法撤销。已跳过的程序不会被删除。 |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | 将卸载：{0} 个。保持不变：{1} 个。 |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | 已删除：{0} 个。未删除：{1} 个。 |
+| `Easy_CleanUp` | Also remove leftover files | 同时删除残留文件 |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | 搜索会找出已删除程序留下的文件。你会看到列表，并在删除任何内容之前确认。 |
+| `Easy_LeftoversTitle` | Remove leftover files? | 要删除残留文件吗？ |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | 这些文件是你删除的程序留下的。它们很可能属于这些程序。删除它们可释放空间，也可以保留。 |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | 简易模式不显示可能属于这些程序的其他文件：{0} 个。 |
+
+## zh-Hant (Easy mode)
+
+| Key | English | Current text |
+|---|---|---|
+| `Command_EasyMode` | Easy mode | 簡易模式 |
+| `Command_EasyModeTooltip` | Show a plain list of your programs. Turn it off to see all tools and settings. | 顯示簡潔的程式清單。關閉後可查看所有工具和設定。 |
+| `Easy_SettingHint` | Easy mode shows a plain list of programs, one search box and one Uninstall button. | 簡易模式會顯示簡潔的程式清單、一個搜尋方塊和一個「解除安裝」按鈕。 |
+| `Easy_SuggestionName` | Offer of Easy mode | 簡易模式提示 |
+| `Easy_SuggestionText` | New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time. | 第一次使用？簡易模式會顯示簡潔的程式清單和一個「解除安裝」按鈕。您可以隨時關閉。 |
+| `Easy_SuggestionAccept` | Use Easy mode | 使用簡易模式 |
+| `Easy_SuggestionDecline` | No, thanks | 不用了 |
+| `Easy_ConfirmTitle` | Uninstall these programs? | 要解除安裝這些程式嗎？ |
+| `Easy_ConfirmIntro` | This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed. | 這會從您的電腦移除清單中的程式。此動作無法復原。已略過的程式不會被移除。 |
+| `Easy_Summary` | To uninstall: {0}. Left alone: {1}. | 將解除安裝：{0} 個。維持不變：{1} 個。 |
+| `Easy_RunSummary` | Removed: {0}. Not removed: {1}. | 已移除：{0} 個。未移除：{1} 個。 |
+| `Easy_CleanUp` | Also remove leftover files | 同時移除殘留檔案 |
+| `Easy_CleanUpHint` | A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted. | 搜尋會找出已移除程式留下的檔案。您會看到清單，並在刪除任何內容之前確認。 |
+| `Easy_LeftoversTitle` | Remove leftover files? | 要移除殘留檔案嗎？ |
+| `Easy_LeftoversIntro` | These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them. | 這些檔案是您移除的程式留下的。它們很可能屬於這些程式。移除它們可釋出空間，也可以保留。 |
+| `Easy_LeftoversHidden` | Easy mode does not show other files that might belong to the programs: {0}. | 簡易模式不會顯示可能屬於這些程式的其他檔案：{0} 個。 |

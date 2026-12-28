@@ -88,6 +88,22 @@ namespace BCU.AvaloniaUI.Services
 
         public string Path => _path;
 
+        /// <summary>True when the settings file does not exist. A damaged file is not a first run.</summary>
+        public bool IsFirstRun
+        {
+            get
+            {
+                try
+                {
+                    return !File.Exists(_path);
+                }
+                catch (Exception ex) when (IsExpected(ex))
+                {
+                    return false;
+                }
+            }
+        }
+
         public AppSettings Load()
         {
             try

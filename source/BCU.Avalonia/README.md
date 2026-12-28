@@ -16,6 +16,7 @@ The design study is in `doc/design/avalonia-main-window/`. The design rules are 
 - Opens the Properties of an application, runs Modify and the MsiExec commands, finds an application by window, folder or file, lists the leftovers of an application that is still installed ("Uninstall manually"), writes a batch uninstall script and a PowerShell remove script for Store apps, opens the startup manager, and shows Help and About. See "Tools".
 - Keeps the theme, the density, the icon size, the text size, the window background, the filters, the view, the columns, the sort order, the list options, the size map switch and the size and position of the window between runs. See "Saved settings".
 - Uninstalls the checked applications and removes their leftovers, with a simulation, a restore point, a check for running programs with a stop on request, the removal scope of Store apps, and commands before and after the uninstall. See "Uninstall".
+- Has an Easy mode for people who are not experts (upstream request 183): a plain list with name, publisher, install date and size, one search box and one Uninstall button. See "Easy mode".
 - Has texts in 23 languages. All are machine translations. See "Languages".
 
 The repository has no record of an uninstall of a real application with this window. The tests use a fake service, or the engine service with every access to the system replaced. Check the uninstall on a test machine before any use. See "Verification status".
@@ -35,7 +36,7 @@ The user interface reaches the engine only through `IApplicationSource`, `IUnins
 
 ## Saved settings
 
-The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the density, the icon size, the text size, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, the window size, the window position and the maximized state. Each change is saved at once. The window size and position are saved when the window closes.
+The file is `%LOCALAPPDATA%\BCU-Avalonia\settings.json`. It holds the theme, the density, the icon size, the text size, the window background, the quick filter, the "Show in list" switches, the condition of the view, the shown columns with their order and widths, the double click action, the switches for the check boxes, the command bar, the settings pane and the status bar, the sort order and its direction, the size map switch, Easy mode and the answer to its first-run offer, the window size, the window position and the maximized state. Each change is saved at once. The window size and position are saved when the window closes.
 
 - A file that is missing, damaged, not readable or larger than 64 KiB gives the defaults. A value that is out of range gives the default of that value.
 - A save that fails does not stop the program. The settings then stay for this run only.
@@ -138,6 +139,18 @@ These commands are in the "More commands" menu of the command bar and in the men
 | Batch uninstall script, PowerShell remove script for Store apps | Write a script file. The program never runs the file. |
 | Startup manager | A dialog with every startup entry that `StartupManager.GetAllStartupItems` finds: run keys, startup folders, scheduled tasks, browser helpers and services. The state is the word "Enabled", "Disabled" or "Unknown". "Disable" and "Enable" change one selected entry. "Delete" asks first. "Open location" and "Open folder" show where the entry is. A service is listed only: "Disable" and "Delete" are off for it. Entries of the machine need administrator rights. |
 | Help (F1), About | Help lists the keys and the commands and opens the manual. About shows the program name, the version, the runtime, the licence and the authors. |
+
+## Easy mode
+
+Easy mode is a second state of the same window. It ships in the Avalonia window only. The switch is the button "Easy mode" in the command bar and the check item "Easy mode" in the menu of the view options (the three dots of the view bar). Both change one value. The change is live and `settings.json` keeps it (`EasyMode`).
+
+- The list shows name, publisher, install date and size. System components, protected items and tweaks are not listed. The settings pane, the quick filters, the view bar, the advanced filter, the size map, the details pane and the menu of a row are hidden. The command bar has Reload, Easy mode and Uninstall.
+- The search text, the selected row and the checks of the listed programs stay when the mode changes. The settings of the full window are not changed.
+- On the first start (no settings file) an info bar offers Easy mode. The offer stays until the user answers.
+- The confirmation is one plain question and one check box, "Also remove leftover files" (on at the start). It does not offer the quiet switch, the simulation or the options. A finished run then scans for leftovers by itself and lists only the verified items, checked. The Remove button is still the confirmation.
+- A run with a failed program stays on the results step, so the failure is read first. After a clean run the leftover step has one line about it ("Removed: N. Not removed: M.").
+- The keys of the commands that Easy mode hides (Ctrl+A, Ctrl+Shift+A, Ctrl+I, Alt+Enter, F1) do nothing in Easy mode. F5 works, because the Reload button shows.
+- The engine calls and all guards (result-set guard, protected items, check for running programs, confirmation, removal floor) are the same code as in the full window.
 
 ## Uninstall
 

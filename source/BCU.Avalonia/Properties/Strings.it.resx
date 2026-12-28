@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Apri o chiudi la finestra di Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Modalità semplice</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Mostra un elenco semplice dei programmi. Disattivala per vedere tutti gli strumenti e le impostazioni.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>La modalità semplice mostra un elenco semplice di programmi, una casella di ricerca e un pulsante Disinstalla.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Proposta della modalità semplice</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Nuovo qui? La modalità semplice mostra un elenco semplice dei programmi e un pulsante Disinstalla. Puoi disattivarla in qualsiasi momento.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Usa la modalità semplice</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>No, grazie</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Disinstallare questi programmi?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Questa azione rimuove dal computer i programmi dell’elenco. Non può essere annullata. Un programma ignorato non viene rimosso.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Da disinstallare: {0}. Lasciati invariati: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Rimossi: {0}. Non rimossi: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Rimuovi anche i file residui</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Una ricerca trova i file lasciati dai programmi rimossi. Vedi l’elenco e confermi prima che venga eliminato qualcosa.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Rimuovere i file residui?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Questi file sono stati lasciati dai programmi rimossi. Con ogni probabilità appartengono a quei programmi. Rimuovili per liberare spazio, oppure conservali.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>La modalità semplice non mostra altri file che potrebbero appartenere ai programmi: {0}.</value>
+  </data>
 </root>

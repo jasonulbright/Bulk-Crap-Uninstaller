@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>A Hunter ablak megnyitása vagy bezárása</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Egyszerű mód</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>A programok egyszerű listáját mutatja. Kapcsolja ki, ha az összes eszközt és beállítást látni szeretné.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Az egyszerű mód a programok egyszerű listáját, egy keresőmezőt és egy Eltávolítás gombot mutat.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Az egyszerű mód felajánlása</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Új felhasználó? Az egyszerű mód a programok egyszerű listáját és egy Eltávolítás gombot mutat. Bármikor kikapcsolhatja.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Egyszerű mód használata</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Nem, köszönöm</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Eltávolítja ezeket a programokat?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Ez eltávolítja a lista programjait a számítógépről. Ez nem vonható vissza. A kihagyott programot nem távolítja el.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Eltávolítandó: {0}. Változatlan: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Eltávolítva: {0}. Nem távolítva el: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>A megmaradt fájlok eltávolítása is</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Egy keresés megtalálja azokat a fájlokat, amelyeket az eltávolított programok hagytak hátra. Látja a listát, és megerősíti, mielőtt bármit töröl.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Eltávolítja a megmaradt fájlokat?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Ezeket a fájlokat az eltávolított programok hagyták hátra. Nagy valószínűséggel ezekhez a programokhoz tartoznak. Távolítsa el őket a hely felszabadításához, vagy tartsa meg őket.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Az egyszerű mód nem mutat további fájlokat, amelyek a programokhoz tartozhatnak: {0}.</value>
+  </data>
 </root>

@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Ouvrir ou fermer la fenêtre Hunter</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Mode facile</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Affiche une liste simple de vos programmes. Désactivez-le pour voir tous les outils et paramètres.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Le mode facile affiche une liste simple de programmes, une zone de recherche et un bouton Désinstaller.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Proposition du mode facile</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Nouveau ici ? Le mode facile affiche une liste simple de vos programmes et un bouton Désinstaller. Vous pouvez le désactiver à tout moment.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Utiliser le mode facile</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Non, merci</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Désinstaller ces programmes ?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Cette action supprime de votre ordinateur les programmes de la liste. Vous ne pouvez pas l’annuler. Un programme ignoré n’est pas supprimé.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>À désinstaller : {0}. Laissés tels quels : {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Supprimés : {0}. Non supprimés : {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Supprimer aussi les fichiers restants</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Une recherche trouve les fichiers que les programmes supprimés ont laissés. Vous voyez la liste et vous confirmez avant toute suppression.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Supprimer les fichiers restants ?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Ces fichiers ont été laissés par les programmes que vous avez supprimés. Ils appartiennent très probablement à ces programmes. Supprimez-les pour libérer de l’espace, ou conservez-les.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Le mode facile n’affiche pas d’autres fichiers qui appartiennent peut-être aux programmes : {0}.</value>
+  </data>
 </root>

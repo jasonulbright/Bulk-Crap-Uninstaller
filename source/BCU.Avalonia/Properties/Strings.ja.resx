@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Hunter のウィンドウを開く、または閉じる</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>かんたんモード</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>プログラムのわかりやすい一覧を表示します。すべてのツールと設定を表示するには、オフにします。</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>かんたんモードでは、プログラムの一覧、検索ボックス1つ、「アンインストール」ボタン1つを表示します。</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>かんたんモードのご案内</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>初めてですか？かんたんモードでは、プログラムのわかりやすい一覧と「アンインストール」ボタン1つを表示します。いつでもオフにできます。</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>かんたんモードを使う</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>これらのプログラムをアンインストールしますか？</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>一覧のプログラムをコンピューターから削除します。この操作は元に戻せません。スキップされたプログラムは削除されません。</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>アンインストール対象: {0} 件。変更なし: {1} 件。</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>削除済み: {0} 件。未削除: {1} 件。</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>残ったファイルも削除する</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>削除したプログラムが残したファイルを検索します。何かを削除する前に、一覧を確認して承認します。</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>残ったファイルを削除しますか？</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>これらのファイルは、削除したプログラムが残したものです。これらのプログラムのファイルである可能性が非常に高いです。空き容量を増やすには削除し、残す場合はそのままにします。</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>かんたんモードでは、プログラムのものである可能性があるほかのファイルは表示されません: {0} 件。</value>
+  </data>
 </root>

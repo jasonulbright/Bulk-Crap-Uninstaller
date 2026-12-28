@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>打开或关闭 Hunter 窗口</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>简易模式</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>显示简洁的程序列表。关闭后可查看所有工具和设置。</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>简易模式显示简洁的程序列表、一个搜索框和一个“卸载”按钮。</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>简易模式提示</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>初次使用？简易模式显示简洁的程序列表和一个“卸载”按钮。你可以随时关闭它。</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>使用简易模式</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>不用了</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>要卸载这些程序吗？</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>这会从你的计算机中删除列表中的程序。此操作无法撤销。已跳过的程序不会被删除。</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>将卸载：{0} 个。保持不变：{1} 个。</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>已删除：{0} 个。未删除：{1} 个。</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>同时删除残留文件</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>搜索会找出已删除程序留下的文件。你会看到列表，并在删除任何内容之前确认。</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>要删除残留文件吗？</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>这些文件是你删除的程序留下的。它们很可能属于这些程序。删除它们可释放空间，也可以保留。</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>简易模式不显示可能属于这些程序的其他文件：{0} 个。</value>
+  </data>
 </root>

@@ -150,7 +150,10 @@ namespace BCU.AvaloniaUI.Tests
             ["Script_AboutBatch"] = new[] { 0 },
             ["Script_AboutStore"] = new[] { 0 },
             ["Script_DialogTitleBatchCount"] = new[] { 0 },
-            ["Script_DialogTitleStoreCount"] = new[] { 0 }
+            ["Script_DialogTitleStoreCount"] = new[] { 0 },
+            ["Easy_Summary"] = new[] { 0, 1 },
+            ["Easy_RunSummary"] = new[] { 0, 1 },
+            ["Easy_LeftoversHidden"] = new[] { 0 }
         };
 
         private static bool CountIsNeutral(string text, int index)

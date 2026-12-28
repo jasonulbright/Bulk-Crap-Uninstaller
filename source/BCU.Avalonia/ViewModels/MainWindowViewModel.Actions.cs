@@ -48,7 +48,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
             _modifyCommand = new RelayCommand(() => Dialog.OpenModify(_current!.Info), () => CanModify);
             _propertiesCommand = new RelayCommand(() => _ = Dialog.OpenPropertiesAsync(_current!.Info),
-                () => _actions != null && _current != null && CanUseTools);
+                () => !_easyMode && _actions != null && _current != null && CanUseTools);
             _manualUninstallCommand = new RelayCommand(() => _ = Flow.OpenManualAsync(ActionTargets()), () => CanUninstallManually);
             _msiInstallCommand = new RelayCommand(() => Dialog.OpenMsi(_current!.Info, MsiMode.InstallOrConfigure), () => CanUseMsi);
             _msiUninstallCommand = new RelayCommand(() => Dialog.OpenMsi(_current!.Info, MsiMode.Uninstall), () => CanUseMsi);
@@ -61,7 +61,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _exportStoreScriptCommand = new RelayCommand(() => _ = ExportScriptAsync(ScriptKind.StoreAppRemove),
                 () => _actions != null && CanUseTools && ActionTargets().Any(x => x.Certificate == CertificateState.StoreApp));
             _cancelLookupCommand = new RelayCommand(CancelLookup, () => _isLookingUp);
-            _helpCommand = new RelayCommand(() => Dialog.OpenHelp(), () => !IsOverlayOpen && !_isLookingUp);
+            _helpCommand = new RelayCommand(() => Dialog.OpenHelp(), () => !_easyMode && !IsOverlayOpen && !_isLookingUp);
             _aboutCommand = new RelayCommand(() => Dialog.OpenAbout(), () => !IsOverlayOpen && !_isLookingUp);
             _actionCommands = new[]
             {

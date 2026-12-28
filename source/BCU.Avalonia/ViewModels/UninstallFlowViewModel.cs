@@ -94,6 +94,9 @@ namespace BCU.AvaloniaUI.ViewModels
         private bool _lowConfidenceConfirmed;
         private int _lowConfidenceCount;
 
+        private bool _isEasy;
+        private bool _cleanUpLeftovers = true;
+        private int _easyHiddenLeftovers;
         private bool _preferQuiet;
         private bool _simulate;
         private string? _realRunBlockedReason;
@@ -208,6 +211,7 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             nameof(IsOpen), nameof(IsBusy), nameof(IsConfirm), nameof(IsRunning), nameof(IsResults), nameof(IsLeftoverScan),
             nameof(IsLeftovers), nameof(IsLeftoverRemoval), nameof(IsLeftoverResults), nameof(Title), nameof(LeftoversIntro), nameof(CanCancel),
+            nameof(EasyRunSummary), nameof(HasEasyRunSummary),
             nameof(CanClose), nameof(CanFindLeftovers), nameof(ShowsStatusRows), nameof(ShowsProgress), nameof(CancelText),
             nameof(CanSelectLeftovers), nameof(ShowsLeftoverSelection), nameof(ShowsRunNotes), nameof(CanOfferStop),
             nameof(ShowsStopOffer), nameof(ShowsRunningProcessWarning), nameof(RunningProcessHint), nameof(RunningProcessListName), nameof(CanRestartElevated),
@@ -233,7 +237,55 @@ namespace BCU.AvaloniaUI.ViewModels
         public bool ShowsProgress => IsRunning || IsLeftoverScan || IsLeftoverRemoval;
 
         /// <summary>The text above the list of leftovers: what the items are and which are selected.</summary>
-        public string LeftoversIntro => _isManual ? Strings.Manual_Intro : Strings.Leftovers_Intro;
+        public string LeftoversIntro => _isManual ? Strings.Manual_Intro : _isEasy ? Strings.Easy_LeftoversIntro : Strings.Leftovers_Intro;
+
+        /// <summary>
+        ///     The flow is for Easy mode: plain words, the safe defaults of the engine, and one choice for the leftover files.
+        ///     The main window sets it before it opens the flow. It does not change the engine call of a step.
+        /// </summary>
+        public bool IsEasy
+        {
+            get => _isEasy;
+            set
+            {
+                if (!SetProperty(ref _isEasy, value)) return;
+                OnPropertyChanged(nameof(IsAdvanced));
+                OnPropertyChanged(nameof(Title));
+                OnPropertyChanged(nameof(LeftoversIntro));
+                OnPropertyChanged(nameof(ConfirmSummary));
+            }
+        }
+
+        /// <summary>The opposite of <see cref="IsEasy" />.</summary>
+        public bool IsAdvanced => !_isEasy;
+
+        /// <summary>
+        ///     One line about the uninstall that the leftover step of Easy mode follows: how many programs the run removed and how many
+        ///     it did not. Without it the user would not see the failure of a program, because the search for files starts by itself.
+        ///     The line shows on the leftover step of Easy mode only.
+        /// </summary>
+        public string EasyRunSummary
+        {
+            get
+            {
+                if (!_isEasy || _isManual || _runResult == null || _step != FlowStep.Leftovers) return string.Empty;
+                var removed = _runResult.Items.Count(x => x.Outcome == UninstallOutcome.Completed);
+                return string.Format(CultureInfo.CurrentCulture, Strings.Easy_RunSummary, removed, _runResult.Items.Count - removed);
+            }
+        }
+
+        /// <summary>True while <see cref="EasyRunSummary" /> has a line to show.</summary>
+        public bool HasEasyRunSummary => EasyRunSummary.Length > 0;
+
+        /// <summary>
+        ///     Easy mode: look for the leftover files of an uninstall that completed, and offer the files that are verified
+        ///     for removal. Nothing is removed before the user confirms the list. It is on at the start of each flow.
+        /// </summary>
+        public bool CleanUpLeftovers
+        {
+            get => _cleanUpLeftovers;
+            set => SetProperty(ref _cleanUpLeftovers, value);
+        }
 
         public string Title
         {
@@ -246,10 +298,11 @@ namespace BCU.AvaloniaUI.ViewModels
                     case FlowStep.LeftoverScan: return _isManual ? Strings.Manual_ScanTitle : Strings.Flow_LeftoverScanTitle;
                     case FlowStep.Leftovers:
                         if (_isManual) return _isLeftoverPreview ? Strings.Manual_PreviewTitle : Strings.Manual_Title;
-                        return _isLeftoverPreview ? Strings.Flow_LeftoverPreviewTitle : Strings.Flow_LeftoversTitle;
+                        if (_isLeftoverPreview) return Strings.Flow_LeftoverPreviewTitle;
+                        return _isEasy ? Strings.Easy_LeftoversTitle : Strings.Flow_LeftoversTitle;
                     case FlowStep.LeftoverRemoval: return Strings.Flow_LeftoverRemovalTitle;
                     case FlowStep.LeftoverResults: return Strings.Flow_LeftoverResultsTitle;
-                    default: return Strings.Flow_ConfirmTitle;
+                    default: return _isEasy ? Strings.Easy_ConfirmTitle : Strings.Flow_ConfirmTitle;
                 }
             }
         }
@@ -324,7 +377,8 @@ namespace BCU.AvaloniaUI.ViewModels
         public int RunnableCount => _planRows.Count(x => x.WillRun);
         public int SkippedCount => _planRows.Count - RunnableCount;
 
-        public string ConfirmSummary => string.Format(CultureInfo.CurrentCulture, Strings.Confirm_Summary, RunnableCount, SkippedCount);
+        public string ConfirmSummary => string.Format(CultureInfo.CurrentCulture,
+            _isEasy ? Strings.Easy_Summary : Strings.Confirm_Summary, RunnableCount, SkippedCount);
         public string StartText => string.Format(CultureInfo.CurrentCulture,
             _simulate ? Strings.Confirm_StartSimulation : Strings.Confirm_Start, RunnableCount);
 
@@ -933,7 +987,7 @@ namespace BCU.AvaloniaUI.ViewModels
         // ---- Steps ----
 
         /// <summary>Shows the confirmation for the applications. Nothing runs before <see cref="StartAsync" />.</summary>
-        public void Open(IReadOnlyList<ApplicationInfo> applications, bool preferQuiet)
+        public void Open(IReadOnlyList<ApplicationInfo> applications, bool preferQuiet, bool easy = false)
         {
             if (applications == null) throw new ArgumentNullException(nameof(applications));
             if (_service == null) throw new InvalidOperationException("No uninstall service.");
@@ -941,6 +995,8 @@ namespace BCU.AvaloniaUI.ViewModels
             if (applications.Count == 0) throw new ArgumentException("No application is selected.", nameof(applications));
 
             Reset();
+            // The mode belongs to one flow: Reset clears it, and only this call sets it again
+            IsEasy = easy;
             _applications = applications.ToList();
             _preferQuiet = preferQuiet;
             OnPropertyChanged(nameof(PreferQuiet));
@@ -968,7 +1024,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _planVersion++;
             ClearRunningProcessWarning();
             _plan = _service!.CreatePlan(_applications, CurrentOptions());
-            PlanRows = _plan.Items.Select(x => new PlanRowViewModel(x)).ToList();
+            PlanRows = _plan.Items.Select(x => new PlanRowViewModel(x, _isEasy)).ToList();
         }
 
         /// <summary>
@@ -1183,6 +1239,14 @@ namespace BCU.AvaloniaUI.ViewModels
             }
 
             Step = FlowStep.Results;
+
+            // Easy mode: the user chose to clean up, so the files of the programs that were removed are looked for now. The list
+            // of the verified files is the confirmation: nothing is deleted before the user confirms it.
+            // A run with a program that failed (or that still ran after a cancel) stays on the results, so the user reads the failure first.
+            // The list of the files of that run is then one button away, as in the other mode.
+            if (_isEasy && _cleanUpLeftovers && !_isShuttingDown && !_isSimulatedRun && _runResult is { Cancelled: false } run
+                && !run.Items.Any(x => x.Outcome is UninstallOutcome.Failed or UninstallOutcome.StillRunning) && CanFindLeftovers)
+                await FindLeftoversAsync();
         }
 
         public async Task FindLeftoversAsync()
@@ -1292,6 +1356,13 @@ namespace BCU.AvaloniaUI.ViewModels
 
             // A scan with a problem offers nothing, whatever items it carries.
             var items = scan.Problem == null ? scan.Items : Array.Empty<LeftoverItem>();
+            // Easy mode lists only the files that the engine is sure about. The note below says that other files exist.
+            _easyHiddenLeftovers = 0;
+            if (_isEasy && !_isManual && !scan.IsPreview)
+            {
+                _easyHiddenLeftovers = items.Count(x => x.Confidence < LeftoverConfidence.VeryGood);
+                items = items.Where(x => x.Confidence >= LeftoverConfidence.VeryGood).ToList();
+            }
             var rows = new List<LeftoverItemViewModel>(items.Count);
             var groups = new List<LeftoverGroupViewModel>();
             foreach (var confidence in GroupOrder)
@@ -1309,14 +1380,16 @@ namespace BCU.AvaloniaUI.ViewModels
             _leftoverItems = rows;
             OnPropertyChanged(nameof(LeftoverItems));
             LeftoverGroups = groups;
-            LeftoverNotes = scan.Notes;
+            LeftoverNotes = _easyHiddenLeftovers == 0
+                ? scan.Notes
+                : scan.Notes.Concat(new[] { string.Format(CultureInfo.CurrentCulture, Strings.Easy_LeftoversHidden, _easyHiddenLeftovers) }).ToList();
             Message = scan.Problem ?? (_isManual
                 ? (scan.IsPreview ? Strings.Manual_PreviewNote : Strings.Manual_Warning)
                 : (scan.IsPreview ? Strings.Leftovers_PreviewNote : string.Empty));
             ProgressText = string.Empty;
             // After an uninstall the likely leftovers are checked. In an uninstall by hand the application is still
             // installed, so nothing is checked and the user checks each item.
-            SelectLeftovers(scan.IsPreview || _isManual ? null : DefaultSelectionLevel);
+            SelectLeftovers(scan.IsPreview || _isManual ? null : _isEasy ? LeftoverConfidence.VeryGood : DefaultSelectionLevel);
             Step = FlowStep.Leftovers;
         }
 
@@ -1480,6 +1553,8 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private void Reset()
         {
+            // Easy mode belongs to the flow that the main window opened for it. A flow for a lookup or an uninstall by hand never has it.
+            IsEasy = false;
             _applications = Array.Empty<ApplicationInfo>();
             _plan = null;
             _runResult = null;
@@ -1500,6 +1575,9 @@ namespace BCU.AvaloniaUI.ViewModels
             OnPropertyChanged(nameof(IsRestartConfirmVisible));
             RestartMessage = string.Empty;
             _simulate = false;
+            _cleanUpLeftovers = true;
+            OnPropertyChanged(nameof(CleanUpLeftovers));
+            _easyHiddenLeftovers = 0;
             _createRestorePoint = false;
             _checkRunningProcesses = true;
             _storeAllUsers = false;

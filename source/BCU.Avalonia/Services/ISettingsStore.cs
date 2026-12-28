@@ -10,5 +10,8 @@ namespace BCU.AvaloniaUI.Services
 
         /// <summary>Saves the settings. False when they could not be saved. It does not throw.</summary>
         bool Save(AppSettings settings);
+
+        /// <summary>True when no settings were saved before: this is the first run of the program. A store that cannot tell says false.</summary>
+        bool IsFirstRun => false;
     }
 }

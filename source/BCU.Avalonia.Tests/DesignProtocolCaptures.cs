@@ -228,6 +228,27 @@ namespace BCU.AvaloniaUI.Tests
                 RunToResults(viewModel, service);
                 WaitFor(viewModel.Flow.FindLeftoversAsync());
             });
+
+            // Easy mode: the plain list, its confirmation with the one box for the leftover files, and the list of verified files
+            yield return new MainState("easy-main", (_, viewModel, _) =>
+            {
+                viewModel.IsEasyMode = true;
+                SelectLongRow(viewModel);
+            });
+            yield return new MainState("easy-confirm", (_, viewModel, _) => OpenEasyConfirm(viewModel));
+            yield return new MainState("easy-leftovers", (_, viewModel, _) =>
+            {
+                OpenEasyConfirm(viewModel);
+                WaitFor(viewModel.Flow.StartAsync());
+            });
+        }
+
+        private static void OpenEasyConfirm(MainWindowViewModel viewModel)
+        {
+            viewModel.IsEasyMode = true;
+            foreach (var name in new[] { "Cedar Code Editor", "Git", "Example Old Tool" })
+                viewModel.VisibleRows.Single(x => x.Name == name).IsChecked = true;
+            viewModel.UninstallCommand.Execute(null);
         }
 
         /// <summary>The states of the view bar, of the two dialogs of the list and of the options of the list.</summary>

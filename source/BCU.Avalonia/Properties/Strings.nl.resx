@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Het Hunter-venster openen of sluiten</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Eenvoudige modus</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Toont een overzichtelijke lijst van uw programma's. Schakel de modus uit om alle hulpmiddelen en instellingen te zien.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>De eenvoudige modus toont een overzichtelijke lijst met programma's, één zoekvak en één knop De-installeren.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Aanbod van de eenvoudige modus</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Nieuw hier? De eenvoudige modus toont een overzichtelijke lijst van uw programma's en één knop De-installeren. U kunt de modus op elk moment uitschakelen.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Eenvoudige modus gebruiken</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Nee, bedankt</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Deze programma's de-installeren?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Hiermee worden de programma's in de lijst van uw computer verwijderd. U kunt dit niet ongedaan maken. Een overgeslagen programma wordt niet verwijderd.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Te de-installeren: {0}. Ongewijzigd: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Verwijderd: {0}. Niet verwijderd: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Ook overgebleven bestanden verwijderen</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Een zoekactie vindt bestanden die de verwijderde programma's hebben achtergelaten. U ziet de lijst en bevestigt voordat er iets wordt verwijderd.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Overgebleven bestanden verwijderen?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Deze bestanden zijn achtergelaten door de programma's die u hebt verwijderd. Ze horen zeer waarschijnlijk bij die programma's. Verwijder ze om ruimte vrij te maken, of bewaar ze.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>De eenvoudige modus toont geen andere bestanden die mogelijk bij de programma's horen: {0}.</value>
+  </data>
 </root>

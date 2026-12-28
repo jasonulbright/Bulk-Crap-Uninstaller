@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>فتح نافذة Hunter أو إغلاقها</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>الوضع السهل</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>عرض قائمة بسيطة ببرامجك. أوقف تشغيله لرؤية كل الأدوات والإعدادات.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>يعرض الوضع السهل قائمة بسيطة بالبرامج ومربع بحث واحدًا وزر إلغاء تثبيت واحدًا.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>عرض الوضع السهل</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>جديد هنا؟ يعرض الوضع السهل قائمة بسيطة ببرامجك وزر إلغاء تثبيت واحدًا. يمكنك إيقافه في أي وقت.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>استخدام الوضع السهل</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>لا، شكرًا</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>هل تريد إلغاء تثبيت هذه البرامج؟</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>سيؤدي هذا إلى إزالة البرامج الموجودة في القائمة من جهاز الكمبيوتر. لا يمكنك التراجع عن ذلك. لا تتم إزالة البرنامج الذي يتم تخطيه.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>لإلغاء التثبيت: {0}. بدون تغيير: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>تمت الإزالة: {0}. لم تتم الإزالة: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>إزالة الملفات المتبقية أيضًا</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>يبحث البحث عن الملفات التي تركتها البرامج المُزالة. ترى القائمة وتؤكد قبل حذف أي شيء.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>هل تريد إزالة الملفات المتبقية؟</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>تركت البرامج التي أزلتها هذه الملفات. من المرجح جدًا أنها تخص تلك البرامج. أزلها لتوفير مساحة، أو احتفظ بها.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>لا يعرض الوضع السهل ملفات أخرى قد تخص البرامج: {0}.</value>
+  </data>
 </root>

@@ -34,7 +34,7 @@ namespace BCU.AvaloniaUI.Tests
 
         private static readonly string[] TextCultures = { "en", "de", "ar", "ja", "ru" };
 
-        private static readonly string[] TextScreens = { "main", "settings", "confirm", "results", "leftovers", "startup", "hunter", "hunter-found", "hunter-nomatch", "hunter-failed", "hunter-list" };
+        private static readonly string[] TextScreens = { "main", "settings", "confirm", "results", "leftovers", "startup", "hunter", "hunter-found", "hunter-nomatch", "hunter-failed", "hunter-list", "easy", "easy-confirm", "easy-leftovers" };
 
         private static readonly (double Width, double Height)[] TextWindowSizes = { (1040, 560), (1440, 900) };
 

@@ -2304,4 +2304,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Open or close the Hunter window</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Easy mode</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Show a plain list of your programs. Turn it off to see all tools and settings.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Easy mode shows a plain list of programs, one search box and one Uninstall button.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Offer of Easy mode</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>New here? Easy mode shows a plain list of your programs and one Uninstall button. You can turn it off at any time.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Use Easy mode</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>No, thanks</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Uninstall these programs?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>This removes the programs in the list from your computer. You cannot undo this. A program that is skipped is not removed.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>To uninstall: {0}. Left alone: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Removed: {0}. Not removed: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Also remove leftover files</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>A search finds files that the removed programs left behind. You see the list and confirm before anything is deleted.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Remove leftover files?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>These files were left behind by the programs you removed. They very likely belong to those programs. Remove them to free space, or keep them.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Easy mode does not show other files that might belong to the programs: {0}.</value>
+  </data>
 </root>

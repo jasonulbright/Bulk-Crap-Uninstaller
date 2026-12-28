@@ -184,9 +184,9 @@ namespace BCU.AvaloniaUI.ViewModels
             _openStartupManagerCommand = new RelayCommand(OpenStartupManager, () => CanOpenDialog && _startupSystem != null);
 
             _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading && !Flow.IsOpen && !_isLookingUp);
-            _selectAllCommand = new RelayCommand(() => SetChecks(_ => true), () => _visibleRows.Count > 0);
-            _selectNoneCommand = new RelayCommand(() => SetChecks(_ => false), () => _visibleRows.Count > 0);
-            _invertSelectionCommand = new RelayCommand(() => SetChecks(row => !row.IsChecked), () => _visibleRows.Count > 0);
+            _selectAllCommand = new RelayCommand(() => SetChecks(_ => true), () => !_easyMode && _visibleRows.Count > 0);
+            _selectNoneCommand = new RelayCommand(() => SetChecks(_ => false), () => !_easyMode && _visibleRows.Count > 0);
+            _invertSelectionCommand = new RelayCommand(() => SetChecks(row => !row.IsChecked), () => !_easyMode && _visibleRows.Count > 0);
 
             _uninstallCommand = new RelayCommand(() => BeginUninstall(false), CanBeginUninstall);
             _uninstallQuietlyCommand = new RelayCommand(() => BeginUninstall(true), CanBeginUninstall);
@@ -400,7 +400,7 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <summary>The applications that pass all filters, in display order.</summary>
         public IReadOnlyList<ApplicationRowViewModel> VisibleRows => _visibleRows;
 
-        public bool IsListEmpty => _entries.Count == 0 && !IsLoading && !_showSizeMap;
+        public bool IsListEmpty => _entries.Count == 0 && !IsLoading && ShowList;
 
         /// <summary>
         ///     Text of the search box. Words are separated by spaces. An application is shown when its name,
@@ -546,12 +546,14 @@ namespace BCU.AvaloniaUI.ViewModels
             {
                 if (!SetProperty(ref _showSizeMap, value)) return;
                 OnPropertyChanged(nameof(ShowList));
+                OnPropertyChanged(nameof(ShowSizeMapView));
                 OnPropertyChanged(nameof(IsListEmpty));
+                OnPropertyChanged(nameof(IsSizeMapEmpty));
                 RebuildAndSave();
             }
         }
 
-        public bool ShowList => !_showSizeMap;
+        public bool ShowList => !_showSizeMap || _easyMode;
 
         /// <summary>
         ///     The applications that pass all filters and have a size, the largest first. Empty while the size
@@ -566,7 +568,7 @@ namespace BCU.AvaloniaUI.ViewModels
             }
         }
 
-        public bool IsSizeMapEmpty => _showSizeMap && _sizeBars.Count == 0 && !IsLoading;
+        public bool IsSizeMapEmpty => ShowSizeMapView && _sizeBars.Count == 0 && !IsLoading;
 
         /// <summary>How many applications the size map shows, their size, and how many have no size.</summary>
         public string SizeMapSummary
@@ -669,7 +671,9 @@ namespace BCU.AvaloniaUI.ViewModels
                 ShowCheckBoxes = _showCheckBoxes,
                 ShowToolbar = _showToolbar,
                 ShowSettingsPane = _showSettingsPane,
-                ShowStatusBar = _showStatusBar
+                ShowStatusBar = _showStatusBar,
+                EasyMode = _easyMode,
+                SuggestEasyMode = _suggestEasyMode
             };
         }
 
@@ -781,7 +785,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 .OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)
                 .Select(x => x.Info)
                 .ToList();
-            Flow.Open(applications, preferQuiet);
+            Flow.Open(applications, preferQuiet, _easyMode);
         }
 
         private void OnFlowStateChanged()
@@ -974,6 +978,9 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private bool PassesShowOptions(ApplicationInfo info)
         {
+            // Easy mode shows the programs of a person: no advanced filter, no switch of the pane and no system part
+            if (_easyMode) return PassesEasyMode(info);
+
             // An advanced filter takes the place of the view and of the switches, as in the Windows Forms window
             if (_advancedFilter != null) return _advancedMatches.Contains(info.Id);
 
@@ -1028,7 +1035,7 @@ namespace BCU.AvaloniaUI.ViewModels
                 chip.Count = chip.State == null ? shown.Count : shown.Count(x => x.Certificate == chip.State.Value);
 
             var words = _searchText.Split(SearchSeparators, StringSplitOptions.RemoveEmptyEntries);
-            var activeState = _activeChip.State;
+            var activeState = _easyMode ? null : _activeChip.State;
             var visible = shown
                 .Where(x => (activeState == null || x.Certificate == activeState.Value) && PassesSearch(x.Info, words))
                 .Select(x => (Row: x, Group: GroupKey.FromName(x.Name)));
@@ -1114,7 +1121,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         private void RebuildSizeBars()
         {
-            if (!_showSizeMap)
+            if (!_showSizeMap || _easyMode)
             {
                 SelectedSizeBar = null;
                 SizeBars = Array.Empty<SizeBarViewModel>();
@@ -1168,7 +1175,9 @@ namespace BCU.AvaloniaUI.ViewModels
             SelectionText = checkedRows.Count == 0
                 ? Strings.Status_NoneSelected
                 : string.Format(culture, Strings.Status_Selected, checkedRows.Count, DisplayFormat.Size(checkedRows.Sum(x => x.Info.SizeBytes)));
-            TotalText = string.Format(culture, Strings.Status_Total, _allRows.Count, DisplayFormat.Size(_allRows.Sum(x => x.Info.SizeBytes)));
+            // Easy mode counts the programs of its list, so the total is the list that the user sees
+            IReadOnlyList<ApplicationRowViewModel> counted = _easyMode ? _allRows.Where(x => PassesEasyMode(x.Info)).ToList() : _allRows;
+            TotalText = string.Format(culture, Strings.Status_Total, counted.Count, DisplayFormat.Size(counted.Sum(x => x.Info.SizeBytes)));
             UninstallButtonText = checkedRows.Count == 0
                 ? Strings.Details_UninstallSelected
                 : string.Format(culture, Strings.Details_UninstallCount, checkedRows.Count);

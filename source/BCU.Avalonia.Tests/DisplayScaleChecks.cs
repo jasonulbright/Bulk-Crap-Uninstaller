@@ -262,18 +262,21 @@ namespace BCU.AvaloniaUI.Tests
         // Lowest counts of measured items and highest counts of skipped items per screen, from the last full run of the matrix
         // (4 themes, 4 scales, 3 densities, 2 sizes). A text or a part that stops being measured makes the run fail.
         // The screen is the last word of the case name. The main window has 6 focus rings, a dialog 1, and the settings screen 5
-        // (one region is under the open list of the theme box).
+        // (one region is under the open list of the theme box). The Easy mode window has 3 rings (title bar, command bar, list).
         private static readonly Dictionary<string, (int Texts, int Parts, int MaxPartsSkipped, int Rings)> Counts = new()
         {
             // The header of the optional column Last used (estimated) is hidden by default: it adds 2 parts that are not shown to each window.
             // The text size box adds 2 more to the settings, and one group more to the pane, so that the pane scrolled to its end shows fewer items at 1040 x 560.
             ["main"] = (81, 25, 10, 6),
             ["settings"] = (67, 20, 13, 5),
-            ["confirm"] = (20, 8, 62, 1),
-            ["progress"] = (15, 5, 56, 1),
-            ["results"] = (16, 5, 56, 1),
+            ["confirm"] = (20, 8, 63, 1),
+            ["progress"] = (15, 5, 57, 1),
+            ["results"] = (16, 5, 57, 1),
             ["leftovers"] = (15, 9, 74, 1),
-            ["about"] = (12, 0, 56, 1)
+            ["about"] = (12, 0, 57, 1),
+            ["easy"] = (60, 9, 61, 3),
+            ["easy-confirm"] = (13, 4, 18, 1),
+            ["easy-leftovers"] = (13, 6, 18, 1)
         };
 
         private const int MaxTextsSkipped = 0;
@@ -568,6 +571,8 @@ namespace BCU.AvaloniaUI.Tests
                 if (!lowest.TryGetValue(kind, out var known) || ratio < known.Value) lowest[kind] = (ratio, Label(owner) + " on " + ContrastMath.Hex(outside), required);
             }
 
+            // The pills of rows that the viewport cuts. They are measured only when no other pill of the window is measured.
+            var cutPills = new List<Border>();
             foreach (var control in window.GetVisualDescendants().OfType<Control>())
             {
                 if (!control.IsEffectivelyVisible || control.Bounds.Width <= 0) continue;
@@ -615,10 +620,20 @@ namespace BCU.AvaloniaUI.Tests
                         Take("badge outline", badge, badge, false, bestSide: true, required: false);
                         break;
                     case Border pill when pill.Classes.Contains("selectionIndicator") && pill.IsVisible:
+                        // The pill of a row that the viewport cuts has the dialog on one more side where the viewport ends.
+                        // The surface around it then is not the row, so its pixels say nothing about the row. Such a pill waits:
+                        // it is measured below when it is the only pill of the window, so a window never loses all its pills.
+                        if (pill.GetVisualAncestors().OfType<Border>().FirstOrDefault(x => x.Classes.Contains("row")) is { } row && !IsInsideScrollViewport(window, row))
+                        {
+                            cutPills.Add(pill);
+                            break;
+                        }
                         Take("selection pill", pill, pill, true);
                         break;
                 }
             }
+            if (!lowest.ContainsKey("selection pill"))
+                foreach (var pill in cutPills) Take("selection pill", pill, pill, true);
 
             report.Measure(where, "parts measured", partsMeasured, CountsOf(where).Parts, "parts");
             report.Measure(where, "parts skipped, not shown or disabled (fewer is better)", -partsSkipped, -CountsOf(where).MaxPartsSkipped, "parts");

@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>開啟或關閉 Hunter 視窗</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>簡易模式</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>顯示簡潔的程式清單。關閉後可查看所有工具和設定。</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>簡易模式會顯示簡潔的程式清單、一個搜尋方塊和一個「解除安裝」按鈕。</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>簡易模式提示</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>第一次使用？簡易模式會顯示簡潔的程式清單和一個「解除安裝」按鈕。您可以隨時關閉。</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>使用簡易模式</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>不用了</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>要解除安裝這些程式嗎？</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>這會從您的電腦移除清單中的程式。此動作無法復原。已略過的程式不會被移除。</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>將解除安裝：{0} 個。維持不變：{1} 個。</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>已移除：{0} 個。未移除：{1} 個。</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>同時移除殘留檔案</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>搜尋會找出已移除程式留下的檔案。您會看到清單，並在刪除任何內容之前確認。</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>要移除殘留檔案嗎？</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>這些檔案是您移除的程式留下的。它們很可能屬於這些程式。移除它們可釋出空間，也可以保留。</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>簡易模式不會顯示可能屬於這些程式的其他檔案：{0} 個。</value>
+  </data>
 </root>

@@ -197,6 +197,18 @@ namespace BCU.AvaloniaUI.Models
         public bool ShowStatusBar { get; init; } = true;
 
         /// <summary>
+        ///     Easy mode: a plain list of programs, one search box and one Uninstall button, with the safe defaults of the
+        ///     engine. The other settings stay as they are, so the window has them again when the mode is off.
+        /// </summary>
+        public bool EasyMode { get; init; }
+
+        /// <summary>
+        ///     True until the user answers the offer of Easy mode that the window shows on the first run. The offer is
+        ///     shown again at the next start while the value is true.
+        /// </summary>
+        public bool SuggestEasyMode { get; init; }
+
+        /// <summary>
         ///     The same settings with every value that is out of its range replaced by its default. A file that
         ///     was changed by hand can hold such values.
         /// </summary>

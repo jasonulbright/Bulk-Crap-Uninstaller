@@ -2310,4 +2310,52 @@
   <data name="Command_HunterTooltip" xml:space="preserve">
     <value>Das Hunter-Fenster öffnen oder schließen</value>
   </data>
+  <data name="Command_EasyMode" xml:space="preserve">
+    <value>Einfacher Modus</value>
+  </data>
+  <data name="Command_EasyModeTooltip" xml:space="preserve">
+    <value>Zeigt eine übersichtliche Liste Ihrer Programme. Schalten Sie ihn aus, um alle Werkzeuge und Einstellungen zu sehen.</value>
+  </data>
+  <data name="Easy_SettingHint" xml:space="preserve">
+    <value>Der einfache Modus zeigt eine übersichtliche Programmliste, ein Suchfeld und eine Schaltfläche „Deinstallieren“.</value>
+  </data>
+  <data name="Easy_SuggestionName" xml:space="preserve">
+    <value>Angebot des einfachen Modus</value>
+  </data>
+  <data name="Easy_SuggestionText" xml:space="preserve">
+    <value>Neu hier? Der einfache Modus zeigt eine übersichtliche Liste Ihrer Programme und eine Schaltfläche „Deinstallieren“. Sie können ihn jederzeit ausschalten.</value>
+  </data>
+  <data name="Easy_SuggestionAccept" xml:space="preserve">
+    <value>Einfachen Modus verwenden</value>
+  </data>
+  <data name="Easy_SuggestionDecline" xml:space="preserve">
+    <value>Nein, danke</value>
+  </data>
+  <data name="Easy_ConfirmTitle" xml:space="preserve">
+    <value>Diese Programme deinstallieren?</value>
+  </data>
+  <data name="Easy_ConfirmIntro" xml:space="preserve">
+    <value>Dadurch werden die Programme in der Liste von Ihrem Computer entfernt. Dies kann nicht rückgängig gemacht werden. Ein übersprungenes Programm wird nicht entfernt.</value>
+  </data>
+  <data name="Easy_Summary" xml:space="preserve">
+    <value>Zu deinstallieren: {0}. Unverändert: {1}.</value>
+  </data>
+  <data name="Easy_RunSummary" xml:space="preserve">
+    <value>Entfernt: {0}. Nicht entfernt: {1}.</value>
+  </data>
+  <data name="Easy_CleanUp" xml:space="preserve">
+    <value>Auch übrig gebliebene Dateien entfernen</value>
+  </data>
+  <data name="Easy_CleanUpHint" xml:space="preserve">
+    <value>Eine Suche findet Dateien, die die entfernten Programme zurückgelassen haben. Sie sehen die Liste und bestätigen, bevor etwas gelöscht wird.</value>
+  </data>
+  <data name="Easy_LeftoversTitle" xml:space="preserve">
+    <value>Übrig gebliebene Dateien entfernen?</value>
+  </data>
+  <data name="Easy_LeftoversIntro" xml:space="preserve">
+    <value>Diese Dateien wurden von den entfernten Programmen zurückgelassen. Sie gehören sehr wahrscheinlich zu diesen Programmen. Entfernen Sie sie, um Platz zu schaffen, oder behalten Sie sie.</value>
+  </data>
+  <data name="Easy_LeftoversHidden" xml:space="preserve">
+    <value>Der einfache Modus zeigt weitere Dateien nicht an, die zu den Programmen gehören könnten: {0}.</value>
+  </data>
 </root>

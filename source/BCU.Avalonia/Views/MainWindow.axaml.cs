@@ -299,7 +299,7 @@ namespace BCU.AvaloniaUI.Views
         private void ApplyColumnRules()
         {
             var showCheckBoxes = _viewModel?.ShowCheckBoxes ?? true;
-            var layout = ListColumnRules.Layout(ListCard.Bounds.Width, _viewModel?.ColumnStates, showCheckBoxes,
+            var layout = ListColumnRules.Layout(ListCard.Bounds.Width, _viewModel?.LayoutColumns, showCheckBoxes,
                 AppTextSize.ScaleOf(_viewModel?.TextSize ?? TextSizeLevel.Standard));
             if (!layout.Equals(ListLayout)) ListLayout = layout;
 
@@ -378,6 +378,12 @@ namespace BCU.AvaloniaUI.Views
         private void OnProgramDoubleTapped(object? sender, TappedEventArgs e)
         {
             if (RowOf(e.Source) is { } row) _viewModel?.ActivateRow(row);
+        }
+
+        /// <summary>Easy mode has no menu of commands for a row: the Uninstall button is the one action.</summary>
+        private void OnRowMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_viewModel?.IsEasyMode == true) e.Cancel = true;
         }
 
         /// <summary>Enter on a row is the keyboard path of a double click.</summary>
@@ -767,6 +773,24 @@ namespace BCU.AvaloniaUI.Views
             return clipboard.SetTextAsync(text);
         }
 
+        /// <summary>
+        ///     Easy mode hides the filter pane, the details pane and the view bar. The setting is a check item of the menu of the view bar,
+        ///     so the focus is on the button that opened the menu when the mode turns on, and that button is hidden then. When the
+        ///     focus is in a part that is hidden (or nowhere), it goes to the toggle of Easy mode in the command bar, so the keyboard
+        ///     user does not lose the place. A focus on a control that still shows stays where it is.
+        /// </summary>
+        private void KeepFocusWhenEasyModeHidesIt()
+        {
+            if (_viewModel is not { IsEasyMode: true }) return;
+            // The parts hide when the bindings run, and a closing menu gives the focus back to its button after that, so the focus is read later
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (_viewModel is not { IsEasyMode: true }) return;
+                if (FocusManager?.GetFocusedElement() is Visual { IsEffectivelyVisible: true } and not Window) return;
+                EasyModeButton.Focus(NavigationMethod.Tab);
+            }, Avalonia.Threading.DispatcherPriority.Background);
+        }
+
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(MainWindowViewModel.SelectedTheme)) ApplyTheme();
@@ -778,7 +802,8 @@ namespace BCU.AvaloniaUI.Views
                 ApplyColumnRules();
             }
             else if (e.PropertyName == nameof(MainWindowViewModel.UseMica)) ApplyMaterial();
-            else if (e.PropertyName is nameof(MainWindowViewModel.ColumnStates) or nameof(MainWindowViewModel.ShowCheckBoxes)) ApplyColumnRules();
+            else if (e.PropertyName is nameof(MainWindowViewModel.ColumnStates) or nameof(MainWindowViewModel.LayoutColumns) or nameof(MainWindowViewModel.ShowCheckBoxes)) ApplyColumnRules();
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsEasyMode)) KeepFocusWhenEasyModeHidesIt();
             else if (e.PropertyName == nameof(MainWindowViewModel.ActiveDialog)) OnActiveDialogChanged();
             else if (e.PropertyName == nameof(MainWindowViewModel.IsLoading)) OnLoadingChanged();
             else if (e.PropertyName == nameof(MainWindowViewModel.IsHunterOpen)) OnHunterOpenChanged();
