@@ -313,6 +313,15 @@ namespace UninstallTools.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only the file name of a program ties the AppID key to the application.
+        /// </summary>
+        internal static string ConfidencePart_ComAppIdByFileNameOnly {
+            get {
+                return ResourceManager.GetString("ConfidencePart_ComAppIdByFileNameOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Folder is named after the uninstall key of the application.
         /// </summary>
         internal static string ConfidencePart_FolderNamedAfterUninstallKey {
