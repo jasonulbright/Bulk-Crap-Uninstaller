@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+using System;
 using System.IO;
 using UninstallTools.Junk.Finders.Registry;
 
@@ -16,10 +17,15 @@ namespace UninstallTools.Junk.Containers
         /// <summary>The install location of the application that the key was found for.</summary>
         public string InstallLocation { get; }
 
-        public ComAppIdJunk(string fullRegKeyPath, string installLocation, ApplicationUninstallerEntry application, IJunkCreator source)
+        private readonly Func<bool> _isApplicationInstalled;
+
+        /// <param name="isApplicationInstalled">Tells if the application is still installed. Optional: null skips the check.</param>
+        public ComAppIdJunk(string fullRegKeyPath, string installLocation, ApplicationUninstallerEntry application, IJunkCreator source,
+            Func<bool> isApplicationInstalled = null)
             : base(fullRegKeyPath, application, source)
         {
             InstallLocation = installLocation;
+            _isApplicationInstalled = isApplicationInstalled;
         }
 
         /// <summary>
@@ -31,11 +37,24 @@ namespace UninstallTools.Junk.Containers
             // The key is already gone, for example when the item of the other view of the registry was deleted first
             if (!RegKeyExists()) return;
 
-            var problem = ComAppIdScanner.GetReasonToKeep(FullRegKeyPath, InstallLocation);
-            if (problem != null)
-                throw new IOException($"The AppID key \"{FullRegKeyPath}\" is kept: {problem}");
+            // The uninstall can fail and leave the application installed, and then it still needs its keys
+            if (_isApplicationInstalled != null && _isApplicationInstalled())
+                throw new IOException($"The AppID key \"{FullRegKeyPath}\" is kept: the application is still installed");
 
-            base.Delete();
+            try
+            {
+                var problem = ComAppIdScanner.GetReasonToKeep(FullRegKeyPath, InstallLocation);
+                if (problem != null)
+                    throw new IOException($"The AppID key \"{FullRegKeyPath}\" is kept: {problem}");
+
+                base.Delete();
+            }
+            catch
+            {
+                // After a failure the next key is checked against a new read of the registry
+                ComAppIdScanner.InvalidateSnapshot();
+                throw;
+            }
         }
     }
 }

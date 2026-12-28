@@ -96,11 +96,13 @@ Two scanners match narrowly. The crash report scanner offers a report folder onl
 An AppID key holds the DCOM settings of one or more classes, and the classes of several programs can name the same AppID. Removing a shared AppID breaks the COM registration of a program that is still installed. The AppID scanner (`ComAppIdScanner`) therefore offers a key only when nothing outside the install location can use it:
 
 - A key named `{GUID}` is offered when every class that names it has all its servers inside the install location. Classes of the machine and the user hive, in the 64-bit and the 32-bit view, all count. If no class names the key, it is offered when its `DllSurrogate`, the file of its `LocalService`, its `ServiceParameters` or its `RunAs` points into the install location.
-- The key is kept when a class that names it has no server, has a server that is not a full path, has a server in a Windows folder or outside the install location (also when that file is missing), or has a server that is signed by Microsoft. It is kept when its surrogate or service belongs to another program, or when a key named after another program points at it.
+- The key is kept when a class that names it has no server, has a server that is not a full path, has a server in a Windows folder or outside the install location (also when that file is missing), or has a server that is signed by Microsoft. It is kept when its surrogate or service belongs to another program, or when a key of any other name below `AppID` (a library name, for example) has an `AppID` value that names it. A class or a key may write the GUID without braces. It counts as the same AppID.
 - A key named after a program (`AppID\program.exe`) is offered when a server inside the install location starts a program with that file name and no other server starts a program with that name. It is Good when the AppID it links to is a leftover too. Otherwise it is Questionable.
 - Applications whose publisher is Microsoft are not searched. A location that holds, or sits inside, the folder of another installed application is not searched.
 - On Windows 7 and later the `AppID` key of the 32-bit view is a link to the `AppID` key of the 64-bit view. BCU reads it once.
-- Before the key is deleted, BCU reads the registry again and applies the rules again. A class that was added after the scan keeps the key.
+- If a part of the registry cannot be read (a class or a key gives an error), BCU cannot know which classes use an AppID. It then offers no AppID key, and it keeps every key at deletion.
+- An application that is still installed, for example after a failed uninstall, keeps its AppID keys. The check is made at the scan and again at deletion.
+- Before the key is deleted, BCU reads the registry again and applies the rules again. A class that was added after the scan keeps the key. A key that exists but cannot be found in the new read is kept. One read is shared by the keys of one batch for a short time, and a failure starts a new read.
 
 An offered key has the confidence of the other COM keys (Good). The result set guard applies to it.
 

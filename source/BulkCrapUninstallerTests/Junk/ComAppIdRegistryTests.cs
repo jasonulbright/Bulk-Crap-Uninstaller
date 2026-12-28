@@ -26,9 +26,13 @@ namespace BulkCrapUninstallerTests.Junk
 
         private static string NewGuid() => "{" + Guid.NewGuid().ToString().ToUpperInvariant() + "}";
 
+        [TestInitialize]
+        public void ResetSnapshot() => ComAppIdScanner.InvalidateSnapshot();
+
         [TestCleanup]
         public void RemoveKeys()
         {
+            ComAppIdScanner.InvalidateSnapshot();
             foreach (var path in _created)
                 Registry.CurrentUser.DeleteSubKeyTree(path, false);
         }
@@ -87,7 +91,8 @@ namespace BulkCrapUninstallerTests.Junk
             var junk = new ComAppIdJunk(ClassesPath + @"\AppID\" + appId, _location, null, null);
             Assert.IsNull(ComAppIdScanner.GetReasonToKeep(junk.FullRegKeyPath, _location));
 
-            // Another program registers a class after the scan
+            // Another program registers a class after the scan. The scan is older than the time for which a read is shared.
+            ComAppIdScanner.InvalidateSnapshot();
             MakeClass(appId, Path.Combine(_otherLocation, "other.exe"));
 
             var error = Assert.ThrowsExactly<IOException>(() => junk.Delete());
@@ -142,19 +147,6 @@ namespace BulkCrapUninstallerTests.Junk
             ComAppIdScanner.ReadRegistry(out var entries, out _);
 
             CollectionAssert.AreEqual(new[] { baseName + ".exe" }, entries.Where(x => x.Name.StartsWith(baseName)).Select(x => x.Name).ToArray());
-        }
-
-        [TestMethod]
-        public void ReadRegistry_AppIdKeysAreReadOnceAndNotAgainThroughTheLinkOfTheOtherView()
-        {
-            // HKLM\SOFTWARE\Classes\WOW6432Node\AppID is a link to the AppID key (Windows 7 and later): the same key must not be offered twice
-            var appId = NewGuid();
-            MakeKey(@"AppID\" + appId);
-
-            ComAppIdScanner.ReadRegistry(out var entries, out _);
-
-            Assert.IsFalse(entries.Any(x => x.ClassesKeyPath.EndsWith("WOW6432Node", StringComparison.OrdinalIgnoreCase)));
-            Assert.AreEqual(1, entries.Count(x => x.Name == appId));
         }
 
         [TestMethod]

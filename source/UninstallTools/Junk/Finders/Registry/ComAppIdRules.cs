@@ -72,11 +72,24 @@ namespace UninstallTools.Junk.Finders.Registry
         /// <summary>Most paths that are kept for one file name. A name that exceeds it counts as used by a foreign program.</summary>
         internal const int MaxPathsPerFileName = 64;
 
-        public ComAppIdIndex(IEnumerable<ComClassReference> classes, IEnumerable<ComAppIdEntry> appIds)
+        /// <summary>
+        /// True if a part of the registry could not be read. The index may then miss a class or a key that uses an AppID, so the rules keep every key.
+        /// </summary>
+        public bool IsIncomplete { get; }
+
+        /// <param name="classes">The classes that name an AppID or start a program.</param>
+        /// <param name="appIds">The keys that can be offered for deletion.</param>
+        /// <param name="allAppIdKeys">Every key below AppID, with any name. They are read for the AppID value that links them to a key
+        /// that can be offered. If it is null, the keys of <paramref name="appIds"/> are used.</param>
+        /// <param name="isIncomplete">A part of the registry could not be read.</param>
+        public ComAppIdIndex(IEnumerable<ComClassReference> classes, IEnumerable<ComAppIdEntry> appIds,
+            IEnumerable<ComAppIdEntry> allAppIdKeys = null, bool isIncomplete = false)
         {
+            IsIncomplete = isIncomplete;
+
             foreach (var reference in classes)
             {
-                var appId = reference.AppId?.Trim();
+                var appId = ComAppIdRules.NormalizeGuid(reference.AppId);
                 if (!string.IsNullOrEmpty(appId))
                 {
                     if (!_classesByAppId.TryGetValue(appId, out var list))
@@ -99,22 +112,23 @@ namespace UninstallTools.Junk.Finders.Registry
                 }
             }
 
-            foreach (var entry in appIds)
+            foreach (var entry in allAppIdKeys ?? appIds)
             {
-                if (string.IsNullOrWhiteSpace(entry.LinkedAppId) || !entry.IsExecutableName) continue;
-                if (!_linksByGuid.TryGetValue(entry.LinkedAppId.Trim(), out var links))
-                    _linksByGuid[entry.LinkedAppId.Trim()] = links = new List<ComAppIdEntry>();
+                var linked = ComAppIdRules.NormalizeGuid(entry.LinkedAppId);
+                if (string.IsNullOrEmpty(linked)) continue;
+                if (!_linksByGuid.TryGetValue(linked, out var links))
+                    _linksByGuid[linked] = links = new List<ComAppIdEntry>();
                 links.Add(entry);
             }
         }
 
         /// <summary>The classes of every classes key (both views of the registry, machine and user) that name the AppID.</summary>
         public IReadOnlyList<ComClassReference> ClassesOf(string appIdGuid) =>
-            _classesByAppId.TryGetValue(appIdGuid, out var list) ? list : Array.Empty<ComClassReference>();
+            _classesByAppId.TryGetValue(ComAppIdRules.NormalizeGuid(appIdGuid) ?? string.Empty, out var list) ? list : Array.Empty<ComClassReference>();
 
-        /// <summary>The keys named after a program that point at the AppID.</summary>
-        public IReadOnlyList<ComAppIdEntry> ExecutableKeysLinkedTo(string appIdGuid) =>
-            _linksByGuid.TryGetValue(appIdGuid, out var list) ? list : Array.Empty<ComAppIdEntry>();
+        /// <summary>The keys below AppID, with any name, whose value "AppID" names the AppID.</summary>
+        public IReadOnlyList<ComAppIdEntry> KeysLinkedTo(string appIdGuid) =>
+            _linksByGuid.TryGetValue(ComAppIdRules.NormalizeGuid(appIdGuid) ?? string.Empty, out var list) ? list : Array.Empty<ComAppIdEntry>();
 
         /// <summary>The full paths of the servers (LocalServer32) of every class that start a program with this file name.</summary>
         public IReadOnlyList<string> ProgramPathsOf(string fileName) =>
@@ -162,6 +176,18 @@ namespace UninstallTools.Junk.Finders.Registry
         private static readonly char[] InvalidNameChars = "\\/:*?\"<>|".ToCharArray();
 
         public static bool IsGuidName(string name) => name != null && GuidName.IsMatch(name);
+
+        /// <summary>
+        /// The GUID in braces for a value that holds a GUID with or without braces. Any other value is only trimmed. Null for an empty value.
+        /// </summary>
+        public static string NormalizeGuid(string value)
+        {
+            var text = value?.Trim();
+            if (string.IsNullOrEmpty(text)) return null;
+            if (!text.StartsWith('{') && Guid.TryParseExact(text, "D", out var guid))
+                return guid.ToString("B");
+            return text;
+        }
 
         /// <summary>
         /// True for a key name that is the file name of a program. The name is used to build a registry path, so a name that the
@@ -221,6 +247,7 @@ namespace UninstallTools.Junk.Finders.Registry
         {
             if (entry == null) return ComAppIdVerdict.Keep("no entry");
             if (!PathTools.IsUsableInstallLocation(installLocation)) return ComAppIdVerdict.Keep("the install location is not usable");
+            if (index.IsIncomplete) return ComAppIdVerdict.Keep("a part of the registry could not be read, so a class or a key that uses it could be missed");
 
             if (entry.IsGuidName)
                 return EvaluateGuid(entry, installLocation, index, getServiceImagePath, isSignedByMicrosoft);
@@ -243,9 +270,14 @@ namespace UninstallTools.Junk.Finders.Registry
                 if (problem != null) return ComAppIdVerdict.Keep($"the class {reference.Guid} that names it {problem}");
             }
 
-            // A key of a program that names this AppID also needs the AppID, so its program must be ours too
-            foreach (var link in index.ExecutableKeysLinkedTo(entry.Name))
+            // A key that names this AppID also needs it. A key of a program must be ours. A key with another name, for example a
+            // library, cannot be tied to the application by its name, so it keeps the AppID.
+            foreach (var link in index.KeysLinkedTo(entry.Name))
             {
+                if (string.Equals(link.Name, entry.Name, StringComparison.OrdinalIgnoreCase)) continue;
+
+                if (!link.IsExecutableName)
+                    return ComAppIdVerdict.Keep($"the key \"{link.Name}\" points at it and is not the name of a program");
                 if (!ProgramBelongsToLocation(link.Name, installLocation, index))
                     return ComAppIdVerdict.Keep($"the key \"{link.Name}\" of a program points at it and the program is not shown to be part of the application");
                 evidence = true;
@@ -277,7 +309,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
             // The settings of the program are in the AppID that it names. If that AppID is shared, the shared key stays and only this key goes.
             var linkedIsLeftover = false;
-            var linked = entry.LinkedAppId?.Trim();
+            var linked = NormalizeGuid(entry.LinkedAppId);
             if (!string.IsNullOrEmpty(linked) && IsGuidName(linked))
             {
                 var classes = index.ClassesOf(linked);
