@@ -24,8 +24,8 @@ This page records what this fork does with the feature requests that were put as
 | Decision | Requests |
 |---|---|
 | ALREADY DONE | 4 |
-| DO NOW (built) | 3 |
-| DEFERRED | 17 |
+| DO NOW (built) | 6 |
+| DEFERRED | 14 |
 | WON'T-DO | 10 |
 | Total | 34 |
 
@@ -40,13 +40,13 @@ This page records what this fork does with the feature requests that were put as
 | Service detection and removal | 566 | DO NOW | The scan already assigns services, tasks, run keys and browser helpers to an application. The list now shows them (`StartupEntries`). The change is read only. Stopping a service before an uninstall is not added: a wrong stop can break the uninstaller. The leftover scan does not cover services: no leftover finder reads them, and the service key of Windows is a protected location. A service of an uninstalled application is not found as a leftover. | `source/UninstallTools/ApplicationEntrySerializer.cs`, `source/BulkCrapUninstallerTests/ConsoleStartupEntriesTests.cs` |
 | Print the list | 931 | DO NOW | `list` already writes text and JSON. `list --format=csv` adds a table that a spreadsheet or an editor can print. The data is read only. | `source/BCU-console/Query.cs` (`ToCsv`), `source/BulkCrapUninstallerTests/ConsoleCsvTests.cs` |
 | Print list in the window | 1074 | DO NOW | The data part is `list --format=csv`. A Print command in the window needs a new menu item and strings in all languages, and it waits for the Avalonia list. | same as 931 |
-| Delete used files on restart | 129 | DEFERRED | No code uses `MoveFileEx` or the pending rename list. A delayed delete runs at boot, after the confirmation and outside the guards, so it needs a design in which only items that passed the guards are queued. The effect shows only after a restart, so it needs a test machine. | `source/` has no `MoveFileEx` call |
+| Delete used files on restart | 129 | DO NOW | Built for the command line. `junk remove --orphans --restart-delete` and `uninstall ... /J=<Level> --restart-delete` queue a leftover that is in use for the next restart. Only an item that passed every check is queued: the scan found it, the level and the confirmation are met, it is not protected, it is inside the folder of the removed program, and that folder is below Program Files, ProgramData or the application data folders. Files are queued first, folders last. The result is `ScheduledForRestart` with exit code 3010, never `Deleted`. `junk pending` lists the queue. The tool never restarts the computer. Not built: a button in the Windows Forms or the Avalonia window, and a delete at restart for registry items. | `source/UninstallTools/Junk/RestartDelete.cs`, `source/BCU-console/JunkExecutor.cs`, `doc/console.md` (Delete at restart) |
 | Registry classes and AppID | 138 | DEFERRED | `ComScanner` handles CLSID, TypeLib, ProgID, Interface and ShellEx of a server inside the install location. An AppID can be shared by several classes, and a wrong match removes the COM registration of a live program. It needs real registry data from a test machine. | `source/UninstallTools/Junk/Finders/Registry/ComScanner.cs` |
 | Easy mode | 183 | DEFERRED | It is a second layout of the main window and of the uninstall wizard. It is an input to the Avalonia window design. | `doc/roadmap.md` |
 | Font and color settings | 268 | DEFERRED | The color mode setting exists. A font family and size setting changes every fixed layout in every language. It waits for the Avalonia theme. | `source/BulkCrapUninstaller/Forms/AppColorMode.cs` |
 | WSL size | 316 | DEFERRED | The size of a WSL distribution is its virtual disk, not the install folder. It needs a machine with WSL 1 and WSL 2 to see what the Store scan returns. | none yet |
 | New columns, edit of entry data | 323 | DEFERRED | Update link and support link columns need new entry properties and an Avalonia list column. Editing the uninstall data of other programs is not planned: an installer can overwrite it and a repair can fail on a changed path. | `source/UninstallTools/ApplicationUninstallerEntry.cs` |
-| Uninstall entry in the shortcut menu | 331, 372 | DEFERRED | It needs a shell verb that the installer registers and a selector by install folder in the console. The installer was never run on a test machine, and a shell verb can only be checked on one. | `installer/`, `doc/console.md` (no path selector) |
+| Uninstall entry in the shortcut menu | 331, 372 | DO NOW | Built. The console selects an application by install folder (`--folder`) or by program file (`--exe`), and a path that matches nothing or more than one application changes nothing (exit codes 1168 and 4). The installer has an optional task that registers the entry "Uninstall with BCU" for folders, for the empty space of a folder and for programs, for all users. The entry starts `BCU-console uninstall --elevate --pause`, so Windows asks for administrator rights and the question "Do you want to continue?" is shown before anything is removed. The installer was run on a lab computer, and the entry was started the way Explorer starts it. Not built: an entry for the shortcut files (`.lnk`), for other file types, and the new Windows 11 menu (the entry is under "Show more options"). | `installer/BcuSetup.iss`, `source/BCU-console/Query.cs`, `doc/console.md` (Right-click menu) |
 | GOG Galaxy | 418 | DEFERRED | GOG games register normal uninstall entries, and a custom games folder can be set. A dedicated source needs a machine with Galaxy to see what is missing. | none yet |
 | Epic Games detection and uninstall | 912, 1033 | DEFERRED | There is no Epic source. A correct removal must also remove the launcher manifest, and the launcher has no uninstall command line. It needs a test machine with the launcher. | none yet |
 | Hunter mode and desktop icons | 514 | DEFERRED | A shortcut dropped on the target dialog is resolved today. A permanent floating target is a new window for Avalonia. | `source/BulkCrapUninstaller/Controls/FileTargeter.cs` |
@@ -71,3 +71,8 @@ This page records what this fork does with the feature requests that were put as
 - `StartupEntries` in the output of `list` (upstream issue 566).
 
 Both read data and change nothing. The Avalonia window mirrors the list and its export. When the Avalonia branch reaches parity, its parity page needs an entry for the CSV export and for the startup items of an application.
+
+## Built for the shortcut menu and the delete at restart
+
+- `--folder` and `--exe` selectors, `--elevate` and `--pause`, and the installer task "Add Uninstall with BCU to the right-click menu" (upstream requests 331 and 372).
+- `--restart-delete`, the status `ScheduledForRestart`, exit code 3010 and `junk pending` (upstream request 129).
