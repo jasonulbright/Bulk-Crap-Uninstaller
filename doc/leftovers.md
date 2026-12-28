@@ -26,7 +26,7 @@ For every uninstalled application, a set of scanners searches the places where a
 |---|---|
 | Drives | The install folder, data folders in Program Files, ProgramData and the user profile, the folder of the uninstaller, Prefetch files, Windows Error Reporting folders |
 | Shortcuts and startup | Start menu and desktop shortcuts, startup entries, scheduled tasks in every folder of the Task Scheduler library |
-| Registry | The application's own keys under `SOFTWARE`, uninstaller keys, installer folder lists, COM classes, file associations and open-with lists, context menu commands in the shared classes (`*`, `Directory`, `Drive`, `Folder`), registered applications, firewall rules, event logs, UserAssist, compatibility flags, audio policy, tracing and debug keys |
+| Registry | The application's own keys under `SOFTWARE`, uninstaller keys, installer folder lists, COM classes and AppID keys, file associations and open-with lists, context menu commands in the shared classes (`*`, `Directory`, `Drive`, `Folder`), registered applications, firewall rules, event logs, UserAssist, compatibility flags, audio policy, tracing and debug keys |
 | Package managers | The Scoop `persist` folder (listed, but not checked), and the Chocolatey package record, see [package-managers.md](package-managers.md) |
 
 The function "Clean up Program Files folders" uses a separate scanner. It looks for folders in the program folders that no installed application owns. It uses the same confidence levels. It skips folders that Windows owns, for example `WindowsApps`, `ModifiableWindowsApps`, `WindowsPowerShell`, `Windows Defender`, `Windows Mail`, `Windows NT`, `Common Files`, `Internet Explorer`, `Microsoft.NET`, `dotnet`, `Reference Assemblies`, `MSBuild`, `IIS` and `Uninstall Information`. A folder that holds something runnable gets a lower score and stays below `Good`. Runnable means programs, libraries and scripts, for example `.exe`, `.dll`, `.bat`, `.cmd`, `.ps1`, `.psm1`, `.vbs`, `.js`, `.jar`, `.py`, `.pyw`, `.pyz`, `.sh`, `.pl`, `.rb`, `.php`, `.lua` and `.tcl`. Data and settings files, for example `.ini`, `.json` and `.psd1`, do not count.
@@ -91,6 +91,18 @@ Whatever a scanner returns, BCU never offers:
 - The folders of an application that has no registry key (for example a Steam, Store, Scoop, Chocolatey or portable entry) while that application is still installed. BCU cannot check such an entry against the registry, so it assumes the entry is present.
 
 Two scanners match narrowly. The crash report scanner offers a report folder only when the report names an executable of the application by its whole file name, and the crashed program is inside the install location. The COM scanner searches only the classes key that a server was read from. The same GUID in another hive, for example the 32-bit and the 64-bit view, is a different registration.
+
+## COM AppID keys
+An AppID key holds the DCOM settings of one or more classes, and the classes of several programs can name the same AppID. Removing a shared AppID breaks the COM registration of a program that is still installed. The AppID scanner (`ComAppIdScanner`) therefore offers a key only when nothing outside the install location can use it:
+
+- A key named `{GUID}` is offered when every class that names it has all its servers inside the install location. Classes of the machine and the user hive, in the 64-bit and the 32-bit view, all count. If no class names the key, it is offered when its `DllSurrogate`, the file of its `LocalService`, its `ServiceParameters` or its `RunAs` points into the install location.
+- The key is kept when a class that names it has no server, has a server that is not a full path, has a server in a Windows folder or outside the install location (also when that file is missing), or has a server that is signed by Microsoft. It is kept when its surrogate or service belongs to another program, or when a key named after another program points at it.
+- A key named after a program (`AppID\program.exe`) is offered when a server inside the install location starts a program with that file name and no other server starts a program with that name. It is Good when the AppID it links to is a leftover too. Otherwise it is Questionable.
+- Applications whose publisher is Microsoft are not searched. A location that holds, or sits inside, the folder of another installed application is not searched.
+- On Windows 7 and later the `AppID` key of the 32-bit view is a link to the `AppID` key of the 64-bit view. BCU reads it once.
+- Before the key is deleted, BCU reads the registry again and applies the rules again. A class that was added after the scan keeps the key.
+
+An offered key has the confidence of the other COM keys (Good). The result set guard applies to it.
 
 ## Context menu commands
 A program can add a command to the context menu of all files, folders or drives. The command is a verb key below `shell` of a class that Windows and other programs share: `*`, `AllFilesystemObjects`, `Directory`, `Directory\Background`, `Drive`, `Folder`, `DesktopBackground`, `LibraryFolder` and `LibraryFolder\Background`, in the classes key of the machine and of the user. BCU offers the verb key when every command of the verb starts a program inside the install location of the application. BCU never offers the shared class.

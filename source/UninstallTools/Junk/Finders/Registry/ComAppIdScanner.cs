@@ -1,0 +1,295 @@
+/*
+    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
+    Apache License Version 2.0
+*/
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography.X509Certificates;
+using Klocman.Tools;
+using Microsoft.Win32;
+using UninstallTools.Junk.Confidence;
+using UninstallTools.Junk.Containers;
+using UninstallTools.Properties;
+
+namespace UninstallTools.Junk.Finders.Registry
+{
+    /// <summary>
+    /// Finds the AppID keys (HKCR\AppID\{GUID} and HKCR\AppID\program.exe) that belong to an application that is gone. An AppID can be
+    /// shared by several classes of several programs, so the rules of <see cref="ComAppIdRules"/> keep every key that anything outside
+    /// the install location can still use.
+    /// </summary>
+    public class ComAppIdScanner : JunkCreatorBase
+    {
+        private static readonly string[] ClassesKeys =
+        {
+            @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes",
+            @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\WOW6432Node",
+            @"HKEY_CURRENT_USER\SOFTWARE\Classes",
+            @"HKEY_CURRENT_USER\SOFTWARE\Classes\WOW6432Node"
+        };
+
+        private static readonly string[] ServerKeyNames = { "LocalServer32", "LocalServer", "InprocServer32", "InprocServer" };
+
+        private List<ComAppIdEntry> _appIds = new();
+        private ComAppIdIndex _index = new(Array.Empty<ComClassReference>(), Array.Empty<ComAppIdEntry>());
+        private readonly Dictionary<string, bool> _signatureCache = new(StringComparer.OrdinalIgnoreCase);
+
+        public override string CategoryName => Localisation.Junk_Clsid_GroupName; // "COM Objects";
+
+        public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
+        {
+            base.Setup(allUninstallers);
+
+            ReadRegistry(out _appIds, out _index);
+        }
+
+        public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
+        {
+            var location = GetLocationToSearch(target, GetOtherInstallLocations(target), UninstallToolsGlobalConfig.IsSystemDirectory);
+            if (location == null)
+                yield break;
+
+            foreach (var junk in CreateJunk(target, location, _appIds, _index, GetServiceImagePath, IsSignedByMicrosoftCached))
+                yield return junk;
+        }
+
+        /// <summary>
+        /// The AppID keys of the list that are leftovers of the application, with their confidence.
+        /// </summary>
+        internal IEnumerable<IJunkResult> CreateJunk(ApplicationUninstallerEntry target, string location, IEnumerable<ComAppIdEntry> appIds,
+            ComAppIdIndex index, Func<string, string> getServiceImagePath, Func<string, bool> isSignedByMicrosoft)
+        {
+            foreach (var entry in appIds)
+            {
+                var verdict = ComAppIdRules.Evaluate(entry, location, index, getServiceImagePath, isSignedByMicrosoft);
+                if (!verdict.IsLeftover)
+                {
+                    Trace.WriteLine($"AppID kept, {verdict.Reason}: {entry.FullKeyPath}");
+                    continue;
+                }
+
+                var junk = new ComAppIdJunk(entry.FullKeyPath, location, target, this);
+                junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                if (verdict.ByFileNameOnly)
+                    junk.Confidence.Add(ConfidenceRecords.ComAppIdByFileNameOnly);
+                yield return junk;
+            }
+        }
+
+        /// <summary>
+        /// The install location in which the AppID keys of the application are searched, or null if nothing is searched: the location is not
+        /// strongly tied to the application, it is a Windows folder, the publisher is Microsoft, or it holds or sits inside the folder of
+        /// another installed application.
+        /// </summary>
+        internal static string GetLocationToSearch(ApplicationUninstallerEntry target, IEnumerable<string> otherInstallLocations,
+            Func<string, bool> isSystemDirectory)
+        {
+            if (target.GetInstallLocationTrust() != InstallLocationTrust.Strong) return null;
+
+            var location = target.InstallLocation;
+            if (!PathTools.IsUsableInstallLocation(location) || isSystemDirectory(location)) return null;
+
+            if (IsPublishedByMicrosoft(target.Publisher)) return null;
+
+            foreach (var other in otherInstallLocations)
+            {
+                if (string.IsNullOrWhiteSpace(other)) continue;
+                if (PathTools.IsPathAtOrInside(other, location) || PathTools.IsPathAtOrInside(location, other))
+                    return null;
+            }
+
+            return location.Trim().Trim('"').Trim();
+        }
+
+        private static bool IsPublishedByMicrosoft(string publisher) =>
+            !string.IsNullOrWhiteSpace(publisher) && publisher.TrimStart().StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Read the registry again and decide whether the AppID key can still be deleted for the install location.
+        /// Returns null if it can, the reason to keep it otherwise. A key that does not exist can be "deleted", it is already gone.
+        /// </summary>
+        internal static string GetReasonToKeep(string fullKeyPath, string installLocation)
+        {
+            if (string.IsNullOrWhiteSpace(fullKeyPath)) return "the path is empty";
+
+            ReadRegistry(out var appIds, out var index);
+            var entry = appIds.FirstOrDefault(x => string.Equals(x.FullKeyPath, fullKeyPath.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
+            if (entry == null) return null;
+
+            var verdict = ComAppIdRules.Evaluate(entry, installLocation, index, GetServiceImagePath, IsSignedByMicrosoft);
+            return verdict.IsLeftover ? null : verdict.Reason;
+        }
+
+        /// <summary>
+        /// Read every AppID key and every class of the four classes keys. The classes are read for the AppID value and the server
+        /// files only, so the memory that is held depends on the number of classes that name an AppID or start a program.
+        /// </summary>
+        internal static void ReadRegistry(out List<ComAppIdEntry> appIds, out ComAppIdIndex index)
+        {
+            appIds = new List<ComAppIdEntry>();
+            var classes = new List<ComClassReference>();
+
+            foreach (var classesKeyPath in ClassesKeys)
+            {
+                try
+                {
+                    using var classesKey = RegistryTools.OpenRegistryKey(classesKeyPath, false, true);
+                    if (classesKey == null) continue;
+
+                    // The AppID key of the 32-bit view is a link to the AppID key of the 64-bit view (Windows 7 and later), so it is read once.
+                    // The classes are not shared: each view has its own CLSID key.
+                    if (!classesKeyPath.EndsWith("WOW6432Node", StringComparison.OrdinalIgnoreCase))
+                        ReadAppIds(classesKey, classesKeyPath, appIds);
+                    ReadClasses(classesKey, classesKeyPath, classes);
+                }
+                catch (SystemException ex)
+                {
+                    Trace.WriteLine($@"Unexpected error while scanning AppID keys of {classesKeyPath}, the registry might be corrupted. Error: {ex}");
+                }
+            }
+
+            index = new ComAppIdIndex(classes, appIds);
+        }
+
+        private static void ReadAppIds(RegistryKey classesKey, string classesKeyPath, ICollection<ComAppIdEntry> results)
+        {
+            using var appIdKey = classesKey.OpenSubKey("AppID");
+            if (appIdKey == null) return;
+
+            foreach (var name in appIdKey.GetSubKeyNames())
+            {
+                // Only names that are safe to put in a registry path are offered
+                if (!ComAppIdRules.IsGuidName(name) && !ComAppIdRules.IsExecutableName(name)) continue;
+
+                try
+                {
+                    using var key = appIdKey.OpenSubKey(name);
+                    if (key == null) continue;
+
+                    results.Add(new ComAppIdEntry
+                    {
+                        ClassesKeyPath = classesKeyPath,
+                        Name = name,
+                        DllSurrogate = ReadText(key, "DllSurrogate"),
+                        LocalService = ReadText(key, "LocalService"),
+                        ServiceParameters = ReadText(key, "ServiceParameters"),
+                        RunAs = ReadText(key, "RunAs"),
+                        LinkedAppId = ReadText(key, "AppID")
+                    });
+                }
+                catch (SystemException ex)
+                {
+                    Trace.WriteLine($@"Cannot read the AppID key {name}: {ex.Message}");
+                }
+            }
+        }
+
+        private static void ReadClasses(RegistryKey classesKey, string classesKeyPath, ICollection<ComClassReference> results)
+        {
+            using var clsidKey = classesKey.OpenSubKey("CLSID");
+            if (clsidKey == null) return;
+
+            foreach (var guid in clsidKey.GetSubKeyNames())
+            {
+                try
+                {
+                    using var key = clsidKey.OpenSubKey(guid);
+                    if (key == null) continue;
+
+                    var reference = new ComClassReference
+                    {
+                        ClassesKeyPath = classesKeyPath,
+                        Guid = guid,
+                        AppId = ReadText(key, "AppID")
+                    };
+
+                    foreach (var serverKeyName in ServerKeyNames)
+                    {
+                        // The servers of a class that names no AppID matter only when they are programs
+                        var isProgramKey = serverKeyName.StartsWith("LocalServer", StringComparison.Ordinal);
+                        if (!isProgramKey && string.IsNullOrEmpty(reference.AppId)) continue;
+
+                        using var serverKey = key.OpenSubKey(serverKeyName);
+                        var value = serverKey == null ? null : ReadText(serverKey, null);
+                        if (serverKey == null) continue;
+
+                        // A key with no usable default value is recorded as an empty server, which no rule accepts
+                        if (!string.IsNullOrEmpty(reference.AppId))
+                            reference.ServerValues.Add(value ?? string.Empty);
+                        if (isProgramKey && !string.IsNullOrWhiteSpace(value))
+                            reference.ProgramValues.Add(value);
+                    }
+
+                    if (!string.IsNullOrEmpty(reference.AppId) || reference.ProgramValues.Count > 0)
+                        results.Add(reference);
+                }
+                catch (SystemException ex)
+                {
+                    Trace.WriteLine($@"Cannot read the class {guid}: {ex.Message}");
+                }
+            }
+        }
+
+        private static string ReadText(RegistryKey key, string valueName)
+        {
+            var value = key.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+            return value as string;
+        }
+
+        private static string GetServiceImagePath(string serviceName)
+        {
+            try
+            {
+                using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + serviceName);
+                return key?.GetValue("ImagePath", null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
+            }
+            catch (SystemException)
+            {
+                return null;
+            }
+        }
+
+        private bool IsSignedByMicrosoftCached(string path)
+        {
+            if (!_signatureCache.TryGetValue(path, out var result))
+                _signatureCache[path] = result = IsSignedByMicrosoft(path);
+            return result;
+        }
+
+        /// <summary>
+        /// True if the file exists and is signed by Microsoft or names Microsoft as its company. A file that is gone has no signature, which is
+        /// the usual case after an uninstall, so the check protects a file of Microsoft that is still there.
+        /// </summary>
+        internal static bool IsSignedByMicrosoft(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return false;
+
+                try
+                {
+#pragma warning disable SYSLIB0057 // The loader that replaces it does not read the signature of a program file
+                    var subject = X509Certificate.CreateFromSignedFile(path)?.Subject;
+#pragma warning restore SYSLIB0057
+                    if (subject != null && subject.IndexOf("Microsoft", StringComparison.OrdinalIgnoreCase) >= 0)
+                        return true;
+                }
+                catch (SystemException)
+                {
+                    // Not signed
+                }
+
+                var company = FileVersionInfo.GetVersionInfo(path).CompanyName;
+                return company != null && company.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase);
+            }
+            catch (SystemException)
+            {
+                return false;
+            }
+        }
+    }
+}
