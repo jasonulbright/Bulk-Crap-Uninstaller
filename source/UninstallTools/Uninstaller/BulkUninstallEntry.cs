@@ -835,6 +835,12 @@ namespace UninstallTools.Uninstaller
                             {
                                 // The installer of Chromium returns 19 (UNINSTALL_SUCCESSFUL) after a good uninstall
                             }
+                            else if (UninstallerEntry.UninstallerKind == UninstallerType.EpicGames &&
+                                     EpicGamesRemoval.TryDescribe(exitVar, out var epicError))
+                            {
+                                // The helper refused or stopped on purpose, and a second run gives the same result
+                                throw new IOException(epicError);
+                            }
                             else if (UninstallerEntry.UninstallerKind == UninstallerType.StoreApp &&
                                      StoreAppErrors.TryDescribe(exitVar, out var storeAppError))
                             {

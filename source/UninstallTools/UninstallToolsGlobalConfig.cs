@@ -259,6 +259,7 @@ namespace UninstallTools
         /// </summary>
         public static bool ScanStoreAppComponents { get; set; }
         public static bool ScanOculus { get; set; } = true;
+        public static bool ScanEpic { get; set; } = true;
         public static bool ScanWinFeatures { get; set; } = true;
         public static bool ScanWinUpdates { get; set; } = true;
         public static bool ScanChocolatey { get; set; } = true;

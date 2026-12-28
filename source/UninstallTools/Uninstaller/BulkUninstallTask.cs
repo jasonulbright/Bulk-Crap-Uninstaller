@@ -525,6 +525,9 @@ namespace UninstallTools.Uninstaller
                 // OculusHelper deletes the files of one application. It also stops the Oculus client and restarts
                 // the Oculus service, so two of them must not run together. The check below compares the kinds
                 case UninstallerType.Oculus:
+                // EpicHelper.exe rewrites the one list of installations of the Epic Games launcher. Two of them must
+                // not run together. The check below compares the kinds
+                case UninstallerType.EpicGames:
                     break;
 
                 default:

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "locale": "en-US",
+  "items": {
+    "9335e563c3b24fe9bad3a935f3ef5546": {
+      "item": {
+        "id": "9335e563c3b24fe9bad3a935f3ef5546",
+        "namespace": "ee9fad7056a94957b3a4d8c457000337",
+        "title": "20 Minutes Till Dawn",
+        "developer": "flanne",
+        "developerId": "o-96vxnu7vgxllt7upcekuhsbj6lq23e",
+        "entitlementName": "9335e563c3b24fe9bad3a935f3ef5546",
+        "entitlementType": "EXECUTABLE",
+        "eulaIds": null,
+        "itemType": "DURABLE",
+        "status": "ACTIVE"
+      },
+      "expiresAt": 1798471304816,
+      "cachedAt": 1798469504816
+    }
+  }
+}

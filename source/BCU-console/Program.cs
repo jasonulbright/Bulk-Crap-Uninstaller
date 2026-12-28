@@ -93,7 +93,7 @@ BCU-console list [selection options] [--duplicates] [--fields=<f1,f2>] [--sort=<
    that the scan assigned to each application.
 
 Helper programs: ScriptHelper.exe, StoreAppHelper.exe, SteamHelper.exe, OculusHelper.exe,
- WinUpdateHelper.exe, UninstallerAutomatizer.exe, UniversalUninstaller.exe and the WingetHelper folder
+ EpicHelper.exe, WinUpdateHelper.exe, UninstallerAutomatizer.exe, UniversalUninstaller.exe and the WingetHelper folder
  (WingetHelper.exe) must sit beside BCU-console.exe. A missing ScriptHelper.exe, StoreAppHelper.exe,
  SteamHelper.exe or OculusHelper.exe is reported as a failed source (exit code 6 for ""junk scan"",
  ""junk remove"" and the leftover cleanup of ""uninstall"" with /J). Without WinUpdateHelper.exe the
@@ -112,7 +112,7 @@ Selection options (list, uninstall and junk scan; all that are given must match;
  --key <name-or-path>     - Registry key name or registry path equals the text.
  --source <kind>          - Kind of uninstaller: Msiexec, InnoSetup, Steam, Nsis, InstallShield,
                             SdbInst, WindowsFeature, WindowsUpdate, StoreApp, SimpleDelete,
-                            Chocolatey, Oculus, PowerShell, Squirrel, Unknown.
+                            Chocolatey, Oculus, PowerShell, Squirrel, EpicGames, Unknown.
  --installed-after <date>, --installed-before <date>
                           - Install date (yyyy-MM-dd, inclusive). Applications with no install date
                             never match.
@@ -149,7 +149,7 @@ List output:
 
 Scan sources (list, export, uninstall):
  --sources <list>         - Scan only the named sources: registry, drives, predefined, steam, store,
-                            oculus, features, updates, chocolatey, scoop. ""all"" adds Windows updates
+                            oculus, epic, features, updates, chocolatey, scoop. ""all"" adds Windows updates
                             to the default set, ""default"" is every source except updates.
                             ""winget"" is not a source of its own: it adds the winget package id, source
                             and newest version to the applications the other sources find. It is off
