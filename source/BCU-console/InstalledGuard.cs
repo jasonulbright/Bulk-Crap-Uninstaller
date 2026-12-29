@@ -274,6 +274,40 @@ namespace BCU_console
             return false;
         }
 
+        /// <summary>
+        ///     True when the words of an installed name hold the squashed name of an item as a whole group of words,
+        ///     and the group is the start of the name ("Notepad++ (64-bit)" for "notepad"), or more words follow it
+        ///     ("Mozilla Firefox ESR" for "Firefox", "Adobe Acrobat Reader DC" for "Acrobat Reader", "Microsoft Edge
+        ///     WebView2 Runtime" for "WebView2"), or only the publisher comes before it ("Mozilla Firefox" for
+        ///     "Firefox"). The last words of a name behind other words do not count: "Easy Access Keyboard Shortcuts"
+        ///     is not "ShortCuts", and "Windows Notepad" is not "Notepad++".
+        /// </summary>
+        internal static bool HoldsWordGroup(IReadOnlyList<string> installedWords, string squashedItem, string canonicalPublisher)
+        {
+            if (string.IsNullOrEmpty(squashedItem) || installedWords.Count == 0)
+                return false;
+            // One short word inside a longer name is too weak a link
+            if (installedWords.Count < 2 && squashedItem.Length < 6)
+                return false;
+
+            for (var first = 0; first < installedWords.Count; first++)
+            {
+                var joined = new StringBuilder();
+                for (var last = first; last < installedWords.Count && joined.Length < squashedItem.Length; last++)
+                {
+                    joined.Append(installedWords[last]);
+                    if (joined.Length != squashedItem.Length || joined.ToString() != squashedItem)
+                        continue;
+                    if (first == 0 || last < installedWords.Count - 1)
+                        return true;
+                    // The group ends the name: the words before it must be the publisher
+                    return !string.IsNullOrEmpty(canonicalPublisher) &&
+                           string.Concat(installedWords.Take(first)) == canonicalPublisher;
+                }
+            }
+            return false;
+        }
+
         private const string PlatformVendor = "microsoft";
 
         /// <summary>
@@ -843,8 +877,9 @@ namespace BCU_console
             if (installed == null)
                 return false;
             var publisher = Canonical(app.PublisherTrimmed ?? app.Publisher);
+            // Without a publisher nothing says which other programs belong to the suite, so the names stay
             if (publisher.Length == 0)
-                return false;
+                return true;
             return installed.Any(x => x != null && !ReferenceEquals(x, app) && string.IsNullOrWhiteSpace(x.InstallLocation) &&
                                       Canonical(x.PublisherTrimmed ?? x.Publisher) == publisher);
         }

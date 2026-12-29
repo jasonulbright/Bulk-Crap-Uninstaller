@@ -25,6 +25,7 @@ namespace BCU_console
             public string Squashed;
             public string Canonical;
             public System.Collections.Generic.List<string> Words;
+            public string PublisherCanonical;
             public bool Generic;
             // The text is only the vendor of Windows, which names no application
             public bool VendorOnly;
@@ -120,6 +121,7 @@ namespace BCU_console
                 Squashed = squashed,
                 Canonical = InstalledGuard.Canonical(text),
                 Words = InstalledGuard.Words(text),
+                PublisherCanonical = InstalledGuard.Canonical(app.PublisherTrimmed ?? app.Publisher ?? string.Empty),
                 Generic = ConfidenceGenerators.IsGenericName(lower),
                 VendorOnly = InstalledGuard.IsPlatformVendorName(text),
                 App = app
@@ -247,7 +249,7 @@ namespace BCU_console
                             (probe.Canonical.Length >= MinimumContainedLength && squashed.Contains(probe.Canonical, StringComparison.Ordinal) &&
                              InstalledGuard.HoldsWords(nameWords, probe.Canonical)) ||
                             (canonical.Length >= MinimumContainedLength && probe.Squashed.Contains(canonical, StringComparison.Ordinal) &&
-                             InstalledGuard.StartsWithWords(probe.Words, canonical)) ||
+                             InstalledGuard.HoldsWordGroup(probe.Words, canonical, probe.PublisherCanonical)) ||
                             IsSimilar(probe.Canonical, string.Empty, squashed) || IsSimilar(probe.Canonical, string.Empty, canonical);
                     }
                 }

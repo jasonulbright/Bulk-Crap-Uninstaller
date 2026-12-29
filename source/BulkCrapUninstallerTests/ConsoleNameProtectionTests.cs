@@ -316,6 +316,50 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        [DataRow("Firefox", "Mozilla Firefox ESR (x64 en-US)", "Mozilla")]
+        [DataRow("Acrobat Reader", "Adobe Acrobat Reader DC", "Adobe")]
+        [DataRow("WebView2", "Microsoft Edge WebView2 Runtime", "Microsoft Corporation")]
+        [DataRow("Firefox", "Mozilla Firefox", "Mozilla")]
+        public void AnItemThatIsAWholeWordGroupInsideTheInstalledName_KeepsTheItem(string item, string installed, string publisher)
+        {
+            Assert.AreEqual(installed, Owner(item, Installed(installed, publisher)), item);
+        }
+
+        [TestMethod]
+        [DataRow("Notepad++", "Windows Notepad", "Microsoft Corporation")]
+        [DataRow("ShortCuts", "Easy Access Keyboard Shortcuts", "Microsoft Corporation")]
+        [DataRow("Notepad", "Windows Notepad", "Microsoft Corporation")]
+        public void AnItemThatEndsAnotherNameBehindOtherWords_IsNotTheInstalledApplication(string item, string installed, string publisher)
+        {
+            Assert.IsNull(Owner(item, Installed(installed, publisher)), item);
+        }
+
+        [TestMethod]
+        public void ARemovedApplicationWithoutAPublisher_KeepsTheNamesOfTheFoldersAbove()
+        {
+            var root = CreateRoot(out var location);
+            var old = InstalledGuard.NameRoots;
+            var oldFolders = UninstallToolsGlobalConfig.CustomProgramFiles;
+            try
+            {
+                UninstallToolsGlobalConfig.CustomProgramFiles = new[] { root };
+                InstalledGuard.NameRoots = new[] { InstalledGuard.ResolvePath(root) };
+                var removed = StrongApp(location);
+                removed.Publisher = null;
+                var item = System.IO.Path.Combine(location, "Lib");
+                var installed = new[] { new ApplicationUninstallerEntry { DisplayName = "Unrelated", Publisher = "Another Vendor", InstallLocation = @"C:\X\Unrelated" } };
+
+                CollectionAssert.Contains(InstalledGuard.PathSegmentsBelowInstallParent(item, removed, installed), "Suite");
+            }
+            finally
+            {
+                UninstallToolsGlobalConfig.CustomProgramFiles = oldFolders;
+                InstalledGuard.NameRoots = old;
+                System.IO.Directory.Delete(root, true);
+            }
+        }
+
+        [TestMethod]
         [DataRow("JavaFX", "Java")]
         [DataRow("GitHubDesktop", "Git")]
         [DataRow("VisualStudioCode", "Visual")]
