@@ -141,8 +141,13 @@ namespace BCU.AvaloniaUI.ViewModels
         public StatusRowViewModel(UninstallItemStatus status)
         {
             _status = status ?? throw new ArgumentNullException(nameof(status));
+            SkipCommand = new RelayCommand(() => _status.SkipQueued?.Invoke());
+            RunNextCommand = new RelayCommand(() => _status.RunNext?.Invoke());
         }
 
+        public RelayCommand SkipCommand { get; }
+        public RelayCommand RunNextCommand { get; }
+        public bool CanQueue => _status.Outcome == UninstallOutcome.Waiting && _status.SkipQueued != null;
         public UninstallItemStatus Status => _status;
 
         public string Id => _status.Id;

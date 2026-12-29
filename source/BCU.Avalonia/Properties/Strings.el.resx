@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Η απλή λειτουργία δεν εμφανίζει άλλα αρχεία που μπορεί να ανήκουν στα προγράμματα: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Εκτέλεση στη συνέχεια</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Κλείσιμο μετά από επιτυχή απεγκατάσταση</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Αποθηκευμένες επιλογές απεγκατάστασης</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Αγνόηση</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Δημιουργία ενός σημείου επαναφοράς</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Εκτέλεση μόνο ενός μη σιωπηρού απεγκαταστάτη τη φορά</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Αυτόματη ταυτόχρονη απεγκατάσταση (αν είναι εφικτό)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Μέγιστος αριθμός εκτελούμενων απεγκαταστατών</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Έξυπνη ταξινόμηση απεγκαταστατών</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Επανάληψη αποτυχημένων σιωπηρών απεγκαταστατών 1 φορά</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Αυτόματος τερματισμός κολλημένων σιωπηρών απεγκαταστατών</value>
+  </data>
 </root>

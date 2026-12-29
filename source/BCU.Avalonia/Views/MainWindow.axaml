@@ -170,6 +170,7 @@
                     <MenuItem Name="HunterMenuItem" Header="{x:Static p:Strings.Command_Hunter}" Command="{Binding ToggleHunterCommand}"
                               ToolTip.Tip="{x:Static p:Strings.Command_HunterTooltip}" />
                     <Separator />
+                    <MenuItem Name="RestorePointMenuItem" Header="{x:Static p:Strings.Options_CreatePoint}" Command="{Binding RestorePointCommand}" />
                     <MenuItem Name="StartupManagerMenuItem" Header="{x:Static p:Strings.Command_StartupManager}" Command="{Binding OpenStartupManagerCommand}" />
                     <Separator />
                     <MenuItem Header="{x:Static p:Strings.Command_ExportBatchScript}" Command="{Binding ExportBatchScriptCommand}" />
@@ -1125,6 +1126,7 @@
                     <ScrollViewer MaxHeight="{DynamicResource OptionsMaxHeight}" VerticalScrollBarVisibility="Auto">
                       <StackPanel Spacing="{DynamicResource SpaceMD}" Margin="{DynamicResource PadRightMD}"
                                   IsEnabled="{Binding CanEditOptions}">
+                        <TextBlock Classes="bodyStrong" Text="{x:Static p:Strings.Options_Saved}" TextWrapping="Wrap" />
                         <CheckBox Name="RestorePointCheck" IsChecked="{Binding CreateRestorePoint, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Options_RestorePoint}">
                           <StackPanel>
@@ -1132,6 +1134,45 @@
                             <TextBlock Classes="secondary caption" Text="{x:Static p:Strings.Options_RestorePointHint}" TextWrapping="Wrap" />
                           </StackPanel>
                         </CheckBox>
+                        <CheckBox Name="ConcurrentCheck" IsChecked="{Binding Concurrent, Mode=TwoWay}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Options_Concurrent}">
+                          <TextBlock Text="{x:Static p:Strings.Options_Concurrent}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <TextBlock Text="{x:Static p:Strings.Options_Limit}" TextWrapping="Wrap" />
+                        <ComboBox Name="LimitBox" ItemsSource="{Binding Limits}" SelectedIndex="{Binding LimitIndex, Mode=TwoWay}"
+                                  IsEnabled="{Binding Concurrent}" AutomationProperties.Name="{x:Static p:Strings.Options_Limit}" />
+                        <CheckBox Name="OneLoudCheck" IsChecked="{Binding OneLoud, Mode=TwoWay}" IsEnabled="{Binding Concurrent}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Options_OneLoud}">
+                          <TextBlock Text="{x:Static p:Strings.Options_OneLoud}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox Name="IntelligentSortCheck" IsChecked="{Binding IntelligentSort, Mode=TwoWay}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Options_IntelligentSort}">
+                          <TextBlock Text="{x:Static p:Strings.Options_IntelligentSort}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox Name="RetryQuietCheck" IsChecked="{Binding RetryQuiet, Mode=TwoWay}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Options_RetryQuiet}">
+                          <TextBlock Text="{x:Static p:Strings.Options_RetryQuiet}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox Name="StopStuckCheck" IsChecked="{Binding StopStuck, Mode=TwoWay}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Options_StopStuck}">
+                          <TextBlock Text="{x:Static p:Strings.Options_StopStuck}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox Name="ReviewLeftoversCheck" IsChecked="{Binding ReviewLeftovers, Mode=TwoWay}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Results_FindLeftovers}">
+                          <TextBlock Text="{x:Static p:Strings.Results_FindLeftovers}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox Name="AutoCloseCheck" IsChecked="{Binding AutoClose, Mode=TwoWay}" IsEnabled="{Binding !ReviewLeftovers}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Options_AutoClose}">
+                          <TextBlock Text="{x:Static p:Strings.Options_AutoClose}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <TextBlock Text="{x:Static p:Strings.Flow_LeftoversTitle}" TextWrapping="Wrap" />
+                        <ComboBox Name="SelectionBox" SelectedIndex="{Binding SelectionIndex, Mode=TwoWay}"
+                                  AutomationProperties.Name="{x:Static p:Strings.Flow_LeftoversTitle}">
+                          <ComboBoxItem Content="{x:Static p:Strings.Leftovers_SelectGood}" />
+                          <ComboBoxItem Content="{x:Static p:Strings.Leftovers_SelectVeryGood}" />
+                          <ComboBoxItem Content="{x:Static p:Strings.Leftovers_SelectNone}" />
+                        </ComboBox>
+                        <Separator />
                         <CheckBox Name="ProcessCheck" IsChecked="{Binding CheckRunningProcesses, Mode=TwoWay}"
                                   AutomationProperties.Name="{x:Static p:Strings.Options_CheckProcesses}">
                           <StackPanel>
@@ -1318,6 +1359,10 @@
                           </Grid>
                           <TextBlock Classes="secondary caption" Text="{Binding Message}" TextWrapping="Wrap"
                                      IsVisible="{Binding HasMessage}" />
+                          <WrapPanel IsVisible="{Binding CanQueue}">
+                            <Button Command="{Binding RunNextCommand}" Content="{x:Static p:Strings.Options_Next}" />
+                            <Button Command="{Binding SkipCommand}" Content="{x:Static p:Strings.Options_Skip}" />
+                          </WrapPanel>
                           <StackPanel Spacing="{DynamicResource SpaceXS}" IsVisible="{Binding HasFailedItems}">
                             <TextBlock Classes="bodyStrong" Text="{x:Static p:Strings.Results_FailedItems}" />
                             <ItemsControl ItemsSource="{Binding FailedItems}">

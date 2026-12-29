@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>لا يعرض الوضع السهل ملفات أخرى قد تخص البرامج: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>تشغيل تاليًا</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>إغلاق بعد نجاح إلغاء التثبيت</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>خيارات إلغاء التثبيت المحفوظة</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>تخطي</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>انشاء نقطه استعاده جديده</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>الغاء تثبيت واحد فقط  بصوت عال كل مرة</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>(تشغيل التثبيت تلقائيا بشكل متزامن (اذا كان ذلك ممكنا</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>الحد الاقصى لعدد المثبتات التي قيد التشغيل</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>فرز ذكي الغاء التثبيت</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>فشل اعاده محاولة التثبيت بهدوء مره</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>قتل المثبتات العالقة تلقائيا بهدوء</value>
+  </data>
 </root>

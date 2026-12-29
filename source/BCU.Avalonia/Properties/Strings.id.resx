@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Mode mudah tidak menampilkan file lain yang mungkin milik program: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Jalankan berikutnya</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Tutup setelah pencopotan berhasil</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Opsi pencopotan tersimpan</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Lewati</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Buat titik pemulihan baru</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Hanya satu uninstaller tidak senyap dalam satu waktu</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Jalankan uninstaller secara otomatis secara bersamaan (jika memungkinkan)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Jumlah maksimum uninstaller yang berjalan</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Penyortiran uninstaller yang cerdas</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Coba lagi pencopotan pemasangan senyap yang gagal satu kali</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Secara otomatis mematikan uninstaller diam yang macet</value>
+  </data>
 </root>

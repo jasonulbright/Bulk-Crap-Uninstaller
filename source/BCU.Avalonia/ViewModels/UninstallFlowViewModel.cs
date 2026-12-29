@@ -384,7 +384,89 @@ namespace BCU.AvaloniaUI.ViewModels
 
         public bool HasNothingToRun => RunnableCount == 0;
 
-        // ---- Options of the run. They start at their defaults each time the flow opens. ----
+        // Advanced preferences are saved separately from commands, scope and simulation.
+        internal UninstallPreferences Preferences { get; set; } = new();
+        internal event Action? PreferencesChanged;
+
+        private void ChangePreferences(UninstallPreferences value, string property)
+        {
+            if (Preferences == value) return;
+            Preferences = value;
+            OnPropertyChanged(property);
+            if (property == nameof(IntelligentSort) && _step == FlowStep.Confirm) BuildPlan();
+            PreferencesChanged?.Invoke();
+        }
+
+        public bool Concurrent
+        {
+            get => Preferences.Concurrent;
+            set => ChangePreferences(Preferences with { Concurrent = value }, nameof(Concurrent));
+        }
+
+        public bool OneLoud
+        {
+            get => Preferences.OneLoud;
+            set => ChangePreferences(Preferences with { OneLoud = value }, nameof(OneLoud));
+        }
+
+        public bool IntelligentSort
+        {
+            get => Preferences.IntelligentSort;
+            set => ChangePreferences(Preferences with { IntelligentSort = value }, nameof(IntelligentSort));
+        }
+
+        public bool RetryQuiet
+        {
+            get => Preferences.RetryQuiet;
+            set => ChangePreferences(Preferences with { RetryQuiet = value }, nameof(RetryQuiet));
+        }
+
+        public bool StopStuck
+        {
+            get => Preferences.StopStuck;
+            set => ChangePreferences(Preferences with { StopStuck = value }, nameof(StopStuck));
+        }
+
+        public bool ReviewLeftovers
+        {
+            get => Preferences.ReviewLeftovers;
+            set => ChangePreferences(Preferences with { ReviewLeftovers = value }, nameof(ReviewLeftovers));
+        }
+
+        public bool AutoClose
+        {
+            get => Preferences.AutoClose;
+            set => ChangePreferences(Preferences with { AutoClose = value }, nameof(AutoClose));
+        }
+
+        public IReadOnlyList<int> Limits { get; } = Enumerable.Range(2, 7).ToArray();
+
+        public int LimitIndex
+        {
+            get => Preferences.Maximum - 2;
+            set
+            {
+                if (value >= 0 && value < Limits.Count)
+                    ChangePreferences(Preferences with { Maximum = Limits[value] }, nameof(LimitIndex));
+            }
+        }
+
+        public int SelectionIndex
+        {
+            get => (int)Preferences.Selection;
+            set
+            {
+                if (Enum.IsDefined((LeftoverSelection)value))
+                    ChangePreferences(Preferences with { Selection = (LeftoverSelection)value }, nameof(SelectionIndex));
+            }
+        }
+
+        private LeftoverConfidence? InitialSelection => Preferences.Selection switch
+        {
+            LeftoverSelection.Good => DefaultSelectionLevel,
+            LeftoverSelection.VeryGood => LeftoverConfidence.VeryGood,
+            _ => null
+        };
 
         /// <summary>
         ///     Act the uninstall out. Nothing is started and nothing changes. It is on and can not be turned off
@@ -416,7 +498,11 @@ namespace BCU.AvaloniaUI.ViewModels
         public bool CreateRestorePoint
         {
             get => _createRestorePoint;
-            set => SetProperty(ref _createRestorePoint, value);
+            set
+            {
+                if (SetProperty(ref _createRestorePoint, value) && !_isEasy)
+                    ChangePreferences(Preferences with { CreateRestorePoint = value }, nameof(CreateRestorePoint));
+            }
         }
 
         /// <summary>Look for programs that run from the folders of the applications before the run starts.</summary>
@@ -488,6 +574,7 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             return new UninstallOptions
             {
+                Preferences = _isEasy ? new UninstallPreferences() : Preferences,
                 PreferQuiet = _preferQuiet,
                 Simulate = _simulate,
                 CreateRestorePoint = _createRestorePoint,
@@ -503,7 +590,7 @@ namespace BCU.AvaloniaUI.ViewModels
 
         internal static bool SameOptions(UninstallOptions a, UninstallOptions b)
         {
-            return a.PreferQuiet == b.PreferQuiet
+            return a.Preferences == b.Preferences && a.PreferQuiet == b.PreferQuiet
                    && a.Simulate == b.Simulate
                    && a.CreateRestorePoint == b.CreateRestorePoint
                    && a.StoreScope == b.StoreScope
@@ -997,6 +1084,7 @@ namespace BCU.AvaloniaUI.ViewModels
             Reset();
             // The mode belongs to one flow: Reset clears it, and only this call sets it again
             IsEasy = easy;
+            _createRestorePoint = !easy && Preferences.CreateRestorePoint;
             _applications = applications.ToList();
             _preferQuiet = preferQuiet;
             OnPropertyChanged(nameof(PreferQuiet));
@@ -1240,13 +1328,17 @@ namespace BCU.AvaloniaUI.ViewModels
 
             Step = FlowStep.Results;
 
-            // Easy mode: the user chose to clean up, so the files of the programs that were removed are looked for now. The list
+            // The user chose to clean up, so the files of the programs that were removed are looked for now. The list
             // of the verified files is the confirmation: nothing is deleted before the user confirms it.
             // A run with a program that failed (or that still ran after a cancel) stays on the results, so the user reads the failure first.
             // The list of the files of that run is then one button away, as in the other mode.
-            if (_isEasy && _cleanUpLeftovers && !_isShuttingDown && !_isSimulatedRun && _runResult is { Cancelled: false } run
+            if ((_isEasy ? _cleanUpLeftovers : ReviewLeftovers) && !_isShuttingDown && !_isSimulatedRun && _runResult is { Cancelled: false } run
                 && !run.Items.Any(x => x.Outcome is UninstallOutcome.Failed or UninstallOutcome.StillRunning) && CanFindLeftovers)
                 await FindLeftoversAsync();
+            else if (!_isEasy && AutoClose && !ReviewLeftovers && !_isShuttingDown && !_isSimulatedRun
+                     && _runResult is { Cancelled: false, Notes.Count: 0, Items.Count: > 0 } completed
+                     && completed.Items.All(x => x.Outcome == UninstallOutcome.Completed))
+                Close();
         }
 
         public async Task FindLeftoversAsync()
@@ -1389,7 +1481,7 @@ namespace BCU.AvaloniaUI.ViewModels
             ProgressText = string.Empty;
             // After an uninstall the likely leftovers are checked. In an uninstall by hand the application is still
             // installed, so nothing is checked and the user checks each item.
-            SelectLeftovers(scan.IsPreview || _isManual ? null : _isEasy ? LeftoverConfidence.VeryGood : DefaultSelectionLevel);
+            SelectLeftovers(scan.IsPreview || _isManual ? null : _isEasy ? LeftoverConfidence.VeryGood : InitialSelection);
             Step = FlowStep.Leftovers;
         }
 

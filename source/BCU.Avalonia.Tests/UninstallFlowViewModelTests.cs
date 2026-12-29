@@ -661,6 +661,29 @@ namespace BCU.AvaloniaUI.Tests
             Assert.AreEqual(Strings.Results_Cancelled, flow.Message);
         }
 
+        [TestMethod]
+        public void Automatic_review_respects_the_saved_selection_and_never_deletes()
+        {
+            var service = new FakeUninstallService
+            {
+                Leftovers = new LeftoverScanResult(new[]
+                {
+                    Leftover(@"C:\a", LeftoverConfidence.VeryGood),
+                    Leftover(@"C:\b", LeftoverConfidence.Good)
+                })
+            };
+            foreach (var selection in new[] { LeftoverSelection.VeryGood, LeftoverSelection.None })
+            {
+                var flow = Opened(service, false, TestData.App("Git"));
+                flow.AutoClose = true;
+                flow.ReviewLeftovers = true;
+                flow.SelectionIndex = (int)selection;
+                Finish(flow.StartAsync());
+                Assert.IsTrue(flow.IsLeftovers);
+                Assert.AreEqual(selection == LeftoverSelection.None ? 0 : 1, flow.SelectedLeftoverCount);
+            }
+        }
+
         // ---- Leftovers ----
 
         [TestMethod]

@@ -37,6 +37,45 @@ namespace BCU.AvaloniaUI.Tests
             return new RunningProcessInfo(id, name, @"C:\Program Files\Git\" + name + ".exe");
         }
 
+        [TestMethod]
+        public void Advanced_preferences_survive_json_and_do_not_apply_to_easy_mode()
+        {
+            var flow = Opened(new FakeUninstallService());
+            flow.Concurrent = true;
+            flow.LimitIndex = 3;
+            flow.CreateRestorePoint = true;
+            flow.SelectionIndex = 2;
+            flow.StopStuck = false;
+            flow.IntelligentSort = true;
+            var settings = new AppSettings { Uninstall = flow.CurrentOptions().Preferences };
+            var json = System.Text.Json.JsonSerializer.Serialize(settings);
+            Assert.AreEqual(settings.Uninstall,
+                System.Text.Json.JsonSerializer.Deserialize<AppSettings>(json)!.Sanitized().Uninstall);
+            Assert.AreEqual(5, settings.Uninstall.Maximum);
+            Assert.AreEqual(LeftoverSelection.None, settings.Uninstall.Selection);
+            var invalid = new UninstallPreferences { Maximum = 100, Selection = (LeftoverSelection)99 }.Sanitized();
+            Assert.AreEqual(2, invalid.Maximum);
+            Assert.AreEqual(LeftoverSelection.None, invalid.Selection);
+            flow.Cancel();
+            flow.Open(new[] { TestData.App("Git") }, false, true);
+            Assert.AreEqual(new UninstallPreferences(), flow.CurrentOptions().Preferences);
+            Assert.IsFalse(flow.CreateRestorePoint);
+        }
+
+        [TestMethod]
+        public void Automatic_close_requires_a_successful_real_run()
+        {
+            var flow = Opened(new FakeUninstallService());
+            flow.AutoClose = true;
+            flow.Simulate = true;
+            Finish(flow.StartAsync());
+            Assert.IsTrue(flow.IsResults);
+            flow.Close();
+            flow.Open(new[] { TestData.App("Git") }, false);
+            Finish(flow.StartAsync());
+            Assert.IsFalse(flow.IsOpen);
+        }
+
         // ---- Defaults ----
 
         [TestMethod]
@@ -60,7 +99,7 @@ namespace BCU.AvaloniaUI.Tests
         }
 
         [TestMethod]
-        public void The_options_of_one_run_do_not_stay_for_the_next()
+        public void Only_saved_preferences_stay_for_the_next_run()
         {
             var service = new FakeUninstallService();
             var flow = Opened(service, StoreApp("Notes"));
@@ -77,7 +116,7 @@ namespace BCU.AvaloniaUI.Tests
             flow.Open(new[] { StoreApp("Notes") }, false);
 
             Assert.AreEqual(new UninstallOptions().Simulate, flow.Simulate);
-            Assert.IsFalse(flow.CreateRestorePoint);
+            Assert.IsTrue(flow.CreateRestorePoint);
             Assert.IsTrue(flow.CheckRunningProcesses);
             Assert.IsFalse(flow.StoreAllUsers);
             Assert.IsFalse(flow.StoreDeprovision);

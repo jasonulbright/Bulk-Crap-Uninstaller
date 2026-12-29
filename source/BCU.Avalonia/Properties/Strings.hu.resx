@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Az egyszerű mód nem mutat további fájlokat, amelyek a programokhoz tartozhatnak: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Futtatás következőként</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Bezárás sikeres eltávolítás után</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Mentett eltávolítási beállítások</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Kihagyás</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Visszaállítási pont létrehozása</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Egyidejűleg csak egy beavatkozást kérő fusson</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Eltávolítók egyidejű autom. futtatása (ha lehetséges)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Max. futtatható eltávolítók száma</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Intelligens eltávolító kiválasztás</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Egyszer ismételje meg a sikertelen eltávolítást</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Automatikus folytatás a beragadt eltávolításkor</value>
+  </data>
 </root>

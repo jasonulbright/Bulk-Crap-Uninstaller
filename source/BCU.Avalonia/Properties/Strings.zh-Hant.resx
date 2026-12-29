@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>簡易模式不會顯示可能屬於這些程式的其他檔案：{0} 個。</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>接下來執行</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>解除安裝成功後關閉</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>已儲存的解除安裝選項</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>略過</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>建立新的還原點</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>一次一種交互移除軟體</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>自動運行移除軟體(如果可以)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>同時執行移除軟體的最大數量：</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>智慧排序移除軟體</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>重新執行失敗的最小化移除軟體</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>自動結束沒有回應的最小化移除軟體</value>
+  </data>
 </root>

@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>La modalità semplice non mostra altri file che potrebbero appartenere ai programmi: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Esegui come prossimo</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Chiudi dopo la disinstallazione riuscita</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Opzioni di disinstallazione salvate</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Salta</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Crea un nuovo punto di ripristino</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Solo un disinstallatore guidato per volta</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Esegue automaticamente e  simultaneamente (se possibile) i disinstallatori</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Numero massimo disinstallatori eseguibili</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Ordinamento intelligente disinstallatore</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Esegui nuovamente disinstallatori silenziosi non andati a buon fine</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Termina automaticamente disinstallatori silenziosi bloccati</value>
+  </data>
 </root>

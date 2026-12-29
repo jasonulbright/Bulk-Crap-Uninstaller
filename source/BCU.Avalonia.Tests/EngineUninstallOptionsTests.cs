@@ -21,6 +21,73 @@ namespace BCU.AvaloniaUI.Tests
     [TestClass]
     public class EngineUninstallOptionsTests
     {
+        [TestMethod]
+        public void Standalone_restore_checks_rights_and_ends_only_a_started_point()
+        {
+            var rig = new Rig(Entry("A")) { Elevated = false };
+            var dialog = new BCU.AvaloniaUI.ViewModels.ToolDialogViewModel(null, null);
+            dialog.OpenRestorePoint(rig.Service);
+            Assert.IsFalse(dialog.CanStartAction);
+            dialog.Cancel();
+            rig.Elevated = true;
+            dialog.OpenRestorePoint(rig.Service);
+            Assert.AreEqual(0, rig.Log.Count);
+            dialog.StartActionAsync().GetAwaiter().GetResult();
+            Assert.AreEqual(Strings.Note_RestorePointCreated, dialog.ActionStatus);
+            CollectionAssert.AreEqual(new[] { "restore:available?", "restore:begin", "restore:end:42" }, rig.Log);
+            rig.Log.Clear();
+            rig.RestorePoints.BeginSucceeds = false;
+            Assert.AreEqual(Strings.Note_RestorePointFailed, rig.Service.CreateRestorePointAsync().GetAwaiter().GetResult());
+            CollectionAssert.AreEqual(new[] { "restore:available?", "restore:begin" }, rig.Log);
+        }
+
+        [TestMethod]
+        public void Saved_preferences_reach_the_simulated_task()
+        {
+            var rig = new Rig(Entry("A"), Entry("B"));
+            rig.Run(new UninstallOptions
+            {
+                Simulate = true,
+                Preferences = new UninstallPreferences
+                {
+                    Concurrent = true, Maximum = 4, OneLoud = false, RetryQuiet = false, StopStuck = false
+                }
+            });
+            var task = rig.Started.Single();
+            Assert.AreEqual(4, task.ConcurrentUninstallerCount);
+            Assert.IsFalse(task.OneLoudLimit);
+            Assert.IsFalse(task.Configuration.IgnoreProtection);
+            Assert.IsFalse(task.Configuration.AutoKillStuckQuiet);
+            Assert.IsFalse(task.Configuration.RetryFailedQuiet);
+        }
+
+        [TestMethod]
+        public void Queue_commands_change_only_waiting_entries_of_their_task()
+        {
+            BulkUninstallEntry Item(string name) => new(Entry(name), false, UninstallStatus.Waiting);
+            var entries = new[] { Item("A"), Item("B"), Item("C") };
+            var task = UninstallManager.CreateBulkUninstallTask(entries.ToList(),
+                new BulkUninstallConfiguration(false, false, true, true, true));
+            Assert.IsFalse(task.TrySkipQueued(Item("Other")));
+            Assert.IsTrue(task.TrySkipQueued(entries[1]));
+            Assert.IsFalse(task.TryRunNext(entries[1]));
+            Assert.IsTrue(task.TryRunNext(entries[2]));
+            using var done = new ManualResetEventSlim();
+            var first = UninstallStatus.Waiting;
+            task.OnStatusChanged += (_, _) =>
+            {
+                if (first == UninstallStatus.Waiting) first = entries[2].CurrentStatus;
+                if (task.Finished) done.Set();
+            };
+            task.Start();
+            Assert.IsTrue(done.Wait(TimeSpan.FromSeconds(30)));
+            Assert.AreNotEqual(UninstallStatus.Waiting, first);
+            Assert.AreEqual(UninstallStatus.Skipped, entries[1].CurrentStatus);
+            Assert.AreEqual(UninstallStatus.Completed, entries[0].CurrentStatus);
+            Assert.AreEqual(UninstallStatus.Completed, entries[2].CurrentStatus);
+            Assert.IsFalse(task.TrySkipQueued(entries[2]));
+        }
+
         private const string Me = "S-1-5-21-1000";
         private const string Other = "S-1-5-21-2000";
 

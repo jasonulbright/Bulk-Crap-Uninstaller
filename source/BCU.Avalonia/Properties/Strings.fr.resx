@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Le mode facile n’affiche pas d’autres fichiers qui appartiennent peut-être aux programmes : {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Exécuter ensuite</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Fermer après une désinstallation réussie</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Options de désinstallation enregistrées</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Passer</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Créer un nouveau point de restauration</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Seulement un désinstalleur causant à la fois</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Lancer automatiquement les désinstalleurs de concert (si possible)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Nombre max de désinstalleurs lancés </value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Tri intelligent des désinstalleurs</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Retenter une fois les désinstalleurs silencieux échoués</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Tuer automatiquement les désinstalleurs silencieux bloqués</value>
+  </data>
 </root>

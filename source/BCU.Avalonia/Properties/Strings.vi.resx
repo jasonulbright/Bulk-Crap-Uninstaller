@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Chế độ đơn giản không hiển thị các tệp khác có thể thuộc về các chương trình: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Chạy tiếp theo</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Đóng sau khi gỡ cài đặt thành công</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Tùy chọn gỡ cài đặt đã lưu</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Bỏ qua</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Tạo một điểm khôi phục (Restore point) mới</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Mỗi lần chỉ chạy một trình gỡ cài đặt có giao diện (Loud)</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Tự động chạy đồng thời các trình gỡ cài đặt (nếu có thể)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Số trình gỡ cài đặt tối đa được chạy cùng lúc</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Sắp xếp trình gỡ cài đặt một cách thông minh</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Thử lại một lần nếu bộ gỡ cài đặt yên lặng (Quiet) bị lỗi</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Tự động dừng các trình gỡ cài đặt yên lặng (Quiet) bị treo</value>
+  </data>
 </root>

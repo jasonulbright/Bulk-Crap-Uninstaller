@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Tryb prosty nie pokazuje innych plików, które mogą należeć do programów: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Uruchom jako następny</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Zamknij po pomyślnej dezinstalacji</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Zapisane opcje dezinstalacji</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Pomiń</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Utwórz nowy punkt przywracania</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Tylko jeden głośny dezinstalator na raz</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Automatycznie uruchom dezinstalatory równolegle</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Maks. liczba działających dezinstalatorów</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Inteligentne sortowanie</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Ponów raz próbę niepowiedzonej cichej dezinstalacji</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Automatycznie zatrzymuj zawieszone ciche dezinstalatory</value>
+  </data>
 </root>

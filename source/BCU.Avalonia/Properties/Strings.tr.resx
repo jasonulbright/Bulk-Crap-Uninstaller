@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Kolay mod, programlara ait olabilecek diğer dosyaları göstermez: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Sıradakini çalıştır</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Başarılı kaldırmadan sonra kapat</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Kaydedilen kaldırma seçenekleri</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Atla</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Yeni bir geri yükleme noktası oluştur</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Tek seferde sadece bir kaldırma</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Kaldırıcıları otomatik olarak eşzamanlı olarak çalıştırın (eğer mümkünse)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Maksimum sayıda çalışan kaldırıcı</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Akıllı kaldırıcı sıralama</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Sessiz kaldırma girişimini bir kez daha tekrarlayın</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Kilitlenmiş sessiz kaldırıcıları otomatik olarak sonlandır</value>
+  </data>
 </root>

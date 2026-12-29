@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>El modo fácil no muestra otros archivos que podrían pertenecer a los programas: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Ejecutar a continuación</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Cerrar tras una desinstalación correcta</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Opciones de desinstalación guardadas</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Saltar</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Crear un nuevo punto de restauración</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Sólo un desinstalador fuerte a la vez</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Ejecutar desinstaladores simultáneamente (si es posible)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Número máximo de desinstaladores en ejecución</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Clasificación de desinstalación inteligente</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Reintentar los desinstaladores silenciosos fallidos una vez</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Eliminar automáticamente los desinstaladores bloqueados</value>
+  </data>
 </root>

@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>De eenvoudige modus toont geen andere bestanden die mogelijk bij de programma's horen: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Als volgende uitvoeren</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Sluiten na geslaagde verwijdering</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Opgeslagen verwijderopties</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Overslaan</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Maak een nieuw herstelpunt</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Slechts één de-installatie per keer</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Automatisch gelijktijdig uitvoeren van de-installers (indien mogelijk)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Max. aantal lopende de-installers</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Intelligente de-installer sortering</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Probeer falende stille de-installers eenmaal opnieuw</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Automatisch beëindigen van vastgelopen stille de-installers</value>
+  </data>
 </root>

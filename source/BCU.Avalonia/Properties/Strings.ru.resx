@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Простой режим не показывает другие файлы, которые могут принадлежать программам: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Запустить следующим</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Закрыть после успешного удаления</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Сохранённые параметры удаления</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Пропустить</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Создание новой точки восстановления</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Только одно шумное удаление за раз</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Автозапуск деинсталляторов одновременно (если возможно)</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Максимум запущенных деинсталляторов</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Умная сортировка деинсталляторов</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Повторить один раз попытку тихой деинсталляции</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Автоматически убивать зависшие тихие деинсталляторы</value>
+  </data>
 </root>

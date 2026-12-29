@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>かんたんモードでは、プログラムのものである可能性があるほかのファイルは表示されません: {0} 件。</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>次に実行</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>アンインストールの成功後に閉じる</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>保存されたアンインストール設定</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>スキップ</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>新しい復元ポイントを作成</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>画面付きアンインストーラーは同時に1つだけ</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>可能であればアンインストーラーを自動的に並行実行</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>同時に実行できるアンインストーラーの最大数：</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>アンインストーラーを賢く並べ替え</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>失敗したサイレントアンインストーラーを1回再試行</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>応答しないサイレントアンインストーラーを自動的に強制終了</value>
+  </data>
 </root>

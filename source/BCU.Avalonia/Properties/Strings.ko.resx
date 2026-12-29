@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>쉬운 모드에서는 프로그램의 파일일 수 있는 다른 파일이 표시되지 않습니다: {0}개.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>다음에 실행</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>제거 성공 후 닫기</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>저장된 제거 옵션</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>건너뛰기</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>새 복원 지점을 생성</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>시끄러운 제거 프로그램들은 한 번에 하나씩만</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>될 수 있으면 제거 프로그램들을 자동으로 함께 실행</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>실행 중인 제거 프로그램의 최대 개수</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>지능형 제거 프로그램 정렬</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>못 마친 조용한 제거 프로그램들을 한 번 다시 시도</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>멈춰버린 조용한 제거 프로그램을 강제로 종료</value>
+  </data>
 </root>

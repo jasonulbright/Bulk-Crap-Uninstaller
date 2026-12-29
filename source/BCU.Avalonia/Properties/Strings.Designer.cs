@@ -6763,5 +6763,16 @@ namespace BCU.AvaloniaUI.Properties {
                 return ResourceManager.GetString("Easy_LeftoversHidden", resourceCulture);
             }
         }
+        public static string Options_Next => ResourceManager.GetString("Options_Next", resourceCulture);
+        public static string Options_AutoClose => ResourceManager.GetString("Options_AutoClose", resourceCulture);
+        public static string Options_Saved => ResourceManager.GetString("Options_Saved", resourceCulture);
+        public static string Options_Skip => ResourceManager.GetString("Options_Skip", resourceCulture);
+        public static string Options_CreatePoint => ResourceManager.GetString("Options_CreatePoint", resourceCulture);
+        public static string Options_OneLoud => ResourceManager.GetString("Options_OneLoud", resourceCulture);
+        public static string Options_Concurrent => ResourceManager.GetString("Options_Concurrent", resourceCulture);
+        public static string Options_Limit => ResourceManager.GetString("Options_Limit", resourceCulture);
+        public static string Options_IntelligentSort => ResourceManager.GetString("Options_IntelligentSort", resourceCulture);
+        public static string Options_RetryQuiet => ResourceManager.GetString("Options_RetryQuiet", resourceCulture);
+        public static string Options_StopStuck => ResourceManager.GetString("Options_StopStuck", resourceCulture);
     }
 }

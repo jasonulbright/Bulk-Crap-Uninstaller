@@ -278,8 +278,18 @@ namespace UninstallTools.Uninstaller
         }
 
         /// <summary>
-        ///     Run the uninstaller on a new thread.
+        ///     Skip only if the worker has not started this entry.
         /// </summary>
+        internal bool TrySkipQueued()
+        {
+            lock (_operationLock)
+            {
+                if (Finished || IsRunning || CurrentStatus != UninstallStatus.Waiting) return false;
+                CurrentStatus = UninstallStatus.Skipped;
+                return true;
+            }
+        }
+
         internal void RunUninstaller(RunUninstallerOptions options)
         {
             lock (_operationLock)

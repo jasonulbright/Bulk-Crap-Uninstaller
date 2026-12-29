@@ -2352,4 +2352,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>Easy mode does not show other files that might belong to the programs: {0}.</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>Run next</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>Close after a successful uninstall</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>Saved uninstall options</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>Create a new restore point</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>Only one interactive uninstaller at a time</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>Run uninstallers concurrently</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>Maximum concurrent uninstallers</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>Intelligent uninstaller sorting</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>Retry failed quiet uninstallers once</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>Stop stalled quiet uninstallers</value>
+  </data>
 </root>

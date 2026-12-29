@@ -52,6 +52,8 @@ namespace BCU.AvaloniaUI.Models
     /// <summary>The choices of the user for one uninstall run. They are not saved.</summary>
     public sealed record UninstallOptions
     {
+        public UninstallPreferences Preferences { get; init; } = new();
+
         /// <summary>Use the quiet uninstaller of an application when it has one.</summary>
         public bool PreferQuiet { get; init; }
 
@@ -164,6 +166,8 @@ namespace BCU.AvaloniaUI.Models
         public string Id { get; init; } = string.Empty;
         public string Name { get; init; } = string.Empty;
         public UninstallOutcome Outcome { get; init; }
+        public Action? SkipQueued { get; init; }
+        public Action? RunNext { get; init; }
 
         /// <summary>The error, the reason that the application was not run, or a note. Empty when there is none.</summary>
         public string Message { get; init; } = string.Empty;

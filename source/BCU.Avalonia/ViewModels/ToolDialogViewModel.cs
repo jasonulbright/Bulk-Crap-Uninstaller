@@ -129,7 +129,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _windowPicker = windowPicker;
 
             _startActionCommand = new RelayCommand(() => _ = StartActionAsync(), () => CanStartAction);
-            _cancelCommand = new RelayCommand(Cancel, () => IsOpen && !CanClose);
+            _cancelCommand = new RelayCommand(Cancel, () => IsOpen && !CanClose && !(IsActionRunning && _restoreService != null));
             _closeCommand = new RelayCommand(Close, () => CanClose);
             _copyPropertiesCommand = new RelayCommand(() => _ = CopyPropertiesAsync(), () => IsProperties && _propertyRows.Count > 0);
             _pickWindowCommand = new RelayCommand(PickWindow, () => IsWindowPicker && _selectedWindow != null);
@@ -273,10 +273,22 @@ namespace BCU.AvaloniaUI.ViewModels
             if (IsOpen) throw new InvalidOperationException("A dialog is already open.");
 
             _machineChanged = false;
+            _restoreService = null;
             _application = null;
             _msiMode = null;
             Message = string.Empty;
             Title = title;
+        }
+
+        private IUninstallService? _restoreService;
+
+        public void OpenRestorePoint(IUninstallService service)
+        {
+            Begin(Strings.Options_CreatePoint);
+            _restoreService = service;
+            var reason = service.GetUnavailableReason();
+            ShowCheck(new ActionCheck(reason == null, string.Empty, reason ?? string.Empty),
+                Strings.Options_CreatePoint, Strings.Options_CreatePoint);
         }
 
         // ---- Modify and MsiExec ----
@@ -378,7 +390,17 @@ namespace BCU.AvaloniaUI.ViewModels
         /// <summary>Starts the program of the confirmation and waits for its end.</summary>
         public async Task StartActionAsync()
         {
-            if (!CanStartAction || _actions == null || _application == null) return;
+            if (!CanStartAction) return;
+            if (_restoreService != null)
+            {
+                ActionStatus = Strings.Action_Running;
+                SetState(ToolDialogKind.Action, ToolActionStep.Running);
+                try { ActionStatus = await _restoreService.CreateRestorePointAsync(); }
+                catch (Exception ex) { ActionStatus = Strings.Note_RestorePointFailed + " " + ex.Message; }
+                SetState(ToolDialogKind.Action, ToolActionStep.Done);
+                return;
+            }
+            if (_actions == null || _application == null) return;
 
             var application = _application;
             var mode = _msiMode;
@@ -627,6 +649,7 @@ namespace BCU.AvaloniaUI.ViewModels
         {
             var changed = _machineChanged;
             _machineChanged = false;
+            _restoreService = null;
             _application = null;
             _msiMode = null;
             _propertiesVersion++;

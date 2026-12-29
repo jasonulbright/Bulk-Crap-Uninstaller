@@ -475,6 +475,7 @@ namespace BCU.AvaloniaUI.ViewModels
             _openColumnsCommand?.RaiseCanExecuteChanged();
             _openAdvancedFilterCommand?.RaiseCanExecuteChanged();
             _openUninstallListCommand?.RaiseCanExecuteChanged();
+            RestorePointCommand?.RaiseCanExecuteChanged();
             _openStartupManagerCommand?.RaiseCanExecuteChanged();
         }
 

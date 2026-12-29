@@ -12,6 +12,8 @@ namespace BCU.AvaloniaUI.Services
     /// </summary>
     public interface IUninstallService
     {
+        Task<string> CreateRestorePointAsync() => Task.FromResult(Properties.Strings.Note_RestorePointNotAvailable);
+
         /// <summary>
         ///     Why no uninstall and no removal of leftovers can start now, or null when they can. A simulation
         ///     can run in both cases.

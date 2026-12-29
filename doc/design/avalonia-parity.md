@@ -16,7 +16,7 @@ The Windows Forms application stays the supported user interface. This page is a
 
 ## Counts
 
-Counted on 2026-12-28 from the rows of the tables on this page. A row is one line of a table with a status in its Avalonia column. The status tables, the language audit and the lists at the end are not counted. Each row that is marked Missing was checked against the code of `source/BCU.Avalonia`: no command, setting or text for it exists there.
+Counted on 2026-12-29 from the rows of the tables on this page. A row is one line of a table with a status in its Avalonia column. The status tables, the language audit and the lists at the end are not counted. Each row that is marked Missing was checked against the code of `source/BCU.Avalonia`: no command, setting or text for it exists there.
 
 | Section | Done | Partial | Missing | Not planned | Rows |
 |---|---|---|---|---|---|
@@ -26,29 +26,29 @@ Counted on 2026-12-28 from the rows of the tables on this page. A row is one lin
 | File menu | 6 | 0 | 0 | 0 | 6 |
 | Context menu and Basic operations menu | 7 | 0 | 6 | 1 | 14 |
 | Advanced operations menu | 2 | 0 | 4 | 0 | 6 |
-| Tools menu | 2 | 2 | 2 | 0 | 6 |
+| Tools menu | 3 | 1 | 2 | 0 | 6 |
 | Windows features and Store apps | 2 | 2 | 1 | 0 | 5 |
-| Uninstall flow and advanced uninstall options | 9 | 1 | 7 | 0 | 17 |
+| Uninstall flow and advanced uninstall options | 13 | 0 | 4 | 0 | 17 |
 | Junk (leftover) scan options | 4 | 0 | 3 | 0 | 7 |
-| Settings | 7 | 0 | 9 | 0 | 16 |
+| Settings | 7 | 2 | 7 | 0 | 16 |
 | Help menu | 1 | 0 | 1 | 0 | 2 |
 | Command line arguments | 0 | 0 | 1 | 0 | 1 |
-| Total | 87 | 11 | 35 | 2 | 135 |
+| Total | 92 | 11 | 30 | 2 | 135 |
 
-Partial (11): Settings (toolbar and tools menu, counted twice, one row in each section), Custom note, Groups, Tree map, Show updates, Show Windows features, Create a new restore point, Windows features in the list, Windows updates in the list, and progress with skip and run now.
+Partial (11): Settings (toolbar and tools menu, counted twice, one row in each section), Custom note, Groups, Tree map, Show updates, Show Windows features, Windows features and updates in the list, message preferences, and uninstall settings.
 
 Not planned (2): User rating and Rate.
 
-Missing (35), by section:
+Missing (30), by section:
 
 - List and columns: Auto-resize all columns.
 - Context menu: Copy to clipboard of one value (program name, product code, full registry path, uninstall string), Copy to clipboard: Advanced, Open in Explorer for the uninstaller location and the source location, Search online, Exclude and Include as commands of a row, Run.
 - Advanced operations: Rename, Delete registry key, Create backup, Take ownership.
 - Tools: Clean up "Program Files" folders, and the five Windows tools (Troubleshoot uninstallation problems, Disk Cleanup, Install .NET 3.5, Programs and Features, System Recovery).
 - Windows features and Store apps: the Store app scan options.
-- Uninstall flow: concurrent uninstallers, intelligent uninstaller sorting, quiet automation and its daemon, prevent shutdown, close the progress window automatically, winget options, and the switch to disable the protection of entries (missing on purpose).
+- Uninstall flow: quiet automation and its daemon, prevent shutdown, winget options, and the switch to disable the protection of entries (missing on purpose).
 - Leftovers: open an item in Explorer or Regedit and copy its path, export the list of items, leftover scan without an uninstall.
-- Settings: the three ask, always, never messages, the Uninstallation tab, Application detection, Folders, Caches, saved external commands (missing on purpose), Miscellaneous (the update check, statistics and ratings contact a server and are not planned), Reset settings, Setup wizard on the first start.
+- Settings: Application detection, Folders, Caches, saved external commands (missing on purpose), Miscellaneous (the update check, statistics and ratings contact a server and are not planned), Reset settings, Setup wizard on the first start.
 - Help menu: Check for updates, Submit feedback, Uninstall BCUninstaller, the debug window.
 - Command line arguments: load a `.bcul` list from the command line.
 
@@ -187,7 +187,7 @@ Each of these changes the computer or opens a tool that does.
 | Clean up "Program Files" folders | Missing. The console has the same scan as `junk scan --orphans`. | `ProgramFilesOrphans`, `JunkExecutor` |
 | Uninstall by window, directory, or file; Uninstall from directory | Done. See "Toolbar". "Uninstall by folder" takes one or more folders. | see "Toolbar" |
 | Troubleshoot uninstallation problems, Start Disk Cleanup, Install .NET 3.5, Open "Programs and Features", Open "System Recovery" | Missing. Each starts a Windows tool. | `SafeLauncher` pattern with a fixed full path |
-| Create a new restore point | Partial. An option of the uninstall flow. No separate command. | `Klocman.IO.SysRestore` through `IRestorePoints` |
+| Create a new restore point | Done. More opens a separate confirmation. The uninstall flow also saves the choice for future advanced runs. | `Klocman.IO.SysRestore` through `IRestorePoints` |
 | Settings | Partial. See "Settings". | |
 
 ## Windows features and Store apps
@@ -212,13 +212,13 @@ Each of these changes the computer or opens a tool that does.
 | Stop the running programs | Done. The window lists the programs, asks, and stops only programs of its last check, each by process number, file and start time. A program in the Windows folder, a program that only loaded a file from the folder, the Steam client and the program itself are never stopped. The Windows Forms control also stops the child processes of a program. The Avalonia window does not: it stops only what it listed. | `Klocman.Extensions.ProcessExtensions.Kill` (the call of `ProcessWaiterControl`), `ProcessPathFilter` |
 | Administrator rights | Done in another form. The Windows Forms program always starts with administrator rights (its manifest). The Avalonia program starts without them, opens the flow for a simulation only, and offers "Restart as administrator" with a question first. | no Windows Forms code exists for a restart; `ElevatedStarter` |
 | Run commands before and after the uninstall | Done (option of the flow, not saved). | `ExternalCommands.ResolveFile` |
-| Progress with a status for each application, skip, cancel | Partial. Cancel is there. "Skip" of one application and "Run now" are missing. | `BulkUninstallTask`, `BulkUninstallEntry` |
-| Concurrent uninstallers: on or off, maximum count, one loud at a time, collision protection | Missing. The engine defaults apply. | `BulkUninstallConfiguration`, `UninstallConcurrency*` settings |
-| Intelligent uninstaller sorting | Missing. | `AppUninstaller.SortIntelligently` (must move) |
-| Quiet: retry a failed uninstaller once, stop a stuck uninstaller | Done as fixed values (both on). No setting. | `BulkUninstallConfiguration` |
+| Progress with a status for each application, skip, cancel | Done. Skip applies only while queued. Run next requests the next eligible slot. Cancel stops further starts. | `BulkUninstallTask`, `BulkUninstallEntry` |
+| Concurrent uninstallers: on or off, maximum count, one loud at a time, collision protection | Done. Serial by default. Parallel runs allow 2 to 8 slots and an optional single interactive uninstaller. Collision checks always apply. | `BulkUninstallConfiguration`, `UninstallConcurrency*` settings |
+| Intelligent uninstaller sorting | Done. Shared order for preview and execution. | `BulkUninstallTask.SortIntelligently` |
+| Quiet: retry a failed uninstaller once, stop a stuck uninstaller | Done. Both on by default and saved separately. | `BulkUninstallConfiguration` |
 | Quiet: automation of loud uninstallers, automation daemon | Missing. | `QuietAutomatization`, `QuietUseDaemon` settings; `UninstallerAutomatizer` project |
 | Prevent shutdown during an uninstall | Missing. | `UninstallPreventShutdown` setting; Windows Forms code |
-| Close the progress window automatically | Missing. The results step always shows. | none |
+| Close the progress window automatically | Done. Optional after a successful real run without notes or automatic review. | none |
 | Disable the protection of entries | Missing on purpose. Protection is always on. | `AdvancedDisableProtection` setting |
 | Winget: prefer for portable applications, accept source agreements | Missing. The engine defaults apply. | `WingetPreferForPortable`, `WingetAcceptSourceAgreements` |
 
@@ -227,7 +227,7 @@ Each of these changes the computer or opens a tool that does.
 | Windows Forms | Avalonia | Reuse |
 |---|---|---|
 | Leftover scan after an uninstall | Done. Only for a completed and verified uninstall (the rule of the console). | `JunkManager.FindJunk`, `UninstallVerifier.UninstalledEntries` |
-| Items grouped by confidence, selection by confidence | Done. Good and Very good are selected at the start. A long path wraps after a separator, keeps the row at its minimum height or grows it as far as needed, and is the tooltip and the accessible name in full. | `JunkExecutor.Scan`, `ConfidenceLevel` |
+| Items grouped by confidence, selection by confidence | Done. Advanced runs can start with Good and Very good, Very good alone or no selection. A long path wraps after a separator, keeps the row at its minimum height or grows it as far as needed, and is the tooltip and the accessible name in full. | `JunkExecutor.Scan`, `ConfidenceLevel` |
 | Registry backup before the removal | Done. Always on, to `%LOCALAPPDATA%\BCU\leftover-backup`. The settings "ask", "always", "never" and the choice of the folder are missing. | `JunkExecutor.Run`; `BackupLeftovers`, `BackupLeftoversDirectory` settings |
 | Show all items of bad confidence | Done in another form: Bad and Unknown items are always shown and are never deleted. | `MessagesShowAllBadJunk` |
 | Open the item in Explorer or Regedit, copy its path, item details | Missing. | `SafeLauncher`, `RegistryTools.OpenRegKeyInRegedit`, `IJunkResult.Open` |
@@ -247,8 +247,8 @@ The Windows Forms settings are in the settings sidebar and in the Settings windo
 | Text size (no Windows Forms setting; request 268) | Done in the Avalonia window only. A combo box in the settings pane (Appearance): Standard (the stock Fluent 2 type ramp, the default), Larger (about 115%) and Largest (about 130%). It scales the five sizes and the five line heights of the ramp at once, with no restart, and is kept in the settings file (`TextSize`). The rows and controls grow only as far as the text needs, and a label of the pane wraps instead of being cut. It has the accessible name Text size, works with the keyboard, and works in right-to-left languages. No choice of the font family: it would cut text in 23 languages. The color part is met by the themes of Windows and by its accent color. | `AppTextSize`, `TextSizeLevel`, `Themes/TextSize` |
 | List filters and sort order | Done. | `ISettingsStore` |
 | Language | Done with machine translation. 23 languages, the language of Windows or `--culture`, right to left for Arabic. No native speaker has reviewed the texts; native review is welcome. A back-translation audit of the 23 files is in the section "Language audit" below. A reused community text where the Windows Forms window had the same phrase. See `source/BCU.Avalonia/README.md`, "Languages". No setting in the window. | `Strings.<language>.resx` files, `Localisable.<language>.resx` |
-| Messages: restore points, remove leftovers, loud uninstallers (ask, always, never) | Missing. The flow asks each time with its own steps. | `MessagesRestorePoints`, `MessagesRemoveJunk`, `MessagesAskRemoveLoudItems` |
-| Uninstallation tab | Missing. See "Uninstall flow". | |
+| Messages: restore points, remove leftovers, loud uninstallers (ask, always, never) | Partial. Advanced runs remember restore points and automatic leftover review. Interactive uninstallers have no message preference. | `MessagesRestorePoints`, `MessagesRemoveJunk`, `MessagesAskRemoveLoudItems` |
+| Uninstallation tab | Partial. Saved preferences in the advanced confirmation. See "Uninstall flow". | |
 | Application detection: scan registry, drives, predefined; Steam, Oculus, Chocolatey, Scoop, winget, Store apps, Windows features, Windows updates | Missing. The engine defaults apply. | `UninstallToolsGlobalConfig` scan values, `Sources` of the console |
 | Folders: custom program folders, excluded folders, automatic detection, removable drives | Missing. | `UninstallToolsGlobalConfig.CustomProgramFiles`, `AutoDetectCustomProgramFiles` |
 | Caches: certificates, application information | Missing. The engine defaults apply. | `ApplicationUninstallerFactoryCache`, `CacheCertificates`, `CacheAppInfo` |

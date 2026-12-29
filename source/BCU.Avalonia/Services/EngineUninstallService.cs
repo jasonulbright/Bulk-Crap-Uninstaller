@@ -96,6 +96,19 @@ namespace BCU.AvaloniaUI.Services
                     Reason = storeBlock ?? NotRunReason(status, entry, quietOnly)
                 });
             }
+            if (options.Preferences.IntelligentSort)
+            {
+                var known = new List<(UninstallPlanItem Item, BulkUninstallEntry Target)>();
+                var missing = new List<UninstallPlanItem>();
+                foreach (var item in items)
+                {
+                    if (_session.TryGet(item.Application.Id, out var entry) && entry != null)
+                        known.Add((item, new BulkUninstallEntry(entry, entry.QuietUninstallPossible, UninstallStatus.Waiting)));
+                    else missing.Add(item);
+                }
+                items = BulkUninstallTask.SortIntelligently(known, x => x.Target)
+                    .Select(x => x.Item).Concat(missing).ToList();
+            }
             return new UninstallPlan(items, options);
         }
 
@@ -401,6 +414,8 @@ namespace BCU.AvaloniaUI.Services
                 return Result(notRun, Array.Empty<BulkUninstallEntry>());
 
             var targets = UninstallTargets.Create(entries, false, quietOnly);
+            var none = Array.Empty<BulkUninstallEntry>();
+            BulkUninstallTask? active = null;
 
             // With a reason, an application that still waits is reported as skipped: nothing was started for it.
             IReadOnlyList<UninstallItemStatus> Snapshot(IReadOnlyCollection<BulkUninstallEntry> stillRunning, string? notStartedReason = null)
@@ -408,15 +423,31 @@ namespace BCU.AvaloniaUI.Services
                 var statuses = new List<UninstallItemStatus>(targets.Count + notRun.Count);
                 for (var i = 0; i < targets.Count; i++)
                 {
-                    statuses.Add(notStartedReason != null && targets[i].CurrentStatus == UninstallStatus.Waiting
+                    var target = targets[i];
+                    var status = notStartedReason != null && targets[i].CurrentStatus == UninstallStatus.Waiting
                         ? Skipped(applications[i], notStartedReason)
-                        : Describe(applications[i], targets[i], stillRunning.Contains(targets[i]), quietOnly));
+                        : Describe(applications[i], targets[i], stillRunning.Contains(targets[i]), quietOnly);
+                    if (active is { Finished: false } queue && status.Outcome == UninstallOutcome.Waiting)
+                    {
+                        status = status with
+                        {
+                            SkipQueued = () =>
+                            {
+                                if (!cancellationToken.IsCancellationRequested && queue.TrySkipQueued(target))
+                                    progress?.Report(Snapshot(none));
+                            },
+                            RunNext = () =>
+                            {
+                                if (!cancellationToken.IsCancellationRequested) queue.TryRunNext(target);
+                            }
+                        };
+                    }
+                    statuses.Add(status);
                 }
                 statuses.AddRange(notRun);
                 return statuses;
             }
 
-            var none = Array.Empty<BulkUninstallEntry>();
 
             // No task exists when nothing waits to run, so nothing can start
             var waiting = targets.Count(x => x.CurrentStatus == UninstallStatus.Waiting);
@@ -447,8 +478,15 @@ namespace BCU.AvaloniaUI.Services
                 if (!simulate && !RunCommands(options.PreCommands, notes, cancellationToken))
                     return Result(Snapshot(none, Strings.Reason_CancelledBeforeStart), targets);
 
+                var settings = options.Preferences.Sanitized();
                 var task = UninstallManager.CreateBulkUninstallTask(targets,
-                    new BulkUninstallConfiguration(false, options.PreferQuiet, simulate, true, true) { QuietOnly = quietOnly });
+                    new BulkUninstallConfiguration(false, options.PreferQuiet, simulate, settings.StopStuck, settings.RetryQuiet)
+                    {
+                        QuietOnly = quietOnly
+                    });
+                task.ConcurrentUninstallerCount = settings.Concurrent ? settings.Maximum : 1;
+                task.OneLoudLimit = settings.OneLoud;
+                active = task;
 
                 using var done = new ManualResetEventSlim(false);
                 task.OnStatusChanged += (_, _) =>
@@ -457,10 +495,12 @@ namespace BCU.AvaloniaUI.Services
                     if (task.Finished) done.Set();
                 };
 
+                progress?.Report(Snapshot(none));
                 _startTask(task);
                 var stillRunning = UninstallWait.Run(task, done, () => cancellationToken.IsCancellationRequested,
                     UninstallWait.DefaultGrace, TimeSpan.FromMilliseconds(200));
 
+                active = null;
                 if (!simulate && options.PostCommands.Count > 0)
                 {
                     // A command after the uninstall expects that the uninstallers ended
@@ -486,6 +526,15 @@ namespace BCU.AvaloniaUI.Services
             };
         }
 
+        public Task<string> CreateRestorePointAsync() => Task.Run(() =>
+        {
+            if (GetUnavailableReason() is { } unavailable) return unavailable;
+            if (!TryBeginRestorePoint(0, out var id, out var problem)) return problem;
+            var notes = new List<string>();
+            EndRestorePoint(id!.Value, notes);
+            return notes.FirstOrDefault() ?? Strings.Note_RestorePointCreated;
+        });
+
         private bool TryBeginRestorePoint(int count, out long? id, out string problem)
         {
             id = null;
@@ -498,7 +547,8 @@ namespace BCU.AvaloniaUI.Services
                     return false;
                 }
 
-                var description = string.Format(CultureInfo.CurrentCulture, Strings.RestorePoint_Description, count);
+                var description = count == 0 ? "Bulk Crap Uninstaller"
+                    : string.Format(CultureInfo.CurrentCulture, Strings.RestorePoint_Description, count);
                 if (!_seams.RestorePoints.TryBegin(description, out var started))
                 {
                     problem = Strings.Note_RestorePointFailed;

@@ -114,6 +114,8 @@ namespace BCU.AvaloniaUI.Models
     /// </summary>
     public sealed record AppSettings
     {
+        public UninstallPreferences Uninstall { get; init; } = new();
+
         public const double MinimumWindowSize = 200;
         public const double MaximumWindowSize = 16384;
 
@@ -220,6 +222,7 @@ namespace BCU.AvaloniaUI.Models
             var hunterPlaceIsValid = IsValidCoordinate(HunterLeft) && IsValidCoordinate(HunterTop);
             return this with
             {
+                Uninstall = (Uninstall ?? new UninstallPreferences()).Sanitized(),
                 Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme,
                 Density = Enum.IsDefined(Density) ? Density : defaults.Density,
                 IconSize = Enum.IsDefined(IconSize) ? IconSize : defaults.IconSize,

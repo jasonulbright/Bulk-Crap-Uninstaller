@@ -338,26 +338,7 @@ namespace BulkCrapUninstaller.Functions
 
         public static IEnumerable<T> SortIntelligently<T>(IEnumerable<T> entries, Func<T, BulkUninstallEntry> entryGetter)
         {
-            var query = from x in entries
-                        let item = entryGetter(x)
-                        orderby
-                            // For safety always run simple deletes last so that actual uninstallers have a chance to run
-                            item.UninstallerEntry.UninstallerKind == UninstallerType.SimpleDelete ascending,
-                            // Always run loud first so later user can have some time to watch cat pics
-                            item.IsSilentPossible ascending,
-                            // Updates usually get uninstalled by their parent uninstallers
-                            item.UninstallerEntry.IsUpdate ascending,
-                            // SysCmps and Protected usually get uninstalled by their parent, user-visible uninstallers
-                            item.UninstallerEntry.SystemComponent ascending,
-                            item.UninstallerEntry.IsProtected ascending,
-                            // Calculate number of digits (Floor of Log10 + 1) and divide it by 4 to create buckets of sizes
-                            Math.Round(Math.Floor(Math.Log10(item.UninstallerEntry.EstimatedSize.GetKbSize(true)) + 1) / 4) descending,
-                            // Prioritize Msi uninstallers because they tend to take the longest
-                            item.UninstallerEntry.UninstallerKind == UninstallerType.Msiexec descending,
-                            // Final sorting to get things deterministic
-                            item.UninstallerEntry.EstimatedSize.GetKbSize(true) descending
-                        select x;
-            return query;
+            return BulkUninstallTask.SortIntelligently(entries, entryGetter);
         }
 
         public static IEnumerable<BulkUninstallEntry> SortIntelligently(List<BulkUninstallEntry> taskEntries)

@@ -87,6 +87,47 @@ namespace UninstallTools.Uninstaller
             set { _concurrentUninstallerCount = Math.Min(1000, Math.Max(1, value)); }
         }
 
+        public static IEnumerable<T> SortIntelligently<T>(IEnumerable<T> entries, Func<T, BulkUninstallEntry> entryGetter)
+        {
+            var query = from x in entries
+                        let item = entryGetter(x)
+                        orderby
+                            // For safety always run simple deletes last so that actual uninstallers have a chance to run
+                            item.UninstallerEntry.UninstallerKind == UninstallerType.SimpleDelete ascending,
+                            // Run interactive uninstallers first
+                            item.IsSilentPossible ascending,
+                            // Updates usually get uninstalled by their parent uninstallers
+                            item.UninstallerEntry.IsUpdate ascending,
+                            // SysCmps and Protected usually get uninstalled by their parent, user-visible uninstallers
+                            item.UninstallerEntry.SystemComponent ascending,
+                            item.UninstallerEntry.IsProtected ascending,
+                            // Calculate number of digits (Floor of Log10 + 1) and divide it by 4 to create buckets of sizes
+                            Math.Round(Math.Floor(Math.Log10(item.UninstallerEntry.EstimatedSize.GetKbSize(true)) + 1) / 4) descending,
+                            // Prioritize Msi uninstallers because they tend to take the longest
+                            item.UninstallerEntry.UninstallerKind == UninstallerType.Msiexec descending,
+                            // Final sorting to get things deterministic
+                            item.UninstallerEntry.EstimatedSize.GetKbSize(true) descending
+                        select x;
+            return query;
+        }
+
+        private BulkUninstallEntry _preferred;
+
+        public bool TrySkipQueued(BulkUninstallEntry entry)
+        {
+            return !Finished && !StopStarting && !Aborted && AllUninstallersList.Contains(entry)
+                   && entry.TrySkipQueued();
+        }
+
+        public bool TryRunNext(BulkUninstallEntry entry)
+        {
+            if (Finished || StopStarting || Aborted || !AllUninstallersList.Contains(entry)
+                || entry.CurrentStatus != UninstallStatus.Waiting || entry.IsRunning) return false;
+
+            Interlocked.Exchange(ref _preferred, entry);
+            return true;
+        }
+
         public bool OneLoudLimit { get; set; } = true;
 
         public void Dispose()
@@ -212,11 +253,12 @@ namespace UninstallTools.Uninstaller
                     var running =
                         AllUninstallersList.Where(x => x.CurrentStatus == UninstallStatus.Uninstalling).ToList();
                     var runningTypes = running.Select(y => WingetFallback.GetCollisionKind(y.UninstallerEntry)).ToList();
-                    var loudBlocked = OneLoudLimit && running.Any(y => !y.IsSilentPossible);
+                    bool IsLoud(BulkUninstallEntry item) => !configuration.PreferQuiet || !item.IsSilentPossible;
+                    var loudBlocked = OneLoudLimit && running.Any(IsLoud);
 
-                    var result = AllUninstallersList.FirstOrDefault(x =>
+                    bool Eligible(BulkUninstallEntry x)
                     {
-                        if (StopStarting || x.CurrentStatus != UninstallStatus.Waiting || (loudBlocked && !x.IsSilentPossible))
+                        if (StopStarting || x.CurrentStatus != UninstallStatus.Waiting || (loudBlocked && IsLoud(x)))
                             return false;
 
                         if (CheckForTypeCollisions(WingetFallback.GetCollisionKind(x.UninstallerEntry), runningTypes))
@@ -226,12 +268,16 @@ namespace UninstallTools.Uninstaller
                             return false;
 
                         return true;
-                    });
+                    }
 
+                    var preferred = Volatile.Read(ref _preferred);
+                    var result = preferred != null && Eligible(preferred)
+                        ? preferred : AllUninstallersList.FirstOrDefault(Eligible);
                     if (result != null)
                     {
                         try
                         {
+                            Interlocked.CompareExchange(ref _preferred, null, result);
                             result.RunUninstaller(
                                 new BulkUninstallEntry.RunUninstallerOptions(configuration.AutoKillStuckQuiet,
                                     configuration.RetryFailedQuiet, configuration.PreferQuiet, configuration.Simulate, this)

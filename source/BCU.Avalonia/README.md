@@ -157,16 +157,21 @@ Easy mode is a second state of the same window. It ships in the Avalonia window 
 The check box of a row marks the application. The command bar and the status bar show the number of marked applications. "Uninstall" and "Uninstall quietly" open the same flow over the window. The second one starts with the quiet choice on.
 
 1. Confirmation. It lists each marked application with its method (Quiet, Loud, winget, Store removal, Folder delete) and its state. A protected application, an application with an invalid uninstaller and an application whose folder must not be deleted are shown as Skipped with the reason. They are never run. A switch selects quiet uninstallers where they exist. The options are also in this step (see "Options"). Nothing runs before the "Uninstall" button of this step.
-2. Progress. One row for each application with its status. "Cancel uninstall" skips the waiting applications. A running uninstaller is not stopped: it gets 60 seconds to finish, then it is left running and reported as "Still running". The window does not close while an uninstall runs.
+2. Progress. One row for each application with its status. Skip removes a waiting application from the queue. Run next requests the next available slot subject to collision checks. "Cancel uninstall" skips the waiting applications. A running uninstaller is not stopped: it gets 60 seconds to finish, then it is left running and reported as "Still running". The window does not close while an uninstall runs.
 3. Results. Completed, Failed, Skipped, Protected, Invalid or Still running for each application, with the error text. A failed folder delete lists the files and folders that were not deleted, with the reason for each.
-4. Leftovers. "Look for leftovers" runs the leftover scan of the engine for the applications whose uninstall is verified. The items are grouped by confidence. Each item shows its path, its kind, its application and its confidence as text. The items with the confidence Good and Very good are selected, as in the Windows Forms window. "Select Very good only" gives the selection of the console default (`/J` without a level). No command selects Questionable items: the user selects such an item one at a time, and then one more confirmation line must be checked before the delete button works. Bad and Unknown items are shown and are never deleted: the service refuses them also. A protected item cannot be selected.
+4. Leftovers. "Look for leftovers" runs the leftover scan of the engine for the applications whose uninstall is verified. The items are grouped by confidence. Each item shows its path, its kind, its application and its confidence as text. By default the items with the confidence Good and Very good are selected. "Select Very good only" gives the selection of the console default (`/J` without a level). No command selects Questionable items: the user selects such an item one at a time, and then one more confirmation line must be checked before the delete button works. Bad and Unknown items are shown and are never deleted: the service refuses them also. A protected item cannot be selected.
 5. Leftover results. Deleted, Failed, Protected, Already removed or Not reached for each item, and the folder of the registry backup.
 
 The list of applications is read again when the flow closes after a run. It is not read again after a simulation.
 
 ### Options
 
-The options are in the confirmation step. They return to their defaults each time the flow opens. They are not saved.
+The advanced confirmation saves the restore point choice, queue settings, quiet retry and timeout choices, automatic leftover review, initial leftover selection and automatic close. Easy mode keeps its own defaults. Simulation, process checking, Store scope and commands apply to one run.
+
+- Runs are serial by default. Concurrent runs allow 2 to 8 uninstallers. One interactive uninstaller at a time is the default. Collision checks always apply. Intelligent sorting shows the proposed order before the run.
+- A failed quiet uninstall gets one retry by default. Stopping a stalled quiet uninstaller is also on by default.
+- Automatic review opens the leftover list after a successful real run. It never removes anything. Choose Good and Very good, Very good only or no initial selection. Automatic close applies only to successful real runs without notes and with automatic review off.
+- More also offers a separate restore point command. It asks for confirmation and requires administrator rights.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -232,7 +237,7 @@ The Windows Forms program has no such code: its manifest asks for administrator 
 
 ### Not built yet
 
-- The count of concurrent uninstallers and the other uninstall settings of the Windows Forms window. The engine defaults apply.
+- Quiet automation, shutdown prevention and winget preferences.
 - Saved uninstall options and saved commands.
 - A tree map with nested rectangles, and sizes of single folders. The size map uses the size that the engine gives for each application.
 - Reviewed translations. The texts exist in 23 languages, but all of them are machine translations or reused community text. See "Languages".

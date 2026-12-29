@@ -2358,4 +2358,37 @@
   <data name="Easy_LeftoversHidden" xml:space="preserve">
     <value>简易模式不显示可能属于这些程序的其他文件：{0} 个。</value>
   </data>
+  <data name="Options_Next" xml:space="preserve">
+    <value>接下来运行</value>
+  </data>
+  <data name="Options_AutoClose" xml:space="preserve">
+    <value>卸载成功后关闭</value>
+  </data>
+  <data name="Options_Saved" xml:space="preserve">
+    <value>已保存的卸载选项</value>
+  </data>
+  <data name="Options_Skip" xml:space="preserve">
+    <value>跳过</value>
+  </data>
+  <data name="Options_CreatePoint" xml:space="preserve">
+    <value>创建新的还原点</value>
+  </data>
+  <data name="Options_OneLoud" xml:space="preserve">
+    <value>一次一个交互卸载程序</value>
+  </data>
+  <data name="Options_Concurrent" xml:space="preserve">
+    <value>自动同时运行卸载程序（如果可能）</value>
+  </data>
+  <data name="Options_Limit" xml:space="preserve">
+    <value>同时运行的卸载程序最大数量</value>
+  </data>
+  <data name="Options_IntelligentSort" xml:space="preserve">
+    <value>智能卸载程序排序</value>
+  </data>
+  <data name="Options_RetryQuiet" xml:space="preserve">
+    <value>重试一次失败的静默卸载程序</value>
+  </data>
+  <data name="Options_StopStuck" xml:space="preserve">
+    <value>自动终止卡死的静默卸载程序</value>
+  </data>
 </root>

@@ -155,6 +155,8 @@ namespace BCU.AvaloniaUI.ViewModels
 
             // The saved settings are applied before the first list is built, so nothing is saved back here.
             var settings = (settingsStore?.Load() ?? new AppSettings()).Sanitized();
+            Flow.Preferences = settings.Uninstall;
+            Flow.PreferencesChanged += () => SaveSettings();
             _selectedTheme = ThemeOptions.First(x => x.Value == settings.Theme);
             _density = settings.Density;
             _iconSize = settings.IconSize;
@@ -181,6 +183,8 @@ namespace BCU.AvaloniaUI.ViewModels
             _hunterTop = settings.HunterTop;
             InitListView(settings, listFilters, filePicker);
             _startupSystem = startupSystem;
+            RestorePointCommand = new RelayCommand(() => Dialog.OpenRestorePoint(_uninstallService!),
+                () => CanOpenDialog && _uninstallService != null);
             _openStartupManagerCommand = new RelayCommand(OpenStartupManager, () => CanOpenDialog && _startupSystem != null);
 
             _reloadCommand = new RelayCommand(() => _ = ReloadAsync(), () => !IsLoading && !Flow.IsOpen && !_isLookingUp);
@@ -638,10 +642,13 @@ namespace BCU.AvaloniaUI.ViewModels
         }
 
         /// <summary>The settings as they are now.</summary>
+        public RelayCommand RestorePointCommand { get; }
+
         public AppSettings CurrentSettings()
         {
             return new AppSettings
             {
+                Uninstall = Flow.Preferences,
                 Theme = _selectedTheme.Value,
                 Density = _density,
                 IconSize = _iconSize,
