@@ -19,6 +19,48 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void DescribeOffered_ListsWhatTheRunDeletesAndCountsTheKeptItems()
+        {
+            var lines = JunkExecutor.DescribeOffered([Item("a", null), Item("b", JunkStatus.Protected)], false, out var offered);
+
+            CollectionAssert.AreEqual(
+                new[] { "The following junk items will be permanently deleted:", "a", "1 more item(s) are protected and are kept." }, lines);
+            Assert.AreEqual(1, offered.Count);
+            Assert.AreEqual("The following junk items would be permanently deleted:",
+                JunkExecutor.DescribeOffered([Item("a", null)], true, out _)[0]);
+        }
+
+        [TestMethod]
+        [DataRow(1, false, false, true)]
+        [DataRow(1, true, false, false)]
+        [DataRow(1, false, true, false)]
+        [DataRow(0, false, false, false)]
+        public void NeedsConfirmation_OnlyWhenSomethingCanBeDeletedInAnAttendedRealRun(int offered, bool unattended, bool dryRun, bool expected)
+        {
+            Assert.AreEqual(expected, JunkExecutor.NeedsConfirmation(offered, unattended, dryRun));
+        }
+
+        [TestMethod]
+        public void DescribeOffered_WhenEveryItemIsProtected_SaysSoAndTheRunStillReportsThem()
+        {
+            // The caller runs the cleanup for any non-empty list, so the protected items reach the JSON and CSV reports
+            var lines = JunkExecutor.DescribeOffered([Item("a", JunkStatus.Protected)], false, out var offered);
+
+            Assert.AreEqual(1, lines.Count);
+            StringAssert.Contains(lines[0], "1 item(s) are protected");
+            Assert.AreEqual(0, offered.Count);
+        }
+
+        [TestMethod]
+        public void Offered_LeavesOutTheProtectedItems()
+        {
+            // The list before the run and the dry run must name what the run deletes, and the run keeps these
+            var offered = JunkExecutor.Offered(new[] { Item("a", null), Item("b", JunkStatus.Protected), Item("c", null) });
+
+            CollectionAssert.AreEqual(new[] { "a", "c" }, offered.Select(x => x.Item).ToArray());
+        }
+
+        [TestMethod]
         public void Summary_CountsEveryStatus_SoThePartsAddUp()
         {
             var report = Report(Item("a", JunkStatus.Deleted), Item("b", JunkStatus.Failed), Item("c", JunkStatus.Protected),

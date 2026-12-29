@@ -990,13 +990,12 @@ Exit codes:
                 return false;
             }
 
-            Console.WriteLine(isDryRun
-                ? "The following junk items would be permanently deleted:"
-                : "The following junk items will be permanently deleted:");
-            foreach (var junk in candidates)
-                Console.WriteLine(junk.Item);
+            // The run reports the protected items too, so it runs also when nothing can be deleted
+            var listing = JunkExecutor.DescribeOffered(candidates, isDryRun, out var offered);
+            foreach (var line in listing)
+                Console.WriteLine(line);
 
-            if (!args.Unattended && !isDryRun && !Confirm())
+            if (JunkExecutor.NeedsConfirmation(offered.Count, args.Unattended, isDryRun) && !Confirm())
             {
                 Console.WriteLine(@"Operation cancelled by the user.");
                 return true;

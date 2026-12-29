@@ -130,6 +130,16 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        public void Tracing_KeysOfAGenericProgramName_AreNotSelected()
+        {
+            // Every Squirrel application has an Update.exe, so these keys are not tied to one application
+            var selected = DebugTracingScanner.SelectMatchingSubKeys(["Update", "Setup", "Example"],
+                ["Update_RASAPI32", "Update_RASMANCS", "Setup_RASAPI32", "Example_RASAPI32"]).ToList();
+
+            CollectionAssert.AreEqual(new[] { "Example_RASAPI32" }, selected);
+        }
+
+        [TestMethod]
         public void Tracing_KeyIsOpenedReadOnly()
         {
             var requests = new List<bool>();
