@@ -31,6 +31,16 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        [DataRow(1, false, false, true)]
+        [DataRow(1, true, false, false)]
+        [DataRow(1, false, true, false)]
+        [DataRow(0, false, false, false)]
+        public void NeedsConfirmation_OnlyWhenSomethingCanBeDeletedInAnAttendedRealRun(int offered, bool unattended, bool dryRun, bool expected)
+        {
+            Assert.AreEqual(expected, JunkExecutor.NeedsConfirmation(offered, unattended, dryRun));
+        }
+
+        [TestMethod]
         public void DescribeOffered_WhenEveryItemIsProtected_SaysSoAndTheRunStillReportsThem()
         {
             // The caller runs the cleanup for any non-empty list, so the protected items reach the JSON and CSV reports

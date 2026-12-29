@@ -153,11 +153,40 @@ namespace BulkCrapUninstallerTests.Junk
         [DataRow("Windows PowerShell")]
         [DataRow("Administrative Tools")]
         [DataRow("Maintenance")]
+        [DataRow("Windows Terminal")]
+        [DataRow("Windows Security")]
         public void FolderOfWindows_IsNeverOffered(string name)
         {
             Folder(name);
 
             Assert.IsEmpty(Offered(App(name)));
+        }
+
+        [TestMethod]
+        public void TheStartupFolderOfTheSystem_IsNeverOffered()
+        {
+            var startup = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
+            var parent = Path.GetDirectoryName(startup);
+            // The name of the folder is taken as the publisher, so only the path can tell that it is the Startup folder
+            var target = App(Path.GetFileName(startup));
+
+            var found = new StartMenuPublisherFolder().Find(target, [], [parent]).ToList();
+
+            Assert.IsEmpty(found);
+        }
+
+        [TestMethod]
+        public void FolderWithAJunctionBelow_IsNotOffered_AndItsTargetIsNotListed()
+        {
+            var outside = Folder("Elsewhere", "keep.txt");
+            var folder = Folder("Example Software, Inc");
+            var link = Path.Combine(folder, "Linked");
+            var info = new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{outside}\"") { UseShellExecute = false, CreateNoWindow = true };
+            using (var process = Process.Start(info))
+                process.WaitForExit();
+
+            Assert.IsEmpty(Offered(App()));
+            Assert.IsTrue(File.Exists(Path.Combine(outside, "keep.txt")));
         }
 
         [TestMethod]

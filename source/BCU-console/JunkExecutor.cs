@@ -419,6 +419,10 @@ namespace BCU_console
         public static List<JunkItemReport> Offered(IEnumerable<JunkItemReport> scanned) =>
             scanned.Where(x => x.Status != JunkStatus.Protected).ToList();
 
+        /// <summary>True when the run asks the user before it deletes: something can be deleted, and the run is real and attended.</summary>
+        public static bool NeedsConfirmation(int offeredCount, bool unattended, bool isDryRun) =>
+            offeredCount > 0 && !unattended && !isDryRun;
+
         private static List<string> RemovedPaths(IEnumerable<JunkItemReport> reported) =>
             reported.Where(x => x.Status is JunkStatus.WouldDelete or JunkStatus.Deleted or JunkStatus.ScheduledForRestart ||
                                 (x.Status == JunkStatus.Skipped && x.Error == "Already removed"))

@@ -23,7 +23,8 @@ namespace UninstallTools.Junk
         {
             "Programs", "Startup", "Accessories", "Administrative Tools", "System Tools", "Windows PowerShell", "Maintenance",
             "Windows Kits", "Windows Accessories", "Windows Administrative Tools", "Windows Ease of Access", "Windows System",
-            "Windows Tools", "Ease of Access", "Games", "Microsoft Office Tools", "Microsoft Office"
+            "Windows Tools", "Ease of Access", "Games", "Microsoft Office Tools", "Microsoft Office", "Windows Terminal",
+            "Windows Security", "Windows Defender", "Windows Update", "Windows Media", "Windows Store"
         };
 
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
@@ -62,9 +63,13 @@ namespace UninstallTools.Junk
                 {
                     foreach (var folder in new DirectoryInfo(menu).GetDirectories())
                     {
-                        if (!publishers.Contains(Letters(folder.Name)) || FoldersOfWindows.Contains(folder.Name) || IsLink(folder))
+                        if (!publishers.Contains(Letters(folder.Name)) || FoldersOfWindows.Contains(folder.Name) || IsSpecialFolder(folder) || IsLink(folder))
                             continue;
                         if (own.Any(x => PathTools.PathsEqual(x.Path.FullName, folder.FullName)))
+                            continue;
+
+                        // A link below the folder is checked first, so that no file of its target is listed
+                        if (HasLinkBelow(folder))
                             continue;
 
                         var held = new List<FileSystemJunk>();
@@ -79,7 +84,7 @@ namespace UninstallTools.Junk
                             }
                             held.Add(shortcut);
                         }
-                        if (!onlyOwnFiles || HasLinkBelow(folder))
+                        if (!onlyOwnFiles)
                             continue;
 
                         var junk = new FileSystemJunk(folder, target, this);
@@ -98,6 +103,22 @@ namespace UninstallTools.Junk
                 }
             }
             return results;
+        }
+
+        /// <summary>The Startup folder and the Programs folders are never the folder of a publisher, whatever their names are.</summary>
+        private static bool IsSpecialFolder(DirectoryInfo folder)
+        {
+            foreach (var special in new[]
+                     {
+                         Environment.SpecialFolder.Startup, Environment.SpecialFolder.CommonStartup,
+                         Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms
+                     })
+            {
+                var path = Environment.GetFolderPath(special);
+                if (!string.IsNullOrEmpty(path) && PathTools.PathsEqual(path, folder.FullName))
+                    return true;
+            }
+            return false;
         }
 
         private static bool IsLink(FileSystemInfo info) => info.Attributes.HasFlag(FileAttributes.ReparsePoint);

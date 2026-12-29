@@ -990,7 +990,7 @@ Exit codes:
             foreach (var line in listing)
                 Console.WriteLine(line);
 
-            if (offered.Count > 0 && !args.Unattended && !isDryRun && !Confirm())
+            if (JunkExecutor.NeedsConfirmation(offered.Count, args.Unattended, isDryRun) && !Confirm())
             {
                 Console.WriteLine(@"Operation cancelled by the user.");
                 return true;
