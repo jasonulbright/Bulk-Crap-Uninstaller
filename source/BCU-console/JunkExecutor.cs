@@ -231,7 +231,7 @@ namespace BCU_console
             }
 
             if (junk is RegistryKeyJunk vendor &&
-                InstalledGuard.IsVendorOrProductKey(vendor.FullRegKeyPath, apps, out var keyOwner))
+                InstalledGuard.IsVendorOrProductKey(vendor.FullRegKeyPath, apps, out var keyOwner, junk.Application))
             {
                 reason = $"is a vendor or product key of the installed application \"{keyOwner}\"";
                 return true;
@@ -278,6 +278,8 @@ namespace BCU_console
             foreach (var name in names)
             {
                 var owner = index.FindOwner(name);
+                if (owner != null && InstalledGuard.NamesRemovedProduct(name, junk.Application, owner))
+                    continue;
                 if (owner != null)
                 {
                     reason = $"\"{name}\" could be the installed application \"{owner.DisplayName}\", its publisher or its folder";
@@ -306,7 +308,7 @@ namespace BCU_console
             switch (junk)
             {
                 case FileSystemJunk file when file.Path != null:
-                    return InstalledGuard.PathSegments(file.Path.FullName);
+                    return InstalledGuard.PathSegmentsBelowInstallParent(file.Path.FullName, file.Application);
 
                 case RegistryValueJunk value:
                     var names = InstalledGuard.KeySegments(value.FullRegKeyPath);

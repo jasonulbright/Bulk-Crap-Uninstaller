@@ -120,6 +120,25 @@ namespace BCU_console
             });
         }
 
+        /// <summary>
+        ///     The matcher of the junk scanners, without its containment rule: a name that only holds the other
+        ///     name inside a longer word or after other words ("Showing Downloads" for "download") is not similar.
+        /// </summary>
+        private static bool IsSimilar(string product, string publisher, string name)
+        {
+            var result = ConfidenceGenerators.MatchStringToName(product, publisher, name);
+            if (result < 0)
+                return false;
+            if (result < 2)
+                return true;
+
+            var lower = name.Replace('_', ' ').ToLowerInvariant().Trim();
+            if (!lower.Contains(product, StringComparison.Ordinal) && !product.Contains(lower, StringComparison.Ordinal))
+                return true;
+            return InstalledGuard.StartsWithWords(product, InstalledGuard.Squash(lower)) ||
+                   InstalledGuard.StartsWithWords(lower, InstalledGuard.Squash(product));
+        }
+
         private HashSet<ApplicationUninstallerEntry> _set;
 
         /// <summary>True when the entry is one of the installed applications of this index.</summary>
@@ -180,19 +199,19 @@ namespace BCU_console
                 if (generic)
                     continue;
 
-                if (ConfidenceGenerators.MatchStringToName(probe.Lower, probe.Publisher, name) >= 0)
+                if (IsSimilar(probe.Lower, probe.Publisher, name))
                     return probe.App;
 
                 if (!probe.Generic)
                 {
-                    // "com.spectrapdf.app" and "SpectraPDF.ExplorerCommands_x" hold the name of "Spectra PDF"
-                    if (probe.Canonical.Length >= MinimumContainedLength && squashed.Contains(probe.Canonical, StringComparison.Ordinal))
+                    // "com.spectrapdf.app" and "SpectraPDF.ExplorerCommands_x" hold the name of "Spectra PDF".
+                    // The words must be whole: "GitHubDesktop" does not hold "Git", and "Windows Notepad" is not "Notepad++"
+                    if (probe.Canonical.Length >= MinimumContainedLength && InstalledGuard.HoldsWords(name, probe.Canonical))
                         return probe.App;
-                    if (canonical.Length >= MinimumContainedLength && probe.Squashed.Contains(canonical, StringComparison.Ordinal))
+                    if (canonical.Length >= MinimumContainedLength && InstalledGuard.StartsWithWords(probe.Text, canonical))
                         return probe.App;
 
-                    if (ConfidenceGenerators.MatchStringToName(probe.Canonical, string.Empty, squashed) >= 0 ||
-                        ConfidenceGenerators.MatchStringToName(probe.Canonical, string.Empty, canonical) >= 0)
+                    if (IsSimilar(probe.Canonical, string.Empty, squashed) || IsSimilar(probe.Canonical, string.Empty, canonical))
                         return probe.App;
                 }
             }
