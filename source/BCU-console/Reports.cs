@@ -331,7 +331,8 @@ namespace BCU_console
                 }
             }
 
-            if (report.DryRun)
+            // A selection that matched nothing, or too much, ran no simulation
+            if (report.DryRun && report.Results.Count > 0)
                 yield return "Dry run finished. No changes were made.";
         }
         public static IEnumerable<string> Junk(JunkEnvelope report)

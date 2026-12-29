@@ -274,6 +274,9 @@ Notes:
 - The applications are still installed during a dry run. The leftover scan of a dry run is told that the selected applications are not installed, so it lists the items that are offered only for an application that is gone: a scheduled task in a subfolder of the Task Scheduler library, the folder of a Squirrel application and the setup information folder of InstallShield. The list can still differ from the real run in two ways. It also holds what the uninstaller itself removes in a real run, for example the uninstall key and the program folder. And a real run offers leftovers only for an application whose uninstall is verified.
 - In JSON the result has `"DryRun": true`. The status of a leftover item is `WouldDelete` instead of `Deleted`.
 - Without elevation some applications and details cannot be read, so a dry run can list fewer applications than a real run.
+- A selection that matches several applications (exit code 4), or none, stops before the simulation. The text output then has no `Dry run finished` line.
+- A per-user application can list `HKLM\SOFTWARE\Classes` keys. They are left by an older machine-wide install of the same program, so the list is correct.
+- A WiX Burn bundle (Python 3.13 for example) has the kind `Msiexec`. This is intended: BCU classes every uninstaller in `Package Cache\{<id>}\*.exe` as `Msiexec`, because the bundle manages Windows Installer packages.
 - `junk remove --dry-run` exits with the code the real run would give for the items it found: items that would be deleted count as deleted, so a dry run in which every item is protected exits with 5, like the real run.
 
 ## Output
@@ -341,6 +344,8 @@ if ($result.ExitCode -eq 0) { $result.Matched | Format-Table DisplayName, Comman
 Only an application that ended as `Completed` counts as a success. A skipped, protected or invalid application counts as failed.
 
 An uninstaller that exits with 3010 or 1641 asks for a restart. The application is `Completed`. The console does not print a restart note. A restart can be needed to finish the removal. An NSIS uninstaller that exits with 1627 failed: its status is `Failed`.
+
+A quiet NSIS uninstaller that runs in place (`<uninstaller> /S`, without `_?=`) copies itself to the temporary folder and ends at once with 0. For these the exit code is not the result. After the run, the console checks that the uninstall key is gone (or, for an entry without a key, that the install folder is gone). It waits while the copy runs. An application that is still installed has the status `Failed` with the error `The NSIS uninstaller returned the exit code 0, but the application is still installed`.
 
 A junk removal in which items failed exits with 2 when some were deleted and with 3 when none was. An item that is protected is not a failure.
 

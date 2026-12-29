@@ -81,7 +81,8 @@ namespace UninstallTools.Junk.Finders.Registry
         /// </summary>
         internal static IEnumerable<string> SelectMatchingSubKeys(IEnumerable<string> executableNames, IEnumerable<string> subKeyNames)
         {
-            var names = executableNames.Where(x => !string.IsNullOrEmpty(x)).ToList();
+            // "Update" is the program of every Squirrel application, so its keys are not tied to one of them
+            var names = executableNames.Where(x => !string.IsNullOrEmpty(x) && !ConfidenceGenerators.IsGenericName(x)).ToList();
             return subKeyNames
                 .Where(x => x.EndsWith("_RASAPI32") || x.EndsWith("_RASMANCS"))
                 .Where(x => names.Contains(x.Substring(0, x.LastIndexOf('_')), StringComparison.InvariantCultureIgnoreCase))

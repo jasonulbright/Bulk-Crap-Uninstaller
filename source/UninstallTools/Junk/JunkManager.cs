@@ -428,8 +428,12 @@ namespace UninstallTools.Junk
 
             progressCallback(new ListGenerationProgress(-1, 0, Localisation.Junk_Progress_Finishing));
 
+            var startMenuFolders = new StartMenuPublisherFolder();
             foreach (var target in targetEntries)
+            {
                 results.AddRange(target.AdditionalJunk);
+                results.AddRange(startMenuFolders.Find(target, results));
+            }
 
             return CleanUpResults(results);
         }

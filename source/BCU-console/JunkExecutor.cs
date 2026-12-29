@@ -416,6 +416,47 @@ namespace BCU_console
             return result;
         }
 
+        /// <summary>
+        ///     The items that the run can delete. The run keeps the protected items, so the list that is shown
+        ///     before the run does not offer them.
+        /// </summary>
+        public static List<JunkItemReport> Offered(IEnumerable<JunkItemReport> scanned) =>
+            scanned.Where(x => x.Status != JunkStatus.Protected).ToList();
+
+        /// <summary>True when the run asks the user before it deletes: something can be deleted, and the run is real and attended.</summary>
+        public static bool NeedsConfirmation(int offeredCount, bool unattended, bool isDryRun) =>
+            offeredCount > 0 && !unattended && !isDryRun;
+
+        private static List<string> RemovedPaths(IEnumerable<JunkItemReport> reported) =>
+            reported.Where(x => x.Status is JunkStatus.WouldDelete or JunkStatus.Deleted or JunkStatus.ScheduledForRestart ||
+                                (x.Status == JunkStatus.Skipped && x.Error == "Already removed"))
+                .Select(x => x.Item).ToList();
+
+        /// <summary>
+        ///     The lines of the list that the console prints before it removes leftovers: the items that the run can
+        ///     delete, and the number of items that it keeps. The list holds what the run does, so it leaves out the protected items.
+        /// </summary>
+        /// <param name="offered">The items that the run can delete.</param>
+        public static List<string> DescribeOffered(IList<JunkItemReport> candidates, bool isDryRun, out List<JunkItemReport> offered)
+        {
+            offered = Offered(candidates);
+            var kept = candidates.Count - offered.Count;
+            var lines = new List<string>();
+            if (offered.Count == 0)
+            {
+                lines.Add($"No remaining junk found that can be deleted. {kept} item(s) are protected and are kept.");
+                return lines;
+            }
+
+            lines.Add(isDryRun
+                ? "The following junk items would be permanently deleted:"
+                : "The following junk items will be permanently deleted:");
+            lines.AddRange(offered.Select(x => x.Item));
+            if (kept > 0)
+                lines.Add($"{kept} more item(s) are protected and are kept.");
+            return lines;
+        }
+
         /// <param name="isCancelled">Checked before every item. Items not reached are not reported.</param>
         /// <param name="cancelled">True when the run stopped early.</param>
         public static List<JunkItemReport> Run(IEnumerable<IJunkResult> found, JunkRunOptions options,
@@ -429,7 +470,9 @@ namespace BCU_console
             var scheduledPaths = new List<string>();
             using var recycleBatch = RecycleBatch.Begin();
 
-            foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel))
+            // A Start Menu folder of a publisher goes after the shortcuts in it, which it needs to be empty
+            foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel)
+                         .OrderBy(j => (j as FileSystemJunk)?.Source is StartMenuPublisherFolder ? 1 : 0))
             {
                 if (isCancelled())
                 {
@@ -446,6 +489,15 @@ namespace BCU_console
                 {
                     item.Status = JunkStatus.Protected;
                     item.Error = "Protected: " + reason;
+                    continue;
+                }
+
+                // The folder was empty or held only found shortcuts when it was scanned. It must still be so now
+                if (junk is FileSystemJunk menuFolder && menuFolder.Source is StartMenuPublisherFolder && menuFolder.Path != null &&
+                    StartMenuPublisherFolder.FindBlockingFile(menuFolder.Path.FullName, RemovedPaths(result)) is { } blocking)
+                {
+                    item.Status = JunkStatus.Protected;
+                    item.Error = "Protected: the folder holds \"" + blocking + "\", which is not removed with it";
                     continue;
                 }
 
