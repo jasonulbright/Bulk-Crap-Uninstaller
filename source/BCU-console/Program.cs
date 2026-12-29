@@ -973,10 +973,15 @@ Exit codes:
                 return false;
             }
 
-            // The scan sees the complete list of installed applications, so that files of any other application stay protected
-            var remainingJunk = ScanJunk(() => JunkExecutor.FindLeftoversOfUninstall(removed, installed, isDryRun));
+            // The scanners see the complete list of installed applications, so that the rules for shared folders stay.
+            // The packages of a bundle are removed with the bundle, so they do not protect items of the bundle.
+            var lists = LeftoverScanLists.Create(removed, installed, isDryRun);
+            if (isDryRun && lists.RemovedWithBundles.Count > 0)
+                Console.WriteLine("Note: These packages depend only on the bundle, so they are expected to be removed with it: " +
+                                  string.Join("; ", lists.RemovedWithBundles.Select(x => x.DisplayName)));
+            var remainingJunk = ScanJunk(() => JunkExecutor.FindLeftoversOfUninstall(removed, lists.ForScanners, isDryRun));
             // The applications that were just uninstalled are the only ones whose files may go
-            var stillInstalled = installed.Where(x => !removed.Contains(x)).ToList();
+            var stillInstalled = lists.StillInstalled;
             var candidates = JunkExecutor.Scan(remainingJunk, junkLevel, stillInstalled);
 
             if (candidates.Count == 0)
