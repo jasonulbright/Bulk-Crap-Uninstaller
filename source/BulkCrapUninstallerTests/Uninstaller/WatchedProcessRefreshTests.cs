@@ -67,7 +67,7 @@ namespace BulkCrapUninstallerTests.Uninstaller
                 return listings++ == 0 ? [] : [copy];
             }
 
-            var watched = BulkUninstallEntry.RefreshWatchedProcesses([uninstaller], [], ListChildren);
+            var watched = BulkUninstallEntry.RefreshWatchedProcesses([uninstaller], [], ListChildren, uninstaller);
 
             Assert.HasCount(1, watched);
             Assert.AreEqual(copy.Id, watched[0].Id);

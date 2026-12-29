@@ -88,4 +88,4 @@ namespace UninstallTools.Factory.InfoAdders
 
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.Normal;
     }
-}
+}

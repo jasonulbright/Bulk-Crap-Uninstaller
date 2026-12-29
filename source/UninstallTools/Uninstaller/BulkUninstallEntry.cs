@@ -674,7 +674,7 @@ namespace UninstallTools.Uninstaller
                                 waitOnlyProcesses.AddRange(msiexecProcess.GetChildProcesses());
                         }
 
-                        watchedProcesses = RefreshWatchedProcesses(watchedProcesses, processSnapshot, ListChildProcesses);
+                        watchedProcesses = ProcessRefresher(watchedProcesses, processSnapshot, ListChildProcesses, uninstaller);
                         waitOnlyProcesses = CleanupDeadProcesses(waitOnlyProcesses, processSnapshot).ToList();
                         waitOnlyProcesses.RemoveAll(x => watchedProcesses.Any(w => w.Id == x.Id));
 
@@ -747,6 +747,12 @@ namespace UninstallTools.Uninstaller
                             if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
                                 GetMsiNotRemovedError(UninstallerEntry, commandThatRan, usedWinget, MsiProductLister()) is { } notRemoved)
                                 throw new IOException(notRemoved);
+
+                            // The stub of a silent NSIS uninstaller starts a copy and ends with 0, so the code says nothing
+                            if (options.PreferQuiet && UninstallerEntry.QuietUninstallPossible &&
+                                GetNsisNotRemovedError(UninstallerEntry, commandThatRan, NsisRemovalChecker, NsisCopyRunning,
+                                    Thread.Sleep, NsisVerifyGraceMilliseconds, NsisVerifyLimitMilliseconds) is { } nsisNotRemoved)
+                                throw new IOException(nsisNotRemoved);
                         }
                         else
                         {
@@ -1044,28 +1050,117 @@ namespace UninstallTools.Uninstaller
         /// </summary>
         internal static IEnumerable<Process> ListChildProcesses(Process process)
         {
-            if (!HasExited(process))
-                return process.GetChildProcesses();
-
             try
             {
+                if (!HasExited(process))
+                    return process.GetChildProcesses().ToList();
+
                 var started = process.StartTime;
                 var ended = process.ExitTime;
-                return process.GetChildProcesses().Where(child =>
+                var kept = new List<Process>();
+                foreach (var child in process.GetChildProcesses())
                 {
-                    try
-                    {
-                        return child.StartTime >= started && child.StartTime <= ended;
-                    }
-                    catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
-                    {
-                        return false;
-                    }
-                }).ToList();
+                    if (StartedBetween(child, started, ended))
+                        kept.Add(child);
+                    else
+                        child.Dispose();
+                }
+                return kept;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or System.Management.ManagementException)
+            {
+                // The run goes on without the children. The check of the result after the run still decides.
+                Trace.WriteLine(ex);
+                return [];
+            }
+        }
+
+        private static bool StartedBetween(Process child, DateTime started, DateTime ended)
+        {
+            try
+            {
+                return child.StartTime >= started && child.StartTime <= ended;
             }
             catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
             {
-                return [];
+                return false;
+            }
+        }
+
+        /// <summary>Replaceable so that a test can tell that the run follows the children of the processes.</summary>
+        internal static Func<List<Process>, int[], Func<Process, IEnumerable<Process>>, Process, List<Process>> ProcessRefresher { get; set; } =
+            RefreshWatchedProcesses;
+
+        /// <summary>Whether the uninstall key of the entry is gone, or null when it is. Replaceable for tests.</summary>
+        internal static Func<ApplicationUninstallerEntry, string> NsisRemovalChecker { get; set; } = entry =>
+        {
+            var verifier = new UninstallVerifier();
+            // The key decides when there is one: an uninstaller can leave its own files in the folder
+            if (!string.IsNullOrEmpty(entry.RegistryPath))
+                return verifier.RegKeyExists(entry) ? "its uninstall key still exists" : null;
+            return UninstallVerifier.VerifyUninstalled(entry, verifier);
+        };
+
+        /// <summary>Whether a copy of an NSIS uninstaller runs in the temporary folder. Replaceable for tests.</summary>
+        internal static Func<bool> NsisCopyRunning { get; set; } = IsNsisCopyRunning;
+
+        internal static int NsisVerifyGraceMilliseconds { get; set; } = 3000;
+        internal static int NsisVerifyLimitMilliseconds { get; set; } = 120000;
+
+        private static bool IsNsisCopyRunning()
+        {
+            var temp = Path.GetTempPath();
+            foreach (var process in Process.GetProcesses())
+            {
+                try
+                {
+                    var file = process.MainModule?.FileName;
+                    if (file != null && file.StartsWith(temp, StringComparison.OrdinalIgnoreCase) &&
+                        file.Substring(temp.Length).StartsWith("~nsu", StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException)
+                {
+                    // The process ended, or it is not for this run to read
+                }
+                finally
+                {
+                    process.Dispose();
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        ///     The error of a silent NSIS uninstaller that ran in place and returned 0 while the application is still
+        ///     installed, or null. The stub copies itself to the temporary folder and ends at once, so its code says
+        ///     nothing. The check waits for the copy while it runs, and for a short time after the run, then decides.
+        /// </summary>
+        /// <param name="check">Gives the reason why the application is still installed, or null when it is gone.</param>
+        /// <param name="copyRunning">Whether a copy of an NSIS uninstaller still runs.</param>
+        /// <param name="sleep">Waits for the given number of milliseconds.</param>
+        internal static string GetNsisNotRemovedError(ApplicationUninstallerEntry entry, string commandThatRan,
+            Func<ApplicationUninstallerEntry, string> check, Func<bool> copyRunning, Action<int> sleep, int graceMilliseconds,
+            int limitMilliseconds)
+        {
+            // A run from a copy waits for the work, so its code is the result
+            if (entry.UninstallerKind != UninstallerType.Nsis || string.IsNullOrEmpty(commandThatRan) ||
+                commandThatRan.Contains("_?=", StringComparison.Ordinal))
+                return null;
+            // Without a key or a folder nothing shows whether the application is gone
+            if (string.IsNullOrEmpty(entry.RegistryPath) && string.IsNullOrWhiteSpace(entry.InstallLocation))
+                return null;
+
+            var waited = 0;
+            while (true)
+            {
+                var problem = check(entry);
+                if (problem == null)
+                    return null;
+                if (waited >= limitMilliseconds || (waited >= graceMilliseconds && !copyRunning()))
+                    return "The NSIS uninstaller returned the exit code 0, but the application is still installed: " + problem + ".";
+                sleep(1000);
+                waited += 1000;
             }
         }
 
@@ -1087,17 +1182,30 @@ namespace UninstallTools.Uninstaller
         /// process is seen as ended, so the children of a process that ended are listed once more.
         /// </summary>
         internal static List<Process> RefreshWatchedProcesses(List<Process> watched, int[] runningProcessIds,
-            Func<Process, IEnumerable<Process>> listChildren)
+            Func<Process, IEnumerable<Process>> listChildren, Process root = null)
         {
+            var seen = new List<Process>(watched);
             foreach (var watchedProcess in watched.ToList())
-                watched.AddRange(listChildren(watchedProcess));
+            {
+                var children = listChildren(watchedProcess).ToList();
+                watched.AddRange(children);
+                seen.AddRange(children);
+            }
 
             var alive = CleanupDeadProcesses(watched, runningProcessIds).ToList();
 
             foreach (var ended in watched.DistinctBy(x => x.Id).Where(p => alive.All(a => a.Id != p.Id) && HasExited(p)))
-                alive.AddRange(CleanupDeadProcesses(listChildren(ended), runningProcessIds));
+            {
+                var late = listChildren(ended).ToList();
+                seen.AddRange(late);
+                alive.AddRange(CleanupDeadProcesses(late, runningProcessIds));
+            }
 
-            return alive.DistinctBy(x => x.Id).ToList();
+            var result = alive.DistinctBy(x => x.Id).ToList();
+            // The objects that are not kept are not used again. The process that the run started stays usable.
+            foreach (var dropped in seen.Where(p => !ReferenceEquals(p, root) && !result.Any(r => ReferenceEquals(r, p))).Distinct())
+                dropped.Dispose();
+            return result;
         }
 
         /// <summary>
