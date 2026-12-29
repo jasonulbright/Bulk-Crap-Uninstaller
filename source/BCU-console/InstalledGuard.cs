@@ -180,9 +180,11 @@ namespace BCU_console
                 {
                     if (x.Length < MinimumNameLength || y.Length < MinimumNameLength)
                         continue;
-                    // One name starts with the other only when the rest is a generic word ("DBeaverData" for
-                    // "DBeaver"): "GitHubDesktop" is not "Git", and "Notepad" is not "Notepad Plus"
-                    if (x == y || IsNameWithGenericEnd(x, y) || IsNameWithGenericEnd(y, x))
+                    // The installed name may be longer and start with the name of the item ("VisualStudio" for
+                    // "Visual Studio Code", "7zip" for "7-Zip ZS"). That direction protects, so it stays.
+                    // The name of the item may be longer than the installed name only when the rest is a generic
+                    // word ("DBeaverData" for "DBeaver"): "GitHubDesktop" is not "Git"
+                    if (x == y || y.StartsWith(x, StringComparison.Ordinal) || IsNameWithGenericEnd(x, y))
                         return true;
                 }
             }
@@ -192,8 +194,11 @@ namespace BCU_console
         /// <summary>True when the name is the other name followed by a generic word: "dbeaverdata" and "dbeaver".</summary>
         private static bool IsNameWithGenericEnd(string name, string start)
         {
-            return name.Length > start.Length && name.StartsWith(start, StringComparison.Ordinal) &&
-                   ConfidenceGenerators.IsGenericName(name.Substring(start.Length));
+            if (name.Length <= start.Length || !name.StartsWith(start, StringComparison.Ordinal))
+                return false;
+            // A version number is a generic end too: "python313" is the folder of "Python 3.12"
+            var rest = name.Substring(start.Length);
+            return rest.All(char.IsDigit) || ConfidenceGenerators.IsGenericName(rest);
         }
 
         /// <summary>The words of a name: runs of letters and digits, in lower case.</summary>
@@ -226,12 +231,14 @@ namespace BCU_console
         ///     "SpectraPDF.ExplorerCommands" hold "spectrapdf", and "my-spectra-pdf" holds it in two words.
         ///     "githubdesktop" does not hold "git", and "windowsnotepad" does not hold "notepad".
         /// </summary>
-        internal static bool HoldsWords(string text, string squashedName)
+        internal static bool HoldsWords(string text, string squashedName) => HoldsWords(Words(text), squashedName);
+
+        /// <summary>The same check for the words of a text that the caller made once.</summary>
+        internal static bool HoldsWords(IReadOnlyList<string> words, string squashedName)
         {
             if (string.IsNullOrEmpty(squashedName))
                 return false;
 
-            var words = Words(text);
             for (var first = 0; first < words.Count; first++)
             {
                 var joined = new StringBuilder();
@@ -249,13 +256,16 @@ namespace BCU_console
         ///     True when the text starts with the words of the name: "Notepad++ (64-bit)" starts with "notepad", and
         ///     "Windows Notepad" does not.
         /// </summary>
-        internal static bool StartsWithWords(string text, string squashedName)
+        internal static bool StartsWithWords(string text, string squashedName) => StartsWithWords(Words(text), squashedName);
+
+        /// <summary>The same check for the words of a text that the caller made once.</summary>
+        internal static bool StartsWithWords(IReadOnlyList<string> words, string squashedName)
         {
             if (string.IsNullOrEmpty(squashedName))
                 return false;
 
             var joined = new StringBuilder();
-            foreach (var word in Words(text))
+            foreach (var word in words)
             {
                 joined.Append(word);
                 if (joined.Length >= squashedName.Length)
@@ -478,12 +488,13 @@ namespace BCU_console
         ///     names of <see cref="PathSegmentsBelowInstallParent" />: the Installer\Folders value of
         ///     "...\Programs\Python\Python313\" is not a name of the installed "Python Launcher".
         /// </summary>
-        internal static List<string> TextSegmentsBelowInstallParent(string text, ApplicationUninstallerEntry app)
+        internal static List<string> TextSegmentsBelowInstallParent(string text, ApplicationUninstallerEntry app,
+            IEnumerable<ApplicationUninstallerEntry> installed = null)
         {
             var trimmed = text?.Trim().Trim('"');
             if (app != null && !string.IsNullOrEmpty(trimmed) && trimmed.Length > 3 && Path.IsPathFullyQualified(trimmed))
             {
-                var segments = PathSegmentsBelowInstallParent(trimmed, app);
+                var segments = PathSegmentsBelowInstallParent(trimmed, app, installed);
                 if (segments.Count > 0)
                     return segments;
             }
@@ -777,9 +788,12 @@ namespace BCU_console
             if (canonical == Canonical(removed.Publisher) || canonical == Canonical(owner.Publisher) ||
                 canonical == Canonical(removed.PublisherTrimmed) || canonical == Canonical(owner.PublisherTrimmed))
                 return false;
-            if (NameLooksLike(segment, owner.DisplayName) || HoldsWords(owner.DisplayName, squashed))
-                return false;
-
+            // Every way in which the owner could have matched: when the segment also names the installed application, it stays protected
+            foreach (var name in new[] { owner.DisplayName, owner.DisplayNameTrimmed, owner.RegistryDisplayName, InstalledIndex.InstallFolderName(owner) })
+            {
+                if (!string.IsNullOrWhiteSpace(name) && (NameLooksLike(segment, name) || HoldsWords(name, squashed)))
+                    return false;
+            }
             foreach (var name in new[] { removed.DisplayName, removed.DisplayNameTrimmed, removed.RegistryDisplayName })
             {
                 if (!string.IsNullOrWhiteSpace(name) && (NameLooksLike(segment, name) || HoldsWords(name, squashed)))
@@ -792,10 +806,15 @@ namespace BCU_console
         ///     The names of a path, without the folders above the install folder of the application. Those folders
         ///     ("Programs\Python" above "Python313") hold other items too, so they name no owner.
         /// </summary>
-        internal static List<string> PathSegmentsBelowInstallParent(string path, ApplicationUninstallerEntry app)
+        internal static List<string> PathSegmentsBelowInstallParent(string path, ApplicationUninstallerEntry app,
+            IEnumerable<ApplicationUninstallerEntry> installed = null)
         {
             var all = PathSegments(path);
-            if (app == null || string.IsNullOrWhiteSpace(app.InstallLocation) || app.GetInstallLocationTrust() == InstallLocationTrust.None)
+            // Only a location that belongs to this application alone says that the folders above it are not its own
+            if (app == null || string.IsNullOrWhiteSpace(app.InstallLocation) || app.GetInstallLocationTrust() != InstallLocationTrust.Strong)
+                return all;
+            // A part of the same suite (same publisher, no install location) can keep its files in the folders above
+            if (HasSuitePartWithoutLocation(app, installed))
                 return all;
 
             var location = ResolvePath(app.InstallLocation.Trim().Trim('"').TrimEnd('\\', '/'));
@@ -817,6 +836,17 @@ namespace BCU_console
                     return all;
             }
             return all.Skip(count).ToList();
+        }
+
+        private static bool HasSuitePartWithoutLocation(ApplicationUninstallerEntry app, IEnumerable<ApplicationUninstallerEntry> installed)
+        {
+            if (installed == null)
+                return false;
+            var publisher = Canonical(app.PublisherTrimmed ?? app.Publisher);
+            if (publisher.Length == 0)
+                return false;
+            return installed.Any(x => x != null && !ReferenceEquals(x, app) && string.IsNullOrWhiteSpace(x.InstallLocation) &&
+                                      Canonical(x.PublisherTrimmed ?? x.Publisher) == publisher);
         }
 
         /// <summary>The first word of a name in lower case, or null when it is shorter than two characters or a number.</summary>
