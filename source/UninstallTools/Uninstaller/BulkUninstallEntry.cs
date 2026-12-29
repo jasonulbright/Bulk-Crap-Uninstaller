@@ -668,16 +668,13 @@ namespace UninstallTools.Uninstaller
                         if (_skipLevel == SkipCurrentLevel.Skip)
                             break;
 
-                        foreach (var watchedProcess in watchedProcesses.ToList())
-                            watchedProcesses.AddRange(watchedProcess.GetChildProcesses());
-
                         if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec)
                         {
                             foreach (var msiexecProcess in MsiexecProcessLister())
                                 waitOnlyProcesses.AddRange(msiexecProcess.GetChildProcesses());
                         }
 
-                        watchedProcesses = CleanupDeadProcesses(watchedProcesses, processSnapshot).ToList();
+                        watchedProcesses = RefreshWatchedProcesses(watchedProcesses, processSnapshot, ListChildProcesses);
                         waitOnlyProcesses = CleanupDeadProcesses(waitOnlyProcesses, processSnapshot).ToList();
                         waitOnlyProcesses.RemoveAll(x => watchedProcesses.Any(w => w.Id == x.Id));
 
@@ -1039,6 +1036,68 @@ namespace UninstallTools.Uninstaller
                     // Ignore permission and access errors
                 }
             }
+        }
+
+        /// <summary>
+        /// The processes that a watched process started. A process that has ended is asked for the children that
+        /// it started before it ended. A process id that Windows gave to another process later has no such children.
+        /// </summary>
+        internal static IEnumerable<Process> ListChildProcesses(Process process)
+        {
+            if (!HasExited(process))
+                return process.GetChildProcesses();
+
+            try
+            {
+                var started = process.StartTime;
+                var ended = process.ExitTime;
+                return process.GetChildProcesses().Where(child =>
+                {
+                    try
+                    {
+                        return child.StartTime >= started && child.StartTime <= ended;
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+                    {
+                        return false;
+                    }
+                }).ToList();
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+            {
+                return [];
+            }
+        }
+
+        private static bool HasExited(Process process)
+        {
+            try
+            {
+                return process.HasExited;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+            {
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Add the children of the watched processes and remove the processes that ended. A silent NSIS uninstaller
+        /// starts a copy of itself and ends at once. The copy can start after the children were listed and before the
+        /// process is seen as ended, so the children of a process that ended are listed once more.
+        /// </summary>
+        internal static List<Process> RefreshWatchedProcesses(List<Process> watched, int[] runningProcessIds,
+            Func<Process, IEnumerable<Process>> listChildren)
+        {
+            foreach (var watchedProcess in watched.ToList())
+                watched.AddRange(listChildren(watchedProcess));
+
+            var alive = CleanupDeadProcesses(watched, runningProcessIds).ToList();
+
+            foreach (var ended in watched.DistinctBy(x => x.Id).Where(p => alive.All(a => a.Id != p.Id) && HasExited(p)))
+                alive.AddRange(CleanupDeadProcesses(listChildren(ended), runningProcessIds));
+
+            return alive.DistinctBy(x => x.Id).ToList();
         }
 
         /// <summary>

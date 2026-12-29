@@ -3,6 +3,8 @@
     Apache License Version 2.0
 */
 
+using System;
+using System.IO;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Uninstaller;
@@ -44,18 +46,32 @@ namespace UninstallTools.Factory.InfoAdders
 
         /// <summary>
         ///     Command that runs an NSIS uninstaller with its own silent switch. Null if the registered command
-        ///     has arguments, because their meaning is not known, or if the uninstaller can not run from a
-        ///     temporary copy. Without the copy the silent uninstaller exits at once with code 0 while the
-        ///     uninstall has not run. The window automation then handles the entry.
+        ///     has arguments, because their meaning is not known, or if the path is not absolute. The window
+        ///     automation then handles the entry.
+        ///     An uninstaller that can not run from a temporary copy, for example the helper.exe of Firefox,
+        ///     also takes the switch. It starts its own copy and exits at once. The run then follows
+        ///     that copy (see <see cref="BulkUninstallEntry.RefreshWatchedProcesses" />).
         /// </summary>
         internal static string GetSilentCommand(string uninstallString)
         {
             if (!ProcessStartCommand.TryParse(uninstallString, out var command) ||
                 string.IsNullOrWhiteSpace(command.FileName) || !string.IsNullOrWhiteSpace(command.Arguments) ||
-                !UninstallManager.CanRunNsisFromCopy(command.FileName))
+                !IsAbsolutePath(command.FileName))
                 return null;
 
             return $"\"{command.FileName}\" {SilentSwitch}";
+        }
+
+        private static bool IsAbsolutePath(string fileName)
+        {
+            try
+            {
+                return Path.IsPathFullyQualified(fileName);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
         }
 
         public string[] RequiredValueNames { get; } = {
@@ -72,4 +88,4 @@ namespace UninstallTools.Factory.InfoAdders
 
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.Normal;
     }
-}
+}
