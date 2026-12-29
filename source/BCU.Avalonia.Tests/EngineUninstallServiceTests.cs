@@ -22,6 +22,35 @@ namespace BCU.AvaloniaUI.Tests
     public class EngineUninstallServiceTests
     {
         [TestMethod]
+        public void Native_nsis_command_is_shared_by_the_preview_and_the_run()
+        {
+            var entry = new ApplicationUninstallerEntry
+            {
+                UninstallerKind = UninstallerType.Nsis,
+                UninstallString = @"""C:\Program Files\Mozilla Thunderbird\uninstall\helper.exe"""
+            };
+            var info = EngineApplicationSource.Convert(entry, null, false);
+
+            Assert.IsTrue(info.QuietUninstallPossible);
+            Assert.AreEqual(entry.UninstallString + " /S", info.QuietUninstallCommand);
+            Assert.AreEqual(info.QuietUninstallCommand, entry.QuietUninstallString);
+            Assert.AreEqual(UninstallMethod.Quiet, EngineUninstallService.GetMethod(entry.UninstallerKind, false, entry.QuietUninstallPossible, true));
+        }
+
+        [TestMethod]
+        [DataRow(UninstallerType.Nsis, "uninstall.exe", "")]
+        [DataRow(UninstallerType.Nsis, @"C:\App\uninstall.exe /custom", "")]
+        [DataRow(UninstallerType.Nsis, @"C:\App\uninstall.exe", @"C:\App\vendor.exe /quiet")]
+        [DataRow(UninstallerType.Unknown, @"C:\App\uninstall.exe", "")]
+        public void Conversion_keeps_vendor_commands_and_does_not_guess_switches(UninstallerType kind, string command, string quiet)
+        {
+            var entry = new ApplicationUninstallerEntry { UninstallerKind = kind, UninstallString = command, QuietUninstallString = quiet };
+            var info = EngineApplicationSource.Convert(entry, null, false);
+            Assert.AreEqual(quiet, info.QuietUninstallCommand);
+            Assert.AreEqual(quiet.Length > 0, info.QuietUninstallPossible);
+        }
+
+        [TestMethod]
         public void Method_is_quiet_only_with_the_quiet_choice_and_a_quiet_uninstaller()
         {
             Assert.AreEqual(UninstallMethod.Loud, EngineUninstallService.GetMethod(UninstallerType.Nsis, false, true, false));
