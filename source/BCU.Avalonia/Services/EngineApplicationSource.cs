@@ -10,6 +10,7 @@ using Klocman.Localising;
 using Klocman.Tools;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
 
 namespace BCU.AvaloniaUI.Services
 {
@@ -164,6 +165,12 @@ namespace BCU.AvaloniaUI.Services
 
         internal static ApplicationInfo Convert(ApplicationUninstallerEntry entry, bool? certificateValid, bool checkFailed)
         {
+            // The plan and the runner share the engine entry. Use the native switch without enabling dialog automation.
+            if (entry.UninstallerKind == UninstallerType.Nsis && !entry.QuietUninstallPossible &&
+                !string.IsNullOrWhiteSpace(entry.UninstallString) &&
+                NsisQuietUninstallStringGenerator.GetSilentCommand(entry.UninstallString) is { } command)
+                entry.QuietUninstallString = command;
+
             var sizeKb = entry.EstimatedSize.GetKbSize();
             return new ApplicationInfo
             {
