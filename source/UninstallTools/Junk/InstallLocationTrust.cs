@@ -151,7 +151,7 @@ namespace UninstallTools.Junk
                 {
                     Location = target.InstallLocation,
                     Roots = env.Signature,
-                    Trust = CapForReparsePoint(target, Classify(target, otherLocations, env))
+                    Trust = CapForDerivedLocation(target, CapForReparsePoint(target, Classify(target, otherLocations, env)))
                 });
         }
 
@@ -167,10 +167,17 @@ namespace UninstallTools.Junk
                 && string.Equals(cached.Roots, env.Signature, StringComparison.Ordinal))
                 return cached.Trust;
 
-            var trust = CapForReparsePoint(entry, Classify(entry, [], env));
+            var trust = CapForDerivedLocation(entry, CapForReparsePoint(entry, Classify(entry, [], env)));
             Cache.AddOrUpdate(entry, new CachedTrust { Location = entry.InstallLocation, Roots = env.Signature, Trust = trust });
             return trust;
         }
+
+        /// <summary>
+        /// A location that BCU derived (see <see cref="ApplicationUninstallerEntry.InstallLocationDerived" />) was not
+        /// registered by the application, so it is never trusted as the folder of this application alone.
+        /// </summary>
+        internal static InstallLocationTrust CapForDerivedLocation(ApplicationUninstallerEntry entry, InstallLocationTrust trust) =>
+            entry.InstallLocationDerived && trust == InstallLocationTrust.Strong ? InstallLocationTrust.Weak : trust;
 
         /// <summary>
         /// A junction or symbolic link as install location points somewhere else, so what lies below it
@@ -268,6 +275,9 @@ namespace UninstallTools.Junk
         /// </summary>
         internal static bool LocationHasOwnershipEvidence(ApplicationUninstallerEntry entry, InstallLocationTrustEnvironment env)
         {
+            // A location that BCU derived was not registered by the application, so nothing here connects it to the application
+            if (entry.InstallLocationDerived) return false;
+
             var location = entry.InstallLocation?.Trim().Trim('"').Trim();
             if (string.IsNullOrEmpty(location) || !IsFullyQualified(location) || IsDriveOrShareRoot(location)) return false;
 

@@ -1005,7 +1005,8 @@ namespace UninstallTools.Uninstaller
         /// </summary>
         internal static string[] GetProcessFilters(ApplicationUninstallerEntry entry)
         {
-            if (string.IsNullOrEmpty(entry.InstallLocation) || !entry.IsInstallLocationValid() ||
+            // A location that BCU derived does not show which processes belong to this entry
+            if (string.IsNullOrEmpty(entry.InstallLocation) || entry.InstallLocationDerived || !entry.IsInstallLocationValid() ||
                 entry.GetInstallLocationTrust() == InstallLocationTrust.None)
                 return [];
 

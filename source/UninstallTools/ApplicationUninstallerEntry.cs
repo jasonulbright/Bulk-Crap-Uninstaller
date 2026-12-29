@@ -160,6 +160,12 @@ namespace UninstallTools
             set { _installLocation = CleanupPath(value); }
         }
 
+        /// <summary>
+        ///     True when <see cref="InstallLocation" /> was derived by BCU (from the packages of a Burn bundle) and is
+        ///     not a value that the application registered. The trust of such a location is never higher than weak.
+        /// </summary>
+        public bool InstallLocationDerived { get; set; }
+
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.InstallSource))]
         public string InstallSource
