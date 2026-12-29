@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
+using UninstallTools.Junk;
 using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests.Uninstaller
@@ -170,6 +171,64 @@ namespace BulkCrapUninstallerTests.Uninstaller
             entry.RegistryPath = null;
 
             Assert.IsNull(BulkUninstallEntry.GetNsisNotRemovedError(entry, InPlace, _ => "x", () => false, _ => { }, 0, 0));
+        }
+
+        [TestMethod]
+        public void Check_ASkippedEntry_EndsTheWaitWithoutAFailure()
+        {
+            var skipped = false;
+            var slept = 0;
+            var error = BulkUninstallEntry.GetNsisNotRemovedError(Entry(), InPlace,
+                _ => "its uninstall key still exists", () => true, ms => { slept += ms; skipped = slept >= 2000; }, 0, 120000,
+                () => skipped);
+
+            Assert.IsNull(error);
+            Assert.AreEqual(2000, slept);
+        }
+
+        [TestMethod]
+        public void Check_NothingThatProvesTheRemoval_IsOpenAndNotAFailure()
+        {
+            var entry = Entry();
+            entry.RegistryPath = null;
+            entry.InstallLocation = Path.GetTempPath();
+
+            Assert.IsNull(BulkUninstallEntry.GetNsisNotRemovedError(entry, InPlace,
+                _ => UninstallVerifier.NoProofMessage, () => false, _ => { }, 0, 0));
+        }
+
+        [TestMethod]
+        public void DefaultCheck_AKeylessEntryWithAFolderThatProvesNothing_IsNotFailed()
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "bcu-fixtures", "nsis", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            try
+            {
+                var entry = Entry();
+                entry.RegistryPath = null;
+                entry.InstallLocation = folder;
+
+                Assert.AreEqual(UninstallVerifier.NoProofMessage, BulkUninstallEntry.NsisRemovalChecker(entry));
+                Assert.IsNull(BulkUninstallEntry.GetNsisNotRemovedError(entry, InPlace, BulkUninstallEntry.NsisRemovalChecker,
+                    () => false, _ => { }, 0, 0));
+            }
+            finally
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+
+        [TestMethod]
+        [DataRow(@"C:\Users\LabAdmin\AppData\Local\Temp\~nsuA.tmp\Un_A.exe", true)]
+        [DataRow(@"C:\Users\LONGUS~1\AppData\Local\Temp\~nsuB.tmp\Un_A.exe", true)]
+        [DataRow(@"c:\temp\~NSUA.TMP\un_a.exe", true)]
+        [DataRow(@"C:\Users\Someone\AppData\Local\Temp\~nsuA.tmp", false)]
+        [DataRow(@"C:\Program Files\App\app.exe", false)]
+        [DataRow(@"C:\Temp\nsu~A.tmp\Un_A.exe", false)]
+        [DataRow(null, false)]
+        public void IsNsisCopyPath_MatchesTheFolderOfTheCopyInAnyFormOfTheTempPath(string file, bool expected)
+        {
+            Assert.AreEqual(expected, BulkUninstallEntry.IsNsisCopyPath(file));
         }
 
         [TestMethod]

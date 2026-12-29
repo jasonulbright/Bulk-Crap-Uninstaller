@@ -751,7 +751,8 @@ namespace UninstallTools.Uninstaller
                             // The stub of a silent NSIS uninstaller starts a copy and ends with 0, so the code says nothing
                             if (options.PreferQuiet && UninstallerEntry.QuietUninstallPossible &&
                                 GetNsisNotRemovedError(UninstallerEntry, commandThatRan, NsisRemovalChecker, NsisCopyRunning,
-                                    Thread.Sleep, NsisVerifyGraceMilliseconds, NsisVerifyLimitMilliseconds) is { } nsisNotRemoved)
+                                    Thread.Sleep, NsisVerifyGraceMilliseconds, NsisVerifyLimitMilliseconds,
+                                    () => _skipLevel != SkipCurrentLevel.None) is { } nsisNotRemoved)
                                 throw new IOException(nsisNotRemoved);
                         }
                         else
@@ -1107,16 +1108,32 @@ namespace UninstallTools.Uninstaller
         internal static int NsisVerifyGraceMilliseconds { get; set; } = 3000;
         internal static int NsisVerifyLimitMilliseconds { get; set; } = 120000;
 
+        /// <summary>
+        ///     True when the file is the copy of an NSIS uninstaller: it is in a folder "~nsu*.tmp". The segment is
+        ///     matched, not the whole temporary path, because that path can be in the short form (8.3) while the
+        ///     path of a process is in the long form.
+        /// </summary>
+        internal static bool IsNsisCopyPath(string file)
+        {
+            if (string.IsNullOrEmpty(file))
+                return false;
+            var parts = file.Split('\\', '/');
+            for (var i = 0; i < parts.Length - 1; i++)
+            {
+                if (parts[i].StartsWith("~nsu", StringComparison.OrdinalIgnoreCase) &&
+                    parts[i].EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
         private static bool IsNsisCopyRunning()
         {
-            var temp = Path.GetTempPath();
             foreach (var process in Process.GetProcesses())
             {
                 try
                 {
-                    var file = process.MainModule?.FileName;
-                    if (file != null && file.StartsWith(temp, StringComparison.OrdinalIgnoreCase) &&
-                        file.Substring(temp.Length).StartsWith("~nsu", StringComparison.OrdinalIgnoreCase))
+                    if (IsNsisCopyPath(process.MainModule?.FileName))
                         return true;
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException)
@@ -1139,9 +1156,10 @@ namespace UninstallTools.Uninstaller
         /// <param name="check">Gives the reason why the application is still installed, or null when it is gone.</param>
         /// <param name="copyRunning">Whether a copy of an NSIS uninstaller still runs.</param>
         /// <param name="sleep">Waits for the given number of milliseconds.</param>
+        /// <param name="stop">True when the user skipped or ended the entry. The wait ends and the result is open.</param>
         internal static string GetNsisNotRemovedError(ApplicationUninstallerEntry entry, string commandThatRan,
             Func<ApplicationUninstallerEntry, string> check, Func<bool> copyRunning, Action<int> sleep, int graceMilliseconds,
-            int limitMilliseconds)
+            int limitMilliseconds, Func<bool> stop = null)
         {
             // A run from a copy waits for the work, so its code is the result
             if (entry.UninstallerKind != UninstallerType.Nsis || string.IsNullOrEmpty(commandThatRan) ||
@@ -1155,7 +1173,10 @@ namespace UninstallTools.Uninstaller
             while (true)
             {
                 var problem = check(entry);
-                if (problem == null)
+                // Nothing shows either way (no key, and no file or folder as proof): the result is open, not a failure
+                if (problem == null || problem == UninstallVerifier.NoProofMessage)
+                    return null;
+                if (stop != null && stop())
                     return null;
                 if (waited >= limitMilliseconds || (waited >= graceMilliseconds && !copyRunning()))
                     return "The NSIS uninstaller returned the exit code 0, but the application is still installed: " + problem + ".";
