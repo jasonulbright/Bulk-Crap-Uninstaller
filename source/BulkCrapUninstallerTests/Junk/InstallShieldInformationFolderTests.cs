@@ -116,6 +116,23 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        public void InstallScript_AliasesCanProtectButCannotEstablishOwnership()
+        {
+            var target = Product();
+            var alias = $@"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""{_otherFolder}\..\{ProductKey}\setup.exe""";
+            var other = new ApplicationUninstallerEntry { QuietUninstallString = alias };
+            Assert.AreEqual(0, Scan(target, other).Count);
+
+            target.UninstallString = @"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""C:\PROGRA~2\INSTAL~1\{E52D7~1\setup.exe""";
+            target.UninstallerKind = UninstallerTypeAdder.GetUninstallerType(target.UninstallString);
+            Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(target, _env));
+
+            target.UninstallString = $@"RunDll32 \\server\share\Ctor.dll,LaunchSetup ""{_productFolder}\setup.exe""";
+            target.UninstallerKind = UninstallerTypeAdder.GetUninstallerType(target.UninstallString);
+            Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(target, _env));
+        }
+
+        [TestMethod]
         public void InstallScript_DoesNotSearchArbitraryArgumentsForAnOwnedPath()
         {
             var target = Product();

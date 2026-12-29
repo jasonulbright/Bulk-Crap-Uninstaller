@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Klocman.Tools;
+using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Junk
 {
@@ -23,6 +24,26 @@ namespace UninstallTools.Junk
         private static readonly Regex LaunchSetup = new(
             """^\s*(?:RunDll32(?:\.exe)?|"RunDll32(?:\.exe)?")\s+(?:[A-Z]:\\[^\s",]*\\Ctor\.dll|"[A-Z]:\\[^",]*\\Ctor\.dll")\s*,\s*LaunchSetup\s+"(?<setup>[^"]+)"(?:\s|$)""",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+        internal static bool ReferencesFolder(string command, string folder)
+        {
+            if (string.IsNullOrEmpty(command))
+                return false;
+            if (ProcessPathFilter.CommandLineReferencesFolder(command, folder))
+                return true;
+
+            // A short path can veto removal, but cannot establish ownership.
+            var launch = LaunchSetup.Match(command);
+            if (!launch.Success)
+                return false;
+
+            var setup = launch.Groups["setup"].Value;
+            if (setup.Length < 3 || !char.IsAsciiLetter(setup[0]) || setup[1] != ':' || setup[2] != '\\')
+                return false;
+
+            var resolved = PathResolver.ResolvePath(Path.GetDirectoryName(setup));
+            return resolved != null && PathTools.PathsEqual(resolved, PathResolver.ResolvePath(folder));
+        }
 
         /// <summary>
         /// True if the path is the setup information folder of this application, and not the container, another
