@@ -38,6 +38,24 @@ namespace BCU_console
         ///     uninstalled, because its own leftover keys point into its folder.
         /// </summary>
         public bool CheckRegistryReferences { get; set; }
+
+        /// <summary>
+        ///     An item that can not be deleted because it is in use may be scheduled for deletion at the next restart
+        ///     (--restart-delete). The item has passed every other check by then. Off unless the user asked for it.
+        /// </summary>
+        public bool RestartDelete { get; set; }
+
+        /// <summary>
+        ///     The folder of the removed program for an item, or null when none is known. A file or folder is scheduled
+        ///     only when it is inside this folder.
+        /// </summary>
+        public Func<IJunkResult, string> RestartScope { get; set; }
+
+        /// <summary>The queue of the restart. Null uses the queue of Windows. Tests replace it.</summary>
+        public IRestartDeleteQueue RestartQueue { get; set; }
+
+        /// <summary>The trusted places for a delete at restart. Null uses the folders of this computer. Tests replace it.</summary>
+        public RestartDeleteEnvironment RestartEnvironment { get; set; }
     }
 
     /// <summary>
@@ -213,7 +231,7 @@ namespace BCU_console
             }
 
             if (junk is RegistryKeyJunk vendor &&
-                InstalledGuard.IsVendorOrProductKey(vendor.FullRegKeyPath, apps, out var keyOwner))
+                InstalledGuard.IsVendorOrProductKey(vendor.FullRegKeyPath, apps, out var keyOwner, junk.Application))
             {
                 reason = $"is a vendor or product key of the installed application \"{keyOwner}\"";
                 return true;
@@ -259,10 +277,14 @@ namespace BCU_console
             }
             foreach (var name in names)
             {
-                var owner = index.FindOwner(name);
-                if (owner != null)
+                // The name is released only when it names the removed product for every installed application that it could belong to
+                var owners = index.FindOwners(name);
+                if (owners.Count == 0)
+                    continue;
+                var holder = owners.FirstOrDefault(o => !InstalledGuard.NamesRemovedProduct(name, junk.Application, o));
+                if (holder != null)
                 {
-                    reason = $"\"{name}\" could be the installed application \"{owner.DisplayName}\", its publisher or its folder";
+                    reason = $"\"{name}\" could be the installed application \"{holder.DisplayName}\", its publisher or its folder";
                     return true;
                 }
             }
@@ -288,14 +310,14 @@ namespace BCU_console
             switch (junk)
             {
                 case FileSystemJunk file when file.Path != null:
-                    return InstalledGuard.PathSegments(file.Path.FullName);
+                    return InstalledGuard.PathSegmentsBelowInstallParent(file.Path.FullName, file.Application, apps);
 
                 case RegistryValueJunk value:
                     var names = InstalledGuard.KeySegments(value.FullRegKeyPath);
-                    names.AddRange(InstalledGuard.TextSegments(value.ValueName));
-                    names.AddRange(InstalledGuard.TextSegments(value.DisplayValueName));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(value.ValueName, value.Application, apps));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(value.DisplayValueName, value.Application, apps));
                     var data = InstalledGuard.ValueData(value);
-                    names.AddRange(InstalledGuard.TextSegments(data));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(data, value.Application, apps));
                     locationOwner = OwnerOfLocationIn(data, apps);
                     return names;
 
@@ -394,6 +416,47 @@ namespace BCU_console
             return result;
         }
 
+        /// <summary>
+        ///     The items that the run can delete. The run keeps the protected items, so the list that is shown
+        ///     before the run does not offer them.
+        /// </summary>
+        public static List<JunkItemReport> Offered(IEnumerable<JunkItemReport> scanned) =>
+            scanned.Where(x => x.Status != JunkStatus.Protected).ToList();
+
+        /// <summary>True when the run asks the user before it deletes: something can be deleted, and the run is real and attended.</summary>
+        public static bool NeedsConfirmation(int offeredCount, bool unattended, bool isDryRun) =>
+            offeredCount > 0 && !unattended && !isDryRun;
+
+        private static List<string> RemovedPaths(IEnumerable<JunkItemReport> reported) =>
+            reported.Where(x => x.Status is JunkStatus.WouldDelete or JunkStatus.Deleted or JunkStatus.ScheduledForRestart ||
+                                (x.Status == JunkStatus.Skipped && x.Error == "Already removed"))
+                .Select(x => x.Item).ToList();
+
+        /// <summary>
+        ///     The lines of the list that the console prints before it removes leftovers: the items that the run can
+        ///     delete, and the number of items that it keeps. The list holds what the run does, so it leaves out the protected items.
+        /// </summary>
+        /// <param name="offered">The items that the run can delete.</param>
+        public static List<string> DescribeOffered(IList<JunkItemReport> candidates, bool isDryRun, out List<JunkItemReport> offered)
+        {
+            offered = Offered(candidates);
+            var kept = candidates.Count - offered.Count;
+            var lines = new List<string>();
+            if (offered.Count == 0)
+            {
+                lines.Add($"No remaining junk found that can be deleted. {kept} item(s) are protected and are kept.");
+                return lines;
+            }
+
+            lines.Add(isDryRun
+                ? "The following junk items would be permanently deleted:"
+                : "The following junk items will be permanently deleted:");
+            lines.AddRange(offered.Select(x => x.Item));
+            if (kept > 0)
+                lines.Add($"{kept} more item(s) are protected and are kept.");
+            return lines;
+        }
+
         /// <param name="isCancelled">Checked before every item. Items not reached are not reported.</param>
         /// <param name="cancelled">True when the run stopped early.</param>
         public static List<JunkItemReport> Run(IEnumerable<IJunkResult> found, JunkRunOptions options,
@@ -404,9 +467,12 @@ namespace BCU_console
             string backupDirectory = null;
             var index = options.Installed == null ? null : new InstalledIndex(options.Installed);
             var deletedPaths = new List<string>();
+            var scheduledPaths = new List<string>();
             using var recycleBatch = RecycleBatch.Begin();
 
-            foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel))
+            // A Start Menu folder of a publisher goes after the shortcuts in it, which it needs to be empty
+            foreach (var junk in found.Where(j => j.Confidence.GetConfidence() >= options.MinimumLevel)
+                         .OrderBy(j => (j as FileSystemJunk)?.Source is StartMenuPublisherFolder ? 1 : 0))
             {
                 if (isCancelled())
                 {
@@ -426,6 +492,15 @@ namespace BCU_console
                     continue;
                 }
 
+                // The folder was empty or held only found shortcuts when it was scanned. It must still be so now
+                if (junk is FileSystemJunk menuFolder && menuFolder.Source is StartMenuPublisherFolder && menuFolder.Path != null &&
+                    StartMenuPublisherFolder.FindBlockingFile(menuFolder.Path.FullName, RemovedPaths(result)) is { } blocking)
+                {
+                    item.Status = JunkStatus.Protected;
+                    item.Error = "Protected: the folder holds \"" + blocking + "\", which is not removed with it";
+                    continue;
+                }
+
                 if (options.DryRun)
                 {
                     item.Status = JunkStatus.WouldDelete;
@@ -436,6 +511,12 @@ namespace BCU_console
                 if (junk is FileSystemJunk gone && gone.Path != null)
                 {
                     var full = gone.Path.FullName;
+                    if (scheduledPaths.Any(d => full.StartsWith(d.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        item.Status = JunkStatus.Skipped;
+                        item.Error = "Already scheduled for the restart with its folder";
+                        continue;
+                    }
                     if (deletedPaths.Any(d => full.StartsWith(d.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) ||
                         (!Directory.Exists(full) && !File.Exists(full)))
                     {
@@ -477,6 +558,25 @@ namespace BCU_console
                 }
                 catch (Exception ex)
                 {
+                    if (options.RestartDelete && junk is FileSystemJunk inUse && inUse.Path != null)
+                    {
+                        var scheduled = RestartDelete.Schedule(inUse.Path, options.RestartScope?.Invoke(junk),
+                            options.RestartQueue, options.RestartEnvironment);
+                        if (scheduled.IsScheduled)
+                        {
+                            item.Status = JunkStatus.ScheduledForRestart;
+                            item.Note = scheduled.Outcome == RestartDeleteOutcome.AlreadyScheduled
+                                ? "Already in the list of the restart. Windows deletes it at the next restart. It is not deleted yet."
+                                : $"{scheduled.Queued} file(s) and folder(s) are in the list of the restart. They are not deleted yet. Windows deletes them for good at the next restart, by path and without the Recycle Bin. A file that is at a queued path then (for example from a program that is installed again) is deleted too. Files at other paths stay. To cancel: junk pending --remove.";
+                            scheduledPaths.Add(inUse.Path.FullName);
+                            continue;
+                        }
+
+                        item.Status = JunkStatus.Failed;
+                        item.Error = $"{ex.Message} Not scheduled for the restart: {scheduled.Reason}";
+                        continue;
+                    }
+
                     item.Status = JunkStatus.Failed;
                     item.Error = ex.Message;
                 }

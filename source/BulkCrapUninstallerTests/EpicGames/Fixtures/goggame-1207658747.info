@@ -1,0 +1,71 @@
+{
+    "buildId": "59824671174908425",
+    "clientId": "49843176551892680",
+    "gameId": "1207658747",
+    "language": "English",
+    "languages": [
+        "en-US"
+    ],
+    "name": "Prince of Persia - The Sands of Time",
+    "playTasks": [
+        {
+            "category": "launcher",
+            "isPrimary": true,
+            "languages": [
+                "*"
+            ],
+            "name": "Prince of Persia - The Sands of Time",
+            "path": "PrinceOfPersia_gog.EXE",
+            "type": "FileTask"
+        },
+        {
+            "category": "game",
+            "isHidden": true,
+            "languages": [
+                "*"
+            ],
+            "name": "Prince of Persia - The Sands of Time",
+            "path": "gpp.EXE",
+            "type": "FileTask"
+        },
+        {
+            "category": "launcher",
+            "languages": [
+                "*"
+            ],
+            "name": "Prince of Persia - The Sands of Time (original executable)",
+            "path": "PrinceOfPersia.EXE",
+            "type": "FileTask"
+        },
+        {
+            "category": "game",
+            "isHidden": true,
+            "languages": [
+                "*"
+            ],
+            "name": "Prince of Persia - The Sands of Time",
+            "path": "POP.EXE",
+            "type": "FileTask"
+        },
+        {
+            "category": "document",
+            "languages": [
+                "*"
+            ],
+            "name": "Manual",
+            "path": "Manual.pdf",
+            "type": "FileTask"
+        },
+        {
+            "category": "document",
+            "languages": [
+                "*"
+            ],
+            "link": "http://www.gog.com/support/prince_of_persia_the_sands_of_time",
+            "name": "Support",
+            "type": "URLTask"
+        }
+    ],
+    "rootGameId": "1207658747",
+    "version": 1
+}

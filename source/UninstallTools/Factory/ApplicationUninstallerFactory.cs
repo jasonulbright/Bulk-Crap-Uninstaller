@@ -156,6 +156,7 @@ namespace UninstallTools.Factory
                     callback(infoAddProgress);
                 });
 
+                BurnBundleLocation.Apply(mergedResults);
                 ActiveRuntimeProtection.MarkProtectedEntries(mergedResults);
                 SharedUpdaterProtection.MarkProtectedEntries(mergedResults);
 

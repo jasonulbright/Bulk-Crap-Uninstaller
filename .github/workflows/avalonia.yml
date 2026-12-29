@@ -60,7 +60,7 @@ jobs:
       run: |
         $files = @(
           'BCU.Avalonia.exe', 'BCU-console.exe',
-          'ScriptHelper.exe', 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'WinUpdateHelper.exe',
+          'ScriptHelper.exe', 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'EpicHelper.exe', 'WinUpdateHelper.exe',
           'UninstallerAutomatizer.exe', 'UniversalUninstaller.exe', 'WingetHelper\WingetHelper.exe')
         $missing = foreach ($folder in 'win-x64', 'win-arm64') {
           foreach ($file in $files) {
@@ -119,7 +119,7 @@ jobs:
         "OS architecture: $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)"
         $files = @(
           'BCU.Avalonia.exe', 'BCU-console.exe',
-          'ScriptHelper.exe', 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'WinUpdateHelper.exe',
+          'ScriptHelper.exe', 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'EpicHelper.exe', 'WinUpdateHelper.exe',
           'UninstallerAutomatizer.exe', 'UniversalUninstaller.exe', 'WingetHelper\WingetHelper.exe')
         $missing = $files | Where-Object { -not (Test-Path -LiteralPath (Join-Path $dir $_)) }
         if ($missing) { $missing | ForEach-Object { Write-Error "Missing in the published folder: $_" }; exit 1 }

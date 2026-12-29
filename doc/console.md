@@ -19,6 +19,8 @@ This guide matches the code on `master`. A command or option that `BCU-console h
 - [Administrator rights](#administrator-rights)
 - [Junk commands](#junk-commands)
 - [Helper programs](#helper-programs)
+- [Right-click menu](#right-click-menu)
+- [Delete at restart](#delete-at-restart)
 - [Changes from the old command line](#changes-from-the-old-command-line)
 
 ## Quick start
@@ -52,6 +54,7 @@ BCU-console uninstall --name "Contoso Editor" --exact /Q /U
 | `uninstall <selection options>` | Uninstalls the applications that the selection options match. |
 | `junk scan <what>` | Lists leftover files and registry entries with their confidence. Reads only. |
 | `junk remove --orphans` | Deletes the folders in the program folders that no installed application owns. See [Junk commands](#junk-commands). |
+| `junk pending` | Lists the file operations that Windows runs at the next restart. Reads only. `junk pending --remove (<path> \| --all)` cancels deletes. See [Delete at restart](#delete-at-restart). |
 
 An uninstall list (`.bcul`) is created in the BCU window under Advanced filtering. A command line uses either a list file or selection options, not both.
 
@@ -68,8 +71,10 @@ A word that is not a command exits with 87.
 | `--regex <pattern>` | The display name matches the regular expression. Case is ignored. Only the name that `list` prints is compared. A pattern that takes more than 2 seconds on one name does not match that name. |
 | `--guid <guid>` | The registry key name or the bundle provider key equals the GUID (an MSI product code). |
 | `--key <name-or-path>` | The registry key name or the registry path equals the text. |
-| `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Squirrel`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
+| `--source <kind>` | The kind of uninstaller: `Msiexec`, `InnoSetup`, `Steam`, `Nsis`, `InstallShield`, `SdbInst`, `WindowsFeature`, `WindowsUpdate`, `StoreApp`, `SimpleDelete`, `Chocolatey`, `Oculus`, `PowerShell`, `Winget`, `Squirrel`, `EpicGames`, `Unknown`. The help text does not name `Winget`, but the option accepts it. |
 | `--installed-after <date>`, `--installed-before <date>` | Install date, `yyyy-MM-dd`, inclusive. An application with no install date never matches. |
+| `--folder <path>` | The install folder of the application is this folder. See [Select by path](#select-by-path). |
+| `--exe <path>` | The program file is inside the install folder of the application. See [Select by path](#select-by-path). |
 | `--all` | `uninstall` only. Allows a selection of more than one application. |
 | `--include-protected` | `uninstall` only. Also runs the uninstallers of protected applications, see below. The .NET runtime that BCU-console runs on and the installation it runs from are never run, also with this option. |
 
@@ -82,6 +87,23 @@ For `uninstall`:
 - In an unattended run with `/Q`, an application that has no quiet uninstaller is not run. See [Applications with no quiet uninstaller](#applications-with-no-quiet-uninstaller).
 
 `list` with no selection option prints every application.
+
+### Select by path
+`--folder` and `--exe` select an application by a place on the disk. The right-click menu of Explorer uses them, see [Right-click menu](#right-click-menu). Both need a full path, for example `C:\Program Files\Contoso Editor` or `C:\Program Files\Contoso Editor\editor.exe`. Case, a trailing backslash, the `\\?\` prefix, short names, links and junctions do not change the result: both sides are resolved to the real folder first.
+
+- `--folder` matches an application when its install folder is exactly this folder. A folder below the install folder, or the folder that holds it, does not match. The install folder must be a folder of one application. The root of a drive, Program Files, ProgramData, the folders of the user profile and the other folders that hold many applications never match.
+- `--exe` matches an application when the file is inside its install folder. Only an install folder that is trusted as the folder of this application alone counts (the same trust as the leftover scan: the uninstaller is in the folder, or the folder is named like the product, and no other application is in it). A program file directly in Program Files, or in a folder with no proof of ownership, matches nothing.
+- A path that matches nothing exits with 1168. A path that matches more than one application changes nothing and exits with 4, for example two applications of one suite in one folder, or an install folder inside the install folder of another application. The message and the JSON result list the matches. The tool never picks one of them.
+- `--all` is not valid with `--folder` or `--exe` (exit code 87). A path must select one application.
+- A path that holds a quote character is refused with 87. Windows reads a quoted path that ends with a backslash (`"C:\Tools\"`) as a path with a quote at its end, and it joins the next arguments to it. The message asks for the path without the last backslash.
+- With `--name`, `--publisher` and the other options, every option must match.
+
+Example. See what the uninstall of one folder would do, then run it:
+
+```
+BCU-console uninstall --folder "C:\Program Files\Contoso Editor" --dry-run
+BCU-console uninstall --folder "C:\Program Files\Contoso Editor" /Q /U
+```
 
 ### Two names of one application
 The name that `list` prints is not always the name in the uninstall key. The scan also reads the program files of an application, and a longer name from the version data of its main program replaces the registry name. Example: a browser whose uninstall key has the `DisplayName` value `Contoso` and whose main program has the product name `Contoso Browser` is listed as `Contoso Browser`.
@@ -103,7 +125,7 @@ Some vendors install one updater for all of their products in `Program Files (x8
 ## Scan sources
 `--sources <list>` limits which scanners run. It is valid for `list`, `export` and `uninstall`. It is not valid with `junk` or with `/J`, because the leftover scan needs the complete list of installed applications.
 
-Names: `registry`, `drives`, `predefined`, `steam`, `store`, `oculus`, `features`, `updates`, `chocolatey`, `scoop`, `winget`.
+Names: `registry`, `drives`, `predefined`, `steam`, `store`, `oculus`, `epic`, `features`, `updates`, `chocolatey`, `scoop`, `winget`.
 
 - `default` is every source except `updates`. It is used when `--sources` is not given.
 - `all` is the default set plus Windows updates.
@@ -133,6 +155,8 @@ The registry scan reads the uninstall keys in `HKLM` and `HKCU`. If one of these
 | `/J[=<Level>]` | `--junk` | Remove leftovers after the uninstall. See below. |
 | `/V` | `--verbose` | Show more detail, and full error text. |
 | `/N` | `--dry-run` | Preview only. See [Dry run](#dry-run). |
+| | `--elevate` | `uninstall`, `junk remove` and `junk pending --remove` only. When the command needs administrator rights and the tool has none, start an elevated copy in a new window and return its exit code. Windows asks the user. The copy has the same arguments and `--pause`. Before the prompt, `uninstall` checks the selection without rights: no match (1168) or more than one match (4) ends the run without a prompt. A declined prompt, or an elevated copy that could not start, exits with 1223 or 13, changes nothing, and keeps the message in this window until a key is pressed (`--pause`). Not valid with `--format`: the text of the copy is in its window. Without this switch the command exits with 740. |
+| | `--pause` | Wait for a key before the window closes, when the program owns its window (a double click or the right-click menu). It does nothing in a shell, a script or a redirected run. |
 | | `--quiet` | No banner and no progress messages. Results, warnings and errors are still written. This is not the same as `/Q`. |
 | `/F=<Format>` | `--format=<Format>` | `json`, `xml` or `csv`. `csv` is valid for `list` only. The format can also be the next argument (`/F json`). The default is a text table for `list` and an XML file for `export`. |
 
@@ -174,6 +198,35 @@ In a run with `/Q` that nobody attends (`/U` is given, or standard input is redi
 - To uninstall the application, run the command without `/Q` in a session where a person can answer the dialogs.
 
 A run without `/Q`, and a run with `/Q` that asks for confirmation, are not changed: they start the loud uninstaller.
+
+### Games of the Epic Games launcher
+The source `epic` lists the games that the Epic Games launcher records as installed. It reads files only and it does not start the launcher. It reads two kinds of record:
+
+- The launcher 0.139.0 (data folder `%LOCALAPPDATA%\com.epicgames.eglv2`, or the folder in the value `AppDataPath` of the key `HKEY_CURRENT_USER\SOFTWARE\Epic Games\EpicGamesLauncher`) writes one line for each game to `installations.jsonl`. The title and the developer come from `cache\prod\catalog-cache.json`, and the size from `cache\manifest-summaries`. A game whose last line is not `complete` is still being installed and is not listed. This launcher also adds the uninstall key `EpicGames-<artifact id>` below `HKEY_CURRENT_USER`. Its command opens the launcher through the address `com.epicgames.launcher://`, has no quiet form, and needs the launcher. BCU replaces this command with the command of `EpicHelper.exe`, so a quiet run (`/Q`) can remove the game. The registry key stays on the entry.
+- The older launcher writes one `.item` file for each game to `%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests`. This reader follows the field names of that format (`DisplayName`, `AppName`, `InstallLocation`, `InstallSize`, `LaunchExecutable`, `MainGameAppName`). It was not run against a real file, because no computer that was used for this work has that launcher. Add-on content (an item whose `MainGameAppName` is another name) is not listed.
+
+The uninstaller type is `EpicGames`. `EpicHelper.exe remove <id>` deletes the folder of the game, and then the record: the lines of the game in `installations.jsonl`, its manifest summary and its uninstall key, or every `.item` file with the same folder. Nothing is deleted when one of these is true. The exit code is 3200 and `Error` holds the reason:
+
+- The launcher has no record of the game, or the record cannot be read.
+- The folder of the entry is not exactly the folder in the record.
+- The folder is the root of a drive, a folder of Windows or of the user, a link, or a folder that holds several applications (the rules of the next section).
+- The folder holds the data folder of the launcher, or the folder of another game in the records.
+- The folder is a library folder (for example `Epic Games`, `Games` or `Program Files`), or it is not the folder of one game. The folder of one game has the folder `.egstore` and the program that the record names as `launchExecutable`. A folder without both is refused, also when it holds only one recorded game.
+- A program runs from the folder. A program whose path cannot be read counts as running when its name is the name of a program file in the folder.
+- The record cannot be changed now: `installations.jsonl`, the `.item` files and the parent of the uninstall key are opened for writing before anything is deleted. If this fails, for example because the launcher holds the file, nothing is deleted.
+
+The helper checks the rules once, deletes only the folder of the record that it checked, and checks for a running program again just before the delete. The id is accepted only with letters, digits, `_`, `.` and `-` (not `..`), and the helper reads its arguments at fixed places: `remove <id> [/silent]`. Wrong arguments give the exit code 87. An unexpected error before the first delete gives 3200, and never a crash. A second helper waits up to 60 seconds for the first, and then exits with 3200.
+
+Every record gets the folder rules above, also a record in `%ProgramData%`. A user without administrator rights can write a forged `.item` file there, but the file cannot point the removal to a folder that has no `.egstore` folder and no launch program.
+
+The helper holds `installations.jsonl` (or the `.item` files) open from before the first delete until the record is changed, and no other program can write to the file in that time. If another program has the file open for writing, nothing is deleted and the exit code is 3200: close the program and try again. In one check on a computer where the launcher ran (Windows Restart Manager, which does not open the file), no process was seen holding the file. This is one observation, not proof. The new content is written to a second file in the same folder and swapped in with an atomic replace, so a stop of the program or of the computer leaves the old file or the new file and never an empty file. The size and the time of the last write are compared again just before the swap, and nothing changes if they differ. The other lines stay byte for byte (byte order mark, blank lines, line ends, lines that are not understood, and the end of the file). The uninstall key is removed last, so a record that could not be changed keeps the entry in the list of installed programs.
+
+If a file cannot be deleted, the record stays, so the launcher still lists the game, and the exit code is 3201. If the folder is deleted and the record cannot be removed, the exit code is 3202. A game whose folder is already gone loses its record only. The install-location trust, the result-set guard, the quiet and confirmation rules and the exit codes of `uninstall` work as for the other kinds. Two Epic games are never removed at the same time, because both change the same file.
+
+BCU does not start or stop the launcher, and it does not detect that the launcher runs. The helper writes a note when the launcher runs, and the removal goes on, because the launcher normally runs. If the launcher is open while a game is removed, the launcher can keep the game in its own memory, and it can write its list again when it closes. The library of the launcher after the removal was not checked, because the launcher was not opened.
+
+### GOG Galaxy
+A game that GOG Galaxy installs registers a normal uninstall key (Inno Setup), so the registry source lists it with its name, publisher, version, uninstall command and quiet command. The size in that key is only what the installer itself wrote, a few megabytes for a game of more than a gigabyte. A game folder is recognised by the file `goggame-<product id>.info` in it. For such a folder the list shows the size of the folder when it is larger than the registered size. The games of GOG Galaxy also have the key `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\GOG.com\Games\<product id>` and an entry in the database of Galaxy (`%ProgramData%\GOG.com\Galaxy\storage\galaxy-2.0.db`). BCU does not change the database of Galaxy: it belongs to the running program. After a quiet uninstall of a game, the uninstaller of the game removed the files, its uninstall key and its key below `GOG.com\Games`. Empty folders of the game (`__redist`, `__support`) and the pictures of the game in the cache of Galaxy stayed. The uninstall with `/J` was not run on a game, so it is not known whether it offers the empty folders. `junk scan --app-name` for such a game is refused, because its name and publisher match the installed `GOG GALAXY`.
 
 ### Applications that are removed by deleting their folder
 An application that has no uninstaller (uninstaller type `SimpleDelete`) is removed by deleting its install folder with everything in it. The console and the window do not delete a folder that can hold more than the one application:
@@ -223,6 +276,9 @@ Notes:
 - The applications are still installed during a dry run. The leftover scan of a dry run is told that the selected applications are not installed, so it lists the items that are offered only for an application that is gone: a scheduled task in a subfolder of the Task Scheduler library, the folder of a Squirrel application and the setup information folder of InstallShield. The list can still differ from the real run in two ways. It also holds what the uninstaller itself removes in a real run, for example the uninstall key and the program folder. And a real run offers leftovers only for an application whose uninstall is verified.
 - In JSON the result has `"DryRun": true`. The status of a leftover item is `WouldDelete` instead of `Deleted`.
 - Without elevation some applications and details cannot be read, so a dry run can list fewer applications than a real run.
+- A selection that matches several applications (exit code 4), or none, stops before the simulation. The text output then has no `Dry run finished` line.
+- A per-user application can list `HKLM\SOFTWARE\Classes` keys. They are left by an older machine-wide install of the same program, so the list is correct.
+- A WiX Burn bundle (Python 3.13 for example) has the kind `Msiexec`. This is intended: BCU classes every uninstaller in `Package Cache\{<id>}\*.exe` as `Msiexec`, because the bundle manages Windows Installer packages.
 - `junk remove --dry-run` exits with the code the real run would give for the items it found: items that would be deleted count as deleted, so a dry run in which every item is protected exits with 5, like the real run.
 
 ## Output
@@ -262,7 +318,7 @@ An error document has only the common fields.
 | `StillRunning` | The names of the applications whose uninstaller still ran when a cancelled run stopped waiting. The tool does not stop them. Empty otherwise. |
 | `Matched` | The selected applications: `DisplayName`, `DisplayVersion`, `Publisher`, `RegistryKeyName`, `UninstallerKind`, `IsProtected`, `IsValid`, `Command`. `Command` is null for an application that is skipped because it has no quiet uninstaller. |
 | `Results` | One item for each selected application: `DisplayName`, `Status`, `Error`, `FailedItems`. Status is the name of the uninstall status, for example `Completed`, `Failed`, `Skipped`, `Protected`, `Invalid`. A protected or invalid application has the reason in `Error`, and so has an application that was skipped because it has no quiet uninstaller. An uninstaller that still ran when the tool stopped waiting has the status `Uninstalling`. `FailedItems` is an empty list, except for an application that is removed by deleting its folder when items could not be deleted. Each item has `Path`, `Reason` (`AccessDenied`, `InUse`, `NotFound`, `ReadOnly` or `Other`) and `Error` (the error text of Windows). See [Applications that are removed by deleting their folder](#applications-that-are-removed-by-deleting-their-folder). |
-| `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed` and `BackupDirectory`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Score`, `Reasons`, `Status` and `Error`. The status is `WouldDelete`, `Deleted`, `Failed`, `Protected` or `Skipped` (already removed). |
+| `Junk` | Null without `/J`. Otherwise `Level`, `Items`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed`, `Scheduled`, `RestartRequired` and `BackupDirectory`. Each item has `Application`, `Item`, `Type`, `Confidence`, `Score`, `Reasons`, `Status` and `Error`. The status is `WouldDelete`, `Deleted`, `Failed`, `Protected`, `Skipped` (already removed) or `ScheduledForRestart`. `Note` is a remark that is not an error, for example how many entries are scheduled. `Scheduled` counts the scheduled items and `RestartRequired` is true when there are some, see [Delete at restart](#delete-at-restart). |
 
 Example of a script that reads the result:
 
@@ -285,10 +341,13 @@ if ($result.ExitCode -eq 0) { $result.Matched | Format-Table DisplayName, Comman
 | 740 | NotElevated | The command needs administrator rights and the tool did not start elevated. |
 | 1168 | NoMatch | No installed application matched the list or the selection. |
 | 1223 | Cancelled | The user cancelled, by answering no or with Ctrl+C. |
+| 3010 | RestartPending | Nothing failed, and at least one leftover is scheduled for deletion at the next restart (`--restart-delete`). The scheduled items are not deleted yet. The tool never restarts the computer. See [Delete at restart](#delete-at-restart). |
 
 Only an application that ended as `Completed` counts as a success. A skipped, protected or invalid application counts as failed.
 
 An uninstaller that exits with 3010 or 1641 asks for a restart. The application is `Completed`. The console does not print a restart note. A restart can be needed to finish the removal. An NSIS uninstaller that exits with 1627 failed: its status is `Failed`.
+
+A quiet NSIS uninstaller that runs in place (`<uninstaller> /S`, without `_?=`) copies itself to the temporary folder and ends at once with 0. For these the exit code is not the result. After the run, the console checks that the uninstall key is gone (or, for an entry without a key, that the install folder is gone). It waits while the copy runs. An application that is still installed has the status `Failed` with the error `The NSIS uninstaller returned the exit code 0, but the application is still installed`.
 
 A junk removal in which items failed exits with 2 when some were deleted and with 3 when none was. An item that is protected is not a failure.
 
@@ -337,6 +396,7 @@ It only reads and deletes nothing. It lists the leftover files and registry entr
 - The orphan scan skips the folders that Windows owns inside the program folders, such as `WindowsApps`, `Windows Defender`, `Common Files`, `dotnet`, `MSBuild` and `Reference Assemblies`.
 - If a source of installed applications failed, `junk remove` stops before it looks for leftovers and exits with 6, also with `--dry-run`.
 - `--exclude-dir` and `--winget` are not valid.
+- **`--restart-delete`** is optional. An item that is in use can be scheduled for deletion at the next restart. See [Delete at restart](#delete-at-restart). The result says `ScheduledForRestart`, never `Deleted`, and the exit code is 3010.
 
 ### Protected locations
 An item is reported as `Protected` and is never deleted when one of these is true:
@@ -355,11 +415,74 @@ The text result lists each item as `<Status> (<Confidence>): <application> - <it
 12 item(s): 7 deleted, 0 would be deleted, 1 failed, 2 protected, 1 already removed, 1 listed.
 ```
 
-An item is `already removed` when it was gone when its turn came, for example the content of a folder that was just removed. The six counts add up to the number of items. A real run has no `would be deleted` items and a dry run has no `deleted` items. A scan reports its items as `listed` or `protected`. The exit code is 0 when nothing failed and something was deleted or nothing was found. It is 5 when nothing was deleted and every item that was not already removed is protected. It is 2 or 3 when items failed. A dry run gives the code that the real run would give: an item that would be deleted counts as deleted. So a dry run exits with 0 when something would be deleted or nothing was found, with 5 when every item that was not already removed is protected, and with 2 or 3 when items failed.
+An item is `already removed` when it was gone when its turn came, for example the content of a folder that was just removed. The six counts add up to the number of items. A run with `--restart-delete` adds a seventh count, `N scheduled for restart`, after `listed`, only when there are such items. See [Delete at restart](#delete-at-restart). A real run has no `would be deleted` items and a dry run has no `deleted` items. A scan reports its items as `listed` or `protected`. The exit code is 0 when nothing failed and something was deleted or nothing was found. It is 5 when nothing was deleted and every item that was not already removed is protected. It is 2 or 3 when items failed. A dry run gives the code that the real run would give: an item that would be deleted counts as deleted. So a dry run exits with 0 when something would be deleted or nothing was found, with 5 when every item that was not already removed is protected, and with 2 or 3 when items failed.
 
-The JSON result of `junk` has `Mode` (`scan` or `remove`), `DryRun`, `Level`, `Targets`, `Items`, `Found`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed`, `Cancelled` and `BackupDirectory`. The status of an item is `Found`, `WouldDelete`, `Deleted`, `Failed`, `Protected` or `Skipped`.
+The JSON result of `junk` has `Mode` (`scan` or `remove`), `DryRun`, `Level`, `Targets`, `Items`, `Found`, `Deleted`, `WouldDelete`, `Failed`, `Protected`, `Skipped`, `Listed`, `Scheduled`, `RestartRequired`, `Cancelled` and `BackupDirectory`. The status of an item is `Found`, `WouldDelete`, `Deleted`, `Failed`, `Protected`, `Skipped` or `ScheduledForRestart`.
 
 A Chocolatey package item runs the package manager. If the command exits with an error code (other than the restart codes 3010 and 1641), the item is `Failed` and the message names the code.
+
+## Right-click menu
+The installer has an optional task, off by default: **Add "Uninstall with BCU" to the right-click menu of folders and programs**. It registers the verb `BCUninstallerUninstall` for all users of the computer, with the icon of BCU:
+
+| Where | Registry key (HKLM) | Command |
+|---|---|---|
+| A folder | `Software\Classes\Directory\shell\BCUninstallerUninstall` | `"<BCU>\BCU-console.exe" uninstall --elevate --pause --folder "%1"` |
+| The empty space in a folder | `Software\Classes\Directory\Background\shell\BCUninstallerUninstall` | `"<BCU>\BCU-console.exe" uninstall --elevate --pause --folder "%V"` |
+| A program file (`.exe`) | `Software\Classes\exefile\shell\BCUninstallerUninstall` | `"<BCU>\BCU-console.exe" uninstall --elevate --pause --exe "%1"` |
+
+What happens when the user picks the entry:
+
+1. Windows starts `BCU-console` with the path. The tool first looks for the application without administrator rights (a dry run with no output). A path that matches nothing, or more than one application, ends here with its message and exit code 1168 or 4, and Windows shows no prompt. When one application matches, Windows asks for administrator rights (`--elevate`) and the console opens in a new window.
+2. The elevated copy scans again and selects the application by the path, see [Select by path](#select-by-path). It lists the match and its uninstall command, then asks `Do you want to continue? [Y]es/[N]o`. Nothing is uninstalled before the answer.
+3. A path that matches no application, or more than one, ends with a message and exit code 1168 or 4. Nothing changes. A protected application is not run, as in every `uninstall`.
+4. The window stays open until a key is pressed (`--pause`).
+
+The entry is on the classic menu. Windows 11 shows it under **Show more options**. The path is the last argument, so a path that ends with a backslash (the root of a drive in the empty space of a folder) still ends with a message in a window that waits for a key. The uninstall of BCU removes the three keys. A portable installation does not offer the task.
+
+## Delete at restart
+A leftover file or folder can be in use, for example a library that a running program has loaded. The delete fails, and it fails again until the program closes. With `--restart-delete` the tool can ask Windows to delete the item at the next restart. It uses `MoveFileEx` with `MOVEFILE_DELAY_UNTIL_REBOOT`. Windows keeps the list in `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\PendingFileRenameOperations` and runs it early in the next start.
+
+The option is valid for `junk remove` and for `uninstall` with `/J`. It is off by default. It does not change which items are selected or protected.
+
+**Warning: this is a permanent delete by path.** At the restart Windows deletes the queued path for good. It does not use the Recycle Bin, and it does not look at what is at the path then. Windows deletes only the queued paths: a file that is at a queued path then (for example from a program that is installed again) is deleted too, and a queued folder is deleted when it is empty then. Files at other paths stay. The tool refuses to queue a folder when a program is installed in it at that moment. It reads the paths in the uninstall keys of the registry (install location, icon, uninstall command, modify path) when it queues. It does not see a program whose install location is a parent folder, or an MSI entry without a path, and it cannot see an installation that happens after that. Restart soon, or cancel the deletes (see [Cancel the queued deletes](#cancel-the-queued-deletes)). Every later run of `BCU-console` prints one line while deletes that BCU queued still wait.
+
+An item is scheduled only when all of these are true:
+
+- It passed every check of the run: the leftover was found by the scan, the confidence is at the level that was asked for, the item is not protected (see [Protected locations](#protected-locations)), it does not belong to an installed application, and the user confirmed the run (`--yes`, `/U` or the question).
+- The normal delete was tried and failed.
+- At least one file or folder of the item is in use now: another program holds it open, or runs from it, or has loaded it. A delete that failed for another reason (an access control list, a read-only drive) is not scheduled. A delayed delete would not help.
+- The item is inside the folder of the removed program. For `uninstall` with `/J` that is the install folder of the application, and only when the folder has strong trust as the folder of this application alone (a weak guess is not enough). For `junk remove --orphans` it is the orphan folder itself. A leftover outside that folder (for example in `%APPDATA%`) is not scheduled and is reported as `Failed`.
+- The folder of the program is below Program Files or Program Files (x86) (also the folder of `%ProgramW6432%` and `Program Files (Arm)`, when the computer has them), and is not one of them. ProgramData, `%APPDATA%` and `%LOCALAPPDATA%` are not allowed: a user can write there and can replace a folder with a junction after the item was queued, and Windows would then delete the target of the junction at the restart. Only administrators can write below Program Files. It is not a drive root, a known folder of the user, or a system folder. The item is on a fixed local drive. No part of the path is a link, a junction or a short name.
+- The item holds at most 4096 files and folders.
+- The list of the restart stays small. When the new entries would take it above 262144 characters, the whole item is refused and nothing is queued.
+- No program is installed in the folder of the program now.
+
+Windows deletes only empty folders at the restart, and it runs the list in order. The tool queues every file first, then the folders from the deepest to the item. A link inside the item is queued as a link and its target is never read. If the list cannot be written part way, the entries that were added by this run are taken back and the item is `Failed`. An entry that is already in the list is not added a second time.
+
+The result:
+
+- The status of the item is `ScheduledForRestart`. It is never `Deleted`: nothing is deleted before the restart. `Note` says how many entries are in the list.
+- The exit code is 3010 when nothing failed and at least one item is scheduled. A failed item gives 2 or 3 as before. In JSON, `Scheduled` counts the items and `RestartRequired` is true. The text summary adds `N scheduled for restart` and a line that says that a restart is needed.
+- The tool never restarts the computer, and it does not ask for a restart.
+
+`junk pending` lists what waits for the restart: the path, the operation (`Delete` or `Rename`), whether the path exists now, and whether BCU queued the delete (`QueuedByBcu`). The list is the list of the computer, so it also holds the operations of other programs. In JSON it is `Operations` with `Count`. After the restart, the scheduled items are gone. Windows removes the value when it is done.
+
+### Cancel the queued deletes
+`junk pending --remove <path>` removes the delete entries for the path and for everything below it. `junk pending --remove --all` removes the delete entries that BCU queued. BCU keeps the paths that it queued in `%ProgramData%\BCU-console\restart-queue.txt`, because the list of Windows does not say who wrote an entry. Both forms need administrator rights, and `--elevate` asks for them.
+
+The file is trusted only when the folder and the file belong to SYSTEM or the administrators, and only administrators can write to the folder (BCU creates the folder with these rights). A user can create `%ProgramData%\BCU-console` before BCU does. For such a file, a file larger than 1 MB or a file that cannot be read, BCU ignores the record, prints one warning line to the error output, and treats no entry as queued by BCU. A delete is also taken back, and the item fails, when the record cannot be written after the entry was queued.
+
+- Only entries of the kind delete are removed. A rename and every entry of another program stay as they are, with their flags and empty texts. A last text without a partner is kept.
+- The value is read again before it is written. When another program changed it in between, the work starts again once. If it changes again, the command stops with exit code 13 (`UnexpectedError`) and changes nothing.
+- A path that matches no delete exits with 1168 (`NoMatch`). `--all` with nothing to remove exits with 0. The path must be a full path. It must not hold a quote or a wildcard, and it must not be a drive root. Without `--remove`, a path or `--all` is an error (exit code 87).
+- In JSON, `Removed` is the number of entries that were removed, and `Operations` lists them.
+
+```
+BCU-console junk remove --orphans --level=Good --restart-delete --yes
+BCU-console junk pending --format=json
+```
+
+The Avalonia and Windows Forms windows do not offer the delete at restart yet.
 
 ## Helper programs
 BCU-console reads some sources through small helper programs. They must be in the same folder as `BCU-console.exe`:
@@ -369,6 +492,7 @@ BCU-console reads some sources through small helper programs. They must be in th
 | `StoreAppHelper.exe` | Store apps, listing and removal |
 | `SteamHelper.exe` | Steam games |
 | `OculusHelper.exe` | Oculus apps |
+| `EpicHelper.exe` | Removal of games of the Epic Games launcher |
 | `ScriptHelper.exe` | Script based entries |
 | `WinUpdateHelper.exe` | Windows updates |
 | `UninstallerAutomatizer.exe` | Quiet automation of loud uninstallers |

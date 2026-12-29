@@ -103,7 +103,7 @@ jobs:
     - name: Build the console and the helper programs (ARM64)
       shell: pwsh
       run: |
-        foreach ($p in 'BCU-console', 'StoreAppHelper', 'SteamHelper', 'OculusHelper', 'ScriptHelper', 'WinUpdateHelper', 'UninstallerAutomatizer', 'UniversalUninstaller') {
+        foreach ($p in 'BCU-console', 'StoreAppHelper', 'SteamHelper', 'OculusHelper', 'EpicHelper', 'ScriptHelper', 'WinUpdateHelper', 'UninstallerAutomatizer', 'UniversalUninstaller') {
           dotnet build "source\$p\$p.csproj" --configuration Release -p:Platform=ARM64
           if ($LASTEXITCODE -ne 0) { throw "Build of $p failed with exit code $LASTEXITCODE" }
         }
@@ -115,7 +115,7 @@ jobs:
       run: |
         $dir = Join-Path $env:GITHUB_WORKSPACE 'bin\Release\ARM64'
         "OS architecture: $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)"
-        $files = 'BCU-console.exe', 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'ScriptHelper.exe',
+        $files = 'BCU-console.exe', 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'EpicHelper.exe', 'ScriptHelper.exe',
                  'WinUpdateHelper.exe', 'UninstallerAutomatizer.exe', 'UniversalUninstaller.exe'
         $missing = $files | Where-Object { -not (Test-Path -LiteralPath (Join-Path $dir $_)) }
         if ($missing) { $missing | ForEach-Object { Write-Error "Missing next to BCU-console.exe: $_" }; exit 1 }

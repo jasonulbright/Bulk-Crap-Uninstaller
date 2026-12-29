@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+
+		<AssemblyTitle>Utility for removing games that the Epic Games launcher installed</AssemblyTitle>
+
+		<StartupObject>EpicHelper.Program</StartupObject>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+	</ItemGroup>
+</Project>

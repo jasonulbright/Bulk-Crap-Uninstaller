@@ -87,6 +87,11 @@ namespace UninstallTools.Uninstaller
         /// </summary>
         public static string GetRefusalReason(ApplicationUninstallerEntry entry)
         {
+            // A game of the Epic Games launcher is removed by deleting its folder too, so it is checked here, with
+            // the same callers. Its own rules include the rules below.
+            if (entry?.UninstallerKind == UninstallerType.EpicGames)
+                return EpicGamesRemoval.GetRefusalReason(entry);
+
             if (entry == null || entry.UninstallerKind != UninstallerType.SimpleDelete)
                 return null;
 

@@ -56,6 +56,7 @@
 		<ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
 		<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
 		<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+		<ProjectReference Include="..\EpicHelper\EpicHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
 		<ProjectReference Include="..\WinUpdateHelper\WinUpdateHelper.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
 		<ProjectReference Include="..\UninstallerAutomatizer\UninstallerAutomatizer.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
 		<ProjectReference Include="..\UniversalUninstaller\UniversalUninstaller.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />

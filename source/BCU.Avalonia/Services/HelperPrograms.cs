@@ -20,6 +20,7 @@ namespace BCU.AvaloniaUI.Services
             "StoreAppHelper.exe",
             "SteamHelper.exe",
             "OculusHelper.exe",
+            "EpicHelper.exe",
             "WinUpdateHelper.exe",
             "UninstallerAutomatizer.exe",
             "UniversalUninstaller.exe",

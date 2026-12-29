@@ -24,6 +24,8 @@ namespace BCU_console
             public string Publisher;
             public string Squashed;
             public string Canonical;
+            public System.Collections.Generic.List<string> Words;
+            public string PublisherCanonical;
             public bool Generic;
             // The text is only the vendor of Windows, which names no application
             public bool VendorOnly;
@@ -31,8 +33,8 @@ namespace BCU_console
         }
 
         private readonly List<Probe> _probes = new();
-        private readonly Dictionary<string, ApplicationUninstallerEntry> _firstWords = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, ApplicationUninstallerEntry> _cache = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, List<ApplicationUninstallerEntry>> _firstWords = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, IReadOnlyList<ApplicationUninstallerEntry>> _cache = new(StringComparer.OrdinalIgnoreCase);
 
         public IReadOnlyList<ApplicationUninstallerEntry> Applications { get; }
 
@@ -62,8 +64,12 @@ namespace BCU_console
                 // "EA Games" next to "EA app": folders of one vendor start with the same word
                 foreach (var word in new[] { InstalledGuard.FirstWord(app.DisplayName), InstalledGuard.FirstWord(app.Publisher) })
                 {
-                    if (word != null && !ConfidenceGenerators.IsGenericName(word))
-                        _firstWords.TryAdd(word, app);
+                    if (word == null || ConfidenceGenerators.IsGenericName(word))
+                        continue;
+                    if (!_firstWords.TryGetValue(word, out var sameWord))
+                        _firstWords[word] = sameWord = new List<ApplicationUninstallerEntry>();
+                    if (!sameWord.Contains(app))
+                        sameWord.Add(app);
                 }
 
                 var folder = InstallFolderName(app);
@@ -73,7 +79,7 @@ namespace BCU_console
         }
 
         /// <summary>The name of the install folder, unless it says nothing about the application ("bin", "App", "1.2").</summary>
-        private static string InstallFolderName(ApplicationUninstallerEntry app)
+        internal static string InstallFolderName(ApplicationUninstallerEntry app)
         {
             if (string.IsNullOrWhiteSpace(app.InstallLocation))
                 return null;
@@ -114,10 +120,31 @@ namespace BCU_console
                 Publisher = publisher,
                 Squashed = squashed,
                 Canonical = InstalledGuard.Canonical(text),
+                Words = InstalledGuard.Words(text),
+                PublisherCanonical = InstalledGuard.Canonical(app.PublisherTrimmed ?? app.Publisher ?? string.Empty),
                 Generic = ConfidenceGenerators.IsGenericName(lower),
                 VendorOnly = InstalledGuard.IsPlatformVendorName(text),
                 App = app
             });
+        }
+
+        /// <summary>
+        ///     The matcher of the junk scanners, without its containment rule: a name that only holds the other
+        ///     name inside a longer word or after other words ("Showing Downloads" for "download") is not similar.
+        /// </summary>
+        private static bool IsSimilar(string product, string publisher, string name)
+        {
+            var result = ConfidenceGenerators.MatchStringToName(product, publisher, name);
+            if (result < 0)
+                return false;
+            if (result < 2)
+                return true;
+
+            var lower = name.Replace('_', ' ').ToLowerInvariant().Trim();
+            if (!lower.Contains(product, StringComparison.Ordinal) && !product.Contains(lower, StringComparison.Ordinal))
+                return true;
+            return InstalledGuard.StartsWithWords(product, InstalledGuard.Squash(lower)) ||
+                   InstalledGuard.StartsWithWords(lower, InstalledGuard.Squash(product));
         }
 
         private HashSet<ApplicationUninstallerEntry> _set;
@@ -130,37 +157,66 @@ namespace BCU_console
         /// <param name="sameFirstWord">Also accept an application or publisher that only starts with the same word.</param>
         public ApplicationUninstallerEntry FindOwner(string name, bool sameFirstWord = true)
         {
+            var owners = FindOwners(name, sameFirstWord, false);
+            return owners.Count == 0 ? null : owners[0];
+        }
+
+        /// <summary>
+        ///     Every installed application that the name could belong to. The first one is the one that
+        ///     <see cref="FindOwner" /> returns. A name can belong to several, for example "Mozilla Firefox" to
+        ///     "Mozilla Thunderbird" (same vendor) and to "Mozilla Firefox ESR".
+        /// </summary>
+        public IReadOnlyList<ApplicationUninstallerEntry> FindOwners(string name, bool sameFirstWord = true) =>
+            FindOwners(name, sameFirstWord, true);
+
+        private IReadOnlyList<ApplicationUninstallerEntry> FindOwners(string name, bool sameFirstWord, bool all)
+        {
             if (string.IsNullOrWhiteSpace(name))
-                return null;
+                return Array.Empty<ApplicationUninstallerEntry>();
 
             name = name.Trim();
             if (!sameFirstWord)
-                return FindOwnerUncached(name, false);
+                return FindOwnersUncached(name, false, all);
 
+            var key = (all ? "A\n" : "F\n") + name;
             lock (_cache)
             {
-                if (_cache.TryGetValue(name, out var known))
+                if (_cache.TryGetValue(key, out var known))
                     return known;
             }
 
-            var owner = FindOwnerUncached(name, true);
+            var owners = FindOwnersUncached(name, true, all);
             lock (_cache)
-                _cache[name] = owner;
-            return owner;
+                _cache[key] = owners;
+            return owners;
         }
 
-        private ApplicationUninstallerEntry FindOwnerUncached(string name, bool sameFirstWord)
+        private IReadOnlyList<ApplicationUninstallerEntry> FindOwnersUncached(string name, bool sameFirstWord, bool all)
         {
+            var found = new List<ApplicationUninstallerEntry>();
+            void Found(ApplicationUninstallerEntry app)
+            {
+                if (!found.Contains(app))
+                    found.Add(app);
+            }
+
             var squashed = InstalledGuard.Squash(name);
             if (squashed.Length < 3 || !squashed.Any(char.IsLetter))
-                return null;
+                return found;
 
             var canonical = InstalledGuard.Canonical(name);
             var generic = InstalledGuard.IsGenericWord(name);
+            // The words of the name are made once for all probes
+            var nameWords = InstalledGuard.Words(name);
 
             var first = InstalledGuard.FirstWord(name);
             if (sameFirstWord && first != null && _firstWords.TryGetValue(first, out var sameVendor))
-                return sameVendor;
+            {
+                foreach (var app in sameVendor)
+                    Found(app);
+                if (!all)
+                    return found;
+            }
 
             var vendorOnly = InstalledGuard.IsPlatformVendorName(name);
             foreach (var probe in _probes)
@@ -170,33 +226,41 @@ namespace BCU_console
                 if (probe.VendorOnly)
                 {
                     if (vendorOnly)
-                        return probe.App;
+                    {
+                        Found(probe.App);
+                        if (!all)
+                            return found;
+                    }
                     continue;
                 }
 
-                if (InstalledGuard.NameLooksLike(name, probe.Text))
-                    return probe.App;
+                var matched = InstalledGuard.NameLooksLike(name, probe.Text);
 
-                if (generic)
-                    continue;
-
-                if (ConfidenceGenerators.MatchStringToName(probe.Lower, probe.Publisher, name) >= 0)
-                    return probe.App;
-
-                if (!probe.Generic)
+                if (!matched && !generic)
                 {
-                    // "com.spectrapdf.app" and "SpectraPDF.ExplorerCommands_x" hold the name of "Spectra PDF"
-                    if (probe.Canonical.Length >= MinimumContainedLength && squashed.Contains(probe.Canonical, StringComparison.Ordinal))
-                        return probe.App;
-                    if (canonical.Length >= MinimumContainedLength && probe.Squashed.Contains(canonical, StringComparison.Ordinal))
-                        return probe.App;
+                    matched = IsSimilar(probe.Lower, probe.Publisher, name);
 
-                    if (ConfidenceGenerators.MatchStringToName(probe.Canonical, string.Empty, squashed) >= 0 ||
-                        ConfidenceGenerators.MatchStringToName(probe.Canonical, string.Empty, canonical) >= 0)
-                        return probe.App;
+                    if (!matched && !probe.Generic)
+                    {
+                        // "com.spectrapdf.app" and "SpectraPDF.ExplorerCommands_x" hold the name of "Spectra PDF".
+                        // The words must be whole: "GitHubDesktop" does not hold "Git", and "Windows Notepad" is not "Notepad++".
+                        // The text must contain the letters at all, which is cheap to test before the words are compared
+                        matched =
+                            (probe.Canonical.Length >= MinimumContainedLength && squashed.Contains(probe.Canonical, StringComparison.Ordinal) &&
+                             InstalledGuard.HoldsWords(nameWords, probe.Canonical)) ||
+                            (canonical.Length >= MinimumContainedLength && probe.Squashed.Contains(canonical, StringComparison.Ordinal) &&
+                             InstalledGuard.HoldsWordGroup(probe.Words, canonical, probe.PublisherCanonical)) ||
+                            IsSimilar(probe.Canonical, string.Empty, squashed) || IsSimilar(probe.Canonical, string.Empty, canonical);
+                    }
                 }
+
+                if (!matched)
+                    continue;
+                Found(probe.App);
+                if (!all)
+                    return found;
             }
-            return null;
+            return found;
         }
     }
 }

@@ -6817,10 +6817,21 @@ namespace BrightIdeasSoftware
         {
 
             // If this is a checkbox list, toggle the selected rows when the user presses Space
-            if (CheckBoxes && m.WParam.ToInt32() == (int)Keys.Space && SelectedIndices.Count > 0)
+            if (CheckBoxes && m.WParam.ToInt32() == (int)Keys.Space)
             {
-                ToggleSelectedRowCheckBoxes();
-                return true;
+                if (SelectedIndices.Count > 0)
+                {
+                    ToggleSelectedRowCheckBoxes();
+                    return true;
+                }
+
+                // A click on the empty area clears the selection, but the row keeps the focus. The
+                // native list would then change the check box without the list knowing about it.
+                if (FocusedItem is OLVListItem focused && focused.Enabled)
+                {
+                    ToggleCheckObject(focused.RowObject);
+                    return true;
+                }
             }
 
             // Remember the scroll position so we can decide if the listview has scrolled in the

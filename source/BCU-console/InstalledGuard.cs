@@ -178,9 +178,131 @@ namespace BCU_console
             {
                 foreach (var y in Forms(installedName))
                 {
-                    if (x.Length >= MinimumNameLength && y.Length >= MinimumNameLength &&
-                        (x.StartsWith(y, StringComparison.Ordinal) || y.StartsWith(x, StringComparison.Ordinal)))
+                    if (x.Length < MinimumNameLength || y.Length < MinimumNameLength)
+                        continue;
+                    // The installed name may be longer and start with the name of the item ("VisualStudio" for
+                    // "Visual Studio Code", "7zip" for "7-Zip ZS"). That direction protects, so it stays.
+                    // The name of the item may be longer than the installed name only when the rest is a generic
+                    // word ("DBeaverData" for "DBeaver"): "GitHubDesktop" is not "Git"
+                    if (x == y || y.StartsWith(x, StringComparison.Ordinal) || IsNameWithGenericEnd(x, y))
                         return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>True when the name is the other name followed by a generic word: "dbeaverdata" and "dbeaver".</summary>
+        private static bool IsNameWithGenericEnd(string name, string start)
+        {
+            if (name.Length <= start.Length || !name.StartsWith(start, StringComparison.Ordinal))
+                return false;
+            // A version number is a generic end too: "python313" is the folder of "Python 3.12"
+            var rest = name.Substring(start.Length);
+            return rest.All(char.IsDigit) || ConfidenceGenerators.IsGenericName(rest);
+        }
+
+        /// <summary>The words of a name: runs of letters and digits, in lower case.</summary>
+        internal static List<string> Words(string name)
+        {
+            var words = new List<string>();
+            if (string.IsNullOrEmpty(name))
+                return words;
+
+            var builder = new StringBuilder();
+            foreach (var c in name)
+            {
+                if (char.IsLetterOrDigit(c))
+                {
+                    builder.Append(char.ToLowerInvariant(c));
+                }
+                else if (builder.Length > 0)
+                {
+                    words.Add(builder.ToString());
+                    builder.Clear();
+                }
+            }
+            if (builder.Length > 0)
+                words.Add(builder.ToString());
+            return words;
+        }
+
+        /// <summary>
+        ///     True when the text holds the words of the name next to each other and whole: "com.spectrapdf.app" and
+        ///     "SpectraPDF.ExplorerCommands" hold "spectrapdf", and "my-spectra-pdf" holds it in two words.
+        ///     "githubdesktop" does not hold "git", and "windowsnotepad" does not hold "notepad".
+        /// </summary>
+        internal static bool HoldsWords(string text, string squashedName) => HoldsWords(Words(text), squashedName);
+
+        /// <summary>The same check for the words of a text that the caller made once.</summary>
+        internal static bool HoldsWords(IReadOnlyList<string> words, string squashedName)
+        {
+            if (string.IsNullOrEmpty(squashedName))
+                return false;
+
+            for (var first = 0; first < words.Count; first++)
+            {
+                var joined = new StringBuilder();
+                for (var last = first; last < words.Count && joined.Length < squashedName.Length; last++)
+                {
+                    joined.Append(words[last]);
+                    if (joined.Length == squashedName.Length && joined.ToString() == squashedName)
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        ///     True when the text starts with the words of the name: "Notepad++ (64-bit)" starts with "notepad", and
+        ///     "Windows Notepad" does not.
+        /// </summary>
+        internal static bool StartsWithWords(string text, string squashedName) => StartsWithWords(Words(text), squashedName);
+
+        /// <summary>The same check for the words of a text that the caller made once.</summary>
+        internal static bool StartsWithWords(IReadOnlyList<string> words, string squashedName)
+        {
+            if (string.IsNullOrEmpty(squashedName))
+                return false;
+
+            var joined = new StringBuilder();
+            foreach (var word in words)
+            {
+                joined.Append(word);
+                if (joined.Length >= squashedName.Length)
+                    return joined.ToString() == squashedName;
+            }
+            return false;
+        }
+
+        /// <summary>
+        ///     True when the words of an installed name hold the squashed name of an item as a whole group of words,
+        ///     and the group is the start of the name ("Notepad++ (64-bit)" for "notepad"), or more words follow it
+        ///     ("Mozilla Firefox ESR" for "Firefox", "Adobe Acrobat Reader DC" for "Acrobat Reader", "Microsoft Edge
+        ///     WebView2 Runtime" for "WebView2"), or only the publisher comes before it ("Mozilla Firefox" for
+        ///     "Firefox"). The last words of a name behind other words do not count: "Easy Access Keyboard Shortcuts"
+        ///     is not "ShortCuts", and "Windows Notepad" is not "Notepad++".
+        /// </summary>
+        internal static bool HoldsWordGroup(IReadOnlyList<string> installedWords, string squashedItem, string canonicalPublisher)
+        {
+            if (string.IsNullOrEmpty(squashedItem) || installedWords.Count == 0)
+                return false;
+            // One short word inside a longer name is too weak a link
+            if (installedWords.Count < 2 && squashedItem.Length < 6)
+                return false;
+
+            for (var first = 0; first < installedWords.Count; first++)
+            {
+                var joined = new StringBuilder();
+                for (var last = first; last < installedWords.Count && joined.Length < squashedItem.Length; last++)
+                {
+                    joined.Append(installedWords[last]);
+                    if (joined.Length != squashedItem.Length || joined.ToString() != squashedItem)
+                        continue;
+                    if (first == 0 || last < installedWords.Count - 1)
+                        return true;
+                    // The group ends the name: the words before it must be the publisher
+                    return !string.IsNullOrEmpty(canonicalPublisher) &&
+                           string.Concat(installedWords.Take(first)) == canonicalPublisher;
                 }
             }
             return false;
@@ -393,6 +515,24 @@ namespace BCU_console
             var dot = name.LastIndexOf('.');
             if (dot > 0)
                 list.Add(name.Substring(0, dot));
+        }
+
+        /// <summary>
+        ///     The names in free text. A text that is a path inside the install folder of the application gives the
+        ///     names of <see cref="PathSegmentsBelowInstallParent" />: the Installer\Folders value of
+        ///     "...\Programs\Python\Python313\" is not a name of the installed "Python Launcher".
+        /// </summary>
+        internal static List<string> TextSegmentsBelowInstallParent(string text, ApplicationUninstallerEntry app,
+            IEnumerable<ApplicationUninstallerEntry> installed = null)
+        {
+            var trimmed = text?.Trim().Trim('"');
+            if (app != null && !string.IsNullOrEmpty(trimmed) && trimmed.Length > 3 && Path.IsPathFullyQualified(trimmed))
+            {
+                var segments = PathSegmentsBelowInstallParent(trimmed, app, installed);
+                if (segments.Count > 0)
+                    return segments;
+            }
+            return TextSegments(text);
         }
 
         /// <summary>The key names of a registry path that can name an owner: all but the hive and structural keys.</summary>
@@ -663,6 +803,87 @@ namespace BCU_console
             return null;
         }
 
+        /// <summary>
+        ///     True when the segment names the removed application (or a product of it) and not the installed one:
+        ///     "Mozilla Firefox" and "Firefox" for the removed "Mozilla Firefox (x64 en-US)" next to the installed
+        ///     "Mozilla Thunderbird". The name of the publisher alone names no product, so it stays with the installed
+        ///     application.
+        /// </summary>
+        internal static bool NamesRemovedProduct(string segment, ApplicationUninstallerEntry removed, ApplicationUninstallerEntry owner)
+        {
+            if (removed == null || owner == null || string.IsNullOrWhiteSpace(segment))
+                return false;
+
+            var squashed = Squash(segment);
+            if (squashed.Length < 4 || IsGenericWord(segment))
+                return false;
+
+            var canonical = Canonical(segment);
+            if (canonical == Canonical(removed.Publisher) || canonical == Canonical(owner.Publisher) ||
+                canonical == Canonical(removed.PublisherTrimmed) || canonical == Canonical(owner.PublisherTrimmed))
+                return false;
+            // Every way in which the owner could have matched: when the segment also names the installed application, it stays protected
+            foreach (var name in new[] { owner.DisplayName, owner.DisplayNameTrimmed, owner.RegistryDisplayName, InstalledIndex.InstallFolderName(owner) })
+            {
+                if (!string.IsNullOrWhiteSpace(name) && (NameLooksLike(segment, name) || HoldsWords(name, squashed)))
+                    return false;
+            }
+            foreach (var name in new[] { removed.DisplayName, removed.DisplayNameTrimmed, removed.RegistryDisplayName })
+            {
+                if (!string.IsNullOrWhiteSpace(name) && (NameLooksLike(segment, name) || HoldsWords(name, squashed)))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        ///     The names of a path, without the folders above the install folder of the application. Those folders
+        ///     ("Programs\Python" above "Python313") hold other items too, so they name no owner.
+        /// </summary>
+        internal static List<string> PathSegmentsBelowInstallParent(string path, ApplicationUninstallerEntry app,
+            IEnumerable<ApplicationUninstallerEntry> installed = null)
+        {
+            var all = PathSegments(path);
+            // Only a location that belongs to this application alone says that the folders above it are not its own
+            if (app == null || string.IsNullOrWhiteSpace(app.InstallLocation) || app.GetInstallLocationTrust() != InstallLocationTrust.Strong)
+                return all;
+            // A part of the same suite (same publisher, no install location) can keep its files in the folders above
+            if (HasSuitePartWithoutLocation(app, installed))
+                return all;
+
+            var location = ResolvePath(app.InstallLocation.Trim().Trim('"').TrimEnd('\\', '/'));
+            var resolved = ResolvePath(path);
+            if (location == null || resolved == null || !IsSameOrInside(resolved, location))
+                return all;
+
+            var parent = Path.GetDirectoryName(location);
+            if (string.IsNullOrEmpty(parent))
+                return all;
+
+            var above = PathSegments(Path.Combine(parent, "_"));
+            var count = above.Count - 1;
+            if (count <= 0 || all.Count <= count)
+                return all;
+            for (var i = 0; i < count; i++)
+            {
+                if (!string.Equals(all[i], above[i], StringComparison.OrdinalIgnoreCase))
+                    return all;
+            }
+            return all.Skip(count).ToList();
+        }
+
+        private static bool HasSuitePartWithoutLocation(ApplicationUninstallerEntry app, IEnumerable<ApplicationUninstallerEntry> installed)
+        {
+            if (installed == null)
+                return false;
+            var publisher = Canonical(app.PublisherTrimmed ?? app.Publisher);
+            // Without a publisher nothing says which other programs belong to the suite, so the names stay
+            if (publisher.Length == 0)
+                return true;
+            return installed.Any(x => x != null && !ReferenceEquals(x, app) && string.IsNullOrWhiteSpace(x.InstallLocation) &&
+                                      Canonical(x.PublisherTrimmed ?? x.Publisher) == publisher);
+        }
+
         /// <summary>The first word of a name in lower case, or null when it is shorter than two characters or a number.</summary>
         public static string FirstWord(string name)
         {
@@ -816,8 +1037,12 @@ namespace BCU_console
         ///     True when the key is the vendor key or the product key of an installed application, or inside
         ///     one, or a parent of one (HKLM\SOFTWARE\Scooter Software when Scooter Software has an installed program).
         /// </summary>
+        /// <param name="removed">
+        ///     The application whose leftovers are checked. A vendor key that is shared with an installed application of
+        ///     the same publisher does not protect a key below it that names the removed product.
+        /// </param>
         public static bool IsVendorOrProductKey(string keyPath, IEnumerable<ApplicationUninstallerEntry> installed,
-            out string owner)
+            out string owner, ApplicationUninstallerEntry removed = null)
         {
             owner = null;
             var segments = SoftwareSegments(keyPath);
@@ -859,6 +1084,10 @@ namespace BCU_console
             {
                 if (named.Any(s => NameLooksLike(s, app.DisplayName) || NameLooksLike(s, app.Publisher)))
                 {
+                    // "Mozilla\Firefox" is a key of the removed Firefox, and "Mozilla" in it is only the vendor
+                    if (named.Count > 1 && removed != null && named.Any(s => NamesRemovedProduct(s, removed, app)) &&
+                        named.All(s => !NameLooksLike(s, app.DisplayName) || Canonical(s) == Canonical(app.Publisher)))
+                        continue;
                     owner = app.DisplayName;
                     return true;
                 }
