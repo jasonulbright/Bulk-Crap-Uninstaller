@@ -34,7 +34,10 @@ namespace UninstallTools.Junk.Finders.Drive
             if (informationFolder != null)
             {
                 // While the uninstall key exists the folder holds the working uninstaller of the application
-                if (TargetIsInstalled(target) || UninstallerFolderOwnership.IsUsedByOtherEntry(target, informationFolder, AllUninstallers))
+                if (TargetIsInstalled(target) || UninstallerFolderOwnership.IsUsedByOtherEntry(target, informationFolder, AllUninstallers)
+                    || AllUninstallers.Any(other => other != null && !ReferenceEquals(other, target) &&
+                        (InstallShieldInformationFolder.ReferencesFolder(other.UninstallString, informationFolder)
+                         || InstallShieldInformationFolder.ReferencesFolder(other.QuietUninstallString, informationFolder))))
                     yield break;
 
                 // A junction or symbolic link leads to the files of something else
