@@ -100,6 +100,9 @@ namespace UninstallTools.Junk
             return targets;
         }
 
+        /// <summary>The reason that <see cref="VerifyUninstalled" /> gives when nothing shows either way.</summary>
+        public const string NoProofMessage = "nothing proves that it is gone (no uninstall key, MSI product, install folder or tracked file)";
+
         /// <summary>
         ///     Null when the application is verifiably gone: nothing shows it is installed, and at least one
         ///     positive signal shows it was there and is not any more (its uninstall key is gone, its MSI product is
@@ -145,7 +148,7 @@ namespace UninstallTools.Junk
                 if (!verifier.DirectoryExists(location))
                     proof = true;
             }
-            return proof ? null : "nothing proves that it is gone (no uninstall key, MSI product, install folder or tracked file)";
+            return proof ? null : NoProofMessage;
         }
 
         /// <summary>The marker file that Squirrel writes into the folder of an application when it uninstalls it.</summary>
