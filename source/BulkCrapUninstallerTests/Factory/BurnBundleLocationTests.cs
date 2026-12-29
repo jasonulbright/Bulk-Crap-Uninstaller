@@ -286,6 +286,99 @@ namespace BulkCrapUninstallerTests.Factory
         }
 
         [TestMethod]
+        public void GetCommonLocation_AProgramFolderThatWinsTheMajority_IsNotUsed()
+        {
+            var programFiles = Folder("Program Files");
+            var env = new InstallLocationTrustEnvironment { ProgramRoots = [programFiles] };
+
+            // Most packages are in the program folder or directly below it: the folder that wins is the program folder itself
+            var winner = BurnBundleLocation.GetCommonLocation(
+                [programFiles, Path.Combine(programFiles, "A"), Path.Combine(programFiles, "B")], env);
+
+            Assert.IsNull(winner);
+        }
+
+        [TestMethod]
+        public void GetCommonLocation_AFolderThatHoldsAProtectedFolder_IsNotUsed()
+        {
+            var vendor = Folder("Vendor");
+            var env = new InstallLocationTrustEnvironment { ForbiddenFolders = [Path.Combine(vendor, "Shared")] };
+
+            Assert.IsNull(BurnBundleLocation.GetCommonLocation([vendor, Path.Combine(vendor, "A")], env));
+        }
+
+        [TestMethod]
+        public void GetCommonLocation_AFolderOfThePackagesThatIsNotProtected_IsUsed()
+        {
+            var vendor = Folder("Vendor");
+            var env = new InstallLocationTrustEnvironment { ProgramRoots = [Folder("Program Files")] };
+
+            Assert.AreEqual(vendor, BurnBundleLocation.GetCommonLocation([vendor, Path.Combine(vendor, "A")], env));
+        }
+
+        [TestMethod]
+        public void Apply_ADerivedLocation_IsMarkedAndIsNeverStrong()
+        {
+            var python = Folder("Programs", "Python 3.13.17 (64-bit)");
+            var core = Guid.NewGuid();
+            var bundle = Bundle();
+            BurnBundleLocation.Apply([bundle, Package(core, python)], Packages(core));
+            // The folder is named like the bundle and holds nothing else: a registered location of that name is strong
+            var env = new InstallLocationTrustEnvironment { ProgramRoots = [Path.Combine(_root, "Programs")] };
+            var registered = Bundle(Guid.NewGuid(), python);
+            registered.DisplayName = "Python 3.13.17 (64-bit)";
+
+            Assert.IsTrue(bundle.InstallLocationDerived);
+            Assert.AreEqual(python, bundle.InstallLocation);
+            Assert.AreEqual(InstallLocationTrust.Strong, InstallLocationTrustClassifier.Classify(bundle, [], env));
+            Assert.AreEqual(InstallLocationTrust.Weak,
+                InstallLocationTrustClassifier.CapForDerivedLocation(bundle, InstallLocationTrustClassifier.Classify(bundle, [], env)));
+            Assert.AreEqual(InstallLocationTrust.Strong,
+                InstallLocationTrustClassifier.CapForDerivedLocation(registered, InstallLocationTrustClassifier.Classify(registered, [], env)));
+            Assert.AreNotEqual(InstallLocationTrust.Strong, bundle.GetInstallLocationTrust());
+        }
+
+        [TestMethod]
+        public void Apply_ALocationThatTheBundleRegistered_IsNotMarkedAsDerived()
+        {
+            var bundle = Bundle(installLocation: Folder("Registered"));
+
+            BurnBundleLocation.Apply([bundle], Packages());
+
+            Assert.IsFalse(bundle.InstallLocationDerived);
+        }
+
+        [TestMethod]
+        public void MergeLinks_TheSameDependencyFromSeveralHives_IsOneLink()
+        {
+            var package = Guid.NewGuid();
+            var links = BurnBundleLocation.MergeLinks(
+            [
+                (BundleId, new BurnBundleLocation.PackageLink(package, true)),
+                (BundleId, new BurnBundleLocation.PackageLink(package, true)),
+                (BundleId, new BurnBundleLocation.PackageLink(package, true))
+            ]);
+
+            Assert.AreEqual(1, links[BundleId].Count());
+            Assert.IsTrue(links[BundleId].Single().OnlyThisBundle);
+        }
+
+        [TestMethod]
+        public void MergeLinks_AnotherBundleInAnotherHive_MakesThePackageShared()
+        {
+            var package = Guid.NewGuid();
+            var other = Guid.NewGuid();
+            var links = BurnBundleLocation.MergeLinks(
+            [
+                (BundleId, new BurnBundleLocation.PackageLink(package, true)),
+                (other, new BurnBundleLocation.PackageLink(package, true))
+            ]);
+
+            Assert.IsFalse(links[BundleId].Single().OnlyThisBundle);
+            Assert.IsFalse(links[other].Single().OnlyThisBundle);
+        }
+
+        [TestMethod]
         public void ReadPackageLinks_AMissingKeyGivesNothing()
         {
             Assert.IsEmpty(BurnBundleLocation.ReadPackageLinks(RegistryHive.CurrentUser, RegistryView.Default,

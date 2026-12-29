@@ -81,7 +81,10 @@ namespace UninstallTools.Factory
                 var locations = packages.Packages.Select(x => x.Package.InstallLocation)
                     .Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
                 if (GetCommonLocation(locations) is { } location)
+                {
                     bundle.InstallLocation = location;
+                    bundle.InstallLocationDerived = true;
+                }
             }
         }
 
@@ -135,7 +138,8 @@ namespace UninstallTools.Factory
         /// A package of another folder, for example a launcher that several versions share, does not count.
         /// </summary>
         /// <returns>Null if there is no such folder, or it is not an existing folder that can belong to one application.</returns>
-        internal static string GetCommonLocation(IReadOnlyCollection<string> packageLocations)
+        /// <param name="environment">The folders that are never the location of one application. The folders of the running system if null.</param>
+        internal static string GetCommonLocation(IReadOnlyCollection<string> packageLocations, InstallLocationTrustEnvironment environment = null)
         {
             var folders = packageLocations.Select(Normalize).Where(x => x != null).ToList();
             if (folders.Count == 0)
@@ -151,6 +155,10 @@ namespace UninstallTools.Factory
                 .First();
 
             if (best.Count * 2 <= folders.Count || PathTools.IsDriveRoot(best.Folder) || !Directory.Exists(best.Folder))
+                return null;
+
+            // A program folder, a profile folder or a folder that holds one is shared by many applications
+            if (InstallLocationTrustClassifier.IsProtectedFolder(best.Folder, environment ?? InstallLocationTrustEnvironment.Current))
                 return null;
 
             return best.Folder;
@@ -182,7 +190,7 @@ namespace UninstallTools.Factory
 
         private static ILookup<Guid, PackageLink> ReadPackageLinks()
         {
-            var result = new List<(Guid Bundle, PackageLink Link)>();
+            var all = new List<(Guid Bundle, PackageLink Link)>();
             foreach (var (hive, view) in new[]
                      {
                          (RegistryHive.CurrentUser, RegistryView.Default),
@@ -190,9 +198,24 @@ namespace UninstallTools.Factory
                          (RegistryHive.LocalMachine, RegistryView.Registry32)
                      })
             {
-                result.AddRange(ReadPackageLinks(hive, view, DependenciesPath));
+                all.AddRange(ReadPackageLinks(hive, view, DependenciesPath));
             }
-            return result.ToLookup(x => x.Bundle, x => x.Link);
+            return MergeLinks(all);
+        }
+
+        /// <summary>
+        /// One link for each bundle and package. The same dependency can be read from several hives and views. A package
+        /// is only of one bundle when no hive names another bundle or program as a dependent.
+        /// </summary>
+        internal static ILookup<Guid, PackageLink> MergeLinks(IEnumerable<(Guid Bundle, PackageLink Link)> links)
+        {
+            var list = links.ToList();
+            var bundlesOfPackage = list.GroupBy(x => x.Link.ProductCode)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.Bundle).Distinct().Count());
+            return list.GroupBy(x => (x.Bundle, x.Link.ProductCode))
+                .Select(g => (g.Key.Bundle, Link: new PackageLink(g.Key.ProductCode,
+                    bundlesOfPackage[g.Key.ProductCode] == 1 && g.All(x => x.Link.OnlyThisBundle))))
+                .ToLookup(x => x.Bundle, x => x.Link);
         }
 
         /// <summary>
