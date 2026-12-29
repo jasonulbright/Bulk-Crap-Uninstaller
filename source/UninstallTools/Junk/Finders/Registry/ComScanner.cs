@@ -336,6 +336,15 @@ namespace UninstallTools.Junk.Finders.Registry
             return guid.Contains("-0000-") || guid[0] != '{';
         }
 
+        /// <summary>
+        /// A blank ProgID counts as missing. Opening a subkey with a blank name gives the parent key, so a blank ProgID would offer the
+        /// whole classes key as a leftover. A blank value name would also match the default value of an OpenWithProgids key.
+        /// </summary>
+        internal static string CleanProgId(string progId)
+        {
+            return string.IsNullOrWhiteSpace(progId?.Trim('\\', ' ')) ? null : progId;
+        }
+
         private RegistryKeyJunk JunkFromKey(ApplicationUninstallerEntry target, RegistryKey targetKey)
         {
             var junk = new RegistryKeyJunk(targetKey.Name, target, this);
@@ -375,8 +384,22 @@ namespace UninstallTools.Junk.Finders.Registry
 
             public string FullFilename;
             //https://docs.microsoft.com/en-us/windows/desktop/com/-progid--key
-            public string ProgId;
-            public string VersionIndependentProgId;
+            private string _progId;
+            private string _versionIndependentProgId;
+
+            /// <summary>Null when the registry value is blank.</summary>
+            public string ProgId
+            {
+                get => _progId;
+                set => _progId = CleanProgId(value);
+            }
+
+            /// <summary>Null when the registry value is blank.</summary>
+            public string VersionIndependentProgId
+            {
+                get => _versionIndependentProgId;
+                set => _versionIndependentProgId = CleanProgId(value);
+            }
 
             public ComEntry(string guid, string classesKeyPath = null)
             {
