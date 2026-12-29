@@ -12,6 +12,7 @@ Changes since v6.3. No release or version number has been assigned.
 
 ### Fixes
 
+- The list before a junk cleanup no longer names protected items, so it matches the run. The tracing keys of generic program names such as `Update` (every Squirrel application) are not offered, and the Start Menu folder of the publisher is offered when it holds nothing but the shortcuts of the removed program.
 - A COM class with a blank `ProgID` or `VersionIndependentProgID` no longer offers the whole `Classes` key as a leftover. A blank name opens the parent key, so the key of all classes was listed with a confidence that the default selection accepts. A blank value is now treated as missing. The scan of AppID keys is not affected: a blank AppID name is never offered and is kept at the check before the delete.
 - The Space key now changes the check box of the row that has the focus when no row is selected, for example after a click on the empty area below the list. Before, the list showed the new state but did not record it, and the check box seemed stuck until Space was pressed again.
 - The list shows the size of the folder of a game that GOG Galaxy installed (a folder with a `goggame-<product id>.info` file) when it is larger than the size in the uninstall key. The key of such a game holds a few megabytes for a game of more than a gigabyte.

@@ -412,6 +412,13 @@ namespace BCU_console
             return result;
         }
 
+        /// <summary>
+        ///     The items that the run can delete. The run keeps the protected items, so the list that is shown
+        ///     before the run does not offer them.
+        /// </summary>
+        public static List<JunkItemReport> Offered(IEnumerable<JunkItemReport> scanned) =>
+            scanned.Where(x => x.Status != JunkStatus.Protected).ToList();
+
         /// <param name="isCancelled">Checked before every item. Items not reached are not reported.</param>
         /// <param name="cancelled">True when the run stopped early.</param>
         public static List<JunkItemReport> Run(IEnumerable<IJunkResult> found, JunkRunOptions options,

@@ -19,6 +19,15 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void Offered_LeavesOutTheProtectedItems()
+        {
+            // The list before the run and the dry run must name what the run deletes, and the run keeps these
+            var offered = JunkExecutor.Offered(new[] { Item("a", null), Item("b", JunkStatus.Protected), Item("c", null) });
+
+            CollectionAssert.AreEqual(new[] { "a", "c" }, offered.Select(x => x.Item).ToArray());
+        }
+
+        [TestMethod]
         public void Summary_CountsEveryStatus_SoThePartsAddUp()
         {
             var report = Report(Item("a", JunkStatus.Deleted), Item("b", JunkStatus.Failed), Item("c", JunkStatus.Protected),
