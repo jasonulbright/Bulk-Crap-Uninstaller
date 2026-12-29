@@ -99,6 +99,60 @@ namespace BulkCrapUninstallerTests.Junk
         }
 
         [TestMethod]
+        public void InstallScript_OnlyTheRemovedProductsSetupFolderIsOffered()
+        {
+            var target = Product();
+            target.UninstallString = $@"RunDll32 C:\PROGRA~2\COMMON~1\INSTAL~1\PROFES~1\RunTime\09\00\Intel32\Ctor.dll,LaunchSetup ""{_productFolder}\setup.exe"" -l0x9";
+            target.UninstallerKind = UninstallerTypeAdder.GetUninstallerType(target.UninstallString);
+
+            var result = (FileSystemJunk)Scan(target).Single();
+            Assert.AreEqual(_productFolder, result.Path.FullName);
+            Assert.IsTrue(result.Confidence.ConfidenceParts.Contains(ConfidenceRecords.FolderNamedAfterUninstallKey));
+
+            var other = Product(@"HKEY_CURRENT_USER\Software");
+            other.UninstallString = target.UninstallString;
+            Assert.AreEqual(0, Scan(target, other).Count);
+            Assert.AreEqual(0, Scan(other).Count);
+        }
+
+        [TestMethod]
+        public void InstallScript_AliasesCanProtectButCannotEstablishOwnership()
+        {
+            var target = Product();
+            var alias = $@"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""{_otherFolder}\..\{ProductKey}\setup.exe""";
+            var other = new ApplicationUninstallerEntry { QuietUninstallString = alias };
+            Assert.AreEqual(0, Scan(target, other).Count);
+
+            target.UninstallString = @"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""C:\PROGRA~2\INSTAL~1\{E52D7~1\setup.exe""";
+            target.UninstallerKind = UninstallerTypeAdder.GetUninstallerType(target.UninstallString);
+            Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(target, _env));
+
+            target.UninstallString = $@"RunDll32 \\server\share\Ctor.dll,LaunchSetup ""{_productFolder}\setup.exe""";
+            target.UninstallerKind = UninstallerTypeAdder.GetUninstallerType(target.UninstallString);
+            Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(target, _env));
+        }
+
+        [TestMethod]
+        public void InstallScript_DoesNotSearchArbitraryArgumentsForAnOwnedPath()
+        {
+            var target = Product();
+            var setup = Path.Combine(_productFolder, "setup.exe");
+            foreach (var command in new[]
+            {
+                $@"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""{_otherFolder}\setup.exe"" ""{setup}""",
+                $@"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""{_productFolder}\other.exe""",
+                $@"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""{_otherFolder}\..\{ProductKey}\setup.exe""",
+                $@"RunDll32 C:\Shared\Other.dll,LaunchSetup ""{setup}""",
+                $@"RunDll32 C:\Shared\Ctor.dll,Other ""{setup}""",
+                $@"other.exe C:\Shared\Ctor.dll,LaunchSetup ""{setup}"""
+            })
+            {
+                target.UninstallString = command;
+                Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(target, _env), command);
+            }
+        }
+
+        [TestMethod]
         public void UninstalledProduct_ItsOwnFolderIsOffered_AndNothingElse()
         {
             var target = Product();
