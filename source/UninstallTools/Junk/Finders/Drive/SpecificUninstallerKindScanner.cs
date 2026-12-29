@@ -11,6 +11,7 @@ using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
+using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Junk.Finders.Drive
 {
@@ -34,7 +35,10 @@ namespace UninstallTools.Junk.Finders.Drive
             if (informationFolder != null)
             {
                 // While the uninstall key exists the folder holds the working uninstaller of the application
-                if (TargetIsInstalled(target) || UninstallerFolderOwnership.IsUsedByOtherEntry(target, informationFolder, AllUninstallers))
+                if (TargetIsInstalled(target) || UninstallerFolderOwnership.IsUsedByOtherEntry(target, informationFolder, AllUninstallers)
+                    || AllUninstallers.Any(other => other != null && !ReferenceEquals(other, target) &&
+                        (ProcessPathFilter.CommandLineReferencesFolder(other.UninstallString, informationFolder)
+                         || ProcessPathFilter.CommandLineReferencesFolder(other.QuietUninstallString, informationFolder))))
                     yield break;
 
                 // A junction or symbolic link leads to the files of something else

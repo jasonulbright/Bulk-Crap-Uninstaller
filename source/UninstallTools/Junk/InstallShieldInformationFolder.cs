@@ -5,6 +5,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Klocman.Tools;
 
 namespace UninstallTools.Junk
@@ -17,6 +18,11 @@ namespace UninstallTools.Junk
     public static class InstallShieldInformationFolder
     {
         public const string ContainerName = "InstallShield Installation Information";
+
+        // InstallScript launches the product setup through a shared runtime. Only the first setup argument is evidence.
+        private static readonly Regex LaunchSetup = new(
+            """^\s*(?:RunDll32(?:\.exe)?|"RunDll32(?:\.exe)?")\s+(?:[A-Z]:\\[^\s",]*\\Ctor\.dll|"[A-Z]:\\[^",]*\\Ctor\.dll")\s*,\s*LaunchSetup\s+"(?<setup>[^"]+)"(?:\s|$)""",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
         /// <summary>
         /// True if the path is the setup information folder of this application, and not the container, another
@@ -85,6 +91,23 @@ namespace UninstallTools.Junk
             var keyName = entry.RegistryKeyName?.Trim();
             if (string.IsNullOrEmpty(keyName) || !Guid.TryParseExact(keyName, "B", out _))
                 return null;
+
+            var launch = LaunchSetup.Match(entry.UninstallString ?? string.Empty);
+            if (launch.Success)
+            {
+                var setup = launch.Groups["setup"].Value;
+                foreach (var root in env.ProgramRoots)
+                {
+                    if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root))
+                        continue;
+
+                    var product = Path.Combine(root, ContainerName, keyName);
+                    if (string.Equals(setup, Path.Combine(product, "setup.exe"), StringComparison.OrdinalIgnoreCase))
+                        return product;
+                }
+
+                return null;
+            }
 
             var uninstaller = entry.UninstallerFullFilename?.Trim().Trim('"').Trim();
             if (string.IsNullOrEmpty(uninstaller))
