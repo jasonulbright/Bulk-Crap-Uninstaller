@@ -345,6 +345,8 @@ Only an application that ended as `Completed` counts as a success. A skipped, pr
 
 An uninstaller that exits with 3010 or 1641 asks for a restart. The application is `Completed`. The console does not print a restart note. A restart can be needed to finish the removal. An NSIS uninstaller that exits with 1627 failed: its status is `Failed`.
 
+A quiet NSIS uninstaller that runs in place (`<uninstaller> /S`, without `_?=`) copies itself to the temporary folder and ends at once with 0. For these the exit code is not the result. After the run, the console checks that the uninstall key is gone (or, for an entry without a key, that the install folder is gone). It waits while the copy runs. An application that is still installed has the status `Failed` with the error `The NSIS uninstaller returned the exit code 0, but the application is still installed`.
+
 A junk removal in which items failed exits with 2 when some were deleted and with 3 when none was. An item that is protected is not a failure.
 
 ## Administrator rights
