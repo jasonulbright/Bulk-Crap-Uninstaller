@@ -150,10 +150,12 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void TextReport_DryRunThatStoppedOnAnAmbiguousMatch_DoesNotSayItFinished()
+        [DataRow(ExitCodes.AmbiguousMatch)]
+        [DataRow(ExitCodes.NoMatch)]
+        public void TextReport_DryRunThatStoppedOnTheSelection_DoesNotSayItFinished(int exitCode)
         {
-            // The selection matched several applications, so nothing was simulated
-            var report = JsonOutput.Fill(new UninstallEnvelope { DryRun = true }, "uninstall", ExitCodes.AmbiguousMatch, true);
+            // The selection matched several applications, or none, so nothing was simulated
+            var report = JsonOutput.Fill(new UninstallEnvelope { DryRun = true }, "uninstall", exitCode, true);
 
             CollectionAssert.DoesNotContain(TextReport.Uninstall(report).ToList(), "Dry run finished. No changes were made.");
         }

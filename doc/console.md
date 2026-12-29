@@ -274,7 +274,7 @@ Notes:
 - The applications are still installed during a dry run. The leftover scan of a dry run is told that the selected applications are not installed, so it lists the items that are offered only for an application that is gone: a scheduled task in a subfolder of the Task Scheduler library, the folder of a Squirrel application and the setup information folder of InstallShield. The list can still differ from the real run in two ways. It also holds what the uninstaller itself removes in a real run, for example the uninstall key and the program folder. And a real run offers leftovers only for an application whose uninstall is verified.
 - In JSON the result has `"DryRun": true`. The status of a leftover item is `WouldDelete` instead of `Deleted`.
 - Without elevation some applications and details cannot be read, so a dry run can list fewer applications than a real run.
-- A selection that matches several applications (exit code 4) stops before the simulation. The text output then has no `Dry run finished` line.
+- A selection that matches several applications (exit code 4), or none, stops before the simulation. The text output then has no `Dry run finished` line.
 - A per-user application can list `HKLM\SOFTWARE\Classes` keys. They are left by an older machine-wide install of the same program, so the list is correct.
 - A WiX Burn bundle (Python 3.13 for example) has the kind `Msiexec`. This is intended: BCU classes every uninstaller in `Package Cache\{<id>}\*.exe` as `Msiexec`, because the bundle manages Windows Installer packages.
 - `junk remove --dry-run` exits with the code the real run would give for the items it found: items that would be deleted count as deleted, so a dry run in which every item is protected exits with 5, like the real run.
