@@ -7,6 +7,7 @@ using Microsoft.Win32;
 using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
+using UninstallTools.Junk.Confidence;
 
 namespace BulkCrapUninstallerTests.Factory
 {
@@ -316,26 +317,100 @@ namespace BulkCrapUninstallerTests.Factory
             Assert.AreEqual(vendor, BurnBundleLocation.GetCommonLocation([vendor, Path.Combine(vendor, "A")], env));
         }
 
+        // The temporary folder is under a profile, so it already gives a weak location. The test makes the folder of the
+        // fixture a program folder, so that a registered location in it is strong and only the cap can make it weak.
+        private void WithProgramFolder(string folder, Action test)
+        {
+            var old = UninstallToolsGlobalConfig.CustomProgramFiles;
+            try
+            {
+                UninstallToolsGlobalConfig.CustomProgramFiles = [folder];
+                test();
+            }
+            finally
+            {
+                UninstallToolsGlobalConfig.CustomProgramFiles = old;
+            }
+        }
+
         [TestMethod]
         public void Apply_ADerivedLocation_IsMarkedAndIsNeverStrong()
         {
+            var programs = Folder("Programs");
             var python = Folder("Programs", "Python 3.13.17 (64-bit)");
             var core = Guid.NewGuid();
             var bundle = Bundle();
             BurnBundleLocation.Apply([bundle, Package(core, python)], Packages(core));
-            // The folder is named like the bundle and holds nothing else: a registered location of that name is strong
-            var env = new InstallLocationTrustEnvironment { ProgramRoots = [Path.Combine(_root, "Programs")] };
+            // The folder is named like the bundle: a registered location of that name is strong
             var registered = Bundle(Guid.NewGuid(), python);
-            registered.DisplayName = "Python 3.13.17 (64-bit)";
 
-            Assert.IsTrue(bundle.InstallLocationDerived);
-            Assert.AreEqual(python, bundle.InstallLocation);
-            Assert.AreEqual(InstallLocationTrust.Strong, InstallLocationTrustClassifier.Classify(bundle, [], env));
-            Assert.AreEqual(InstallLocationTrust.Weak,
-                InstallLocationTrustClassifier.CapForDerivedLocation(bundle, InstallLocationTrustClassifier.Classify(bundle, [], env)));
-            Assert.AreEqual(InstallLocationTrust.Strong,
-                InstallLocationTrustClassifier.CapForDerivedLocation(registered, InstallLocationTrustClassifier.Classify(registered, [], env)));
-            Assert.AreNotEqual(InstallLocationTrust.Strong, bundle.GetInstallLocationTrust());
+            WithProgramFolder(programs, () =>
+            {
+                Assert.IsTrue(bundle.InstallLocationDerived);
+                Assert.AreEqual(python, bundle.InstallLocation);
+                Assert.AreEqual(InstallLocationTrust.Strong, registered.GetInstallLocationTrust());
+                Assert.AreEqual(InstallLocationTrust.Weak, bundle.GetInstallLocationTrust());
+
+                // The same through Prepare, which the scan uses
+                var other = Bundle();
+                BurnBundleLocation.Apply([other, Package(core, python)], Packages(core));
+                InstallLocationTrustClassifier.Prepare([other], [other]);
+                Assert.AreEqual(InstallLocationTrust.Weak, other.GetInstallLocationTrust());
+            });
+        }
+
+        [TestMethod]
+        public void ADerivedLocation_HasNoOwnershipEvidence_AndNoProcessFilter()
+        {
+            var programs = Folder("Programs");
+            var python = Folder("Programs", "Python 3.13.17 (64-bit)");
+            var core = Guid.NewGuid();
+            var bundle = Bundle();
+            BurnBundleLocation.Apply([bundle, Package(core, python)], Packages(core));
+            var registered = Bundle(Guid.NewGuid(), python);
+
+            WithProgramFolder(programs, () =>
+            {
+                var env = new InstallLocationTrustEnvironment { ProgramRoots = [programs] };
+                Assert.IsTrue(InstallLocationTrustClassifier.LocationHasOwnershipEvidence(registered, env));
+                Assert.IsFalse(InstallLocationTrustClassifier.LocationHasOwnershipEvidence(bundle, env));
+                Assert.IsNotEmpty(UninstallTools.Uninstaller.BulkUninstallEntry.GetProcessFilters(registered));
+                Assert.IsEmpty(UninstallTools.Uninstaller.BulkUninstallEntry.GetProcessFilters(bundle));
+            });
+        }
+
+        // What the console offers for a Python-like bundle: the folder that the packages left behind.
+        private List<string> OfferedAt(ApplicationUninstallerEntry bundle, ConfidenceLevel level, params ApplicationUninstallerEntry[] packages)
+        {
+            var scanner = new UninstallTools.Junk.Finders.Drive.InstallLocationScanner();
+            scanner.Setup(new[] { bundle }.Concat(packages).ToList());
+            var found = scanner.FindJunk(bundle).ToList();
+            return BCU_console.JunkExecutor.Scan(found, level, []).Where(x => x.Status != BCU_console.JunkStatus.Protected)
+                .Select(x => x.Item).ToList();
+        }
+
+        [TestMethod]
+        public void LeftoverFolderOfADerivedLocation_IsOfferedAtBadAndNotAtGood_ButARegisteredOneIsOfferedAtGood()
+        {
+            var programs = Folder("Programs");
+            var python = Folder("Programs", "Python 3.13.17 (64-bit)");
+            Folder("Programs", "Python 3.13.17 (64-bit)", "Lib", "site-packages");
+            var core = Guid.NewGuid();
+            var bundle = Bundle();
+            // The packages of the bundle are still in the list of the scan: the folder is "still used" by them
+            var package = Package(core, python);
+            BurnBundleLocation.Apply([bundle, package], Packages(core));
+            var registered = Bundle(Guid.NewGuid(), python);
+
+            WithProgramFolder(programs, () =>
+            {
+                CollectionAssert.Contains(OfferedAt(registered, ConfidenceLevel.Good), python);
+
+                // Derived: weak, no ownership evidence, and the stale packages keep the folder in use
+                Assert.AreEqual(InstallLocationTrust.Weak, bundle.GetInstallLocationTrust());
+                CollectionAssert.DoesNotContain(OfferedAt(bundle, ConfidenceLevel.Good, package), python);
+                CollectionAssert.Contains(OfferedAt(bundle, ConfidenceLevel.Bad, package), python);
+            });
         }
 
         [TestMethod]

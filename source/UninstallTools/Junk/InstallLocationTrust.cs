@@ -275,6 +275,9 @@ namespace UninstallTools.Junk
         /// </summary>
         internal static bool LocationHasOwnershipEvidence(ApplicationUninstallerEntry entry, InstallLocationTrustEnvironment env)
         {
+            // A location that BCU derived was not registered by the application, so nothing here connects it to the application
+            if (entry.InstallLocationDerived) return false;
+
             var location = entry.InstallLocation?.Trim().Trim('"').Trim();
             if (string.IsNullOrEmpty(location) || !IsFullyQualified(location) || IsDriveOrShareRoot(location)) return false;
 
