@@ -11,11 +11,21 @@ namespace UninstallTools.Junk
 {
     /// <summary>
     ///     The Start Menu folder of a publisher ("GitHub, Inc") stays behind when the shortcut of the application is
-    ///     removed. It is offered when it is named like the publisher of the target and holds no file, or only
-    ///     the shortcuts that were found for the target.
+    ///     removed. It is offered when it is named like the publisher of the target, is not a folder of Windows, is not
+    ///     a link, and holds no file or only the shortcuts that were found for the target. The folder gets the
+    ///     lowest confidence of the shortcuts that it holds, so a shortcut that is below the chosen level, or that
+    ///     is protected, keeps the folder.
     /// </summary>
-    internal sealed class StartMenuPublisherFolder : IJunkCreator
+    public sealed class StartMenuPublisherFolder : IJunkCreator
     {
+        /// <summary>Folders that Windows or every installation of Windows has in the Start Menu. They never belong to a publisher.</summary>
+        private static readonly HashSet<string> FoldersOfWindows = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Programs", "Startup", "Accessories", "Administrative Tools", "System Tools", "Windows PowerShell", "Maintenance",
+            "Windows Kits", "Windows Accessories", "Windows Administrative Tools", "Windows Ease of Access", "Windows System",
+            "Windows Tools", "Ease of Access", "Games", "Microsoft Office Tools", "Microsoft Office"
+        };
+
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
         }
@@ -43,8 +53,7 @@ namespace UninstallTools.Junk
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)
             }).Where(x => !string.IsNullOrEmpty(x) && Directory.Exists(x)).ToList();
 
-            var ownPaths = found.OfType<FileSystemJunk>().Where(x => x.Path != null && ReferenceEquals(x.Application, target))
-                .Select(x => x.Path.FullName).ToList();
+            var own = found.OfType<FileSystemJunk>().Where(x => x.Path != null && ReferenceEquals(x.Application, target)).ToList();
 
             var results = new List<IJunkResult>();
             foreach (var menu in menus)
@@ -53,18 +62,33 @@ namespace UninstallTools.Junk
                 {
                     foreach (var folder in new DirectoryInfo(menu).GetDirectories())
                     {
-                        if (!publishers.Contains(Letters(folder.Name)))
+                        if (!publishers.Contains(Letters(folder.Name)) || FoldersOfWindows.Contains(folder.Name) || IsLink(folder))
                             continue;
-                        if (found.OfType<FileSystemJunk>().Any(x => x.Path != null && PathTools.PathsEqual(x.Path.FullName, folder.FullName)))
+                        if (own.Any(x => PathTools.PathsEqual(x.Path.FullName, folder.FullName)))
                             continue;
 
-                        var onlyOwnFiles = folder.EnumerateFiles("*", SearchOption.AllDirectories).All(file =>
-                            ownPaths.Any(p => PathTools.PathsEqual(p, file.FullName)));
-                        if (!onlyOwnFiles)
+                        var held = new List<FileSystemJunk>();
+                        var onlyOwnFiles = true;
+                        foreach (var file in folder.EnumerateFiles("*", SearchOption.AllDirectories))
+                        {
+                            var shortcut = own.FirstOrDefault(x => PathTools.PathsEqual(x.Path.FullName, file.FullName));
+                            if (shortcut == null)
+                            {
+                                onlyOwnFiles = false;
+                                break;
+                            }
+                            held.Add(shortcut);
+                        }
+                        if (!onlyOwnFiles || HasLinkBelow(folder))
                             continue;
 
                         var junk = new FileSystemJunk(folder, target, this);
-                        junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                        // The folder is as sure as the least sure shortcut in it
+                        var lowest = held.OrderBy(x => x.Confidence.GetRawConfidence()).FirstOrDefault();
+                        if (lowest != null)
+                            junk.Confidence.AddRange(lowest.Confidence.ConfidenceParts);
+                        else
+                            junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
                         results.Add(junk);
                     }
                 }
@@ -74,6 +98,35 @@ namespace UninstallTools.Junk
                 }
             }
             return results;
+        }
+
+        private static bool IsLink(FileSystemInfo info) => info.Attributes.HasFlag(FileAttributes.ReparsePoint);
+
+        private static bool HasLinkBelow(DirectoryInfo folder) =>
+            folder.EnumerateDirectories("*", SearchOption.AllDirectories).Any(IsLink);
+
+        /// <summary>
+        ///     The first file in the folder that is not removed together with it, or null. A file is removed when its path
+        ///     is one of the given paths (the items that were deleted, or in a dry run would be deleted). The check is made
+        ///     when the folder is deleted, because the folder can have changed since the scan.
+        /// </summary>
+        public static string FindBlockingFile(string folder, IReadOnlyCollection<string> removedPaths)
+        {
+            try
+            {
+                var info = new DirectoryInfo(folder);
+                if (!info.Exists)
+                    return null;
+                if (IsLink(info) || HasLinkBelow(info))
+                    return folder;
+                return info.EnumerateFiles("*", SearchOption.AllDirectories).Select(x => x.FullName)
+                    .FirstOrDefault(file => !removedPaths.Any(p => PathTools.PathsEqual(p, file)));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A folder that can not be read is not known to be empty
+                return folder;
+            }
         }
     }
 }

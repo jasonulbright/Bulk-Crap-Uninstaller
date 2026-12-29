@@ -19,6 +19,29 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void DescribeOffered_ListsWhatTheRunDeletesAndCountsTheKeptItems()
+        {
+            var lines = JunkExecutor.DescribeOffered([Item("a", null), Item("b", JunkStatus.Protected)], false, out var offered);
+
+            CollectionAssert.AreEqual(
+                new[] { "The following junk items will be permanently deleted:", "a", "1 more item(s) are protected and are kept." }, lines);
+            Assert.AreEqual(1, offered.Count);
+            Assert.AreEqual("The following junk items would be permanently deleted:",
+                JunkExecutor.DescribeOffered([Item("a", null)], true, out _)[0]);
+        }
+
+        [TestMethod]
+        public void DescribeOffered_WhenEveryItemIsProtected_SaysSoAndTheRunStillReportsThem()
+        {
+            // The caller runs the cleanup for any non-empty list, so the protected items reach the JSON and CSV reports
+            var lines = JunkExecutor.DescribeOffered([Item("a", JunkStatus.Protected)], false, out var offered);
+
+            Assert.AreEqual(1, lines.Count);
+            StringAssert.Contains(lines[0], "1 item(s) are protected");
+            Assert.AreEqual(0, offered.Count);
+        }
+
+        [TestMethod]
         public void Offered_LeavesOutTheProtectedItems()
         {
             // The list before the run and the dry run must name what the run deletes, and the run keeps these

@@ -985,24 +985,12 @@ Exit codes:
                 return false;
             }
 
-            // The run keeps the protected items, so the list does not offer them
-            var offered = JunkExecutor.Offered(candidates);
-            var kept = candidates.Count - offered.Count;
-            if (offered.Count == 0)
-            {
-                Console.WriteLine($"No remaining junk found for any target applications. {kept} item(s) are protected and are kept.");
-                return false;
-            }
+            // The run reports the protected items too, so it runs also when nothing can be deleted
+            var listing = JunkExecutor.DescribeOffered(candidates, isDryRun, out var offered);
+            foreach (var line in listing)
+                Console.WriteLine(line);
 
-            Console.WriteLine(isDryRun
-                ? "The following junk items would be permanently deleted:"
-                : "The following junk items will be permanently deleted:");
-            foreach (var junk in offered)
-                Console.WriteLine(junk.Item);
-            if (kept > 0)
-                Console.WriteLine($"{kept} more item(s) are protected and are kept.");
-
-            if (!args.Unattended && !isDryRun && !Confirm())
+            if (offered.Count > 0 && !args.Unattended && !isDryRun && !Confirm())
             {
                 Console.WriteLine(@"Operation cancelled by the user.");
                 return true;
