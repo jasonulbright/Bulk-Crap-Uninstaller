@@ -260,21 +260,26 @@ namespace BulkCrapUninstallerTests.Uninstaller
 
         [TestMethod]
         [DataRow("App", "remove.exe", DisplayName = "File name without uninst")]
+        [DataRow("uninstall", "helper.exe", DisplayName = "Folder named uninstall, as in Firefox")]
         [DataRow("Uninstall", "uninstall.exe", DisplayName = "Folder named Uninstall")]
-        public void NoCopyPossible_TheGeneratorKeepsTheWindowAutomationAndNoPlainSilentCommandRuns(string folderName, string fileName)
+        public void NoCopyPossible_TheGeneratorUsesTheSilentSwitchAndTheRunStaysInPlace(string folderName, string fileName)
         {
             var uninstaller = FixtureUninstaller(folderName, fileName);
             Assert.IsFalse(UninstallManager.CanRunNsisFromCopy(uninstaller));
-            Assert.IsNull(NsisQuietUninstallStringGenerator.GetSilentCommand("\"" + uninstaller + "\""));
+            Assert.AreEqual("\"" + uninstaller + "\" /S", NsisQuietUninstallStringGenerator.GetSilentCommand("\"" + uninstaller + "\""));
 
             var entry = RegisteredNsisEntry("\"" + uninstaller + "\"");
-            AssertNoSilentCommand(entry);
+            // The window automation does not run. It cannot answer the wizard of such an uninstaller, and the
+            // uninstaller already takes the silent switch
+            Assert.AreEqual("\"" + uninstaller + "\" /S", entry.QuietUninstallString);
 
-            RunQuiet(entry);
+            var result = RunQuiet(entry);
 
-            Assert.IsNotEmpty(_started);
-            foreach (var start in _started)
-                Assert.IsFalse(UninstallManager.IsNsisSilentSwitchOnly(start.Arguments), start.Arguments);
+            Assert.AreEqual(UninstallStatus.Completed, result.CurrentStatus);
+            var only = _started.Single();
+            // A copy would find another install folder: the uninstaller of Firefox takes it from its own location
+            Assert.AreEqual(uninstaller, only.FileName, true);
+            Assert.AreEqual("/S", only.Arguments);
         }
 
         [TestMethod]
