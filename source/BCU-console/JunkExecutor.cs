@@ -312,10 +312,10 @@ namespace BCU_console
 
                 case RegistryValueJunk value:
                     var names = InstalledGuard.KeySegments(value.FullRegKeyPath);
-                    names.AddRange(InstalledGuard.TextSegments(value.ValueName));
-                    names.AddRange(InstalledGuard.TextSegments(value.DisplayValueName));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(value.ValueName, value.Application));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(value.DisplayValueName, value.Application));
                     var data = InstalledGuard.ValueData(value);
-                    names.AddRange(InstalledGuard.TextSegments(data));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(data, value.Application));
                     locationOwner = OwnerOfLocationIn(data, apps);
                     return names;
 

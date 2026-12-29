@@ -116,5 +116,30 @@ namespace BulkCrapUninstallerTests
                 System.IO.Directory.Delete(root, true);
             }
         }
+
+        [TestMethod]
+        public void TheFoldersAboveTheInstallFolder_InAPathValue_NameNoOwner()
+        {
+            var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "BcuNameTests" + System.Guid.NewGuid().ToString("N"));
+            var location = System.IO.Path.Combine(root, "Python", "Python313");
+            System.IO.Directory.CreateDirectory(location);
+            var old = InstalledGuard.NameRoots;
+            try
+            {
+                InstalledGuard.NameRoots = new[] { InstalledGuard.ResolvePath(root) };
+                var removed = new ApplicationUninstallerEntry { DisplayName = "Python 3.13.17", InstallLocation = location };
+                var text = location + "\\";
+
+                CollectionAssert.DoesNotContain(InstalledGuard.TextSegmentsBelowInstallParent(text, removed), "Python");
+                CollectionAssert.Contains(InstalledGuard.TextSegmentsBelowInstallParent(text, removed), "Python313");
+                // Text that is not a path inside the install folder is split as before
+                CollectionAssert.Contains(InstalledGuard.TextSegmentsBelowInstallParent("Python;Other", removed), "Python");
+            }
+            finally
+            {
+                InstalledGuard.NameRoots = old;
+                System.IO.Directory.Delete(root, true);
+            }
+        }
     }
 }

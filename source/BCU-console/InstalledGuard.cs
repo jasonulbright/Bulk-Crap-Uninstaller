@@ -473,6 +473,23 @@ namespace BCU_console
                 list.Add(name.Substring(0, dot));
         }
 
+        /// <summary>
+        ///     The names in free text. A text that is a path inside the install folder of the application gives the
+        ///     names of <see cref="PathSegmentsBelowInstallParent" />: the Installer\Folders value of
+        ///     "...\Programs\Python\Python313\" is not a name of the installed "Python Launcher".
+        /// </summary>
+        internal static List<string> TextSegmentsBelowInstallParent(string text, ApplicationUninstallerEntry app)
+        {
+            var trimmed = text?.Trim().Trim('"');
+            if (app != null && !string.IsNullOrEmpty(trimmed) && trimmed.Length > 3 && Path.IsPathFullyQualified(trimmed))
+            {
+                var segments = PathSegmentsBelowInstallParent(trimmed, app);
+                if (segments.Count > 0)
+                    return segments;
+            }
+            return TextSegments(text);
+        }
+
         /// <summary>The key names of a registry path that can name an owner: all but the hive and structural keys.</summary>
         public static List<string> KeySegments(string keyPath)
         {
