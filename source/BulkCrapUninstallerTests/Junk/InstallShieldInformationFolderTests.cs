@@ -123,8 +123,12 @@ namespace BulkCrapUninstallerTests.Junk
             var other = new ApplicationUninstallerEntry { QuietUninstallString = alias };
             Assert.AreEqual(0, Scan(target, other).Count);
 
-            target.UninstallString = @"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""C:\PROGRA~2\INSTAL~1\{E52D7~1\setup.exe""";
-            target.UninstallerKind = UninstallerTypeAdder.GetUninstallerType(target.UninstallString);
+            // Exercise the ownership guard independently of how the scanner classifies a short path.
+            target.UninstallerKind = UninstallerType.InstallShield;
+            target.UninstallString = $@"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""{_programFiles}\INSTAL~1\{ProductKey}\setup.exe""";
+            Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(target, _env));
+
+            target.UninstallString = $@"RunDll32 C:\Shared\Ctor.dll,LaunchSetup ""{_container}\{{E52D7~1\setup.exe""";
             Assert.IsNull(InstallShieldInformationFolder.GetOwnedFolder(target, _env));
 
             target.UninstallString = $@"RunDll32 \\server\share\Ctor.dll,LaunchSetup ""{_productFolder}\setup.exe""";
