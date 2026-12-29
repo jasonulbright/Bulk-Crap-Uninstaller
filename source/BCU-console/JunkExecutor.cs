@@ -231,7 +231,7 @@ namespace BCU_console
             }
 
             if (junk is RegistryKeyJunk vendor &&
-                InstalledGuard.IsVendorOrProductKey(vendor.FullRegKeyPath, apps, out var keyOwner))
+                InstalledGuard.IsVendorOrProductKey(vendor.FullRegKeyPath, apps, out var keyOwner, junk.Application))
             {
                 reason = $"is a vendor or product key of the installed application \"{keyOwner}\"";
                 return true;
@@ -277,10 +277,14 @@ namespace BCU_console
             }
             foreach (var name in names)
             {
-                var owner = index.FindOwner(name);
-                if (owner != null)
+                // The name is released only when it names the removed product for every installed application that it could belong to
+                var owners = index.FindOwners(name);
+                if (owners.Count == 0)
+                    continue;
+                var holder = owners.FirstOrDefault(o => !InstalledGuard.NamesRemovedProduct(name, junk.Application, o));
+                if (holder != null)
                 {
-                    reason = $"\"{name}\" could be the installed application \"{owner.DisplayName}\", its publisher or its folder";
+                    reason = $"\"{name}\" could be the installed application \"{holder.DisplayName}\", its publisher or its folder";
                     return true;
                 }
             }
@@ -306,14 +310,14 @@ namespace BCU_console
             switch (junk)
             {
                 case FileSystemJunk file when file.Path != null:
-                    return InstalledGuard.PathSegments(file.Path.FullName);
+                    return InstalledGuard.PathSegmentsBelowInstallParent(file.Path.FullName, file.Application, apps);
 
                 case RegistryValueJunk value:
                     var names = InstalledGuard.KeySegments(value.FullRegKeyPath);
-                    names.AddRange(InstalledGuard.TextSegments(value.ValueName));
-                    names.AddRange(InstalledGuard.TextSegments(value.DisplayValueName));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(value.ValueName, value.Application, apps));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(value.DisplayValueName, value.Application, apps));
                     var data = InstalledGuard.ValueData(value);
-                    names.AddRange(InstalledGuard.TextSegments(data));
+                    names.AddRange(InstalledGuard.TextSegmentsBelowInstallParent(data, value.Application, apps));
                     locationOwner = OwnerOfLocationIn(data, apps);
                     return names;
 
