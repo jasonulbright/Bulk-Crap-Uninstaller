@@ -744,6 +744,11 @@ namespace UninstallTools.Uninstaller
                             var commandThatRan = options.PreferQuiet && UninstallerEntry.QuietUninstallPossible
                                 ? UninstallerEntry.QuietUninstallString
                                 : UninstallerEntry.UninstallString;
+                            if (!usedWinget && ClickOnceRemoval.IsMaintenanceCommand(commandThatRan) &&
+                                !ClickOnceRemoval.Verify(UninstallerEntry, new UninstallVerifier().RegKeyExists, Thread.Sleep))
+                                throw new IOException("ClickOnce returned exit code 0, but removal could not be verified. " +
+                                                      "The uninstall registration remains or could not be read.");
+
                             if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
                                 GetMsiNotRemovedError(UninstallerEntry, commandThatRan, usedWinget, MsiProductLister()) is { } notRemoved)
                                 throw new IOException(notRemoved);
