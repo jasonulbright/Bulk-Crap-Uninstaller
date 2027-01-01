@@ -22,10 +22,15 @@
     </Style>
 
     <!-- Toolbar buttons: subtle flat Fluent buttons -->
+    <!-- The glyph moves up one pixel net (two here, one pixel of padding moves it down with the label), so it lines up with the label. -->
+    <Style Selector="Button.toolButton TextBlock.glyph">
+        <Setter Property="RenderTransform" Value="translate(0px, -2px)" />
+    </Style>
     <Style Selector="Button.toolButton">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="9,5" />
+        <!-- One pixel more padding above than below moves the label down, so it sits centered in the box. -->
+        <Setter Property="Padding" Value="9,6,9,4" />
         <Setter Property="CornerRadius" Value="5" />
         <Setter Property="Foreground" Value="#E8E8EE" />
         <Setter Property="FontSize" Value="12.5" />
