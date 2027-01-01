@@ -13,6 +13,8 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+		<!-- Avalonia frontend (same assembly name as the WinForms frontend) reuses the filter/icon helper internals -->
+		<InternalsVisibleTo Include="BCUninstaller" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -44,4 +46,4 @@
 	    <LastGenOutput>Resources.Designer.cs</LastGenOutput>
 	  </EmbeddedResource>
 	</ItemGroup>
-</Project>
+</Project>
