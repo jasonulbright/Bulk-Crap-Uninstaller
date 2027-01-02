@@ -80,6 +80,10 @@ namespace BulkCrapUninstallerTests
                 var projectName = Path.GetFileNameWithoutExtension(helper);
                 StringAssert.Contains(text, projectName + ".csproj");
             }
+
+            // A copy of the helper executables leaves out assemblies that only a helper needs.
+            StringAssert.Contains(text, "PublishDir=$(OutputPath)");
+            StringAssert.Contains(text, "Targets=\"Publish\"");
         }
 
         [TestMethod]

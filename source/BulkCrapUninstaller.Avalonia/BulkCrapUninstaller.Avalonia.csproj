@@ -98,30 +98,13 @@
 		<IsPublishable Condition="'$(AvaloniaIsPublishable)' == 'false'">false</IsPublishable>
 	</PropertyGroup>
 
+	<!-- Publish writes each helper and the assemblies that helper alone needs. A copy of the helper .exe is not enough: OculusHelper needs Newtonsoft.Json, and UninstallerAutomatizer needs FlaUI. The helper projects share one output folder with the other programs, so a folder copy would also overwrite this frontend. WingetHelper.csproj appends its own subfolder. -->
 	<Target Name="CopyHelperProgramsToOutput" AfterTargets="Build">
 		<ItemGroup>
 			<_HelperProject Include="@(ProjectReference)" Condition="'%(ProjectReference.ReferenceOutputAssembly)' == 'false'" />
 		</ItemGroup>
-		<MSBuild Projects="@(_HelperProject)" Targets="Build" BuildInParallel="false"
-		         Properties="Configuration=$(Configuration);Platform=$(Platform)" />
-		<MSBuild Projects="@(_HelperProject)" Targets="GetTargetPath" BuildInParallel="false"
-		         Properties="Configuration=$(Configuration);Platform=$(Platform)">
-			<Output TaskParameter="TargetOutputs" ItemName="_HelperTarget" />
-		</MSBuild>
-		<ItemGroup>
-			<_WingetHelperTarget Include="@(_HelperTarget)" Condition="'%(Filename)' == 'WingetHelper'" />
-			<_FlatHelperTarget Include="@(_HelperTarget)" Condition="'%(Filename)' != 'WingetHelper'" />
-			<_FlatHelperFile Include="%(_FlatHelperTarget.Identity)" />
-			<_FlatHelperFile Include="%(_FlatHelperTarget.RootDir)%(_FlatHelperTarget.Directory)%(_FlatHelperTarget.Filename).exe" />
-			<_FlatHelperFile Include="%(_FlatHelperTarget.RootDir)%(_FlatHelperTarget.Directory)%(_FlatHelperTarget.Filename).dll" />
-			<_FlatHelperFile Include="%(_FlatHelperTarget.RootDir)%(_FlatHelperTarget.Directory)%(_FlatHelperTarget.Filename).deps.json" />
-			<_FlatHelperFile Include="%(_FlatHelperTarget.RootDir)%(_FlatHelperTarget.Directory)%(_FlatHelperTarget.Filename).runtimeconfig.json" />
-			<_FlatHelperFile Include="%(_FlatHelperTarget.RootDir)%(_FlatHelperTarget.Directory)%(_FlatHelperTarget.Filename).pdb" />
-			<_FlatHelperFileExists Include="@(_FlatHelperFile)" Condition="Exists('%(Identity)')" />
-			<_WingetHelperFile Include="%(_WingetHelperTarget.RootDir)%(_WingetHelperTarget.Directory)**\*.*" />
-		</ItemGroup>
-		<Copy SourceFiles="@(_FlatHelperFileExists)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
-		<Copy SourceFiles="@(_WingetHelperFile)" DestinationFiles="@(_WingetHelperFile->'$(OutputPath)WingetHelper\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+		<MSBuild Projects="@(_HelperProject)" Targets="Publish" BuildInParallel="false"
+		         Properties="PublishDir=$(OutputPath);PublishProtocol=FileSystem;Configuration=$(Configuration);Platform=$(Platform);SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishTrimmed=false" />
 	</Target>
 
 	<!-- Publish the helper programs into the same folder, with the same runtime identifier and self-contained setting. WingetHelper.csproj appends its own subfolder. -->
