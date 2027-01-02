@@ -54,7 +54,7 @@ namespace BulkCrapUninstallerTests
                 Assert.Inconclusive("The source folder is not beside the test output.");
 
             var sourceDir = Path.GetDirectoryName(solutionFile);
-            var notHelpers = new[] { "BCU-console", "BulkCrapUninstaller", "SimpleTreeMapTestApp" };
+            var notHelpers = new[] { "BCU-console", "BulkCrapUninstaller", "BulkCrapUninstaller.Avalonia", "SimpleTreeMapTestApp" };
             var executables = Directory.GetFiles(sourceDir, "*.csproj", SearchOption.AllDirectories)
                 .Where(x => File.ReadAllText(x).Contains("<OutputType>Exe</OutputType>") ||
                             File.ReadAllText(x).Contains("<OutputType>WinExe</OutputType>"))
@@ -65,6 +65,21 @@ namespace BulkCrapUninstallerTests
                 .ToList();
 
             CollectionAssert.AreEqual(Helpers.OrderBy(x => x).ToList(), executables);
+        }
+
+        [TestMethod]
+        public void AvaloniaProject_ReferencesEveryHelperProgram()
+        {
+            var projectFile = RepositoryFile("source", "BulkCrapUninstaller.Avalonia", "BulkCrapUninstaller.Avalonia.csproj");
+            if (projectFile == null)
+                Assert.Inconclusive("The Avalonia project file is not beside the test output.");
+
+            var text = File.ReadAllText(projectFile);
+            foreach (var helper in Helpers)
+            {
+                var projectName = Path.GetFileNameWithoutExtension(helper);
+                StringAssert.Contains(text, projectName + ".csproj");
+            }
         }
 
         [TestMethod]

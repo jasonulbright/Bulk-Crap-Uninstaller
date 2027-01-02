@@ -45,7 +45,7 @@ Requirements: Windows 10/11 x64/ARM64, .NET SDK (tested with the .NET 11 SDK via
 with MSBuild/Visual Studio as before).
 
 ```powershell
-# Build the Avalonia frontend
+# Build the Avalonia frontend. The helper programs are copied next to the executable.
 dotnet build source\BulkCrapUninstaller.Avalonia\BulkCrapUninstaller.Avalonia.csproj -c Release
 
 # Run it
@@ -53,7 +53,8 @@ bin\Release\Avalonia\BCUninstaller.exe
 ```
 
 The WinForms frontend is still built the same way as before (`BulkCrapUninstaller.csproj`), and the solution
-contains both frontends.
+contains both frontends. `publish.bat` writes the WinForms release to `bin\publish` and the Avalonia release to
+`bin\publish\<rid>\Avalonia`.
 
 ## Feature parity
 
