@@ -38,12 +38,58 @@ jobs:
     - name: Build
       run: dotnet build source\BulkCrapUninstaller.sln --no-restore --configuration Release -p:Platform="Any CPU" -p:filealignment=512
 
-    # Publishing a solution builds shared projects in parallel and fails on locked files, so it runs after the build
+    - name: Check helper programs in the Avalonia build folder
+      shell: pwsh
+      run: |
+        $root = Join-Path $env:GITHUB_WORKSPACE 'bin\Release\Avalonia'
+        $files = 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'EpicHelper.exe', 'ScriptHelper.exe',
+                 'WinUpdateHelper.exe', 'UninstallerAutomatizer.exe', 'UniversalUninstaller.exe',
+                 'Newtonsoft.Json.dll', 'System.ServiceProcess.ServiceController.dll',
+                 'FlaUI.Core.dll', 'FlaUI.UIA3.dll', 'FlaUI.Adapter.White.dll', 'Interop.UIAutomationClient.dll',
+                 'WingetHelper\WingetHelper.exe'
+        $missing = $files | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
+        if ($missing) { $missing | ForEach-Object { Write-Error "Missing in bin\Release\Avalonia: $_" }; exit 1 }
+
+    # Publishing a solution builds shared projects in parallel and fails on locked files, so it runs after the build.
+    # The Avalonia frontend uses the same executable name as the WinForms frontend, so it publishes into a subfolder.
     - name: Publish
       run: >
            dotnet publish source\BulkCrapUninstaller.sln --no-build --configuration Release -p:Platform="Any CPU"
            -p:SelfContained=False -p:PublishReadyToRun=false -p:PublishTrimmed=False
            -p:PublishProtocol=FileSystem -p:PublishDir="${{ github.workspace }}\bin\publish"
+           -p:AvaloniaIsPublishable=false
+
+    - name: Publish Avalonia
+      run: >
+           dotnet publish source\BulkCrapUninstaller.Avalonia\BulkCrapUninstaller.Avalonia.csproj
+           --configuration Release -p:Platform="Any CPU"
+           -p:SelfContained=False -p:PublishReadyToRun=false -p:PublishTrimmed=False
+           -p:PublishProtocol=FileSystem -p:PublishDir="${{ github.workspace }}\bin\publish\Avalonia"
+
+    - name: Check helper programs in the publish folders
+      shell: pwsh
+      run: |
+        $helpers = 'StoreAppHelper.exe', 'SteamHelper.exe', 'OculusHelper.exe', 'EpicHelper.exe', 'ScriptHelper.exe',
+                   'WinUpdateHelper.exe', 'UninstallerAutomatizer.exe', 'UniversalUninstaller.exe'
+        foreach ($dir in @('bin\publish', 'bin\publish\Avalonia')) {
+          $root = Join-Path $env:GITHUB_WORKSPACE $dir
+          $missing = $helpers | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
+          if ($missing) { $missing | ForEach-Object { Write-Error "Missing in ${dir}: $_" }; exit 1 }
+          $winget = Join-Path $root 'WingetHelper\WingetHelper.exe'
+          if (-not (Test-Path -LiteralPath $winget)) { Write-Error "Missing in ${dir}: WingetHelper\WingetHelper.exe"; exit 1 }
+          $deps = 'Newtonsoft.Json.dll', 'System.ServiceProcess.ServiceController.dll',
+                  'FlaUI.Core.dll', 'FlaUI.UIA3.dll', 'FlaUI.Adapter.White.dll', 'Interop.UIAutomationClient.dll'
+          $missingDeps = $deps | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }
+          if ($missingDeps) { $missingDeps | ForEach-Object { Write-Error "Missing in ${dir}: $_" }; exit 1 }
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'bin\publish\BCUninstaller.exe'))) {
+          Write-Error 'Missing WinForms BCUninstaller.exe in bin\publish'
+          exit 1
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'bin\publish\Avalonia\BCUninstaller.exe'))) {
+          Write-Error 'Missing Avalonia BCUninstaller.exe in bin\publish\Avalonia'
+          exit 1
+        }
 
     - name: Build x64
       run: dotnet build source\BulkCrapUninstaller.sln --configuration Release -p:Platform=x64

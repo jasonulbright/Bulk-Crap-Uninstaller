@@ -70,6 +70,9 @@ echo ====== Building AnyCPU ======
 call :publishProjects
 if errorlevel 1 (pause & exit /b 1)
 
+call :publishAvalonia
+if errorlevel 1 (pause & exit /b 1)
+
 IF %config%==Release (del /f /s /q "%target%\*.pdb")
 
 echo ====== Publishing finished! ======
@@ -93,6 +96,9 @@ call :buildLauncher
 if errorlevel 1 goto :eof
 
 call :publishProjects
+if errorlevel 1 goto :eof
+
+call :publishAvalonia
 goto :eof
 
 rem -------------------------------------------------------------
@@ -109,6 +115,10 @@ exit /b 0
 findstr /i /c:"exe</OutputType>" "%~1" >nul
 if errorlevel 1 exit /b 0
 
+rem The Avalonia frontend uses the same executable name as the WinForms frontend. It publishes into a subfolder after the other programs.
+echo %~1 | findstr /i /c:"BulkCrapUninstaller.Avalonia.csproj" >nul
+if not errorlevel 1 exit /b 0
+
 call :publishProject "%~1"
 if errorlevel 1 exit /b 1
 
@@ -117,6 +127,11 @@ exit /b 0
 :publishProject
 %msbuild% "%~1" /restore /m /p:filealignment=512 /t:Publish /p:DeployOnBuild=true /p:PublishSingleFile=False /p:SelfContained=%selfContained% /p:PublishProtocol=FileSystem /p:Configuration=%config% /p:Platform="%platform%" /p:TargetFramework=%netVerFull% /p:PublishDir="%target%" %runtime% /p:PublishReadyToRun=false /p:PublishTrimmed=False /verbosity:minimal
 
+goto :eof
+
+:publishAvalonia
+set avaloniaTarget=%target%\Avalonia
+%msbuild% "source\BulkCrapUninstaller.Avalonia\BulkCrapUninstaller.Avalonia.csproj" /restore /m /p:filealignment=512 /t:Publish /p:DeployOnBuild=true /p:PublishSingleFile=False /p:SelfContained=%selfContained% /p:PublishProtocol=FileSystem /p:Configuration=%config% /p:Platform="%platform%" /p:TargetFramework=%netVerFull% /p:PublishDir="%avaloniaTarget%" %runtime% /p:PublishReadyToRun=false /p:PublishTrimmed=False /verbosity:minimal
 goto :eof
 
 rem -------------------------------------------------------------
